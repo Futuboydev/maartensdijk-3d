@@ -484,7 +484,7 @@ een geclaimde taak eruit:
   plek waar het haksel in moet. Bij `Hakselaar` zet je de standen in `wil`, richt je de pijp met `richt(x, z)` en geeft
   `straal` waar het haksel uitkomt. De hakselaar heeft geen eigen bewegingsnummer, want er is er geen meer vrij. Bestanden:
   `bouw/hakselaar.py`, `bouw/gelekipper.py`, `src/hakselaar.js`, `src/gelekipper.js`, `test/oogstmachines.mjs`.
-- `Nieuw` **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
+- `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
   zet ze erbij in `dev/werktuigen.js`.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
