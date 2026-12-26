@@ -905,7 +905,7 @@ button {
 :is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar, #d_vorm) {
   display: none !important;
 }
-:is(#ringstand, #racestand, #treinstand) {
+:is(#ringstand, #racestand, #treinstand, #reisstand) {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
   left: 50%;
@@ -920,13 +920,13 @@ button {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-:is(#ringstand, #racestand, #treinstand)[hidden] {
+:is(#ringstand, #racestand, #treinstand, #reisstand)[hidden] {
   display: none;
 }
-:is(#ringstand, #racestand, #treinstand) > * {
+:is(#ringstand, #racestand, #treinstand, #reisstand) > * {
   padding: 10px 14px 7px;
 }
-:is(#ringstand, #racestand, #treinstand) .haast {
+:is(#ringstand, #racestand, #treinstand, #reisstand) .haast {
   background: var(--rood);
   color: var(--wit);
 }
@@ -936,7 +936,7 @@ button {
   font-weight: 650;
 }
 @media (max-width: 480px) {
-  :is(#ringstand, #racestand, #treinstand) > * {
+  :is(#ringstand, #racestand, #treinstand, #reisstand) > * {
     padding-inline: 9px;
     font-size: 15px;
   }
@@ -1051,10 +1051,10 @@ button {
 :is(#ringuit, #raceuit, #treinuit) [hidden] {
   display: none;
 }
-:is(#racestand, #ringstand, #treinstand) [hidden] {
+:is(#racestand, #ringstand, #treinstand, #reisstand) [hidden] {
   display: none;
 }
-:is(#ck_plaats, #rg_plaats, #tr_snel) {
+:is(#ck_plaats, #rg_plaats, #tr_snel, #rs_snel) {
   background: var(--bord);
   color: var(--wit);
 }
@@ -1318,6 +1318,7 @@ button {
 #k_kantine,
 #k_grap,
 #k_trein,
+#k_reis,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -1341,6 +1342,7 @@ button {
 #k_kantine kbd,
 #k_grap kbd,
 #k_trein kbd,
+#k_reis kbd,
 #k_orgel kbd {
   font: inherit;
   opacity: 0.75;
@@ -1468,6 +1470,7 @@ button {
       #k_kantine,
       #k_grap,
       #k_trein,
+      #k_reis,
       .klavier
     )
     kbd {
@@ -1583,6 +1586,7 @@ button {
   #k_kantine,
   #k_grap,
   #k_trein,
+  #k_reis,
   #worpmeter,
   #tafelstand
 )[hidden] {
@@ -2756,31 +2760,31 @@ summary {
   display: none;
 }
 /* de trein: snelheid, afstand, tijd en drie knoppen op een rij */
-#treinstand {
+:is(#treinstand, #reisstand) {
   left: max(16px, env(safe-area-inset-left));
   translate: none;
 }
-#treinstand button {
+:is(#treinstand, #reisstand) button {
   border-left: 1px solid #0c1f2e24;
   font-weight: 650;
 }
-#treinstand #tr_stop {
+:is(#tr_stop, #rs_stop):is(button) {
   background: var(--bord);
   color: var(--wit);
 }
-#treinstand :is(b, span) {
+:is(#treinstand, #reisstand) :is(b, span) {
   min-width: 74px;
   text-align: center;
 }
 @media (max-width: 700px) {
-  #treinstand {
+  :is(#treinstand, #reisstand) {
     top: calc(max(16px, env(safe-area-inset-top)) + 62px);
   }
-  #treinstand > * {
+  :is(#treinstand, #reisstand) > * {
     padding-inline: 9px;
     font-size: 14px;
   }
-  #treinstand :is(b, span) {
+  :is(#treinstand, #reisstand) :is(b, span) {
     min-width: 54px;
   }
 }

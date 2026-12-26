@@ -138,6 +138,14 @@ let op = await p.evaluate(() => {
   return { hoog: M.ophoging(S.x, S.z), z: S.z, op: !!V.trein.perron.op(S.x, S.z), rijdt: !!V.trein.stellen[1].rijd };
 });
 assert.ok(op.op && op.hoog > 1 && !op.rijdt, JSON.stringify(op));
+// de trein staat er nog met open deuren: dan kun je als reiziger mee, en daarna weer zelf rijden
+await p.waitForSelector('#k_reis:not([hidden])');
+assert.equal(await p.locator('#k_trein:not([hidden])').count(), 0, 'twee knoppen over elkaar');
+await p.evaluate(() => {
+  const { V } = __md;
+  for (let i = 0; i < 30 * 60 && !(V.trein.stellen[1].v > 5); i++) V.tik(1 / 30, null, []);
+});
+await stap(2);
 await p.waitForSelector('#k_trein:not([hidden])');
 await stap(60);
 await foto('perron');
