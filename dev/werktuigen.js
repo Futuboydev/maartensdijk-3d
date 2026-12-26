@@ -39,7 +39,10 @@ export function toonbank(M) {
       w = voorraad.get(item);
       w.verzet({ x: S.x, z: S.z, kijk: S.kijk });
       w.toon(true);
-      hoek = S.kijk + 0.9;
+      const geleKipper = w instanceof GeleKipper;
+      // Leeg en vanaf de disselkant, zodat ook de bak en steunpoot zichtbaar zijn.
+      if (geleKipper) w.vol = 0;
+      hoek = S.kijk + (geleKipper ? 2.2 : 0.9);
       hoogte = 0.34;
       afstand = item.afstand;
       doel = item.doel;

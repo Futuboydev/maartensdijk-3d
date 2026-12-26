@@ -20,6 +20,8 @@ try {
   await pagina.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
   await pagina.goto('http://127.0.0.1:' + (process.env.DEV_POORT || 8081) + '/dev/?kwaliteit=laag');
   await pagina.waitForSelector('fieldset:enabled');
+  const metAnimatie = new Set(['Maaier', 'Hark', 'Balenpers', 'Kipper', 'Maïshakselaar', 'Gele kipper']);
+  const animatie = pagina.locator('#speel');
   for (const naam of [
     'Sportwagen',
     'Maaier',
@@ -37,13 +39,20 @@ try {
     'Vrij vliegen',
     'Lopen',
   ]) {
-    await pagina.getByRole('button', { name: naam, exact: true }).dispatchEvent('click');
+    const keuze = pagina.getByRole('button', { name: naam, exact: true });
+    await keuze.dispatchEvent('click');
     await pagina.waitForFunction((n) => document.querySelector('output').textContent.startsWith(n), naam);
-    if (await pagina.locator('#speel').isVisible()) {
-      await pagina.locator('#speel').dispatchEvent('click');
+    assert.equal(await keuze.getAttribute('aria-pressed'), 'true', naam);
+    assert.equal(await animatie.isVisible(), metAnimatie.has(naam), naam + ' animatieknop');
+    if (metAnimatie.has(naam)) {
+      assert.equal(await animatie.getAttribute('aria-pressed'), 'false', naam + ' staat stil');
+      await animatie.click();
+      assert.equal(await animatie.getAttribute('aria-pressed'), 'true', naam + ' speelt');
       await pagina.evaluate(
         () => new Promise((klaar) => requestAnimationFrame(() => requestAnimationFrame(() => klaar()))),
       );
+      await animatie.click();
+      assert.equal(await animatie.getAttribute('aria-pressed'), 'false', naam + ' gepauzeerd');
     }
     const tekst = await pagina.locator('output').textContent();
     assert.match(tekst, /[1-9]\d* driehoeken/);

@@ -13,7 +13,10 @@ for (const item of werktuigen) {
   for (let i = 0; i < 100; i++) {
     const p = bank.beeld(0.05, true);
     if (i === 40 && item.model === 'hakselaar') assert.ok(w.toeren > 0 && w.pijp > 0 && w.laag > 0);
-    if (i === 40 && item.model === 'gelekipper') assert.ok(w.kiep > 0.7);
+    if (item.model === 'gelekipper') {
+      assert.equal(w.vracht.visible, false);
+      if (i === 40) assert.ok(w.kiep > 0.7);
+    }
     assert.ok(Object.values(p).every(Number.isFinite));
     w.W.g.updateMatrixWorld(true);
     const stand = [];
