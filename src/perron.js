@@ -295,20 +295,6 @@ export class Perron {
     if (this.hoog(p, s) < 0.3) return null;
     return o < RAND + 0.2 || o > BREED - 0.2 || s > p.s1 - 0.2 ? this : null;
   }
-  /** wie er op de trein wacht: groepjes zoals in wandelaars.js, met eigen nummers voor hun kleren */
-  wachtend(nr) {
-    return this.L.map((p, b) => ({
-      vast: true,
-      hond: null,
-      L: [-3.2, 8, 9.1, 27, 44].map((q, i) => {
-        const s = p.hok + q,
-          o = 3.3 + ((i * 0.37) % 0.8),
-          u = p.l.op(s, o, {}),
-          kijk = Math.atan2(u.dz, -u.dx) + Math.PI + [0.4, -0.9, 1.1, -0.3, 0.7][i];
-        return { nr: nr + b * 5 + i, x: u.x, z: u.z, y: 0, kijk, v: 0, loop: 0, om: 0, wijk: [0, 0], tas: i % 2 === 0 };
-      }),
-    }));
-  }
   bij(oog) {
     for (const p of this.L) p.g.visible = Math.hypot(p.x - oog.x, p.z - oog.z) < 900;
   }

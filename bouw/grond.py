@@ -1,4 +1,5 @@
 import anders
+import bantamlaan
 from basis import *
 import kerkmaat
 
@@ -24,7 +25,7 @@ for (f, fy, pl, h), t, c in bgt["wegdeel"]:
         continue
     pl = pl or ""
     if f == "fietspad":
-        T.append(("fiets", g, "asfalt_rood", None, 0))
+        T.append(("fiets", g, "tegels" if fy == "open verharding" else "asfalt_rood", None, 0))
     elif f == "voetpad":
         T.append(
             (
@@ -141,7 +142,14 @@ class Pand:
 
 
 PN = []
-for i, yr, dt, g, a, V in D["pand"]:
+
+
+def pandgegevens():
+    yield from D["pand"]
+    yield from bantamlaan.aanvulling(PN)
+
+
+for i, yr, dt, g, a, V in pandgegevens():
     p = Pand()
     p.id = i
     p.jaar = yr

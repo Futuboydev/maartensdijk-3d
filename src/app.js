@@ -46,6 +46,7 @@ import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
+import { Reisbezoek } from './reisbezoek.js';
 import { Torenbezoek } from './torenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
@@ -924,7 +925,7 @@ function werkGeluidBij() {
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
     trein: leeft && V.trein.dichtbij(c.x, c.z),
-    bel: leeft && V.trein.overweg.rood && V.trein.overweg.m,
+    bel: leeft && V.trein.bel(c.x, c.z),
     plekken: V?.plekken,
     ganzen: leeft && V.vogels.ganzen(c),
   });
@@ -1103,6 +1104,7 @@ function huizenAan() {
   erbij(Kantinebezoek, $('#k_kantine'));
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
+  erbij(Reisbezoek, $('#k_reis'));
   erbij(Machinistbezoek, $('#k_trein'));
   $('#treinknop').onclick = () => {
     $('#menu').close();
@@ -1120,7 +1122,8 @@ function uitVoertuig() {
   }
   return true;
 }
-const machinist = () => HZ.find((h) => h instanceof Machinistbezoek);
+const machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
+  reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
 function huisUit() {
   if (!huis()) return;
   huis().uit();
@@ -1511,7 +1514,7 @@ addEventListener('keydown', (e) => {
   if (!$('#uitnodiging').hidden && (e.code === 'KeyN' || (e.code === 'Enter' && e.target.tagName !== 'BUTTON')))
     return uitnodiging(e.code === 'Enter');
   if (!RC.aan && BK?.toets(e.code)) return;
-  if (!$('dialog[open]') && machinist()?.toets(e.code)) return;
+  if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
   if (TS?.toets(e.code)) return;
   if (RG.aan) {
@@ -2875,6 +2878,7 @@ function leef(dt) {
           await V.laad(tik);
           V.verkeer.opToeter = (a) => G.toeterVer(a.x, a.z);
           V.trein.opFluit = (x, z) => G.fluit(x, z);
+          V.trein.halte.opDeur = (open, x, z) => G.treindeur(open, x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           // balen horen bij het dorp, maar zonder balen doet de rest het ook
           await BK.laad().catch((e) => console.warn('balen niet geladen', e));
@@ -2910,6 +2914,9 @@ function leef(dt) {
       },
       get TB() {
         return HZ.find((h) => h instanceof Torenbezoek);
+      },
+      get REIS() {
+        return reiziger();
       },
       get TM() {
         return machinist();
