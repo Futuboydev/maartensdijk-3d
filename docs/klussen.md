@@ -257,6 +257,9 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Aan het werk` (Claude, branch `claude/bungalow`, sinds 26-12-2026) **De lange bungalow aan de Tolakkerweg zoals op de foto.** Van
+  bovenaf hangen er bomen boven de voortuin, dus de computer raadt verkeerd: de oprit, het gazon en het lage muurtje ontbreken en
+  struiken staan voor het huis.
 - `Aan het werk` (Claude, branch `claude/bospad`, sinds 26-12-2026) **Bospaden van klinkers, en strepen die in de schaduw oplichten.**
   In het bos zijn paden van grind en zand. Bestanden: `bouw/wegsoort.py`, `src/strepen.js`, `public/data/*_soort.bin`.
 - `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
