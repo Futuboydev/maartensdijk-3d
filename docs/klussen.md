@@ -400,7 +400,10 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Codex voor Wim, branch `codex/pandcontrole`, sinds 26-12-2026) **Controleer en vul ontbrekende panden aan met BAG en dakhoogtes.** Begin bij de Bantamlaan. Controleer de bestaande geometrie en handmatige correcties vóór toevoeging.
+- `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
+  Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
+- `Nieuw` **Overige pandverschillen nalopen.** Controleer de 25 andere mogelijke toevoegingen en acht mogelijke sloopgevallen
+  eerst met recente luchtfoto’s, de gebouwde hoogtekaart en de handmatige correcties in `bouw/anders.py`.
 
 - `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
   omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.
@@ -465,9 +468,12 @@ een geclaimde taak eruit:
   `test/noord.mjs`.
 - `Afgerond` **Sneeuw op de wei zonder grijze plekken.** (Claude). Kort gras ligt nu onder de sneeuw en hier en daar steekt een
   gele pol uit. Van bovenaf is de wei egaal wit. Bestanden: `src/groen.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/grasschaduw`, sinds 26-12-2026) **Gras zonder donkere vegen.** De schaduw die hoeken donkerder
-  maakt, ziet elke spriet als een hoek. Daardoor zitten er te voet donkere strepen en gaten in het gras. Bestanden:
-  `src/beeld.js`, `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Gras zonder donkere vegen.** (Claude). Sprieten maken geen hoekschaduw meer en hun donkere voet valt verderop
+  weg. Het gras is nu egaal groen, zonder zwarte strepen en gaten. Bestanden: `src/beeld.js`, `src/groen.js`,
+  `test/noord.mjs`.
+- `Nieuw` **Erven aan de zuidrand zijn helemaal betegeld.** Bijvoorbeeld bij x -774, y -1000: op de luchtfoto ligt daar gras, zand
+  en een vijver, in het spel zestig meter stoeptegels met gras erdoor. `bouw/erffoto.py` leest de foto maar tot y -920. Lees
+  verder naar het zuiden en bouw het dorp opnieuw. Wacht op de taak met de panden, die verandert ook `public/data`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -484,9 +490,9 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Claude, branch `claude/reiziger`, sinds 26-12-2026) **Meerijden als reiziger in de trein.** Stap op het perron in, ga
   bij het raam zitten en kijk naar buiten. Bestanden: `src/coupe.js`, `src/reisbezoek.js`, `src/trein.js`, `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/halte`, sinds 26-12-2026) **De stoptrein stopt bij station Hollandsche Rading.** Op het perron
-  staan reizigers, maar elke trein rijdt door. Met deuren die opengaan en mensen die in- en uitstappen. Bestanden: `src/trein.js`,
-  `src/perron.js`, `src/wandelbeeld.js`, `src/machinist.js`.
+- `Afgerond` (Claude) **De stoptrein stopt bij station Hollandsche Rading.** De korte trein stopt, de lange rijdt door. De deuren gaan
+  open, je kijkt het halletje in, reizigers stappen uit en in, en later komen er nieuwe het perron op. Ook als je zelf rijdt.
+  Test: `node test/halte.mjs`. Bestanden: `src/halte.js`, `src/trein.js`, `src/machinist.js`. Het geluid is nog niet beluisterd.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
