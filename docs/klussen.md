@@ -260,6 +260,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Bospaden van klinkers, en strepen die in de schaduw oplichten.** Paden door het bos zijn van grind, zoals op de
   luchtfoto. Dat geldt waar de kaart alleen "open verharding" zegt en er bos omheen staat (`bouw/wegsoort.py`). Witte strepen
   krijgen de schaduw van bomen en huizen (`src/strepen.js`). Controle in `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/bungalow`, sinds 26-12-2026) **De lange bungalow aan de Tolakkerweg zoals op de foto.** Van
+  bovenaf hangen er bomen boven de voortuin, dus de computer raadt verkeerd: de oprit, het gazon en het lage muurtje ontbreken en
+  struiken staan voor het huis.
 - `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
   oorzaak zat dieper: ten noorden van het dorp kreeg het gras wel schaduw van bomen en huizen, maar de grond niet. Nu allebei
   (`src/omgeving.js`, `src/groen.js`). Controle in `test/noord.mjs`.
