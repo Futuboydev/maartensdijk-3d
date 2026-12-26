@@ -92,7 +92,7 @@ def maak(PN, sleutels):
         for g in p.G:
             if abs(g.n @ p.front) > 0.75 and not o.get("pijp") and p.pan != "riet":  # riet heeft geen goot
                 n["pijp"] += pijp(p, g, k, gaten)
-        for g, naam, s, z, w, h in gaten:
+        for g, naam, s, z, w, h in gaten if not o.get("voortuin") else ():
             if not naam.startswith(DEUREN) or g.n @ p.front < 0.75:
                 continue
             zt = z + h + 0.07

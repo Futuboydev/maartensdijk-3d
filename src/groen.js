@@ -16,9 +16,9 @@ const RUW = (v, f, U, x = {}) =>
     uniforms: U,
     ...x,
   });
-// i_a: x,z,draaiing,schaal   i_b: tint, fase. Tint 250, 252 en 255 zijn eigen kleuren: magnolia, roze bloesem, rood blad
+// i_a: x,z,draaiing,schaal   i_b: tint, fase. Tint 250, 252, 253 en 255 zijn eigen kleuren: magnolia, roze bloesem, geel blad, rood blad
 const PLAATS = `in vec4 i_a;in vec4 i_b;mat2 dr(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-    vec3 eigenkleur(float t){return t>.995?vec3(.74,.25,1.45):t>.984?vec3(1.06,.50,.68):vec3(1.06,.84,.92);}`;
+    vec3 eigenkleur(float t){return t>.995?vec3(.74,.25,1.45):t>.990?vec3(2.3,1.35,.30):t>.984?vec3(1.06,.50,.68):vec3(1.06,.84,.92);}`;
 const KROON = `uniform vec3 uKroon;float weg(vec3 l,float s){vec3 R=vec3(uKroon.y,uKroon.z,uKroon.y)*s;vec3 p=(l-vec3(0.,uKroon.x*s,0.))/R,d=uZon/R;float a=dot(d,d),b=dot(p,d),c=dot(p,p)-1.;float q=b*b-a*c;return q<=0.?0.:max(0.,(-b+sqrt(q))/a);}`;
 export const bladVert =
   KOP +
