@@ -457,6 +457,9 @@ een geclaimde taak eruit:
   `test/noord.mjs`.
 - `Afgerond` **Sneeuw op de wei zonder grijze plekken.** (Claude). Kort gras ligt nu onder de sneeuw en hier en daar steekt een
   gele pol uit. Van bovenaf is de wei egaal wit. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/grasschaduw`, sinds 26-12-2026) **Gras zonder donkere vegen.** De schaduw die hoeken donkerder
+  maakt, ziet elke spriet als een hoek. Daardoor zitten er te voet donkere strepen en gaten in het gras. Bestanden:
+  `src/beeld.js`, `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
