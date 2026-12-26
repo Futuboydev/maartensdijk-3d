@@ -947,7 +947,9 @@ function openVenster(d) {
   d.showModal();
 }
 function openMenu() {
-  if (!$('dialog[open]')) openVenster($('#menu'));
+  if ($('dialog[open]')) return;
+  winkel?.ververs();
+  openVenster($('#menu'));
 }
 // ---- samen spelen ----
 function samen() {
