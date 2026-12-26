@@ -12,7 +12,8 @@ const M = dorp(),
     return r;
   },
   u = { oprit: raak([3.5, -1], [2.2, 23]), pad: raak([3.5, 10.4], [9.4, 10.4]), muur: 0 };
-for (let s = 7.6; s < 27; s += 0.4) u.muur += raak([s, -0.6], [s, 0.8]) > 0;
+// een mens is een halve meter breed
+for (let s = 7.6; s < 27; s += 0.4) u.muur += [-0.2, 0, 0.2].some((b) => raak([s + b, -0.6], [s + b, 0.8]) > 0);
 console.log(JSON.stringify(u));
 assert.equal(u.oprit, 0, 'De oprit is niet vrij');
 assert.equal(u.pad, 0, 'Het pad naar de deur is niet vrij');
