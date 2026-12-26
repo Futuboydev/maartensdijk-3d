@@ -479,7 +479,7 @@ een geclaimde taak eruit:
 
 - `Afgerond` (Claude) **Meerijden als reiziger in de trein.** Stap op het perron in als de deuren open zijn en ga bij het raam zitten.
   Je rijdt langs het dorp, stapt aan het eind van het spoor vanzelf over op de trein terug en kunt bij het station weer uitstappen.
-  Test: `node test/reiziger.mjs`. Bestanden: `src/coupe.js`, `src/reisbezoek.js`. Nog niet door mensen gespeeld.
+  Test: `node test/reiziger.mjs`. Bestanden: `src/coupe.js`, `src/reizigers.js`, `src/reisbezoek.js`. Nog niet door mensen gespeeld.
 - `Afgerond` (Claude) **De stoptrein stopt bij station Hollandsche Rading.** De korte trein stopt, de lange rijdt door. De deuren gaan
   open, je kijkt het halletje in, reizigers stappen uit en in, en later komen er nieuwe het perron op. Ook als je zelf rijdt.
   Test: `node test/halte.mjs`. Bestanden: `src/halte.js`, `src/trein.js`, `src/machinist.js`. Het geluid is nog niet beluisterd.

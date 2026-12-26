@@ -24,6 +24,8 @@ const VLOER = SPOOR + 0.58,
   DONKER = 6,
   // banken bij deze ramen; bij de deuren is het open
   BIJ = [-5, -2, -1, 0, 1, 2, 4, 5];
+/** zo hoog zit je op de bank */
+export const ZITTING = VLOER + 0.49;
 /** je ogen: vooruit, omhoog en opzij, aan een van de twee kanten bij het raam */
 export const stoel = (kant) => [-0.72, SPOOR + 1.98, kant * 0.92];
 
@@ -93,13 +95,13 @@ function schil() {
           z1 = z0 + 0.92,
           m = (z0 + z1) / 2;
         V.blok([x - r * 0.27, VLOER + 0.43, m], [0.25, 0, 0], [0, 0.06, 0], [0, 0, 0.46], BANK);
-        V.blok([x - r * 0.02, VLOER + 0.82, m], [0.045, 0, 0], [r * 0.05, 0.4, 0], [0, 0, 0.46], BANK);
+        V.blok([x - r * 0.02, VLOER + 0.75, m], [0.045, 0, 0], [r * 0.05, 0.33, 0], [0, 0, 0.46], BANK);
         V.doos(x - 0.03, x + 0.03, VLOER, VLOER + 0.4, m - 0.1, m + 0.1, DONKER);
         for (const z of [z0 + 0.23, z1 - 0.23])
-          V.blok([x + r * 0.02, VLOER + 1.24, z], [0.05, 0, 0], [r * 0.01, 0.1, 0], [0, 0, 0.17], BANK);
+          V.blok([x + r * 0.02, VLOER + 1.09, z], [0.05, 0, 0], [r * 0.01, 0.1, 0], [0, 0, 0.17], BANK);
         // greep aan de kant van het gangpad
         const g = s > 0 ? z0 : z1;
-        V.doos(x - 0.04, x + 0.08, VLOER + 1.2, VLOER + 1.32, g - 0.015, g + 0.015, GEEL);
+        V.doos(x - 0.04, x + 0.08, VLOER + 1.04, VLOER + 1.16, g - 0.015, g + 0.015, GEEL);
       }
     // tafeltje bij het raam
     for (const k of BIJ)

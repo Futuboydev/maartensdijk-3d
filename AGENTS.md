@@ -191,6 +191,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `trein.js`                  | Treinen en de overwegen: Dorpsweg en Hollandsche Rading                                                            |
 | `halte.js`                  | De stoptrein stopt bij het station: remmen, deuren, reizigers erin en eruit; geen beeld                            |
 | `coupe.js`                  | Het rijtuig van binnen: banken, ramen, deuren en zon door het raam                                                 |
+| `reizigers.js`              | De andere reizigers in het rijtuig                                                                                 |
 | `reisbezoek.js`             | Meerijden als reiziger: instappen, van kant wisselen, overstappen en uitstappen                                    |
 | `perron.js`                 | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
 | `machinist.js`              | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |

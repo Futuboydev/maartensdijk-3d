@@ -1,6 +1,7 @@
 // Meerijden als reiziger: op het perron instappen, bij het raam zitten en aan het eind van het spoor met de andere trein terug.
 // Doet zich voor als een gebouw waar je in zit, zie HZ in app.js.
-import { Coupe, stoel } from './coupe.js';
+import { Coupe, stoel, ZITTING } from './coupe.js';
+import { schuif } from './reizigers.js';
 import { t } from './taal.js';
 import { BAK } from './trein.js';
 
@@ -73,6 +74,7 @@ export class Reisbezoek {
     document.body.classList.add('treint');
     $('#reisstand').hidden = false;
     this.coupe.g.visible = true;
+    op.trein().halte.reizigers.weg = false;
     op.knop.hidden = true;
     this.plaats();
   }
@@ -105,6 +107,7 @@ export class Reisbezoek {
     if (!this.binnen) return;
     this.los();
     this.coupe.g.visible = false;
+    this.op.trein().halte.reizigers.weg = true;
     document.body.classList.remove('treint');
     $('#reisstand').hidden = true;
     this.M.belVers = true;
@@ -175,5 +178,6 @@ export class Reisbezoek {
     S.z = oog.z;
     S.h = 0;
     this.coupe.zet(k, this.t.nr, this.t.deur || 0);
+    schuif(this.op.trein().halte.reizigers, k, this.t.nr, ZITTING, performance.now() / 1000);
   }
 }

@@ -104,12 +104,21 @@ const zit = () =>
       voor: -dx * Math.sin(k.kijk) - dz * Math.cos(k.kijk),
       opzij: dx * Math.cos(k.kijk) - dz * Math.sin(k.kijk),
       coupe: RS.coupe.g.visible,
+      // de andere reizigers: hoe ver van het midden van het rijtuig, en is jouw plek vrij?
+      mensen: V.trein.halte.reizigers.weg ? [] : V.trein.halte.reizigers.L.map((p) => Math.hypot(p.x - k.x, p.z - k.z)),
+      vrij: Math.min(...V.trein.halte.reizigers.L.map((p) => Math.hypot(p.x - S.x, p.z - S.z))),
+      // is de vorm heel? een getal dat mist geeft geen fout, alleen een rijtuig dat er niet is
+      heel: RS.coupe.g.children.every((o) =>
+        Object.values(o.geometry.attributes).every((a) => a.array.every(isFinite)),
+      ),
       deur: RS.t.deur,
       perron: !!V.trein.perron.op(S.x, S.z),
     };
   });
 let z = await zit();
+assert.ok(z.heel, 'het rijtuig mist stukken');
 assert.ok(z.coupe && Math.abs(z.voor) < 2 && z.opzij > 0.8 && z.opzij < 1.3, JSON.stringify(z));
+assert.ok(z.mensen.length > 9 && Math.max(...z.mensen) < 11.7 && z.vrij > 0.5, JSON.stringify(z));
 await foto('perron');
 // aan het andere raam
 if (mob) await p.evaluate(() => document.querySelector('#rs_kant').click());
@@ -117,6 +126,7 @@ else await p.keyboard.press('KeyC');
 await stap(2);
 z = await zit();
 assert.ok(z.opzij < -0.8, 'je zit niet aan de andere kant');
+assert.ok(z.vrij > 0.5, 'er zit al iemand op jouw plek');
 await foto('spoor');
 await p.evaluate(() => document.querySelector('#rs_kant').click());
 // hij rijdt weg met jou erin, langs het dorp
@@ -132,6 +142,8 @@ await p.evaluate(() => {
   S.hoogte = -0.12;
 });
 await foto('coupe');
+await p.evaluate(() => (__md.S.kijk = __md.REIS.kijk + 0.75));
+await foto('overkant');
 await p.evaluate(() => (__md.S.kijk = __md.REIS.kijk + Math.PI + 0.3));
 await foto('achterom');
 // bij het eindpunt zit je in de trein terug, en die stopt weer bij het station
@@ -155,9 +167,10 @@ const op = await p.evaluate(() => {
     binnen: RS.binnen,
     trein: V.trein.stellen.some((t) => t.binnen),
     coupe: RS.coupe.g.visible,
+    mensen: !V.trein.halte.reizigers.weg,
   };
 });
-assert.deepEqual(op, { perron: 1, vast: false, binnen: false, trein: false, coupe: false });
+assert.deepEqual(op, { perron: 1, vast: false, binnen: false, trein: false, coupe: false, mensen: false });
 await p.waitForTimeout(beeld ? 3000 : 0);
 await foto('uitgestapt');
 // onderweg uitstappen: dan sta je weer waar je instapte
