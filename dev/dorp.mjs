@@ -1,6 +1,10 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
+const kwaliteit = process.env.DEV_KWALITEIT || 'laag';
+assert.ok(['laag', 'midden'].includes(kwaliteit), 'Kies laag of midden voor DEV_KWALITEIT');
+console.log('Werkplaats op stand', kwaliteit === 'midden' ? 'Normaal' : 'Laag');
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,
   args: ['--enable-unsafe-swiftshader'],
@@ -18,7 +22,7 @@ try {
   pagina.on('pageerror', (e) => fouten.push(e.message));
   pagina.setDefaultTimeout(120000);
   await pagina.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
-  await pagina.goto('http://127.0.0.1:' + (process.env.DEV_POORT || 8081) + '/dev/?kwaliteit=laag');
+  await pagina.goto('http://127.0.0.1:' + (process.env.DEV_POORT || 8081) + '/dev/?kwaliteit=' + kwaliteit);
   await pagina.waitForSelector('fieldset:enabled');
   const metAnimatie = new Set(['Maaier', 'Hark', 'Balenpers', 'Kipper', 'Maïshakselaar', 'Gele kipper']);
   const animatie = pagina.locator('#speel');

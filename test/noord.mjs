@@ -440,6 +440,36 @@ assert.ok(
   boven.every(([licht, ruw]) => licht > 0.86 && licht < 1.15 && ruw < 0.12),
   'Het gras klopt niet van bovenaf: ' + JSON.stringify(boven),
 );
+// in de winter is de wei om je heen even wit als verderop: het korte gras ligt onder de sneeuw
+const sneeuw = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  M.seizoen('winter');
+  const uit = [1.7, 3.4, 8].map((h) => {
+    M.B.leeg = true;
+    for (let i = 0; i < 24; i++) M.teken(-1300, h, 1100, (-40 * Math.PI) / 180, -0.35, 0, { fov: 55 });
+    const b = M.b,
+      A = new Uint8Array(b * M.h * 4),
+      rij = (van, tot) => {
+        let som = 0,
+          n = 0;
+        for (let y = Math.floor(M.h * van); y < M.h * tot; y++)
+          for (let x = 0; x < b; x++) {
+            som += A[(y * b + x) * 4 + 1];
+            n++;
+          }
+        return som / n;
+      };
+    gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+    return +(rij(0.02, 0.3) / rij(0.62, 0.7)).toFixed(3);
+  });
+  M.seizoen('zomer');
+  return uit;
+});
+console.log('sneeuw om je heen tegen verderop', JSON.stringify(sneeuw));
+assert.ok(
+  sneeuw.every((q) => q > 0.94 && q < 1.08),
+  'De wei is om je heen niet even wit als verderop: ' + JSON.stringify(sneeuw),
+);
 // een witgeschilderde muur is wit, ook de voegen: de tekening van rode steen maakte die blauwgroen
 const wit = await p.evaluate(() => {
   for (let i = 0; i < 30; i++) M.teken(-791, 1.7, -5795, (-226 * Math.PI) / 180, 0, 0, { fov: 62 });
@@ -458,6 +488,19 @@ const wit = await p.evaluate(() => {
 });
 console.log('blauwe voegen en licht in een witte muur', wit.join());
 assert.ok(wit[0] < 0.02 && wit[1] > 90, 'Een witte muur is niet wit: ' + wit);
+// ook in het noorden valt de schaduw van bomen op de grond: stenen onder een boom missen het warme licht van de zon
+const warm = await p.evaluate(() => {
+  for (let i = 0; i < 30; i++) M.teken(-565, 1.7, -4216, (-105 * Math.PI) / 180, 0, 0, { fov: 62 });
+  const gl = M.R.getContext(),
+    [b, h] = [Math.floor(M.b * 0.3), Math.floor(M.h * 0.08)],
+    A = new Uint8Array(b * h * 4);
+  gl.readPixels(Math.floor(M.b * 0.35), Math.floor(M.h * 0.06), b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let som = 0;
+  for (let i = 0; i < A.length; i += 4) som += A[i] - A[i + 2];
+  return +((4 * som) / A.length).toFixed(1);
+});
+console.log('warmte van stenen onder een boom', warm);
+assert.ok(warm < 10, 'Onder een boom in het noorden ligt geen schaduw: ' + warm);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),
