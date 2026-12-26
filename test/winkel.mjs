@@ -128,6 +128,15 @@ try {
       assert.equal((await lees()).geld, 70);
       assert.deepEqual((await lees()).voertuigen, ['fiets', 'auto']);
     }
+    // Ook na een rit met de trein klopt het saldo op de menuknop al vóór je de winkel opent.
+    await klik('#shop .dicht');
+    const saldo = (await lees()).geld;
+    await p.evaluate(() => __md.PR.trein(0, 3));
+    await klik('#k_menu');
+    const bedrag = '€' + (saldo + 240);
+    assert.ok((await p.textContent('#shopknop')).endsWith(bedrag));
+    await klik('#shopknop');
+    assert.ok((await p.textContent('#shopgeld')).endsWith(bedrag));
     assert.deepEqual(fouten, []);
     await p.close();
     console.log(mobiel ? 'Telefoon: goed' : 'Computer: goed');
