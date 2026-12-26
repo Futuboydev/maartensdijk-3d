@@ -46,6 +46,7 @@ import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
+import { Reisbezoek } from './reisbezoek.js';
 import { Torenbezoek } from './torenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
@@ -1133,6 +1134,7 @@ function huizenAan() {
   erbij(Kantinebezoek, $('#k_kantine'));
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
+  erbij(Reisbezoek, $('#k_reis'));
   erbij(Machinistbezoek, $('#k_trein'));
   $('#treinknop').onclick = () => {
     $('#menu').close();
@@ -1150,7 +1152,8 @@ function uitVoertuig() {
   }
   return true;
 }
-const machinist = () => HZ.find((h) => h instanceof Machinistbezoek);
+const machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
+  reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
 function huisUit() {
   if (!huis()) return;
   huis().uit();
@@ -1546,7 +1549,7 @@ addEventListener('keydown', (e) => {
   if (!$('#uitnodiging').hidden && (e.code === 'KeyN' || (e.code === 'Enter' && e.target.tagName !== 'BUTTON')))
     return uitnodiging(e.code === 'Enter');
   if (!RC.aan && BK?.toets(e.code)) return;
-  if (!$('dialog[open]') && machinist()?.toets(e.code)) return;
+  if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
   if (TS?.toets(e.code)) return;
   if (RG.aan) {
@@ -2931,6 +2934,9 @@ function leef(dt) {
       },
       get TB() {
         return HZ.find((h) => h instanceof Torenbezoek);
+      },
+      get REIS() {
+        return reiziger();
       },
       get TM() {
         return machinist();

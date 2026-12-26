@@ -190,6 +190,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
 | `trein.js`                  | Treinen en de overwegen: Dorpsweg en Hollandsche Rading                                                            |
 | `halte.js`                  | De stoptrein stopt bij het station: remmen, deuren, reizigers erin en eruit; geen beeld                            |
+| `coupe.js`                  | Het rijtuig van binnen: banken, ramen, deuren en zon door het raam                                                 |
+| `reizigers.js`              | De andere reizigers in het rijtuig                                                                                 |
+| `reisbezoek.js`             | Meerijden als reiziger: instappen, van kant wisselen, overstappen en uitstappen                                    |
 | `perron.js`                 | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
 | `machinist.js`              | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |
 | `cabine.js`                 | De cabine van binnen, met het scherm op het dashboard                                                              |
@@ -372,6 +375,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/reiziger.mjs` stapt in de trein, rijdt langs het dorp en terug, en stapt bij het station weer uit. `MOB=1` is de telefoon. Met
+  `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`.
 - `node test/halte.mjs` kijkt of de stoptrein op zijn plek stopt en of de reizigers in- en uitstappen. Met `beeld` erachter komen er
   beelden in `werk/halte_*.jpg`.
 - `node test/overweg.mjs` kijkt of het verkeer bij station Hollandsche Rading voor de trein wacht. Met `beeld` erachter komen er

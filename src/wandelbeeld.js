@@ -61,7 +61,7 @@ const vert =
     uniform vec3 uKl[${KLEUREN.length}];
     out vec3 vP,vN,vL,vK;
     out float vA;
-    flat out float vS,vVacht;
+    flat out float vS,vVacht,vNr;
     void main(){
       vL=a_p.xyz*.00025;
       vec4 p=vec4(vL,1.);
@@ -69,6 +69,8 @@ const vert =
       vN=vec3(dot(i_0.xyz,a_n.xyz),dot(i_1.xyz,a_n.xyz),dot(i_2.xyz,a_n.xyz));
       vA=max(a_n.w,0.);
       vS=a_m.x;
+      // achter de komma: het nummer van de trein waar iemand in zit
+      vNr=floor(fract(i_k.z)*100.+.5);
       vVacht=step(${VAN.vacht - 0.5},i_k.z);
       int s=int(a_m.x+.5);
       vK=s==${nr('jas')}?uKl[int(i_k.x)]:s==${nr('broek')}?uKl[int(i_k.y)]:s==${nr('haar')}?uKl[int(i_k.z)]:
@@ -84,7 +86,7 @@ const frag =
   `
     in vec3 vP,vN,vL,vK;
     in float vA;
-    flat in float vS,vVacht;
+    flat in float vS,vVacht,vNr;
     out vec4 o;
     void main(){
       vec3 N=normalize(vN),V=normalize(uOog-vP),a=vK;
@@ -111,7 +113,7 @@ const frag =
       // pluis van stof tegen het licht
       c+=a*omgevingp(N,l1,l2)*PI1*rand*(stof?.45:.15);
       // 19: beweegt op zichzelf, zie beeld.js
-      o=vec4(klaar(c,vP),1.-19./255.);
+      o=vec4(klaar(c,vP),1.-(vNr>.5?vNr:19.)/255.);
     }
   `;
 
@@ -221,7 +223,7 @@ export class Wandelbeeld {
     d.A[0].setXYZW(i, e[0], e[4], e[8], e[12]);
     d.A[1].setXYZW(i, e[1], e[5], e[9], e[13]);
     d.A[2].setXYZW(i, e[2], e[6], e[10], e[14]);
-    d.A[3].setXYZW(i, ...k);
+    d.A[3].setXYZW(i, k[0], k[1], k[2] + this.trein, k[3]);
   }
   /** iemand die loopt of stilstaat; geeft de plek van zijn rechterhand */
   mens(p, lod, hond, tijd) {
@@ -231,7 +233,9 @@ export class Wandelbeeld {
       f = (p.loop * PAS) / maat,
       uit = 0.4 * klem(p.v / 1.25, 0, 1.25),
       adem = Math.sin(tijd * 1.7 + p.nr * 2),
+      zit = p.zit, // hoe hoog de zitting is, in meters
       been = [1, -1].map((s) => {
+        if (zit) return { s, a: 1.5, b: -1.42 - 0.12 * ((p.nr + (s > 0 ? 1 : 0)) % 3) };
         const w = f + (s > 0 ? Math.PI : 0),
           c = Math.max(0, Math.cos(w));
         // het standbeen blijft bijna recht, het andere buigt terwijl het naar voren komt
@@ -242,15 +246,18 @@ export class Wandelbeeld {
         };
       }),
       // zo hoog dat het laagste been de grond net raakt
-      hoog = Math.max(...been.map(({ a, b }) => m.dij * Math.cos(a) + SCHEEN * Math.cos(a + b))) - (m.dij + SCHEEN),
+      hoog = zit
+        ? 0
+        : Math.max(...been.map(({ a, b }) => m.dij * Math.cos(a) + SCHEEN * Math.cos(a + b))) - (m.dij + SCHEEN),
       wieg = Math.sin(f) * 0.025 * gaat,
       [wortel, bak, lid, eind] = R;
-    O.position.set(p.x, this.grond(p), p.z);
+    this.trein = (p.trein || 0) / 100;
+    O.position.set(p.x, zit ? zit + 0.09 - m.heup[2] * maat : this.grond(p), p.z);
     O.rotation.set(0, p.kijk, 0);
     O.scale.setScalar(maat);
     O.updateMatrix();
     gewricht(wortel, O.matrix, [0, 0, hoog], 0, 0, wieg);
-    gewricht(bak, wortel, [0, 0, m.heup[2]], -0.035 - 0.03 * gaat, Math.sin(f) * 0.09 * gaat, -wieg * 1.3);
+    gewricht(bak, wortel, [0, 0, m.heup[2]], zit ? 0.1 : -0.035 - 0.03 * gaat, Math.sin(f) * 0.09 * gaat, -wieg * 1.3);
     this.bijD('romp' + romp, lod, bak, k);
     gewricht(lid, bak, [0, 0, m.nek], 0.05 + 0.012 * adem, p.om - Math.sin(f) * 0.07 * gaat, 0);
     this.bijD('hoofd' + hoofd, lod, lid, k);
@@ -263,8 +270,8 @@ export class Wandelbeeld {
     for (const s of [1, -1]) {
       const vast = s < 0 && (hond || p.tas),
         zwaai = Math.sin(f + (s > 0 ? 0 : Math.PI)) * uit * (vast ? 0.25 : 0.95),
-        a = vast && hond ? 0.38 + zwaai : zwaai + 0.02 * adem,
-        b = vast ? (hond ? 0.45 : 0.06) : 0.16 + 0.35 * Math.max(0, zwaai) + 0.18 * gaat;
+        a = zit ? 0.22 : vast && hond ? 0.38 + zwaai : zwaai + 0.02 * adem,
+        b = zit ? 1.05 : vast ? (hond ? 0.45 : 0.06) : 0.16 + 0.35 * Math.max(0, zwaai) + 0.18 * gaat;
       gewricht(
         lid,
         bak,
@@ -348,6 +355,7 @@ export class Wandelbeeld {
       schaduw = [],
       tijd = performance.now() / 1000;
     for (const n in this.delen) for (const d of this.delen[n]) d.n = 0;
+    this.trein = 0; // honden zitten nooit in de trein
     for (const g of this.G) {
       if (g.weg) continue;
       g.L.forEach((p, i) => {
@@ -359,6 +367,7 @@ export class Wandelbeeld {
         if (d > VER * f || (vlak > 4 && dx * kx + dz * kz < vlak * omlaag)) return;
         const lod = d < FIJN * f ? 0 : d < MIDDEN * f ? 1 : 2;
         this.mens(p, lod, i === 0 && g.hond, tijd);
+        if (p.zit) return;
         schaduw.push({ x: p.x, z: p.z, kijk: p.kijk, v: 0, maat: [0.34, 0.5, 1.72], fiets: false });
         if (i || !g.hond) return;
         this.dier(g.hond, lod);

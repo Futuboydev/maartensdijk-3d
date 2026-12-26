@@ -1,6 +1,7 @@
 // De stoptrein stopt bij station Hollandsche Rading: remmen, deuren open, mensen eruit en erin, en weer verder. Kent geen
 // beeld: trein.js tekent de deuren, wandelbeeld.js de mensen.
 import { HOOG, LOOP, RAND } from './perron.js';
+import { reizigers } from './reizigers.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   BAK = 25,
@@ -17,6 +18,7 @@ export class Halte {
   /** P = Perron, top = zo hard mag een trein; ziet(x, z) = kan de speler deze plek nu zien? */
   constructor(P, top, ziet = () => false) {
     Object.assign(this, { P, top, ziet });
+    this.reizigers = reizigers();
     this.mensen = P.L.map((p, b) => [...this.wachters(p, b), ...this.uitstappers(p, b)]);
   }
   wachters(p, b) {
@@ -45,7 +47,7 @@ export class Halte {
   }
   /** groepjes zoals in wandelaars.js */
   get groepen() {
-    return this.mensen.map((L) => ({ vast: true, hond: null, L }));
+    return [...this.mensen.map((L) => ({ vast: true, hond: null, L })), this.reizigers];
   }
   /** van langs en naast het spoor naar een plek in het dorp */
   zet(p, m, draai) {

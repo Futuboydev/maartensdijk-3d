@@ -37,7 +37,10 @@ export class Machinistbezoek {
   kan() {
     const { S, op } = this,
       T = op.trein();
-    return !this.binnen && T?.aan && op.vrij() && op.rustig() && Math.abs(S.z + 2200) < 300 && !!T.perron.op(S.x, S.z);
+    if (this.binnen || !T?.aan || !op.vrij() || !op.rustig() || Math.abs(S.z + 2200) > 300) return false;
+    const q = T.perron.op(S.x, S.z);
+    // staat hier een trein met open deuren, dan kun je als reiziger mee, zie reisbezoek.js
+    return !!q && !(T.stellen[q[0].b].deur > 0.6);
   }
   doe() {
     if (!this.kan()) return false;

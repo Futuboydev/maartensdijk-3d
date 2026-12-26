@@ -822,7 +822,11 @@ for (tp, pl), t, c in bgt["scheiding_lijn"]:
 # ---- struiken waar ze op de foto staan ----
 def struiken():
     """van hoog naar laag: elke struik houdt zijn eigen plek vrij; heggen langs de erfgrens staan er al"""
-    r = np.random.default_rng(5)
+
+    def worp(n, a, b):
+        """toeval dat bij de plek hoort: verandert er een tuin, dan blijven de struiken in de rest van het dorp gelijk"""
+        return a + (b - a) * (np.abs(np.sin(I * 12.9898 + J * 78.233 + n * 37.719) * 43758.5453) % 1)
+
     J, I = np.nonzero((EP > 0) | ((EK == 3) & (EB > 0)))
     x, y = X0 + (I + 0.5) * FIJN, Y0 + (J + 0.5) * FIJN
     heg = cv2.dilate(COL, np.ones((3, 3), np.uint8))
@@ -839,27 +843,21 @@ def struiken():
     )
     I, J, x, y = I[k], J[k], x[k], y[k]
     laag = EP[J, I] == 0  # in de zomer groen, maar te laag om te meten: vaste planten
-    h = np.where(laag, r.uniform(0.25, 0.6, len(I)), EP[J, I])
+    h = np.where(laag, worp(0, 0.25, 0.6), EP[J, I])
     # vlak voor een gevel meet de hoogtekaart ook de dakrand en leilindes: daar blijft het zicht uit de ramen vrij
     muur = cv2.distanceTransform((GB == 0).astype(np.uint8), cv2.DIST_L2, 5) * RES
     h = np.minimum(h, 0.45 + 0.5 * np.where((d_ := hs(muur, x, y)) < 4, d_, 99))
+    x_, y_, h_, soort = x + worp(1, -0.1, 0.1), y + worp(2, -0.1, 0.1), h * worp(3, 1.0, 1.2), worp(4, 0, 8).astype(int)
     vol = np.zeros(EK.shape, bool)
     n = 0
-    for q in np.argsort(-(h + r.uniform(-0.35, 0.35, len(I)))):
+    for q in np.argsort(-(h + worp(5, -0.35, 0.35))):
         i, j = I[q], J[q]
         if vol[j, i]:
             continue
         s_ = 2.1 if laag[q] else 0.85 + 0.5 * min(h[q], 2.4)
         m = int(round(s_ / FIJN))
         vol[max(0, j - m) : j + m + 1, max(0, i - m) : i + m + 1] = True
-        STRUIK.append(
-            (
-                x[q] + r.uniform(-0.1, 0.1),
-                y[q] + r.uniform(-0.1, 0.1),
-                float(h[q] * r.uniform(1.0, 1.2)),
-                int(r.integers(0, 8)),
-            )
-        )
+        STRUIK.append((x_[q], y_[q], float(h_[q]), int(soort[q])))
         n += 1
     print("struiken van de foto", n)
 
