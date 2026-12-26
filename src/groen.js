@@ -553,16 +553,23 @@ const grasVert =
       if(h<.012)p.y=-99.;
       vec3 o0=vec3(b.x,max(y0,0.)+.10,b.y);
       float zl=gebouwschaduw(o0,vec3(0.))*smoothstep(.02,.85,boomschaduw(o0));
-      zl=nabijschaduw(o0,vec3(0.,.4,0.),zl);
-      float ao=textureLod(tAO,kuv(b),0.).r*1.25;
+      // rond het dorp weet een kaart waar de zon komt, in het noorden niet
+      float kaartzon=uBuiten>.5&&buiten(kuv(b))&&noord(b)<=.5?textureLod(tZonB,fotob(b),0.).r:1.;
+      zl=nabijschaduw(o0,vec3(0.,.4,0.),zl*kaartzon);
+      // de kaart met hoekjes houdt op bij de rand van het dorp, daarbuiten is het open veld
+      float ao=buiten(kuv(b))?1.:textureLod(tAO,kuv(b),0.).r*1.25;
       float g1=texture(tRuis,b*.0131).r,g2=texture(tRuis,b*.057).r;
       vK=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35)*mix(.82,1.18,r3)*tint;
       if(uBuiten>.5&&buiten(kuv(b))){
         // het gras krijgt de tint van het weiland op de luchtfoto
         bool n=noord(b)>.5;
         vec3 f=n?textureLod(tFotoN,foton(b),2.).rgb:textureLod(tFotoB,fotob(b),2.).rgb;
-        vK*=clamp(f/vec3(.085,.115,.030),.78,1.9);
-        if(!n)zl*=textureLod(tZonB,fotob(b),0.).r;
+        vec3 zweem=clamp(f/vec3(.085,.115,.030),.78,1.9);
+        // schaduw op de foto is blauw, het gras dat daar staat niet; heide mag paars zijn
+        if(g!=7.)zweem.b=min(zweem.b,.5*(zweem.r+zweem.g)*1.1);
+        // en in een tuin tekent het spel de schaduw van bomen zelf al: daar maakt de foto niets donkerder
+        if(g==3.||g==6.||g==8.)zweem/=min(1.,dot(zweem,vec3(.3,.6,.1))/1.15);
+        vK*=zweem;
       }
       vZ=EZ*zl;
       vA_=omgeving(vec3(0.,1.,0.))*ao;
@@ -581,9 +588,8 @@ const grasVert =
         f=mix(f,SNEEUW,sn)*(1.-.24*uRegen);
         gr*=1.-sn;
         float te=max(dot(normalize(o0-uOog),uZon),0.);
-        float bz=n?1.:textureLod(tZonB,fotob(b),0.).r;
-        vec3 z=EZ*bz*voerschaduw(o0,0.);
-        vB=vec4(f*(z*mix(uZon.y,.235,gr)+vA_*mix(.92,.60,gr)*(.62+.38*bz))+f*vec3(2.5,2.3,1.)*z*(.03+te*te*.20)*.7*gr,max(smoothstep(KRING*.12,KRING*.42,d),max(steil*.65,smoothstep(2.,6.,hoogte))));
+        vec3 z=EZ*zl*voerschaduw(o0,0.);
+        vB=vec4(f*(z*mix(uZon.y,.235,gr)+vA_*mix(.92,.60,gr)*(.62+.38*kaartzon))+f*vec3(2.5,2.3,1.)*z*(.03+te*te*.20)*.7*gr,max(smoothstep(KRING*.12,KRING*.42,d),max(steil*.65,smoothstep(2.,6.,hoogte))));
       }
       vH=min(1.,position.y*mix(1.55,1.,hoog));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));

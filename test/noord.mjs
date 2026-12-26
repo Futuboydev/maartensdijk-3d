@@ -509,6 +509,19 @@ const wit = await p.evaluate(() => {
 });
 console.log('blauwe voegen en licht in een witte muur', wit.join());
 assert.ok(wit[0] < 0.02 && wit[1] > 90, 'Een witte muur is niet wit: ' + wit);
+// ook in het noorden valt de schaduw van bomen op de grond: stenen onder een boom missen het warme licht van de zon
+const warm = await p.evaluate(() => {
+  for (let i = 0; i < 30; i++) M.teken(-565, 1.7, -4216, (-105 * Math.PI) / 180, 0, 0, { fov: 62 });
+  const gl = M.R.getContext(),
+    [b, h] = [Math.floor(M.b * 0.3), Math.floor(M.h * 0.08)],
+    A = new Uint8Array(b * h * 4);
+  gl.readPixels(Math.floor(M.b * 0.35), Math.floor(M.h * 0.06), b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let som = 0;
+  for (let i = 0; i < A.length; i += 4) som += A[i] - A[i + 2];
+  return +((4 * som) / A.length).toFixed(1);
+});
+console.log('warmte van stenen onder een boom', warm);
+assert.ok(warm < 10, 'Onder een boom in het noorden ligt geen schaduw: ' + warm);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),

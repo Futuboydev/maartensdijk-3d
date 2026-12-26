@@ -257,8 +257,11 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
-- `Aan het werk` (Claude, branch `claude/bodemplant`, sinds 26-12-2026) **Blauwgroene plantjes buiten het dorp.** Gras en lage planten
-  krijgen de tint van de luchtfoto, en in de schaduw op die foto is die bijna blauw. Eén regel in `src/groen.js`, na `claude/sneeuwwei`.
+- `Aan het werk` (Claude, branch `claude/bospad`, sinds 26-12-2026) **Bospaden van klinkers, en strepen die in de schaduw oplichten.**
+  In het bos zijn paden van grind en zand. Bestanden: `bouw/wegsoort.py`, `src/strepen.js`, `public/data/*_soort.bin`.
+- `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
+  oorzaak zat dieper: ten noorden van het dorp kreeg het gras wel schaduw van bomen en huizen, maar de grond niet. Nu allebei
+  (`src/omgeving.js`, `src/groen.js`). Controle in `test/noord.mjs`.
 - `Afgerond` **Klinkers en plantvakken midden in de polder.** Een smal erf ver van een gebouw is nu een grindpad. Randen in
   tuinen en van paden zijn glad in plaats van een zaagtand van hele meters (`src/omgeving.js`), en onder dichte bomen wennen
   je ogen aan het donker (`src/motor.js`). Controle in `test/noord.mjs`.
@@ -474,6 +477,8 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
+- `Aan het werk` (Claude, branch `claude/reiziger`, sinds 26-12-2026) **Meerijden als reiziger in de trein.** Stap op het perron in, ga
+  bij het raam zitten en kijk naar buiten. Bestanden: `src/coupe.js`, `src/reisbezoek.js`, `src/trein.js`, `src/app.js`.
 - `Aan het werk` (Claude, branch `claude/halte`, sinds 26-12-2026) **De stoptrein stopt bij station Hollandsche Rading.** Op het perron
   staan reizigers, maar elke trein rijdt door. Met deuren die opengaan en mensen die in- en uitstappen. Bestanden: `src/trein.js`,
   `src/perron.js`, `src/wandelbeeld.js`, `src/machinist.js`.
