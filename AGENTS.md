@@ -235,6 +235,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                           |
 | `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                         |
 | `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                |
+| `zuidrand.py`                        | De vijver, de paardenbak en de longeerbak aan de zuidrand, met de hand van de luchtfoto       |
 | `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken             |
 | `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                                  |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`               |

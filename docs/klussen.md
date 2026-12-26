@@ -469,9 +469,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Gras zonder donkere vegen.** (Claude). Sprieten maken geen hoekschaduw meer en hun donkere voet valt verderop
   weg. Het gras is nu egaal groen, zonder zwarte strepen en gaten. Bestanden: `src/beeld.js`, `src/groen.js`,
   `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/zuidrand`, sinds 26-12-2026) **Erven aan de zuidrand zijn helemaal betegeld.** Bijvoorbeeld
-  bij x -774, y -1000: op de luchtfoto ligt daar gras, zand en een vijver, in het spel zestig meter stoeptegels met gras erdoor.
-  `bouw/erffoto.py` leest de foto maar tot y -920. Bestanden: `bouw/erffoto.py`, `bouw/tuin.py`, `public/data`.
+- `Afgerond` **Erven aan de zuidrand zijn helemaal betegeld.** Het lag niet alleen aan de zuidkant: rondom het dorp werd elk erf
+  net buiten de kaart één tegelvloer, samen bijna zes hectare. De luchtfoto wordt nu rondom 150 meter verder gelezen. De vijver, de
+  paardenbak en de longeerbak in het zuiden zijn met de hand van de foto overgetrokken. Bestanden: `bouw/erffoto.py`,
+  `bouw/hoogte.py`, `bouw/tuin.py`, `bouw/wegsoort.py`, `bouw/zuidrand.py`, `test/zuidrand.mjs` (Claude).
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.

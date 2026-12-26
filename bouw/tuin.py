@@ -3,6 +3,7 @@
 import sportpark
 import volkstuin
 import werf
+import zuidrand
 from bodem import *
 
 GAZON = []
@@ -296,7 +297,9 @@ def hekje(a, b, h, c):
 
 # ---- wat er op de luchtfoto op het erf ligt, zie erffoto.py ----
 FIJN = 0.25
+EX, EY = X0 - RUIM, Y0 - RUIM  # hier beginnen de kaarten van erffoto.py en hoogte.py
 EK = cv2.imread(BRON + "/erf.png", 0)  # 1 bestrating, 2 gras, 3 border, vanaf 10 een plant met zijn hoogte
+zuidrand.teken(EK, EX, EY, FIJN)
 EP = np.where(EK >= 10, (EK - 10.0) / 10, 0)
 _rond = lambda m: cv2.blur(m.astype(np.float32), (9, 9))
 _gras = (EK == 2) | ((EK >= 10) & (_rond(EK == 2) > _rond(EK == 3) + _rond(EK == 1)))  # een struik midden in het gras
@@ -316,8 +319,8 @@ FK = lin(FK / 255.0)
 def erf(R, x, y):
     """waarde van een kaart van erffoto.py op deze punten"""
     return R[
-        np.clip(((np.asarray(y) - Y0) / FIJN).astype(int), 0, R.shape[0] - 1),
-        np.clip(((np.asarray(x) - X0) / FIJN).astype(int), 0, R.shape[1] - 1),
+        np.clip(((np.asarray(y) - EY) / FIJN).astype(int), 0, R.shape[0] - 1),
+        np.clip(((np.asarray(x) - EX) / FIJN).astype(int), 0, R.shape[1] - 1),
     ]
 
 
@@ -326,12 +329,12 @@ def vlak(g, R, klein=2.5):
     if g.is_empty or g.area < klein:
         return Polygon()
     a, b, c, d_ = g.bounds
-    i0, j0 = max(0, int((a - X0) / FIJN) - 2), max(0, int((b - Y0) / FIJN) - 2)
-    m = R[j0 : int((d_ - Y0) / FIJN) + 4, i0 : int((c - X0) / FIJN) + 4]
+    i0, j0 = max(0, int((a - EX) / FIJN) - 2), max(0, int((b - EY) / FIJN) - 2)
+    m = R[j0 : int((d_ - EY) / FIJN) + 4, i0 : int((c - EX) / FIJN) + 4]
     if not m.size or not m.any():
         return Polygon()
     P_, boven = cv2.findContours(m.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
-    los = lambda q: q[:, 0] * FIJN + (X0 + (i0 + 0.5) * FIJN, Y0 + (j0 + 0.5) * FIJN)
+    los = lambda q: q[:, 0] * FIJN + (EX + (i0 + 0.5) * FIJN, EY + (j0 + 0.5) * FIJN)
     vol, gat = [], []
     for q, h in zip(P_, boven[0]):
         if len(q) > 5:
@@ -346,7 +349,7 @@ def bestrating(g):
     a, b, c, d_ = g.bounds
     xx, yy = np.meshgrid(np.arange(a + 0.3, c, 0.7), np.arange(b + 0.3, d_, 0.7))
     k = shapely.contains_xy(g, xx, yy)
-    i, j = (xx[k] - X0).astype(int), (yy[k] - Y0).astype(int)
+    i, j = (xx[k] - EX).astype(int), (yy[k] - EY).astype(int)
     q = (i >= 0) & (j >= 0) & (i < FK.shape[1]) & (j < FK.shape[0])
     i, j = i[q], j[q]
     P_ = FK[j, i][FK_VOL[j, i]] if len(i) else np.zeros((0, 3))
@@ -552,8 +555,8 @@ EH = cv2.imread(BRON + "/erfhoogte.png", 0)
 def afscheiding(S_, n):
     """per punt van een erfgrens (soort, hoogte, breedte); soort 0 = open, 1 = laag, 2 = hoog, 3 = niet te zien"""
     k = lambda P_: EH[
-        np.clip(((P_[:, 1] - Y0) / RES).astype(int), 0, EH.shape[0] - 1),
-        np.clip(((P_[:, 0] - X0) / RES).astype(int), 0, EH.shape[1] - 1),
+        np.clip(((P_[:, 1] - EY) / RES).astype(int), 0, EH.shape[0] - 1),
+        np.clip(((P_[:, 0] - EX) / RES).astype(int), 0, EH.shape[1] - 1),
     ]
     Z = np.stack([k(S_ + n * o) for o in np.arange(-1.25, 1.3, 0.25)]).astype(float) / 10
     dicht = (Z[4:7] > 25).any(0)
@@ -819,11 +822,11 @@ def struiken():
     """van hoog naar laag: elke struik houdt zijn eigen plek vrij; heggen langs de erfgrens staan er al"""
     r = np.random.default_rng(5)
     J, I = np.nonzero((EP > 0) | ((EK == 3) & (EB > 0)))
-    x, y = X0 + (I + 0.5) * FIJN, Y0 + (J + 0.5) * FIJN
+    x, y = EX + (I + 0.5) * FIJN, EY + (J + 0.5) * FIJN
     heg = cv2.dilate(COL, np.ones((3, 3), np.uint8))
     kroon = np.zeros(EK.shape, np.uint8)  # wat bij een boom hoort die er al staat
     for x_, y_, h_, r_ in json.load(open(BRON + "/bomen.json"))["los"]:
-        cv2.circle(kroon, (int((x_ - X0) / FIJN), int((y_ - Y0) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
+        cv2.circle(kroon, (int((x_ - EX) / FIJN), int((y_ - EY) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
     k = ((kroon[J, I] == 0) | (EP[J, I] < 1.5)) & (hs(heg, x, y) == 0) & (hs(GB, x, y) == 0) & (hs(SO, x, y) == 8)
     I, J, x, y = I[k], J[k], x[k], y[k]
     laag = EP[J, I] == 0  # in de zomer groen, maar te laag om te meten: vaste planten
@@ -856,5 +859,6 @@ struiken()
 sportpark.leg(globals())
 volkstuin.leg(globals())
 werf.leg(globals())
+zuidrand.leg(globals())
 if __name__ == "__main__":
     BK.schrijf(B + "dorp")

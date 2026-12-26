@@ -1,5 +1,5 @@
 """Wat er nu echt op elk erf ligt: bestrating, gras, borders en planten met hun hoogte, naar bronnen/erf.png.
-En de kleur van de bestrating per meter, naar bronnen/erfkleur.png.
+En de kleur van de bestrating per meter, naar bronnen/erfkleur.png. Beide beginnen RUIM meter buiten de hoek van het dorp.
 
 python bouw/erffoto.py        ophalen en uitlezen, een paar minuten
 
@@ -20,14 +20,14 @@ KLEUR = ("luchtfotorgb", "2026_orthoHR")
 INFRA = ("luchtfotocir", "2026_orthoHRIR")
 ZOMER = ("luchtfotocir", "2025_ortho25IR")
 VAK, PM = 205, 5  # meter per uitsnede, punten per meter
-WX, WY, NI, NJ = -1380, -920, 10, 7
+WX, WY, NI, NJ = -1380 - 205, -920 - 205, 12, 9  # ook een vak rondom: erven op de rand lopen door
 FIJN = 0.25  # meter per punt van bronnen/erf.png
 STEEN, GRAS, BORDER, PLANT = 1, 2, 3, 10  # een plant is 10 plus de hoogte in decimeters
 
 
 def uitsnede(a):
     (dienst, laag), i, j = a
-    f = os.path.join(WERK, "erf", laag, f"{i}_{j}.jpg")
+    f = os.path.join(WERK, "erf", laag, f"{i - 1}_{j - 1}.jpg")
     if not os.path.exists(f):
         os.makedirs(os.path.dirname(f), exist_ok=True)
         x, y = 141150 + WX + i * VAK, 463360 + WY + j * VAK
@@ -41,15 +41,15 @@ def uitsnede(a):
 
 
 def foto(laag):
-    """het hele dorp op FIJN, rij 0 is het zuiden, kleuren rood groen blauw van 0 tot 1"""
+    """het hele dorp met RUIM meter eromheen op FIJN, rij 0 is het zuiden, kleuren rood groen blauw van 0 tot 1"""
     lijst = [(laag, i, j) for i in range(NI) for j in range(NJ)]
     with ThreadPoolExecutor(4) as e:
         T_ = list(e.map(uitsnede, lijst))
     F = np.vstack([np.hstack([T_[i * NJ + j] for i in range(NI)]) for j in range(NJ)])
     F = cv2.GaussianBlur(F, (0, 0), 0.55)
     s = FIJN * PM
-    M_ = np.array([[s, 0, (X0 - WX) * PM + s / 2 - 0.5], [0, s, (Y0 - WY) * PM + s / 2 - 0.5]])
-    n = (round((X1 - X0) / FIJN), round((Y1 - Y0) / FIJN))
+    M_ = np.array([[s, 0, (X0 - RUIM - WX) * PM + s / 2 - 0.5], [0, s, (Y0 - RUIM - WY) * PM + s / 2 - 0.5]])
+    n = (round((X1 - X0 + 2 * RUIM) / FIJN), round((Y1 - Y0 + 2 * RUIM) / FIJN))
     return cv2.warpAffine(F, M_, n, flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP).astype(np.float32) / 255
 
 
@@ -60,10 +60,10 @@ def blad(F):
 
 
 def lees():
-    vol = lambda gs: cv2.resize(raster(gs), None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST) > 0
+    vol = lambda gs: cv2.resize(raster(gs, rand=RUIM), None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST) > 0
     erf = vol([g.buffer(0.5) for g in ERF])
     huis = vol([p.fp for p in PN])
-    H = cv2.resize(kaart(), None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR)
+    H = cv2.resize(kaart(rand=RUIM), None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR)
     voor, zomer = blad(foto(INFRA)), blad(foto(ZOMER))
     F = foto(KLEUR)
     np.savez(os.path.join(WERK, "erf", "tussen.npz"), voor=voor, zomer=zomer, H=H, F=F, erf=erf, huis=huis)
