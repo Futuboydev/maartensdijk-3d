@@ -375,7 +375,7 @@ const grasVert =
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
-    out vec4 vRt; // riet: plek op het kaartje in meters, hoogte, en eigen toeval; 0 = gewoon gras
+    out vec4 vRt; // riet: plek op het kaartje in meters, hoogte, en eigen toeval; onder 0 = pol in het bos, plek van 0 tot 1; 0 = gewoon gras
     uniform sampler2D tVlak,tZonB;
     uniform float uBuiten;
     // land rond het dorp: weiland, waar de foto groen is en geen weg of sloot ligt
@@ -454,9 +454,10 @@ const grasVert =
       } else if(g>11.5){
         // groepjes: smal en rechtop, met kale plekken ertussen
         float ja=step(g>12.5?.74:.56,r2)*step(.42,rand(floor(b*.45)))*(1.-uJaar.z); // onder de sneeuw niet te zien
-        w0=mix(.20,.36,r)*ja;
-        h0=.5*mix(.40,.78,r)*ja;
-        tint=mix(vec3(2.4,1.8,1.35),vec3(3.1,2.1,1.6),r3);
+        w0=mix(.34,.62,r)*ja;
+        h0=.5*mix(.62,1.10,r)*ja;
+        // de meeste zijn groen, een enkele is al stro
+        tint=r3>.80?vec3(2.3,1.65,1.25):mix(vec3(1.25,1.20,.95),vec3(1.75,1.50,1.10),r3);
       }
       if(g==7.){
         w0=mix(.6,.95,r);
@@ -549,7 +550,7 @@ const grasVert =
         float cx=cel<1.5?0.:cel<3.5?1.:3.,cy=cel<3.5?2.:5.,hf=mod(cel,2.);
         vU=vec2((cx+position.x*sx*.975+.5)*.25,(cy+.5*hf+.498-position.y*.462)/6.);
       }
-      vRt=g>13.5?vec4((position.x+.5)*br,position.y*h,h,r+position.z*.31+.01):vec4(0.);
+      vRt=g>13.5?vec4((position.x+.5)*br,position.y*h,h,r+position.z*.31+.01):g>11.5?vec4(position.x+.5,position.y,h,-.01-r-position.z*.31):vec4(0.);
       if(h<.012)p.y=-99.;
       vec3 o0=vec3(b.x,max(y0,0.)+.10,b.y);
       float zl=gebouwschaduw(o0,vec3(0.))*smoothstep(.02,.85,boomschaduw(o0));
@@ -663,7 +664,18 @@ const grasFrag =
       if(!rt&&ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
       float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
       vec4 t=rt?riet(vRt.xy,vRt.z,vRt.w):texture(tBlad,vU,LB);
-      if(rt?t.a<.06+.88*ign(gl_FragCoord.xy):t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
+      if(rt?t.a<.06+.88*ign(gl_FragCoord.xy):vRt.w<0.?false:t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
+      if(vRt.w<0.){
+        // een pol in het bos: sprieten uit een punt, die uitwaaieren en opzij doorbuigen
+        float x=vRt.x*2.-1.,y=vRt.y,dek=0.,n=vRt.w;
+        for(int i=0;i<9;i++){
+          float f=(float(i)+.5)/4.5-1.,q=toeval(float(i)*7.3+floor(n*997.)),top=(.62+.38*q)*(1.-.38*f*f),u=y/top;
+          if(u>1.)continue;
+          float m=f*(.10+.42*u+.46*u*u)+(q-.5)*.18*u;
+          dek=max(dek,halm(x-m,.055*(1.-.85*u),max(fwidth(x),.002)));
+        }
+        if(dek<.10+.80*ign(gl_FragCoord.xy))discard;
+      }
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
