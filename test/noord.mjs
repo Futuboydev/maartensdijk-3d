@@ -440,6 +440,27 @@ assert.ok(
   boven.every(([licht, ruw]) => licht > 0.86 && licht < 1.15 && ruw < 0.12),
   'Het gras klopt niet van bovenaf: ' + JSON.stringify(boven),
 );
+// te voet zitten er geen zwarte groeven in het gras: hoeveel beeldpunten zijn veel donkerder dan de rest op die hoogte
+const groef = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  M.B.leeg = true;
+  for (let i = 0; i < 40; i++) M.teken(-1300, 3, 1100, (-40 * Math.PI) / 180, -0.21, 0, { fov: 55 });
+  const b = M.b,
+    A = new Uint8Array(b * M.h * 4);
+  gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let zwart = 0,
+    n = 0;
+  for (let y = Math.floor(M.h * 0.2); y < M.h * 0.5; y++) {
+    const r = [];
+    for (let x = 0; x < b; x++) r.push(A[(y * b + x) * 4 + 1]);
+    const m = r.reduce((a, c) => a + c) / b;
+    zwart += r.filter((g) => g < m * 0.8).length;
+    n += b;
+  }
+  return +(zwart / n).toFixed(4);
+});
+console.log('deel van het gras dat een donkere groef is', groef);
+assert.ok(groef < 0.015, 'Er zitten donkere groeven in het gras: ' + groef);
 // in de winter is de wei om je heen even wit als verderop: het korte gras ligt onder de sneeuw
 const sneeuw = await p.evaluate(() => {
   const gl = M.R.getContext();

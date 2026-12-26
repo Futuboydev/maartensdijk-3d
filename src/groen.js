@@ -1,4 +1,5 @@
 // Bomen (3 niveaus), struiken, heggenrand en gras
+import { GRAS } from './beeld.js';
 import { DEN, MAAT as DENMAAT, den } from './den.js';
 import { dunner } from './dunner.js';
 import * as T from 'three';
@@ -666,13 +667,15 @@ const grasFrag =
         vh=mix(.18,1.,smoothstep(.0,.75,vRt.y/max(vRt.z,.1)));
         a=mix(t.rgb*(.85+.3*fract(vRt.w*7.)),SNEEUW,uJaar.z*smoothstep(.80,1.,vRt.y/max(vRt.z,.1))*.45);
       }
+      // verderop zou een donkere voet een zwarte groef worden, overal waar een pol ontbreekt
+      if(!rt)vh=mix(vh,.49,.66*smoothstep(2.,9.,distance(vP,uOog)));
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
       // een pol steekt uit de sneeuw: onderin is hij zo wit als de grond, naar boven zie je de bevroren sprieten
       c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),rt?0.:uJaar.z*mix(1.,.05,smoothstep(.0,.30,vH)));
-      c=mix(c,vB.rgb*mix(.75+.4*vh,1.14+.1*(vh-.5),smoothstep(2.2,5.,uOog.y)),vB.w*(1.-.8*uJaar.z));
-      o=vec4(klaar(c*PI1,vP),1.);
+      c=mix(c,vB.rgb*mix(.72+.39*vh,1.03+.1*(vh-.5),smoothstep(2.2,5.,uOog.y)),vB.w*(1.-.8*uJaar.z));
+      o=vec4(klaar(c*PI1,vP),1.-${GRAS}./255.);
     }
   `;
 const diepBlad = [
