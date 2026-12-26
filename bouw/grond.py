@@ -24,7 +24,7 @@ for (f, fy, pl, h), t, c in bgt["wegdeel"]:
         continue
     pl = pl or ""
     if f == "fietspad":
-        T.append(("fiets", g, "asfalt_rood", None, 0))
+        T.append(("fiets", g, "tegels" if fy == "open verharding" else "asfalt_rood", None, 0))
     elif f == "voetpad":
         T.append(
             (
