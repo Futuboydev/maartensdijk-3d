@@ -257,6 +257,8 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Aan het werk` (Claude, branch `claude/bospad`, sinds 26-12-2026) **Bospaden van klinkers, en strepen die in de schaduw oplichten.**
+  In het bos zijn paden van grind en zand. Bestanden: `bouw/wegsoort.py`, `src/strepen.js`, `public/data/*_soort.bin`.
 - `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
   oorzaak zat dieper: ten noorden van het dorp kreeg het gras wel schaduw van bomen en huizen, maar de grond niet. Nu allebei
   (`src/omgeving.js`, `src/groen.js`). Controle in `test/noord.mjs`.
@@ -478,6 +480,8 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude) **Meerijden als reiziger in de trein.** Stap op het perron in als de deuren open zijn en ga bij het raam zitten.
   Je rijdt langs het dorp, stapt aan het eind van het spoor vanzelf over op de trein terug en kunt bij het station weer uitstappen.
   Test: `node test/reiziger.mjs`. Bestanden: `src/coupe.js`, `src/reisbezoek.js`. Nog niet door mensen gespeeld.
+- `Aan het werk` (Claude, branch `claude/reiziger`, sinds 26-12-2026) **Meerijden als reiziger in de trein.** Stap op het perron in, ga
+  bij het raam zitten en kijk naar buiten. Bestanden: `src/coupe.js`, `src/reisbezoek.js`, `src/trein.js`, `src/app.js`.
 - `Afgerond` (Claude) **De stoptrein stopt bij station Hollandsche Rading.** De korte trein stopt, de lange rijdt door. De deuren gaan
   open, je kijkt het halletje in, reizigers stappen uit en in, en later komen er nieuwe het perron op. Ook als je zelf rijdt.
   Test: `node test/halte.mjs`. Bestanden: `src/halte.js`, `src/trein.js`, `src/machinist.js`. Het geluid is nog niet beluisterd.
