@@ -42,19 +42,27 @@ export const STOF = `
   uniform float uStof;
   ${tabel('WEGL', WEGLAAG)}
   ${tabel('TERL', TERREINLAAG)}
-  // de vier vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
+  float stofnr(ivec2 j,bool n,bool tuin){
+    int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
+    return tuin?TERL[min(w>>4,14)]:WEGL[w&7];
+  }
+  // de vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
   float stof(vec2 b,bool n,bool tuin){
     ivec2 maat=textureSize(tStof,0);
     vec2 q=b*float(maat.x)-.5,f=fract(q);
     ivec2 p=ivec2(floor(q));
-    vec4 s,g=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
-    for(int i=0;i<4;i++){
-      ivec2 j=clamp(p+ivec2(i&1,i>>1),ivec2(0),maat-1);
-      int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
-      s[i]=tuin?TERL[min(w>>4,14)]:WEGL[w&7];
+    vec4 s;
+    #define VAKJE(d) stofnr(clamp(p+d,ivec2(0),maat-1),n,tuin)
+    for(int i=0;i<4;i++)s[i]=VAKJE(ivec2(i&1,i>>1));
+    if(s.x==s.y&&s.z==s.w&&s.x==s.z)return s.x;
+    // alleen langs een rand tellen er zestien mee
+    vec4 w=vec4(0.),gx=vec4(-1.,0.,1.,2.)-f.x,gy=vec4(-1.,0.,1.,2.)-f.y;
+    gx=exp(-.78*gx*gx);
+    gy=exp(-.78*gy*gy);
+    for(int i=0;i<16;i++){
+      int x=i&3,y=i>>2;
+      w+=gx[x]*gy[y]*vec4(equal(s,vec4(VAKJE(ivec2(x-1,y-1)))));
     }
-    vec4 w=vec4(0.);
-    for(int i=0;i<4;i++)w[i]=dot(g,vec4(equal(s,vec4(s[i]))));
     float m=max(max(w.x,w.y),max(w.z,w.w));
     return w.x==m?s.x:w.y==m?s.y:w.z==m?s.z:s.w;
   }
@@ -141,7 +149,9 @@ const frag =
       }
       float groen=smoothstep(.0,.25,(a.g-max(a.r,a.b))/a.g);
       if(dicht>0.){
-        vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/vec3(.099,.075,.048);
+        // alleen de sprieten en korrels: van de vlekken in het plaatje zou je zien dat het zich herhaalt
+        vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/mix(vec3(.100,.150,.025),textureLod(tLaag,vec3(x*vec2(.5,-.5),22.),4.).rgb,.85),
+          s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/mix(vec3(.099,.075,.048),textureLod(tLaag,vec3(x*vec2(.4,-.4),24.),4.).rgb,.85);
         a*=mix(vec3(1.),mix(s,g,groen),dicht);
       }
       // zelfde groen als in het dorp, anders zie je de dorpsrand als een naad
@@ -181,7 +191,8 @@ const frag =
         rijbaan=weg;
       }
       a*=.86+.28*(n1*.6+n2*.4);
-      a*=mix(1.,.80+.40*n3,smoothstep(700.,60.,ds)*.6);
+      // twee keer dezelfde ruis, gedraaid en op een andere maat: dan zie je geen ruitjes
+      a*=mix(1.,.80+.20*(n3+texture(tRuis,mat2(.77,.64,-.64,.77)*x*.173).b),smoothstep(700.,60.,ds)*.6);
       vec3 up=vec3(0.,1.,0.);
       // bos op de foto is van boven gezien donker, van opzij vang je de verlichte kronen
       float l=dot(a,vec3(.3,.6,.1)),bos=smoothstep(.085,.045,l)*groen*smoothstep(500.,1500.,ds);
@@ -197,11 +208,14 @@ const frag =
         groen*=1.-s;
       }
       a*=1.-.24*uRegen;
+      // dichtbij de schaduw van bomen en huizen van dit moment, verderop die uit de kaart; in het noorden is er geen kaart
+      float open=.62+.38*bz;
+      if(max(k,kn)>0.&&ds<180.)bz=mix(bz,nabijschaduw(vP,up,bz),max(k,kn));
       float zon=voerschaduw(vP,0.)*bz;
       // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
       vec3 K=(vP-uOog)/ds;
       float te=max(dot(K,uZon),0.);
-      vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP)*(.62+.38*bz));
+      vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP)*open);
       c+=a*vec3(2.5,2.3,1.)*EZ*zon*(.03+te*te*.20)*.7*groen;
       c=(c+a*kunstlicht(vP,up))*PI1;
       // open water spiegelt de lucht

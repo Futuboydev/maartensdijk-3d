@@ -262,6 +262,21 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Afgerond` **De lange bungalow aan de Tolakkerweg zoals op de foto.** De voortuin is met de hand ingetekend: een oprit van rode
+  klinkers naar achteren, een pad naar de deur, gazon, een donker muurtje met twee penanten, berken en een gele struik
+  (`bouw/voortuin.py`). De gevel heeft donkere vakken naast de ramen en een brede grijze goot. Fietspaden die volgens de kaart
+  van losse stenen zijn, zijn nu van tegels in plaats van asfalt.
+- `Afgerond` **Bospaden van klinkers, en strepen die in de schaduw oplichten.** Paden door het bos zijn van grind, zoals op de
+  luchtfoto. Dat geldt waar de kaart alleen "open verharding" zegt en er bos omheen staat (`bouw/wegsoort.py`). Witte strepen
+  krijgen de schaduw van bomen en huizen (`src/strepen.js`). Controle in `test/noord.mjs`.
+- `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
+  oorzaak zat dieper: ten noorden van het dorp kreeg het gras wel schaduw van bomen en huizen, maar de grond niet. Nu allebei
+  (`src/omgeving.js`, `src/groen.js`). Controle in `test/noord.mjs`.
+- `Afgerond` **Klinkers en plantvakken midden in de polder.** Een smal erf ver van een gebouw is nu een grindpad. Randen in
+  tuinen en van paden zijn glad in plaats van een zaagtand van hele meters (`src/omgeving.js`), en onder dichte bomen wennen
+  je ogen aan het donker (`src/motor.js`). Controle in `test/noord.mjs`.
+- `Afgerond` **Blauwe voegen in witte muren.** Buiten het dorp is een witte muur nu wit, ook tussen de stenen. Op grijze en gele
+  muren telt van de tekening alleen licht en donker (`src/buiten.js`). Controle in `test/noord.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
   vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
@@ -390,7 +405,10 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Codex voor Wim, branch `codex/pandcontrole`, sinds 26-12-2026) **Controleer en vul ontbrekende panden aan met BAG en dakhoogtes.** Begin bij de Bantamlaan. Controleer de bestaande geometrie en handmatige correcties vóór toevoeging.
+- `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
+  Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
+- `Nieuw` **Overige pandverschillen nalopen.** Controleer de 25 andere mogelijke toevoegingen en acht mogelijke sloopgevallen
+  eerst met recente luchtfoto’s, de gebouwde hoogtekaart en de handmatige correcties in `bouw/anders.py`.
 
 - `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
   omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.
@@ -448,8 +466,22 @@ een geclaimde taak eruit:
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
   meer. Op heggen buiten het dorp blijft sneeuw liggen, en ze zijn in de zomer minder fel. Bestanden: `src/groen.js`,
   `src/buiten.js`, `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/riet`, sinds 26-12-2026) **Riet langs de sloten.** Het riet lijkt op losse gele stippen.
-  Maak er stengels met blad en pluimen van, dicht op elkaar langs de waterkant. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Riet langs de sloten.** (Claude). Stengels met afhangend blad en pluimen, dicht op elkaar langs de waterkant. In de
+  herfst en winter wordt het strogeel en blijft het staan. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Gras van bovenaf.** (Claude). Vanuit de trekker, de camera achter de auto en de helikopter zie je nu gewoon gras en
+  geen donkere takjes, en de grond verderop herhaalt zich niet meer. Bestanden: `src/groen.js`, `src/omgeving.js`,
+  `test/noord.mjs`.
+- `Afgerond` **Sneeuw op de wei zonder grijze plekken.** (Claude). Kort gras ligt nu onder de sneeuw en hier en daar steekt een
+  gele pol uit. Van bovenaf is de wei egaal wit. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Gras zonder donkere vegen.** (Claude). Sprieten maken geen hoekschaduw meer en hun donkere voet valt verderop
+  weg. Het gras is nu egaal groen, zonder zwarte strepen en gaten. Bestanden: `src/beeld.js`, `src/groen.js`,
+  `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/zuidrand`, sinds 26-12-2026) **Erven aan de zuidrand zijn helemaal betegeld.** Bijvoorbeeld
+  bij x -774, y -1000: op de luchtfoto ligt daar gras, zand en een vijver, in het spel zestig meter stoeptegels met gras erdoor.
+  `bouw/erffoto.py` leest de foto maar tot y -920. Bestanden: `bouw/erffoto.py`, `bouw/tuin.py`, `public/data`.
+- `Aan het werk` (Claude, branch `claude/bospollen`, sinds 26-12-2026) **Graspollen in het bos.** Nu zijn het felgele blokjes met een
+  rechte bovenkant. Maak er echte pollen van: smal onderin, uitwaaierend en met losse sprieten. Bestanden: `src/groen.js`,
+  `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -464,6 +496,15 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
+- `Afgerond` (Claude) **Meerijden als reiziger in de trein.** Stap op het perron in als de deuren open zijn en ga bij het raam zitten.
+  Je rijdt langs het dorp, stapt aan het eind van het spoor vanzelf over op de trein terug en kunt bij het station weer uitstappen.
+  Test: `node test/reiziger.mjs`. Bestanden: `src/coupe.js`, `src/reizigers.js`, `src/reisbezoek.js`. Nog niet door mensen gespeeld.
+- `Afgerond` (Claude) **De stoptrein stopt bij station Hollandsche Rading.** De korte trein stopt, de lange rijdt door. De deuren gaan
+  open, je kijkt het halletje in, reizigers stappen uit en in, en later komen er nieuwe het perron op. Ook als je zelf rijdt.
+  Test: `node test/halte.mjs`. Bestanden: `src/halte.js`, `src/trein.js`, `src/machinist.js`. Het geluid is nog niet beluisterd.
+- `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
+  door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
+  Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
 - `Afgerond` (Claude) **Zelf de trein rijden.** Kies in Meer "Zelf de trein rijden", of druk op E op het perron. Je rijdt langs het
   dorp of vanuit Hilversum naar station Hollandsche Rading, met gas, rem, fluit en een kijkje van buiten. De overweg gaat voor je
   dicht. Je verdient sterren met goed stoppen, precies stoppen en op tijd zijn. Het station heeft nu de twee echte perrons, waar je
@@ -476,7 +517,7 @@ een geclaimde taak eruit:
   plek waar het haksel in moet. Bij `Hakselaar` zet je de standen in `wil`, richt je de pijp met `richt(x, z)` en geeft
   `straal` waar het haksel uitkomt. De hakselaar heeft geen eigen bewegingsnummer, want er is er geen meer vrij. Bestanden:
   `bouw/hakselaar.py`, `bouw/gelekipper.py`, `src/hakselaar.js`, `src/gelekipper.js`, `test/oogstmachines.mjs`.
-- `Nieuw` **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
+- `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
   zet ze erbij in `dev/werktuigen.js`.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).

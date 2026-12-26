@@ -78,7 +78,9 @@ export class Machinist {
       wil = i.nood || i.rem || eind || this.fase === 'perron' ? -Math.max(i.rem, eind || i.nood ? 1 : 0, 0.7) : i.gas;
     this.hendel += klem(wil - this.hendel, -HANDEL * dt, HANDEL * dt);
     t.gas = Math.max(0, this.hendel);
-    if (rest < 1) return 0;
+    // met open deuren rijdt hij niet weg
+    t.open = this.fase === 'perron';
+    if (rest < 1 || t.deur > 0) return 0;
     const a = i.nood ? -NOOD : kracht(t.v, this.hendel),
       v = klem(t.v + a * dt, 0, TOP);
     return a < 0 && v < 0.02 ? 0 : v;
@@ -118,6 +120,8 @@ export class Machinist {
   }
   /** weg van het perron, zonder opdracht */
   verder() {
-    if (this.fase === 'perron') this.fase = 'vrij';
+    if (this.fase !== 'perron') return;
+    this.fase = 'vrij';
+    this.t.geweest = true;
   }
 }

@@ -192,7 +192,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snelweg.js`                | Verkeer op de A27, dat remt voor wie er rijdt, en het geluidsscherm                                                |
 | `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij                          |
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
-| `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                                 |
+| `trein.js`                  | Treinen en de overwegen: Dorpsweg en Hollandsche Rading                                                            |
+| `halte.js`                  | De stoptrein stopt bij het station: remmen, deuren, reizigers erin en eruit; geen beeld                            |
+| `coupe.js`                  | Het rijtuig van binnen: banken, ramen, deuren en zon door het raam                                                 |
+| `reizigers.js`              | De andere reizigers in het rijtuig                                                                                 |
+| `reisbezoek.js`             | Meerijden als reiziger: instappen, van kant wisselen, overstappen en uitstappen                                    |
 | `perron.js`                 | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
 | `machinist.js`              | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |
 | `cabine.js`                 | De cabine van binnen, met het scherm op het dashboard                                                              |
@@ -235,6 +239,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                           |
 | `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                         |
 | `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                |
+| `voortuin.py`                        | De voortuin van de bungalow aan de Tolakkerweg, met de hand ingetekend                        |
 | `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken             |
 | `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                                  |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`               |
@@ -336,6 +341,7 @@ Een huis aanpassen gaat zo:
   komt in `src/engels.js`.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
+- `node test/voortuin.mjs` kijkt of de oprit en het pad van de bungalow aan de Tolakkerweg vrij zijn en het muurtje dicht is.
 - `node test/rotonde.mjs` speelt een kwartier verkeer op de Tolakkerweg na. Met `beeld` erachter maakt hij beelden in
   `werk/rotonde_*.jpg`.
 - `node test/maaien.mjs` maait met de maaier een baan en het hele weiland, en koppelt hem daarna aan en af als bezoeker. Met
@@ -375,6 +381,12 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/reiziger.mjs` stapt in de trein, rijdt langs het dorp en terug, en stapt bij het station weer uit. `MOB=1` is de telefoon. Met
+  `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`.
+- `node test/halte.mjs` kijkt of de stoptrein op zijn plek stopt en of de reizigers in- en uitstappen. Met `beeld` erachter komen er
+  beelden in `werk/halte_*.jpg`.
+- `node test/overweg.mjs` kijkt of het verkeer bij station Hollandsche Rading voor de trein wacht. Met `beeld` erachter komen er
+  beelden in `werk/overweg_*.jpg`.
 - `node test/machinist.mjs` rijdt beide treinritten, stopt bij het perron, loopt daar rond en schiet er ook een keer voorbij.
   `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
 - `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de

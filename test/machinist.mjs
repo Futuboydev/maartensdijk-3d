@@ -104,6 +104,31 @@ assert.ok((beeld || u.max > 30) && Math.abs(u.over) < 4 && u.tijd < u.mag);
 await p.waitForSelector('#treinuit[open]');
 assert.equal(await p.textContent('#tn_kop'), 'Perfect gestopt!');
 await foto('uitslag');
+// de deuren gaan open, en met gas erop rijdt hij pas weg als ze weer dicht zijn
+const deur = await p.evaluate(() => {
+  const { TM, V, S } = __md,
+    t = TM.rit.t,
+    tik = (n) => {
+      for (let i = 0; i < n * 30; i++) V.tik(1 / 30, null, []);
+    };
+  tik(3);
+  const uit = { open: t.deur, los: 0, in: V.trein.halte.mensen[t.b].filter((m) => m.fase === 'in').length };
+  const fase = TM.rit.fase;
+  TM.rit.verder();
+  TM.rit.in.gas = 1;
+  for (let i = 0; i < 90; i++) {
+    V.tik(1 / 30, null, []);
+    if (t.deur > 0 && t.v > 0) uit.los++;
+  }
+  uit.weg = t.v > 0 && t.deur === 0;
+  // terug naar hoe het was
+  TM.rit.in.gas = 0;
+  Object.assign(t, { v: 0, geweest: false });
+  TM.rit.fase = fase;
+  S.t.v = 0;
+  return uit;
+});
+assert.deepEqual(deur, { open: 1, los: 0, in: 5, weg: true });
 // verder rijden mag, maar eerst uitstappen op het perron
 await p.click('#tn_uit');
 await stap(3);
@@ -113,6 +138,19 @@ let op = await p.evaluate(() => {
   return { hoog: M.ophoging(S.x, S.z), z: S.z, op: !!V.trein.perron.op(S.x, S.z), rijdt: !!V.trein.stellen[1].rijd };
 });
 assert.ok(op.op && op.hoog > 1 && !op.rijdt, JSON.stringify(op));
+// de trein staat er nog met open deuren: dan kun je als reiziger mee, en daarna weer zelf rijden
+await p.evaluate(() => {
+  const { V } = __md;
+  for (let i = 0; i < 30 * 20 && !(V.trein.stellen[1].deur === 1); i++) V.tik(1 / 30, null, []);
+});
+await stap(2);
+await p.waitForSelector('#k_reis:not([hidden])');
+assert.equal(await p.locator('#k_trein:not([hidden])').count(), 0, 'twee knoppen over elkaar');
+await p.evaluate(() => {
+  const { V } = __md;
+  for (let i = 0; i < 30 * 60 && !(V.trein.stellen[1].v > 5); i++) V.tik(1 / 30, null, []);
+});
+await stap(2);
 await p.waitForSelector('#k_trein:not([hidden])');
 await stap(60);
 await foto('perron');

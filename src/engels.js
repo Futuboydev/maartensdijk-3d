@@ -38,6 +38,20 @@ export const EN = {
   'Je verdient €{0}. Saldo: €{1}': 'You earn €{0}. Balance: €{1}',
   'Je verdient €{0}.': 'You earn €{0}.',
   'Missie voltooid: balen afgeleverd. Je krijgt €{0}.': 'Mission complete: bales delivered. You receive €{0}.',
+  // meerijden in de trein
+  'Stap in de trein': 'Board the train',
+  'Andere kant': 'Other side',
+  'Goede reis! Veeg om rond te kijken. Met Andere kant ga je bij het andere raam zitten.':
+    'Have a good trip! Swipe to look around. Other side moves you to the other window.',
+  'Goede reis! Met C ga je bij het andere raam zitten, met Q stap je uit.':
+    'Have a good trip! Press C for the other window, Q to get off.',
+  'De trein wil nu niet mee. Probeer het later nog eens.': 'The train will not cooperate right now. Try again later.',
+  'Station Hollandsche Rading. Druk op Uitstappen, of blijf zitten.':
+    'Hollandsche Rading station. Press Get off, or stay seated.',
+  'Station Hollandsche Rading. Druk op E om uit te stappen, of blijf zitten.':
+    'Hollandsche Rading station. Press E to get off, or stay seated.',
+  'Eindpunt. Je zit nu in de trein terug naar Hollandsche Rading.':
+    'End of the line. You are now on the train back to Hollandsche Rading.',
   // zelf de trein rijden
   Fluit: 'Horn',
   Uitstappen: 'Get off',

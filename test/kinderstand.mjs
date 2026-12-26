@@ -54,8 +54,16 @@ await p.addInitScript(() => {
   localStorage.setItem('md_kw', '"laag"');
 });
 const foto = (n) => p.screenshot({ path: path.join(WERK, `kind_${MOB ? 'mob_' : ''}${n}.png`), timeout: 120000 }),
-  stap = async (n) => {
-    for (let i = 0; i < n; i++) await p.evaluate(() => __frame());
+  // blind: het spel loopt gewoon door, maar tekent niet. Zonder videokaart scheelt dat minuten
+  stap = async (n, blind) => {
+    for (let i = 0; i < n; i++)
+      await p.evaluate((blind) => {
+        const M = window.__md?.M,
+          teken = M?.teken;
+        if (blind) M.teken = () => {};
+        __frame();
+        if (blind) M.teken = teken;
+      }, blind);
   },
   wacht = (f) => p.waitForFunction(f, null, { timeout: 60000, polling: 100 }),
   // het enige wat een kind doet
@@ -119,11 +127,11 @@ for (const [soort, naam] of [
   // zonder gas gebeurt er niets
   const a = await plek();
   if (!lucht) {
-    await stap(6);
+    await stap(6, true);
     assert.ok(ver(a, await plek()) < 0.5, `${naam} rijdt weg zonder gas`);
   }
   await gas(true);
-  for (let i = 0; i < 60 && ver(a, await plek()) < 3; i++) await stap(2);
+  for (let i = 0; i < 60 && ver(a, await plek()) < 3; i++) await stap(2, true);
   assert.ok(ver(a, await plek()) >= 3, `${naam} komt niet van zijn plek met gas`);
   await stap(1);
   assert.equal(await p.isVisible('#ck_gas'), false);
@@ -153,7 +161,7 @@ for (const [soort, naam] of [
     await p.evaluate(() => {
       window.__stil = __md.S.vaart;
     });
-    for (let i = 0; i < 150 && (await p.evaluate(() => __md.S.vaart > 0.2)); i++) await stap(2);
+    for (let i = 0; i < 150 && (await p.evaluate(() => __md.S.vaart > 0.2)); i++) await stap(2, true);
     assert.ok(await p.evaluate(() => __md.S.vaart < 0.3), 'De fiets rolt niet uit');
     assert.ok(await p.isVisible('#ck_gas'));
     await p.click('#ck_stop');

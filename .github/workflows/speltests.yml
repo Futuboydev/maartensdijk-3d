@@ -35,7 +35,7 @@ jobs:
             tests: node test/daglicht.mjs
           - naam: Film, weiland en beeld
             bestand: beeld
-            tests: node test/trailer.mjs && node test/progressie.mjs && node test/machinist.mjs && node test/land.mjs && node test/driehoeken.mjs && node test/lak.mjs && node test/oogstmachines.mjs
+            tests: node test/trailer.mjs && node test/progressie.mjs && node test/land.mjs && node test/driehoeken.mjs && node test/lak.mjs && node test/oogstmachines.mjs
           - naam: Voertuigshop en missies
             bestand: winkel
             tests: node test/winkel.mjs
@@ -48,9 +48,9 @@ jobs:
           - naam: Race met alle voertuigen
             bestand: race2
             tests: node test/race2.mjs && node test/grapjes.mjs && node test/brandweer.mjs && node test/kantine.mjs && MOB=2 node test/kantine.mjs && node test/maartenskerk.mjs
-          - naam: Kinderstand van de race
+          - naam: Kinderstand van de race en treinen
             bestand: kinderstand
-            tests: node test/kinderstand.mjs && MOB=1 node test/kinderstand.mjs
+            tests: node test/kinderstand.mjs && MOB=1 node test/kinderstand.mjs && node test/overweg.mjs && node test/halte.mjs && node test/reiziger.mjs && MOB=1 node test/reiziger.mjs && node test/machinist.mjs
           - naam: Tegen elkaar racen
             bestand: samenrace
             tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs && node test/samenringen.mjs && MOB=1 node test/samenringen.mjs && node test/samenbal.mjs && MOB=1 node test/samenbal.mjs
