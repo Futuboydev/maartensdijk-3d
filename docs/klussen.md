@@ -257,6 +257,8 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Aan het werk` (Claude, branch `claude/bodemplant`, sinds 26-12-2026) **Blauwgroene plantjes buiten het dorp.** Gras en lage planten
+  krijgen de tint van de luchtfoto, en in de schaduw op die foto is die bijna blauw. Eén regel in `src/groen.js`, na `claude/sneeuwwei`.
 - `Afgerond` **Klinkers en plantvakken midden in de polder.** Een smal erf ver van een gebouw is nu een grindpad. Randen in
   tuinen en van paden zijn glad in plaats van een zaagtand van hele meters (`src/omgeving.js`), en onder dichte bomen wennen
   je ogen aan het donker (`src/motor.js`). Controle in `test/noord.mjs`.
