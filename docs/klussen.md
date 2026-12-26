@@ -257,6 +257,9 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Afgerond` **Bospaden van klinkers, en strepen die in de schaduw oplichten.** Paden door het bos zijn van grind, zoals op de
+  luchtfoto. Dat geldt waar de kaart alleen "open verharding" zegt en er bos omheen staat (`bouw/wegsoort.py`). Witte strepen
+  krijgen de schaduw van bomen en huizen (`src/strepen.js`). Controle in `test/noord.mjs`.
 - `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
   oorzaak zat dieper: ten noorden van het dorp kreeg het gras wel schaduw van bomen en huizen, maar de grond niet. Nu allebei
   (`src/omgeving.js`, `src/groen.js`). Controle in `test/noord.mjs`.
@@ -475,6 +478,8 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
+- `Aan het werk` (Claude, branch `claude/reiziger`, sinds 26-12-2026) **Meerijden als reiziger in de trein.** Stap op het perron in, ga
+  bij het raam zitten en kijk naar buiten. Bestanden: `src/coupe.js`, `src/reisbezoek.js`, `src/trein.js`, `src/app.js`.
 - `Aan het werk` (Claude, branch `claude/halte`, sinds 26-12-2026) **De stoptrein stopt bij station Hollandsche Rading.** Op het perron
   staan reizigers, maar elke trein rijdt door. Met deuren die opengaan en mensen die in- en uitstappen. Bestanden: `src/trein.js`,
   `src/perron.js`, `src/wandelbeeld.js`, `src/machinist.js`.
