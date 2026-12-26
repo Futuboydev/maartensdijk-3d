@@ -471,9 +471,9 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
-- `Aan het werk` (Claude, branch `claude/halte`, sinds 26-12-2026) **De stoptrein stopt bij station Hollandsche Rading.** Op het perron
-  staan reizigers, maar elke trein rijdt door. Met deuren die opengaan en mensen die in- en uitstappen. Bestanden: `src/trein.js`,
-  `src/perron.js`, `src/wandelbeeld.js`, `src/machinist.js`.
+- `Afgerond` (Claude) **De stoptrein stopt bij station Hollandsche Rading.** De korte trein stopt, de lange rijdt door. De deuren gaan
+  open, je kijkt het halletje in, reizigers stappen uit en in, en later komen er nieuwe het perron op. Ook als je zelf rijdt.
+  Test: `node test/halte.mjs`. Bestanden: `src/halte.js`, `src/trein.js`, `src/machinist.js`. Het geluid is nog niet beluisterd.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
