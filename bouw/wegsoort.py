@@ -98,6 +98,7 @@ def teken(west, noord, fijn):
 
 class Foto:
     def __init__(self, west, noord, map_):
+        import erfland
         import omgeving
 
         self.werk = omgeving.WERK
@@ -105,6 +106,7 @@ class Foto:
         self.west, self.noord, self.map = west, noord, map_
         self.t = {}
         m = cv2.imread(BRON + "/erfland.png", 0)[MAAT * [v[2] for v in VLAK.values()].index(map_) :][:MAAT]
+        self.huis = erfland.bij_huis(next(n for n, v in VLAK.items() if v[2] == map_))
         self.b = np.isin(m, (TERREIN["loofbos"], TERREIN["naaldbos"]))
 
     def heeft(self, P):
@@ -112,12 +114,14 @@ class Foto:
         return self.west < x < self.west + MAAT and self.noord - MAAT < y < self.noord
 
     def bos(self, P):
-        """welk deel van de grond tot twaalf meter naast dit vlak bos is"""
+        """welk deel van de grond tot twaalf meter naast dit vlak bos is; 0 als het langs gebouwen ligt"""
         p = (P - (self.west, self.noord)) * (1, -1)
         x, y = np.maximum(p.min(0).astype(int) - 14, 0)
         x1, y1 = np.minimum(p.max(0).astype(int) + 14, MAAT)
         m = np.zeros((max(y1 - y, 1), max(x1 - x, 1)), np.uint8)
         cv2.fillPoly(m, [np.round(p - (x, y)).astype(np.int32)], 1)
+        if (self.huis[y : y + len(m), x : x + m.shape[1]] & (m > 0)).sum() > 0.25 * m.sum():
+            return 0
         rond = (cv2.dilate(m, np.ones((25, 25), np.uint8)) > 0) & (m == 0)
         b = self.b[y : y + len(m), x : x + m.shape[1]]
         return b[rond].mean() if rond.any() else 0
