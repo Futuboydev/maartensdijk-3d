@@ -65,10 +65,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `torenkamer.js`             | De binnenkant van die toren in beeld (`Motor.zaal`); op de omloop zie je het gewone dorp                           |
 | `torenbezoek.js`            | Van de kerk de toren op en af, met knop, geluid en verrekijker                                                     |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                                      |
-| `daglicht.js`               | De spelklok en de stand van de zon, zonder beeld of knoppen                                                       |
-| `zon.js`                    | Lichtkleur, schaduwrichting en de dichtstbijzijnde lantaarns                                                      |
-| `dagkeuze.js`               | Tijdkeuze en klok in het menu, koppeling met het licht in de wereld                                               |
+| `daglicht.js`               | De spelklok en de stand van de zon, zonder beeld of knoppen                                                        |
+| `zon.js`                    | Lichtkleur, schaduwrichting en de dichtstbijzijnde lantaarns                                                       |
+| `dagkeuze.js`               | Tijdkeuze en klok in het menu, koppeling met het licht in de wereld                                                |
 | `seizoen.js`                | Lente, zomer, herfst en winter: vier getallen, en de kleur van gras, blad en sneeuw                                |
+| `jaarloop.js`               | Wanneer het volgende seizoen begint als de speler 'Automatisch' kiest; zonder beeld                                |
 | `regen.js`                  | Regen: één getal voor een grijze lucht, natte straten, plassen en kringen in het water                             |
 | `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
@@ -109,7 +110,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                                       |
 | `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                              |
-| `winkel.js`                 | Voertuigshop, aankoopbevestiging, missievoortgang en toegang tot voertuigen                                       |
+| `winkel.js`                 | Voertuigshop, aankoopbevestiging, missievoortgang en toegang tot voertuigen                                        |
 | `progressie.js`             | Geld, missies en eigen voertuigen; de bedragen staan bovenaan                                                      |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                                   |
 | `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                                  |

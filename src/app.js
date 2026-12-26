@@ -55,6 +55,7 @@ import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
 import { Neerslag } from './neerslag.js';
 import { Dagkeuze } from './dagkeuze.js';
+import { Jaarloop } from './jaarloop.js';
 import { Regen } from './regen.js';
 import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
@@ -2047,11 +2048,18 @@ document.querySelectorAll('[name=kw]').forEach((r) => {
     stand(beginStand());
   };
 });
+let jaarloop; // alleen als het seizoen vanzelf wisselt
+/** het gekozen seizoen; vanzelf begint met wat je nu ziet, of gaat verder waar je de vorige keer was */
+function jaarkeuze(keuze, verder) {
+  jaarloop = keuze === 'auto' ? new Jaarloop(verder, M?.jaar, (s) => bewaar.zet('jaarloop', s)) : null;
+  jaarloop?.schrijf();
+  M?.seizoen(jaarloop?.seizoen || keuze);
+}
 for (const r of document.querySelectorAll('[name=jaar]')) {
   r.checked = r.value === bewaar.lees('jaar', 'zomer');
   r.onchange = () => {
     bewaar.zet('jaar', r.value);
-    M?.seizoen(r.value);
+    jaarkeuze(r.value);
   };
 }
 let tijdstip, weer; // daglicht en neerslag
@@ -2420,6 +2428,17 @@ function lus(nu) {
     return;
   }
   tijdstip?.tik(dt);
+  const seizoen = tijdstip && jaarloop?.tik(dt, tijdstip.klok, RC.aan || RG.aan || RL.aan);
+  if (seizoen) {
+    M.seizoen(seizoen);
+    melding(
+      t(
+        { lente: 'Het wordt lente', zomer: 'Het wordt zomer', herfst: 'Het wordt herfst', winter: 'Het wordt winter' }[
+          seizoen
+        ],
+      ),
+    );
+  }
   // Wedstrijden en rondvluchten kunnen ook met een geleend voertuig.
   // Geef het na afloop terug, zodra de uitslag of de keuze voor een volgende rit dicht is.
   if (PR && (R.v || S.fiets) && !RC.aan && !RG.aan && !RL.aan && !R.wacht && !$('dialog[open]')) {
@@ -2854,7 +2873,7 @@ function leef(dt) {
           R.v.landing ? 2600 : 1500,
         );
     };
-    M.seizoen(bewaar.lees('jaar', 'zomer'));
+    jaarkeuze(bewaar.lees('jaar', 'zomer'), bewaar.lees('jaarloop', null));
     new Neerslag(M);
     weer = new Regen(M, G);
     weer.zet(bewaar.lees('weer', 'droog') === 'regen', true);

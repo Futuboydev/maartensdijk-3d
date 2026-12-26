@@ -37,8 +37,9 @@ een geclaimde taak eruit:
   donker en glimmen, in de plassen zie je kringen, en je hoort het ruisen. Binnen valt er dan geen zon meer door de ramen. In de
   winter blijft het sneeuwen. De stand van de zon hoort bij de dag-nachtcyclus en blijft zoals hij was (Claude). Bestanden:
   `src/regen.js`, `src/neerslag.js`, `src/glsl.js`, `src/wereld.js`, `test/regen.mjs`.
-- `Aan het werk` (Claude, branch `claude/seizoenloop`, sinds 26-12-2026) **Seizoenen vanzelf laten wisselen.** Nu kiest de speler zelf. Laat het seizoen meelopen met de spelprogressie en de
-  dag-nachtcyclus als die er zijn. Bestanden: `src/seizoen.js`, `src/app.js`.
+- `Afgerond` **Seizoenen vanzelf laten wisselen.** Kies bij Instellingen bij Seizoen voor Automatisch. Elke speldag begint rond middernacht
+  het volgende seizoen, en het spel onthoudt hoe ver je was. Tijdens een wedstrijd wacht de wissel, en bij een vast tijdstip telt
+  alleen de speeltijd (Claude). Bestanden: `src/jaarloop.js`, `src/app.js`, `test/seizoen.mjs`.
 
 - `Afgerond` **Easter egg: op de koffie bij familie Van Ginkel (prio 1, hoogste prioriteit).** Laat de speler aanbellen bij een woning, gastvrij binnenkomen, een kop koffie en een slagroomgebakje krijgen en gezellig aan tafel zitten. Voeg een korte grappige begroeting en passende animaties toe. Laat de beheerder de locatie privé bepalen; publiceer geen echt privéadres of herleidbare locatie in de repository of speldata. Gebruik zo nodig een fictieve woning.
   Gebouwd in een verzonnen huisje in het open land ten noorden van het dorp. De gastheer heeft geen naam en het huis

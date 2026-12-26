@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 import { LOOF, SEIZOENEN, loofVan, seizoenVan } from '../src/seizoen.js';
+import { Jaarloop } from '../src/jaarloop.js';
+import { DAGDUUR, Dagklok } from '../src/daglicht.js';
 import { GRENS } from './zwaar.mjs';
 
 assert.equal(seizoenVan(new Date(2026, 11, 26)), 'winter');
@@ -15,6 +17,44 @@ assert.equal(loofVan('laaneik eik5'), LOOF.eik);
 assert.equal(loofVan('conifeer'), LOOF.groen);
 assert.equal(loofVan('den'), LOOF.groen);
 assert.deepEqual(SEIZOENEN.zomer, [0, 0, 0, 0]);
+
+// vanzelf: elke speldag een seizoen verder, midden in de nacht
+{
+  const klok = new Dagklok('auto'),
+    gezien = [];
+  let bewaard = null,
+    J = new Jaarloop(null, 'zomer', (s) => (bewaard = s));
+  const speel = (sec, bezig) => {
+    for (let i = 0; i < sec; i++) {
+      klok.tik(1);
+      const s = J.tik(1, klok, bezig);
+      if (s) gezien.push([s, Math.round(klok.uur)]);
+    }
+  };
+  speel(300);
+  assert.deepEqual(gezien, [], 'na vijf minuten spelen is het seizoen al voorbij');
+  // een nieuwe speelbeurt gaat verder waar je was
+  J = new Jaarloop(bewaard, 'lente', (s) => (bewaard = s));
+  assert.ok(J.seizoen === 'zomer' && J.gespeeld >= 295);
+  speel(DAGDUUR * 4);
+  assert.deepEqual(gezien, [
+    ['herfst', 0],
+    ['winter', 0],
+    ['lente', 0],
+    ['zomer', 0],
+  ]);
+  // tijdens een wedstrijd wacht het volgende seizoen
+  gezien.length = 0;
+  speel(DAGDUUR, true);
+  assert.equal(gezien.length, 0);
+  speel(1);
+  assert.equal(gezien[0][0], 'herfst');
+  // een vast tijdstip houdt de seizoenen niet tegen
+  klok.kies('middag');
+  speel(DAGDUUR + 1);
+  assert.deepEqual(gezien[1], ['winter', 13]);
+  assert.equal(new Jaarloop({ seizoen: 'onzin', gespeeld: 3 }, 'auto').seizoen, 'zomer');
+}
 
 const s = await server(),
   b = await browser(),
@@ -30,7 +70,8 @@ await p.addInitScript((zaad) => {
   if (!localStorage.getItem('md_kw')) localStorage.setItem('md_kw', '"midden"');
 }, +process.env.ZAAD || 7);
 const open = async () => {
-  await p.goto(s.url + '#-20,-6,262');
+  // naar hetzelfde adres met een hekje gaan laadt niet opnieuw
+  await (p.url() === s.url + '#-20,-6,262' ? p.reload() : p.goto(s.url + '#-20,-6,262'));
   await p.waitForFunction(() => window.__md?.M.G?.P && __md.M.compleet, null, {
     timeout: 80000,
     polling: 100,
@@ -104,6 +145,16 @@ await kies('zomer');
   console.log('verschil met de zomer van eerst', gem.toFixed(3), 'hoogstens', ver);
   assert.ok(gem < 0.5, 'De zomer ziet er anders uit na de winter');
 }
+// vanzelf: begint met het seizoen van nu en onthoudt waar het was
+await kies('herfst');
+await kies('auto');
+assert.equal(await p.evaluate(() => __md.M.jaar), 'herfst');
+await p.evaluate(() => localStorage.setItem('md_jaarloop', JSON.stringify({ seizoen: 'lente', gespeeld: 40 })));
+await open();
+assert.deepEqual(await p.evaluate(() => [document.querySelector('[name=jaar]:checked').value, __md.M.jaar]), [
+  'auto',
+  'lente',
+]);
 // de keuze blijft staan
 await kies('winter');
 await open();
