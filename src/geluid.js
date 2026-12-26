@@ -71,6 +71,14 @@ export class Geluid {
     this.kwaakT = t;
     this.belT = this.lasT = t;
   }
+  /** k = hoe hard het regent, 0 tot 1: geruis van dichtbij en van ver */
+  regen(k) {
+    if (!this.c || (!k && !this.nat)) return;
+    this.nat ||= [this.lus(5200, 0.4, 'bandpass', 0), this.lus(1300, 0.5, 'bandpass', 0)];
+    const t = this.c.currentTime;
+    this.nat[0].G.gain.setTargetAtTime(k * 0.16, t, 0.3);
+    this.nat[1].G.gain.setTargetAtTime(k * 0.11, t, 0.3);
+  }
   /** eindeloze ruis door een filter */
   lus(f, q, type, g, breed, doel = this.buiten) {
     const c = this.c,
@@ -550,6 +558,56 @@ export class Geluid {
       this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
     }
   }
+  /** wat je in de kantine hoort: tik of trap van de bal (k = hoe hard), doel, klaar, begin of bel; bij doel en klaar is k wie */
+  kantine(wat, k = 1) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'tik') this.tikje(1500, 0.16 * k, 0.035, 2.2);
+    else if (wat === 'trap') {
+      this.tikje(820, 0.34, 0.05, 1.6);
+      this.toon(210, 0.13, 0.06, 'triangle');
+    } else if (wat === 'doel') {
+      this.tikje(260, 0.42, 0.14, 1, this.uit, 0, 'lowpass');
+      (k ? [330, 262] : [659, 880]).forEach((f, i) => this.toon(f, 0.08, 0.24, 'triangle', this.uit, 0.1 + i * 0.11));
+    } else if (wat === 'klaar')
+      (k ? [392, 330, 262] : [523, 659, 784, 1047]).forEach((f, i) =>
+        this.toon(f, 0.09, 0.42, 'triangle', this.uit, 0.35 + i * 0.14),
+      );
+    else if (wat === 'bel')
+      for (let i = 0; i < 4; i++)
+        for (const [m, g] of [
+          [1, 0.1],
+          [2.76, 0.05],
+          [5.4, 0.02],
+        ])
+          this.toon(1240 * m, g * 0.8 ** i, 1.1 / m, 'sine', this.uit, i * 0.21);
+    else this.tikje(900, 0.2, 0.08, 1.2);
+  }
+  /** wat je in de Sint-Maartenskerk hoort: een slag van de klok boven je (k = hoe hard), het touw, een lucifer, de lampion of je adem */
+  maartenskerk(wat, k = 1) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'slag') {
+      const uit = this.galm();
+      // een kleinere klok dan die van de Dorpskerk, met dezelfde boventonen
+      for (const [r, g, s] of [
+        [0.5, 0.3, 5],
+        [1, 0.42, 3.6],
+        [1.189, 0.4, 2.8],
+        [1.5, 0.18, 1.9],
+        [2, 0.6, 1.5],
+        [2.52, 0.18, 0.9],
+        [3.01, 0.22, 0.7],
+        [4.16, 0.14, 0.4],
+      ])
+        this.toon(587 * r, g * 0.42 * (0.25 + 0.75 * k), s, 'sine', uit);
+    } else if (wat === 'touw') {
+      this.tikje(420, 0.16, 0.22, 1.2);
+      this.toon(150, 0.03, 0.25, 'triangle', this.uit, 0.05, 120);
+    } else if (wat === 'kaars') {
+      this.tikje(4200, 0.16, 0.12, 0.8);
+      this.tikje(2300, 0.12, 0.35, 0.5, this.uit, 0.09);
+    } else if (wat === 'uit') this.tikje(700, 0.22, 0.5, 0.4);
+    else this.tikje(2600, 0.1, 0.09, 0.9);
+  }
   /** wat je in de brandweerkazerne hoort: het alarm, je spullen, de twee tonen van de sirene, water, vuur en sissen */
   brandweer(wat) {
     if (!this.c || !this.aan) return;
@@ -930,7 +988,8 @@ export class Geluid {
       // een bak is lang: vlakbij hoor je hem overal even hard
       r = Math.max(0, d - 9),
       k = stil ? 0 : Math.min(1, o.v / 36);
-    D.G.gain.setTargetAtTime((2.2 * k) / (1 + (r / 34) ** 1.4), t, 0.12);
+    this.tikMotor(o, t);
+    D.G.gain.setTargetAtTime(((o?.zit ? 1.1 : 2.2) * k) / (1 + (r / 34) ** 1.4), t, 0.12);
     R.G.gain.setTargetAtTime((1.1 * k * k) / (1 + (r / 20) ** 1.6), t, 0.1);
     R.F.frequency.setTargetAtTime(700 + 1500 * k, t, 0.2);
     for (const q of [D, R]) q.P?.pan.setTargetAtTime(pan, t, 0.08);
@@ -954,6 +1013,24 @@ export class Geluid {
           this.toon(f, g, s, 'sine', G);
         setTimeout(() => G.disconnect(), 900);
       }
+    }
+  }
+  /** in de cabine: het zoemen van de motoren, dat met de snelheid omhoog loopt */
+  tikMotor(o, t) {
+    if (!o?.zit && !this.zoem) return;
+    this.zoem ||= [1, 1.51].map((m) => {
+      const q = this.c.createOscillator(),
+        g = this.c.createGain();
+      q.type = 'triangle';
+      g.gain.value = 0;
+      q.connect(g).connect(this.uit);
+      q.start();
+      return { q, g, m };
+    });
+    const v = o?.zit ? o.v : 0;
+    for (const { q, g, m } of this.zoem) {
+      q.frequency.setTargetAtTime((70 + v * 19) * m, t, 0.1);
+      g.gain.setTargetAtTime(o?.zit && v > 0.1 ? 0.012 + 0.03 * o.gas : 0, t, 0.15);
     }
   }
   /** de machinist waarschuwt: hoge en lage toon */
@@ -1037,6 +1114,12 @@ export class Geluid {
     G.connect(doel);
     o.start(t);
     o.stop(t + d + 0.03);
+  }
+  /** het uurwerk in de kerktoren: een tik, of het opwinden */
+  uurwerk(winden, hard = 1) {
+    if (!this.c || !this.aan) return;
+    if (winden) for (let i = 0; i < 5; i++) this.tikje(1300, 0.3, 0.035, 3, this.uit, i * 0.085);
+    else this.tikje(2100, 0.12 * hard, 0.025, 4);
   }
   klok(n, x, z) {
     if (!this.c || !this.aan) return;

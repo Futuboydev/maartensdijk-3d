@@ -15,6 +15,8 @@ import { Trein } from './trein.js';
 import { Wandelaars, Wandelnet } from './wandelaars.js';
 import { Wandelbeeld } from './wandelbeeld.js';
 import { Vogels, Eenden } from './vogels.js';
+import { Bosbodem } from './bosbodem.js';
+import { Weidevee } from './weidevee.js';
 
 export class Leven {
   constructor(M) {
@@ -58,15 +60,26 @@ export class Leven {
       // van Python (y naar het noorden) naar de wereld, op het water van dingen.js
       model.eenden.map(([x, y, dx, dy, ruim]) => [x, -y, -0.58, dx, -dy, ruim]),
     );
-    M.leven.push(this.verkeer, this.snelweg, this.trein, this.weg, this.eenden);
+    M.leven.push(
+      this.verkeer,
+      this.snelweg,
+      this.trein,
+      this.weg,
+      this.eenden,
+      new Bosbodem(M),
+      new Weidevee(M, this.plekken.koeien),
+    );
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
+      // die weg ligt in het noordelijke stuk land, dat later laadt
+      M.wegErbij = (net) => this.trein.bijStation(net);
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);
       this.strepen = M.strepen = new Strepen(M, M.wegennet);
       M.leven.push(this.buiten, this.strepen);
     }
     if (stoepen && mensen) {
       this.mensen = new Wandelaars(new Wandelnet(stoepen), klein ? 8 : 18, (x, z) => M.vast(x, z));
+      this.mensen.wacht = this.trein.perron.wachtend(60);
       this.stoet = new Wandelbeeld(M, this.mensen, mensen);
       M.leven.push(this.stoet);
     }
@@ -123,9 +136,9 @@ export class Leven {
     if (!this.klaar || !this.aan) return;
     // wie boven op het viaduct of de A27 rijdt, zit het verkeer eronder niet in de weg
     const laag = jij && jij.h > 2 ? null : jij;
-    this.trein.tik(dt, laag, stil, this.verkeer);
+    this.trein.tik(dt, laag, stil, this.verkeer, this.buiten);
     this.verkeer.tik(dt, laag, stil, this.trein.overweg);
-    this.buiten?.tik(dt, laag, stil);
+    this.buiten?.tik(dt, laag, stil, this.trein.overwegen[1]);
     this.snelweg.tik(dt, jij);
     this.wandel(dt, laag);
     this.vogels.tik(dt, bang);

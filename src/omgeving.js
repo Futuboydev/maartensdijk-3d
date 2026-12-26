@@ -1,6 +1,7 @@
 // Alles buiten het gebouwde dorp: weilanden, bossen, plassen en steden tot aan de horizon, uit de open luchtfoto.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { NAT } from './regen.js';
 import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/omgeving.py: west, noord, breedte in meters
@@ -41,19 +42,27 @@ export const STOF = `
   uniform float uStof;
   ${tabel('WEGL', WEGLAAG)}
   ${tabel('TERL', TERREINLAAG)}
-  // de vier vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
+  float stofnr(ivec2 j,bool n,bool tuin){
+    int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
+    return tuin?TERL[min(w>>4,14)]:WEGL[w&7];
+  }
+  // de vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
   float stof(vec2 b,bool n,bool tuin){
     ivec2 maat=textureSize(tStof,0);
     vec2 q=b*float(maat.x)-.5,f=fract(q);
     ivec2 p=ivec2(floor(q));
-    vec4 s,g=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
-    for(int i=0;i<4;i++){
-      ivec2 j=clamp(p+ivec2(i&1,i>>1),ivec2(0),maat-1);
-      int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
-      s[i]=tuin?TERL[min(w>>4,14)]:WEGL[w&7];
+    vec4 s;
+    #define VAKJE(d) stofnr(clamp(p+d,ivec2(0),maat-1),n,tuin)
+    for(int i=0;i<4;i++)s[i]=VAKJE(ivec2(i&1,i>>1));
+    if(s.x==s.y&&s.z==s.w&&s.x==s.z)return s.x;
+    // alleen langs een rand tellen er zestien mee
+    vec4 w=vec4(0.),gx=vec4(-1.,0.,1.,2.)-f.x,gy=vec4(-1.,0.,1.,2.)-f.y;
+    gx=exp(-.78*gx*gx);
+    gy=exp(-.78*gy*gy);
+    for(int i=0;i<16;i++){
+      int x=i&3,y=i>>2;
+      w+=gx[x]*gy[y]*vec4(equal(s,vec4(VAKJE(ivec2(x-1,y-1)))));
     }
-    vec4 w=vec4(0.);
-    for(int i=0;i<4;i++)w[i]=dot(g,vec4(equal(s,vec4(s[i]))));
     float m=max(max(w.x,w.y),max(w.z,w.w));
     return w.x==m?s.x:w.y==m?s.y:w.z==m?s.z:s.w;
   }
@@ -74,6 +83,7 @@ const frag =
   LICHT +
   VLAKTE +
   JAAR +
+  NAT +
   FOTO +
   FOTON +
   STOF +
@@ -139,7 +149,9 @@ const frag =
       }
       float groen=smoothstep(.0,.25,(a.g-max(a.r,a.b))/a.g);
       if(dicht>0.){
-        vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/vec3(.099,.075,.048);
+        // alleen de sprieten en korrels: van de vlekken in het plaatje zou je zien dat het zich herhaalt
+        vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/mix(vec3(.100,.150,.025),textureLod(tLaag,vec3(x*vec2(.5,-.5),22.),4.).rgb,.85),
+          s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/mix(vec3(.099,.075,.048),textureLod(tLaag,vec3(x*vec2(.4,-.4),24.),4.).rgb,.85);
         a*=mix(vec3(1.),mix(s,g,groen),dicht);
       }
       // zelfde groen als in het dorp, anders zie je de dorpsrand als een naad
@@ -179,7 +191,8 @@ const frag =
         rijbaan=weg;
       }
       a*=.86+.28*(n1*.6+n2*.4);
-      a*=mix(1.,.80+.40*n3,smoothstep(700.,60.,ds)*.6);
+      // twee keer dezelfde ruis, gedraaid en op een andere maat: dan zie je geen ruitjes
+      a*=mix(1.,.80+.20*(n3+texture(tRuis,mat2(.77,.64,-.64,.77)*x*.173).b),smoothstep(700.,60.,ds)*.6);
       vec3 up=vec3(0.,1.,0.);
       // bos op de foto is van boven gezien donker, van opzij vang je de verlichte kronen
       float l=dot(a,vec3(.3,.6,.1)),bos=smoothstep(.085,.045,l)*groen*smoothstep(500.,1500.,ds);
@@ -194,6 +207,7 @@ const frag =
         a=mix(a,SNEEUW,s);
         groen*=1.-s;
       }
+      a*=1.-.24*uRegen;
       float zon=voerschaduw(vP,0.)*bz;
       // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
       vec3 K=(vP-uOog)/ds;
@@ -211,6 +225,15 @@ const frag =
         h*=.45+.55*bz;
         h+=bz*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
         c=mix(c,mix(vec3(.010,.014,.012),h,clamp(f*1.05,0.,1.)),wat);
+      }
+      // een natte weg glimt, en in de plassen staat de lucht
+      float nat=uRegen*rijbaan*(1.-uJaar.z);
+      if(nat>0.){
+        float water=plas(x)*smoothstep(500.,150.,ds);
+        vec2 kr=kringen(x,ds)*.16*water;
+        vec3 V=normalize(uOog-vP),N=normalize(vec3(kr.x,1.,kr.y)),R=reflect(-V,N);
+        R.y=max(R.y,.03);
+        c=mix(c*(1.-.2*water),lin(lucht(normalize(R),mix(4.,1.5,water))),(.02+.98*pow(1.-max(dot(V,N),0.),5.))*nat*mix(.62,1.,water));
       }
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
     }

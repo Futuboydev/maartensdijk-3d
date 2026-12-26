@@ -12,6 +12,8 @@ for (const item of werktuigen) {
   const standen = new Set();
   for (let i = 0; i < 100; i++) {
     const p = bank.beeld(0.05, true);
+    if (i === 40 && item.model === 'hakselaar') assert.ok(w.toeren > 0 && w.pijp > 0 && w.laag > 0);
+    if (i === 40 && item.model === 'gelekipper') assert.ok(w.kiep > 0.7);
     assert.ok(Object.values(p).every(Number.isFinite));
     w.W.g.updateMatrixWorld(true);
     const stand = [];
@@ -31,7 +33,7 @@ for (const item of werktuigen) {
   assert.equal(w.draai, moment);
   bank.draai(Math.PI / 2, 0);
   assert.notDeepEqual(bank.beeld(0, false), stil);
-  const afstand = (p) => Math.hypot(p.x - w.x, p.z - w.z, p.y - w.h - 1);
+  const afstand = (p) => Math.hypot(p.x - w.x, p.z - w.z, p.y - w.h - item.doel);
   for (const [factor, grens] of [
     [100, 24],
     [0.001, 3],
@@ -45,7 +47,7 @@ for (const item of werktuigen) {
   await bank.zet(item, { x: 20, z: 30, kijk: 0 });
   assert.equal(M.leven.length, aantal);
   assert.equal(w.W.g.visible, true);
-  assert.ok(Math.abs(afstand(bank.beeld(0, false)) - 8) < 1e-6);
+  assert.ok(Math.abs(afstand(bank.beeld(0, false)) - item.afstand) < 1e-6);
   bank.weg();
   assert.equal(w.W.g.visible, false);
   console.log(item.naam, 'geslaagd');

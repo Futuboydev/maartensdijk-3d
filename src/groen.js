@@ -230,6 +230,17 @@ export const houtFrag =
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
+    // liggend streepje op een willekeurige plek in elk vakje, met spitse punten; van ver vloeit het uit tot een grijze waas
+    float streepje(vec2 p,vec2 cel,float kans,float dik){
+      p.x+=cel.x*rand(vec2(floor(p.y/cel.y),1.));
+      vec2 c=floor(p/cel);
+      if(rand(c)>kans)return 0.;
+      float lang=cel.x*(.16+.32*rand(c+3.)),hoog=dik*(.5+rand(c+5.)),f=fwidth(p.y)*.8+.001;
+      vec2 d=p-(c+.5)*cel-vec2((rand(c+7.)-.5)*(cel.x-2.*lang),(rand(c+9.)-.5)*(cel.y-2.*min(hoog,cel.y*.45)));
+      d.y+=.35*hoog*sin(d.x*40.+c.y);
+      float h=hoog*(1.-pow(min(abs(d.x)/lang,1.),2.));
+      return smoothstep(h+f,h-f,abs(d.y))*step(abs(d.x),lang)*min(1.,2.*hoog/f);
+    }
     void main(){
       if(uPlaatje<.5&&overgang(vL.z))discard;
       vec2 uu=vec2(vU.x*1.,vU.y*.4167);
@@ -237,8 +248,12 @@ export const houtFrag =
       vec3 a=tt.rgb*mix(.80,1.25,vL.w);
       if(uBerk>1.5)a=mix(a*vec3(1.1,.92,.85),vec3(.30,.135,.060)*(.55+.9*tt.g/.12*.5),smoothstep(4.5,8.5,vP.y)); // den: boven oranje
       else if(uBerk>.5){ // witte bast met donkere strepen, onderaan ruw, dunne takken bruin
-        float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,st=smoothstep(.56,.68,texture(tRuis,vec2(vU.x*.16+vL.w*3.,vU.y*1.9)).r);
-        a=mix(vec3(.60,.58,.53)*(.75+.45*m),vec3(.050,.042,.036),max(st*.85,(1.-smoothstep(.2,1.1,vP.y))*smoothstep(.25,.6,m)));
+        vec2 q=vU+vL.w*vec2(3.7,9.1);
+        float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,fijn=texture(tRuis,q*vec2(1.3,5.)).g,
+          // korte streepjes in de bast, en hier en daar een donkere vlek waar een tak heeft gezeten
+          st=max(max(streepje(q,vec2(.17,.045),.40,.006),streepje(q+7.3,vec2(.31,.13),.34,.013)),streepje(q+3.1,vec2(.62,.78),.62,.055)*.95),
+          voet=.85*(1.-smoothstep(.05,.95,vP.y+(m-.5)*.9))*smoothstep(.38,.62,texture(tRuis,q*vec2(1.1,.45)).r);
+        a=mix(vec3(.62,.60,.55)*(.70+.42*m)*(.86+.28*fijn),vec3(.050,.042,.036),max(st*.88,voet));
         a=mix(a,vec3(.085,.055,.042),smoothstep(4.,8.5,vP.y));
       }
       vec3 N0=normalize(vN);
@@ -351,12 +366,15 @@ const grasVert =
     uniform mat4 projectionMatrix,viewMatrix;
     uniform sampler2D tGrond;
     uniform vec4 uVeld,uWas;
+    const float KRING=42.; // tot de helft hiervan staan er sprieten, zie maakGras
     out vec2 vU;
     out vec3 vP,vZ,vA_,vK;
     out float vH;
+    out vec4 vB; // hoe de grond hier verderop uitziet, en hoeveel het gras daar al op lijkt
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
+    out vec4 vRt; // riet: plek op het kaartje in meters, hoogte, en eigen toeval; 0 = gewoon gras
     uniform sampler2D tVlak,tZonB;
     uniform float uBuiten;
     // land rond het dorp: weiland, waar de foto groen is en geen weg of sloot ligt
@@ -429,9 +447,8 @@ const grasVert =
       vec3 tint=vec3(1.);
       if(g>13.5){
         cel=4.;
-        w0=mix(.32,.55,r);
-        h0=mix(.55,1.,r);
-        tint=mix(vec3(1.1,1.02,.8),vec3(1.75,1.42,1.15),smoothstep(.4,.9,r2));
+        w0=mix(.42,.60,r);
+        h0=mix(.80,1.30,r3)/(1.-.6*uJaar.z); // riet blijft in de winter staan
         dicht=1.;
       } else if(g>11.5){
         // groepjes: smal en rechtop, met kale plekken ertussen
@@ -482,7 +499,16 @@ const grasVert =
       float d=distance(b,uOog.xz),f=(1.-smoothstep(L*.34,L*.49,d))*dicht;
       float br=w0*mix(.6,1.,f)*uVeld.y,h=h0*f;
       float a=i_g.z+position.z*2.0944;
-      vec2 ri=vec2(cos(a),sin(a)),nu=vec2(-ri.y,ri.x);
+      // vanuit de lucht is een spriet kleiner dan een beeldpunt
+      h*=1.-smoothstep(6.,13.,uOog.y);
+      vec2 ri=vec2(cos(a),sin(a));
+      // van bovenaf kijk je tegen de zijkant van een kaartje en zie je een streep: draai het naar je toe en leg het achterover
+      vec2 kijk=b-uOog.xz;
+      float hoogte=max(uOog.y-.3,0.),steil=smoothstep(1.9,3.6,hoogte)*smoothstep(.10,.50,hoogte/length(vec3(kijk,hoogte)));
+      kijk/=max(length(kijk),.01);
+      vec2 dwars=vec2(-kijk.y,kijk.x)*(ri.x*-kijk.y+ri.y*kijk.x<0.?-1.:1.);
+      ri=normalize(mix(ri,dwars,steil*(.35+.35*r2)));
+      vec2 nu=vec2(-ri.y,ri.x);
       if(hoog>.5&&position.z>1.5)h=0.;
       {
         vec2 e=ri*br*.46;
@@ -497,6 +523,7 @@ const grasVert =
       vec3 p=vec3(ho.x,y0+position.y*h,ho.y);
       float he=i_g.w*6.283;
       p.xz+=vec2(cos(he),sin(he))*position.y*h*mix(mix(.02,.20,r3*r3),1.3,plat);
+      p.xz+=kijk*position.y*h*steil*1.5;
       float w=sin(uTijd*1.5+b.x*.6+b.y*.4)*.5+sin(uTijd*2.7+b.x*1.7)*.25;
       p.xz+=vec2(.8,.5)*w*position.y*position.y*h*.07;
       if(uWas.z>0.){
@@ -515,6 +542,7 @@ const grasVert =
         float cx=cel<1.5?0.:cel<3.5?1.:3.,cy=cel<3.5?2.:5.,hf=mod(cel,2.);
         vU=vec2((cx+position.x*sx*.975+.5)*.25,(cy+.5*hf+.498-position.y*.462)/6.);
       }
+      vRt=g>13.5?vec4((position.x+.5)*br,position.y*h,h,r+position.z*.31+.01):vec4(0.);
       if(h<.012)p.y=-99.;
       vec3 o0=vec3(b.x,max(y0,0.)+.10,b.y);
       float zl=gebouwschaduw(o0,vec3(0.))*smoothstep(.02,.85,boomschaduw(o0));
@@ -531,6 +559,25 @@ const grasVert =
       }
       vZ=EZ*zl;
       vA_=omgeving(vec3(0.,1.,0.))*ao;
+      vB=vec4(0.);
+      if(uBuiten>.5&&buiten(kuv(b))&&g>1.5&&g<5.5){
+        // verderop zijn er geen sprieten meer: reken uit hoe omgeving.js de grond daar kleurt, dan zie je geen kring om je heen
+        bool n=noord(b)>.5;
+        vec3 f=n?textureLod(tFotoN,foton(b),0.).rgb:textureLod(tFotoB,fotob(b),0.).rgb;
+        if(g==3.)f=mix(vec3(.066,.104,.021),f,.22);
+        float gr=smoothstep(.0,.25,(f.g-max(f.r,f.b))/f.g);
+        f=mix(f,echtgroen(f)*.95,gr);
+        f=mix(f,vec3(.040,.052,.020),.75*smoothstep(.040,.016,dot(f,vec3(.3,.6,.1))));
+        f*=.86+.28*(g1*.6+g2*.4);
+        f=mix(f,jaargras(f,g1),gr);
+        float sn=sneeuwdek(o0,vec3(0.,1.,0.),1.);
+        f=mix(f,SNEEUW,sn)*(1.-.24*uRegen);
+        gr*=1.-sn;
+        float te=max(dot(normalize(o0-uOog),uZon),0.);
+        float bz=n?1.:textureLod(tZonB,fotob(b),0.).r;
+        vec3 z=EZ*bz*voerschaduw(o0,0.);
+        vB=vec4(f*(z*mix(uZon.y,.235,gr)+vA_*mix(.92,.60,gr)*(.62+.38*bz))+f*vec3(2.5,2.3,1.)*z*(.03+te*te*.20)*.7*gr,max(smoothstep(KRING*.12,KRING*.42,d),max(steil*.65,smoothstep(2.,6.,hoogte))));
+      }
       vH=min(1.,position.y*mix(1.55,1.,hoog));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
     }
@@ -545,9 +592,51 @@ const grasFrag =
     in vec2 vU;
     in vec3 vP,vZ,vA_,vK;
     in float vH;
+    in vec4 vB,vRt;
     uniform sampler2D tBlad,tRand,tVlak;
     uniform float uBuiten;
     out vec4 o;
+    float toeval(float n){
+      return fract(sin(n*91.345)*47453.5453);
+    }
+    // hoeveel een halm van 2*d breed van dit beeldpunt bedekt
+    float halm(float p,float d,float w){
+      return clamp((d-abs(p))/w+.5,0.,1.)*min(1.,2.*d/w+.25);
+    }
+    // riet: per kaartje zes stengels met afhangend blad en een pluim; kleur en dekking
+    vec4 riet(vec2 u,float H,float zaad){
+      vec2 w=max(fwidth(u),vec2(.0015));
+      float dor=clamp(uJaar.y*.75+uJaar.z,0.,1.),dek=0.,lx=length(w);
+      vec3 k=mix(vec3(.078,.100,.034),vec3(.25,.19,.095),dor);
+      for(int i=0;i<6;i++){
+        float n=float(i)+floor(zaad*977.)*7.,a=toeval(n),b=toeval(n+.37),c=toeval(n+.71),
+          top=H*(.66+.34*b),y=u.y/max(top,.1),x=u.x-(float(i)+.25+.5*a)*.13-(c-.5)*.30*y*y;
+        if(y>1.)continue;
+        // de stengel
+        float s=halm(x,.0055-.002*y,w.x);
+        vec3 kl=mix(vec3(.105,.120,.045),vec3(.27,.21,.105),max(dor,.55*smoothstep(.45,.0,y)));
+        // om en om een blad, dat opzij en dan naar beneden buigt
+        float t=abs(x),z=.23+.08*b,kant=x>0.?0.:1.,boog=.85*t-1.9*t*t,v=(u.y-boog-.12*b)/z,m=(floor(v*.5-kant*.5+.5)*2.+kant),
+          d=(v-m)*z,lang=.20+.13*toeval(n+m*3.1);
+        float bl=t<lang&&m>.5&&m*z<top*.86?halm(d,.0125*sqrt(max(1.-t/lang,0.)),lx):0.;
+        bl*=1.-.55*dor*step(.4,toeval(n+m*5.3));
+        vec3 kb=mix(mix(vec3(.050,.082,.026),vec3(.098,.128,.042),toeval(n+m)),vec3(.25,.19,.095),dor);
+        // de pluim hangt een beetje naar een kant: sprieten die schuin omhoog staan, onderin het breedst
+        float q=(u.y-top*.85)/(top*.15),pl=0.;
+        if(q>0.&&b>.45){
+          float px=x-(c-.5)*.07*q*q,h=(u.y-abs(px)*1.7)*46.+a*9.+(px>0.?.5:0.),ruw=toeval(floor(h)+n*1.7+step(0.,px)*13.);
+          pl=halm(px,.030*pow(q,.4)*pow(1.-q,.75)*(.45+.75*ruw),w.x)*mix(1.-.75*smoothstep(.55,.8,fract(h)),.75,smoothstep(.15,.6,w.y*46.));
+        }
+        vec3 kp=mix(mix(vec3(.082,.058,.040),vec3(.135,.105,.068),c),vec3(.29,.235,.155),max(dor,.25*a));
+        float al=max(max(s,bl),pl);
+        k=mix(k,pl>max(s,bl)?kp:bl>s?kb:kl,al>dek?min(1.,al*2.5):al*.4);
+        dek=max(dek,al);
+      }
+      // van verder af zijn de halmen dunner dan een beeldpunt: dan telt de hele pol
+      float ver=smoothstep(.006,.030,lx);
+      return vec4(k,min(1.,dek*(1.+1.6*ver)+ver*.34*smoothstep(.10,-.10,u.y/max(H,.1)-.45-.40*toeval(floor(u.x*17.)+zaad*31.))
+        *smoothstep(.02,.20,u.x)*smoothstep(.78,.50,u.x)));
+    }
     void main(){
       // rand van het gras: per spriet net wat verder of minder ver, dat geeft een losse overgang naar de weg
       vec2 kv=kuv(vP.xz);
@@ -557,17 +646,26 @@ const grasFrag =
         ra=clamp(.5+min(.75-v,v-.25)*6.,0.,1.);
       }
       float sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
-      if(ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
+      bool rt=vRt.w>0.;
+      if(!rt&&ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
       float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
-      vec4 t=texture(tBlad,vU,LB);
-      if(t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
+      vec4 t=rt?riet(vRt.xy,vRt.z,vRt.w):texture(tBlad,vU,LB);
+      if(rt?t.a<.06+.88*ign(gl_FragCoord.xy):t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
-      vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*smoothstep(-.1,.5,vh+.3*sp)*.94);
+      vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*(.30+.45*sp));
+      if(rt){
+        // onderin staat het riet in zijn eigen schaduw
+        vh=mix(.18,1.,smoothstep(.0,.75,vRt.y/max(vRt.z,.1)));
+        a=mix(t.rgb*(.85+.3*fract(vRt.w*7.)),SNEEUW,uJaar.z*smoothstep(.80,1.,vRt.y/max(vRt.z,.1))*.45);
+      }
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
+      // een pol steekt uit de sneeuw: onderin is hij zo wit als de grond, naar boven zie je de bevroren sprieten
+      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),rt?0.:uJaar.z*mix(1.,mix(.40,.92,smoothstep(1.9,3.4,uOog.y)),smoothstep(.15,.95,vH)));
+      c=mix(c,vB.rgb*mix(.75+.4*vh,1.14+.1*(vh-.5),smoothstep(2.2,5.,uOog.y)),vB.w);
       o=vec4(klaar(c*PI1,vP),1.);
     }
   `;
@@ -720,6 +818,7 @@ export class Groen {
     this.info = info;
     this.kr = 1;
     this.eng = 1; // korter dan 1 waar veel bomen op een kluit staan, zie druk()
+    this.krap = 1; // idem voor huizen: die komen pas aan de beurt als de bomen niet minder kunnen
     this.rem = 1; // korter dan 1 als er te veel in beeld staat, zie telling()
     this.vol = false;
     const geo = {},
@@ -967,7 +1066,7 @@ export class Groen {
   // alle bomen als plaatje: een vaste lijst per soort, de videokaart laat weg wat dichtbij staat
   vulPlaatjes() {
     if (!this.P) return;
-    this.kant = null;
+    this.kant = this.sp = null;
     for (const k of this.soorten) {
       const p = this.P[k];
       p.begin();
@@ -977,6 +1076,16 @@ export class Groen {
       p.eind();
     }
     this.aandeel(this.deel ?? 1);
+  }
+  /** de bomen die je in de lak ziet; pas opnieuw uitzoeken als je een eind verder bent */
+  spiegel(x, z, ver) {
+    if (!this.P || (this.sp && Math.hypot(x - this.sp[0], z - this.sp[1]) < ver * 0.15)) return;
+    this.sp = [x, z];
+    for (const k of this.soorten) this.P[k].spiegel.begin();
+    for (const b of [...this.bomen, ...(this.buitenbomen || [])])
+      if (Math.abs(b.x - x) < ver && Math.abs(b.z - z) < ver)
+        this.P[b.k].spiegel.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f, b.donker);
+    for (const k of this.soorten) this.P[k].spiegel.eind();
   }
   // hoeveel van de bomen buiten het dorp getekend worden
   aandeel(f) {
@@ -1104,10 +1213,17 @@ export class Groen {
    * lichtere model begint per beeld een klein stukje eerder, en gaat later nog langzamer terug. Zonder max gebeurt er niets.
    */
   telling(n, max) {
-    this.vol = !!max && n > max && this.rem > 0.7;
-    if (this.vol) this.rem = Math.max(0.7, this.rem * 0.99);
-    else if (!max) this.rem = 1;
-    else if (n < max * 0.97) this.rem = Math.min(1, this.rem + 0.0005);
+    this.vol = !!max && n > max && this.krap > 0.4;
+    if (this.vol) {
+      // ver erboven gaat het harder: wie hard rijdt is anders al voorbij voordat het lichter wordt
+      const stap = 0.01 + Math.min(0.05, (n / max - 1) * 0.2);
+      if (this.rem > 0.7) this.rem = Math.max(0.7, this.rem * (1 - stap));
+      else this.krap = Math.max(0.4, this.krap * (0.99 - stap));
+    } else if (!max) this.rem = this.krap = 1;
+    else if (n < max * 0.97) {
+      if (this.krap < 1) this.krap = Math.min(1, this.krap + 0.0005);
+      else this.rem = Math.min(1, this.rem + 0.0005);
+    }
   }
   grens(H) {
     const f = this.kr * this.eng;
@@ -1140,13 +1256,16 @@ export class Groen {
       });
       const stof = RUW(plaatVert, plaatFrag, UL, { side: T.DoubleSide }),
         p = new Bos(this.plat, stof, 200),
-        z = (p.zicht = new Bos(this.plat, stof, 200));
-      p.o.renderOrder = z.o.renderOrder = 4;
-      // per beeld een van de twee: de hele lijst of alleen de kant waar je heen kijkt
-      const heel = (cam) => this.rondom !== false || cam.parent?.type === 'CubeCamera';
+        z = (p.zicht = new Bos(this.plat, stof, 200)),
+        s = (p.spiegel = new Bos(this.plat, stof, 200));
+      p.o.renderOrder = z.o.renderOrder = s.o.renderOrder = 4;
+      // per beeld een van de drie: de hele lijst, alleen de kant waar je heen kijkt, of voor de lak alleen van dichtbij
+      const lak = (cam) => cam.parent?.type === 'CubeCamera',
+        heel = (cam) => !lak(cam) && this.rondom !== false;
       p.o.onBeforeRender = (R, sc, cam) => (p.g.instanceCount = heel(cam) ? p.vol : 0);
-      z.o.onBeforeRender = (R, sc, cam) => (z.g.instanceCount = heel(cam) ? 0 : z.n);
-      this.g.add(p.o, z.o);
+      z.o.onBeforeRender = (R, sc, cam) => (z.g.instanceCount = heel(cam) || lak(cam) ? 0 : z.n);
+      s.o.onBeforeRender = (R, sc, cam) => (s.g.instanceCount = lak(cam) ? s.n : 0);
+      this.g.add(p.o, z.o, s.o);
       this.P[k] = p;
     });
     this.zetLod(this.kr);

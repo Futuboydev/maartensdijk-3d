@@ -26,6 +26,8 @@ try {
     'Hark',
     'Balenpers',
     'Kipper',
+    'Maïshakselaar',
+    'Gele kipper',
     'Trekker klein',
     'Trekker groot',
     'Helikopter',

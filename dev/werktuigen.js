@@ -1,3 +1,5 @@
+import { Hakselaar } from '../src/hakselaar.js';
+import { GeleKipper } from '../src/gelekipper.js';
 import { Maaier } from '../src/maaier.js';
 import { Hark } from '../src/hark.js';
 import { Pers } from '../src/pers.js';
@@ -9,19 +11,28 @@ export const werktuigen = [
   ['Hark', 'hark', Hark],
   ['Balenpers', 'pers', Pers],
   ['Kipper', 'trekker', Kipper],
-].map(([naam, model, Soort]) => ({ naam, model, Soort, soort: 'werktuig' }));
+  ['Maïshakselaar', 'hakselaar', Hakselaar, 16, 2],
+  ['Gele kipper', 'gelekipper', GeleKipper, 12, 1.8],
+].map(([naam, model, Soort, afstand = 8, doel = 1]) => ({ naam, model, Soort, afstand, doel, soort: 'werktuig' }));
 
 export function toonbank(M) {
   const voorraad = new Map();
-  let w, hoek, hoogte, afstand, tijd;
+  let w, hoek, hoogte, afstand, doel, tijd;
   return {
     get actief() {
       return !!w;
     },
     async zet(item, S) {
       if (!voorraad.has(item)) {
-        const [model, trekker] = await Promise.all([laadModel(M.L, item.model), laadModel(M.L, 'trekker')]);
-        const nieuw = new item.Soort(M, model, trekker, M.weiland);
+        const [model, trekker] = await Promise.all([
+          laadModel(M.L, item.model),
+          item.Soort === Hakselaar || item.Soort === GeleKipper ? null : laadModel(M.L, 'trekker'),
+        ]);
+        const nieuw = trekker
+          ? new item.Soort(M, model, trekker, M.weiland)
+          : item.Soort === Hakselaar
+            ? new Hakselaar(M, model)
+            : new GeleKipper(M, model, M.weiland);
         M.leven.push(nieuw);
         voorraad.set(item, nieuw);
       }
@@ -30,7 +41,9 @@ export function toonbank(M) {
       w.toon(true);
       hoek = S.kijk + 0.9;
       hoogte = 0.34;
-      afstand = 8;
+      afstand = item.afstand;
+      doel = item.doel;
+      if (w instanceof Hakselaar) Object.assign(w, { draai: 0, pijp: 0, laag: 0, toeren: 0 });
       tijd = 0;
     },
     weg() {
@@ -47,19 +60,26 @@ export function toonbank(M) {
     beeld(dt, speel) {
       if (speel) tijd += dt;
       const stand = (1 - Math.cos(tijd * 1.35)) / 2;
-      w.draai = tijd * 6;
-      if (w.soort === 'pers') w.klep = stand;
-      if (w.soort === 'kipper') w.kiep = 0.84 * stand;
-      if (w.soort === 'maaier' || w.soort === 'hark') {
-        w.zetOpzij(stand);
-        w.laag = stand;
+      if (w instanceof Hakselaar) {
+        w.wil.pijp = 1.55 * Math.sin(tijd * 0.44);
+        w.wil.laag = stand;
+        w.wil.toeren = 1;
+        w.tik(speel ? dt : 0);
+      } else {
+        w.draai = tijd * 6;
+        if (w.soort === 'pers') w.klep = stand;
+        if (w instanceof Kipper) w.kiep = 0.84 * stand;
+        if (w.soort === 'maaier' || w.soort === 'hark') {
+          w.zetOpzij(stand);
+          w.laag = stand;
+        }
+        w.plaats();
       }
-      w.plaats();
       const r = afstand * Math.cos(hoogte);
       return {
         x: w.x + r * Math.sin(hoek),
         z: w.z + r * Math.cos(hoek),
-        y: w.h + 1 + afstand * Math.sin(hoogte),
+        y: w.h + doel + afstand * Math.sin(hoogte),
         kijk: hoek,
         hoogte: -hoogte,
       };

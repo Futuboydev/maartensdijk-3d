@@ -9,7 +9,7 @@ WASD werkt ook tijdens het bekijken. Bij vliegtuigen en helikopters gebruik je s
 Een andere startplek kiezen herstart het gekozen voertuig. Bij te weinig ruimte kun je de weilanden proberen.
 
 De keuzelijst gebruikt CAMERA en VORMEN. De parachute heeft een sprong nodig en staat daarom niet los in het menu.
-Gebruik bij de maaier, hark, balenpers en kipper de knop **Animatie** om de bewegende delen te bekijken.
+Gebruik bij de maaier, hark, balenpers, maïshakselaar en beide kippers de knop **Animatie** om de bewegende delen te bekijken.
 Deze demonstratie bewerkt het weiland niet. De zonhoogte is een lichtproef. Voor een lichtere weergave kun je
 [de lage stand](http://127.0.0.1:8081/dev/?kwaliteit=laag) openen.
 

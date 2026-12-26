@@ -3,15 +3,56 @@
 export const EN = {
   // voortgang en voertuigshop
   Voertuigshop: 'Vehicle shop',
-  'Verdien geld met missies. Je voertuigen blijven op dit apparaat bewaard.':
-    'Earn money with missions. Your vehicles are saved on this device.',
-  'Dit voertuig staat nog in de shop. Verdien geld met missies en koop het daar.':
-    'This vehicle is still in the shop. Earn money with missions and buy it there.',
+  'Races en het ringenspel leveren ook geld op. Daar is het voertuig altijd te leen. Wat je koopt, blijft op dit apparaat bewaard.':
+    'Races and the ring game also earn money. You can always borrow the vehicle there. What you buy is saved on this device.',
+  'Dit voertuig staat nog in de shop. Verdien geld met balen, races of ringen en koop het daar.':
+    'This vehicle is still in the shop. Earn money with bales, races or rings and buy it there.',
+  '€{0}, nu te leen': '€{0}, free to borrow now',
+  'Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.':
+    'Every bale you bring home is worth €{0}, or €{1} with your own tractor.',
+  'Je eerste missie: breng acht balen naar het erf. De trekker is te leen.':
+    'Your first mission: bring eight bales to the farmyard. You can borrow the tractor.',
+  'Je verdient €{0}. Saldo: €{1}': 'You earn €{0}. Balance: €{1}',
+  'Je verdient €{0}.': 'You earn €{0}.',
   'In bezit': 'Owned',
   '{0} gekocht.': '{0} purchased.',
   'Saldo: €{0}': 'Balance: €{0}',
   'Fiets kopen in de shop': 'Buy the bicycle in the shop',
-  'Missie voltooid: balen afgeleverd. Je krijgt €250.': 'Mission complete: bales delivered. You receive €250.',
+  'Missie voltooid: balen afgeleverd. Je krijgt €{0}.': 'Mission complete: bales delivered. You receive €{0}.',
+  // zelf de trein rijden
+  Fluit: 'Horn',
+  Uitstappen: 'Get off',
+  Trein: 'Train',
+  'Rijd zelf de trein': 'Drive the train',
+  'Zelf de trein rijden': 'Drive the train',
+  'Rijd de trein naar station Hollandsche Rading. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord met de 4. Een trein heeft een lange remweg!':
+    'Drive the train to Hollandsche Rading station. Arrive on time, and stop as close as you can to the blue sign with the 4. A train takes a long way to stop!',
+  'Verder rijden': 'Keep driving',
+  'Langs het dorp': 'Past the village',
+  'Vanuit Hilversum': 'From Hilversum',
+  'Land eerst, dan kun je in de trein stappen.': 'Land first, then you can board the train.',
+  'Zet eerst Verkeer, vogels en eenden aan.': 'Turn on Traffic, birds and ducks first.',
+  'Schuif links omhoog voor gas en omlaag om te remmen. Stop bij het blauwe bord met de 4.':
+    'Slide up on the left for power and down to brake. Stop at the blue sign with the 4.',
+  'W is gas, S is remmen. Begin op tijd met remmen, en stop bij het blauwe bord met de 4.':
+    'W is power, S is brake. Start braking in time, and stop at the blue sign with the 4.',
+  'Van buiten': 'From outside',
+  'In de cabine': 'In the cab',
+  'Nog niet bij het perron. Rijd nog {0} meter door.': 'Not at the platform yet. Drive another {0} metres.',
+  'Hier houdt het spoor op. Druk op Uitstappen.': 'The track ends here. Press Get off.',
+  '{0} km/u': '{0} km/h',
+  'Rem! {0} m': 'Brake! {0} m',
+  '{0} km': '{0} km',
+  'Voorbij het perron! Rijd verder, of stap uit en probeer het nog eens.':
+    'Past the platform! Keep driving, or get off and try again.',
+  Aangekomen: 'Arrived',
+  'Goed gereden!': 'Well driven!',
+  'Perfect gestopt!': 'Perfect stop!',
+  'Je stond {0} meter voor het bord.': 'You stopped {0} metres before the sign.',
+  'Je stond {0} meter voorbij het bord.': 'You stopped {0} metres past the sign.',
+  'Binnen 4 meter is een ster waard.': 'Within 4 metres earns a star.',
+  'Je was op tijd.': 'You were on time.',
+  'Je was {0} seconden te laat.': 'You were {0} seconds late.',
   // startscherm
   'Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen staan op hun echte plek.':
     'Walk, cycle or drive through the village, or take the helicopter and see it from above. Every street and house is where it really stands.',
@@ -44,6 +85,13 @@ export const EN = {
   'andere trekker': 'other tractor',
   'Andere trekker': 'Other tractor',
   Pijltjes: 'Arrows',
+  'Kinderstand: alleen gas geven, sturen gaat vanzelf': 'Kids mode: just hold the gas, it steers itself',
+  'Houd de spatiebalk ingedrukt': 'Hold down the space bar',
+  'Houd je vinger op het scherm': 'Keep your finger on the screen',
+  'Houd de spatiebalk ingedrukt om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Hold down the space bar to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
+  'Houd je vinger op het scherm om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Keep your finger on the screen to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
   'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
@@ -186,6 +234,53 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de kantine
+  'Speel tafelvoetbal': 'Play table football',
+  Tafelvoetbal: 'Table football',
+  'Schiet!': 'Shoot!',
+  'Rondje van de zaak!': 'A round on the house!',
+  'Jij bent blauw. Schuif met je duim naar links en rechts. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb left and right. First to five wins.',
+  'Jij bent blauw. Schuif met je duim op en neer. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb up and down. First to five wins.',
+  'Jij bent blauw. Schuif met W en S of met de muis, schiet met E of spatie. Vijf punten wint.':
+    'You are blue. Slide with W and S or the mouse, shoot with E or space. Five points wins.',
+  'De kantine. Speel tafelvoetbal, of luid de bel aan de bar.':
+    'The clubhouse. Play table football, or ring the bell at the bar.',
+  'De kantine is open. Loop door de glazen deuren naar binnen.':
+    'The clubhouse is open. Walk in through the glass doors.',
+  'Nieuwe bal!': 'New ball!',
+  'Goal voor rood.': 'Goal for red.',
+  'Goal!': 'Goal!',
+  'Rood wint met {0}. Volgende keer beter!': 'Red wins {0}. Better luck next time!',
+  'Gewonnen met {0}!': 'You win {0}!',
+  Vandaag: 'Today',
+  Tosti: 'Toastie',
+  'Broodje bal': 'Meatball roll',
+  Patat: 'Chips',
+  Soep: 'Soup',
+  Thee: 'Tea',
+  Ranja: 'Squash',
+  // de Sint-Maartenskerk
+  'Steek een kaarsje aan': 'Light a candle',
+  'Blaas de kaarsjes uit': 'Blow out the candles',
+  'Trek aan het touw': 'Pull the rope',
+  'Trek nu!': 'Pull now!',
+  'Pak een lampion': 'Take a lantern',
+  'Hang de lampion terug': 'Hang the lantern back',
+  'Bekijk het glas': 'Look at the glass',
+  'Alle kaarsjes branden.': 'All the candles are lit.',
+  'Het wordt avond. Op 11 november lopen kinderen met een lampion langs de deuren.':
+    'Evening falls. On 11 November children go from door to door with a lantern.',
+  'Sint Maarten sneed zijn mantel doormidden en gaf de helft aan een bedelaar die het koud had.':
+    'Saint Martin cut his cloak in two and gave half to a beggar who was cold.',
+  'Trek steeds als het touw naar beneden gaat.': 'Pull each time the rope goes down.',
+  'Te vroeg! Wacht tot het touw naar beneden gaat.': 'Too early! Wait until the rope goes down.',
+  'De Sint-Maartenskerk. Steek een kaarsje aan, luid de klok of pak een lampion.':
+    'Saint Martin’s church. Light a candle, ring the bell or take a lantern.',
+  'Het hele dorp hoort de klok!': 'The whole village can hear the bell!',
+  'De deur van de Sint-Maartenskerk is open. Loop maar naar binnen.':
+    'The door of Saint Martin’s church is open. Walk right in.',
   // de brandweerkazerne
   'Luid het alarm': 'Sound the alarm',
   'Trek je pak aan': 'Put on your suit',
@@ -310,6 +405,19 @@ export const EN = {
   'Wijsje kiezen': 'Choose a tune',
   Klavier: 'Keyboard',
   'Loop eerst de kerk uit.': 'Walk out of the church first.',
+  'De toren op': 'Climb the tower',
+  Domtoren: 'Dom Tower',
+  'Geef de klok een zet': 'Push the bell',
+  'Wind het uurwerk op': 'Wind the clock',
+  Verrekijker: 'Binoculars',
+  'Verrekijker weg': 'Put binoculars away',
+  'Weer naar binnen': 'Back inside',
+  'Dat is hard, zo dichtbij!': 'That is loud, this close!',
+  'Het gewicht hangt weer boven.': 'The weight is back at the top.',
+  'Het uurwerk is al helemaal opgewonden.': 'The clock is already fully wound.',
+  'Loop de trap op naar boven, langs de klok.': 'Climb the stairs to the top, past the bell.',
+  'Boven! Loop rond de spits en kijk uit over het dorp.':
+    'You made it! Walk around the spire and look out over the village.',
   'De Dorpskerk van binnen. Voorin staat het orgel.': 'Inside the village church. The organ is at the far end.',
   'Loop door de groene deur de kerk in.': 'Walk through the green door into the church.',
   'Het geluid staat uit. Zet het bovenin aan om het orgel te horen.':
@@ -396,6 +504,9 @@ export const EN = {
   // menu
   Beeldkwaliteit: 'Image quality',
   Seizoen: 'Season',
+  Weer: 'Weather',
+  Droog: 'Dry',
+  Regen: 'Rain',
   Lente: 'Spring',
   Zomer: 'Summer',
   Herfst: 'Autumn',

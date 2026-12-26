@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { JAAR } from './seizoen.js';
+import { autovlek } from './autovlek.js';
 import { reik, vooraan } from './groen.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U, ...x });
@@ -96,10 +97,12 @@ const frag =
         // naden, rubber en grille zijn donker, ook op een zwarte auto; alleen velgen en kentekens blijven licht
         float velg=step(800.,q.x)*step(600.,q.y);
         float naad=(1.-smoothstep(0.,.05,t.a))*(1.-smoothstep(.30,.60,t.g))*(1.-velg);
-        a=mix(hk*t.b*t.b*mix(1.,.12,naad),vT*vT*t.b*1.25,t.r);
+        // de tekening loopt een beeldpunt uit; de lak begint daarom eerder, dan blijft een naad een dunne lijn
+        float lak=smoothstep(.0,.5,t.r);
+        a=mix(hk*t.b*t.b*mix(1.,.12,naad),vT*vT*t.b*1.25,lak);
         float gs=smoothstep(.70,.95,t.g);
-        gl=mix(t.g*t.g*.8+gs*.4,.9,t.r);
-        ru=mix(smoothstep(.1,.6,t.g),1.,t.r);
+        gl=mix(t.g*t.g*.8+gs*.4,.9,lak);
+        ru=mix(smoothstep(.1,.6,t.g),1.,lak);
         fg=mix(.046,.082,gs);
         klr=(.05+uRem*1.8)*smoothstep(.8,1.,t.a)*t.b*gs;
       }
@@ -149,7 +152,9 @@ const frag =
         // rondom een vloeiende rij van daken en kronen, die langzaam verandert als je verder rijdt; de ruis sluit rond, dus geen naad
         float az=atan(R.z,R.x)*.15915494,rij=dot(vP.xz,vec2(.004,.0027));
         float r1=textureLod(tRuis,vec2(az,rij),5.).r,r2=textureLod(tRuis,vec2(az*2.,rij+.5),4.).r;
-        float sk=.17+.55*(r1-.5)+.16*(r2-.5),zacht=.05+fwidth(R.y);
+        // op een vlak dak ligt die rij heel uitgerekt; dan is alleen een zachte, bijna rechte rand nog geloofwaardig
+        float plat=smoothstep(.55,.95,N.y);
+        float sk=.13+(.26*(r1-.5)+.07*(r2-.5))*(1.-.8*plat),zacht=.09+.10*plat+fwidth(R.y);
         vec3 h=lin(lucht(vec3(R.x,max(R.y,.03),R.z),2.5));
         h=mix(h,mix(vec3(.055,.070,.030),vec3(.15,.10,.070),smoothstep(.40,.60,r2)),smoothstep(sk+zacht,sk-zacht,R.y));
         h=mix(h,vec3(.105,.095,.085)*(.35+.65*l2.x),smoothstep(.0,-.05,R.y));
@@ -164,6 +169,10 @@ const frag =
 // de auto's van anderen zijn iets kleiner dan echt, dan is er ruimte om te passeren; gelijk aan AUTO_MAAT in bouw/ding.py
 export const AUTO_MAAT = 0.9;
 // rijdende auto's: eigen hoogte in plaats van schaal, en wielen die draaien
+/** wat rijdt kan in de camera komen; uDicht = hoeveel ervan weg is, van 0 tot 1 */
+const fragRij = frag
+  .replace('void main(){', 'uniform float uDicht; void main(){')
+  .replace('vec3 N=normalize(vN)', 'if(ign(gl_FragCoord.xy+11.)<uDicht)discard; vec3 N=normalize(vN)');
 const vertRij = vert
   .replace('uniform mat4', 'uniform float uRol;uniform mat4')
   .replace('position*.001*i_a.w', `position*${(0.001 * AUTO_MAAT).toFixed(5)}`)
@@ -415,6 +424,7 @@ export class Dingen {
         o.matrixAutoUpdate = false;
         o.renderOrder = 0;
         this.g.add(o);
+        if (n === 'auto' && lod < 3) autovlek(o, geo[gn], IA);
         const V = VER[n],
           meer = !!geo[`${n}${k}_${lod + 1}`];
         this.L.push({
@@ -447,13 +457,14 @@ export class Dingen {
     const o = new T.Mesh(g, mat);
     o.frustumCulled = false;
     o.matrixAutoUpdate = false;
+    if (/^auto\d_[0-2]$/.test(naam)) autovlek(o, m, IA, AUTO_MAAT);
     return { o, g, IA, IB, n: 0 };
   }
   rijMat(nr) {
     return RUW(
       vertRij,
-      frag,
-      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 } },
+      fragRij,
+      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 }, uDicht: { value: 0 } },
       { side: T.DoubleSide },
     );
   }
@@ -480,6 +491,11 @@ export class Dingen {
         L[0].IA.needsUpdate = true;
         mat.uniforms.uRol.value = rol % (2 * Math.PI);
         mat.uniforms.uRem.value = rem;
+      },
+      /** hoeveel ervan vervaagd is, van 0 tot 1 */
+      dicht(k) {
+        mat.uniforms.uDicht.value = k;
+        if (k >= 1) for (const q of L) q.o.visible = false;
       },
       /** ander nummer voor de bewegingsvector */
       nummer(n) {
@@ -588,7 +604,7 @@ export function lucht(sc, U) {
           // vlak boven de horizon over in de kleur waar de verste grond in oplost: geen streep vanuit de lucht
           vec3 c=hem(mix(lucht(normalize(vec3(d.x,max(d.y,0.)+.03,d.z)),4.),lucht(d,0.),smoothstep(.018,.075,d.y)));
           float s=max(dot(d,uZon),0.);
-          c+=vec3(1.,.90,.70)*(pow(s,1400.)*2.+pow(s,90.)*.22);
+          c+=vec3(1.,.90,.70)*(pow(s,1400.)*2.+pow(s,90.)*.22)*(1.-uRegen);
           o=vec4(c+(rand(gl_FragCoord.xy)-.5)*.008,1.);
         }
       `,
