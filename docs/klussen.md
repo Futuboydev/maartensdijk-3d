@@ -257,11 +257,13 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
-- `Aan het werk` (Claude, branch `claude/bungalow`, sinds 26-12-2026) **De lange bungalow aan de Tolakkerweg zoals op de foto.** Van
-  bovenaf hangen er bomen boven de voortuin, dus de computer raadt verkeerd: de oprit, het gazon en het lage muurtje ontbreken en
-  struiken staan voor het huis.
-- `Aan het werk` (Claude, branch `claude/bospad`, sinds 26-12-2026) **Bospaden van klinkers, en strepen die in de schaduw oplichten.**
-  In het bos zijn paden van grind en zand. Bestanden: `bouw/wegsoort.py`, `src/strepen.js`, `public/data/*_soort.bin`.
+- `Afgerond` **De lange bungalow aan de Tolakkerweg zoals op de foto.** De voortuin is met de hand ingetekend: een oprit van rode
+  klinkers naar achteren, een pad naar de deur, gazon, een donker muurtje met twee penanten, berken en een gele struik
+  (`bouw/voortuin.py`). De gevel heeft donkere vakken naast de ramen en een brede grijze goot. Fietspaden die volgens de kaart
+  van losse stenen zijn, zijn nu van tegels in plaats van asfalt.
+- `Afgerond` **Bospaden van klinkers, en strepen die in de schaduw oplichten.** Paden door het bos zijn van grind, zoals op de
+  luchtfoto. Dat geldt waar de kaart alleen "open verharding" zegt en er bos omheen staat (`bouw/wegsoort.py`). Witte strepen
+  krijgen de schaduw van bomen en huizen (`src/strepen.js`). Controle in `test/noord.mjs`.
 - `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
   oorzaak zat dieper: ten noorden van het dorp kreeg het gras wel schaduw van bomen en huizen, maar de grond niet. Nu allebei
   (`src/omgeving.js`, `src/groen.js`). Controle in `test/noord.mjs`.
@@ -473,6 +475,9 @@ een geclaimde taak eruit:
   net buiten de kaart één tegelvloer, samen bijna zes hectare. De luchtfoto wordt nu rondom 150 meter verder gelezen. De vijver, de
   paardenbak en de longeerbak in het zuiden zijn met de hand van de foto overgetrokken. Bestanden: `bouw/erffoto.py`,
   `bouw/hoogte.py`, `bouw/tuin.py`, `bouw/wegsoort.py`, `bouw/zuidrand.py`, `test/zuidrand.mjs` (Claude).
+- `Aan het werk` (Claude, branch `claude/bospollen`, sinds 26-12-2026) **Graspollen in het bos.** Nu zijn het felgele blokjes met een
+  rechte bovenkant. Maak er echte pollen van: smal onderin, uitwaaierend en met losse sprieten. Bestanden: `src/groen.js`,
+  `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
