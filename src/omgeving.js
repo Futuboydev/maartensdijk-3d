@@ -208,11 +208,14 @@ const frag =
         groen*=1.-s;
       }
       a*=1.-.24*uRegen;
+      // dichtbij de schaduw van bomen en huizen van dit moment, verderop die uit de kaart; in het noorden is er geen kaart
+      float open=.62+.38*bz;
+      if(max(k,kn)>0.&&ds<180.)bz=mix(bz,nabijschaduw(vP,up,bz),max(k,kn));
       float zon=voerschaduw(vP,0.)*bz;
       // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
       vec3 K=(vP-uOog)/ds;
       float te=max(dot(K,uZon),0.);
-      vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP)*(.62+.38*bz));
+      vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP)*open);
       c+=a*vec3(2.5,2.3,1.)*EZ*zon*(.03+te*te*.20)*.7*groen;
       c*=PI1;
       // open water spiegelt de lucht
