@@ -1,18 +1,9 @@
-import { readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
+import { leesModel, modelLader } from './modelbestand.mjs';
 import assert from 'node:assert/strict';
 import { Group } from 'three';
 import { werktuigen, toonbank } from './werktuigen.js';
 
-const L = {
-  async json(n) {
-    return JSON.parse(await readFile('public/data/' + n, 'utf8'));
-  },
-  async bin(n) {
-    const b = await readFile('public/data/' + n);
-    return Uint8Array.from(b[0] === 31 && b[1] === 139 ? gunzipSync(b) : b).buffer;
-  },
-};
+const L = modelLader();
 const M = { L, leven: [], voertuigen: new Group(), ophoging: () => 0 };
 const bank = toonbank(M);
 for (const item of werktuigen) {
@@ -58,4 +49,10 @@ for (const item of werktuigen) {
   bank.weg();
   assert.equal(w.W.g.visible, false);
   console.log(item.naam, 'geslaagd');
+}
+
+// Extra modellen zijn ook te controleren voordat ze in de keuzelijst staan.
+for (const naam of process.argv.slice(2)) {
+  const { aantal } = await leesModel(naam);
+  console.log(naam, aantal, 'driehoeken in de afzonderlijke onderdelen');
 }
