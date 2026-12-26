@@ -44,6 +44,7 @@ PLUS = {
 }
 GEWOON = {"open verharding": "klinkers_grijs", "gesloten verharding": "asfalt", "half verhard": "grind"}
 LOS = "aarde"
+BOS = 0.4  # zoveel bos eromheen: open verharding waar niet bij staat wat het is, is daar grind
 SLA = ("rijbaan autosnelweg", "spoorbaan", "voetpad op trap")
 KOLOM = ("functie", "fysiek_voorkomen", "plus_fysiek_voorkomen", "relatieve_hoogteligging")
 
@@ -65,6 +66,8 @@ def haal():
             if P is None or functie in SLA or (hoog or 0) < 0 or sleutel in uit or not foto.heeft(P):
                 continue
             k = PLUS.get(plus) or GEWOON.get(soort, LOS)
+            if soort == "open verharding" and plus is None and foto.bos(P) > BOS:
+                k = "grind"
             if functie == "fietspad" and k not in (LOS, "grind", "beton") and foto.rood(P) > ROOD:
                 k = "asfalt_rood"
             elif k == "klinkers_grijs" and foto.rood(P) > STEEN:
@@ -101,10 +104,23 @@ class Foto:
         omgeving.haal("Actueel_orthoHR", 512, FIJN, (west, noord, MAAT, 1.0), map_)
         self.west, self.noord, self.map = west, noord, map_
         self.t = {}
+        m = cv2.imread(BRON + "/erfland.png", 0)[MAAT * [v[2] for v in VLAK.values()].index(map_) :][:MAAT]
+        self.b = np.isin(m, (TERREIN["loofbos"], TERREIN["naaldbos"]))
 
     def heeft(self, P):
         x, y = P.mean(0)
         return self.west < x < self.west + MAAT and self.noord - MAAT < y < self.noord
+
+    def bos(self, P):
+        """welk deel van de grond tot twaalf meter naast dit vlak bos is"""
+        p = (P - (self.west, self.noord)) * (1, -1)
+        x, y = np.maximum(p.min(0).astype(int) - 14, 0)
+        x1, y1 = np.minimum(p.max(0).astype(int) + 14, MAAT)
+        m = np.zeros((max(y1 - y, 1), max(x1 - x, 1)), np.uint8)
+        cv2.fillPoly(m, [np.round(p - (x, y)).astype(np.int32)], 1)
+        rond = (cv2.dilate(m, np.ones((25, 25), np.uint8)) > 0) & (m == 0)
+        b = self.b[y : y + len(m), x : x + m.shape[1]]
+        return b[rond].mean() if rond.any() else 0
 
     def rood(self, P):
         """het midden van rood / groen op de foto in dit vlak, of 1 als er te weinig van te zien is"""
