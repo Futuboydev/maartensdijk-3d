@@ -475,6 +475,8 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
+- `Aan het werk` (Claude, branch `claude/reiziger`, sinds 26-12-2026) **Meerijden als reiziger in de trein.** Stap op het perron in, ga
+  bij het raam zitten en kijk naar buiten. Bestanden: `src/coupe.js`, `src/reisbezoek.js`, `src/trein.js`, `src/app.js`.
 - `Aan het werk` (Claude, branch `claude/halte`, sinds 26-12-2026) **De stoptrein stopt bij station Hollandsche Rading.** Op het perron
   staan reizigers, maar elke trein rijdt door. Met deuren die opengaan en mensen die in- en uitstappen. Bestanden: `src/trein.js`,
   `src/perron.js`, `src/wandelbeeld.js`, `src/machinist.js`.
