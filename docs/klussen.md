@@ -469,9 +469,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Gras zonder donkere vegen.** (Claude). Sprieten maken geen hoekschaduw meer en hun donkere voet valt verderop
   weg. Het gras is nu egaal groen, zonder zwarte strepen en gaten. Bestanden: `src/beeld.js`, `src/groen.js`,
   `test/noord.mjs`.
-- `Nieuw` **Erven aan de zuidrand zijn helemaal betegeld.** Bijvoorbeeld bij x -774, y -1000: op de luchtfoto ligt daar gras, zand
-  en een vijver, in het spel zestig meter stoeptegels met gras erdoor. `bouw/erffoto.py` leest de foto maar tot y -920. Lees
-  verder naar het zuiden en bouw het dorp opnieuw. Wacht op de taak met de panden, die verandert ook `public/data`.
+- `Aan het werk` (Claude, branch `claude/zuidrand`, sinds 26-12-2026) **Erven aan de zuidrand zijn helemaal betegeld.** Bijvoorbeeld
+  bij x -774, y -1000: op de luchtfoto ligt daar gras, zand en een vijver, in het spel zestig meter stoeptegels met gras erdoor.
+  `bouw/erffoto.py` leest de foto maar tot y -920. Bestanden: `bouw/erffoto.py`, `bouw/tuin.py`, `public/data`.
 - `Aan het werk` (Claude, branch `claude/bospollen`, sinds 26-12-2026) **Graspollen in het bos.** Nu zijn het felgele blokjes met een
   rechte bovenkant. Maak er echte pollen van: smal onderin, uitwaaierend en met losse sprieten. Bestanden: `src/groen.js`,
   `test/noord.mjs`.
