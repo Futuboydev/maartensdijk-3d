@@ -351,6 +351,7 @@ export class Wandelbeeld {
     for (const g of this.G) {
       if (g.weg) continue;
       g.L.forEach((p, i) => {
+        if (p.weg) return; // in de trein, zie halte.js
         const dx = p.x - oog.x,
           dz = p.z - oog.z,
           vlak = Math.hypot(dx, dz),

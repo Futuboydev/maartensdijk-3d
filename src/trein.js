@@ -6,6 +6,7 @@ import { Lijn } from './weg.js';
 import { Vorm, VAST_F } from './vorm.js';
 import { Bovenleiding } from './bovenleiding.js';
 import { Schaduwen } from './verkeer.js';
+import { Halte } from './halte.js';
 import { Perron } from './perron.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -187,7 +188,9 @@ const TREIN_V =
       in float a_k;
       in vec4 i_a,i_b;
       uniform mat4 viewMatrix,projectionMatrix;
+      uniform vec3 uOog;
       out vec3 vP,vN,vL;
+      flat out vec3 vE; // je oog, gezien vanuit de bak
       flat out float vK;
       flat out vec4 vI;
       void main(){
@@ -197,18 +200,20 @@ const TREIN_V =
         vL=a_k>4.5&&i_b.w<.5?vec3(0.,2.,0.):position;
         vP=vec3(R*vL.xz,vL.y).xzy+i_a.xwy;
         vN=vec3(R*a_n.xz,a_n.y).xzy;
+        vE=vec3((uOog.xz-i_a.xy)*R,uOog.y).xzy;
         vK=a_k;
         vI=i_b;
         gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
       }
     `,
-  // vI: 0 kleurstelling, 1 nummer, 2 lampen (1 wit, -1 rood), 3 stroomafnemer
+  // vI: 0 kleurstelling, met achter de komma hoe ver de deuren aan de kant van het perron open zijn, 1 nummer, 2 lampen (1 wit, -1 rood), 3 stroomafnemer
   TREIN_F =
     KOP +
     LICHT +
     VLAKTE +
     `
       in vec3 vP,vN,vL;
+      flat in vec3 vE;
       flat in float vK;
       flat in vec4 vI;
       out vec4 o;
@@ -219,7 +224,7 @@ const TREIN_V =
       void main(){
         vec3 N=normalize(vN),V=normalize(uOog-vP);
         if(dot(N,V)<0.)N=-N;
-        float y=vL.y-${SPOOR},f=length(fwidth(vL))*.6+.004,glas=0.,mat_=0.;
+        float y=vL.y-${SPOOR},f=length(fwidth(vL))*.6+.004,glas=0.,mat_=0.,inkijk=0.;
         vec3 a=vec3(.030,.030,.032),licht=vec3(0.);
         const vec3 geel=vec3(.72,.43,.018),blauw=vec3(.010,.028,.105),wit=vec3(.60,.61,.60),grijs=vec3(.17,.175,.18);
         if(vK<1.5){
@@ -233,18 +238,47 @@ const TREIN_V =
           if(vK<.5){
             // twee deuren per kant, elk met twee ruiten
             float x=abs(vL.x+.4)-6.1,deur=vak(vec2(x,y-1.72),vec2(.68,1.14),.06,f);
+            // de achterste bak staat andersom, dus daar zit het perron aan de andere kant
+            float op=vL.z*(vI.z<-.5?-1.:1.)>0.?fract(vI.x)*.72:0.,gat=op>0.?deur*smoothstep(op-f,op-f*3.,abs(x)):0.;
+            if(op>0.){
+              // twee deuren schuiven opzij, voor de ramen langs
+              deur=vak(vec2(abs(x)-.34-op,y-1.72),vec2(.34,1.14),.04,f);
+            }
             a=mix(a,intercity?geel*.92:geel,deur);
-            a*=1.-.7*deur*max(smoothstep(.02+f,.0,abs(x)),smoothstep(.035+f,.01,abs(abs(x)-.67)));
-            float rd=vak(vec2(abs(x)-.33,y-2.08),vec2(.21,.52),.08,f);
+            a*=1.-.7*deur*max(smoothstep(.02+f,.0,abs(x)-op),smoothstep(.035+f,.01,abs(abs(x)-.67-op)));
+            float rd=vak(vec2(abs(x)-.33-op,y-2.08),vec2(.21,.52),.08,f);
             // zijramen
             float w=fract(vL.x/1.9+.5)-.5,vrij=smoothstep(.8,.95,abs(x))*step(abs(vL.x),${(BAK / 2 - 1.1).toFixed(2)});
             float ra=vak(vec2(w*1.9,y-2.14),vec2(.78,.45),.12,f)*vrij;
             // van ver lopen de ramen in elkaar over
             ra=mix(ra,smoothstep(.5+f,.5-f,abs(y-2.14))*.8*vrij,smoothstep(.25,.7,f));
-            glas=max(ra,rd);
+            glas=max(op>0.?ra*(1.-deur):ra,rd);
             // zitplaatsen en lampen binnen, vaag door het getinte glas
-            float r=fract(sin(floor(vL.x/1.9+.5)*12.9+vI.x*7.)*437.5);
+            float r=fract(sin(floor(vL.x/1.9+.5)*12.9+floor(vI.x)*7.)*437.5);
             licht=vec3(1.,.80,.52)*(.02+.03*r+.05*smoothstep(2.35,2.55,y))*glas;
+            // het halletje: lichte wanden, een donkere vloer en een lamp
+            if(gat>0.){
+              // kijk door de opening naar binnen: twee zijwanden met een stang, vloer, plafond en de dichte deur aan de overkant
+              float kz=sign(vL.z),m=sign(vL.x+.4)*6.1-.4;
+              vec3 p=vec3(vL.x-m,y,vL.z*kz),d=normalize(vec3(vL.x-vE.x,vL.y-vE.y,(vL.z-vE.z)*kz));
+              float tz=(p.z+1.3)/max(-d.z,.001),tx=(.95-p.x*(d.x>0.?1.:-1.))/max(abs(d.x),.001),ty=(d.y>0.?2.95-p.y:p.y-.58)/max(abs(d.y),.001),
+                diep=min(tz,min(tx,ty));
+              vec3 h=p+d*diep;
+              vec3 hal=vec3(.30,.31,.31);
+              if(diep==tz){
+                float over=vak(vec2(h.x,h.y-1.72),vec2(.68,1.14),.06,.01);
+                hal=mix(hal,geel,over);
+                hal=mix(hal,vec3(.34,.42,.46),vak(vec2(abs(h.x)-.33,h.y-2.08),vec2(.21,.52),.08,.01));
+                hal*=1.-.6*over*smoothstep(.02,.0,abs(h.x));
+              } else if(diep==ty)hal=d.y>0.?mix(vec3(.4),vec3(2.2,2.1,1.9),step(abs(h.x),.16)):vec3(.045,.047,.055)*(.8+.4*texture(tRuis,h.xz*2.).r);
+              else hal=mix(hal,geel,smoothstep(.05,.03,abs(h.z-.75))*step(.9,h.y)*step(h.y,2.5));
+              // onderin en achterin is het donkerder
+              hal*=(.55+.45*smoothstep(.58,1.5,h.y))*(.6+.4*smoothstep(-1.5,1.2,h.z));
+              a=mix(a,hal*.6,gat);
+              glas*=1.-gat;
+              licht=mix(licht,hal*.5,gat);
+              inkijk=gat;
+            }
           } else {
             // voorruit, met de zijruitjes van de cabine
             float z=abs(vL.z),voor=smoothstep(.35,.6,abs(N.x));
@@ -261,7 +295,7 @@ const TREIN_V =
           glas*=1.-dak;
           a*=.90+.10*smoothstep(.4,1.6,y);
           a=mix(a,vec3(.008,.010,.012),glas);
-          mat_=1.-dak;
+          mat_=(1.-dak)*(1.-inkijk);
         } else if(vK>2.5&&vK<3.5)a=grijs*.8;
         else if(vK>3.5&&vK<4.5)a=vec3(.022)*(.6+.8*smoothstep(.2,.5,abs(fract(vL.x*9.)-.5)));
         else if(vK>4.5)a=vec3(.09,.05,.04);
@@ -315,12 +349,21 @@ export class Trein {
     this.leiding = new Bovenleiding(M, this.lijn, portalen, this.overweg);
     this.g.add(this.leiding.g);
     const P = (this.perron = new Perron(M, this.lijn)),
+      wereldKijk = new T.Vector3(),
       grond = (x, z) => this.overwegen.reduce((n, w) => n + w.hoogte(x, z), M.diepte(x, z));
     M.ophoging = (x, z, h) => M.dek?.hoogte(x, z, h) ?? grond(x, z) + P.hoogte(x, z);
     // het perron ligt over struiken en bermen heen die op de kaart dicht zijn
     const vast = M.vast.bind(M);
     M.vast = (x, z, h) => !P.op(x, z, 0, 4) && vast(x, z, h);
     this.g.add(P.g);
+    // dichtbij en voor je neus: dan mag daar niemand zomaar verschijnen
+    this.halte = new Halte(P, TOP, (x, z) => {
+      const dx = x - this.oog.x,
+        dz = z - this.oog.z,
+        d = Math.hypot(dx, dz);
+      M.cam.getWorldDirection(wereldKijk);
+      return d < 12 || (d < 140 && (dx * wereldKijk.x + dz * wereldKijk.z) / d > 0.3);
+    });
     this.maakVer();
     this.schaduw = new Schaduwen(M, 12, 0.215);
     this.g.add(this.schaduw.o);
@@ -342,6 +385,7 @@ export class Trein {
     t.n = t.soort ? 4 : 6;
     t.s = 0;
     t.v = TOP;
+    Object.assign(t, { klok: 0, geweest: false, open: false, deur: 0 });
     t.rust = 20 + Math.random() * 60;
     t.bak = Array.from({ length: t.n }, () => ({ maat: [BAK, 2.88, 4.1] }));
   }
@@ -534,7 +578,7 @@ export class Trein {
       } else {
         t.rem = false;
         // zit jij erin, dan bepaalt machinist.js hoe hard hij gaat
-        t.v = t.rijd ? t.rijd(dt) : Math.min(TOP, t.v + 0.9 * dt);
+        t.v = t.rijd ? t.rijd(dt) : this.halte.vaart(t, dt);
       }
       t.fluit = (t.fluit || 0) - dt;
       t.s += t.v * dt;
@@ -565,6 +609,7 @@ export class Trein {
       l.op(s, 0, u);
       this.terug[b].makeTranslation(-u.dx * t.v * dt, 0, -u.dz * t.v * dt);
     });
+    this.halte.tik(dt, this.stellen, jij);
     // dicht zolang er een trein aankomt of nog op de overweg staat
     for (const w of this.overwegen)
       w.tik(
@@ -597,7 +642,7 @@ export class Trein {
           q = this.sets[kop],
           j = n[kop]++;
         q.A.setXYZW(j, k.x, k.z, k.r + (i && !kop ? Math.PI : 0), 0);
-        q.B.setXYZW(j, t.soort, t.nr, kop ? 0 : i ? -1 : 1, i === 1 || i === t.n - 3 ? 1 : 0);
+        q.B.setXYZW(j, t.soort + 0.9 * (t.deur || 0), t.nr, kop ? 0 : i ? -1 : 1, i === 1 || i === t.n - 3 ? 1 : 0);
       });
     this.sets.forEach((q, i) => {
       q.g.instanceCount = n[i];

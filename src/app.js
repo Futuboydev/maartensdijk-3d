@@ -2895,6 +2895,7 @@ function leef(dt) {
           await V.laad(tik);
           V.verkeer.opToeter = (a) => G.toeterVer(a.x, a.z);
           V.trein.opFluit = (x, z) => G.fluit(x, z);
+          V.trein.halte.opDeur = (open, x, z) => G.treindeur(open, x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           // balen horen bij het dorp, maar zonder balen doet de rest het ook
           await BK.laad().catch((e) => console.warn('balen niet geladen', e));
