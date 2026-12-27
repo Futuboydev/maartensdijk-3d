@@ -554,6 +554,27 @@ const pol = await p.evaluate(() => {
 });
 console.log('gras in het bos: deel van het beeld, rood tegen groen', pol.join());
 assert.ok(pol[0] > 0.05 && pol[1] < 0.825, 'Het gras in het bos ontbreekt of is geel: ' + pol);
+// in het donker geven bomen in de verte geen licht: aan de horizon zijn ze hooguit iets lichter dan de lucht erboven
+const nacht = await p.evaluate(() => {
+  const gl = M.R.getContext(),
+    uur = M.dag.uur;
+  M.dag.zet(23);
+  M.B.leeg = true;
+  for (let i = 0; i < 24; i++) M.teken(-1300, 1.7, 1100, (-40 * Math.PI) / 180, 0, 0, { fov: 40 });
+  const h = Math.floor(M.h * 0.12),
+    lees = (y) => {
+      const A = new Uint8Array(M.b * h * 4);
+      gl.readPixels(0, Math.floor(M.h * y), M.b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+      return A.filter((q, i) => i % 4 === 1);
+    };
+  // de lucht vlak boven de bomen, en de lichtste bomen
+  const lucht = lees(0.62).reduce((a, c) => a + c) / (M.b * h),
+    rand = lees(0.5).sort();
+  M.dag.zet(uur);
+  return [+lucht.toFixed(1), rand[Math.floor(rand.length * 0.97)]];
+});
+console.log('nacht: licht van de lucht en van de lichtste bomen in de verte', nacht.join());
+assert.ok(nacht[1] < nacht[0] * 4, 'Verre bomen geven licht in het donker: ' + nacht);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),
