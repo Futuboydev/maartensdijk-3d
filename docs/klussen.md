@@ -385,6 +385,10 @@ een geclaimde taak eruit:
   `src/boer.js`, `bouw/balen.py`, `test/balen.mjs`. Alleen nagebootst getest: niet op een echte telefoon, en het geluid is
   nog niet beluisterd. De wagen hangt achter de gewone trekker, de Fendt is er nog niet.
 
+- `Nieuw` **Startknop bereikbaar houden op lage schermen.** Bij een liggende telefoon van 667 × 375 pixels valt de knop
+  Begin met lopen of Ga naar deze plek boven het scherm zodra alle keuzes laden. Ook bij 720 × 405 op de computer kun je
+  de knop kwijtraken. Houd de startknop en de keuzes voor spel en taal bereikbaar, ook bij een directe link. Controleer
+  beide talen op een klein liggend en staand scherm en op de computer. Bestand: `public/stijl.css`.
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
