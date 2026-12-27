@@ -273,6 +273,9 @@ een geclaimde taak eruit:
 - `Afgerond` **De tuin van het blauwe houten huis.** Tegenover het Maertensplein: grindoprit, pad met houten treden, grind om het
   huis, laag hek, haag en struiken zoals op de luchtfoto. `bouw/voortuin.py` kan nu meer dan een tuin aan. Huizen met een flauw
   pannendak (12 tot 18 graden) hebben nu ook nokpannen en hun gemeten schoorsteen (`bouw/huis.py`).
+- `Aan het werk` (Claude, branch `claude/buurhuis`, sinds 27-12-2026) **Het stenen huis naast het blauwe houten huis.** Tegenover
+  het Maertensplein: de carport, de gevel, het dak en de tuin zoals ze zijn. En bij het houten huis het gaas in het hek, het
+  rooster onder het raam en de tweede pijp op de schoorsteen.
 - `Afgerond` **De lange bungalow aan de Tolakkerweg zoals op de foto.** De voortuin is met de hand ingetekend: een oprit van rode
   klinkers naar achteren, een pad naar de deur, gazon, een donker muurtje met twee penanten, berken en een gele struik
   (`bouw/voortuin.py`). De gevel heeft donkere vakken naast de ramen en een brede grijze goot. Fietspaden die volgens de kaart
