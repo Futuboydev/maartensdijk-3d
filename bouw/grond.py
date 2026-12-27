@@ -1,5 +1,6 @@
 import anders
 import bantamlaan
+import nagekeken
 from basis import *
 import kerkmaat
 
@@ -150,6 +151,7 @@ PN = []
 def pandgegevens():
     yield from D["pand"]
     yield from bantamlaan.aanvulling(PN)
+    yield from nagekeken.aanvulling(PN, anders.GESLOOPT)
 
 
 for i, yr, dt, g, a, V in pandgegevens():
@@ -181,6 +183,9 @@ for i, yr, dt, g, a, V in pandgegevens():
     if not k:
         continue
     p.fp = max(k, key=lambda q: q.area)
+    if str(i)[-6:] in nagekeken.TENTDAK:
+        p.F = nagekeken.tentdak(p.fp, nagekeken.TENTDAK[str(i)[-6:]])
+        ps = [Polygon(f[0][:, :2]) for f in p.F]
     if str(i)[-6:] == kerkmaat.PAND:  # strakke daken en muren; de plattegrond zelf blijft die van de kaart
         p.F = kerkmaat.dakvlakken()
         ps = [Polygon(f[0][:, :2]) for f in p.F]
