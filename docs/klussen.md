@@ -491,9 +491,8 @@ een geclaimde taak eruit:
   net buiten de kaart één tegelvloer, samen bijna zes hectare. De luchtfoto wordt nu rondom 150 meter verder gelezen. De vijver, de
   paardenbak en de longeerbak in het zuiden zijn met de hand van de foto overgetrokken. Bestanden: `bouw/erffoto.py`,
   `bouw/hoogte.py`, `bouw/tuin.py`, `bouw/wegsoort.py`, `bouw/zuidrand.py`, `test/zuidrand.mjs` (Claude).
-- `Aan het werk` (Claude, branch `claude/bospollen`, sinds 26-12-2026) **Graspollen in het bos.** Nu zijn het felgele blokjes met een
-  rechte bovenkant. Maak er echte pollen van: smal onderin, uitwaaierend en met losse sprieten. Bestanden: `src/groen.js`,
-  `test/noord.mjs`.
+- `Afgerond` **Graspollen in het bos.** (Claude). Geen gele blokjes meer, maar pollen met losse sprieten die uitwaaieren, de meeste
+  groen en een enkele van stro. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.

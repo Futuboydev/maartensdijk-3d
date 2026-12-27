@@ -533,6 +533,27 @@ const warm = await p.evaluate(() => {
 });
 console.log('warmte van stenen onder een boom', warm);
 assert.ok(warm < 10, 'Onder een boom in het noorden ligt geen schaduw: ' + warm);
+// gras in het bos: losse groene pollen, geen gele blokjes
+const pol = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  M.B.leeg = true;
+  for (let i = 0; i < 30; i++) M.teken(467, 1.7, 1189, (-18 * Math.PI) / 180, -0.24, 0, { fov: 45 });
+  const [b, h] = [Math.floor(M.b * 0.38), Math.floor(M.h * 0.45)],
+    A = new Uint8Array(b * h * 4);
+  gl.readPixels(0, Math.floor(M.h * 0.25), b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  const licht = (x, y) => A[(y * b + x) * 4 + 1] > 62 && A[(y * b + x) * 4 + 1] > A[(y * b + x) * 4 + 2] * 1.2;
+  let n = 0,
+    kleur = 0;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < b; x++) {
+      if (!licht(x, y)) continue;
+      n++;
+      kleur += A[(y * b + x) * 4] / A[(y * b + x) * 4 + 1];
+    }
+  return [n / (b * h), kleur / n].map((q) => +q.toFixed(3));
+});
+console.log('gras in het bos: deel van het beeld, rood tegen groen', pol.join());
+assert.ok(pol[0] > 0.05 && pol[1] < 0.825, 'Het gras in het bos ontbreekt of is geel: ' + pol);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),
