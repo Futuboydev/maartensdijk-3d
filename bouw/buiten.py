@@ -26,6 +26,7 @@ import cv2
 import numpy as np
 import shapely
 import wegsoort
+import zuidrand
 from omgeving import BIN, RAND, lin
 from paden import *
 from scipy.ndimage import distance_transform_edt
@@ -549,7 +550,7 @@ def vlakken(D, fijn):
     """waar weg en water ligt"""
     kaart = {}
     m = np.zeros((MAAT * fijn, MAAT * fijn), np.uint8)
-    for q in D["water"]:
+    for q in D["water"] + [["Polygon", [[[x * 100, y * 100] for x, y in zuidrand.VIJVER.exterior.coords]]]]:
         teken(m, q[0], q[1], fijn, q[2] if len(q) > 2 else 0)
     kaart["water"] = m
     kaart["weg"] = (wegsoort.teken(WEST, NOORD, fijn) > 0).astype(np.uint8)

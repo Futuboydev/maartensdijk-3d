@@ -16,6 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
+import zuidrand
 from paden import BRON, SITE
 from scipy import ndimage
 from uitbreiden import BGT, OX, OY, laag
@@ -44,6 +45,7 @@ PLUS = {
 }
 GEWOON = {"open verharding": "klinkers_grijs", "gesloten verharding": "asfalt", "half verhard": "grind"}
 LOS = "aarde"
+BOS = 0.4  # zoveel bos eromheen: open verharding waar niet bij staat wat het is, is daar grind
 SLA = ("rijbaan autosnelweg", "spoorbaan", "voetpad op trap")
 KOLOM = ("functie", "fysiek_voorkomen", "plus_fysiek_voorkomen", "relatieve_hoogteligging")
 
@@ -65,6 +67,8 @@ def haal():
             if P is None or functie in SLA or (hoog or 0) < 0 or sleutel in uit or not foto.heeft(P):
                 continue
             k = PLUS.get(plus) or GEWOON.get(soort, LOS)
+            if soort == "open verharding" and plus is None and foto.bos(P) > BOS:
+                k = "grind"
             if functie == "fietspad" and k not in (LOS, "grind", "beton") and foto.rood(P) > ROOD:
                 k = "asfalt_rood"
             elif k == "klinkers_grijs" and foto.rood(P) > STEEN:
@@ -95,16 +99,33 @@ def teken(west, noord, fijn):
 
 class Foto:
     def __init__(self, west, noord, map_):
+        import erfland
         import omgeving
 
         self.werk = omgeving.WERK
         omgeving.haal("Actueel_orthoHR", 512, FIJN, (west, noord, MAAT, 1.0), map_)
         self.west, self.noord, self.map = west, noord, map_
         self.t = {}
+        m = cv2.imread(BRON + "/erfland.png", 0)[MAAT * [v[2] for v in VLAK.values()].index(map_) :][:MAAT]
+        self.huis = erfland.bij_huis(next(n for n, v in VLAK.items() if v[2] == map_))
+        self.b = np.isin(m, (TERREIN["loofbos"], TERREIN["naaldbos"]))
 
     def heeft(self, P):
         x, y = P.mean(0)
         return self.west < x < self.west + MAAT and self.noord - MAAT < y < self.noord
+
+    def bos(self, P):
+        """welk deel van de grond tot twaalf meter naast dit vlak bos is; 0 als het langs gebouwen ligt"""
+        p = (P - (self.west, self.noord)) * (1, -1)
+        x, y = np.maximum(p.min(0).astype(int) - 14, 0)
+        x1, y1 = np.minimum(p.max(0).astype(int) + 14, MAAT)
+        m = np.zeros((max(y1 - y, 1), max(x1 - x, 1)), np.uint8)
+        cv2.fillPoly(m, [np.round(p - (x, y)).astype(np.int32)], 1)
+        if (self.huis[y : y + len(m), x : x + m.shape[1]] & (m > 0)).sum() > 0.25 * m.sum():
+            return 0
+        rond = (cv2.dilate(m, np.ones((25, 25), np.uint8)) > 0) & (m == 0)
+        b = self.b[y : y + len(m), x : x + m.shape[1]]
+        return b[rond].mean() if rond.any() else 0
 
     def rood(self, P):
         """het midden van rood / groen op de foto in dit vlak, of 1 als er te weinig van te zien is"""
@@ -130,6 +151,24 @@ class Foto:
         return float(np.median(q[:, 2] / q[:, 1])) if len(q) > 40 and np.median(q[:, 0] / q[:, 1]) > 0.9 else 1
 
 
+def dorpserven(m, west, noord):
+    """erven op de rand van het dorp legt tuin.py neer; waar daar bestrating ligt, mag het land geen gras laten groeien"""
+    from basis import RUIM, X0, Y0, Y1
+
+    K = cv2.imread(BRON + "/erf.png", 0)
+    zuidrand.teken(K, X0 - RUIM, Y0 - RUIM, 1 / 4)
+    K = K[::-1]
+    h, w = K.shape[0] // 4, K.shape[1] // 4
+    steen = (K == 1).reshape(h, 4, w, 4).mean((1, 3)) > 0.5
+    i, j = int(X0) - RUIM - west, noord - int(Y1) - RUIM  # hoek van erf.png op deze kaart
+    steen[RUIM:-RUIM, RUIM:-RUIM] = False
+    m = m.copy()
+    m[j : j + h, i : i + w][steen] = TERREIN["tegels"]
+    # op zand laat groen.js pollen groeien, op grind niets
+    zuidrand.soort(m, west, noord, TERREIN["grind"], TERREIN["tegels"], TERREIN["gras"])
+    return m
+
+
 def maak(naam):
     west, noord, _ = VLAK[naam]
     v = teken(west, noord, 4).reshape(MAAT, 4, MAAT, 4).transpose(0, 2, 1, 3).reshape(MAAT, MAAT, 16)
@@ -145,6 +184,8 @@ def maak(naam):
     m = m[MAAT * list(VLAK).index(naam) :][:MAAT]
     ver, (j, i) = ndimage.distance_transform_edt(m == 0, return_indices=True)
     m = np.where((ver < 3) & (d < 1.5), m[j, i], m)
+    if naam == "buiten":
+        m = dorpserven(m, west, noord)
     # tussen en naast de rails ligt ballast, daar groeit geen gras
     bed = np.zeros((MAAT, MAAT), np.uint8)
     for l in json.load(open(SITE + "/spoor.json"))["sporen"]:

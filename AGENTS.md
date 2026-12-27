@@ -65,7 +65,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `torenkamer.js`             | De binnenkant van die toren in beeld (`Motor.zaal`); op de omloop zie je het gewone dorp                           |
 | `torenbezoek.js`            | Van de kerk de toren op en af, met knop, geluid en verrekijker                                                     |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                                      |
+| `daglicht.js`               | De spelklok en de stand van de zon, zonder beeld of knoppen                                                        |
+| `zon.js`                    | Lichtkleur, schaduwrichting en de dichtstbijzijnde lantaarns                                                       |
+| `dagkeuze.js`               | Tijdkeuze en klok in het menu, koppeling met het licht in de wereld                                                |
 | `seizoen.js`                | Lente, zomer, herfst en winter: vier getallen, en de kleur van gras, blad en sneeuw                                |
+| `jaarloop.js`               | Wanneer het volgende seizoen begint als de speler 'Automatisch' kiest; zonder beeld                                |
 | `regen.js`                  | Regen: één getal voor een grijze lucht, natte straten, plassen en kringen in het water                             |
 | `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
@@ -106,6 +110,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                                       |
 | `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                              |
+| `winkel.js`                 | Voertuigshop, aankoopbevestiging, missievoortgang en toegang tot voertuigen                                        |
 | `progressie.js`             | Geld, missies en eigen voertuigen; de bedragen staan bovenaan                                                      |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                                   |
 | `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                                  |
@@ -214,78 +219,81 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 **De wereld (`bouw/`)**, in volgorde van gebruik
 
-| Bestand                              | Doet                                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `grond.py`, `basis.py`               | Open data inlezen, wegen en terrein indelen                                                   |
-| `gebouw.py`, `gevel.py`              | Daken en muren uit 3D BAG, basisfuncties voor ramen, deuren en kisten                         |
-| `recept.py`                          | Gevelfuncties: hoe een type huis eruitziet                                                    |
-| `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                              |
-| `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand         |
-| `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                                   |
-| `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat               |
-| `riet.py`                            | Rieten daken als dikke, ronde kap, met een gesneden rand en vorsten op de nok                 |
-| `kerkmaat.py`, `kerk.py`             | De Dorpskerk: maten en dakvlakken; toren, spits, ramen, goten en topgevels                    |
-| `leien.py`                           | De leien op die kerk, als eigen plaatje `lagen_x.webp`                                        |
-| `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is               |
-| `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                                 |
-| `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                                  |
-| `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                                     |
-| `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                                      |
-| `erffoto.py`                         | Wat er op elk erf ligt: opritten, gras, borders en planten, uit luchtfoto, infrarood en AHN   |
-| `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                           |
-| `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                         |
-| `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                |
-| `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken             |
-| `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                                  |
-| `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`               |
-| `schuurdak.py`                       | Kleur, lichtstraten, lichtplaten en zonnepanelen op schuren en loodsen, uit de open luchtfoto |
-| `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen                      |
-| `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                                  |
-| `straatwerk.py`                      | Goten, straatkolken en putdeksels, alleen dichtbij te zien                                    |
-| `schoolplein.py`                     | Het verdiepte plein van de Kingschool: traptreden en drie groene schuurtjes                   |
-| `sportpark.py`                       | Tennis, padel, korfbal en voetbal met lijnen, netten, doelen, hekken en lichtmasten           |
-| `volkstuin.py`                       | De volkstuinen langs het Oostveensepad en de begraafplaats                                    |
-| `stelsel.py`                         | Hulpje voor een terrein dat scheef op het noorden ligt                                        |
-| `snelweg.py`                         | De A27: hoogte van de weg, vangrails, lichtmasten, portaal en het begroeide scherm            |
-| `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde                  |
-| `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                                  |
-| `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                              |
-| `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                              |
-| `straatding.py`                      | Fietsenrekken, banken, bushokjes en speeltoestellen; `model.py` neemt ze mee                  |
-| `koe.py`                             | De koeien, uit afstandsvelden; `model.py` neemt ze mee                                        |
-| `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer                       |
-| `spoor.py`                           | Rijlijnen voor de treinen, de echte plek van elk portaal, bomen van het spoor halen           |
-| `bakens.py`                          | Plek van hoogspanningsmasten, zendmasten en de Domtoren                                       |
-| `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                                    |
-| `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                         |
-| `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG                     |
-| `wegsoort.py`                        | Ligging en materiaal van elke weg en elk pad buiten het dorp, uit de BGT; voor `buiten.py`    |
-| `erfland.py`                         | Wat er in tuinen buiten het dorp ligt (luchtfoto), en waar bos, heide en akkers zijn          |
-| `naald.py`                           | Welke bomen in het naaldbos een den of spar zijn; na `omgeving.py` en `noord.py`              |
-| `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`              |
-| `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN              |
-| `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`         |
-| `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`             |
-| `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                  |
-| `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)             |
-| `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                        |
-| `mensen.py`                          | Wandelaars en een hond, in losse delen; ook scikit-image nodig                                |
-| `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                           |
-| `trekker.py`                         | De trekker en de kipper                                                                       |
-| `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                   |
-| `gelekipper.py`                      | De hoge gele kipper op twee assen                                                             |
-| `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                 |
-| `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                          |
-| `maaier.py`                          | De schijvenmaaier                                                                             |
-| `hark.py`                            | De dubbele cirkelhark                                                                         |
-| `pers.py`                            | De balenpers                                                                                  |
-| `fiets.py`                           | Je eigen fiets en de berijder met losse armen                                                 |
-| `f35.py`                             | De F-35                                                                                       |
-| `chinook.py`                         | De Chinook                                                                                    |
-| `voetbal.py`                         | Het voetbalveld, de bal, de voetballers en het publiek                                        |
-| `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                        |
-| `wittegevel.py`                      | De voorgevel van de witte boerderij daarin: deur links en vijf ramen                          |
-| `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                          |
+| Bestand                              | Doet                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `grond.py`, `basis.py`               | Open data inlezen, wegen en terrein indelen                                                     |
+| `gebouw.py`, `gevel.py`              | Daken en muren uit 3D BAG, basisfuncties voor ramen, deuren en kisten                           |
+| `recept.py`                          | Gevelfuncties: hoe een type huis eruitziet                                                      |
+| `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                                |
+| `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand           |
+| `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                                     |
+| `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat                 |
+| `riet.py`                            | Rieten daken als dikke, ronde kap, met een gesneden rand en vorsten op de nok                   |
+| `kerkmaat.py`, `kerk.py`             | De Dorpskerk: maten en dakvlakken; toren, spits, ramen, goten en topgevels                      |
+| `leien.py`                           | De leien op die kerk, als eigen plaatje `lagen_x.webp`                                          |
+| `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is                 |
+| `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                                   |
+| `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                                    |
+| `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                                       |
+| `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                                        |
+| `erffoto.py`                         | Wat er op elk erf ligt: opritten, gras, borders en planten, uit luchtfoto, infrarood en AHN     |
+| `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                             |
+| `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                           |
+| `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                  |
+| `zuidrand.py`                        | De vijver, de paardenbak en de longeerbak aan de zuidrand, met de hand van de luchtfoto         |
+| `voortuin.py`                        | De voortuin van de bungalow aan de Tolakkerweg, met de hand ingetekend                          |
+| `nagekeken.py`                       | Gebouwen die in de open data ontbreken of de verkeerde vorm hebben: schuurtjes, aanbouwen, silo |
+| `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken               |
+| `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                                    |
+| `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`                 |
+| `schuurdak.py`                       | Kleur, lichtstraten, lichtplaten en zonnepanelen op schuren en loodsen, uit de open luchtfoto   |
+| `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen                        |
+| `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                                    |
+| `straatwerk.py`                      | Goten, straatkolken en putdeksels, alleen dichtbij te zien                                      |
+| `schoolplein.py`                     | Het verdiepte plein van de Kingschool: traptreden en drie groene schuurtjes                     |
+| `sportpark.py`                       | Tennis, padel, korfbal en voetbal met lijnen, netten, doelen, hekken en lichtmasten             |
+| `volkstuin.py`                       | De volkstuinen langs het Oostveensepad en de begraafplaats                                      |
+| `stelsel.py`                         | Hulpje voor een terrein dat scheef op het noorden ligt                                          |
+| `snelweg.py`                         | De A27: hoogte van de weg, vangrails, lichtmasten, portaal en het begroeide scherm              |
+| `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde                    |
+| `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                                    |
+| `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                                |
+| `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                                |
+| `straatding.py`                      | Fietsenrekken, banken, bushokjes en speeltoestellen; `model.py` neemt ze mee                    |
+| `koe.py`                             | De koeien, uit afstandsvelden; `model.py` neemt ze mee                                          |
+| `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer                         |
+| `spoor.py`                           | Rijlijnen voor de treinen, de echte plek van elk portaal, bomen van het spoor halen             |
+| `bakens.py`                          | Plek van hoogspanningsmasten, zendmasten en de Domtoren                                         |
+| `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                                      |
+| `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                           |
+| `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG                       |
+| `wegsoort.py`                        | Ligging en materiaal van elke weg en elk pad buiten het dorp, uit de BGT; voor `buiten.py`      |
+| `erfland.py`                         | Wat er in tuinen buiten het dorp ligt (luchtfoto), en waar bos, heide en akkers zijn            |
+| `naald.py`                           | Welke bomen in het naaldbos een den of spar zijn; na `omgeving.py` en `noord.py`                |
+| `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`                |
+| `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                |
+| `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`           |
+| `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`               |
+| `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                    |
+| `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)               |
+| `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                          |
+| `mensen.py`                          | Wandelaars en een hond, in losse delen; ook scikit-image nodig                                  |
+| `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                             |
+| `trekker.py`                         | De trekker en de kipper                                                                         |
+| `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                     |
+| `gelekipper.py`                      | De hoge gele kipper op twee assen                                                               |
+| `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                   |
+| `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                            |
+| `maaier.py`                          | De schijvenmaaier                                                                               |
+| `hark.py`                            | De dubbele cirkelhark                                                                           |
+| `pers.py`                            | De balenpers                                                                                    |
+| `fiets.py`                           | Je eigen fiets en de berijder met losse armen                                                   |
+| `f35.py`                             | De F-35                                                                                         |
+| `chinook.py`                         | De Chinook                                                                                      |
+| `voetbal.py`                         | Het voetbalveld, de bal, de voetballers en het publiek                                          |
+| `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                          |
+| `wittegevel.py`                      | De voorgevel van de witte boerderij daarin: deur links en vijf ramen                            |
+| `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                            |
 
 ## Coördinaten
 
@@ -293,7 +301,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
 - Het dorp loopt van x -1378 tot 670 en van y -920 tot 360.
 - Kijkrichting in de hulpmiddelen: graden, 0 = noord, 90 = oost.
-- De zon staat vast op azimut 246 en hoogte 22,5 graden. Licht en schaduw zijn daarvoor vooraf berekend.
+- De oorspronkelijke lichtkaarten horen bij 16 uur (azimut 246 en hoogte 22,5 graden). Als de zon draait vervaagt het
+  aandeel van die vaste schaduwen. De schaduwkaart dichtbij volgt de zon. Houd de basisplaatjes van verre bomen op 16 uur.
 
 ## De wereld opnieuw bouwen
 
@@ -335,6 +344,7 @@ Een huis aanpassen gaat zo:
   komt in `src/engels.js`.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
+- `node test/voortuin.mjs` kijkt of de oprit en het pad van de bungalow aan de Tolakkerweg vrij zijn en het muurtje dicht is.
 - `node test/rotonde.mjs` speelt een kwartier verkeer op de Tolakkerweg na. Met `beeld` erachter maakt hij beelden in
   `werk/rotonde_*.jpg`.
 - `node test/maaien.mjs` maait met de maaier een baan en het hele weiland, en koppelt hem daarna aan en af als bezoeker. Met
@@ -350,6 +360,7 @@ Een huis aanpassen gaat zo:
   erachter komen er beelden in `werk/persen_*.jpg`.
 - `node test/land.mjs` maait, harkt en raapt op het weiland van de boerderij. Met `beeld` erachter komen er beelden in
   `werk/land_*.jpg`.
+- `node test/winkel.mjs` loopt op de computer en telefoon de eerste missie, koopt de fiets en stapt na herladen op.
 - `node test/tempo.mjs` rijdt met de snelheidsregeling: optrekken, stoppen, duwtjes, parkeren en krappe straten. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
@@ -393,6 +404,7 @@ Een huis aanpassen gaat zo:
   vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
 - `node test/kaart.mjs` zoomt, sleept en knijpt op de grote kaart, en gaat met een tik en een bord ergens heen.
 - `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
+- `node test/daglicht.mjs` controleert de daggrenzen, de lichtbronnen en vier tijdkeuzes op een telefoonscherm.
 - `node test/regen.mjs` laat het regenen en weer droog worden, en kijkt of het droge beeld precies terugkomt.
 - `node test/scherp.mjs` kijkt of het beeld scherp blijft als je stilstaat.
 - `node test/rijlicht.mjs` rijdt een stuk van de race en telt of het beeld op Normaal onder de driehoekengrens blijft.

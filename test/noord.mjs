@@ -228,6 +228,17 @@ const ogen = await p.evaluate(() => {
 });
 console.log('ogen in het bos en in het veld', ogen.join());
 assert.ok(ogen[0] > 1.5 && ogen[0] <= 2.3 && ogen[1] < 1.3);
+// een pad door het bos is van grind, ook als de kaart alleen open verharding zegt; in een straat liggen dan klinkers
+const paden = await p.evaluate(() =>
+  [
+    [1425, 4598],
+    [728, 3595],
+    [1920, 4761],
+    [-400, 2934],
+  ].map(([x, n]) => M.buiten.stof(x, -n) & 7),
+);
+console.log('bospaden en een straat', paden.join());
+assert.deepEqual([...paden.slice(0, 3), paden[3] === 6], [6, 6, 6, false]);
 // op het spoor ligt ballast, en de rails liggen even hoog als waar de trein op rijdt
 const spoor = await p.evaluate(() => {
   const land = M.buiten,

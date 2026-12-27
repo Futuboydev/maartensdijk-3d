@@ -16,6 +16,7 @@ KL = dict(
     bruin=(0.10, 0.045, 0.022),
     donkerrood=(0.13, 0.018, 0.015),
     grijs=(0.30, 0.31, 0.32),
+    lood=(0.075, 0.078, 0.088),
     zink=(0.26, 0.28, 0.30),
     helblauw=(0.035, 0.075, 0.42),
     paars=(0.125, 0.145, 0.30),
@@ -799,22 +800,25 @@ def F_houthuis(h, o):  # klein houten huis: deur links van het midden, aan elke 
 def F_bung77(h, o):  # lange bungalow onder een groot dak: ramen met grijze vakken ernaast en een glazen entree
     g, L, kz = h.g, h.L, o["koz"]
     van_links(h)
-    if h.t < 2.2 or L < 10:
+    grijs = lambda a, b: kist(g, *sorted((h.X(a, 0)[0], h.X(b, 0)[0])), 0.55, 2.4, 0.03, "rabat", R("lood"), 0, "tnew")
+    if h.t < 2.2:
         return
-    grijs = lambda a, b: kist(g, *sorted((h.X(a, 0)[0], h.X(b, 0)[0])), 0.55, 2.4, 0.03, "rabat", R("grijs"), 0, "tnew")
+    if L < 10:
+        if h.g.n @ h.p.front > 0.75 and 3.5 < L < 5.5:  # het stuk naast de voordeur ligt terug
+            grijs(0.08, 0.5)
+            h.raam("een", 0.55, 0.85, 1.3, 1.5, kz)
+            grijs(1.92, 2.35)
+        return
     if h.g.n @ h.p.front < 0.75:
         for x in np.arange(1.0, L - 2.4, 3.4):
             h.raam("een2", x, 0.75, 2.3, 1.5, kz)
         return
-    h.raam("deur70", 0.6, 0.12, 1.25, 2.26, kz)
-    h.raam("smalr", 4.0, 0.85, 2.3, 1.45, kz)
-    h.raam("een", 7.3, 0.85, 1.0, 1.5, kz)
-    grijs(8.36, 9.0)
-    h.raam("pui3", 9.75, 0.12, 1.15, 2.3, kz)
-    h.deur("deurglas", 11.0, 0.95, o["dk"], kader=kz)
-    grijs(12.05, 12.4)
-    h.raam("een", 12.45, 0.85, 1.05, 1.5, kz)
-    grijs(13.55, 13.95)
+    h.raam("deur70", 1.2, 0.12, 1.4, 2.26, kz)
+    h.raam("smalr", 4.6, 0.85, 2.3, 1.45, kz)
+    h.raam("een", 8.3, 0.85, 1.2, 1.5, kz)
+    grijs(9.57, 10.2)
+    h.raam("pui3", 11.0, 0.12, 1.5, 2.3, kz)
+    h.deur("deurglas", 12.62, 0.95, o["dk"], kader=kz)
 
 
 def F_prins(h, o):

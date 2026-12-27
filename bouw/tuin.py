@@ -2,7 +2,9 @@
 
 import sportpark
 import volkstuin
+import voortuin
 import werf
+import zuidrand
 from bodem import *
 
 GAZON = []
@@ -296,7 +298,10 @@ def hekje(a, b, h, c):
 
 # ---- wat er op de luchtfoto op het erf ligt, zie erffoto.py ----
 FIJN = 0.25
+EX, EY = X0 - RUIM, Y0 - RUIM  # hier beginnen de kaarten van erffoto.py en hoogte.py
 EK = cv2.imread(BRON + "/erf.png", 0)  # 1 bestrating, 2 gras, 3 border, vanaf 10 een plant met zijn hoogte
+zuidrand.teken(EK, EX, EY, FIJN)
+voortuin.teken(EK, EX, EY, FIJN)
 EP = np.where(EK >= 10, (EK - 10.0) / 10, 0)
 _rond = lambda m: cv2.blur(m.astype(np.float32), (9, 9))
 _gras = (EK == 2) | ((EK >= 10) & (_rond(EK == 2) > _rond(EK == 3) + _rond(EK == 1)))  # een struik midden in het gras
@@ -316,8 +321,8 @@ FK = lin(FK / 255.0)
 def erf(R, x, y):
     """waarde van een kaart van erffoto.py op deze punten"""
     return R[
-        np.clip(((np.asarray(y) - Y0) / FIJN).astype(int), 0, R.shape[0] - 1),
-        np.clip(((np.asarray(x) - X0) / FIJN).astype(int), 0, R.shape[1] - 1),
+        np.clip(((np.asarray(y) - EY) / FIJN).astype(int), 0, R.shape[0] - 1),
+        np.clip(((np.asarray(x) - EX) / FIJN).astype(int), 0, R.shape[1] - 1),
     ]
 
 
@@ -326,12 +331,12 @@ def vlak(g, R, klein=2.5):
     if g.is_empty or g.area < klein:
         return Polygon()
     a, b, c, d_ = g.bounds
-    i0, j0 = max(0, int((a - X0) / FIJN) - 2), max(0, int((b - Y0) / FIJN) - 2)
-    m = R[j0 : int((d_ - Y0) / FIJN) + 4, i0 : int((c - X0) / FIJN) + 4]
+    i0, j0 = max(0, int((a - EX) / FIJN) - 2), max(0, int((b - EY) / FIJN) - 2)
+    m = R[j0 : int((d_ - EY) / FIJN) + 4, i0 : int((c - EX) / FIJN) + 4]
     if not m.size or not m.any():
         return Polygon()
     P_, boven = cv2.findContours(m.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
-    los = lambda q: q[:, 0] * FIJN + (X0 + (i0 + 0.5) * FIJN, Y0 + (j0 + 0.5) * FIJN)
+    los = lambda q: q[:, 0] * FIJN + (EX + (i0 + 0.5) * FIJN, EY + (j0 + 0.5) * FIJN)
     vol, gat = [], []
     for q, h in zip(P_, boven[0]):
         if len(q) > 5:
@@ -341,12 +346,17 @@ def vlak(g, R, klein=2.5):
     return unary_union(v) if v else Polygon()
 
 
+eigen_tuin = lambda p: (getattr(p, "o", None) or {}).get("voortuin")
+
+
 def bestrating(g):
     """(materiaal, tint) van een stuk bestrating"""
+    if g.intersection(voortuin.OPRIT).area > 5 or g.intersection(voortuin.PAD).area > 5:
+        return voortuin.STEEN
     a, b, c, d_ = g.bounds
     xx, yy = np.meshgrid(np.arange(a + 0.3, c, 0.7), np.arange(b + 0.3, d_, 0.7))
     k = shapely.contains_xy(g, xx, yy)
-    i, j = (xx[k] - X0).astype(int), (yy[k] - Y0).astype(int)
+    i, j = (xx[k] - EX).astype(int), (yy[k] - EY).astype(int)
     q = (i >= 0) & (j >= 0) & (i < FK.shape[1]) & (j < FK.shape[0])
     i, j = i[q], j[q]
     P_ = FK[j, i][FK_VOL[j, i]] if len(i) else np.zeros((0, 3))
@@ -443,7 +453,7 @@ def leg_tuin(g, rot):
     """gras, borders en bestrating zoals de foto ze laat zien; geeft de stukken bestrating"""
     G_ = vlak(g, EG)
     rest = g.difference(G_) if not G_.is_empty else g
-    B_ = bosgrond(rest) if rest.area > 90 else Polygon()
+    B_ = bosgrond(rest) if rest.area > 90 and not rest.intersects(voortuin.BORDERS) else Polygon()
     if not B_.is_empty:
         over = parts(rest.difference(B_))  # smalle stukken tussen de bomen horen er ook bij
         B_ = unary_union([B_] + [q for q in over if q.area < 70 or q.buffer(-1.6).is_empty])
@@ -552,8 +562,8 @@ EH = cv2.imread(BRON + "/erfhoogte.png", 0)
 def afscheiding(S_, n):
     """per punt van een erfgrens (soort, hoogte, breedte); soort 0 = open, 1 = laag, 2 = hoog, 3 = niet te zien"""
     k = lambda P_: EH[
-        np.clip(((P_[:, 1] - Y0) / RES).astype(int), 0, EH.shape[0] - 1),
-        np.clip(((P_[:, 0] - X0) / RES).astype(int), 0, EH.shape[1] - 1),
+        np.clip(((P_[:, 1] - EY) / RES).astype(int), 0, EH.shape[0] - 1),
+        np.clip(((P_[:, 0] - EX) / RES).astype(int), 0, EH.shape[1] - 1),
     ]
     Z = np.stack([k(S_ + n * o) for o in np.arange(-1.25, 1.3, 0.25)]).astype(float) / 10
     dicht = (Z[4:7] > 25).any(0)
@@ -607,7 +617,7 @@ for i, (g, p) in enumerate(KAV):
             ]
         )
         vo = e.intersection(V)
-        if p.deur is not None:
+        if p.deur is not None and not eigen_tuin(p):
             dp = np.array(p.deur[0][:2])
             dn = p.deur[1]
             l = LineString([dp - dn * 0.8, dp + dn * 40]).intersection(vo)
@@ -673,6 +683,8 @@ for i, g, p, groot, opr, hard in ERVEN:
                 no_ > 0, S_[:, 0] * FR[no_, 0] + S_[:, 1] * FR[no_, 1] > FR[no_, 2], False
             )
             ty = np.where(pub, np.where(vz, 1, 2), np.where(tus, np.where(vz, 3, 4), 0))
+            if p is not None and eigen_tuin(p):  # het muurtje en de inrit staan in voortuin.py
+                ty = np.where(ty == 1, 0, ty)
             if groot:
                 ty = np.where((ty == 2) & (so == 12), 5, ty)
             if p is None:
@@ -716,44 +728,40 @@ for i, g, p, groot, opr, hard in ERVEN:
                         continue
                     wat, hm, bm = (1 if np.median(q_[q_ > 0]) < 1.35 else 2), float(np.median(q_[q_ > 0])), 1.5
                 w = "geen"
-                eigen = t == 1 and p is not None and (getattr(p, "o", None) or {}).get("tuinmuur")
-                if eigen:
-                    w = "muur"
-                elif t in (1, 3):
+                if t in (1, 3):
                     w = laag if t == 1 or r.random() < 0.7 else "geen"
                 elif t in (2, 4):
                     w = hoog if not groot or r.random() < 0.45 else ("haag" if r.random() < 0.5 else "geen")
                 elif t == 5:
                     w = "haag" if r.random() < 0.3 else "geen"
-                if not eigen and wat in (0, 3) and t == 2 and opr is not None:
+                if wat in (0, 3) and t == 2 and opr is not None:
                     # aan de straat, bestraat en niets gemeten: hier rijd je naar binnen
                     q_ = erf(EK, *(A - n * 0.6 + (B_ - A) * np.linspace(0.05, 0.95, 9)[:, None]).T)
                     if (q_ == 1).mean() > 0.6:
                         continue
-                if not eigen and wat == 0:
+                if wat == 0:
                     if t in (1, 3) or groot:
                         continue  # gemeten: hier staat niets
                     w = "schutting" if hoog == "haag" else hoog  # een dunne schutting mist de laser vaak, een heg niet
-                if not eigen and wat == 1:  # iets laags: breed is een heg, smal een hekje of muurtje
+                if wat == 1:  # iets laags: breed is een heg, smal een hekje of muurtje
                     w = "haag" if bm > 0.9 or laag == "geen" else laag
-                elif not eigen and wat == 2:
+                elif wat == 2:
                     w = "haag" if bm > 1.4 else "schutting" if bm < 0.8 and hm < 2.2 else hoog
                 if w == "geen":
                     continue
-                laag_ = t in (1, 3) if wat == 3 or eigen else wat == 1
-                hoogte = hh if wat == 3 or eigen else hm
+                laag_ = t in (1, 3) if wat == 3 else wat == 1
+                hoogte = hh if wat == 3 else hm
                 if w == "haag":
                     d_ = 0.42 if laag_ else 0.6
                     sh = n * (d_ / 2 + 0.03) if t != 3 and t != 4 else 0
                     hg = r.uniform(0.8, 1.2) if p is not None and p.s in OPENBAAR else r.uniform(1.6, 2.05)
-                    if wat == 2 and not eigen:
+                    if wat == 2:
                         hg = min(max(hm, 1.5), 2.4)
                     haag(A - sh, B_ - sh, max(hoogte, 0.45) if laag_ else hg, d_, hk)
                 elif w == "schutting":
                     schutting(A - n * 0.05, B_ - n * 0.05, 1.78, sk, t == 2)
                 elif w == "muur":
-                    m_ = ("steen_oud", (0.30, 0.46, 0.62)) if eigen else (p.st.steen, p.st.t)
-                    muurtje(A - n * 0.12, B_ - n * 0.12, 0.45, *m_)
+                    muurtje(A - n * 0.12, B_ - n * 0.12, 0.45, p.st.steen, p.st.t)
                 elif w == "hek":
                     hekje(A - n * 0.05, B_ - n * 0.05, 0.85, WIT if hh > 0.8 else (0.12, 0.13, 0.13))
                 nd[w] += le
@@ -817,44 +825,51 @@ for (tp, pl), t, c in bgt["scheiding_lijn"]:
 # ---- struiken waar ze op de foto staan ----
 def struiken():
     """van hoog naar laag: elke struik houdt zijn eigen plek vrij; heggen langs de erfgrens staan er al"""
-    r = np.random.default_rng(5)
+
+    def worp(n, a, b):
+        """toeval dat bij de plek hoort: verandert er een tuin, dan blijven de struiken in de rest van het dorp gelijk"""
+        return a + (b - a) * (np.abs(np.sin(I * 12.9898 + J * 78.233 + n * 37.719) * 43758.5453) % 1)
+
     J, I = np.nonzero((EP > 0) | ((EK == 3) & (EB > 0)))
-    x, y = X0 + (I + 0.5) * FIJN, Y0 + (J + 0.5) * FIJN
+    x, y = EX + (I + 0.5) * FIJN, EY + (J + 0.5) * FIJN
     heg = cv2.dilate(COL, np.ones((3, 3), np.uint8))
     kroon = np.zeros(EK.shape, np.uint8)  # wat bij een boom hoort die er al staat
     for x_, y_, h_, r_ in json.load(open(BRON + "/bomen.json"))["los"]:
-        cv2.circle(kroon, (int((x_ - X0) / FIJN), int((y_ - Y0) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
-    k = ((kroon[J, I] == 0) | (EP[J, I] < 1.5)) & (hs(heg, x, y) == 0) & (hs(GB, x, y) == 0) & (hs(SO, x, y) == 8)
+        cv2.circle(kroon, (int((x_ - EX) / FIJN), int((y_ - EY) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
+    eigen = shapely.contains_xy(voortuin.RAND, x, y)
+    k = (
+        ~eigen
+        & ((kroon[J, I] == 0) | (EP[J, I] < 1.5))
+        & (hs(heg, x, y) == 0)
+        & (hs(GB, x, y) == 0)
+        & (hs(SO, x, y) == 8)
+    )
     I, J, x, y = I[k], J[k], x[k], y[k]
     laag = EP[J, I] == 0  # in de zomer groen, maar te laag om te meten: vaste planten
-    h = np.where(laag, r.uniform(0.25, 0.6, len(I)), EP[J, I])
+    h = np.where(laag, worp(0, 0.25, 0.6), EP[J, I])
     # vlak voor een gevel meet de hoogtekaart ook de dakrand en leilindes: daar blijft het zicht uit de ramen vrij
     muur = cv2.distanceTransform((GB == 0).astype(np.uint8), cv2.DIST_L2, 5) * RES
     h = np.minimum(h, 0.45 + 0.5 * np.where((d_ := hs(muur, x, y)) < 4, d_, 99))
+    x_, y_, h_, soort = x + worp(1, -0.1, 0.1), y + worp(2, -0.1, 0.1), h * worp(3, 1.0, 1.2), worp(4, 0, 8).astype(int)
     vol = np.zeros(EK.shape, bool)
     n = 0
-    for q in np.argsort(-(h + r.uniform(-0.35, 0.35, len(I)))):
+    for q in np.argsort(-(h + worp(5, -0.35, 0.35))):
         i, j = I[q], J[q]
         if vol[j, i]:
             continue
         s_ = 2.1 if laag[q] else 0.85 + 0.5 * min(h[q], 2.4)
         m = int(round(s_ / FIJN))
         vol[max(0, j - m) : j + m + 1, max(0, i - m) : i + m + 1] = True
-        STRUIK.append(
-            (
-                x[q] + r.uniform(-0.1, 0.1),
-                y[q] + r.uniform(-0.1, 0.1),
-                float(h[q] * r.uniform(1.0, 1.2)),
-                int(r.integers(0, 8)),
-            )
-        )
+        STRUIK.append((x_[q], y_[q], float(h_[q]), int(soort[q])))
         n += 1
     print("struiken van de foto", n)
 
 
 struiken()
+voortuin.leg(globals())
 sportpark.leg(globals())
 volkstuin.leg(globals())
 werf.leg(globals())
+zuidrand.leg(globals())
 if __name__ == "__main__":
     BK.schrijf(B + "dorp")

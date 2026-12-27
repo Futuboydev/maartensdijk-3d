@@ -28,14 +28,17 @@ def tegel(a):
     return a, cv2.imdecode(np.frombuffer(b, np.uint8), -1)[::-1]
 
 
-def kaart(ruw=False):
-    """hoogte boven het maaiveld per halve meter, rij 0 is het zuiden, zelfde raster als raster(); ruw = boven NAP"""
-    nx, ny = round((X1 - X0) / VX), round((Y1 - Y0) / VY)
+def kaart(ruw=False, rand=0):
+    """hoogte boven het maaiveld per halve meter, rij 0 is het zuiden, zelfde raster als raster(); ruw = boven NAP,
+    rand = zoveel meter rondom erbij"""
+    om = 1 if rand else 0  # een tegel rondom
+    I, J = range(-om, round((X1 - X0) / VX) + om), range(-om, round((Y1 - Y0) / VY) + om)
     with ThreadPoolExecutor(5) as e:
-        K = dict(e.map(tegel, [(l, i, j) for l in ("dsm_05m", "dtm_05m") for i in range(nx) for j in range(ny)]))
-    top, grond = (
-        np.vstack([np.hstack([K[l, i, j] for i in range(nx)]) for j in range(ny)]) for l in ("dsm_05m", "dtm_05m")
-    )
+        K = dict(e.map(tegel, [(l, i, j) for l in ("dsm_05m", "dtm_05m") for i in I for j in J]))
+    top, grond = (np.vstack([np.hstack([K[l, i, j] for i in I]) for j in J]) for l in ("dsm_05m", "dtm_05m"))
+    if rand:
+        a, b = (VX - rand) * 2, (VY - rand) * 2
+        top, grond = top[b:-b, a:-a], grond[b:-b, a:-a]
     if ruw:
         return np.where(np.abs(top) > 1e3, 0, top).astype(np.float32)
     # onder gebouwen en water kent de kaart geen grond: aanvullen uit de omgeving
@@ -80,14 +83,16 @@ def kronen(H, waar):
 def erfgrenzen(H):
     """hoogte langs de randen van de percelen, de rest blijft leeg zodat het bestand klein is"""
     rand = unary_union([geo(t, c).boundary for t, c in D["perceel"]]).buffer(1.6)
-    K = np.where(raster(rand) > 0, (H * 10).round().clip(0, 60), 0).astype(np.uint8)
-    K[raster([p.fp.buffer(0.7) for p in PN]) > 0] = 255
+    K = np.where(raster(rand, rand=RUIM) > 0, (H * 10).round().clip(0, 60), 0).astype(np.uint8)
+    K[raster([p.fp.buffer(0.7) for p in PN], rand=RUIM) > 0] = 255
     cv2.imwrite(BRON + "/erfhoogte.png", K, [cv2.IMWRITE_PNG_COMPRESSION, 9])
 
 
 def lees():
-    H = kaart()
+    H = kaart(rand=RUIM)
     erfgrenzen(H)
+    r = round(RUIM / RES)
+    H = H[r:-r, r:-r]
     dicht = raster([p.fp.buffer(1.0) for p in PN])
     raster([geo(t, c).buffer(0.6) for _, t, c in D["bgt"]["overigbouwwerk"]], out=dicht)
     straat = [[a / 100 for a in c[:2]] for _, _, c in D["bgt"]["vegetatieobject_punt"]]
