@@ -54,9 +54,10 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude) **De brandweerkazerne van binnen.** Deel van gebouwen betreden. Loop door de grote witte deur, luid het
   alarm, trek je pak aan, pak de slang en blus het oefenhuis, met je snelste tijd om te verbeteren. De inrichting is verzonnen.
   Bestanden: `src/brandweer.js`, `src/brandweervorm.js`, `src/brandweerbeeld.js`, `src/brandweerbezoek.js`.
-- `Aan het werk` (Claude, branch `claude/koeienstal`, sinds 27-12-2026) **Een koeienstal van binnen.** Deel van gebouwen betreden.
-  Loop een stal in, voer de koeien en melk ze. De inrichting is verzonnen. Bestanden: `src/stal*.js`, `src/app.js`,
-  `test/koeienstal.mjs`.
+- `Afgerond` **Een koeienstal van binnen.** Deel van gebouwen betreden. De zwarte schuur bij de silo's op x -16, y 109 is een
+  melkstal. Je loopt de put in, maakt het uier schoon en hangt het melkstel eraan. Het melkglas loopt vol, en is een kant klaar, dan
+  lopen die vier koeien weg en komen de volgende vier. Zestien koeien per ronde, met een snelste tijd. De inrichting is verzonnen.
+  Alleen het geluid is nog niet door iemand beluisterd (Claude). Bestanden: `src/stal*.js`, `test/koeienstal.mjs`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -266,9 +267,9 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
-- `Aan het werk` (Claude, branch `claude/houthuis`, sinds 27-12-2026) **De tuin van het blauwe houten huis.** Tegenover het
-  Maertensplein: grindoprit, grindpad met treden, grind om het huis, schoorsteen en ramen zoals ze zijn. En `bouw/voortuin.py`
-  geschikt maken voor meer dan een tuin.
+- `Afgerond` **De tuin van het blauwe houten huis.** Tegenover het Maertensplein: grindoprit, pad met houten treden, grind om het
+  huis, laag hek, haag en struiken zoals op de luchtfoto. `bouw/voortuin.py` kan nu meer dan een tuin aan. Huizen met een flauw
+  pannendak (12 tot 18 graden) hebben nu ook nokpannen en hun gemeten schoorsteen (`bouw/huis.py`).
 - `Afgerond` **De lange bungalow aan de Tolakkerweg zoals op de foto.** De voortuin is met de hand ingetekend: een oprit van rode
   klinkers naar achteren, een pad naar de deur, gazon, een donker muurtje met twee penanten, berken en een gele struik
   (`bouw/voortuin.py`). De gevel heeft donkere vakken naast de ramen en een brede grijze goot. Fietspaden die volgens de kaart

@@ -416,7 +416,8 @@ NOK = {}
 for i, j in RD_:
     a = FA[int(E[i, 6])]
     b = FA[j]
-    if a.pitch < 18 or b.pitch < 18 or a.n[:2] @ NO[i] > -0.2 or b.n[:2] @ NO[i] < 0.2:
+    # een flauw pannendak heeft ook een nok; daaronder is het plat, zie de pannen hierboven
+    if a.pitch < 12 or b.pitch < 12 or a.n[:2] @ NO[i] > -0.2 or b.n[:2] @ NO[i] < 0.2:
         continue
     key = (round(MID[i, 0] * 2), round(MID[i, 1] * 2))
     if (

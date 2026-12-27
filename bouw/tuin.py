@@ -351,8 +351,8 @@ eigen_tuin = lambda p: (getattr(p, "o", None) or {}).get("voortuin")
 
 def bestrating(g):
     """(materiaal, tint) van een stuk bestrating"""
-    if g.intersection(voortuin.OPRIT).area > 5 or g.intersection(voortuin.PAD).area > 5:
-        return voortuin.STEEN
+    if eigen := voortuin.steen(g):
+        return eigen
     a, b, c, d_ = g.bounds
     xx, yy = np.meshgrid(np.arange(a + 0.3, c, 0.7), np.arange(b + 0.3, d_, 0.7))
     k = shapely.contains_xy(g, xx, yy)
@@ -453,7 +453,7 @@ def leg_tuin(g, rot):
     """gras, borders en bestrating zoals de foto ze laat zien; geeft de stukken bestrating"""
     G_ = vlak(g, EG)
     rest = g.difference(G_) if not G_.is_empty else g
-    B_ = bosgrond(rest) if rest.area > 90 and not rest.intersects(voortuin.BORDERS) else Polygon()
+    B_ = bosgrond(rest) if rest.area > 90 and not rest.intersects(voortuin.KAAL) else Polygon()
     if not B_.is_empty:
         over = parts(rest.difference(B_))  # smalle stukken tussen de bomen horen er ook bij
         B_ = unary_union([B_] + [q for q in over if q.area < 70 or q.buffer(-1.6).is_empty])
@@ -683,7 +683,7 @@ for i, g, p, groot, opr, hard in ERVEN:
                 no_ > 0, S_[:, 0] * FR[no_, 0] + S_[:, 1] * FR[no_, 1] > FR[no_, 2], False
             )
             ty = np.where(pub, np.where(vz, 1, 2), np.where(tus, np.where(vz, 3, 4), 0))
-            if p is not None and eigen_tuin(p):  # het muurtje en de inrit staan in voortuin.py
+            if p is not None and eigen_tuin(p):  # wat er langs de straat staat, staat in voortuin.py
                 ty = np.where(ty == 1, 0, ty)
             if groot:
                 ty = np.where((ty == 2) & (so == 12), 5, ty)
@@ -836,7 +836,7 @@ def struiken():
     kroon = np.zeros(EK.shape, np.uint8)  # wat bij een boom hoort die er al staat
     for x_, y_, h_, r_ in json.load(open(BRON + "/bomen.json"))["los"]:
         cv2.circle(kroon, (int((x_ - EX) / FIJN), int((y_ - EY) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
-    eigen = shapely.contains_xy(voortuin.RAND, x, y)
+    eigen = voortuin.binnen(x, y)
     k = (
         ~eigen
         & ((kroon[J, I] == 0) | (EP[J, I] < 1.5))

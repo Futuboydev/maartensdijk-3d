@@ -382,6 +382,25 @@ export const EN = {
   'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  // de melkstal
+  'Maak het uier schoon': 'Clean the udder',
+  'Hang het melkstel eraan': 'Attach the milking cups',
+  'Tap een glas melk': 'Pour a glass of milk',
+  'Nieuwe melkronde': 'New milking round',
+  'Schoon! De lamp wordt oranje: hang nu het melkstel eraan.':
+    'Clean! The light turns orange: now attach the milking cups.',
+  'Vers uit de tank. Je hebt nu een melksnor.': 'Fresh from the tank. You now have a milk moustache.',
+  'De koeien staan weer klaar.': 'The cows are ready again.',
+  'De melkstal. Loop de put in en melk alle {0} koeien. Een rode lamp betekent: eerst schoonmaken.':
+    'The milking parlour. Walk into the pit and milk all {0} cows. A red light means: clean first.',
+  'Ze trapt het melkstel eraf! Hang het er weer aan.': 'She kicks off the milking cups! Put them back on.',
+  'Nog een koe.': 'One more cow.',
+  'Nog {0} koeien.': '{0} more cows.',
+  'Loop door de grote groene deuren de melkstal in.': 'Walk through the big green doors into the milking parlour.',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Je snelste tijd!':
+    'All cows milked: {0} litres in {1} seconds. Your fastest time!',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Goed gedaan!':
+    'All cows milked: {0} litres in {1} seconds. Well done!',
   // geheim, zie grapjes.js
   VERBODEN: 'FORBIDDEN',
   'DIT BORD TE LEZEN': 'TO READ THIS SIGN',
