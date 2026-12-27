@@ -10,7 +10,8 @@ Een andere startplek kiezen herstart het gekozen voertuig. Bij te weinig ruimte 
 
 De keuzelijst gebruikt CAMERA en VORMEN. De parachute heeft een sprong nodig en staat daarom niet los in het menu.
 Gebruik bij de maaier, hark, balenpers, maïshakselaar en beide kippers de knop **Animatie** om de bewegende delen te bekijken.
-Deze demonstratie bewerkt het weiland niet. De zonhoogte is een lichtproef. Voor een lichtere weergave kun je
+Deze demonstratie bewerkt het weiland niet. Verplaats de tijdschuif om het dorp met het echte spellicht van ochtend,
+middag, avond of nacht te bekijken. De klok staat hierbij stil; de spelvoortgang verandert niet. Voor een lichtere weergave kun je
 [de lage stand](http://127.0.0.1:8081/dev/?kwaliteit=laag) openen.
 
 ## Verbeterpunten

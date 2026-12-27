@@ -19,8 +19,13 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **Ontwikkelomgeving voor voertuigen en het dorp.** Bekijk en test bestaande voertuigen, machines en vliegtuigen in 3D en verken het dorp via een aparte ingang onder /dev/.
 
-- `Aan het werk` (Codex, branch `codex/spelprogressie`, sinds 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Een nieuwe speler begint te voet zonder eigen voertuig. Verdien spelgeld met missies (bijvoorbeeld balen afleveren en landbouwklussen); toon beloning, saldo en voortgang. Maak een toegankelijke voertuigshop met prijzen, aankoopbevestiging en een overzicht van eigen voertuigen. Gekochte voertuigen blijven beschikbaar; voorkom dubbele missiebeloningen en bewaar saldo, bezit en voortgang. Zorg dat de eerste missies ook zonder eigen voertuig haalbaar zijn, bijvoorbeeld met een leenvoertuig. Stem af met bestaande landbouwmissies en beloningen; test mobiel en desktop.
-- `Aan het werk` (Codex, branch `codex/dag-nacht`, sinds 26-12-2026) **Dynamische dag-nachtcyclus met zon.** Voeg ochtend, middag, avond en nacht toe met een bewegende zon, geleidelijke overgangen, passende hemelkleuren, licht, schaduwen, zonsopkomst en zonsondergang. Zorg voor bruikbare nachtverlichting (straat- en voertuiglampen) en goede prestaties op mobiel en desktop.
+- `Afgerond` (Codex, 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Loop 100 meter voor
+  de fiets, leen een trekker of verdien geld met races, het ringenspel en de trein. De winkel toont prijzen, missievoortgang,
+  saldo en bezit en vraagt bevestiging voor een aankoop. Het spel bewaart ook een deels voltooide wandeling of balenmissie.
+  Gebouwd in `src/progressie.js`, `src/winkel.js` en `src/app.js`. Getest met `test/progressie.mjs` en `test/winkel.mjs`.
+- `Afgerond` (Codex, 26-12-2026) **Dynamische dag-nachtcyclus met zon.** In zestien minuten van dag naar nacht en terug,
+  of kies een vast tijdstip bij Instellingen. De hemel, schaduwen dichtbij, straatlantaarns en koplampen volgen de zon.
+  Gebouwd in `src/daglicht.js`, `src/zon.js`, `src/dagkeuze.js`, `src/motor.js` en de materialen. Getest in `test/daglicht.mjs`.
 - `Afgerond` **Vier seizoenen: lente, zomer, herfst en winter.** Kies bij Instellingen. Bloesem en fris groen in de lente,
   gekleurd en vallend blad in de herfst, kale takken en sneeuw op daken, gras en straat in de winter. De zomer is het beeld dat er
   al was (Claude). Bestanden: `src/seizoen.js`, `src/neerslag.js`, `src/groen.js`, `src/wereld.js`, `src/omgeving.js`,
@@ -32,8 +37,9 @@ een geclaimde taak eruit:
   donker en glimmen, in de plassen zie je kringen, en je hoort het ruisen. Binnen valt er dan geen zon meer door de ramen. In de
   winter blijft het sneeuwen. De stand van de zon hoort bij de dag-nachtcyclus en blijft zoals hij was (Claude). Bestanden:
   `src/regen.js`, `src/neerslag.js`, `src/glsl.js`, `src/wereld.js`, `test/regen.mjs`.
-- `Nieuw` **Seizoenen vanzelf laten wisselen.** Nu kiest de speler zelf. Laat het seizoen meelopen met de spelprogressie en de
-  dag-nachtcyclus als die er zijn. Bestanden: `src/seizoen.js`, `src/app.js`.
+- `Afgerond` **Seizoenen vanzelf laten wisselen.** Kies bij Instellingen bij Seizoen voor Automatisch. Elke speldag begint rond middernacht
+  het volgende seizoen, en het spel onthoudt hoe ver je was. Tijdens een wedstrijd wacht de wissel, en bij een vast tijdstip telt
+  alleen de speeltijd (Claude). Bestanden: `src/jaarloop.js`, `src/app.js`, `test/seizoen.mjs`.
 
 - `Afgerond` **Easter egg: op de koffie bij familie Van Ginkel (prio 1, hoogste prioriteit).** Laat de speler aanbellen bij een woning, gastvrij binnenkomen, een kop koffie en een slagroomgebakje krijgen en gezellig aan tafel zitten. Voeg een korte grappige begroeting en passende animaties toe. Laat de beheerder de locatie privé bepalen; publiceer geen echt privéadres of herleidbare locatie in de repository of speldata. Gebruik zo nodig een fictieve woning.
   Gebouwd in een verzonnen huisje in het open land ten noorden van het dorp. De gastheer heeft geen naam en het huis
@@ -48,6 +54,13 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude) **De brandweerkazerne van binnen.** Deel van gebouwen betreden. Loop door de grote witte deur, luid het
   alarm, trek je pak aan, pak de slang en blus het oefenhuis, met je snelste tijd om te verbeteren. De inrichting is verzonnen.
   Bestanden: `src/brandweer.js`, `src/brandweervorm.js`, `src/brandweerbeeld.js`, `src/brandweerbezoek.js`.
+- `Afgerond` **Een koeienstal van binnen.** Deel van gebouwen betreden. De zwarte schuur bij de silo's op x -16, y 109 is een
+  melkstal. Je loopt de put in, maakt het uier schoon en hangt het melkstel eraan. Het melkglas loopt vol, en is een kant klaar, dan
+  lopen die vier koeien weg en komen de volgende vier. Zestien koeien per ronde, met een snelste tijd. De inrichting is verzonnen.
+  Alleen het geluid is nog niet door iemand beluisterd (Claude). Bestanden: `src/stal*.js`, `test/koeienstal.mjs`.
+- `Aan het werk` (Claude, branch `claude/raadhuis`, sinds 27-12-2026) **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Een
+  raadzaal waar je met de hamer slaat en een bruidspaar trouwt. De inrichting en de mensen zijn verzonnen. Bestanden:
+  `src/raadhuis*.js`, `src/app.js`, `test/raadhuis.mjs`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -257,11 +270,19 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
-- `Aan het werk` (Claude, branch `claude/bungalow`, sinds 26-12-2026) **De lange bungalow aan de Tolakkerweg zoals op de foto.** Van
-  bovenaf hangen er bomen boven de voortuin, dus de computer raadt verkeerd: de oprit, het gazon en het lage muurtje ontbreken en
-  struiken staan voor het huis.
-- `Aan het werk` (Claude, branch `claude/bospad`, sinds 26-12-2026) **Bospaden van klinkers, en strepen die in de schaduw oplichten.**
-  In het bos zijn paden van grind en zand. Bestanden: `bouw/wegsoort.py`, `src/strepen.js`, `public/data/*_soort.bin`.
+- `Afgerond` **De tuin van het blauwe houten huis.** Tegenover het Maertensplein: grindoprit, pad met houten treden, grind om het
+  huis, laag hek, haag en struiken zoals op de luchtfoto. `bouw/voortuin.py` kan nu meer dan een tuin aan. Huizen met een flauw
+  pannendak (12 tot 18 graden) hebben nu ook nokpannen en hun gemeten schoorsteen (`bouw/huis.py`).
+- `Aan het werk` (Claude, branch `claude/buurhuis`, sinds 27-12-2026) **Het stenen huis naast het blauwe houten huis.** Tegenover
+  het Maertensplein: de carport, de gevel, het dak en de tuin zoals ze zijn. En bij het houten huis het gaas in het hek, het
+  rooster onder het raam en de tweede pijp op de schoorsteen.
+- `Afgerond` **De lange bungalow aan de Tolakkerweg zoals op de foto.** De voortuin is met de hand ingetekend: een oprit van rode
+  klinkers naar achteren, een pad naar de deur, gazon, een donker muurtje met twee penanten, berken en een gele struik
+  (`bouw/voortuin.py`). De gevel heeft donkere vakken naast de ramen en een brede grijze goot. Fietspaden die volgens de kaart
+  van losse stenen zijn, zijn nu van tegels in plaats van asfalt.
+- `Afgerond` **Bospaden van klinkers, en strepen die in de schaduw oplichten.** Paden door het bos zijn van grind, zoals op de
+  luchtfoto. Dat geldt waar de kaart alleen "open verharding" zegt en er bos omheen staat (`bouw/wegsoort.py`). Witte strepen
+  krijgen de schaduw van bomen en huizen (`src/strepen.js`). Controle in `test/noord.mjs`.
 - `Afgerond` **Blauwgroene plantjes buiten het dorp.** De schaduw op de luchtfoto kleurt gras en lage planten niet meer blauw. De
   oorzaak zat dieper: ten noorden van het dorp kreeg het gras wel schaduw van bomen en huizen, maar de grond niet. Nu allebei
   (`src/omgeving.js`, `src/groen.js`). Controle in `test/noord.mjs`.
@@ -275,6 +296,12 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
   seconde lichter in plaats van na twee seconden. De spiegeling in de lak en een stuk schaduw komen dan om de beurt. In
   `src/groen.js`, `src/motor.js` en `test/rijlicht.mjs`.
+- `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
+  verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
+  Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
+- `Afgerond` (Claude, 27-12-2026) **Samen racen: wachten op een trage computer.** Duurde het eerste beeld van de race langer dan het
+  aftellen, dan startte die speler te laat. Je meldt je nu pas klaar als de eerste beelden getekend zijn, ook bij het ringenspel en
+  samen voetballen. De test doet een trage computer na. Bestanden: `src/app.js`, `test/samenrace.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Samen racen: echt tegelijk starten.** Na een hapering bij het laden startte een speler soms een halve
   seconde later dan de ander. Tijdens het aftellen wordt de start nu bijgesteld. In `src/samenrace.js`, `src/samenspel.js` en
   `test/samenrace.mjs`.
@@ -358,6 +385,10 @@ een geclaimde taak eruit:
   `src/boer.js`, `bouw/balen.py`, `test/balen.mjs`. Alleen nagebootst getest: niet op een echte telefoon, en het geluid is
   nog niet beluisterd. De wagen hangt achter de gewone trekker, de Fendt is er nog niet.
 
+- `Nieuw` **Startknop bereikbaar houden op lage schermen.** Bij een liggende telefoon van 667 × 375 pixels valt de knop
+  Begin met lopen of Ga naar deze plek boven het scherm zodra alle keuzes laden. Ook bij 720 × 405 op de computer kun je
+  de knop kwijtraken. Houd de startknop en de keuzes voor spel en taal bereikbaar, ook bij een directe link. Controleer
+  beide talen op een klein liggend en staand scherm en op de computer. Bestand: `public/stijl.css`.
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
@@ -400,8 +431,12 @@ een geclaimde taak eruit:
 
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
-- `Nieuw` **Overige pandverschillen nalopen.** Controleer de 25 andere mogelijke toevoegingen en acht mogelijke sloopgevallen
-  eerst met recente luchtfoto’s, de gebouwde hoogtekaart en de handmatige correcties in `bouw/anders.py`.
+- `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is
+  bekeken op de luchtfoto van 2026. Erbij: 23 schuurtjes en aanbouwen, een huis met zijn echte vorm en een grotere schuur. Vier keer
+  stond er een verkeerd ding: een ronde silo en een ronde hooiberg waren vierkante huizen, en twee zwembaden waren schuren. Twee andere silo's hadden dakpannen en hebben nu hun lichte tentdak. Van de
+  acht sloopgevallen zijn er zeven echt weg of vervangen; bij x -606, y -154 is het niet te zien en staat het pand er nog. Bouwvergunningen
+  zonder gebouw doen niet mee. Rond x -1192, y 158 en x -320, y -453 wordt gebouwd: kijk daar opnieuw bij een nieuwe luchtfoto
+  (Claude). Bestanden: `bouw/nagekeken.py`, `bouw/anders.py`, `bouw/gebouw.py`, `test/nagekeken.py`.
 
 - `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
   omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.
@@ -469,9 +504,17 @@ een geclaimde taak eruit:
 - `Afgerond` **Gras zonder donkere vegen.** (Claude). Sprieten maken geen hoekschaduw meer en hun donkere voet valt verderop
   weg. Het gras is nu egaal groen, zonder zwarte strepen en gaten. Bestanden: `src/beeld.js`, `src/groen.js`,
   `test/noord.mjs`.
-- `Nieuw` **Erven aan de zuidrand zijn helemaal betegeld.** Bijvoorbeeld bij x -774, y -1000: op de luchtfoto ligt daar gras, zand
-  en een vijver, in het spel zestig meter stoeptegels met gras erdoor. `bouw/erffoto.py` leest de foto maar tot y -920. Lees
-  verder naar het zuiden en bouw het dorp opnieuw. Wacht op de taak met de panden, die verandert ook `public/data`.
+- `Afgerond` **Erven aan de zuidrand zijn helemaal betegeld.** Het lag niet alleen aan de zuidkant: rondom het dorp werd elk erf
+  net buiten de kaart één tegelvloer, samen bijna zes hectare. De luchtfoto wordt nu rondom 150 meter verder gelezen. De vijver, de
+  paardenbak en de longeerbak in het zuiden zijn met de hand van de foto overgetrokken. Bestanden: `bouw/erffoto.py`,
+  `bouw/hoogte.py`, `bouw/tuin.py`, `bouw/wegsoort.py`, `bouw/zuidrand.py`, `test/zuidrand.mjs` (Claude).
+- `Afgerond` **Graspollen in het bos.** (Claude). Geen gele blokjes meer, maar pollen met losse sprieten die uitwaaieren, de meeste
+  groen en een enkele van stro. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Verre bomen geven licht in het donker.** (Claude). Een boom in de verte wordt 's avonds nu net zo donker als van
+  dichtbij. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/raamlicht`, sinds 27-12-2026) **Licht achter de ramen buiten het dorp.** 's Avonds zijn
+  alle boerderijen en huizen in de omtrek donker. Laat er lampen aangaan, niet overal tegelijk, en 's nachts weer uit. Bestanden:
+  `src/buiten.js`, `test/raamlicht.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -486,8 +529,9 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
-- `Aan het werk` (Claude, branch `claude/reiziger`, sinds 26-12-2026) **Meerijden als reiziger in de trein.** Stap op het perron in, ga
-  bij het raam zitten en kijk naar buiten. Bestanden: `src/coupe.js`, `src/reisbezoek.js`, `src/trein.js`, `src/app.js`.
+- `Afgerond` (Claude) **Meerijden als reiziger in de trein.** Stap op het perron in als de deuren open zijn en ga bij het raam zitten.
+  Je rijdt langs het dorp, stapt aan het eind van het spoor vanzelf over op de trein terug en kunt bij het station weer uitstappen.
+  Test: `node test/reiziger.mjs`. Bestanden: `src/coupe.js`, `src/reizigers.js`, `src/reisbezoek.js`. Nog niet door mensen gespeeld.
 - `Afgerond` (Claude) **De stoptrein stopt bij station Hollandsche Rading.** De korte trein stopt, de lange rijdt door. De deuren gaan
   open, je kijkt het halletje in, reizigers stappen uit en in, en later komen er nieuwe het perron op. Ook als je zelf rijdt.
   Test: `node test/halte.mjs`. Bestanden: `src/halte.js`, `src/trein.js`, `src/machinist.js`. Het geluid is nog niet beluisterd.
@@ -592,9 +636,11 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude) **Orgel spelen in de dorpskerk.** Idee van Wim: loop door de groene deur in de toren naar binnen en speel op het
   orgel, met vijf registers en vier wijsjes om te horen of mee te spelen. De buitenkant en de toren zijn niet veranderd.
   Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/orgel.js`, `src/orgelscherm.js`.
-- `Nieuw` **De Dorpskerk van binnen nakijken.** De preekstoel, het koorhek en de dwarsarmen staan in een oude monumentenlijst.
-  De rest is een aanname: banken, gewelf, ramen, en waar het orgel staat en hoe het eruitziet. Wie de kerk van binnen kent, kan
-  zeggen wat er niet klopt. Bestand: `src/kerkbeeld.js`.
+- `Afgerond` **De Dorpskerk van binnen nakijken.** De inrichting volgt het
+  [fotoalbum van de kerk](https://www.hhgmaartensdijk.nl/fotoalbum/kerkgebouw-hhg-maartensdijk). Het orgel staat op de
+  galerij boven de kansel. Loop naar de lessenaar tussen de twee koperen bogen en druk op E of tik op Speel orgel.
+  Ook de banken, ramen, het houten gewelf en de kroonluchters zijn aangepast. De maten, trap en plek van de speeltafel
+  zijn geschat (Codex, 27-12-2026). Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/kerkinrichting.js`, `test/orgel.mjs`.
 
 ## Gebruik
 

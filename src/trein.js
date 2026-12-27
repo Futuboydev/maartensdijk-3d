@@ -636,7 +636,7 @@ export class Trein {
       t.bak.forEach((k, i) => {
         if (!k.zicht) return;
         dicht.push(k);
-        if (!i && t.binnen) return; // je zit erin: dan tekent cabine.js hem
+        if (t.binnen && i === (t.zitBak || 0)) return; // je zit erin: dan tekent cabine.js of coupe.js hem
         if (!blik.ziet(k.x, 2, k.z, BAK / 2 + 2)) return;
         const kop = i === 0 || i === t.n - 1 ? 0 : 1,
           q = this.sets[kop],
@@ -685,7 +685,8 @@ export class Trein {
       for (const k of t.bak) {
         if (!k.zicht) continue;
         const d = Math.hypot(k.x - x, k.z - z);
-        if (!b || d < b.d) b = { d, x: k.x, z: k.z, v: t.v, zit: !!t.rijd, gas: t.gas || 0 };
+        if (!b || d < b.d)
+          b = { d, x: k.x, z: k.z, v: t.v, zit: !!t.rijd || !!t.binnen, gas: t.rijd ? t.gas || 0 : 0.3 };
       }
     return b;
   }

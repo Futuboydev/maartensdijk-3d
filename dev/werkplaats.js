@@ -44,11 +44,15 @@ export async function start(Motor, Rit, EigenFiets) {
     waarschuwing = 'Een deel van het dorp ontbreekt.';
   });
   jaar.onchange = () => M.seizoen(jaar.value);
-  vind('#zon').oninput = (e) => {
-    const hoek = (Number(e.target.value) * Math.PI) / 180;
-    M.zon.set(-0.844, 0, 0.3758).normalize().multiplyScalar(Math.cos(hoek));
-    M.zon.y = Math.sin(hoek);
-    M.belVers = true;
+  vind('#tijdstip').oninput = (e) => {
+    const uur = Number(e.target.value),
+      minuut = Math.round(uur * 60);
+    M.dag.zet(uur);
+    M.schp = M.schN = null;
+    M.belVers = M.B.leeg = true;
+    const tijd = String(Math.floor(minuut / 60)).padStart(2, '0') + ':' + String(minuut % 60).padStart(2, '0');
+    vind('#tijdwaarde').textContent = tijd;
+    e.target.setAttribute('aria-valuetext', tijd);
   };
   S.opKijk = (a, b) => {
     if (bank.actief) {

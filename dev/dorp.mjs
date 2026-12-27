@@ -24,6 +24,20 @@ try {
   await pagina.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
   await pagina.goto('http://127.0.0.1:' + (process.env.DEV_POORT || 8081) + '/dev/?kwaliteit=' + kwaliteit);
   await pagina.waitForSelector('fieldset:enabled');
+  // De werkplaats gebruikt het echte spellicht, ook bij schemer en nacht.
+  for (const [uur, tijd] of [
+    [0, '00:00'],
+    [6.25, '06:15'],
+    [13, '13:00'],
+    [17.75, '17:45'],
+    [16, '16:00'],
+  ]) {
+    await pagina.locator('#tijdstip').fill(String(uur));
+    assert.equal(await pagina.locator('#tijdwaarde').textContent(), tijd);
+    await pagina.evaluate(
+      () => new Promise((klaar) => requestAnimationFrame(() => requestAnimationFrame(() => klaar()))),
+    );
+  }
   const metAnimatie = new Set(['Maaier', 'Hark', 'Balenpers', 'Kipper', 'Maïshakselaar', 'Gele kipper']);
   const animatie = pagina.locator('#speel');
   for (const naam of [

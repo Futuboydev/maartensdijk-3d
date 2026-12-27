@@ -13,6 +13,7 @@ class Motor {
  I={rand:${JSON.stringify(rand)}};
  L={json:async()=>({plekken:${JSON.stringify(plekken)}})};
  R={info:{render:{triangles:100}}}; G={plaatjes(){}};
+ B={}; dag={zet:uur=>{window.lichtUur=uur}};
  async laadBasis(){} async laadRest(){} kwaliteit(){} maat(){} seizoen(){} teken(){} vast(){return false}
 }
 class Rit {
@@ -47,6 +48,18 @@ try {
     return route.abort();
   });
   await p.goto('http://localhost/dev/');
+  await p.waitForSelector('fieldset:enabled');
+  for (const [uur, tijd] of [
+    [0, '00:00'],
+    [6.25, '06:15'],
+    [13, '13:00'],
+    [17.75, '17:45'],
+  ]) {
+    await p.locator('#tijdstip').fill(String(uur));
+    assert.equal(await p.locator('#tijdwaarde').textContent(), tijd);
+    assert.equal(await p.locator('#tijdstip').getAttribute('aria-valuetext'), tijd);
+    assert.equal(await p.evaluate(() => window.lichtUur), uur);
+  }
   for (const naam of [
     'Vrij vliegen',
     'Fiets',

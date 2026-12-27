@@ -18,8 +18,17 @@ BAD = []  # zwembaden: vlak en kleur
 
 # --- gaten in de BGT zonder 3D BAG-gebouw: eenvoudige gebouwen maken ---
 def extra():
+    # de dakkleuren in bronnen/daken.json hangen aan het volgnummer: wat nagekeken is telt pas mee na het nummeren
+    eigen = unie([p.fp for p in PN if str(p.id).startswith("nagekeken")])
     al = unie(
-        [g for s, g, l, t, z in T] + ERF + W + OEV + SNEL + [g for h, g in DEK] + [p.fp.buffer(0.25) for p in PN], 0.02
+        [g for s, g, l, t, z in T]
+        + ERF
+        + W
+        + OEV
+        + SNEL
+        + [g for h, g in DEK]
+        + [p.fp.buffer(0.25) for p in PN if not str(p.id).startswith("nagekeken")],
+        0.02,
     )
     g = (
         box(X0 + 5, Y0 + 5, X1 - 5, Y1 - 5)
@@ -49,7 +58,7 @@ def extra():
         if np.linalg.norm(c[1] - c[0]) < np.linalg.norm(c[2] - c[1]):
             c = c[1:] + c[:1]
         n += 1
-        if anders.vind(q, anders.LEEG):
+        if anders.vind(q, anders.LEEG) or q.intersection(eigen).area > 0.3 * q.area:
             continue
         bad = anders.vind(q, anders.BADEN)
         if bad:
@@ -61,7 +70,7 @@ def extra():
         p.dak = "slanted"
         A, B_, C, D_ = c
         z = lambda x, h: np.array([*x, h])
-        if lb > 4.2:
+        if lb > 4.2 and not anders.vind(q, nagekeken.PLATDAK):
             g0, h = (
                 (2.5, 2.5 + lb * 0.42)
                 if q.area < 120

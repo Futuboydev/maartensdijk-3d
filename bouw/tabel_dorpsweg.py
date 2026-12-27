@@ -19,7 +19,7 @@ Zo lees je een regel:  "659912": RV(steen, dak, koz=kozijnkleur, dk=deurkleur, g
   laag3=1           bovenste laag met planken bekleed; kpf=1: kp ook als de open data al een dakkapel heeft
   rc                ander recept uit recept.py; extra="naam": functie uit los.py die na de gevels nog iets toevoegt
   dr                dakramen aan de voorkant: lijst van (deel van de breedte van links, deel van de hoogte van het dakvlak)
-  vast=1            het recept is compleet: geen ramen of deuren erbij verzinnen; tuinmuur=1: laag donker muurtje langs de stoep
+  vast=1            het recept is compleet: geen ramen of deuren erbij verzinnen; voortuin=1: zie voortuin.py
   straat=0          de voorkant niet naar de Dorpsweg draaien; voor=(x, y): vaste richting van de voorkant
 Soorten ramen: zie lagen.json, en r3x4 of d3x4 voor kleine ruiten (breed x hoog, d = donker raamhout), tee = T-raam.
 Kleuren: KL in recept.py (V(naam) = verf, R(naam) = planken). De grote rieten boerderijen staan in boerderij.py.
@@ -203,8 +203,8 @@ LOS = {
     "661318": RV(S2, OR, ro="stolp", maat=(1.25, 1.65), nb=3, dp=0.5, luik=R("groen"), plint=A_, dk="flesgroen", rb="slaap", m2=(1.1, 1.3), nt=2, rt="slaap", mt=(1.0, 1.25)),
     "744282": RV(S2, OR, ro="slaap3", maat=(2.0, 1.35), dk="groen", rb="slaap", m2=(1.2, 1.2), straat=0),
     # ---- elders in het dorp ----
-    "664983": RV(("rabat", R("babyblauw")), OR2, dk="zwart", goot=V("grijs"), rc=F_houthuis, voor=(0.32, 0.95), schoor=2, vast=1),
+    "664983": RV(("rabat", R("babyblauw")), OR2, dk="zwart", goot=V("grijs"), rc=F_houthuis, voor=(0.32, 0.95), schoor=2, vast=1, voortuin=1),
     "660310": RV(("steen_geel", (0.72, 0.80, 0.98)), DP, dk="wit", ro="smalr", maat=(2.0, 1.4), nt=1, rt="slaap", mt=(1.7, 1.2), voor=(0.32, 0.95), schoor=2),
-    "659444": RV(("steen_geel", (0.78, 0.72, 0.52)), ("pan_donker", (0.95, 0.98, 1.04)), dk="wit", goot=CREME, rc=F_bung77, straat=0, schoor=0, vast=1, tuinmuur=1, dr=[(0.46, 0.62), (0.64, 0.62), (0.72, 0.62)]),
+    "659444": RV(("steen_geel", (0.66, 0.61, 0.47)), ("pan_donker", (1.30, 1.22, 1.14)), dk="wit", goot=VF(0.40, 0.38, 0.32), rc=F_bung77, straat=0, schoor=0, vast=1, voortuin=1, dr=[(0.30, 0.62), (0.46, 0.62), (0.64, 0.62), (0.72, 0.62)]),
 }
 # fmt: on

@@ -24,6 +24,7 @@ RAAM.update(
 RAAM.update(tee=(RUIT + 29, 0), dtee=(RUIT + 61, 0))  # boven twee ruiten, onder een
 # 2048 m breed: de lichtkaart is dan precies 4096 punten, meer kan niet op elke telefoon
 X0, Y0, X1, Y1 = -1378.0, -920.0, 670.0, 360.0
+RUIM = 150  # meter: zo ver loopt een erf op de rand nog door; zover leest erffoto.py en rekent bodem.py
 
 
 def pg(c):
@@ -52,9 +53,14 @@ NX = int((X1 - X0) / RES)
 NY = int((Y1 - Y0) / RES)
 
 
-def raster(gs, val=1, res=RES, out=None):
-    nx = int((X1 - X0) / res)
-    ny = int((Y1 - Y0) / res)
+ZUIDWEST = X0, Y0
+
+
+def raster(gs, val=1, res=RES, out=None, rand=0):
+    """rand = zoveel meter rondom erbij"""
+    X0, Y0 = ZUIDWEST[0] - rand, ZUIDWEST[1] - rand
+    nx = int((X1 + rand - X0) / res)
+    ny = int((Y1 + rand - Y0) / res)
     m = np.zeros((ny, nx), np.uint8) if out is None else out
     for g in (gs if isinstance(gs, (list, tuple)) else [gs]):
         for q in parts(g):

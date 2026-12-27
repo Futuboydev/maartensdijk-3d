@@ -1,24 +1,57 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  'Tijd van de dag': 'Time of day',
+  Ochtend: 'Morning',
+  Middag: 'Afternoon',
+  Avond: 'Evening',
+  Nacht: 'Night',
   // voortgang en voertuigshop
   Voertuigshop: 'Vehicle shop',
-  'Races en het ringenspel leveren ook geld op. Daar is het voertuig altijd te leen. Wat je koopt, blijft op dit apparaat bewaard.':
-    'Races and the ring game also earn money. You can always borrow the vehicle there. What you buy is saved on this device.',
-  'Dit voertuig staat nog in de shop. Verdien geld met balen, races of ringen en koop het daar.':
-    'This vehicle is still in the shop. Earn money with bales, races or rings and buy it there.',
+  'Voertuigshop · €{0}': 'Vehicle shop · €{0}',
+  Voertuigen: 'Vehicles',
+  Missies: 'Missions',
+  'In bezit': 'Owned',
+  Voltooid: 'Completed',
+  '{0} gekocht.': '{0} purchased.',
+  'Saldo: €{0}': 'Balance: €{0}',
+  'Loop 100 meter': 'Walk 100 metres',
+  'Breng 8 balen naar de schuur': 'Deliver 8 bales to the barn',
+  'Kiep een vracht gras': 'Tip a load of grass',
+  'Maai 1.000 m² gras': 'Mow 1,000 m² of grass',
+  'Hark 1.000 m² gras': 'Rake 1,000 m² of grass',
+  'Pers 4 balen': 'Make 4 bales',
+  Annuleren: 'Cancel',
+  Kopen: 'Buy',
+  '{0} kopen voor €{1}? Je houdt €{2} over.': 'Buy {0} for €{1}? You will have €{2} left.',
+  'Missie voltooid! {0} · +€{1} · Saldo €{2}': 'Mission complete! {0} · +€{1} · Balance €{2}',
+  'Nog €{0} nodig voor {1}.': 'You need €{0} more for {1}.',
+  'voertuigshop en missies': 'vehicle shop and missions',
+  'Shift G': 'Shift G',
+  'Je kunt altijd een trekker lenen. Met je eigen trekker verdien je meer per baal.':
+    'You can always borrow a tractor. Earn more per bale with your own tractor.',
+  'Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Voor die spellen leen je het voertuig. Je voortgang blijft in deze browser bewaard.':
+    'Earn money by racing, flying through rings or driving the train. You can borrow the vehicle for these games. Progress is saved in this browser.',
   '€{0}, nu te leen': '€{0}, free to borrow now',
   'Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.':
     'Every bale you bring home is worth €{0}, or €{1} with your own tractor.',
-  'Je eerste missie: breng acht balen naar het erf. De trekker is te leen.':
-    'Your first mission: bring eight bales to the farmyard. You can borrow the tractor.',
   'Je verdient €{0}. Saldo: €{1}': 'You earn €{0}. Balance: €{1}',
   'Je verdient €{0}.': 'You earn €{0}.',
-  'In bezit': 'Owned',
-  '{0} gekocht.': '{0} purchased.',
-  'Saldo: €{0}': 'Balance: €{0}',
-  'Fiets kopen in de shop': 'Buy the bicycle in the shop',
   'Missie voltooid: balen afgeleverd. Je krijgt €{0}.': 'Mission complete: bales delivered. You receive €{0}.',
+  // meerijden in de trein
+  'Stap in de trein': 'Board the train',
+  'Andere kant': 'Other side',
+  'Goede reis! Veeg om rond te kijken. Met Andere kant ga je bij het andere raam zitten.':
+    'Have a good trip! Swipe to look around. Other side moves you to the other window.',
+  'Goede reis! Met C ga je bij het andere raam zitten, met Q stap je uit.':
+    'Have a good trip! Press C for the other window, Q to get off.',
+  'De trein wil nu niet mee. Probeer het later nog eens.': 'The train will not cooperate right now. Try again later.',
+  'Station Hollandsche Rading. Druk op Uitstappen, of blijf zitten.':
+    'Hollandsche Rading station. Press Get off, or stay seated.',
+  'Station Hollandsche Rading. Druk op E om uit te stappen, of blijf zitten.':
+    'Hollandsche Rading station. Press E to get off, or stay seated.',
+  'Eindpunt. Je zit nu in de trein terug naar Hollandsche Rading.':
+    'End of the line. You are now on the train back to Hollandsche Rading.',
   // zelf de trein rijden
   Fluit: 'Horn',
   Uitstappen: 'Get off',
@@ -54,8 +87,8 @@ export const EN = {
   'Je was op tijd.': 'You were on time.',
   'Je was {0} seconden te laat.': 'You were {0} seconds late.',
   // startscherm
-  'Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen staan op hun echte plek.':
-    'Walk, cycle or drive through the village, or take the helicopter and see it from above. Every street and house is where it really stands.',
+  'Begin te voet. Loop 100 meter voor je eerste €40 of leen een trekker voor een klus. Koop je voertuigen via Meer.':
+    'Start on foot. Walk 100 metres for your first €40 or borrow a tractor for a job. Buy vehicles under More.',
   'Het dorp laden': 'Loading the village',
   'Het dorp laden, {0}%': 'Loading the village, {0}%',
   Laden: 'Loading',
@@ -349,6 +382,25 @@ export const EN = {
   'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  // de melkstal
+  'Maak het uier schoon': 'Clean the udder',
+  'Hang het melkstel eraan': 'Attach the milking cups',
+  'Tap een glas melk': 'Pour a glass of milk',
+  'Nieuwe melkronde': 'New milking round',
+  'Schoon! De lamp wordt oranje: hang nu het melkstel eraan.':
+    'Clean! The light turns orange: now attach the milking cups.',
+  'Vers uit de tank. Je hebt nu een melksnor.': 'Fresh from the tank. You now have a milk moustache.',
+  'De koeien staan weer klaar.': 'The cows are ready again.',
+  'De melkstal. Loop de put in en melk alle {0} koeien. Een rode lamp betekent: eerst schoonmaken.':
+    'The milking parlour. Walk into the pit and milk all {0} cows. A red light means: clean first.',
+  'Ze trapt het melkstel eraf! Hang het er weer aan.': 'She kicks off the milking cups! Put them back on.',
+  'Nog een koe.': 'One more cow.',
+  'Nog {0} koeien.': '{0} more cows.',
+  'Loop door de grote groene deuren de melkstal in.': 'Walk through the big green doors into the milking parlour.',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Je snelste tijd!':
+    'All cows milked: {0} litres in {1} seconds. Your fastest time!',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Goed gedaan!':
+    'All cows milked: {0} litres in {1} seconds. Well done!',
   // geheim, zie grapjes.js
   VERBODEN: 'FORBIDDEN',
   'DIT BORD TE LEZEN': 'TO READ THIS SIGN',
@@ -511,6 +563,10 @@ export const EN = {
   Zomer: 'Summer',
   Herfst: 'Autumn',
   Winter: 'Winter',
+  'Het wordt lente': 'Spring is coming',
+  'Het wordt zomer': 'Summer is coming',
+  'Het wordt herfst': 'Autumn is coming',
+  'Het wordt winter': 'Winter is coming',
   Automatisch: 'Automatic',
   automatisch: 'automatic',
   Licht: 'Low',
