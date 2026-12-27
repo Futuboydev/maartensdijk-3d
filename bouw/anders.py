@@ -9,10 +9,18 @@ import shapely
 from shapely.geometry import Point, Polygon
 
 GRIND, PLATEN = ("grind", (0.92, 0.88, 0.80)), ("beton", (0.95, 0.94, 0.90))
+TEGELS, AARDE = ("tegels", (1, 1, 1)), ("aarde", (0.95, 0.9, 0.8))
 GESLOOPT = {
     (-1194, 153): GRIND,  # alleen het noordelijke deel van deze hal
     (-609, -250): GRIND,
     (-1141, 297): PLATEN,
+    (-1222, 225): GRIND,  # hier staat nu een grotere schuur, zie nagekeken.py
+    (-475, -768): TEGELS,  # opgegaan in een grotere aanbouw
+    (288, 192): TEGELS,  # idem
+    (-581, -609): AARDE,
+    (-554, -113): GRIND,
+    (-616, -418): TEGELS,
+    (-1280, -8): GRIND,
 }
 WATER, ZEIL, DONKER, BLAUW = (0.05, 0.22, 0.20), (0.42, 0.42, 0.39), (0.09, 0.10, 0.11), (0.12, 0.42, 0.72)
 BADEN = {
@@ -25,6 +33,8 @@ BADEN = {
     (395, -137): (0.62, 0.64, 0.64),
     (-724, -38): BLAUW,
     (-1001, -157): ZEIL,
+    (63, 164): DONKER,
+    (-1002, -15): (0.10, 0.40, 0.50),
 }
 LEEG = ((402, -306), (-906, -316), (-736, -536), (393, -303), (-319, -452), (383, -325))
 
@@ -42,7 +52,7 @@ def slopen(PN, T):
     """verdwenen panden weg uit PN en de grond eronder in T"""
     for p in PN[:]:
         c = vind(p.fp, GESLOOPT)
-        if c is None:
+        if c is None or str(p.id).startswith("nagekeken"):  # wat er voor in de plaats kwam blijft staan
             continue
         over, staat = [], Polygon()
         if c == (-1194, 153):

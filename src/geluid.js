@@ -1046,6 +1046,17 @@ export class Geluid {
       for (const f of a) this.toon(f, 0.24, 0.75, 'sawtooth', G, w);
     setTimeout(() => G.disconnect(), 2500);
   }
+  /** deuren van de trein: gesis bij het openen, piepjes voor het sluiten */
+  treindeur(open, x, z) {
+    if (!this.c || !this.aan) return;
+    const { d } = this.hoor(x, z, 2);
+    if (d > 120) return;
+    const G = this.plek(x, z, 2, 1 / (1 + d / 25));
+    if (!open) for (let i = 0; i < 5; i++) this.toon(1850, 0.07, 0.09, 'square', G, i * 0.2);
+    this.tikje(2600, 0.3, 0.5, 0.8, G, open ? 0 : 0.9);
+    this.tikje(170, 0.8, 0.14, 0.8, G, open ? 1.4 : 2, 'lowpass');
+    setTimeout(() => G.disconnect(), 3500);
+  }
   // ---- geluid dat bij een plek hoort ----
   tikPlekken({ plekken: p, nu = new Date(), ganzen }, t) {
     if (!p) return;

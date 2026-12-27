@@ -37,8 +37,10 @@ const frag =
       // alleen op asfalt, en hier en daar versleten
       float ver=distance(vP,uOog),slijt=texture(tRuis,vP.xz*.9).r*.6+texture(tRuis,vP.xz*.13).g*.4;
       float k=smoothstep(.24,.40,slijt)*smoothstep(${VER}.,${VER * 0.6}.,ver)*smoothstep(.74,.80,n?textureLod(tFotoN,foton(vP.xz),0.).a:textureLod(tVlak,b,0.).r);
-      float bz=n?1.:textureLod(tZonB,b,0.).r;
-      vec3 c=vec3(.50,.50,.48)*(EZ*voerschaduw(vP,0.)*bz*uZon.y+omgeving(vec3(0.,1.,0.))*voerao(vP)*(.62+.38*bz))*PI1;
+      float bz=n?1.:textureLod(tZonB,b,0.).r,open=.62+.38*bz;
+      // de schaduw van een boom valt ook over de streep, net als op de weg zelf
+      bz=nabijschaduw(vP,vec3(0.,1.,0.),bz);
+      vec3 c=vec3(.50,.50,.48)*(EZ*voerschaduw(vP,0.)*bz*uZon.y+omgeving(vec3(0.,1.,0.))*voerao(vP)*open)*PI1;
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),k*.85);
     }
   `;

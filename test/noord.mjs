@@ -193,11 +193,52 @@ const bos = await p.evaluate(() => {
   }
   // en geen boom staat in een sloot of vijver
   const nat = M.G.buitenbomen.filter((b) => land.soort(b.x, b.z) === 2).length;
-  return { tel, nat, heide: land.stof(-995, -4691) >> 4, akker: land.stof(-1329, -1476) >> 4 };
+  // het pad door het land ten oosten van het dorp: welke soorten er over de breedte liggen
+  const soortBijPad = (n) => {
+    const t = {};
+    for (let x = 270; x < 330; x++) {
+      const k = M.buiten.stof(x, -n) >> 4;
+      if (k) t[k] = (t[k] || 0) + 1;
+    }
+    return Object.keys(t).join();
+  };
+  return {
+    tel,
+    nat,
+    heide: land.stof(-995, -4691) >> 4,
+    akker: land.stof(-1329, -1476) >> 4,
+    pad: [860, 880, 900, 920, 940].map((n) => soortBijPad(n)),
+  };
 });
 console.log('bos', JSON.stringify(bos));
 assert.ok(bos.tel[12][0] > 3 * bos.tel[12][1] && bos.tel[11][0] < bos.tel[11][1]);
 assert.deepEqual([bos.heide, bos.akker, bos.nat], [13, 14, 0]);
+// een smal erf midden in de polder is een grindpad, geen tuin met klinkers en planten
+assert.deepEqual(bos.pad, Array(5).fill('7'));
+// onder dichte bomen wennen je ogen aan het donker, net als in het echt, en in het open veld niet
+const ogen = await p.evaluate(() => {
+  const na = (x, n, g) => {
+    for (let i = 0; i < 4; i++) {
+      M.teken(x, 1.7, -n, (-g * Math.PI) / 180, 0, 0.03, { fov: 62 });
+      M.belichting(0, true);
+    }
+    return +M.bel.toFixed(2);
+  };
+  return [na(600, 300, 300), na(-1500, -300, 90)];
+});
+console.log('ogen in het bos en in het veld', ogen.join());
+assert.ok(ogen[0] > 1.5 && ogen[0] <= 2.3 && ogen[1] < 1.3);
+// een pad door het bos is van grind, ook als de kaart alleen open verharding zegt; in een straat liggen dan klinkers
+const paden = await p.evaluate(() =>
+  [
+    [1425, 4598],
+    [728, 3595],
+    [1920, 4761],
+    [-400, 2934],
+  ].map(([x, n]) => M.buiten.stof(x, -n) & 7),
+);
+console.log('bospaden en een straat', paden.join());
+assert.deepEqual([...paden.slice(0, 3), paden[3] === 6], [6, 6, 6, false]);
 // op het spoor ligt ballast, en de rails liggen even hoog als waar de trein op rijdt
 const spoor = await p.evaluate(() => {
   const land = M.buiten,
@@ -383,6 +424,145 @@ console.log('gras bij de rand tegen de grond erachter', kring.join());
 assert.ok(
   kring.every((v) => v > 0.86 && v < 1.08),
   'Je ziet een kring in het gras: ' + kring,
+);
+// van bovenaf is het gras om je heen even licht als dat verderop, zonder donkere takjes
+const boven = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  return [4, 7, 12].map((h) => {
+    M.B.leeg = true;
+    for (let i = 0; i < 24; i++) M.teken(-1300, h, 1100, (-40 * Math.PI) / 180, -0.42, 0, { fov: 55 });
+    const b = M.b,
+      A = new Uint8Array(b * M.h * 4),
+      rij = (van, tot) => {
+        const L = [];
+        for (let y = Math.floor(M.h * van); y < M.h * tot; y++)
+          for (let x = Math.floor(b * 0.2); x < b * 0.8; x++) L.push(A[(y * b + x) * 4 + 1]);
+        const m = L.reduce((a, c) => a + c) / L.length;
+        return [m, Math.sqrt(L.reduce((a, c) => a + (c - m) ** 2, 0) / L.length) / m];
+      };
+    gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+    const [om, ruw] = rij(0.02, 0.3),
+      [ver] = rij(0.68, 0.76);
+    return [+(om / ver).toFixed(3), +ruw.toFixed(3)];
+  });
+});
+console.log('gras van boven: licht tegen verderop, en hoe onrustig', JSON.stringify(boven));
+assert.ok(
+  boven.every(([licht, ruw]) => licht > 0.86 && licht < 1.15 && ruw < 0.12),
+  'Het gras klopt niet van bovenaf: ' + JSON.stringify(boven),
+);
+// te voet zitten er geen zwarte groeven in het gras: hoeveel beeldpunten zijn veel donkerder dan de rest op die hoogte
+const groef = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  M.B.leeg = true;
+  for (let i = 0; i < 40; i++) M.teken(-1300, 3, 1100, (-40 * Math.PI) / 180, -0.21, 0, { fov: 55 });
+  const b = M.b,
+    A = new Uint8Array(b * M.h * 4);
+  gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let zwart = 0,
+    n = 0;
+  for (let y = Math.floor(M.h * 0.2); y < M.h * 0.5; y++) {
+    const r = [];
+    for (let x = 0; x < b; x++) r.push(A[(y * b + x) * 4 + 1]);
+    const m = r.reduce((a, c) => a + c) / b;
+    zwart += r.filter((g) => g < m * 0.8).length;
+    n += b;
+  }
+  return +(zwart / n).toFixed(4);
+});
+console.log('deel van het gras dat een donkere groef is', groef);
+assert.ok(groef < 0.015, 'Er zitten donkere groeven in het gras: ' + groef);
+// in de winter is de wei om je heen even wit als verderop: het korte gras ligt onder de sneeuw
+const sneeuw = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  M.seizoen('winter');
+  const uit = [1.7, 3.4, 8].map((h) => {
+    M.B.leeg = true;
+    for (let i = 0; i < 24; i++) M.teken(-1300, h, 1100, (-40 * Math.PI) / 180, -0.35, 0, { fov: 55 });
+    const b = M.b,
+      A = new Uint8Array(b * M.h * 4),
+      rij = (van, tot) => {
+        let som = 0,
+          n = 0;
+        for (let y = Math.floor(M.h * van); y < M.h * tot; y++)
+          for (let x = 0; x < b; x++) {
+            som += A[(y * b + x) * 4 + 1];
+            n++;
+          }
+        return som / n;
+      };
+    gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+    return +(rij(0.02, 0.3) / rij(0.62, 0.7)).toFixed(3);
+  });
+  M.seizoen('zomer');
+  return uit;
+});
+console.log('sneeuw om je heen tegen verderop', JSON.stringify(sneeuw));
+assert.ok(
+  sneeuw.every((q) => q > 0.94 && q < 1.08),
+  'De wei is om je heen niet even wit als verderop: ' + JSON.stringify(sneeuw),
+);
+// een witgeschilderde muur is wit, ook de voegen: de tekening van rode steen maakte die blauwgroen
+const wit = await p.evaluate(() => {
+  for (let i = 0; i < 30; i++) M.teken(-791, 1.7, -5795, (-226 * Math.PI) / 180, 0, 0, { fov: 62 });
+  const gl = M.R.getContext(),
+    [b, h] = [Math.floor(M.b * 0.3), Math.floor(M.h * 0.14)],
+    A = new Uint8Array(b * h * 4);
+  // het stuk muur boven de ramen
+  gl.readPixels(Math.floor(M.b * 0.05), Math.floor(M.h * 0.7), b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let blauw = 0,
+    licht = 0;
+  for (let i = 0; i < A.length; i += 4) {
+    if (A[i + 1] - A[i] > 12) blauw++;
+    licht += A[i + 1];
+  }
+  return [+((4 * blauw) / A.length).toFixed(3), Math.round((4 * licht) / A.length)];
+});
+console.log('blauwe voegen en licht in een witte muur', wit.join());
+assert.ok(wit[0] < 0.02 && wit[1] > 90, 'Een witte muur is niet wit: ' + wit);
+// ook in het noorden valt de schaduw van bomen op de grond: stenen onder een boom missen het warme licht van de zon
+const warm = await p.evaluate(() => {
+  for (let i = 0; i < 30; i++) M.teken(-565, 1.7, -4216, (-105 * Math.PI) / 180, 0, 0, { fov: 62 });
+  const gl = M.R.getContext(),
+    [b, h] = [Math.floor(M.b * 0.3), Math.floor(M.h * 0.08)],
+    A = new Uint8Array(b * h * 4);
+  gl.readPixels(Math.floor(M.b * 0.35), Math.floor(M.h * 0.06), b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let som = 0;
+  for (let i = 0; i < A.length; i += 4) som += A[i] - A[i + 2];
+  return +((4 * som) / A.length).toFixed(1);
+});
+console.log('warmte van stenen onder een boom', warm);
+assert.ok(warm < 10, 'Onder een boom in het noorden ligt geen schaduw: ' + warm);
+// het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
+const riet = await p.evaluate(() => {
+  const gl = M.R.getContext(),
+    meet = (jaar) => {
+      M.seizoen(jaar);
+      M.B.leeg = true;
+      for (let i = 0; i < 30; i++) M.teken(-1600, 1.7, 300, -Math.PI / 2, -0.17, 0, { fov: 45 });
+      const b = M.b,
+        A = new Uint8Array(b * M.h * 4);
+      gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+      const kleur = [0, 0, 0];
+      let geel = 0,
+        n = 0;
+      for (let y = Math.floor(M.h * 0.05); y < M.h * 0.6; y++)
+        for (let x = Math.floor(b * 0.35); x < b * 0.95; x++, n++) {
+          const i = (y * b + x) * 4;
+          geel += A[i] > A[i + 2] * 1.3 && A[i] > A[i + 1];
+          for (let j = 0; j < 3; j++) kleur[j] += A[i + j];
+        }
+      return { geel: +(geel / n).toFixed(2), kleur: kleur.map((k) => Math.round(k / n)) };
+    },
+    uit = { winter: meet('winter'), zomer: meet('zomer') };
+  return uit;
+});
+console.log('riet', JSON.stringify(riet));
+assert.ok(
+  riet.winter.geel > 0.6 &&
+    riet.winter.kleur[0] > riet.winter.kleur[1] * 1.1 &&
+    riet.zomer.kleur[0] < riet.zomer.kleur[1] * 1.06,
+  'Het riet klopt niet: ' + JSON.stringify(riet),
 );
 // lukt het ophalen niet, dan blijft de grove foto liggen
 const kapot = await p.evaluate(async () => {
