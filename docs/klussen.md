@@ -289,6 +289,8 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
   seconde lichter in plaats van na twee seconden. De spiegeling in de lak en een stuk schaduw komen dan om de beurt. In
   `src/groen.js`, `src/motor.js` en `test/rijlicht.mjs`.
+- `Aan het werk` (Claude, branch `claude/startproef`, sinds 27-12-2026) **Samen racen: wachten op een trage computer.** Duurt het eerste
+  beeld van de race langer dan het aftellen, dan start die speler te laat. Bestanden: `src/app.js`, `test/samenrace.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Samen racen: echt tegelijk starten.** Na een hapering bij het laden startte een speler soms een halve
   seconde later dan de ander. Tijdens het aftellen wordt de start nu bijgesteld. In `src/samenrace.js`, `src/samenspel.js` en
   `test/samenrace.mjs`.
