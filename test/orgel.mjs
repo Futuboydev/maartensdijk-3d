@@ -4,7 +4,8 @@
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { BANKEN, DEUR, KIJK, Kerk, MAAT, naarDorp, naarKerk, ORGEL, vastIn } from '../src/kerk.js';
+import { BANKEN, DEUR, HEK, KIJK, Kerk, MAAT, naarDorp, naarKerk, ORGEL, PREEK, VONT, vastIn } from '../src/kerk.js';
+import { KerkBeeld } from '../src/kerkbeeld.js';
 import { HOOGST, LAAGST, Orgelspel, partituur, REGISTERS, TOETS, WIJSJES } from '../src/orgel.js';
 
 // ---- rekenen, zonder browser ----
@@ -13,12 +14,24 @@ import { HOOGST, LAAGST, Orgelspel, partituur, REGISTERS, TOETS, WIJSJES } from 
   const [x, z] = naarDorp(7, -2),
     [l, r] = naarKerk(x, z);
   assert.ok(Math.hypot(l - 7, r + 2) < 1e-3);
-  // van de deur naar het orgel is de weg vrij, met ruimte voor je schouders
-  for (let l = 0; l < 21.5; l += 0.1) for (const r of [-0.3, 0, 0.3]) assert.ok(!vastIn(l, r), `vast op ${l}, ${r}`);
+  // Het middenpad eindigt bij de lessenaar. Via beide bogen kun je langs de kansel het koor in.
+  const gang = (begin, eind, midden) => {
+    for (let l = begin; l < eind; l += 0.1)
+      for (const r of [midden - 0.3, midden, midden + 0.3]) assert.ok(!vastIn(l, r), `vast op ${l}, ${r}`);
+  };
+  gang(0, HEK.l - 0.4, 0);
+  for (const s of [-1, 1]) {
+    gang(14.55, MAAT.koor[1] - 0.5, s * HEK.poort);
+    for (let r = 0; r <= HEK.poort; r += 0.1) assert.ok(!vastIn(15, s * r), 'geen ruimte om af te slaan');
+  }
   for (const [l, r, wat] of [
     [BANKEN.van + 1, 2, 'bank'],
-    [ORGEL.voor + 0.5, 0, 'orgel'],
-    [MAAT.hek[0], 2, 'koorhek'],
+    [PREEK.l, PREEK.r, 'kansel'],
+    [PREEK.trap - 0.2, 0, 'trap'],
+    [VONT.l, VONT.r, 'doopvont'],
+    [HEK.l, 0, 'lessenaar'],
+    [HEK.l, HEK.half - 0.2, 'doophek'],
+    [MAAT.schip[1] + 0.2, MAAT.koorboog + 0.15, 'koorboog'],
     [10, 5, 'muur'],
     [30, 0, 'achter de kerk'],
   ])
@@ -33,6 +46,15 @@ import { HOOGST, LAAGST, Orgelspel, partituur, REGISTERS, TOETS, WIJSJES } from 
   assert.equal(K.tik({ ...s, vx: -a, vz: -b }), null);
   K.binnen = true;
   assert.equal(K.tik({ ...s, vx: -a, vz: -b }), 'uit');
+  assert.ok(K.bijOrgel(...naarDorp(HEK.l - 0.5, 0)));
+  assert.ok(!K.bijOrgel(...naarDorp(BANKEN.van, 0)));
+  assert.ok(!K.bijOrgel(...naarDorp(15.5, 5)));
+  assert.ok(!vastIn(ORGEL.bank, 0), 'de orgelbank boven blokkeert de vloer van het koor');
+  const beeld = new KerkBeeld({ U: {} });
+  const g = beeld.g.geometry;
+  for (const attribuut of Object.values(g.attributes)) assert.ok(attribuut.array.every(Number.isFinite));
+  assert.equal(beeld.sc.children.length, 1, 'de inrichting moet samen met de zaal getekend worden');
+  assert.ok(beeld.driehoeken < 45000, 'te veel driehoeken in de kerk');
   assert.ok(Math.abs(-Math.sin(KIJK) - a) < 1e-3 && Math.abs(-Math.cos(KIJK) - b) < 1e-3);
 }
 const toetsen = new Set(Object.values(TOETS));
@@ -163,12 +185,18 @@ await stap(60 * 11);
 await p.evaluate(() => (__md.S.t.v = 0));
 q = await lees();
 const [l, r] = naarKerk(q.x, q.z);
-assert.ok(l > 20.5 && l < 22.1 && Math.abs(r) < 1, `niet bij het orgel: ${l}, ${r}`);
+assert.ok(l > HEK.l - 0.65 && l < HEK.l - 0.27 && Math.abs(r) < 0.65, `niet bij het doophek: ${l}, ${r}`);
 assert.ok(q.knop, 'geen knop bij het orgel');
 await foto('ervoor');
 await (mob ? p.tap('#k_orgel') : p.keyboard.press('e'));
 await stap(2);
 assert.ok((await lees()).open, 'het orgel gaat niet open');
+await stap(1, false);
+const oog = await p.evaluate(() => __md.M.cam.position.toArray());
+assert.ok(
+  oog[1] > ORGEL.vloer + 1 && Math.abs(naarKerk(oog[0], oog[2])[0] - ORGEL.bank) < 0.01,
+  'de camera zit niet op de galerij',
+);
 // toetsen: ingedrukt klinkt, loslaten is stil
 if (!mob) {
   await p.keyboard.down('z');
@@ -210,6 +238,14 @@ await p.click('#orgel .af');
 await stap(2);
 q = await lees();
 assert.ok(!q.open && !q.pijpen.length && q.binnen, 'stoppen werkt niet');
+assert.ok(Math.abs(naarKerk(q.x, q.z)[0] - l) < 0.1, 'na het spelen sta je niet meer voor het doophek');
+// Ook als bezoeker met een eigen schouderbreedte langs beide zijden naar het koor lopen.
+for (const kant of [-1, 1]) {
+  await loop(15, kant * HEK.poort, 1);
+  await stap(60 * 4);
+  q = await lees();
+  assert.ok(q.binnen && naarKerk(q.x, q.z)[0] > MAAT.koor[0] + 1, 'gang langs de kansel geblokkeerd');
+}
 // weer naar buiten
 await loop(3, 0, -1);
 await stap(110);
