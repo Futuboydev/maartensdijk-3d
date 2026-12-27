@@ -408,7 +408,7 @@ een geclaimde taak eruit:
 
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
-- `Nieuw` **Overige pandverschillen nalopen.** Controleer de 25 andere mogelijke toevoegingen en acht mogelijke sloopgevallen
+- `Aan het werk` (Claude, branch `claude/panden`, sinds 27-12-2026) **Overige pandverschillen nalopen.** Controleer de 25 andere mogelijke toevoegingen en acht mogelijke sloopgevallen
   eerst met recente luchtfoto’s, de gebouwde hoogtekaart en de handmatige correcties in `bouw/anders.py`.
 
 - `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
