@@ -16,6 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
+import zuidrand
 from paden import BRON, SITE
 from scipy import ndimage
 from uitbreiden import BGT, OX, OY, laag
@@ -150,6 +151,24 @@ class Foto:
         return float(np.median(q[:, 2] / q[:, 1])) if len(q) > 40 and np.median(q[:, 0] / q[:, 1]) > 0.9 else 1
 
 
+def dorpserven(m, west, noord):
+    """erven op de rand van het dorp legt tuin.py neer; waar daar bestrating ligt, mag het land geen gras laten groeien"""
+    from basis import RUIM, X0, Y0, Y1
+
+    K = cv2.imread(BRON + "/erf.png", 0)
+    zuidrand.teken(K, X0 - RUIM, Y0 - RUIM, 1 / 4)
+    K = K[::-1]
+    h, w = K.shape[0] // 4, K.shape[1] // 4
+    steen = (K == 1).reshape(h, 4, w, 4).mean((1, 3)) > 0.5
+    i, j = int(X0) - RUIM - west, noord - int(Y1) - RUIM  # hoek van erf.png op deze kaart
+    steen[RUIM:-RUIM, RUIM:-RUIM] = False
+    m = m.copy()
+    m[j : j + h, i : i + w][steen] = TERREIN["tegels"]
+    # op zand laat groen.js pollen groeien, op grind niets
+    zuidrand.soort(m, west, noord, TERREIN["grind"], TERREIN["tegels"], TERREIN["gras"])
+    return m
+
+
 def maak(naam):
     west, noord, _ = VLAK[naam]
     v = teken(west, noord, 4).reshape(MAAT, 4, MAAT, 4).transpose(0, 2, 1, 3).reshape(MAAT, MAAT, 16)
@@ -165,6 +184,8 @@ def maak(naam):
     m = m[MAAT * list(VLAK).index(naam) :][:MAAT]
     ver, (j, i) = ndimage.distance_transform_edt(m == 0, return_indices=True)
     m = np.where((ver < 3) & (d < 1.5), m[j, i], m)
+    if naam == "buiten":
+        m = dorpserven(m, west, noord)
     # tussen en naast de rails ligt ballast, daar groeit geen gras
     bed = np.zeros((MAAT, MAAT), np.uint8)
     for l in json.load(open(SITE + "/spoor.json"))["sporen"]:

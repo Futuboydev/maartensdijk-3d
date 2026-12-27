@@ -130,6 +130,9 @@ for (f, pl), t, c in bgt["onbegroeidterreindeel"]:
 for (f, h), t, c in bgt["overbruggingsdeel"]:
     DEK.append((h, geo(t, c)))
 import d1 as DEEL1
+import zuidrand
+
+zuidrand.verf(ERF, T)
 
 DEEL1.grond(globals())
 print("hoogtes", lv)
