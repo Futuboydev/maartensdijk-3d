@@ -290,8 +290,9 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
   seconde lichter in plaats van na twee seconden. De spiegeling in de lak en een stuk schaduw komen dan om de beurt. In
   `src/groen.js`, `src/motor.js` en `test/rijlicht.mjs`.
-- `Aan het werk` (Claude, branch `claude/soepeltest`, sinds 27-12-2026) **De test of de race vloeiend rijdt.** Hij hangt af van toeval: een
-  tuin naast de weg verandert de uitslag. Bestand: `test/soepelrace.mjs`.
+- `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
+  verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
+  Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
 - `Afgerond` (Claude, 27-12-2026) **Samen racen: wachten op een trage computer.** Duurde het eerste beeld van de race langer dan het
   aftellen, dan startte die speler te laat. Je meldt je nu pas klaar als de eerste beelden getekend zijn, ook bij het ringenspel en
   samen voetballen. De test doet een trage computer na. Bestanden: `src/app.js`, `test/samenrace.mjs`.

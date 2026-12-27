@@ -53,7 +53,7 @@ jobs:
             tests: node test/kinderstand.mjs && MOB=1 node test/kinderstand.mjs && node test/zuidrand.mjs && node test/overweg.mjs && node test/halte.mjs && node test/reiziger.mjs && MOB=1 node test/reiziger.mjs && node test/machinist.mjs
           - naam: Tegen elkaar racen
             bestand: samenrace
-            tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs && node test/samenringen.mjs && MOB=1 node test/samenringen.mjs && node test/samenbal.mjs && MOB=1 node test/samenbal.mjs
+            tests: node test/soepelrace.mjs && node test/samenrace.mjs && MOB=1 node test/samenrace.mjs && node test/samenringen.mjs && MOB=1 node test/samenringen.mjs && node test/samenbal.mjs && MOB=1 node test/samenbal.mjs
     steps:
       - name: Code ophalen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
