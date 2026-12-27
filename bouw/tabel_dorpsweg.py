@@ -203,7 +203,7 @@ LOS = {
     "661318": RV(S2, OR, ro="stolp", maat=(1.25, 1.65), nb=3, dp=0.5, luik=R("groen"), plint=A_, dk="flesgroen", rb="slaap", m2=(1.1, 1.3), nt=2, rt="slaap", mt=(1.0, 1.25)),
     "744282": RV(S2, OR, ro="slaap3", maat=(2.0, 1.35), dk="groen", rb="slaap", m2=(1.2, 1.2), straat=0),
     # ---- elders in het dorp ----
-    "664983": RV(("rabat", R("babyblauw")), OR2, dk="zwart", goot=V("grijs"), rc=F_houthuis, voor=(0.32, 0.95), schoor=2, vast=1),
+    "664983": RV(("rabat", R("babyblauw")), OR2, dk="zwart", goot=V("grijs"), rc=F_houthuis, voor=(0.32, 0.95), schoor=2, vast=1, voortuin=1),
     "660310": RV(("steen_geel", (0.72, 0.80, 0.98)), DP, dk="wit", ro="smalr", maat=(2.0, 1.4), nt=1, rt="slaap", mt=(1.7, 1.2), voor=(0.32, 0.95), schoor=2),
     "659444": RV(("steen_geel", (0.66, 0.61, 0.47)), ("pan_donker", (1.30, 1.22, 1.14)), dk="wit", goot=VF(0.40, 0.38, 0.32), rc=F_bung77, straat=0, schoor=0, vast=1, voortuin=1, dr=[(0.30, 0.62), (0.46, 0.62), (0.64, 0.62), (0.72, 0.62)]),
 }

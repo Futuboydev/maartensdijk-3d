@@ -787,7 +787,7 @@ def F_houthuis(h, o):  # klein houten huis: deur links van het midden, aan elke 
     if h.t < 2.3 or L < 2.5:
         return
     if h.p.deur is None and L > 8:
-        h.raam("smalr", L * 0.05, 0.92, L * 0.20, 1.42, kz)
+        h.raam("slaap3", L * 0.05, 0.92, L * 0.20, 1.42, kz)
         h.deur("deurglas", L * 0.335, 0.98, o["dk"], kader=kz, boven=0.36)
         h.raam("smalr", L * 0.60, 0.74, L * 0.23, 1.66, kz)
     elif L > 8:

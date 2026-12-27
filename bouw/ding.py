@@ -232,10 +232,8 @@ for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
         v = int(r.choice([10, 2], p=[0.5, 0.5]))
     zet("boom", x, y, r.uniform(0, 6.28), min(h, 21), v, t)
     nt += 1
-for soort, lijst in (("struik", voortuin.STRUIKEN), ("boom", voortuin.BOMEN)):
-    for s, d_, h, v, t in lijst:
-        x, y = voortuin.plek(s, d_)
-        zet(soort, x, y, s * 2.4, h, v, t)
+for q in voortuin.losse():
+    zet(*q)
 print("losse bomen", nt, "bomen", len(OBJ["boom"]), "struiken", len(OBJ["struik"]))
 # ---- palen ----
 for (pl,), t, c in bgt["paal"]:
