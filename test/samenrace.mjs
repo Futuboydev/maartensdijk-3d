@@ -257,8 +257,22 @@ await A.p.locator('#ck_lijst button').nth(1).click();
 await tot(() => !document.querySelector('#uitnodiging').hidden, 'de uitnodiging', [B]);
 assert.match(await B.p.textContent('#un_tekst'), mob ? /Rood wil racen: \S/ : /Rood wil racen: Rondje kerk/);
 await B.foto('race_vraag');
+// B heeft een trage computer: het eerste beeld van de race duurt langer dan het hele aftellen. Toch start iedereen tegelijk
+await B.p.evaluate(() => {
+  const { M } = __md,
+    { teken } = M;
+  M.teken = function (...a) {
+    if (__md.RC.aan) {
+      M.teken = teken;
+      for (const eind = performance.now() + 4500; performance.now() < eind;);
+    }
+    return teken.apply(this, a);
+  };
+});
 await tot(() => __md.RC.aan, 'de start van A', [A]);
-assert.match(await A.p.textContent('#ck_ronde'), /Wacht op de anderen, 1 van 1 klaar/);
+await tot(() => /Wacht op de anderen, 1 van 1 klaar/.test(document.querySelector('#ck_ronde').textContent), 'A klaar', [
+  A,
+]);
 if (mob) await B.p.tap('#un_ja');
 else await B.p.keyboard.press('Enter');
 await tot(() => __md.RC.aan && __md.RC.tel !== null, 'samen klaarstaan');
