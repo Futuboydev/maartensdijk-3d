@@ -408,8 +408,12 @@ een geclaimde taak eruit:
 
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
-- `Aan het werk` (Claude, branch `claude/panden`, sinds 27-12-2026) **Overige pandverschillen nalopen.** Controleer de 25 andere mogelijke toevoegingen en acht mogelijke sloopgevallen
-  eerst met recente luchtfoto’s, de gebouwde hoogtekaart en de handmatige correcties in `bouw/anders.py`.
+- `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is
+  bekeken op de luchtfoto van 2026. Erbij: 23 schuurtjes en aanbouwen, een huis met zijn echte vorm en een grotere schuur. Vier keer
+  stond er een verkeerd ding: een ronde silo en een ronde hooiberg waren vierkante huizen, en twee zwembaden waren schuren. Twee andere silo's hadden dakpannen en hebben nu hun lichte tentdak. Van de
+  acht sloopgevallen zijn er zeven echt weg of vervangen; bij x -606, y -154 is het niet te zien en staat het pand er nog. Bouwvergunningen
+  zonder gebouw doen niet mee. Rond x -1192, y 158 en x -320, y -453 wordt gebouwd: kijk daar opnieuw bij een nieuwe luchtfoto
+  (Claude). Bestanden: `bouw/nagekeken.py`, `bouw/anders.py`, `bouw/gebouw.py`, `test/nagekeken.py`.
 
 - `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
   omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.

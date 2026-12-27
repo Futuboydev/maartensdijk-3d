@@ -242,7 +242,7 @@ for fi, q in enumerate(FA):
         if kl[1] - max(kl[0], kl[2]) > 0.03 and v < 0.5:
             la, t = "gras", (0.8, 0.8, 0.7)
         elif p.s == "tank":
-            la, t = "beton", (0.8, 0.86, 0.8)
+            la, t = "beton", (1.25, 1.26, 1.22)
         else:
             la = "dakleer" if v < 0.62 else "beton"
             t = tuple(np.clip(c / TM[la], 0.35, 1.9))
