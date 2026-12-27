@@ -691,6 +691,33 @@ export class Geluid {
       this.tikje(190, 0.13 + 0.08 * Math.sin(w * 4.2), 0.03, 1.4, this.uit, w);
     }
   }
+  /** in de melkstal: was, melk, tik, tak, trap, leeg, hek, tap, opnieuw of klaar */
+  stal(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'tik') this.tikje(1500, 0.07, 0.04, 1.4);
+    else if (wat === 'tak') this.tikje(950, 0.06, 0.05, 1.2);
+    else if (wat === 'was') for (let i = 0; i < 7; i++) this.tikje(2600 + i * 160, 0.1, 0.12, 0.6, this.uit, i * 0.07);
+    else if (wat === 'melk') {
+      for (let i = 0; i < 4; i++) this.tikje(700 + i * 90, 0.22, 0.05, 1.6, this.uit, i * 0.09);
+      this.toon(140, 0.1, 0.35, 'triangle', this.uit, 0.36, 90);
+    } else if (wat === 'trap') {
+      this.tikje(300, 0.5, 0.1, 0.9);
+      for (const f of [820, 1370, 2210]) this.toon(f, 0.08, 0.3, 'sine', this.uit, 0.05);
+    } else if (wat === 'leeg') [988, 1319].forEach((f, i) => this.toon(f, 0.07, 0.25, 'sine', this.uit, i * 0.12));
+    else if (wat === 'hek') {
+      for (const [f, w] of [
+        [410, 0],
+        [660, 0.05],
+        [390, 0.42],
+      ])
+        this.toon(f, 0.1, 0.35, 'triangle', this.uit, w);
+      this.tikje(500, 0.35, 0.12, 0.8, this.uit, 0.4);
+    } else if (wat === 'tap')
+      for (let i = 0; i < 12; i++) this.tikje(700 + i * 90, 0.09, 0.09, 1.5, this.uit, i * 0.07);
+    else if (wat === 'klaar')
+      [523, 659, 784, 1047].forEach((f, i) => this.toon(f, 0.09, 0.45, 'sine', this.uit, i * 0.13));
+    else this.tikje(1200, 0.15, 0.05, 1.5);
+  }
   /** de radio in de schuur: een eigen walsje, tot je hem uitzet */
   radio(aan) {
     clearTimeout(this.wals);
