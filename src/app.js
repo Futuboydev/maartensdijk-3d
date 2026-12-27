@@ -1206,13 +1206,26 @@ async function raceBegin(n, samen = false) {
   SM.race.roep(SM.id, n, performance.now());
   await samenNaar(n);
 }
+/**
+ * Wacht tot er n beelden getekend zijn: de eerste met een nieuw voertuig duren op een trage computer soms seconden. Staat het
+ * tabblad op de achtergrond, dan komen er geen beelden, en is het na anderhalve seconde ook goed.
+ */
+const getekend = (n) =>
+  new Promise((klaar) => {
+    const beeld = () => (n-- > 0 ? requestAnimationFrame(beeld) : klaar());
+    setTimeout(klaar, 1500);
+    beeld();
+  });
 /** naar de start van een race of ringenspel via internet; lukt dat niet, dan hoeven de anderen niet te wachten */
 async function samenNaar(n) {
   const { race } = SM,
+    { ik } = race,
     ring = n >= RINGEN;
   if (n === VOETBAL) {
     const baas = race.ik[0];
     await wedstrijd('samen', { tel: () => race.tel(performance.now()), opkomst: () => race.opkomst, baas });
+    if (BAL?.baas === baas) await getekend(3);
+    if (race.ik !== ik) return;
     return BAL?.baas === baas ? race.staat() : race.stop();
   }
   await (ring ? ringNaar : raceNaar)(ring ? n - RINGEN : n, {
@@ -1228,7 +1241,12 @@ async function samenNaar(n) {
           return { s: a.ver, klaar: a.tijd, x: g?.x ?? 1e6, z: g?.z ?? 1e6 };
         }),
   });
-  if (ring ? RG.aan && RG.samen : RC.aan && RC.samen) race.staat();
+  const doet = () => (ring ? RG.aan && RG.samen : RC.aan && RC.samen);
+  // pas klaar als het eerste beeld er is: anders is het aftellen al voorbij voor je iets ziet
+  if (doet()) await getekend(3);
+  // intussen kan er al een andere race begonnen zijn
+  if (race.ik !== ik) return;
+  if (doet()) race.staat();
   else race.stop();
 }
 /** wie er meedeed, op volgorde, voor de uitslag */
