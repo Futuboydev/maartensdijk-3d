@@ -493,6 +493,8 @@ een geclaimde taak eruit:
   `bouw/hoogte.py`, `bouw/tuin.py`, `bouw/wegsoort.py`, `bouw/zuidrand.py`, `test/zuidrand.mjs` (Claude).
 - `Afgerond` **Graspollen in het bos.** (Claude). Geen gele blokjes meer, maar pollen met losse sprieten die uitwaaieren, de meeste
   groen en een enkele van stro. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/nachtbomen`, sinds 27-12-2026) **Verre bomen geven licht in het donker.** Het plaatje van een
+  boom in de verte is bij zon getekend, en 's nachts blijft die zon erin zitten. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
