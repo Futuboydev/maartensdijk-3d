@@ -69,6 +69,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `zon.js`                    | Lichtkleur, schaduwrichting en de dichtstbijzijnde lantaarns                                                       |
 | `dagkeuze.js`               | Tijdkeuze en klok in het menu, koppeling met het licht in de wereld                                                |
 | `seizoen.js`                | Lente, zomer, herfst en winter: vier getallen, en de kleur van gras, blad en sneeuw                                |
+| `jaarloop.js`               | Wanneer het volgende seizoen begint als de speler 'Automatisch' kiest; zonder beeld                                |
 | `regen.js`                  | Regen: één getal voor een grijze lucht, natte straten, plassen en kringen in het water                             |
 | `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
