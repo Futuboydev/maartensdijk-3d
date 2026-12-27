@@ -3,6 +3,7 @@ import { werktuigen, toonbank } from './werktuigen.js';
 import { Speler } from '../src/speler.js';
 import { CAMERA } from '../src/rit.js';
 import { VORMEN } from '../src/boer.js';
+import { bedieningsfocus, hoogteknoppen, vrijeStap } from './vluchtinvoer.js';
 
 import { SEIZOENEN } from '../src/seizoen.js';
 
@@ -32,6 +33,8 @@ export async function start(Motor, Rit, EigenFiets) {
   await kaart.decode();
   const R = new Rit({ M, S, kaart, naam: (x, z) => M.naam(x, z) });
   const bank = toonbank(M);
+  bedieningsfocus(S, vind('aside'), vind('#knoppen'));
+  const hoogte = hoogteknoppen(R.duim, vind('#hoger'), vind('#lager'));
   let fiets,
     vrij = false,
     y = 30,
@@ -99,12 +102,15 @@ export async function start(Motor, Rit, EigenFiets) {
     veld.disabled = true;
     S.aan = false;
     S.stop();
+    hoogte.toon(false);
     draai(false);
     vind('#knoppen').style.display = 'none';
     bericht = 'Laden…';
     keuze = item;
     bank.weg();
-    for (const id of ['rij', 'camera', 'rond']) vind('#' + id).hidden = item.soort === 'werktuig';
+    const voertuig = item.soort in CAMERA;
+    for (const id of ['rij', 'camera', 'rond']) vind('#' + id).hidden = !voertuig;
+    for (const id of ['draai', 'min', 'plus']) vind('#' + id).hidden = !voertuig && item.soort !== 'werktuig';
     vind('#speel').hidden = item.soort !== 'werktuig';
     vind('#speel').setAttribute('aria-pressed', 'false');
     for (const knop of veld.querySelectorAll('#lijst button')) knop.setAttribute('aria-pressed', 'false');
@@ -124,7 +130,11 @@ export async function start(Motor, Rit, EigenFiets) {
       S.zet(p.x, -p.y, (-(p.k || 0) * Math.PI) / 180);
       vrij = item.soort === 'vrij';
       y = 32;
-      if (vrij) S.hoogte = -0.5;
+      if (vrij) {
+        S.hoogte = -0.5;
+        hoogte.toon(true);
+        vind('#knoppen').style.display = 'flex';
+      }
       if (punt) {
         Object.assign(S, { x: punt.x, z: punt.z, kijk: punt.kijk, hoogte: punt.hoogte });
         y = punt.y;
@@ -137,10 +147,11 @@ export async function start(Motor, Rit, EigenFiets) {
         S.fiets = true;
         fiets.achter = true;
         fiets.op(S);
-      } else if (item.soort in CAMERA) {
+      } else if (voertuig) {
         if (item.vorm && !(await R.wissel(item.vorm))) throw Error('Onvoldoende ruimte voor deze trekker.');
         if (!(await R.neem(item.soort))) throw Error('Geen ruimte. Kies een andere startplek.');
         camera('rondom');
+        hoogte.toon(!!R.v.lucht);
         vind('#knoppen').style.display = 'flex';
       }
       M.belVers = true;
@@ -196,6 +207,7 @@ export async function start(Motor, Rit, EigenFiets) {
     let p;
     if (vind('#kaartvenster').open) {
       S.stop();
+      hoogte.stop();
       requestAnimationFrame(beeld);
       return;
     }
@@ -207,12 +219,7 @@ export async function start(Motor, Rit, EigenFiets) {
         if (draaien) R.R.draai(dt * 0.55, 0);
         p = R.tik(dt);
       } else if (vrij) {
-        const t = S.t,
-          a = ((t.v || 0) - (t.a || 0)) * dt * 25,
-          b = ((t.r || 0) - (t.l || 0)) * dt * 25;
-        S.x += Math.cos(S.kijk) * b - Math.sin(S.kijk) * a;
-        S.z -= Math.cos(S.kijk) * a + Math.sin(S.kijk) * b;
-        y = Math.min(400, Math.max(1.7, y + dt * 18 * ((t.op || 0) - (t.snel || 0))));
+        y = vrijeStap(S, y, dt, R.duim);
       } else {
         S.tik(dt);
         if (S.fiets) p = fiets.tik(dt, S, (...a) => R.R.ruimte(...a));
@@ -229,6 +236,7 @@ export async function start(Motor, Rit, EigenFiets) {
         stand,
         v?.voet ? 'Botsvlak ' + (2 * v.voet[0]).toFixed(2) + ' × ' + (2 * v.voet[1]).toFixed(2) + ' m' : '',
         'X ' + S.x.toFixed(1) + ' · Z ' + S.z.toFixed(1),
+        vrij ? 'Hoogte ' + y.toFixed(1) + ' m' : '',
         M.R.info.render.triangles + ' driehoeken',
         waarschuwing,
       ]

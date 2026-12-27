@@ -66,6 +66,15 @@
       background: #8edfc3;
       font-weight: bold;
     }
+    #hoger,
+    #lager {
+      touch-action: none;
+      user-select: none;
+    }
+    .ingedrukt {
+      color: #102520;
+      background: #8edfc3;
+    }
     select {
       width: 100%;
       margin-bottom: 6px;
@@ -110,7 +119,7 @@
       color: #bdd0d3;
       line-height: 1.55;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
       body {
         grid-template-columns: 1fr;
         grid-template-rows: 58dvh 42dvh;
@@ -237,8 +246,9 @@
       </label>
     </fieldset>
     <p>
-      Sleep om te kijken. Gebruik WASD om te bewegen en spatie of Shift om te stijgen of dalen in de lucht. Kies een
-      model opnieuw om terug te gaan naar de startplek.
+      Klik op het 3D-beeld om met WASD te bewegen. Sleep om te kijken. Op een aanraakscherm: sleep links om te bewegen
+      en rechts om te kijken. Houd Hoger of Lager vast om de hoogte te veranderen (of gebruik spatie en Shift in het
+      beeld). Kies een model opnieuw om terug te gaan naar de startplek.
     </p>
   </aside>
   <main>
@@ -248,7 +258,8 @@
       <button id="speel" hidden>Animatie</button><button id="rond">Rondom</button
       ><button id="draai" aria-pressed="false">Draaien</button> <button id="min" aria-label="Uitzoomen">−</button
       ><button id="plus" aria-label="Inzoomen">+</button> <button id="camera">Camera</button
-      ><button id="rij">Besturen</button>
+      ><button id="rij">Besturen</button> <button id="hoger" hidden>Hoger</button>
+      <button id="lager" hidden>Lager</button>
     </footer>
   </main>
   <dialog aria-labelledby="kaartkop" id="kaartvenster">

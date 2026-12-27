@@ -14,15 +14,16 @@ class Motor {
  L={json:async()=>({plekken:${JSON.stringify(plekken)}})};
  R={info:{render:{triangles:100}}}; G={plaatjes(){}};
  B={}; dag={zet:uur=>{window.lichtUur=uur}};
- async laadBasis(){} async laadRest(){} kwaliteit(){} maat(){} seizoen(){} teken(){} vast(){return false}
+ async laadBasis(){} async laadRest(){} kwaliteit(){} maat(){} seizoen(){} teken(x,y,z){window.werkplaatsPlek={x,y,z}} vast(){return false}
 }
 class Rit {
  R={stand:{},draai(){},schuif(){}};
- async neem(soort){return this.v={soort,toon(){}}}
+ duim={op:0,neer:0};
+ async neem(soort){return this.v={soort,lucht:['heli','f35','chinook'].includes(soort),toon(){}}}
  klaar(){this.v=null}
  camera(n){this.R.stand[this.v.soort]=n||'boven'}
  async wissel(){return true}
- tik(){return {}}
+ tik(){window.duim={...this.duim};return {}}
 }
 class EigenFiets {static async laad(){return new EigenFiets()} op(){} af(){} toon(){} tik(){}}
 `;
@@ -33,7 +34,7 @@ const bundel = await build({
 });
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
 try {
-  const p = await b.newPage();
+  const p = await b.newPage({ hasTouch: true });
   const fouten = [];
   p.on('pageerror', (e) => fouten.push(e.message));
   p.setDefaultTimeout(9000);
@@ -49,6 +50,10 @@ try {
   });
   await p.goto('http://localhost/dev/');
   await p.waitForSelector('fieldset:enabled');
+  // Spatie bedient een knop met focus, niet het achterliggende voertuig.
+  await p.getByRole('button', { name: 'Vrij vliegen', exact: true }).focus();
+  await p.keyboard.press('Space');
+  await p.waitForFunction(() => document.querySelector('output').textContent.startsWith('Vrij vliegen'));
   for (const [uur, tijd] of [
     [0, '00:00'],
     [6.25, '06:15'],
@@ -120,6 +125,59 @@ try {
   await p.reload();
   await p.waitForSelector('fieldset:enabled');
   assert.equal(await p.locator('#punten button').count(), 0);
+
+  // Vrij vliegen op een liggende en staande telefoon, met twee vingers tegelijk.
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.getByRole('button', { name: 'Vrij vliegen', exact: true }).click();
+  await p.waitForFunction(() => document.querySelector('output').textContent.startsWith('Vrij vliegen'));
+  const liggend = await p.locator('canvas').boundingBox();
+  assert.equal(liggend.x, 0);
+  assert.equal(liggend.width, 844);
+  assert.equal(await p.locator('#hoger').isVisible(), true);
+  await p.setViewportSize({ width: 390, height: 844 });
+  const invoer = await p.context().newCDPSession(p);
+  const tik = (type, touchPoints) => invoer.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const nu = () => p.evaluate(() => window.werkplaatsPlek);
+  const begin = await nu();
+  const verzet = { x: 42, y: 170, id: 1 };
+  await tik('touchStart', [{ ...verzet, y: 240 }]);
+  await tik('touchMove', [verzet]);
+  await p.waitForFunction(
+    ({ x, z }) => Math.hypot(window.werkplaatsPlek.x - x, window.werkplaatsPlek.z - z) > 1,
+    begin,
+  );
+  const hoger = await p.locator('#hoger').boundingBox();
+  const voorStijgen = await nu();
+  await tik('touchStart', [verzet, { x: hoger.x + hoger.width / 2, y: hoger.y + hoger.height / 2, id: 2 }]);
+  await p.waitForFunction(
+    ({ x, y, z }) =>
+      window.werkplaatsPlek.y > y + 1 && Math.hypot(window.werkplaatsPlek.x - x, window.werkplaatsPlek.z - z) > 1,
+    voorStijgen,
+  );
+  await tik('touchCancel', []);
+  await p.waitForTimeout(100);
+  const los = await nu();
+  await p.waitForTimeout(100);
+  assert.deepEqual(await nu(), los, 'Na het loslaten blijft de vrije camera stil');
+  await p.locator('#lager').focus();
+  await p.keyboard.down('Space');
+  await p.waitForFunction((y) => window.werkplaatsPlek.y < y - 1, los.y);
+  await p.keyboard.up('Space');
+  await p.waitForTimeout(100);
+  const stil = await nu();
+  await p.waitForTimeout(100);
+  assert.deepEqual(await nu(), stil, 'Na het loslaten van de toets blijft de hoogte gelijk');
+  await p.getByRole('button', { name: 'Helikopter', exact: true }).click();
+  await p.waitForFunction(() => document.querySelector('output').textContent.startsWith('Helikopter'));
+  await p.locator('#hoger').focus();
+  await p.keyboard.down('Space');
+  await p.waitForFunction(() => window.duim.op === 1);
+  await p.keyboard.up('Space');
+  await p.waitForFunction(() => window.duim.op === 0);
+  await p.getByRole('button', { name: 'Lopen', exact: true }).click();
+  await p.waitForFunction(() => document.querySelector('output').textContent.startsWith('Lopen'));
+  assert.equal(await p.locator('#hoger').isVisible(), false);
+  await invoer.detach();
   assert.deepEqual(fouten, []);
   console.log('Bedieningsproef geslaagd');
 } finally {

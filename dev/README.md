@@ -5,7 +5,9 @@ Voer in de hoofdmap één keer `npm ci` uit. Start daarna met `node dev/start.mj
 
 Kies een startplek en klik op een voertuig. Sleep voor de kijkrichting of kies Draaien.
 Met het muiswiel zoom je in en uit. Besturen zet de camera achter het voertuig.
-WASD werkt ook tijdens het bekijken. Bij vliegtuigen en helikopters gebruik je spatie en Shift voor de hoogte.
+Klik op het 3D-beeld om met WASD te bewegen. Op een aanraakscherm sleep je links om te bewegen, rechts om te kijken.
+Bij Vrij vliegen, vliegtuigen en helikopters houd je Hoger of Lager vast; in het 3D-beeld gebruik je spatie en Shift.
+Met Tab en spatie of Enter bedien je de knoppen.
 Een andere startplek kiezen herstart het gekozen voertuig. Bij te weinig ruimte kun je de weilanden proberen.
 
 De keuzelijst gebruikt CAMERA en VORMEN. De parachute heeft een sprong nodig en staat daarom niet los in het menu.
