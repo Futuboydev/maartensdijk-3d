@@ -167,16 +167,45 @@ if (process.env.REKEN) process.exit(0);
 const { bezoeker, fouten, klaar } = await import('./bezoekers.mjs');
 const A = await bezoeker('A'),
   B = await bezoeker('B'),
+  // Laat beide spellen en de echte verbinding doorlopen zonder bij elke tik het hele dorp te tekenen.
+  // Anders verstrijken op een computer zonder videokaart de zeventig seconden al na een paar spelstappen.
+  reken = (q) =>
+    q.p.evaluate(() => {
+      const { M } = __md,
+        teken = M.teken;
+      M.teken = () => {};
+      try {
+        __frame();
+      } finally {
+        M.teken = teken;
+      }
+    }),
+  stap = () => Promise.all([reken(A), reken(B)]),
   samen = async (ms) => {
-    for (const eind = Date.now() + ms; Date.now() < eind;) await Promise.all([A.stap(), B.stap()]);
+    for (const eind = Date.now() + ms; Date.now() < eind;) await stap();
+  },
+  foto = async (q, naam) => {
+    await q.stap(2); // de zichtbare stand wél opnieuw tekenen en op de videokaart afwachten
+    return q.foto(naam);
   };
 /** wachten terwijl allebei de pagina's doorlopen */
-const tot = async (q, f, wat, a, wacht = 70000) => {
-  for (const eind = Date.now() + wacht; Date.now() < eind;) {
+const tot = async (q, f, wat, a) => {
+  for (const eind = Date.now() + 70000; Date.now() < eind;) {
     if (await q.p.evaluate(f, a)) return;
-    await Promise.all([A.stap(), B.stap()]);
+    await stap();
   }
-  assert.fail('Duurt te lang: ' + wat);
+  const stand = await Promise.all(
+    [A, B].map((q) =>
+      q.p.evaluate(() => ({
+        motor: __md.BK.trekker?.motor,
+        aantal: __md.BK.B.aantal,
+        laadt: __md.BK.B.laadt,
+        bezig: __md.BK.B.bezig?.i,
+        stappen: __md.BK.B.wagen?.kraan.lijst.length,
+      })),
+    ),
+  );
+  assert.fail('Duurt te lang: ' + wat + ' ' + JSON.stringify(stand));
 };
 await Promise.all([A.open(), B.open()]);
 await Promise.all([A, B].map((q) => q.wacht(() => __md.BK.klaar)));
@@ -220,7 +249,7 @@ const plek = (q, zelf) =>
   // de dissel zit aan de trekker vast
   assert.ok(Math.hypot(b.oog[0] - b.t[0], b.oog[1] - b.t[1]) < 3);
 }
-await B.foto('balen_wagen');
+await foto(B, 'balen_wagen');
 // een baal laden: B ziet de kraan draaien en de baal op de wagen komen
 await A.p.evaluate(() => __md.BK.laden());
 await tot(B, () => Math.abs(__md.BK.ploeg.W.wagen(0).kraan.p.om - Math.PI / 2) > 0.4, 'de kraan beweegt');
@@ -229,16 +258,15 @@ await tot(B, () => __md.BK.B.L.some((b) => b.waar === 'ver'), 'de baal in de kla
 // en is de korte pauze ertussen op een traag getekend beeld niet te zien.
 await A.p.evaluate(() => __md.BK.laden());
 assert.equal(await A.p.evaluate(() => __md.BK.B.laadt), false, 'De kraan stopt na deze baal');
-await B.foto('balen_kraan');
-// De animatie moet ook met weinig beelden per seconde helemaal af kunnen lopen.
-await tot(A, () => __md.BK.B.aantal > 0 && !__md.BK.B.bezig, 'laden', undefined, 180000);
+await foto(B, 'balen_kraan');
+await tot(A, () => __md.BK.B.aantal > 0 && !__md.BK.B.bezig, 'laden');
 await samen(1500);
 const op = await B.p.evaluate(() => {
   const w = __md.BK.ploeg.W.wagen(0);
   return __md.BK.B.L.filter((b) => b.waar === 'ver').map((b) => [b.van, Math.hypot(b.p.x - w.x, b.p.z - w.z), b.p.y]);
 });
 assert.ok(op.length >= 1 && op.every(([van, d, y]) => van === 0 && d < 3.5 && y > 1.2), JSON.stringify(op));
-await B.foto('balen_geladen');
+await foto(B, 'balen_geladen');
 // A gaat weg: de wagen verdwijnt, de balen liggen op de grond en B kan ze pakken
 await A.p.evaluate(() => __md.SM.stop());
 await tot(B, () => !__md.SM.aan, 'de kamer stopt');
