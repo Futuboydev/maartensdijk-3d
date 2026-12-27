@@ -632,9 +632,11 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude) **Orgel spelen in de dorpskerk.** Idee van Wim: loop door de groene deur in de toren naar binnen en speel op het
   orgel, met vijf registers en vier wijsjes om te horen of mee te spelen. De buitenkant en de toren zijn niet veranderd.
   Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/orgel.js`, `src/orgelscherm.js`.
-- `Aan het werk` (Codex, branch `codex/dorpskerk-binnen`, sinds 27-12-2026) **De Dorpskerk van binnen nakijken.** De preekstoel, het koorhek en de dwarsarmen staan in een oude monumentenlijst.
-  De rest is een aanname: banken, gewelf, ramen, en waar het orgel staat en hoe het eruitziet. Wie de kerk van binnen kent, kan
-  zeggen wat er niet klopt. Bestand: `src/kerkbeeld.js`.
+- `Afgerond` **De Dorpskerk van binnen nakijken.** De inrichting volgt het
+  [fotoalbum van de kerk](https://www.hhgmaartensdijk.nl/fotoalbum/kerkgebouw-hhg-maartensdijk). Het orgel staat op de
+  galerij boven de kansel. Loop naar de lessenaar tussen de twee koperen bogen en druk op E of tik op Speel orgel.
+  Ook de banken, ramen, het houten gewelf en de kroonluchters zijn aangepast. De maten, trap en plek van de speeltafel
+  zijn geschat (Codex, 27-12-2026). Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/kerkinrichting.js`, `test/orgel.mjs`.
 
 ## Gebruik
 
