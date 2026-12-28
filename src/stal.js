@@ -38,7 +38,7 @@ export const SPUL = {
   bussen: [2.7, 3.6, 4.6, 6.8],
 };
 /** waar je wat doet, en van hoe ver */
-export const TAP = [2.75, -4.1, 1.5],
+export const TAP = [2.75, -3.1, 2.2],
   KAST = [3.4, -2, 1.5];
 
 const BREED = 0.27;
@@ -147,7 +147,7 @@ export class Stal {
     // sta je bij allebei, dan telt wat het dichtste bij is
     const tap = Math.hypot(l - TAP[0], r - TAP[1]),
       kast = Math.hypot(l - KAST[0], r - KAST[1]);
-    if (this.liter >= 1 && !this.slok && tap < TAP[2] && tap < kast) return 'tap';
+    if (this.liter >= 1 && !this.slok && tap < TAP[2] && (tap < kast || r < -2.8)) return 'tap';
     return this.fase === 'klaar' && kast < KAST[2] ? 'opnieuw' : null;
   }
   doe(s) {
