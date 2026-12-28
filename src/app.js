@@ -495,14 +495,27 @@ HULP.samen = [
   ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
 ];
 HULP.samenPad = HULP.samen;
-let hulpT = 0;
+let hulpOpen = true;
 function rijhulp(soort) {
   const h = $('#rijhulp');
-  clearTimeout(hulpT);
   h.hidden = !soort;
   if (!soort) return;
-  h.replaceChildren(
-    ...HULP[soort + (pad ? 'Pad' : '')].map(([k, w]) => {
+  const details = document.createElement('details'),
+    kop = document.createElement('summary'),
+    lijst = document.createElement('div');
+  details.open = hulpOpen;
+  kop.textContent = document.documentElement.lang === 'en' ? 'Controls' : 'Besturing';
+  kop.style.cursor = 'pointer';
+  kop.style.pointerEvents = 'auto';
+  kop.style.fontWeight = '700';
+  lijst.style.maxHeight = '35dvh';
+  lijst.style.overflowY = 'auto';
+  lijst.style.pointerEvents = 'auto';
+  details.addEventListener('toggle', () => {
+    if (details.isConnected) hulpOpen = details.open;
+  });
+  lijst.append(
+    ...(HULP[soort + (pad ? 'Pad' : '')] || []).map(([k, w]) => {
       const p = document.createElement('p'),
         b = document.createElement('kbd');
       b.textContent = t(k);
@@ -510,7 +523,8 @@ function rijhulp(soort) {
       return p;
     }),
   );
-  hulpT = setTimeout(() => (h.hidden = true), 14000);
+  details.append(kop, lijst);
+  h.replaceChildren(details);
 }
 function toonRit() {
   const s = R?.v?.soort,
@@ -1348,7 +1362,7 @@ async function raceNaar(n, samen = null) {
   S.stop();
   waas();
   M.belVers = true;
-  $('#rijhulp').hidden = true;
+  rijhulp(R.v?.soort);
   RZ.begin();
   RZ.toon(RC);
   doek.focus();
