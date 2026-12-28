@@ -23,7 +23,7 @@ een geclaimde taak eruit:
   geldbeloningen uit menu's, missies, races, het ringenspel en de trein. Missies en scores mogen als vrijwillige activiteiten
   blijven, zonder toegang te blokkeren. Werk opslag, vertalingen, uitleg en tests bij. Deze wens vervangt de eerdere opdracht
   om geld te verdienen en voertuigen te kopen, ook waar boerderijmissies nog voertuigen als beloning noemen.
-- `Nieuw` (wens van Leendert, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** Plaats de
+- `Aan het werk` (Codex, branch `codex/koffieplek-20261228`, sinds 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** Plaats de
   voordeur en het koffiebezoek bij de werkelijke woning op dit door Leendert opgegeven adres, in plaats van bij het verzonnen
   huisje ten noorden van het dorp. Controleer de juiste gebouwplek en een bereikbare ingang; behoud aanbellen, begroeting,
   aan tafel zitten, koffie, slagroomgebak en animaties. Verwijder de oude fictieve buitenlocatie en werk kaart, links,
