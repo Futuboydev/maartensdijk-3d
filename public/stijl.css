@@ -2144,6 +2144,7 @@ h3 {
   border-radius: 12px;
   padding: 18px 22px 20px;
 }
+#munda,
 #shop {
   width: min(520px, 94vw);
   max-height: 90vh;
@@ -2152,9 +2153,11 @@ h3 {
   border-radius: 12px;
   padding: 18px 22px 20px;
 }
+#munda > * + *,
 #shop > * + * {
   margin-top: 14px;
 }
+#mundasaldo,
 #shopgeld {
   color: var(--bord);
   font-size: 19px;
@@ -2166,6 +2169,7 @@ h3 {
 #shopbericht {
   font-weight: 650;
 }
+#mundalijst,
 #shoplijst {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));

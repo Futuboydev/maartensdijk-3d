@@ -1,4 +1,4 @@
-// Spelvoortgang: geld, missies en voertuigen. De spelwereld gebruikt alleen deze kleine opslaglaag.
+// Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
 export const VOERTUIGEN = {
   fiets: { naam: 'Fiets', prijs: 40 },
   auto: { naam: 'Auto', prijs: 180 },
@@ -6,6 +6,14 @@ export const VOERTUIGEN = {
   heli: { naam: 'Helikopter', prijs: 1200 },
   f35: { naam: 'F-35', prijs: 5000 },
   chinook: { naam: 'Chinook', prijs: 3000 },
+};
+
+// Verzonnen woningen en spelprijzen, niet gekoppeld aan echte bewoners.
+export const VASTGOED = {
+  dorpswoning: { naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000 },
+  rijtjeshuis: { naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000 },
+  vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000 },
+  landhuis: { naam: 'Landhuis', buurt: 'Buitengebied', prijs: 150000 },
 };
 
 export const MISSIE = { balen: 8, geld: 250 },
@@ -36,6 +44,9 @@ export class Progressie {
       geld: aantal(oud?.geld),
       voertuigen: Array.isArray(oud?.voertuigen)
         ? [...new Set(oud.voertuigen.filter((v) => typeof v === 'string' && Object.hasOwn(VOERTUIGEN, v)))]
+        : [],
+      vastgoed: Array.isArray(oud?.vastgoed)
+        ? [...new Set(oud.vastgoed.filter((id) => typeof id === 'string' && Object.hasOwn(VASTGOED, id)))]
         : [],
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
@@ -74,6 +85,18 @@ export class Progressie {
     if (!v || this.eigen(soort) || this.geld < v.prijs) return false;
     this.staat.geld -= v.prijs;
     this.staat.voertuigen.push(soort);
+    this.bewaarNu();
+    return true;
+  }
+  bezitVastgoed(id) {
+    return this.staat.vastgoed.includes(id);
+  }
+  koopVastgoed(id) {
+    if (typeof id !== 'string' || !Object.hasOwn(VASTGOED, id) || this.bezitVastgoed(id)) return false;
+    const prijs = this.sandbox ? 0 : VASTGOED[id].prijs;
+    if (this.geld < prijs) return false;
+    this.staat.geld -= prijs;
+    this.staat.vastgoed.push(id);
     this.bewaarNu();
     return true;
   }

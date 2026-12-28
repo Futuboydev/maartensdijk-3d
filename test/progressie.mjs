@@ -3,16 +3,18 @@
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VOERTUIGEN } from '../src/progressie.js';
+import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VASTGOED, VOERTUIGEN } from '../src/progressie.js';
 
 import { maakOpslag } from '../src/opslag.js';
 
 // Beide modi delen dezelfde browser, maar nooit hun voortgang.
 {
   const data = new Map();
-  const storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
-  const normaal = maakOpslag(false, storage), vrij = maakOpslag(true, storage);
-  const p = new Progressie({ bewaar: normaal }), q = new Progressie({ bewaar: vrij, sandbox: true });
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const normaal = maakOpslag(false, storage),
+    vrij = maakOpslag(true, storage);
+  const p = new Progressie({ bewaar: normaal }),
+    q = new Progressie({ bewaar: vrij, sandbox: true });
   p.verdien(180);
   assert.ok(p.koop('auto'));
   q.verdien(999);
@@ -22,6 +24,35 @@ import { maakOpslag } from '../src/opslag.js';
   assert.equal(new Progressie({ bewaar: maakOpslag(true, storage), sandbox: true }).geld, 999);
   assert.equal(JSON.parse(data.get('md_progressie')).voertuigen[0], 'auto');
   assert.deepEqual(JSON.parse(data.get('md_sandbox_progressie')).voertuigen, []);
+}
+
+// Munda: alleen een geldige aankoop betaalt, bezit en saldo blijven samen bewaard.
+{
+  const data = new Map(),
+    storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const bewaar = maakOpslag(false, storage),
+    vrij = maakOpslag(true, storage);
+  bewaar.zet('progressie', { geld: 25000, voertuigen: ['auto'], missies: { balen: true } });
+  let p = new Progressie({ bewaar });
+  assert.equal(p.bezitVastgoed('dorpswoning'), false);
+  assert.equal(p.koopVastgoed('rijtjeshuis'), false);
+  for (const id of ['constructor', '__proto__', null, [], 'onbekend']) assert.equal(p.koopVastgoed(id), false);
+  assert.equal(p.geld, 25000);
+  assert.equal(p.koopVastgoed('dorpswoning'), true);
+  assert.equal(p.geld, 0);
+  assert.equal(p.koopVastgoed('dorpswoning'), false);
+  p = new Progressie({ bewaar });
+  assert.equal(p.geld, 0);
+  assert.ok(p.bezitVastgoed('dorpswoning') && p.eigen('auto') && p.voltooid('balen'));
+  const q = new Progressie({ bewaar: vrij, sandbox: true });
+  assert.equal(q.bezitVastgoed('dorpswoning'), false);
+  for (const id of Object.keys(VASTGOED)) assert.equal(q.koopVastgoed(id), true);
+  assert.equal(q.geld, 0);
+  assert.equal(q.koopVastgoed('landhuis'), false);
+  assert.equal(new Progressie({ bewaar: vrij, sandbox: true }).bezitVastgoed('landhuis'), true);
+  assert.equal(new Progressie({ bewaar }).bezitVastgoed('landhuis'), false);
+  bewaar.zet('progressie', { geld: 50, vastgoed: ['landhuis', 'landhuis', 'constructor', 4, null] });
+  assert.deepEqual(new Progressie({ bewaar }).staat.vastgoed, ['landhuis']);
 }
 
 // ---- rekenen ----
@@ -185,6 +216,35 @@ await p.waitForFunction(
 await p.evaluate(() => document.querySelector('#k_trekker').click());
 await p.waitForFunction(() => __md.R.v?.soort === 'trekker', null, { timeout: 120000, polling: 200 });
 assert.equal(await p.locator('#shop[open]').count(), 0);
+// Hetzelfde saldo in beide winkels; annuleren, kopen en nogmaals openen.
+await p.evaluate(() => document.querySelector('#k_menu').click());
+await p.click('#mundaknop');
+await p.waitForSelector('#munda[open]');
+const woning = p.locator('#munda [data-vastgoed=dorpswoning]');
+assert.ok(await woning.isDisabled());
+await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
+await p.evaluate(() => {
+  __md.PR.verdien(25000);
+  document.querySelector('#k_menu').click();
+});
+await p.click('#mundaknop');
+assert.ok(await woning.isEnabled());
+await woning.click();
+await p.getByRole('button', { name: 'Annuleren', exact: true }).click();
+assert.equal(await p.evaluate(() => __md.PR.geld), 25325);
+await woning.click();
+await p.getByRole('button', { name: 'Kopen', exact: true }).click();
+assert.equal(await p.evaluate(() => __md.PR.geld), 325);
+assert.ok(await woning.isDisabled());
+assert.match(await woning.textContent(), /In bezit/);
+assert.match(await p.locator('#munda [role=status]').textContent(), /gekocht/);
+assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).vastgoed[0]), 'dorpswoning');
+assert.match(await p.locator('#shopknop').textContent(), /€325/);
+await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
+await p.evaluate(() => document.querySelector('#k_menu').click());
+await p.click('#mundaknop');
+assert.ok(await woning.isDisabled());
+await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
 assert.deepEqual(fouten, []);
 console.log('goed');
 await b.close();

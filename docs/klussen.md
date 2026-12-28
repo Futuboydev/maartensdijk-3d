@@ -22,7 +22,7 @@ een geclaimde taak eruit:
   ook Sandbox om alles zonder geld of ontgrendelingen te proberen, los van je gewone opslag.
   - Een blijvend uitklapbare legenda voor machinebesturing en duidelijke ingangen op straat en op de kaart.
   - Samen aan de koffietafel, groepschat binnen de kamer, elkaars spelsaldo zien en elkaar met voertuigen kunnen blokkeren.
-  - MDunda voor het kopen van huizen en ander vastgoed en inkomsten uit bezit.
+  - Munda voor het kopen van huizen en ander vastgoed en inkomsten uit bezit.
   - Werken op het industrieterrein bij 1906 Makers van charcuterie, ossenworst en paté produceren.
   - Een bestuurbare motorfiets en vrachtwagen, met betaalde vrachtritten.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
