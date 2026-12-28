@@ -72,11 +72,13 @@ const $ = (s) => document.querySelector(s),
   body = document.body,
   tik = matchMedia('(pointer:coarse)').matches,
   rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
+const opslagPrefix = sandbox ? 'md_sandbox_' : 'md_';
 const graad = Math.PI / 180,
   bewaar = {
     lees(k, d) {
       try {
-        const v = localStorage.getItem('md_' + k);
+        const v = localStorage.getItem(opslagPrefix + k);
         return v === null ? d : JSON.parse(v);
       } catch {
         return d;
@@ -84,7 +86,7 @@ const graad = Math.PI / 180,
     },
     zet(k, v) {
       try {
-        localStorage.setItem('md_' + k, JSON.stringify(v));
+        localStorage.setItem(opslagPrefix + k, JSON.stringify(v));
       } catch {}
     },
   };
@@ -2925,6 +2927,16 @@ function leef(dt) {
     b.disabled = false;
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
+    const modus = $('#modusknop');
+    modus.disabled = false;
+    modus.textContent = sandbox ? 'Normaal spel' : 'Sandbox';
+    modus.onclick = () => {
+      const url = new URL(location.href);
+      if (sandbox) url.searchParams.delete('modus');
+      else url.searchParams.set('modus', 'sandbox');
+      location.href = url.href;
+    };
+    if (sandbox) $('#begin .uitleg').textContent = 'Sandbox – aparte spelvoortgang. Vrije voertuigen volgen in de volgende update.';
     // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
     setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
