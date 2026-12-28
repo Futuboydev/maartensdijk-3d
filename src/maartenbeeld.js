@@ -149,182 +149,36 @@ const vert =
       gl_Position=projectionMatrix*(viewMatrix*w);
     }
   `;
-const frag =
-  KOP +
-  LICHT +
-  `
+// Lichte interieurshader: geen geneste lichtlussen of reflecties per pixel.
+const frag = KOP + `
     in vec3 vL,vN,vE;
     flat in int vK;
+    uniform vec3 uOogK,uLan;
+    uniform float uAvond,uBrand,uLicht;
     out vec4 o;
-  ` +
-  GLSL +
-  `
-    float naad(float a,float w){
-      float f=fwidth(a),d=abs(fract(a)-.5)-.5+w;
-      return smoothstep(-f,f,d)*clamp(1.6-f*3.,0.,1.);
-    }
-    vec3 papier(int i){
-      return i==0?vec3(1.,.20,.04):i==1?vec3(1.,.55,.05):i==2?vec3(.10,.45,.75):i==3?vec3(.80,.10,.25):vec3(.25,.60,.15);
-    }
     void main(){
-      vec3 n=normalize(vN),V=normalize(uOogK-vL);
-      if(dot(n,V)<0.)n=-n;
-      vec3 p=vL,k=vec3(.6),an=abs(n);
-      float glans=0.,ruw=40.,ao=1.;
-      vec2 m=an.y>.7?p.xz:an.x>an.z?p.zy:p.xy;
-      int zij=-1;
-      float s=0.;
-      if(p.x>${f(D - 0.06)}){
-        // welke van de vijf muren is het dichtst bij
-        vec2 a=p.xz-vec2(${f(M)},0.);
-        float ver=-1e3;
-        for(int i=0;i<5;i++){float e=dot(a,BU[i]);if(e>ver){ver=e;zij=i;}}
-        s=dot(a,vec2(-BU[zij].y,BU[zij].x));
+      vec3 n=normalize(vN);
+      if(dot(n,uOogK-vL)<0.)n=-n;
+      vec3 k=vec3(.55,.49,.40);
+      if(vK==0)k=vec3(.38,.35,.30);
+      else if(vK==2||vK==5)k=vec3(.42,.23,.11);
+      else if(vK==3||vK==6||vK==13)k=vec3(.76,.72,.64);
+      else if(vK==8||vK==20)k=vec3(.08,.07,.06);
+      else if(vK==9)k=vec3(.88,.81,.65);
+      else if(vK==10)k=vec3(.52,.32,.12);
+      else if(vK==15)k=vec3(.12,.24,.28);
+      else if(vK==17)k=vec3(.14,.35,.10);
+      else if(vK==4||vK==14||vK==18){
+        vec2 q=floor(vec2(vL.x+vL.z,vL.y)*4.);
+        k=.5+.4*cos(vec3(0.,2.1,4.2)+q.x*1.7+q.y*2.3);
       }
-      float fijn=texture(tRuis,m*2.3).r,grof=texture(tRuis,m*.17).r;
-      if(vK==${K.LAMP}){
-        o=vec4(afwerking(mix(vec3(2.2,1.9,1.45)*(.72+.4*max(dot(n,V),0.)),vec3(.030,.021,.014),uAvond)),236./255.);
-        return;
-      }
-      if(vK==${K.RAAM}){
-        // glas in lood
-        vec2 q=zij<0||p.y<2.5?vec2(p.y*1.3+p.z*6.,p.z*3.):vec2(s,(p.y-${f(RAAM[0])})/${f(RAAM[1] - RAAM[0])});
-        vec2 c=scherf(q);
-        vec3 g=glas(max(zij,0),q)*(.72+.5*texture(tRuis,q*vec2(.9,.6)).r);
-        float na=zij<0?0.:max(0.,dot(normalize(p-uOogK),uZonK));
-        vec3 l=g*mix(.85+2.6*pow(na,14.),.05,uAvond)*mix(vec3(1.),vec3(.45,.6,1.),uAvond);
-        l*=1.-.94*max(naad(c.x,.035),naad(c.y,.035));
-        o=uit(l*1.8+kerklicht(p,n,V,vec3(.02),.05,60.,1.));
-        return;
-      }
-      if(vK==${K.KUNST}){
-        // een rode mantel, doorgesneden door een streep licht, met een gouden zon erachter
-        vec2 q=vec2(p.z/${f(KUNST.half)},(p.y-${f(KUNST.y0)})/${f(KUNST.y1 - KUNST.y0)});
-        float str=atan(q.x*.77,q.y-.72+1e-4),r=length(vec2(q.x*.77,q.y-.72)*vec2(1.,1.3));
-        vec2 c=vec2(str*2.55,r*5.2);
-        float h=hs(floor(c)+3.);
-        vec3 g=mix(vec3(.02,.10,.42),vec3(.03,.33,.62),h);
-        g=mix(g,mix(vec3(1.3,.62,.06),vec3(1.4,.95,.25),h),step(r*5.2,2.));
-        float lood=max(naad(c.x,.03),naad(c.y,.03));
-        float snee=q.x*.9+(q.y-.4)*.42,br=.30+.62*pow(1.-q.y,.8)+.035*sin(q.y*21.);
-        float los=q.y<.70&&q.y>.04?1.:0.;
-        float mantel=los*step(abs(q.x),br);
-        vec2 e=vec2(q.x/(.22+.35*(1.-q.y)),q.y*4.6+.5*abs(q.x));
-        float h2=hs(floor(e)+9.);
-        g=mix(g,mix(vec3(.55,.008,.012),vec3(1.1,.07,.03),h2),mantel);
-        lood=mix(lood,max(naad(e.x,.03),naad(e.y,.035)),mantel);
-        float w=fwidth(snee)+.004;
-        lood=max(lood,los*smoothstep(w,0.,abs(abs(q.x)-br)-.012));
-        float zw=smoothstep(.045+w,.045,abs(snee))*step(q.y,.86);
-        g=mix(g,vec3(1.5,1.45,1.25),zw);
-        lood=max(lood*(1.-zw),smoothstep(w,0.,abs(abs(snee)-.05)-.008)*step(q.y,.86));
-        g*=.75+.45*texture(tRuis,q*vec2(.7,1.1)).r;
-        o=uit(g*(1.-.95*lood)*mix(1.35,.24,uAvond)*(.8+.35*smoothstep(1.2,.1,length(q-vec2(0.,.55))))+kerklicht(p,n,V,vec3(.01),.05,60.,1.));
-        return;
-      }
-      if(vK>=${K.PAPIER}){
-        int i=vK-${K.PAPIER};
-        k=papier(i)*(.62+.25*fijn)*.75;
-        vec3 l=kerklicht(p,n,V,k,.01,12.,1.);
-        if(i==0)l=l*.2+vec3(1.,.26,.035)*(.55+.95*pow(max(dot(n,V),0.),2.)*(1.-.35*abs(vE.y+.06)/.13))*flakker(3.);
-        o=uit(l);
-        return;
-      }
-      if(vK==${K.VLOER}){
-        // natuursteen: grijze platen, een lichter pad naar het altaar
-        float pad=smoothstep(.93,.91,abs(p.z))*step(p.x,18.45)+step(18.45,p.x);
-        vec2 q=p.xz/mix(.9,.62,step(.5,pad))+vec2(.0,.5);
-        float h=hs(floor(q)+step(.5,pad)*31.);
-        vec3 a=mix(vec3(.235,.215,.19),vec3(.47,.43,.36),step(.5,pad));
-        k=a*(.82+.24*h)*(.8+.3*texture(tRuis,p.xz*.33+h*7.).r+.12*fijn);
-        k*=1.-.45*max(naad(q.x,.008),naad(q.y,.008));
-        k*=1.-.4*smoothstep(.03,.0,abs(abs(p.z)-.92)-.01)*step(p.x,18.45);
-        glans=.045;ruw=26.;
-        vec3 c=kerklicht(p,n,V,k,glans,ruw,1.);
-        // de gepoetste steen spiegelt de ramen en het glazen paneel vaag
-        vec3 R=reflect(-V,n);
-        float fr=(.025+.5*pow(1.-max(n.y*V.y,0.),5.))*(.75+.4*texture(tRuis,p.xz*.8).r);
-        vec3 sp=vec3(.16,.13,.10)*mix(.12,1.,1.-uAvond);
-        if(p.x>${f(D)}){
-          vec2 a=p.xz-vec2(${f(M)},0.);
-          for(int i=0;i<5;i++){
-            float d=dot(BU[i],R.xz);
-            if(d<.02)continue;
-            float t=(${f(APO)}-dot(a,BU[i]))/d,y=p.y+R.y*t,s2=dot(a+R.xz*t,vec2(-BU[i].y,BU[i].x));
-            if(abs(s2)<6.47)sp+=glas(i,vec2(s2,.5))*mix(2.4,.05,uAvond)*smoothstep(-.25,.25,y-${f(RAAM[0])})*smoothstep(.25,-.25,y-${f(RAAM[1])});
-          }
-          float t=(${f(KUNST.l)}-p.x)/max(R.x,.01);
-          vec3 g=p+R*t;
-          sp=mix(sp,mix(vec3(1.1,.20,.06),vec3(.7,.6,.6),smoothstep(1.8,2.6,g.y))*mix(1.5,.3,uAvond),step(.02,R.x)*smoothstep(1.3,1.,abs(g.z))*smoothstep(.2,.5,g.y)*smoothstep(3.5,3.2,g.y)*step(p.x,${f(KUNST.l)}));
-        }
-        o=uit(c*(1.-fr)+fr*sp);
-        return;
-      }
-      if(vK==${K.WAND}){
-        // beige-grijze baksteen, zoals buiten
-        vec2 b=vec2((zij<0?m.x:s)/.215,p.y/.0625);
-        b.x+=.5*mod(floor(b.y),2.);
-        float vo=max(naad(b.x,.026),naad(b.y,.085)),h=hs(floor(b));
-        k=mix(vec3(.39,.335,.265),vec3(.54,.48,.39),h)*(.82+.2*grof+.16*fijn);
-        k=mix(k,vec3(.50,.47,.41),vo*.75);
-        ao*=1.-.18*vo;
-      } else if(vK==${K.KAP}){
-        // planken evenwijdig aan de muur
-        float h=(p.y-4.4)/.085,r=hs(vec2(floor(h),float(zij)));
-        k=vec3(.47,.29,.14)*(.70+.32*r)*(.70+.5*texture(tRuis,vec2(s*.16+r*5.,h*.23)).r);
-        k*=1.-.55*naad(h,.05);
-        glans=.02;ruw=14.;
-      } else if(vK==${K.STUC})k=vec3(.62,.60,.55)*(.9+.12*grof+.06*fijn);
-      else if(vK==${K.HOUT}){
-        float a=texture(tRuis,an.y>.6?vec2(p.z*.35,p.x*4.):an.x>.6?vec2(p.z*.35,p.y*4.):vec2(p.x*.5,p.y*4.)).r;
-        k=vec3(.40,.225,.10)*(.60+.62*a)*(.92+.16*grof);glans=.05;ruw=30.;
-      } else if(vK==${K.STEEN}){
-        k=vec3(.58,.54,.47)*(.78+.26*texture(tRuis,m*.8).r+.12*fijn);
-        k*=1.-.12*smoothstep(.55,.75,texture(tRuis,m*vec2(3.7,.9)).r);glans=.03;
-      } else if(vK==${K.IJZER}){k=vec3(.045,.043,.042)*(.8+.5*fijn);glans=.14;ruw=18.;}
-      else if(vK==${K.WAS}){
-        k=vec3(.80,.74,.60);
-        float br=p.x>18.?1.:step(floor((p.x-12.02)/.44)+4.*floor((-p.z-7.89)/.17+.01),uBrand*${f(NK)}-.5);
-        o=uit(kerklicht(p,n,V,k,.04,20.,1.)+vec3(1.5,.62,.16)*br*(p.x>18.?smoothstep(1.24,1.42,p.y):.55));
-        return;
-      } else if(vK==${K.BRONS}){k=vec3(.33,.20,.075)*(.75+.4*fijn);glans=.75;ruw=24.;}
-      else if(vK==${K.TOUW})k=vec3(.50,.39,.24)*(.6+.6*abs(fract(vE.y*22.+atan(n.z,n.x)*.318)-.5)*2.);
-      else if(vK==${K.WOL}){
-        float b=fract(vE.y*9.+atan(n.z,n.x)*.159);
-        k=(vL.x>18.?vec3(.75,.52,.05):b<.34?vec3(.58,.03,.03):b<.67?vec3(.72,.70,.64):vec3(.03,.09,.36))*(.7+.5*fijn);
-      } else if(vK==${K.DOEK}){
-        k=vec3(.76,.74,.69)*(.92+.12*fijn);
-        if(p.x>19.&&p.x<20.8&&abs(p.z)<.43){
-          float r=smoothstep(.012,.0,abs(abs(p.z)-.34)-.02);
-          if(p.y<.95)r=max(r,max(step(abs(p.z),.022)*step(abs(p.y-.70),.13),step(abs(p.y-.74),.022)*step(abs(p.z),.09)));
-          k=mix(k,vec3(.55,.34,.05),r);
-        } else {
-          // bedrukt papier: regels tekst, niet te lezen
-          vec2 q=p.x>19.?p.zx:p.xy;
-          k*=1.-.45*naad(q.y/.026,.18)*step(.2,hs(floor(q/vec2(.022,.026))));
-        }
-      } else if(vK==${K.WATER}){
-        n=normalize(n+vec3(texture(tRuis,p.xz*1.7+uKlok*.02).r-.5,0.,texture(tRuis,p.zx*1.7-uKlok*.017).r-.5)*.12);
-        k=vec3(.06,.10,.11);glans=.7;ruw=90.;
-      } else if(vK==${K.BLOEM}){
-        float h=hs(floor(p.xz*9.));
-        k=(h<.4?vec3(.80,.78,.70):h<.72?vec3(.85,.42,.04):vec3(.62,.05,.10))*(.8+.3*fijn);
-      } else if(vK==${K.BLAD})k=vec3(.07,.17,.035)*(.7+.6*fijn);
-      else if(vK==${K.MOZAIEK}){
-        // blauwe steentjes met een gouden ster
-        vec2 q=vec2(s-${f((MOZAIEK[0] + MOZAIEK[1]) / 2)},p.y-${f((MOZAIEK[2] + MOZAIEK[3]) / 2)}),c=(floor(q/.03)+.5)*.03;
-        float h=hs(floor(q/.03)),r=length(c),a=atan(c.y,c.x),ster=.34+.22*pow(abs(cos(a*4.)),6.);
-        k=mix(vec3(.02,.06,.22),vec3(.05,.17,.36),h);
-        if(r<ster){k=mix(vec3(.62,.38,.07),vec3(.85,.60,.16),h);glans=.5;}
-        else if(abs(r-.64)<.022)k=vec3(.70,.66,.55);
-        n=normalize(n+(vec3(h,hs(floor(q/.03)+5.),hs(floor(q/.03)+9.))-.5)*.22);
-        k*=1.-.6*max(naad(q.x/.03,.06),naad(q.y/.03,.06));
-        glans+=.10;ruw=22.;
-      } else if(vK==${K.BOEK}){
-        float h=hs(floor(p.xz*vec2(.91,1.16)+vec2(.3,.1)));
-        k=(h<.4?vec3(.20,.02,.025):h<.75?vec3(.03,.07,.16):vec3(.05,.12,.06))*(.8+.3*fijn);glans=.04;
-      } else if(vK==${K.MAT})k=vec3(.055,.045,.04)*(.6+.8*fijn);
-      o=uit(kerklicht(p,n,V,k,glans,ruw,ao));
+      else if(vK>=21)k=vec3(.95,.36,.08);
+      float licht=(.65+.35*abs(n.y))*mix(1.,.24,uAvond);
+      vec3 d=uLan-vL;
+      licht+=uLicht*.8/(1.+dot(d,d));
+      vec3 c=k*licht;
+      if(vK==7)c=vec3(1.,.88,.65)*mix(1.,.2,uAvond);
+      o=vec4(clamp(c,0.,1.),236./255.);
     }
   `;
 // vlammetjes die naar je toe staan; a_v = opzij, omhoog en het nummer
