@@ -504,8 +504,9 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 3. **Noteren.** Zet je taak op `Afgerond`. Hoort er een issue bij, zet dan `Closes #nummer` in de pull request.
    Dat is Engels, want alleen dan sluit GitHub het issue vanzelf.
 4. **Wachten op groen.** Voeg niets samen zolang een controle op GitHub loopt of rood is, of een vraag nog openstaat.
-5. **Toestemming.** Een agent voegt pas samen als een mens dat voor deze pull request heeft gezegd. Alleen een pull
-   request die niets anders doet dan een taak toevoegen, claimen of teruggeven, mag hij zelf samenvoegen als alles groen is.
+5. **Toestemming.** Leendert heeft op 28-12-2026 doorlopende toestemming gegeven: voeg afgeronde pull requests zelf
+   samen zodra de controles groen zijn, de taak klaar is en er geen openstaande vragen of conflicten zijn. Er is geen
+   aparte toestemming per pull request nodig. De eerdere stappen, inclusief de tests, blijven gelden.
 6. **Samenvoegen** met een merge commit: `Voeg pull request #nummer samen voor onderwerp`. Nooit rechtstreeks naar `main`
    pushen en `main` nooit overschrijven.
 7. **Nakijken.** Kijk of `main` klopt en de site online nog start. Is er iets stuk, draai de samenvoeging dan terug met een

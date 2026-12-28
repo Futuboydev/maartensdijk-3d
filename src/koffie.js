@@ -1,5 +1,5 @@
-// Op de koffie in een verzonnen huisje buiten het dorp: waar het staat, waar je loopt, en wat er na wat komt.
-// Weet niets van beeld, geluid of knoppen. Het huisje bestaat niet echt; er hoort geen adres of bewoner bij.
+// Op de koffie aan de Tolakkerweg: waar je loopt en wat er na wat komt.
+// Weet niets van beeld, geluid of knoppen. De inrichting en gastheer zijn verzonnen.
 import { naarHuis, naarDorp, DEUR, KIJK } from './koffieplek.js';
 
 /** binnenmaten in meters: hoe diep, halve breedte en hoogte */
