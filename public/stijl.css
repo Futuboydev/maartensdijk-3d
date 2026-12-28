@@ -378,6 +378,22 @@ button {
   font-size: 15px;
   font-weight: 600;
 }
+/* laadstand en de volgende stap van de baalmissie blijven samen, ook op een kleine telefoon */
+#meter #m_baalvak {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+  row-gap: 3px;
+}
+#meter #m_baalvak[hidden] {
+  display: none;
+}
+#meter #m_baalvak .baalmissie {
+  grid-column: 1 / -1;
+  max-width: 22ch;
+  font-size: 12px;
+  line-height: 1.2;
+}
 /* er ligt een baal binnen bereik van de kraan */
 #meter p#m_kan {
   background: var(--geel, #ffc93c);

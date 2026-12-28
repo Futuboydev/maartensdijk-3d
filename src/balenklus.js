@@ -9,6 +9,7 @@ import { Kipklus } from './kipklus.js';
 import { Maaiklus } from './maaiklus.js';
 import { Persklus } from './persklus.js';
 import { t } from './taal.js';
+import { LOSPLEK } from './baalopslag.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -48,7 +49,8 @@ const ZIN = {
   stilstaan: ['Zet de trekker eerst stil.', 2000],
   ver: ['Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.', 4200],
   op: ['Verder ligt hier niets. Rijd naar de volgende baal.', 3200],
-  vol: ['De wagen is vol. Breng de balen naar de groene schuur en kiep ze daar.', 5200],
+  vol: ['Wagen vol! Volg het groene schuuricoon en zet de achterkant van de wagen recht voor de grote deuren.', 7500],
+  schuurvol: ['De opslag in de schuur is vol. Deze lading past er niet meer bij.', 4200],
   stopt: ['De kraan stopt na deze baal.', 2000],
   weggereden: ['Blijf staan tot de kraan de baal vastheeft.', 3000],
   kraan: ['De kraan is nog bezig.', 2000],
@@ -80,6 +82,10 @@ export class Balenklus {
     this.volgende = null; // wat B hierna aankoppelt: 'balen', 'kipper', 'maaier', 'hark' of 'pers'
     this.klaar = false;
     this.verteld = false; // de uitleg bij de eerste keer
+    this.missie = document.createElement('small');
+    this.missie.className = 'baalmissie';
+    this.missie.setAttribute('aria-live', 'polite');
+    $('#m_baalvak').append(this.missie);
     for (const [id, doe] of [
       ['#d_kar', () => this.wagen()],
       ['#d_laad', () => this.laden()],
@@ -249,9 +255,10 @@ export class Balenklus {
   }
   zeg(wat, n, over) {
     if (wat === 'geladen' || wat === 'kiepen') return;
-    if (wat === 'gelost') return this.melding(n === 1 ? t('Eén baal gelost') : t('{0} balen gelost', n), 2400);
+    if (wat === 'gelost')
+      return this.melding(t('{0} balen buiten gelost. Alleen lossen bij de schuurdeur telt voor de missie.', n), 5500);
     if (wat === 'binnen') {
-      if (over) return this.melding(t('Bij de schuur: {0} erbij, nog {1} in het land.', n, over), 4200);
+      if (over) return this.melding(t('In de schuur: {0} afgeleverd, nog {1} in het land.', n, over), 4200);
       const { x, z } = this.B.wagen;
       if (this.G.c && this.G.aan) this.G.koe(x, z);
       return this.melding(t('Alle balen zijn binnen. Goed gewerkt!'), 6000);
@@ -321,6 +328,16 @@ export class Balenklus {
     this.hooi?.tik(dt);
     this.EK.tik(dt);
     if (!this.metWagen) return;
+    const afstand = Math.round(Math.hypot(B.wagen.x - LOSPLEK.x, B.wagen.z - LOSPLEK.z) / 5) * 5;
+    const stap = B.aantal
+      ? B.losKlaar
+        ? t('Los nu met Q / LB of de vloerknop')
+        : afstand < 25
+          ? t('Zet de achterkant voor de schuurdeur')
+          : t('Groene schuur: {0} m', afstand)
+      : t('Laad balen (gele stippen)');
+    const bericht = t('Binnen: {0}/8 · {1}', Math.min(B.binnen, 8), stap);
+    if (this.missie.textContent !== bericht) this.missie.textContent = bericht;
     const kan = B.bereik && !B.laadt && !B.wagen.wilKiep ? 1 : 0,
       nu = `${B.aantal} ${kan} ${B.laadt} ${B.wagen.wilKiep}`;
     if (nu === this.stand) return;
@@ -354,13 +371,12 @@ export class Balenklus {
         x.stroke();
       };
     for (const b of B.L) {
-      if (b.waar !== 'ligt' || b.laag) continue;
+      if (b.waar !== 'ligt' || b.laag || B.thuis(b)) continue;
       const p = punt(b.p.x, b.p.z);
       if (p[0] > -8 && p[1] > -8 && p[0] < maat + 8 && p[1] < maat + 8) stip(p, 6, '#ffc93c');
     }
     // de schuur, met een lading ook aan de rand van het kaartje als hij verder weg is
-    const [sx, sy] = B.m.schuur,
-      p = punt(sx, -sy),
+    const p = punt(LOSPLEK.x, LOSPLEK.z),
       m = maat / 2,
       ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / (m - 20);
     if (ver > 1 && !B.aantal) return;
@@ -383,6 +399,8 @@ export class Balenklus {
   }
   /** plekken voor de grote kaart: [x, noord] van alle balen op de grond */
   stippen() {
-    return this.klaar ? this.B.L.filter((b) => b.waar === 'ligt' && !b.laag).map((b) => [b.p.x, -b.p.z]) : [];
+    return this.klaar
+      ? this.B.L.filter((b) => b.waar === 'ligt' && !b.laag && !this.B.thuis(b)).map((b) => [b.p.x, -b.p.z])
+      : [];
   }
 }

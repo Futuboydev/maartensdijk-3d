@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import { dorp, json } from './dorp.mjs';
 import { Balen } from '../src/balen.js';
+import { naarDorp, KIJK } from '../src/schuur.js';
+import { opslagvak } from '../src/baalopslag.js';
 import { KNIK } from '../src/kar.js';
 import { Kraan, knik } from '../src/kraan.js';
 import { Rit } from '../src/rit.js';
@@ -234,12 +236,28 @@ begin(-34, -64, 198);
   wacht(3, () => ((t.in.rem = t.v > 0.35 ? 1 : 0), Math.abs(t.v) < 0.1));
   t.in.rem = 0;
   const lading = [...BL.vakken];
+  assert.equal(BL.binnen, 0, 'op het erf telt niet als binnen');
+  // Manoeuvreer achteruit naar de echte schuurdeur. Zoek een fysiek passende rechte aanloop voor beide trekkers.
+  const kijk = KIJK + Math.PI;
+  let plek;
+  for (let l = -17; l <= -10 && !plek; l += 0.1) {
+    for (let r = 0.8; r <= 1.25 && !plek; r += 0.05) {
+      const p = naarDorp(l, r);
+      if (!t.past(...p, kijk)) continue;
+      t.neerzetten(...p, kijk);
+      if (BL.losKlaar) plek = p;
+    }
+  }
+  assert.ok(plek, 'er is geen bereikbare losplek bij de schuurdeur');
   BL.lossen();
   const n = wacht(30, () => BL.wagen.rustig && lading.every((b) => b.waar === 'ligt'));
   console.log('gelost in', n.toFixed(0), 's:', JSON.stringify(gezegd.at(-1)));
   assert.equal(BL.aantal, 0, 'De wagen komt niet leeg');
+  assert.equal(BL.binnen, 8);
+  assert.equal(BL.gebracht, 8);
   assert.deepEqual(gezegd.at(-1), ['binnen', 8, BL.L.filter((b) => b.groep === 'land').length - 8]);
-  for (const b of lading) assert.ok(BL.staatVrij(b, b.p.x, b.p.z), 'Een baal rolt in een muur');
+  for (const b of lading)
+    assert.ok(BL.thuis(b) && opslagvak(b.p.x, b.p.z) >= 0, 'een baal ligt niet werkelijk in de schuur');
   for (const a of lading)
     for (const b of lading)
       if (a.i < b.i) assert.ok(Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) > 0.95, 'Twee balen liggen in elkaar');
@@ -255,6 +273,7 @@ begin(-34, -64, 198);
       n = BL.aantal;
     BL.lossen();
     const lossen = wacht(60, () => BL.wagen.rustig && BL.L.every((b) => b.waar === 'ligt'), dt);
+    assert.equal(BL.binnen, 0, 'lossen in het land mag niet meetellen');
     assert.ok(n > 0 && !BL.aantal, `Laden en lossen lukt niet met stappen van ${dt} s`);
     return [n, laden, lossen];
   });
