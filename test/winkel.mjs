@@ -1,6 +1,7 @@
 // Als nieuwe speler vanaf het startscherm sparen, annuleren, kopen en opnieuw beginnen.
 import assert from 'node:assert/strict';
 import { browser, server } from './gereedschap.mjs';
+import { startscherm } from './startscherm.mjs';
 
 const s = await server(),
   b = await browser();
@@ -36,12 +37,12 @@ try {
     const lees = () => p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')));
     await p.goto(s.url);
     await wacht();
+    await startscherm(p, mobiel, false);
     await klik('#b_auto');
     assert.ok(await p.isVisible('#shop'));
     assert.equal(await p.locator('#shoplijst button:enabled').count(), 0);
     assert.match(await p.textContent('#shopbericht'), mobiel ? /€180 more/ : /€180 nodig/);
     await klik('#shop .dicht');
-    if (mobiel) await p.locator('#loop').evaluate((b) => b.scrollIntoView({ block: 'center' }));
     if (mobiel) await klik('#loop');
     else await p.press('#loop', 'Enter');
     await p.waitForTimeout(500);
@@ -90,8 +91,11 @@ try {
     assert.equal(await p.isDisabled(fiets), true);
     await klik('#shop .dicht');
     if (mobiel) await p.setViewportSize({ width: 390, height: 844 });
+    // Dezelfde startplek, nu via een gedeelde link.
+    await p.evaluate(() => history.replaceState(null, '', '#-20.5,-6,268.6'));
     await p.reload({ waitUntil: 'domcontentloaded' });
     await wacht();
+    await startscherm(p, mobiel, true);
     if (mobiel) await klik('#loop');
     else await p.press('#loop', 'Enter');
     await p.waitForTimeout(500);

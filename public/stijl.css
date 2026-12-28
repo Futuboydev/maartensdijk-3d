@@ -81,9 +81,15 @@ button {
 /* plaatsnaambord */
 #begin {
   position: fixed;
-  left: var(--rand);
-  bottom: max(26px, env(safe-area-inset-bottom));
-  width: min(470px, calc(100vw - 2 * var(--rand)));
+  left: 0;
+  bottom: 0;
+  width: min(506px, 100%);
+  max-height: 100vh;
+  max-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(26px, env(safe-area-inset-bottom)) var(--rand);
+  overflow-y: auto;
+  scroll-padding: 10px;
 }
 .kom {
   display: inline-block;
@@ -177,7 +183,7 @@ button {
 .wijzer.groot {
   padding: 16px 52px 13px 22px;
   font-size: 22px;
-  min-width: 270px;
+  min-width: min(270px, 100%);
 }
 .wijzer.groot:hover:not(:disabled)::after,
 .wijzer.groot:active::after {
@@ -240,7 +246,7 @@ button {
   border-radius: 3px;
   margin-top: 14px;
   overflow: hidden;
-  width: 270px;
+  width: min(270px, 100%);
 }
 .laadlijn i {
   display: block;
@@ -2412,16 +2418,6 @@ summary {
     top: calc(max(16px, env(safe-area-inset-top)) + 110px);
     max-width: calc(100vw - 32px);
   }
-  #anders {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  #anders .kaal {
-    grid-template-columns: auto 1fr;
-    justify-items: start;
-    align-items: center;
-    gap: 9px;
-    padding: 9px 13px 7px;
-  }
   #gids {
     top: calc(max(16px, env(safe-area-inset-top)) + 108px);
     font-size: 15px;
@@ -2470,20 +2466,96 @@ summary {
     padding-left: 12px;
   }
 }
+@media (max-width: 760px), (max-height: 560px) {
+  #begin {
+    /* Houd bovenaan ruimte vrij voor de vaste taalknop. */
+    padding-top: calc(max(16px, env(safe-area-inset-top)) + 54px);
+  }
+  #anders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #anders .kaal {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px 8px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+}
+/* Op lage schermen delen het bord en de taalknop de eerste rij. */
+@media (max-width: 350px), (max-width: 760px) and (max-height: 760px), (max-height: 560px) {
+  #begin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+  }
+  .kom {
+    order: -2;
+    padding: 5px;
+  }
+  .kom span,
+  .kom small {
+    padding-inline: 12px;
+  }
+  .kom span {
+    padding-top: 8px;
+    font-size: clamp(20px, 6.6vw, 29px);
+  }
+  .kom small {
+    padding-block: 4px 6px;
+    font-size: 15px;
+  }
+  #taalknop {
+    position: static;
+    order: -1;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .uitleg,
+  .keuze,
+  .laadlijn,
+  .toetsen {
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+  .uitleg,
+  .toetsen {
+    padding: 9px 12px 7px;
+    font-size: 15px;
+  }
+  .wijzer.groot {
+    min-width: 0;
+    padding: 13px 38px 10px 15px;
+    font-size: 19px;
+  }
+}
 @media (max-height: 560px) {
   .uitleg {
     display: none;
   }
-  .kom span {
-    padding-top: 12px;
-    font-size: 36px;
-  }
-  .toetsen {
-    margin-top: 8px;
-  }
   #mini {
     width: 104px;
     height: 104px;
+  }
+}
+/* Liggend past de wegwijzer tussen het bord en de taalknop. */
+@media (min-width: 480px) and (max-height: 560px) {
+  #begin {
+    width: min(720px, 100%);
+  }
+  .keuze {
+    display: contents;
+  }
+  #loop {
+    order: -1;
+  }
+  #anders {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   }
 }
 /* telefoon en tablet: onderin zitten je duimen, dus meldingen bovenaan */
