@@ -23,7 +23,7 @@ const f = (q) => (q < 0 ? `(${q.toFixed(3)})` : q.toFixed(3)),
   { diep: D, half: H, midden: M, muur: MU } = MAAT,
   VLAMMEN = [...KAARSEN, ...ALTAARLICHT],
   NK = KAARSEN.length,
-  STAP = 9; // zo vaak kijken we langs je blik hoeveel licht er in de lucht hangt
+  STAP = 2; // zo vaak kijken we langs je blik hoeveel licht er in de lucht hangt
 
 const GLSL = `
   uniform mat4 uHuis;
@@ -115,8 +115,9 @@ const GLSL = `
       L+=c*max(dot(n,d)*.8+.2,0.);
       W+=c*pow(max(dot(R,d),0.),ruw)*1.5;
     }
-    vec3 z=zon(p)*max(dot(n,uZonK),0.)*13.;
-    W+=zon(p)*pow(max(dot(R,uZonK),0.),ruw)*9.;
+    vec3 zonlicht=zon(p);
+    vec3 z=zonlicht*max(dot(n,uZonK),0.)*13.;
+    W+=zonlicht*pow(max(dot(R,uZonK),0.),ruw)*9.;
     vec3 c=k*(L*ao+z)+W*glans*ao;
     return c+L*glans*pow(1.-max(dot(n,V),0.),4.)*.35*ao;
   }
@@ -129,7 +130,7 @@ const GLSL = `
     for(int i=0;i<${STAP};i++)s+=zon(uOogK+d*((float(i)+w)/${f(STAP)}));
     return s*(min(l,18.)/${f(STAP)})*.075*(.5+1.6*pow(max(dot(d/l,uZonK),0.),3.));
   }
-  vec4 uit(vec3 c){return vec4(afwerking((c+bundels(vL))*mix(.36,.62,uAvond)),236./255.);}
+  vec4 uit(vec3 c){return vec4(afwerking(c*mix(.36,.62,uAvond)),236./255.);}
 `;
 const vert =
   KOP +
