@@ -1,3 +1,4 @@
+import { maakOpslag } from './opslag.js';
 import { Motor, STAND } from './motor.js';
 import { Speler } from './speler.js';
 import { Geluid } from './geluid.js';
@@ -73,23 +74,8 @@ const $ = (s) => document.querySelector(s),
   tik = matchMedia('(pointer:coarse)').matches,
   rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
-const opslagPrefix = sandbox ? 'md_sandbox_' : 'md_';
 const graad = Math.PI / 180,
-  bewaar = {
-    lees(k, d) {
-      try {
-        const v = localStorage.getItem(opslagPrefix + k);
-        return v === null ? d : JSON.parse(v);
-      } catch {
-        return d;
-      }
-    },
-    zet(k, v) {
-      try {
-        localStorage.setItem(opslagPrefix + k, JSON.stringify(v));
-      } catch {}
-    },
-  };
+  bewaar = maakOpslag(sandbox);
 const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
 let M,
   S,
