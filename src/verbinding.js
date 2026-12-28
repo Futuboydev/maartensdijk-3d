@@ -20,7 +20,13 @@ const VOOR = 'maartensdijk3d-7-', // het cijfer gaat omhoog als de berichten ver
     ['hooi', 'hooien', keurBalen, 'balen'],
     ['land', 'landen', keurLand, 'land'],
     ['chat', 'chats', keurChat, 'chat'],
+    ['saldo', 'saldi', keurSaldo, 'saldo'],
   ];
+
+export function keurSaldo(w) {
+  return w && Number.isSafeInteger(w.geld) && w.geld >= 0 && typeof w.sandbox === 'boolean'
+    ? { geld: w.geld, sandbox: w.sandbox } : null;
+}
 
 export function keurChat(w) {
   return typeof w === 'string' && w.length <= 300 && w.trim() ? w.trim() : null;
@@ -235,6 +241,10 @@ export class Verbinding {
   /** jouw werktuig en wat je met het gras doet aan iedereen */
   stuurLand(b) {
     this.post(POST[3], b);
+  }
+  stuurSaldo(saldo) {
+    const w = keurSaldo(saldo);
+    if (w) this.post(POST[5], w);
   }
   stuurChat(tekst) {
     const w = keurChat(tekst);
