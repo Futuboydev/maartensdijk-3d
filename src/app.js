@@ -68,7 +68,7 @@ import { Meting, STAND_NAAM } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
-import { Progressie } from './progressie.js';
+import { Progressie, VASTGOED } from './progressie.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -2617,7 +2617,7 @@ function leef(dt) {
     PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
     try {
       winkel = new Winkel(PR, openVenster, melding);
-      // MDunda: catalogus met fictieve spelprijzen; kopen volgt afzonderlijk.
+      // MDunda: koop vastgoed en incasseer eenmaal per kalenderdag de huur.
       const vastgoed = document.createElement('dialog');
       vastgoed.setAttribute('aria-label', 'MDunda vastgoed');
       const kop = document.createElement('header'), titel = document.createElement('h2'), dicht = document.createElement('button');
@@ -2625,26 +2625,42 @@ function leef(dt) {
       dicht.className = 'kaal'; dicht.textContent = 'Sluiten'; dicht.onclick = () => vastgoed.close();
       kop.append(titel, dicht);
       const saldo = document.createElement('p'), uitleg = document.createElement('p'), lijst = document.createElement('div');
-      uitleg.textContent = 'Fictieve woningen en spelprijzen. Kopen en verhuren volgen in een volgende update.';
-      const aanbod = [
-        ['Dorpswoning', 'Dorpsweg', 25000],
-        ['Rijtjeshuis', 'Tolakkerweg', 35000],
-        ['Vrijstaande woning', 'Maartensdijk', 75000],
-        ['Landhuis', 'Buitengebied', 150000],
-      ];
-      for (const [naam, buurt, prijs] of aanbod) {
-        const kaart = document.createElement('section'), h = document.createElement('h3'), p = document.createElement('p');
-        h.textContent = naam; p.textContent = buurt + ' · €' + prijs.toLocaleString('nl-NL') + ' · Beschikbaar';
-        kaart.append(h, p); lijst.append(kaart);
-      }
-      const bezit = document.createElement('p'); bezit.textContent = 'Mijn vastgoed: nog geen woningen in bezit.';
-      vastgoed.append(kop, saldo, uitleg, lijst, bezit); document.body.append(vastgoed);
+      const bezit = document.createElement('p'), innen = document.createElement('button');
+      innen.className = 'kaal'; innen.textContent = 'Huur innen';
+      const toon = () => {
+        saldo.textContent = sandbox ? 'Sandbox – alle panden beschikbaar' : 'Saldo: €' + PR.geld.toLocaleString('nl-NL');
+        const eigen = PR.staat.vastgoed.map((id) => VASTGOED.find((v) => v.id === id)).filter(Boolean);
+        bezit.textContent = eigen.length
+          ? 'Mijn vastgoed: ' + eigen.map((v) => v.naam + ' (€' + v.huur.toLocaleString('nl-NL') + '/dag)').join(', ')
+          : 'Mijn vastgoed: nog geen woningen in bezit.';
+        innen.disabled = sandbox || eigen.length === 0;
+        lijst.replaceChildren();
+        for (const v of VASTGOED) {
+          const kaart = document.createElement('section'), h = document.createElement('h3'), p = document.createElement('p'), koop = document.createElement('button');
+          h.textContent = v.naam;
+          p.textContent = v.buurt + ' · €' + v.prijs.toLocaleString('nl-NL') + ' · huur €' + v.huur.toLocaleString('nl-NL') + '/dag';
+          koop.className = 'kaal';
+          koop.textContent = PR.staat.vastgoed.includes(v.id) ? 'In bezit' : sandbox ? 'Vrij in Sandbox' : 'Kopen';
+          koop.disabled = PR.staat.vastgoed.includes(v.id);
+          koop.onclick = () => {
+            if (PR.koopVastgoed(v.id)) {
+              toon();
+              melding(v.naam + ' gekocht. De huur staat klaar om dagelijks te innen.');
+            } else melding('Niet genoeg saldo voor ' + v.naam + '.');
+          };
+          kaart.append(h, p, koop); lijst.append(kaart);
+        }
+      };
+      innen.onclick = () => {
+        const bedrag = PR.huurinkomsten();
+        melding(bedrag ? 'Je ontvangt €' + bedrag.toLocaleString('nl-NL') + ' huurinkomsten.' : 'De huur is vandaag al geïnd.');
+        toon();
+      };
+      uitleg.textContent = 'Koop panden met je missiegeld. Elk pand levert eenmaal per dag huurinkomsten op.';
+      vastgoed.append(kop, saldo, uitleg, lijst, bezit, innen); document.body.append(vastgoed);
       const md = document.createElement('button'); md.className = 'kaal'; md.textContent = 'MDunda – Vastgoed';
       md.setAttribute('aria-haspopup', 'dialog'); $('#shopknop').after(md);
-      md.onclick = () => {
-        saldo.textContent = sandbox ? 'Sandbox – vrije verkenning' : 'Saldo: €' + PR.geld.toLocaleString('nl-NL');
-        $('#menu').close(); openVenster(vastgoed);
-      };
+      md.onclick = () => { toon(); $('#menu').close(); openVenster(vastgoed); };
 
     } catch (e) {
       $('#shopknop').hidden = true;
