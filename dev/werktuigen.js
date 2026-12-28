@@ -23,6 +23,9 @@ export function toonbank(M) {
     get actief() {
       return !!w;
     },
+    get modelvoertuig() {
+      return w;
+    },
     async zet(item, S) {
       if (!voorraad.has(item)) {
         const [model, trekker] = await Promise.all([

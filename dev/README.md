@@ -15,6 +15,10 @@ Gebruik bij de maaier, hark, balenpers, maïshakselaar en beide kippers de knop 
 Bij de maïshakselaar en gele kipper kun je onder **Onderdelen testen** ook de uitwerppijp, klep, maïsbek, trommels, bak en
 vulling afzonderlijk instellen. Een schuif stopt de automatische animatie; met **Animatie** ga je terug naar de automatische
 demonstratie. De schuiven tonen de handmatige doelstand. De vulling is alleen een voorbeeld en wordt niet gelost.
+Bij een gekozen voertuig, fiets of werktuig toont **Modelgegevens** hoeveel modeldriehoeken en losse delen nu ingeschakeld zijn.
+Klap het overzicht open voor de aantallen per modeldeel, bijvoorbeeld de vier trommels of vier kipperwielen.
+De getallen tellen herhaalde onderdelen mee; schaduw, effecten en het dorp tellen niet mee. De voorbeeldvulling telt
+alleen mee als die zichtbaar is. Delen buiten de camera tellen wel mee. Dit is geen FPS-meting of telling van de tekenopdrachten.
 Deze demonstratie bewerkt het weiland niet. Verplaats de tijdschuif om het dorp met het echte spellicht van ochtend,
 middag, avond of nacht te bekijken. De klok staat hierbij stil; de spelvoortgang verandert niet. Voor een lichtere weergave kun je
 [de lage stand](http://127.0.0.1:8081/dev/?kwaliteit=laag) openen.

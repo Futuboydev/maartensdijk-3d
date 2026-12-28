@@ -138,6 +138,39 @@
         padding: 8px;
       }
     }
+    #modelgegevens {
+      margin: 16px 0 0;
+      padding: 10px;
+      border: 1px solid #354950;
+      border-radius: 9px;
+    }
+    #modelgegevens summary {
+      cursor: pointer;
+    }
+    #modeltotaal {
+      display: block;
+      color: #8edfc3;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+    #modelgegevens table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    #modelgegevens td,
+    #modelgegevens th {
+      padding: 4px 2px;
+      text-align: right;
+      border-bottom: 1px solid #354950;
+    }
+    #modelgegevens td:first-child,
+    #modelgegevens th:first-child {
+      text-align: left;
+      overflow-wrap: anywhere;
+      max-width: 100px;
+    }
     #machineproef label {
       display: block;
       margin: 8px 0;
@@ -241,6 +274,23 @@
       <select id="plek"></select>
       <div id="lijst"></div>
       <div id="machineproef" hidden></div>
+      <details id="modelgegevens" hidden>
+        <summary>Modelgegevens <span id="modeltotaal"></span></summary>
+        <p>
+          Ingeschakelde modeldelen, inclusief herhalingen. Ook delen buiten de camera tellen mee. Zonder schaduw en
+          dorp.
+        </p>
+        <table aria-label="Driehoeken per modeldeel">
+          <thead>
+            <tr>
+              <th scope="col">Deel</th>
+              <th scope="col">Aantal</th>
+              <th scope="col">Driehoeken</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </details>
       <h2>Verbeterpunten</h2>
       <label for="notitie">Wat kan hier beter?</label>
       <input id="notitie" maxlength="90" placeholder="Bijv. zwevende boom" />
