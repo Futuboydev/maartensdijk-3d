@@ -31,6 +31,7 @@ export class Samenspel {
         bal: (id, b) => this.seintjes.bal?.(id, b),
         balen: (id, b) => this.seintjes.balen?.(id, b),
         land: (id, b) => this.seintjes.land?.(id, b),
+        chat: (id, b) => this.seintjes.chat?.(id, b),
         weg: (id) => {
           this.race.eraf(id);
           this.gasten.weg(id);
