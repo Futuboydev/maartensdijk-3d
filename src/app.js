@@ -53,6 +53,7 @@ import { Torenbezoek } from './torenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
+import { Groepschat } from './groepschat.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
 import { Neerslag } from './neerslag.js';
@@ -2773,6 +2774,7 @@ function leef(dt) {
       },
     });
     // de test zoekt met window.__samen op een eigen server
+    const chat = new Groepschat(() => SM, (id) => t(KLEUREN[id][0]));
     SM = new Samenspel(
       M,
       $('#bordjes'),
@@ -2799,8 +2801,10 @@ function leef(dt) {
         },
         anders() {
           SV.bij();
+          chat.bij();
           autoKleur();
         },
+        chat: (id, tekst) => chat.ontvang(id, tekst),
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
@@ -2834,6 +2838,7 @@ function leef(dt) {
       afst: (p) => K.afstand({ x: p.x, y: -p.z }),
       naar: naarSpeler,
       binnen() {
+        chat.bij();
         autoKleur();
         if (staat !== 'begin') return;
         SM.volg = SM.id > 0;
