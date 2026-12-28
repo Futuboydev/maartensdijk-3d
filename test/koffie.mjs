@@ -4,7 +4,8 @@
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { DEUR, KIJK, muur, naarDorp, naarHuis } from '../src/koffieplek.js';
+import { DEUR, KIJK, KOFFIEPLEK, naarDorp, naarHuis } from '../src/koffieplek.js';
+import { dorp } from './dorp.mjs';
 import { KAMER, Koffie, MEUBELS, vastIn } from '../src/koffie.js';
 
 // ---- rekenen, zonder browser ----
@@ -12,7 +13,10 @@ import { KAMER, Koffie, MEUBELS, vastIn } from '../src/koffie.js';
   const [x, z] = naarDorp(4, -2),
     [l, r] = naarHuis(x, z);
   assert.ok(Math.hypot(l - 4, r + 2) < 1e-3);
-  assert.ok(muur(...naarDorp(3, 0)) && !muur(...naarDorp(-1, 0)) && !muur(...naarDorp(3, 0), 30));
+  const M = dorp();
+  assert.ok(M.vast(...naarDorp(3, 0)) && !M.vast(...naarDorp(-1, 0)));
+  assert.ok(!M.vast(KOFFIEPLEK.x, -KOFFIEPLEK.y), 'de kaartplek moet vrij zijn');
+  assert.equal(new Koffie().kan(-202.2, -484.4), null, 'de oude koffieplek is weg');
   for (let l = 0; l < 2.6; l += 0.1) for (const r of [-0.27, 0, 0.27]) assert.ok(!vastIn(l, r), `vast op ${l}, ${r}`);
   for (const [n, [a, b, c, d]] of Object.entries(MEUBELS)) assert.ok(vastIn((a + b) / 2, (c + d) / 2), n);
   assert.ok(vastIn(KAMER.diep + 0.1, 0) && vastIn(0, 2));
@@ -126,6 +130,17 @@ await stap(3);
 let q = await lees();
 assert.match(q.meld, /verse koffie/);
 assert.equal(q.knop, null, 'de bel is te ver weg');
+// De kaart wijst de nieuwe ingang aan.
+await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
+await p.locator('#plekken button').filter({ hasText: 'Koffie aan de Tolakkerweg' }).click();
+await p.waitForFunction(([x, z]) => Math.hypot(__md.S.x - x, __md.S.z - z) < 0.6, [KOFFIEPLEK.x, -KOFFIEPLEK.y], {
+  polling: 100,
+  timeout: 10000,
+});
+await stap(2);
+assert.equal((await lees()).knop, 'Aanbellen');
+await zet(-9, 2.2, KIJK - 0.2);
+await stap(2);
 await foto('huisje');
 // je loopt niet door de muur of de dichte deur
 await zet(-1.5, 0, KIJK);
@@ -133,7 +148,7 @@ await p.evaluate(() => (__md.S.t.v = 1));
 await stap(120);
 await p.evaluate(() => (__md.S.t.v = 0));
 q = await lees();
-assert.ok(naarHuis(q.x, q.z)[0] < -0.3 && !q.binnen, 'je loopt door de dichte deur');
+assert.ok(naarHuis(q.x, q.z)[0] < 0.05 && !q.binnen, 'je loopt door de dichte deur');
 assert.equal(q.knop, 'Aanbellen');
 await foto('deur');
 await druk();

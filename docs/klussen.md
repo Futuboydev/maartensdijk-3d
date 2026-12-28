@@ -23,13 +23,11 @@ een geclaimde taak eruit:
   geldbeloningen uit menu's, missies, races, het ringenspel en de trein. Missies en scores mogen als vrijwillige activiteiten
   blijven, zonder toegang te blokkeren. Werk opslag, vertalingen, uitleg en tests bij. Deze wens vervangt de eerdere opdracht
   om geld te verdienen en voertuigen te kopen, ook waar boerderijmissies nog voertuigen als beloning noemen.
-- `Aan het werk` (Codex, branch `codex/koffieplek-20261228`, sinds 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** Plaats de
-  voordeur en het koffiebezoek bij de werkelijke woning op dit door Leendert opgegeven adres, in plaats van bij het verzonnen
-  huisje ten noorden van het dorp. Controleer de juiste gebouwplek en een bereikbare ingang; behoud aanbellen, begroeting,
-  aan tafel zitten, koffie, slagroomgebak en animaties. Verwijder de oude fictieve buitenlocatie en werk kaart, links,
-  botsingen en tests bij. Leendert heeft voor deze specifieke locatie uitdrukkelijk de echte plek gevraagd; dit vervangt
-  voor dit koffiebezoek de eerdere opdracht om een fictieve locatie te gebruiken. Voeg geen andere bewonersgegevens toe.
-
+- `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
+  bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
+  straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
+  koffie, gebak en het interieur blijven verzonnen. Bestanden: `src/koffieplek.js`, `src/koffiehuis.js`, `src/kaart.js`,
+  `test/koffie.mjs`. De gerichte desktop- en telefoonbrowserproeven, bouw en taalcontrole slagen.
 - `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **Ontwikkelomgeving voor voertuigen en het dorp.** Bekijk en test bestaande voertuigen, machines en vliegtuigen in 3D en verken het dorp via een aparte ingang onder /dev/.
 
 - `Afgerond` (Codex, 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Loop 100 meter voor

@@ -2,6 +2,7 @@
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
 import { KaartLand } from './kaartland.js';
 import { getal, t } from './taal.js';
+import { KOFFIEPLEK } from './koffieplek.js';
 
 const $ = (s) => document.querySelector(s),
   graad = Math.PI / 180;
@@ -141,6 +142,7 @@ export class GroteKaart {
     $('#plekken').innerHTML = '';
     $('#spelden').innerHTML = '';
     for (const p of this.plekken()) this.speld(p);
+    this.speld({ ...KOFFIEPLEK, naam: t('Koffie aan de Tolakkerweg') });
     $('#spelden').append(
       ...this.stippen().map((p) => {
         const i = document.createElement('i'),
