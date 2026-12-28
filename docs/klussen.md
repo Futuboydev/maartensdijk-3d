@@ -17,12 +17,14 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Codex, branch `codex/vrije-voertuigkeuze`, sinds 28-12-2026) **Geldsysteem en voertuigshop verwijderen; alles vrij kiezen.** Verwijder geld,
-  prijzen, kopen, bezit en ontgrendelingen als voorwaarde om een voertuig of activiteit te kiezen. Alle voertuigen en
-  werktuigen zijn vanaf het begin vrij beschikbaar, ook bij bestaande opgeslagen spellen. Verwijder de shop en de
-  geldbeloningen uit menu's, missies, races, het ringenspel en de trein. Missies en scores mogen als vrijwillige activiteiten
-  blijven, zonder toegang te blokkeren. Werk opslag, vertalingen, uitleg en tests bij. Deze wens vervangt de eerdere opdracht
-  om geld te verdienen en voertuigen te kopen, ook waar boerderijmissies nog voertuigen als beloning noemen.
+- `Aan het werk` (Codex, branch `codex/sandbox-dorp`, sinds 28-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
+  scores in het gewone spel. Dit vervangt het eerdere verzoek om het geldsysteem te verwijderen. Kies op het startscherm
+  ook Sandbox om alles zonder geld of ontgrendelingen te proberen, los van je gewone opslag.
+  - Een blijvend uitklapbare legenda voor machinebesturing en duidelijke ingangen op straat en op de kaart.
+  - Samen aan de koffietafel, groepschat binnen de kamer, elkaars spelsaldo zien en elkaar met voertuigen kunnen blokkeren.
+  - MDunda voor het kopen van huizen en ander vastgoed en inkomsten uit bezit.
+  - Werken op het industrieterrein bij 1906 Makers van charcuterie, ossenworst en paté produceren.
+  - Een bestuurbare motorfiets en vrachtwagen, met betaalde vrachtritten.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,

@@ -1,5 +1,7 @@
 import { verbeterpunten } from './punten.js';
 import { werktuigen, toonbank } from './werktuigen.js';
+import { machinebediening } from './machinebediening.js';
+import { modelpaneel } from './modelpaneel.js';
 import { Speler } from '../src/speler.js';
 import { CAMERA } from '../src/rit.js';
 import { VORMEN } from '../src/boer.js';
@@ -33,6 +35,8 @@ export async function start(Motor, Rit, EigenFiets) {
   await kaart.decode();
   const R = new Rit({ M, S, kaart, naam: (x, z) => M.naam(x, z) });
   const bank = toonbank(M);
+  const machine = machinebediening(vind('#machineproef'), bank, vind('#speel'));
+  const modelinfo = modelpaneel(vind('#modelgegevens'));
   bedieningsfocus(S, vind('aside'), vind('#knoppen'));
   const hoogte = hoogteknoppen(R.duim, vind('#hoger'), vind('#lager'));
   let fiets,
@@ -87,8 +91,11 @@ export async function start(Motor, Rit, EigenFiets) {
   vind('#camera').onclick = () => camera();
   vind('#rij').onclick = () => camera('achter');
   const zoom = (f) => (bank.actief ? bank.zoom(f) : R.R.schuif(f));
-  vind('#speel').onclick = (e) =>
-    e.target.setAttribute('aria-pressed', String(e.target.getAttribute('aria-pressed') !== 'true'));
+  vind('#speel').onclick = (e) => {
+    const aan = e.target.getAttribute('aria-pressed') !== 'true';
+    if (aan) bank.automatisch();
+    e.target.setAttribute('aria-pressed', String(aan));
+  };
   vind('#plus').onclick = () => zoom(0.85);
   vind('#min').onclick = () => zoom(1 / 0.85);
   doek.onwheel = (e) => {
@@ -108,6 +115,8 @@ export async function start(Motor, Rit, EigenFiets) {
     bericht = 'Laden…';
     keuze = item;
     bank.weg();
+    machine.toon(null);
+    modelinfo.toon(null);
     const voertuig = item.soort in CAMERA;
     for (const id of ['rij', 'camera', 'rond']) vind('#' + id).hidden = !voertuig;
     for (const id of ['draai', 'min', 'plus']) vind('#' + id).hidden = !voertuig && item.soort !== 'werktuig';
@@ -141,6 +150,7 @@ export async function start(Motor, Rit, EigenFiets) {
       }
       if (item.soort === 'werktuig') {
         await bank.zet(item, S);
+        machine.toon(item);
         vind('#knoppen').style.display = 'flex';
       } else if (item.soort === 'fiets') {
         fiets ||= await EigenFiets.laad(M);
@@ -154,6 +164,7 @@ export async function start(Motor, Rit, EigenFiets) {
         hoogte.toon(!!R.v.lucht);
         vind('#knoppen').style.display = 'flex';
       }
+      modelinfo.toon(bank.modelvoertuig || R.v || (S.fiets ? fiets : null));
       M.belVers = true;
       item.knop.setAttribute('aria-pressed', 'true');
       bericht = '';
@@ -227,6 +238,7 @@ export async function start(Motor, Rit, EigenFiets) {
     }
     if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
     else M.teken(S.x, vrij ? y : S.oog + S.h, S.z, S.kijk, S.hoogte, dt);
+    modelinfo.ververs(nu);
     const v = R.v,
       stand = v ? CAMERA[v.soort][R.R.stand[v.soort]] : '';
     const tekst =
