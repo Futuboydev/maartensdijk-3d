@@ -2784,6 +2784,7 @@ function leef(dt) {
         R,
         weg: !!W || KB.binnen || !!huis() || staat !== 'lopen',
         toet: performance.now() < toetTot,
+        saldo: { geld: PR.geld, sandbox },
       }),
       {
         erbij(id) {
