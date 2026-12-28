@@ -5,6 +5,7 @@ import { Hark } from '../src/hark.js';
 import { Pers } from '../src/pers.js';
 import { Kipper } from '../src/kipper.js';
 import { laadModel } from '../src/voertuig.js';
+import { handstand, proefstanden, proefwaarden } from './machineproef.js';
 
 export const werktuigen = [
   ['Maaier', 'maaier', Maaier],
@@ -17,7 +18,7 @@ export const werktuigen = [
 
 export function toonbank(M) {
   const voorraad = new Map();
-  let w, hoek, hoogte, afstand, doel, tijd;
+  let w, hoek, hoogte, afstand, doel, tijd, model, hand;
   return {
     get actief() {
       return !!w;
@@ -37,6 +38,8 @@ export function toonbank(M) {
         voorraad.set(item, nieuw);
       }
       w = voorraad.get(item);
+      model = item.model;
+      hand = null;
       w.verzet({ x: S.x, z: S.z, kijk: S.kijk });
       w.toon(true);
       const geleKipper = w instanceof GeleKipper;
@@ -46,12 +49,25 @@ export function toonbank(M) {
       hoogte = 0.34;
       afstand = item.afstand;
       doel = item.doel;
-      if (w instanceof Hakselaar) Object.assign(w, { draai: 0, pijp: 0, laag: 0, toeren: 0 });
+      if (w instanceof Hakselaar) {
+        Object.assign(w, { draai: 0, pijp: 0, klep: 0.3, laag: 0, toeren: 0 });
+        w.wil.klep = 0.3;
+      }
       tijd = 0;
     },
     weg() {
       w?.toon(false);
       w = null;
+      hand = null;
+    },
+    handmatig(waarden) {
+      if (w && proefstanden(model).length) hand = proefwaarden(model, waarden);
+    },
+    automatisch() {
+      if (hand) tijd = 0;
+      hand = null;
+      if (w instanceof Hakselaar) w.wil.klep = 0.3;
+      if (w instanceof GeleKipper) w.vol = 0;
     },
     draai(a, b) {
       hoek += a;
@@ -63,7 +79,9 @@ export function toonbank(M) {
     beeld(dt, speel) {
       if (speel) tijd += dt;
       const stand = (1 - Math.cos(tijd * 1.35)) / 2;
-      if (w instanceof Hakselaar) {
+      if (hand) {
+        handstand(w, model, hand, dt);
+      } else if (w instanceof Hakselaar) {
         w.wil.pijp = 1.55 * Math.sin(tijd * 0.44);
         w.wil.laag = stand;
         w.wil.toeren = 1;

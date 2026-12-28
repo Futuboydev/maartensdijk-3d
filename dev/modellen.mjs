@@ -2,6 +2,7 @@ import { leesModel, modelLader } from './modelbestand.mjs';
 import assert from 'node:assert/strict';
 import { Group } from 'three';
 import { werktuigen, toonbank } from './werktuigen.js';
+import { proefwaarden } from './machineproef.js';
 
 const L = modelLader();
 const M = { L, leven: [], voertuigen: new Group(), ophoging: () => 0 };
@@ -43,6 +44,40 @@ for (const item of werktuigen) {
   ]) {
     bank.zoom(factor);
     assert.ok(Math.abs(afstand(bank.beeld(0, false)) - grens) < 1e-6);
+  }
+  if (item.model === 'hakselaar') {
+    // De handstand beweegt ook wanneer de automatische animatie stilstaat.
+    bank.handmatig({ pijp: -1000, klep: 100, laag: 100, toeren: 1000 });
+    for (let i = 0; i < 140; i++) bank.beeld(0.05, false);
+    assert.ok(Math.abs(w.pijp + (110 * Math.PI) / 180) < 1e-8);
+    assert.equal(w.klep, 1);
+    assert.equal(w.laag, 1);
+    assert.equal(w.toeren, 1);
+    assert.equal(w.haalt, true);
+    bank.handmatig(proefwaarden(item.model));
+    for (let i = 0; i < 140; i++) bank.beeld(0.05, false);
+    assert.equal(w.pijp, 0);
+    assert.equal(w.klep, 0.3);
+    assert.equal(w.laag, 0);
+    assert.equal(w.toeren, 0);
+    bank.automatisch();
+    for (let i = 0; i < 40; i++) bank.beeld(0.05, true);
+    assert.ok(w.toeren > 0 && w.pijp > 0);
+  }
+  if (item.model === 'gelekipper') {
+    bank.handmatig({ kiep: 100, vol: 65 });
+    bank.beeld(0.05, false);
+    assert.equal(w.kiep, 0.84);
+    assert.equal(w.vol, 0.65);
+    assert.equal(w.vracht.visible, true);
+    assert.equal(w.gelost, 0);
+    assert.equal(w.H.g.visible, false);
+    bank.handmatig({ kiep: -5, vol: NaN });
+    bank.beeld(0.05, false);
+    assert.equal(w.kiep, 0);
+    assert.equal(w.vol, 0);
+    assert.equal(w.vracht.visible, false);
+    bank.automatisch();
   }
   bank.weg();
   assert.equal(bank.actief, false);

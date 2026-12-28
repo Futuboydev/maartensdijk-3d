@@ -75,6 +75,22 @@ try {
       await animatie.click();
       assert.equal(await animatie.getAttribute('aria-pressed'), 'false', naam + ' gepauzeerd');
     }
+    const hand = pagina.locator('#machineproef');
+    assert.equal(await hand.isVisible(), ['Maïshakselaar', 'Gele kipper'].includes(naam), naam + ' handstanden');
+    if (await hand.isVisible()) {
+      // De schuiven zijn rechtstreeks bereikbaar met het toetsenbord.
+      await animatie.click();
+      const schuif = hand.locator('input').first();
+      await schuif.focus();
+      await schuif.press('End');
+      assert.equal(await animatie.getAttribute('aria-pressed'), 'false');
+      assert.equal(await schuif.inputValue(), await schuif.getAttribute('max'));
+      await hand.getByRole('button', { name: 'Beginstand onderdelen' }).click();
+      assert.equal(await schuif.inputValue(), '0');
+      await animatie.click();
+      assert.equal(await animatie.getAttribute('aria-pressed'), 'true');
+      await animatie.click();
+    }
     if (naam === 'Vrij vliegen') {
       await pagina.locator('#hoger').focus();
       await pagina.keyboard.down('Space');

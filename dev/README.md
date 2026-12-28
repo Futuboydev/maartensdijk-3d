@@ -12,6 +12,9 @@ Een andere startplek kiezen herstart het gekozen voertuig. Bij te weinig ruimte 
 
 De keuzelijst gebruikt CAMERA en VORMEN. De parachute heeft een sprong nodig en staat daarom niet los in het menu.
 Gebruik bij de maaier, hark, balenpers, maïshakselaar en beide kippers de knop **Animatie** om de bewegende delen te bekijken.
+Bij de maïshakselaar en gele kipper kun je onder **Onderdelen testen** ook de uitwerppijp, klep, maïsbek, trommels, bak en
+vulling afzonderlijk instellen. Een schuif stopt de automatische animatie; met **Animatie** ga je terug naar de automatische
+demonstratie. De schuiven tonen de handmatige doelstand. De vulling is alleen een voorbeeld en wordt niet gelost.
 Deze demonstratie bewerkt het weiland niet. Verplaats de tijdschuif om het dorp met het echte spellicht van ochtend,
 middag, avond of nacht te bekijken. De klok staat hierbij stil; de spelvoortgang verandert niet. Voor een lichtere weergave kun je
 [de lage stand](http://127.0.0.1:8081/dev/?kwaliteit=laag) openen.

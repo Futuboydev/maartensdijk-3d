@@ -138,6 +138,14 @@
         padding: 8px;
       }
     }
+    #machineproef label {
+      display: block;
+      margin: 8px 0;
+    }
+    #machineproef input {
+      display: block;
+      width: 100%;
+    }
     #punten div {
       display: grid;
       grid-template-columns: 1fr 40px;
@@ -232,6 +240,7 @@
       <button id="openkaart">Dorpskaart openen</button><label for="plek">Startplek</label>
       <select id="plek"></select>
       <div id="lijst"></div>
+      <div id="machineproef" hidden></div>
       <h2>Verbeterpunten</h2>
       <label for="notitie">Wat kan hier beter?</label>
       <input id="notitie" maxlength="90" placeholder="Bijv. zwevende boom" />
