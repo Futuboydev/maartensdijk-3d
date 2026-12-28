@@ -25,5 +25,5 @@ export function losKlaar(w) {
   if (!w?.trekker) return false;
   const [l, r] = naarSchuur(...w.uit(-3.7, 0));
   const richting = Math.sin(w.kijk) * DEUR.u[0] + Math.cos(w.kijk) * DEUR.u[1];
-  return l >= -3.2 && l <= -0.15 && Math.abs(r) <= 0.9 && richting > 0.99;
+  return l >= -8 && l <= 0 && Math.abs(r) <= 3 && richting >= Math.SQRT1_2;
 }
