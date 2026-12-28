@@ -2,8 +2,7 @@
 import { t } from './taal.js';
 import { Koffie } from './koffie.js';
 import { Koffiebeeld } from './koffiebeeld.js';
-import { koffiehuisje } from './koffiebuiten.js';
-import { muur, naarHuis } from './koffieplek.js';
+import { naarHuis } from './koffieplek.js';
 import { laadModel } from './voertuig.js';
 
 const KNOP = {
@@ -20,8 +19,7 @@ export class Koffiehuis {
     Object.assign(this, { M, S, G, op });
     this.K = new Koffie();
     this.keer = 0;
-    this.huis = koffiehuisje(M);
-    M.muurBij = muur;
+    // De echte gevel en botsingen staan al in de gewone wereld.
   }
   get binnen() {
     return this.K.binnen;

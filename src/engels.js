@@ -424,6 +424,7 @@ export const EN = {
   'Kwaak! Dat was de laatste. Je toeter loeit voortaan, en in de vijver bij het Gerard de Witpad is hun grote broer.':
     'Quack! That was the last one. Your horn moos from now on, and their big brother is in the pond by the Gerard de Witpad.',
   // op de koffie
+  'Koffie aan de Tolakkerweg': 'Coffee on Tolakkerweg',
   Aanbellen: 'Ring the bell',
   'Ga aan tafel': 'Sit down',
   'Neem een slok': 'Take a sip',
