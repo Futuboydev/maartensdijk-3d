@@ -15,6 +15,13 @@ export const MISSIE = { balen: 8, geld: 250 },
   SAMEN = 50, // race of ringen via internet
   EERSTE = 150; // eenmalig, voor een parcours dat je wint of een level dat je haalt
 
+export const VASTGOED = [
+  { id: 'dorpswoning', naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000, huur: 250 },
+  { id: 'rijtjeshuis', naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000, huur: 350 },
+  { id: 'vrijstaand', naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000, huur: 750 },
+  { id: 'landhuis', naam: 'Landhuis', buurt: 'Buitengebied', prijs: 150000, huur: 1500 },
+];
+
 export const MISSIES = {
   lopen: { doel: 100, loon: 40 },
   balen: { doel: MISSIE.balen, loon: MISSIE.geld },
@@ -39,6 +46,10 @@ export class Progressie {
         : [],
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
+      vastgoed: Array.isArray(oud?.vastgoed)
+        ? [...new Set(oud.vastgoed.filter((id) => VASTGOED.some((v) => v.id === id)))]
+        : [],
+      laatsteHuur: typeof oud?.laatsteHuur === 'string' ? oud.laatsteHuur : null,
     };
     this.stand = this.staat.stand;
     for (const id of Object.keys(MISSIES)) this.stand[id] = aantal(oud?.stand?.[id]);
@@ -67,6 +78,25 @@ export class Progressie {
     if (!Number.isSafeInteger(bedrag) || bedrag <= 0 || !Number.isSafeInteger(this.geld + bedrag)) return;
     this.staat.geld += bedrag;
     this.bewaarNu();
+  }
+  bezitVastgoed(id) {
+    return this.sandbox || this.staat.vastgoed.includes(id);
+  }
+  koopVastgoed(id) {
+    const v = VASTGOED.find((q) => q.id === id);
+    if (!v || this.staat.vastgoed.includes(id) || (!this.sandbox && this.geld < v.prijs)) return false;
+    if (!this.sandbox) this.staat.geld -= v.prijs;
+    this.staat.vastgoed.push(id);
+    this.bewaarNu();
+    return true;
+  }
+  huurinkomsten(datum = new Date()) {
+    const dag = datum instanceof Date && !Number.isNaN(datum.valueOf()) ? datum.toISOString().slice(0, 10) : null;
+    if (!dag || this.staat.vastgoed.length === 0 || this.staat.laatsteHuur === dag) return 0;
+    const inkomen = this.staat.vastgoed.reduce((som, id) => som + (VASTGOED.find((v) => v.id === id)?.huur ?? 0), 0);
+    this.staat.laatsteHuur = dag;
+    this.verdien(inkomen);
+    return inkomen;
   }
   koop(soort) {
     if (typeof soort !== 'string' || !Object.hasOwn(VOERTUIGEN, soort)) return false;
