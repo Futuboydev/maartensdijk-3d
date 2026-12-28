@@ -4,6 +4,7 @@ import { Group } from 'three';
 import { werktuigen, toonbank } from './werktuigen.js';
 import { proefwaarden } from './machineproef.js';
 import { modelgegevens } from './modelgegevens.js';
+import { controleerKippervorm } from './kippervorm.mjs';
 
 const L = modelLader();
 const M = { L, leven: [], voertuigen: new Group(), ophoging: () => 0 };
@@ -30,6 +31,7 @@ for (const item of werktuigen) {
     assert.equal(eerste.regels.find((r) => r.naam === 'achterwiel').aantal, 2);
   }
   if (item.model === 'gelekipper') {
+    controleerKippervorm(w);
     // De eerste plaatsing bepaalt of de voorbeeldlading getoond wordt.
     bank.beeld(0, false);
     const leeg = modelgegevens(w);

@@ -43,7 +43,9 @@ De controle stopt bij de eerste fout en schrijft niets naar public.
 
 Met `node dev/tabbladen.mjs` controleer je gelijktijdig opslaan en verwijderen in twee tabbladen.
 De opdracht `node dev/test.mjs` test de bediening met vervangers voor motor, rit en fiets.
-Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden.
+Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden. De proef voor de gele kipper
+controleert ook de gele onderwanden en opzetstukken, de ribben, het rode onderstel, de steunpoot en de vier brede banden.
+Dit is een controle van vorm en materiaal, geen vergelijking van foto’s.
 Start voor de echte 3D-proef eerst de werkplaats en voer in een tweede terminal `node dev/dorp.mjs` uit.
 Met `DEV_KWALITEIT=midden node dev/dorp.mjs` doorloop je dezelfde keuzes op stand Normaal. De test meldt per keuze het aantal driehoeken.
 Voer met dezelfde server ook `node dev/oogstbediening.mjs` uit: dit controleert alle oogstschuiven met aanraking,
