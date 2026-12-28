@@ -24,6 +24,12 @@ import { maakOpslag } from '../src/opslag.js';
   assert.deepEqual(JSON.parse(data.get('md_sandbox_progressie')).voertuigen, []);
 }
 
+// ---- rekenen ----
+const opslag = () => {
+  const data = {};
+  return { lees: (k, d) => (k in data ? structuredClone(data[k]) : d), zet: (k, v) => (data[k] = structuredClone(v)) };
+};
+
 // ---- MDunda-vastgoed ----
 {
   const bewaar = opslag();
@@ -42,11 +48,6 @@ import { maakOpslag } from '../src/opslag.js';
   assert.equal(vrij.koopVastgoed('landhuis'), true);
   assert.equal(vrij.geld, 0);
 }
-// ---- rekenen ----
-const opslag = () => {
-  const data = {};
-  return { lees: (k, d) => (k in data ? structuredClone(data[k]) : d), zet: (k, v) => (data[k] = structuredClone(v)) };
-};
 {
   const bewaar = opslag(),
     p = new Progressie({ bewaar });
