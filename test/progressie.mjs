@@ -3,7 +3,7 @@
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VOERTUIGEN } from '../src/progressie.js';
+import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VASTGOED, VOERTUIGEN } from '../src/progressie.js';
 
 import { maakOpslag } from '../src/opslag.js';
 
@@ -24,6 +24,24 @@ import { maakOpslag } from '../src/opslag.js';
   assert.deepEqual(JSON.parse(data.get('md_sandbox_progressie')).voertuigen, []);
 }
 
+// ---- MDunda-vastgoed ----
+{
+  const bewaar = opslag();
+  const p = new Progressie({ bewaar });
+  p.verdien(75000);
+  assert.equal(p.koopVastgoed('vrijstaand'), true);
+  assert.equal(p.koopVastgoed('vrijstaand'), false);
+  assert.equal(p.staat.vastgoed.length, 1);
+  assert.equal(p.huurinkomsten(new Date('2026-12-29T10:00:00Z')), VASTGOED.find((v) => v.id === 'vrijstaand').huur);
+  assert.equal(p.huurinkomsten(new Date('2026-12-29T18:00:00Z')), 0);
+  assert.equal(p.geld, 750);
+  const q = new Progressie({ bewaar });
+  assert.equal(q.staat.vastgoed[0], 'vrijstaand');
+  assert.equal(q.huurinkomsten(new Date('2026-12-30T10:00:00Z')), 750);
+  const vrij = new Progressie({ bewaar: opslag(), sandbox: true });
+  assert.equal(vrij.koopVastgoed('landhuis'), true);
+  assert.equal(vrij.geld, 0);
+}
 // ---- rekenen ----
 const opslag = () => {
   const data = {};
