@@ -1,6 +1,7 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  Sandbox: 'Sandbox',
   'Tijd van de dag': 'Time of day',
   Ochtend: 'Morning',
   Middag: 'Afternoon',
