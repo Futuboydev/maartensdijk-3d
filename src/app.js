@@ -2627,7 +2627,7 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
-    PR = new Progressie({ bewaar, beloonKlus: (...a) => winkel?.beloon(...a) });
+    PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
     try {
       winkel = new Winkel(PR, openVenster, melding);
     } catch (e) {
@@ -2936,7 +2936,7 @@ function leef(dt) {
       else url.searchParams.set('modus', 'sandbox');
       location.href = url.href;
     };
-    if (sandbox) $('#begin .uitleg').textContent = 'Sandbox – aparte spelvoortgang. Vrije voertuigen volgen in de volgende update.';
+    if (sandbox) $('#begin .uitleg').textContent = 'Sandbox – alle voertuigen gratis beschikbaar. Je normale voortgang blijft apart.';
     // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
     setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);

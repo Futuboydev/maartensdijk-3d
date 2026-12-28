@@ -26,7 +26,8 @@ export const MISSIES = {
 const aantal = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
 
 export class Progressie {
-  constructor({ bewaar, beloonKlus = () => {} } = {}) {
+  constructor({ bewaar, sandbox = false, beloonKlus = () => {} } = {}) {
+    this.sandbox = sandbox;
     this.bewaar = bewaar;
     this.beloonKlus = beloonKlus;
     this.betaald = 0;
@@ -51,7 +52,7 @@ export class Progressie {
     return this.staat.geld;
   }
   eigen(soort) {
-    return this.staat.voertuigen.includes(soort);
+    return (this.sandbox && Object.hasOwn(VOERTUIGEN, soort)) || this.staat.voertuigen.includes(soort);
   }
   leenbaar(soort) {
     return soort === 'trekker';
