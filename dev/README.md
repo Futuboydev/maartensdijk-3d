@@ -12,6 +12,13 @@ Een andere startplek kiezen herstart het gekozen voertuig. Bij te weinig ruimte 
 
 De keuzelijst gebruikt CAMERA en VORMEN. De parachute heeft een sprong nodig en staat daarom niet los in het menu.
 Gebruik bij de maaier, hark, balenpers, maïshakselaar en beide kippers de knop **Animatie** om de bewegende delen te bekijken.
+Bij de maïshakselaar en gele kipper kun je onder **Onderdelen testen** ook de uitwerppijp, klep, maïsbek, trommels, bak en
+vulling afzonderlijk instellen. Een schuif stopt de automatische animatie; met **Animatie** ga je terug naar de automatische
+demonstratie. De schuiven tonen de handmatige doelstand. De vulling is alleen een voorbeeld en wordt niet gelost.
+Bij een gekozen voertuig, fiets of werktuig toont **Modelgegevens** hoeveel modeldriehoeken en losse delen nu ingeschakeld zijn.
+Klap het overzicht open voor de aantallen per modeldeel, bijvoorbeeld de vier trommels of vier kipperwielen.
+De getallen tellen herhaalde onderdelen mee; schaduw, effecten en het dorp tellen niet mee. De voorbeeldvulling telt
+alleen mee als die zichtbaar is. Delen buiten de camera tellen wel mee. Dit is geen FPS-meting of telling van de tekenopdrachten.
 Deze demonstratie bewerkt het weiland niet. Verplaats de tijdschuif om het dorp met het echte spellicht van ochtend,
 middag, avond of nacht te bekijken. De klok staat hierbij stil; de spelvoortgang verandert niet. Voor een lichtere weergave kun je
 [de lage stand](http://127.0.0.1:8081/dev/?kwaliteit=laag) openen.
@@ -36,7 +43,11 @@ De controle stopt bij de eerste fout en schrijft niets naar public.
 
 Met `node dev/tabbladen.mjs` controleer je gelijktijdig opslaan en verwijderen in twee tabbladen.
 De opdracht `node dev/test.mjs` test de bediening met vervangers voor motor, rit en fiets.
-Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden.
+Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden. De proef voor de gele kipper
+controleert ook de gele onderwanden en opzetstukken, de ribben, het rode onderstel, de steunpoot en de vier brede banden.
+Dit is een controle van vorm en materiaal, geen vergelijking van foto’s.
 Start voor de echte 3D-proef eerst de werkplaats en voer in een tweede terminal `node dev/dorp.mjs` uit.
 Met `DEV_KWALITEIT=midden node dev/dorp.mjs` doorloop je dezelfde keuzes op stand Normaal. De test meldt per keuze het aantal driehoeken.
+Voer met dezelfde server ook `node dev/oogstbediening.mjs` uit: dit controleert alle oogstschuiven met aanraking,
+terugkeren naar beide machines en behoud van een bestaande spelstand op een nagebootste telefoon.
 Controleer ook zelf dat de wielen of rotors bewegen, de camera om het model draait en de seizoenen zichtbaar wisselen.

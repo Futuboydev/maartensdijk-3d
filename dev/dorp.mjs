@@ -75,6 +75,43 @@ try {
       await animatie.click();
       assert.equal(await animatie.getAttribute('aria-pressed'), 'false', naam + ' gepauzeerd');
     }
+    const model = pagina.locator('#modelgegevens');
+    if (['Lopen', 'Vrij vliegen'].includes(naam)) {
+      assert.equal(await model.isVisible(), false, naam + ' geen model');
+    } else {
+      await model.waitFor({ state: 'visible' });
+      await pagina.waitForFunction(() => /^[1-9]/.test(document.querySelector('#modeltotaal').textContent));
+      if (naam === 'Maïshakselaar' || naam === 'Gele kipper') {
+        await model.locator('summary').click();
+        const getal = naam === 'Maïshakselaar' ? '20.816 driehoeken' : '11.570 driehoeken';
+        await pagina.waitForFunction((t) => document.querySelector('#modeltotaal').textContent === t, getal);
+        const rij = model.locator('tbody tr', { hasText: naam === 'Maïshakselaar' ? 'trommel' : 'karwiel' });
+        assert.equal(await rij.locator('td').nth(1).textContent(), '4');
+        await model.locator('summary').click();
+      }
+    }
+    const hand = pagina.locator('#machineproef');
+    assert.equal(await hand.isVisible(), ['Maïshakselaar', 'Gele kipper'].includes(naam), naam + ' handstanden');
+    if (await hand.isVisible()) {
+      // De schuiven zijn rechtstreeks bereikbaar met het toetsenbord.
+      await animatie.click();
+      const schuif = hand.locator('input').first();
+      await schuif.focus();
+      await schuif.press('End');
+      assert.equal(await animatie.getAttribute('aria-pressed'), 'false');
+      assert.equal(await schuif.inputValue(), await schuif.getAttribute('max'));
+      if (naam === 'Gele kipper') {
+        await hand.locator('input[name="vol"]').fill('100');
+        await pagina.waitForFunction(() => document.querySelector('#modeltotaal').textContent === '13.052 driehoeken');
+      }
+      await hand.getByRole('button', { name: 'Beginstand onderdelen' }).click();
+      if (naam === 'Gele kipper')
+        await pagina.waitForFunction(() => document.querySelector('#modeltotaal').textContent === '11.570 driehoeken');
+      assert.equal(await schuif.inputValue(), '0');
+      await animatie.click();
+      assert.equal(await animatie.getAttribute('aria-pressed'), 'true');
+      await animatie.click();
+    }
     if (naam === 'Vrij vliegen') {
       await pagina.locator('#hoger').focus();
       await pagina.keyboard.down('Space');
