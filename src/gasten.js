@@ -1,5 +1,5 @@
 // De andere spelers in beeld: te voet, op de fiets en in elk voertuig, met een naambordje erboven.
-// Ze staan niet in de weg: je kunt door elkaar heen lopen en rijden, want op afstand klopt een botsing nooit precies.
+// Grondspelers blokkeren elkaar lokaal via de bestaande botsingscontrole van de motor.
 import * as T from 'three';
 import { Schaduwen } from './verkeer.js';
 import { MAAT, LUCHT, Medespeler } from './medespeler.js';
@@ -151,6 +151,22 @@ export class Gasten {
     return [...this.G]
       .filter(([, g]) => g.v)
       .map(([id, { soort, x, y, z, vaart, toeter }]) => ({ id: 'g' + id, soort, x, y, z, v: vaart, toeter }));
+  }
+  /** Lokale botsing met een zichtbare medespeler; geen botsingen door verdiepingen of in gebouwen. */
+  raak(x, z, h) {
+    if (this.verstopt) return null;
+    for (const g of this.G.values()) {
+      const maat = MAAT[g.soort];
+      if (!maat || !g.v?.g.visible || !Number.isFinite(g.x) || !Number.isFinite(g.z) || Math.abs((g.y || 0) - h) > 1.5)
+        continue;
+      const dx = x - g.x,
+        dz = z - g.z,
+        s = Math.sin(g.kijk),
+        c = Math.cos(g.kijk);
+      if (Math.abs(dx * c - dz * s) < maat[1] / 2 && Math.abs(dx * s + dz * c) < maat[0] / 2)
+        return { kijk: g.kijk, v: 0 };
+    }
+    return null;
   }
   /** wie op de grond rijdt of loopt: het verkeer hoort voor hem te remmen */
   hindernissen() {

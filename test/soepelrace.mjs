@@ -6,7 +6,7 @@ import { Race } from '../src/race.js';
 import { auto, dek, mens, vast, wegen } from './coureur.mjs';
 
 const DT = 1 / 60;
-function meet(n, { hulp = true, lui = false } = {}) {
+function meet(n, { hulp = true, lui = false, start = 5 } = {}) {
   const log = { hap: 0, ruk: 0, stuur: 0, stil: 0, klap: 0, terug: 0, beelden: 0 },
     race = new Race(
       {
@@ -25,7 +25,7 @@ function meet(n, { hulp = true, lui = false } = {}) {
       { dek: () => dek, verkeer: () => [] },
     ),
     a = auto(race),
-    p = race.begin(n, wegen, 5);
+    p = race.begin(n, wegen, start);
   a.neerzetten(p.x, p.z, p.kijk, p.y);
   a.turbo = 0.5;
   a.hulp = hulp ? (v) => race.hulp(v) : null;
@@ -55,19 +55,27 @@ function meet(n, { hulp = true, lui = false } = {}) {
   return log;
 }
 
+/** zonder rijhulp raakt hij vaak de kant, en dan loopt elke rit anders: daarom het gemiddelde van vier startplaatsen */
+function gemiddeld(n) {
+  const L = [5, 4, 3, 2].map((start) => meet(n, { hulp: false, start })),
+    uit = { uitslag: L.every((q) => q.uitslag) && L[0].uitslag };
+  for (const k of ['hap', 'ruk', 'stuur', 'klap', 'stil', 'terug']) uit[k] = L.reduce((a, q) => a + q[k], 0) / L.length;
+  return uit;
+}
+
 let lui = 0;
 BANEN.forEach((b, n) => {
   if (b.soort || b.a27) return;
   const u = meet(n),
-    zonder = meet(n, { hulp: false }),
+    zonder = gemiddeld(n),
     niets = meet(n, { lui: true });
   for (const [wie, q, meer] of [
     ['met rijhulp', u, 1],
     ['zonder rijhulp', zonder, 5],
   ]) {
     console.log(
-      `${b.naam}, ${wie}: plaats ${q.uitslag?.plaats}, per minuut ${q.hap} haperingen, ${q.ruk} rukken, ` +
-        `${q.stuur} in het sturen, ${q.klap} klappen, ${q.stil.toFixed(1)} s stil`,
+      `${b.naam}, ${wie}: plaats ${q.uitslag?.plaats}, per minuut ${Math.round(q.hap)} haperingen, ${Math.round(q.ruk)} rukken, ` +
+        `${Math.round(q.stuur)} in het sturen, ${Math.round(q.klap)} klappen, ${q.stil.toFixed(1)} s stil`,
     );
     assert.ok(q.uitslag, 'Komt niet rond');
     assert.ok(q.hap <= 15 * meer && q.ruk <= 30 * meer && q.stuur <= 10 * meer, 'Rijdt schokkerig');

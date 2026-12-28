@@ -5,6 +5,27 @@ import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VOERTUIGEN } from '../src/progressie.js';
 
+import { maakOpslag } from '../src/opslag.js';
+
+// Beide modi delen dezelfde browser, maar nooit hun voortgang.
+{
+  const data = new Map();
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const normaal = maakOpslag(false, storage),
+    vrij = maakOpslag(true, storage);
+  const p = new Progressie({ bewaar: normaal }),
+    q = new Progressie({ bewaar: vrij, sandbox: true });
+  p.verdien(180);
+  assert.ok(p.koop('auto'));
+  q.verdien(999);
+  assert.ok(q.mag('f35'));
+  assert.equal(new Progressie({ bewaar: maakOpslag(false, storage) }).geld, 0);
+  assert.equal(new Progressie({ bewaar: maakOpslag(false, storage) }).mag('f35'), false);
+  assert.equal(new Progressie({ bewaar: maakOpslag(true, storage), sandbox: true }).geld, 999);
+  assert.equal(JSON.parse(data.get('md_progressie')).voertuigen[0], 'auto');
+  assert.deepEqual(JSON.parse(data.get('md_sandbox_progressie')).voertuigen, []);
+}
+
 // ---- rekenen ----
 const opslag = () => {
   const data = {};

@@ -133,6 +133,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `schuurvorm.js`             | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                             |
 | `schuurbeeld.js`            | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                  |
 | `schuurbezoek.js`           | In en uit lopen, de knop en het geluid van de schuur                                                               |
+| `stal.js`                   | De melkstal: waar je loopt, elke koe op haar plek, schoonmaken, melken en wisselen; weet niets van beeld of geluid |
+| `stalvorm.js`               | De put, hekken, melkglazen, tank en het melkstel als vormen                                                        |
+| `stalbeeld.js`              | De melkstal in beeld: lampen, lopende koeien, melk in het glas (`Motor.zaal`)                                      |
+| `stalbezoek.js`             | In en uit lopen, de knop en het geluid van de melkstal                                                             |
 | `klas.js`                   | Een klaslokaal in de Kingschool: waar je loopt, de rekenles en wat je er doet; weet niets van beeld of geluid      |
 | `klasvorm.js`               | Tafels, stoelen, kasten, aquarium en de rest van het lokaal als vormen                                             |
 | `klasplaat.js`              | Wat er op het digibord, de tekeningen en de wereldbol staat, getekend op een doek                                  |
@@ -242,7 +246,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                           |
 | `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                  |
 | `zuidrand.py`                        | De vijver, de paardenbak en de longeerbak aan de zuidrand, met de hand van de luchtfoto         |
-| `voortuin.py`                        | De voortuin van de bungalow aan de Tolakkerweg, met de hand ingetekend                          |
+| `voortuin.py`                        | Tuinen die met de hand zijn ingetekend, naar luchtfoto en zicht vanaf de straat                 |
 | `nagekeken.py`                       | Gebouwen die in de open data ontbreken of de verkeerde vorm hebben: schuurtjes, aanbouwen, silo |
 | `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken               |
 | `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                                    |
@@ -345,7 +349,7 @@ Een huis aanpassen gaat zo:
   komt in `src/engels.js`.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
-- `node test/voortuin.mjs` kijkt of de oprit en het pad van de bungalow aan de Tolakkerweg vrij zijn en het muurtje dicht is.
+- `node test/voortuin.mjs` kijkt of bij de ingetekende tuinen de oprit en het pad vrij zijn en het muurtje of hek dicht is.
 - `node test/rotonde.mjs` speelt een kwartier verkeer op de Tolakkerweg na. Met `beeld` erachter maakt hij beelden in
   `werk/rotonde_*.jpg`.
 - `node test/maaien.mjs` maait met de maaier een baan en het hele weiland, en koppelt hem daarna aan en af als bezoeker. Met
@@ -369,6 +373,8 @@ Een huis aanpassen gaat zo:
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
 - `node test/koffie.mjs` belt aan bij het koffiehuisje, drinkt koffie, eet gebak en loopt weer naar buiten. Beelden in `werk/koffie_*.jpg`.
+- `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
+  erachter komen er beelden in `werk/koeienstal_*.jpg`.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
 - `node test/klas.mjs` loopt het klaslokaal in, maakt de rekenles, luidt de bel, voert de vissen en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
@@ -499,8 +505,9 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 3. **Noteren.** Zet je taak op `Afgerond`. Hoort er een issue bij, zet dan `Closes #nummer` in de pull request.
    Dat is Engels, want alleen dan sluit GitHub het issue vanzelf.
 4. **Wachten op groen.** Voeg niets samen zolang een controle op GitHub loopt of rood is, of een vraag nog openstaat.
-5. **Toestemming.** Een agent voegt pas samen als een mens dat voor deze pull request heeft gezegd. Alleen een pull
-   request die niets anders doet dan een taak toevoegen, claimen of teruggeven, mag hij zelf samenvoegen als alles groen is.
+5. **Toestemming.** Leendert heeft op 28-12-2026 doorlopende toestemming gegeven: voeg afgeronde pull requests zelf
+   samen zodra de controles groen zijn, de taak klaar is en er geen openstaande vragen of conflicten zijn. Er is geen
+   aparte toestemming per pull request nodig. De eerdere stappen, inclusief de tests, blijven gelden.
 6. **Samenvoegen** met een merge commit: `Voeg pull request #nummer samen voor onderwerp`. Nooit rechtstreeks naar `main`
    pushen en `main` nooit overschrijven.
 7. **Nakijken.** Kijk of `main` klopt en de site online nog start. Is er iets stuk, draai de samenvoeging dan terug met een

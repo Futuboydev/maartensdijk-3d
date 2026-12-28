@@ -1,7 +1,17 @@
 // De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan.
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
 import { KaartLand } from './kaartland.js';
+import { LOSPLEK } from './baalopslag.js';
+import { KIJK as SCHUURKIJK } from './schuur.js';
 import { getal, t } from './taal.js';
+import { KOFFIEPLEK } from './koffieplek.js';
+
+import { DEUR as INGANG0 } from './stal.js';
+import { DEUR as INGANG1 } from './klas.js';
+import { DEUR as INGANG2 } from './sporthal.js';
+import { DEUR as INGANG3 } from './brandweer.js';
+import { DEUR as INGANG4 } from './kantine.js';
+import { DEUR as INGANG5 } from './maartenskerk.js';
 
 const $ = (s) => document.querySelector(s),
   graad = Math.PI / 180;
@@ -141,6 +151,23 @@ export class GroteKaart {
     $('#plekken').innerHTML = '';
     $('#spelden').innerHTML = '';
     for (const p of this.plekken()) this.speld(p);
+    this.speld({ ...KOFFIEPLEK, naam: t('Koffie aan de Tolakkerweg'), ingang: true });
+    for (const [deur, naam] of [
+      [INGANG0, 'Melkstal'],
+      [INGANG1, 'Kingschool'],
+      [INGANG2, 'Sporthal De Vierstee'],
+      [INGANG3, 'Brandweerkazerne'],
+      [INGANG4, 'Voetbalkantine'],
+      [INGANG5, 'Sint-Maartenskerk'],
+    ]) {
+      this.speld({
+        naam: t(naam),
+        ingang: true,
+        x: deur.x - 2 * deur.u[0],
+        y: -deur.z + 2 * deur.u[1],
+        k: -Math.atan2(-deur.u[0], -deur.u[1]) / graad,
+      });
+    }
     $('#spelden').append(
       ...this.stippen().map((p) => {
         const i = document.createElement('i'),
@@ -150,6 +177,13 @@ export class GroteKaart {
         return i;
       }),
     );
+    this.speld({
+      naam: t('Groene schuur – balen lossen'),
+      ingang: true,
+      x: LOSPLEK.x - 4 * LOSPLEK.u[0],
+      y: -LOSPLEK.z + 4 * LOSPLEK.u[1],
+      k: -SCHUURKIJK / graad,
+    });
     this.toonVenster(this.venster);
     this.zacht(true);
     $('#kaart aside').scrollTop = 0;
@@ -167,7 +201,7 @@ export class GroteKaart {
       b = document.createElement('button');
     b.className = 'wijzer';
     b.innerHTML = `<span></span><span>${this.afstand(p)}</span>`;
-    b.firstChild.textContent = p.naam;
+    b.firstChild.textContent = p.ingang ? '🚪 ' + p.naam : p.naam;
     b.onclick = (e) => this.ga(p, e.detail > 0);
     li.append(b);
     $('#plekken').append(li);
@@ -175,7 +209,14 @@ export class GroteKaart {
       [x, y] = this.punt(p.x, p.y);
     s.style.left = x + 'px';
     s.style.top = y + 'px';
-    s.title = p.naam;
+    s.title = p.ingang ? '🚪 ' + p.naam : p.naam;
+    if (p.ingang) {
+      s.textContent = '🚪';
+      s.style.backgroundColor = '#fff';
+      s.style.fontSize = '16px';
+      s.style.lineHeight = '1';
+      s.style.width = s.style.height = '24px';
+    }
     // Elke speld is ook via het bijbehorende bord bereikbaar.
     s.tabIndex = -1;
     s.setAttribute('aria-label', p.naam);

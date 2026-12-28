@@ -1,3 +1,4 @@
+import { maakOpslag } from './opslag.js';
 import { Motor, STAND } from './motor.js';
 import { Speler } from './speler.js';
 import { Geluid } from './geluid.js';
@@ -43,6 +44,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
+import { Stalbezoek } from './stalbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
@@ -51,6 +53,7 @@ import { Torenbezoek } from './torenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
+import { Groepschat } from './groepschat.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
 import { Neerslag } from './neerslag.js';
@@ -71,22 +74,9 @@ const $ = (s) => document.querySelector(s),
   body = document.body,
   tik = matchMedia('(pointer:coarse)').matches,
   rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
 const graad = Math.PI / 180,
-  bewaar = {
-    lees(k, d) {
-      try {
-        const v = localStorage.getItem('md_' + k);
-        return v === null ? d : JSON.parse(v);
-      } catch {
-        return d;
-      }
-    },
-    zet(k, v) {
-      try {
-        localStorage.setItem('md_' + k, JSON.stringify(v));
-      } catch {}
-    },
-  };
+  bewaar = maakOpslag(sandbox);
 const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
 let M,
   S,
@@ -494,14 +484,27 @@ HULP.samen = [
   ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
 ];
 HULP.samenPad = HULP.samen;
-let hulpT = 0;
+let hulpOpen = true;
 function rijhulp(soort) {
   const h = $('#rijhulp');
-  clearTimeout(hulpT);
   h.hidden = !soort;
   if (!soort) return;
-  h.replaceChildren(
-    ...HULP[soort + (pad ? 'Pad' : '')].map(([k, w]) => {
+  const details = document.createElement('details'),
+    kop = document.createElement('summary'),
+    lijst = document.createElement('div');
+  details.open = hulpOpen;
+  kop.textContent = document.documentElement.lang === 'en' ? 'Controls' : 'Besturing';
+  kop.style.cursor = 'pointer';
+  kop.style.pointerEvents = 'auto';
+  kop.style.fontWeight = '700';
+  lijst.style.maxHeight = '35dvh';
+  lijst.style.overflowY = 'auto';
+  lijst.style.pointerEvents = 'auto';
+  details.addEventListener('toggle', () => {
+    if (details.isConnected) hulpOpen = details.open;
+  });
+  lijst.append(
+    ...(HULP[soort + (pad ? 'Pad' : '')] || []).map(([k, w]) => {
       const p = document.createElement('p'),
         b = document.createElement('kbd');
       b.textContent = t(k);
@@ -509,7 +512,8 @@ function rijhulp(soort) {
       return p;
     }),
   );
-  hulpT = setTimeout(() => (h.hidden = true), 14000);
+  details.append(kop, lijst);
+  h.replaceChildren(details);
 }
 function toonRit() {
   const s = R?.v?.soort,
@@ -1101,6 +1105,7 @@ function huizenAan() {
     };
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'));
+  erbij(Stalbezoek, $('#k_stal'));
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
   erbij(Brandweerbezoek, $('#k_brandweer'));
@@ -1204,13 +1209,26 @@ async function raceBegin(n, samen = false) {
   SM.race.roep(SM.id, n, performance.now());
   await samenNaar(n);
 }
+/**
+ * Wacht tot er n beelden getekend zijn: de eerste met een nieuw voertuig duren op een trage computer soms seconden. Staat het
+ * tabblad op de achtergrond, dan komen er geen beelden, en is het na anderhalve seconde ook goed.
+ */
+const getekend = (n) =>
+  new Promise((klaar) => {
+    const beeld = () => (n-- > 0 ? requestAnimationFrame(beeld) : klaar());
+    setTimeout(klaar, 1500);
+    beeld();
+  });
 /** naar de start van een race of ringenspel via internet; lukt dat niet, dan hoeven de anderen niet te wachten */
 async function samenNaar(n) {
   const { race } = SM,
+    { ik } = race,
     ring = n >= RINGEN;
   if (n === VOETBAL) {
     const baas = race.ik[0];
     await wedstrijd('samen', { tel: () => race.tel(performance.now()), opkomst: () => race.opkomst, baas });
+    if (BAL?.baas === baas) await getekend(3);
+    if (race.ik !== ik) return;
     return BAL?.baas === baas ? race.staat() : race.stop();
   }
   await (ring ? ringNaar : raceNaar)(ring ? n - RINGEN : n, {
@@ -1226,7 +1244,12 @@ async function samenNaar(n) {
           return { s: a.ver, klaar: a.tijd, x: g?.x ?? 1e6, z: g?.z ?? 1e6 };
         }),
   });
-  if (ring ? RG.aan && RG.samen : RC.aan && RC.samen) race.staat();
+  const doet = () => (ring ? RG.aan && RG.samen : RC.aan && RC.samen);
+  // pas klaar als het eerste beeld er is: anders is het aftellen al voorbij voor je iets ziet
+  if (doet()) await getekend(3);
+  // intussen kan er al een andere race begonnen zijn
+  if (race.ik !== ik) return;
+  if (doet()) race.staat();
   else race.stop();
 }
 /** wie er meedeed, op volgorde, voor de uitslag */
@@ -1328,7 +1351,7 @@ async function raceNaar(n, samen = null) {
   S.stop();
   waas();
   M.belVers = true;
-  $('#rijhulp').hidden = true;
+  rijhulp(R.v?.soort);
   RZ.begin();
   RZ.toon(RC);
   doek.focus();
@@ -2591,9 +2614,53 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
-    PR = new Progressie({ bewaar, beloonKlus: (...a) => winkel?.beloon(...a) });
+    PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
     try {
       winkel = new Winkel(PR, openVenster, melding);
+      // MDunda: catalogus met fictieve spelprijzen; kopen volgt afzonderlijk.
+      const vastgoed = document.createElement('dialog');
+      vastgoed.setAttribute('aria-label', 'MDunda vastgoed');
+      const kop = document.createElement('header'),
+        titel = document.createElement('h2'),
+        dicht = document.createElement('button');
+      titel.textContent = 'MDunda – Vastgoed';
+      dicht.className = 'kaal';
+      dicht.textContent = 'Sluiten';
+      dicht.onclick = () => vastgoed.close();
+      kop.append(titel, dicht);
+      const saldo = document.createElement('p'),
+        uitleg = document.createElement('p'),
+        lijst = document.createElement('div');
+      uitleg.textContent = 'Fictieve woningen en spelprijzen. Kopen en verhuren volgen in een volgende update.';
+      const aanbod = [
+        ['Dorpswoning', 'Dorpsweg', 25000],
+        ['Rijtjeshuis', 'Tolakkerweg', 35000],
+        ['Vrijstaande woning', 'Maartensdijk', 75000],
+        ['Landhuis', 'Buitengebied', 150000],
+      ];
+      for (const [naam, buurt, prijs] of aanbod) {
+        const kaart = document.createElement('section'),
+          h = document.createElement('h3'),
+          p = document.createElement('p');
+        h.textContent = naam;
+        p.textContent = buurt + ' · €' + prijs.toLocaleString('nl-NL') + ' · Beschikbaar';
+        kaart.append(h, p);
+        lijst.append(kaart);
+      }
+      const bezit = document.createElement('p');
+      bezit.textContent = 'Mijn vastgoed: nog geen woningen in bezit.';
+      vastgoed.append(kop, saldo, uitleg, lijst, bezit);
+      document.body.append(vastgoed);
+      const md = document.createElement('button');
+      md.className = 'kaal';
+      md.textContent = 'MDunda – Vastgoed';
+      md.setAttribute('aria-haspopup', 'dialog');
+      $('#shopknop').after(md);
+      md.onclick = () => {
+        saldo.textContent = sandbox ? 'Sandbox – vrije verkenning' : 'Saldo: €' + PR.geld.toLocaleString('nl-NL');
+        $('#menu').close();
+        openVenster(vastgoed);
+      };
     } catch (e) {
       $('#shopknop').hidden = true;
       console.warn('Winkel niet geladen', e);
@@ -2751,6 +2818,10 @@ function leef(dt) {
       },
     });
     // de test zoekt met window.__samen op een eigen server
+    const chat = new Groepschat(
+      () => SM,
+      (id) => t(KLEUREN[id][0]),
+    );
     SM = new Samenspel(
       M,
       $('#bordjes'),
@@ -2760,6 +2831,7 @@ function leef(dt) {
         R,
         weg: !!W || KB.binnen || !!huis() || staat !== 'lopen',
         toet: performance.now() < toetTot,
+        saldo: { geld: PR.geld, sandbox },
       }),
       {
         erbij(id) {
@@ -2777,8 +2849,10 @@ function leef(dt) {
         },
         anders() {
           SV.bij();
+          chat.bij();
           autoKleur();
         },
+        chat: (id, tekst) => chat.ontvang(id, tekst),
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
@@ -2812,6 +2886,7 @@ function leef(dt) {
       afst: (p) => K.afstand({ x: p.x, y: -p.z }),
       naar: naarSpeler,
       binnen() {
+        chat.bij();
         autoKleur();
         if (staat !== 'begin') return;
         SM.volg = SM.id > 0;
@@ -2891,6 +2966,18 @@ function leef(dt) {
     b.disabled = false;
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
+    const modus = $('#modusknop');
+    modus.disabled = false;
+    modus.textContent = sandbox ? 'Normaal spel' : 'Sandbox';
+    modus.onclick = () => {
+      const url = new URL(location.href);
+      if (sandbox) url.searchParams.delete('modus');
+      else url.searchParams.set('modus', 'sandbox');
+      location.href = url.href;
+    };
+    if (sandbox)
+      $('#begin .uitleg').textContent =
+        'Sandbox – alle voertuigen gratis beschikbaar. Je normale voortgang blijft apart.';
     // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
     setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
@@ -2953,6 +3040,9 @@ function leef(dt) {
       },
       get BW() {
         return HZ.find((h) => h instanceof Brandweerbezoek);
+      },
+      get ST() {
+        return HZ.find((h) => h instanceof Stalbezoek);
       },
       get SH() {
         return HZ.find((h) => h instanceof Sporthalbezoek);

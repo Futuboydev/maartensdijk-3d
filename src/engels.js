@@ -382,6 +382,25 @@ export const EN = {
   'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  // de melkstal
+  'Maak het uier schoon': 'Clean the udder',
+  'Hang het melkstel eraan': 'Attach the milking cups',
+  'Tap een glas melk': 'Pour a glass of milk',
+  'Nieuwe melkronde': 'New milking round',
+  'Schoon! De lamp wordt oranje: hang nu het melkstel eraan.':
+    'Clean! The light turns orange: now attach the milking cups.',
+  'Vers uit de tank. Je hebt nu een melksnor.': 'Fresh from the tank. You now have a milk moustache.',
+  'De koeien staan weer klaar.': 'The cows are ready again.',
+  'De melkstal. Loop de put in en melk alle {0} koeien. Een rode lamp betekent: eerst schoonmaken.':
+    'The milking parlour. Walk into the pit and milk all {0} cows. A red light means: clean first.',
+  'Ze trapt het melkstel eraf! Hang het er weer aan.': 'She kicks off the milking cups! Put them back on.',
+  'Nog een koe.': 'One more cow.',
+  'Nog {0} koeien.': '{0} more cows.',
+  'Loop door de grote groene deuren de melkstal in.': 'Walk through the big green doors into the milking parlour.',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Je snelste tijd!':
+    'All cows milked: {0} litres in {1} seconds. Your fastest time!',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Goed gedaan!':
+    'All cows milked: {0} litres in {1} seconds. Well done!',
   // geheim, zie grapjes.js
   VERBODEN: 'FORBIDDEN',
   'DIT BORD TE LEZEN': 'TO READ THIS SIGN',
@@ -405,6 +424,7 @@ export const EN = {
   'Kwaak! Dat was de laatste. Je toeter loeit voortaan, en in de vijver bij het Gerard de Witpad is hun grote broer.':
     'Quack! That was the last one. Your horn moos from now on, and their big brother is in the pond by the Gerard de Witpad.',
   // op de koffie
+  'Koffie aan de Tolakkerweg': 'Coffee on Tolakkerweg',
   Aanbellen: 'Ring the bell',
   'Ga aan tafel': 'Sit down',
   'Neem een slok': 'Take a sip',
@@ -839,6 +859,19 @@ export const EN = {
   'Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.':
     'No bale within reach here. Stop with the crane close to one, on the left or right.',
   'Verder ligt hier niets. Rijd naar de volgende baal.': 'Nothing else here. Drive on to the next bale.',
+  'Wagen vol! Volg het groene schuuricoon en zet de achterkant van de wagen recht voor de grote deuren.':
+    'Trailer full! Follow the green barn icon and line the rear of the trailer up with the large doors.',
+  'De opslag in de schuur is vol. Deze lading past er niet meer bij.':
+    'The barn storage is full; this load will not fit.',
+  'In de schuur: {0} afgeleverd, nog {1} in het land.': 'In the barn: {0} delivered, {1} still in the field.',
+  '{0} balen buiten gelost. Alleen lossen bij de schuurdeur telt voor de missie.':
+    '{0} bales unloaded outside. Only unloading at the barn door counts for the mission.',
+  'Los nu met Q / LB of de vloerknop': 'Unload now using Q / LB or the floor button',
+  'Zet de achterkant voor de schuurdeur': 'Line up the rear with the barn door',
+  'Groene schuur – balen lossen': 'Green barn – unload bales',
+  'Groene schuur: {0} m': 'Green barn: {0} m',
+  'Laad balen (gele stippen)': 'Load bales (yellow dots)',
+  'Binnen: {0}/8 · {1}': 'Inside: {0}/8 · {1}',
   'De wagen is vol. Breng de balen naar de groene schuur en kiep ze daar.':
     'The trailer is full. Take the bales to the green barn and tip them out there.',
   'De kraan stopt na deze baal.': 'The crane stops after this bale.',

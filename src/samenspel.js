@@ -17,6 +17,7 @@ export class Samenspel {
     this.gasten = new Gasten(M, vak);
     this.race = new SamenRace(seintjes.race || {}, (id) => this.gasten.G.get(id)?.volger.doel);
     this.T = 0;
+    this.saldi = new Map();
     this.lijn = new Verbinding(
       {
         stand: (id, s) => {
@@ -31,7 +32,10 @@ export class Samenspel {
         bal: (id, b) => this.seintjes.bal?.(id, b),
         balen: (id, b) => this.seintjes.balen?.(id, b),
         land: (id, b) => this.seintjes.land?.(id, b),
+        chat: (id, b) => this.seintjes.chat?.(id, b),
+        saldo: (id, b) => this.saldi.set(id, b),
         weg: (id) => {
+          this.saldi.delete(id);
           this.race.eraf(id);
           this.gasten.weg(id);
           this.seintjes.eraf?.(id);
@@ -41,11 +45,13 @@ export class Samenspel {
         hart: () => {
           this.stuur();
           this.post();
+          this.lijn.stuurSaldo(this.lees().saldo);
           this.seintjes.hart?.();
           this.seintjes.anders?.();
         },
         eind: (reden) => {
           this.race.leeg();
+          this.saldi.clear();
           this.gasten.leeg();
           this.seintjes.eind?.(reden);
           this.seintjes.anders?.();
@@ -64,11 +70,13 @@ export class Samenspel {
     return this.lijn.id;
   }
   maak() {
+    this.saldi.clear();
     this.gasten.leeg();
     this.race.leeg();
     return this.lijn.maak();
   }
   kom(code) {
+    this.saldi.clear();
     this.gasten.leeg();
     this.race.leeg();
     return this.lijn.kom(code);
@@ -76,13 +84,22 @@ export class Samenspel {
   stop() {
     this.lijn.sluit();
     this.race.leeg();
+    this.saldi.clear();
     this.gasten.leeg();
     this.seintjes.anders?.();
   }
   /** iedereen in de kamer, jij eerst */
   get spelers() {
     if (!this.aan) return [];
-    const maak = (id, g) => ({ id, naam: KLEUREN[id][0], kleur: KLEUREN[id][1], x: g?.x, z: g?.z, soort: g?.soort });
+    const maak = (id, g) => ({
+      id,
+      naam: KLEUREN[id][0],
+      kleur: KLEUREN[id][1],
+      x: g?.x,
+      z: g?.z,
+      soort: g?.soort,
+      saldo: id === this.id ? this.lees().saldo : this.saldi.get(id),
+    });
     return [maak(this.id), ...[...this.gasten.G].sort((a, b) => a[0] - b[0]).map(([id, g]) => maak(id, g))];
   }
   stuur() {
