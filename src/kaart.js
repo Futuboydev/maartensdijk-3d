@@ -1,6 +1,8 @@
 // De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan.
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
 import { KaartLand } from './kaartland.js';
+import { LOSPLEK } from './baalopslag.js';
+import { KIJK as SCHUURKIJK } from './schuur.js';
 import { getal, t } from './taal.js';
 
 const $ = (s) => document.querySelector(s),
@@ -150,6 +152,12 @@ export class GroteKaart {
         return i;
       }),
     );
+    this.speld({
+      naam: t('Groene schuur – balen lossen'),
+      x: LOSPLEK.x - 4 * LOSPLEK.u[0],
+      y: -LOSPLEK.z + 4 * LOSPLEK.u[1],
+      k: -SCHUURKIJK / graad,
+    });
     this.toonVenster(this.venster);
     this.zacht(true);
     $('#kaart aside').scrollTop = 0;

@@ -5,6 +5,8 @@ import { laadModel } from './voertuig.js';
 import { Balenwagen, NR } from './balenwagen.js';
 import { Baalbeeld } from './baalbeeld.js';
 import { inStappen, LANGSTE } from './stappen.js';
+import { losKlaar, opslagplek, opslagvak, OPSLAG } from './baalopslag.js';
+import { naarDorp, naarSchuur, KIJK } from './schuur.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   G = 9.81,
@@ -220,10 +222,16 @@ export class Balen {
   get trekker() {
     return this.wagen?.trekker || null;
   }
-  /** ligt deze baal bij de schuur? */
+  /** Alleen balen die op een opslagplek in de schuur liggen, tellen mee. */
   thuis(b) {
-    const [x, y, r] = this.m.schuur;
-    return b.waar === 'ligt' && Math.hypot(b.p.x - x, b.p.z + y) < r;
+    return b.waar === 'ligt' && opslagvak(b.p.x, b.p.z) >= 0;
+  }
+  get losKlaar() {
+    return losKlaar(this.wagen);
+  }
+  vrijeVakken() {
+    const bezet = new Set(this.L.filter((b) => this.thuis(b)).map((b) => opslagvak(b.p.x, b.p.z)));
+    return OPSLAG.map((_, i) => i).filter((i) => !bezet.has(i));
   }
   /** balen die erheen gebracht zijn; wat al op het erf lag telt niet */
   tel() {
@@ -241,7 +249,7 @@ export class Balen {
     const uit = [];
     const bezet = new Set(this.kring.bezet.values());
     for (const b of this.L) {
-      if (b.waar !== 'ligt' || b.draagt || bezet.has(b.i)) continue;
+      if (b.waar !== 'ligt' || b.draagt || bezet.has(b.i) || this.thuis(b)) continue;
       const d = w.reikt(b.p.x, b.p.z);
       if (d) uit.push([d + 0.8 * Math.abs(hoekje(w.boven(b.p.x, b.p.z, 0, 0).om - w.kraan.p.om)), b]);
     }
@@ -328,6 +336,7 @@ export class Balen {
   verlies(b) {
     const w = this.wagen;
     this.los(b);
+    b.naarSchuur = false;
     if (this.vakken[b.vak] === b) this.vakken[b.vak] = null;
     b.vak = -1;
     if (this.bezig !== b) return;
@@ -338,6 +347,7 @@ export class Balen {
   /** stil op de grond, waar hij nu is */
   neer(b) {
     b.vak = -1;
+    b.naarSchuur = false;
     b.laag = b.val = 0;
     b.v = [0, 0];
     b.zet('ligt');
@@ -382,7 +392,9 @@ export class Balen {
     if (this.bezig) return this.op.zeg?.('kraan');
     if (!this.aantal) return this.op.zeg?.('leeg');
     if (Math.abs(w.trekker.v) > 0.8) return this.op.zeg?.('stilstaan');
-    if (!this.ruimteAchter()) return this.op.zeg?.('geenplek');
+    this.lostBinnen = this.losKlaar;
+    if (this.lostBinnen && this.vrijeVakken().length < this.aantal) return this.op.zeg?.('schuurvol');
+    if (!this.lostBinnen && !this.ruimteAchter()) return this.op.zeg?.('geenplek');
     w.wilKiep = true;
     w.kraan.vouw();
     this.kiepT = 0;
@@ -506,8 +518,30 @@ export class Balen {
           this.vakken[b.vak] = null;
           b.vak = -1;
           b.zet('rolt');
+          b.naarSchuur = this.lostBinnen && this.losKlaar;
           this.gelost = (this.gelost || 0) + 1;
           this.op.geluid?.('plof', klem(0.35 + b.u * 0.2, 0, 1), b.p.x, b.p.z);
+        }
+        continue;
+      }
+      if (this.thuis(b)) continue;
+      if (b.naarSchuur) {
+        // Rol na het kiepen zichtbaar door de ingang; binnen neemt de schuur de baal over.
+        const [l, r] = naarSchuur(b.p.x, b.p.z),
+          stap = 2.4 * h;
+        const [x, z] = naarDorp(l + stap, klem(r, -1.25, 1.25));
+        b.p.x = x;
+        b.p.z = z;
+        b.kijk = KIJK + Math.PI;
+        b.rol += stap / this.maat.straal;
+        b.v = [Math.sin(b.kijk) * 2.4, Math.cos(b.kijk) * 2.4];
+        if (l > 0.6) {
+          const vrij = this.vrijeVakken()[0];
+          const [a, c] = vrij === undefined ? naarDorp(-0.9, klem(r, -1.25, 1.25)) : opslagplek(vrij);
+          b.p.x = a;
+          b.p.z = c;
+          this.neer(b);
+          this.opgeslagen = true;
         }
         continue;
       }
@@ -530,12 +564,15 @@ export class Balen {
     }
     // tegen elkaar
     for (const b of L) {
+      if (this.thuis(b) || b.naarSchuur) continue;
       for (const o of this.L) {
+        if (this.thuis(o) || o.naarSchuur) continue;
         if (o === b || o.waar === 'kar' || o.waar === 'klauw' || o.waar === 'ver' || (o.beweegt && o.i < b.i)) continue;
         if (Math.abs(o.p.x - b.p.x) < 1.4 && Math.abs(o.p.z - b.p.z) < 1.4) this.bots(b, o, L);
       }
     }
     for (const b of L) {
+      if (this.thuis(b)) continue;
       if (b.val > 0) {
         b.valV += G * h;
         b.val = Math.max(0, b.val - b.valV * h);
@@ -628,7 +665,7 @@ export class Balen {
         b.opWeg = this.M.bodem?.(b.p.x, b.p.z) === 1;
         klaar++;
       }
-    if (!klaar) return;
+    if (!klaar && !this.opgeslagen) return;
     this.beeld.schaduw(this.L);
     if (this.L.some((b) => b.waar === 'rolt' || b.waar === 'vloer')) return;
     // alles ligt stil: hoeveel zijn er thuis?
@@ -642,6 +679,7 @@ export class Balen {
         this.over,
       );
     this.gelost = 0;
+    this.opgeslagen = false;
   }
   /** de trekker duwt bij elke stap die hij zet, anders springt hij bij trage beelden over een baal heen */
   zoekBoer() {
@@ -656,7 +694,8 @@ export class Balen {
     if (w.trekker === t) ding.push([...w.uit(0.68, 0), w.kijk, 1.15, 3.05, w]);
     for (const m of this.werktuigen) if (m.trekker === t) ding.push([...m.uit(...m.midden), m.kijk, ...m.half, m]);
     for (const b of this.L) {
-      if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag || b.vers > 0) continue;
+      if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag || b.vers > 0 || b.naarSchuur || this.thuis(b))
+        continue;
       for (const [x, z, kijk, hb, hl, wie] of ding) {
         const dx = b.p.x - x,
           dz = b.p.z - z;

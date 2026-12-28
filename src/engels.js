@@ -858,6 +858,19 @@ export const EN = {
   'Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.':
     'No bale within reach here. Stop with the crane close to one, on the left or right.',
   'Verder ligt hier niets. Rijd naar de volgende baal.': 'Nothing else here. Drive on to the next bale.',
+  'Wagen vol! Volg het groene schuuricoon en zet de achterkant van de wagen recht voor de grote deuren.':
+    'Trailer full! Follow the green barn icon and line the rear of the trailer up with the large doors.',
+  'De opslag in de schuur is vol. Deze lading past er niet meer bij.':
+    'The barn storage is full; this load will not fit.',
+  'In de schuur: {0} afgeleverd, nog {1} in het land.': 'In the barn: {0} delivered, {1} still in the field.',
+  '{0} balen buiten gelost. Alleen lossen bij de schuurdeur telt voor de missie.':
+    '{0} bales unloaded outside. Only unloading at the barn door counts for the mission.',
+  'Los nu met Q / LB of de vloerknop': 'Unload now using Q / LB or the floor button',
+  'Zet de achterkant voor de schuurdeur': 'Line up the rear with the barn door',
+  'Groene schuur – balen lossen': 'Green barn – unload bales',
+  'Groene schuur: {0} m': 'Green barn: {0} m',
+  'Laad balen (gele stippen)': 'Load bales (yellow dots)',
+  'Binnen: {0}/8 · {1}': 'Inside: {0}/8 · {1}',
   'De wagen is vol. Breng de balen naar de groene schuur en kiep ze daar.':
     'The trailer is full. Take the bales to the green barn and tip them out there.',
   'De kraan stopt na deze baal.': 'The crane stops after this bale.',

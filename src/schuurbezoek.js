@@ -44,6 +44,7 @@ export class Schuurbezoek {
     const { K, M, S, op } = this;
     try {
       this.beeld ||= new Schuurbeeld(M, K, op.balen());
+      this.beeld.balenAan(op.balen());
     } catch (e) {
       // lukt de binnenkant niet, dan blijft de deur gewoon dicht
       console.error(e);

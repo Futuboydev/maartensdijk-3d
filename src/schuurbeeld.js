@@ -1,6 +1,7 @@
 // De groene schuur van binnen in beeld: zon door de lichtplaten, stof in de lucht, koeien aan het voerhek en de balen die
 // je zelf hebt gebracht. De vormen staan in schuurvorm.js, wat er gebeurt in schuur.js; tekenen gaat via Motor.zaal.
 import * as T from 'three';
+import { OPSLAG, opslagvak } from './baalopslag.js';
 import { KOP, LICHT } from './glsl.js';
 import { DEUR, HEK, MAAT, SPUL } from './schuur.js';
 import { hooirug, K, PLAAT, POES, poes, schil3d } from './schuurvorm.js';
@@ -327,7 +328,14 @@ export class Schuurbeeld {
     this.poes.position.set(POES[0] - 0.02, 2 * HOOI - 0.015, POES[1]);
     this.poes.rotation.y = 0.5;
     this.maakKoeien(M, mat);
+    this.matBalen = mat;
     if (balen?.beeld) this.maakBalen(mat);
+  }
+  balenAan(balen) {
+    if (!this.gebracht && balen?.beeld) {
+      this.balen = balen;
+      this.maakBalen(this.matBalen);
+    }
   }
   maakKoeien(M, mat) {
     this.koeien = this.S.koeien.map((k, i) => {
@@ -407,19 +415,10 @@ export class Schuurbeeld {
     };
     erbij(12.8, HOOI, 3.75, 1, 1);
     this.gebracht = [];
-    for (let i = 0; i < 6; i++) rij(23.9 - i * 1.26, i % 2);
+    rij(24, 1);
     this.vasteBalen = this.stapel.length;
-    // ruimte vooraan voor wat er uit het land komt
-    for (const l of [16.2, 14.9])
-      for (const [r, h] of [
-        [3.75, 0],
-        [5.02, 0],
-        [6.29, 0],
-        [4.39, 1],
-        [5.66, 1],
-        [5.02, 2],
-      ])
-        this.gebracht.push(erbij(l, HOOI + h * 1.085, r, 1, 0));
+    // De opslag is leeg tot de betreffende baal werkelijk in het vak ligt.
+    for (const [l, r] of OPSLAG) this.gebracht.push(erbij(l, HOOI, r, 1, 0));
   }
   tik(dt) {
     this.tijd += dt;
@@ -437,8 +436,12 @@ export class Schuurbeeld {
       q.rotation.y = om + 0.03 * Math.sin(t * 0.37 + i * 1.9) * (1 - z);
     }
     if (this.gebracht) {
-      const n = this.balen.binnen;
-      this.gebracht.forEach((q, i) => (q.visible = i < n));
+      const vakken = new Map(this.balen.L.filter((b) => this.balen.thuis(b)).map((b) => [opslagvak(b.p.x, b.p.z), b]));
+      this.gebracht.forEach((q, i) => {
+        const baal = vakken.get(i);
+        q.visible = !!baal;
+        if (baal) q.material.uniforms.uBaal.value.x = baal.stro ? 1 : 0;
+      });
     }
   }
   /** vlak voor het tekenen: waar is het oog, in maten van de schuur */
