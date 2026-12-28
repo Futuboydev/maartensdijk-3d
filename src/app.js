@@ -2617,6 +2617,35 @@ function leef(dt) {
     PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
     try {
       winkel = new Winkel(PR, openVenster, melding);
+      // MDunda: catalogus met fictieve spelprijzen; kopen volgt afzonderlijk.
+      const vastgoed = document.createElement('dialog');
+      vastgoed.setAttribute('aria-label', 'MDunda vastgoed');
+      const kop = document.createElement('header'), titel = document.createElement('h2'), dicht = document.createElement('button');
+      titel.textContent = 'MDunda – Vastgoed';
+      dicht.className = 'kaal'; dicht.textContent = 'Sluiten'; dicht.onclick = () => vastgoed.close();
+      kop.append(titel, dicht);
+      const saldo = document.createElement('p'), uitleg = document.createElement('p'), lijst = document.createElement('div');
+      uitleg.textContent = 'Fictieve woningen en spelprijzen. Kopen en verhuren volgen in een volgende update.';
+      const aanbod = [
+        ['Dorpswoning', 'Dorpsweg', 25000],
+        ['Rijtjeshuis', 'Tolakkerweg', 35000],
+        ['Vrijstaande woning', 'Maartensdijk', 75000],
+        ['Landhuis', 'Buitengebied', 150000],
+      ];
+      for (const [naam, buurt, prijs] of aanbod) {
+        const kaart = document.createElement('section'), h = document.createElement('h3'), p = document.createElement('p');
+        h.textContent = naam; p.textContent = buurt + ' · €' + prijs.toLocaleString('nl-NL') + ' · Beschikbaar';
+        kaart.append(h, p); lijst.append(kaart);
+      }
+      const bezit = document.createElement('p'); bezit.textContent = 'Mijn vastgoed: nog geen woningen in bezit.';
+      vastgoed.append(kop, saldo, uitleg, lijst, bezit); document.body.append(vastgoed);
+      const md = document.createElement('button'); md.className = 'kaal'; md.textContent = 'MDunda – Vastgoed';
+      md.setAttribute('aria-haspopup', 'dialog'); $('#shopknop').after(md);
+      md.onclick = () => {
+        saldo.textContent = sandbox ? 'Sandbox – vrije verkenning' : 'Saldo: €' + PR.geld.toLocaleString('nl-NL');
+        $('#menu').close(); openVenster(vastgoed);
+      };
+
     } catch (e) {
       $('#shopknop').hidden = true;
       console.warn('Winkel niet geladen', e);
