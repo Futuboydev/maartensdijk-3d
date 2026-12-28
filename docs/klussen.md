@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` (wens van Leendert, 28-12-2026) **Geldsysteem en voertuigshop verwijderen; alles vrij kiezen.** Verwijder geld,
+- `Aan het werk` (Codex, branch `codex/vrije-voertuigkeuze`, sinds 28-12-2026) **Geldsysteem en voertuigshop verwijderen; alles vrij kiezen.** Verwijder geld,
   prijzen, kopen, bezit en ontgrendelingen als voorwaarde om een voertuig of activiteit te kiezen. Alle voertuigen en
   werktuigen zijn vanaf het begin vrij beschikbaar, ook bij bestaande opgeslagen spellen. Verwijder de shop en de
   geldbeloningen uit menu's, missies, races, het ringenspel en de trein. Missies en scores mogen als vrijwillige activiteiten
