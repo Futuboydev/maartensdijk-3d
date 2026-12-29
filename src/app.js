@@ -2846,18 +2846,15 @@ function leef(dt) {
         },
         anders() {
           SV.bij();
-          dorp?.raad.bij();
           HZ[0]?.beeld?.visite(HZ[0].zit ? SM.spelers.filter((p) => p.id !== SM.id && p.saldo?.stoel) : []);
           chat.bij();
           autoKleur();
         },
-        strategie: (id, w) => dorp?.raad.hoor(id, w),
         chat: (id, tekst) => chat.ontvang(id, tekst),
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
         hart() {
-          dorp?.raad.hart();
           BK.ploeg?.stuur();
           BK.hooi?.stuur();
         },
@@ -2887,7 +2884,6 @@ function leef(dt) {
       afst: (p) => K.afstand({ x: p.x, y: -p.z }),
       naar: naarSpeler,
       binnen() {
-        dorp?.raad.bij();
         chat.bij();
         autoKleur();
         if (staat !== 'begin') return;
@@ -2916,18 +2912,12 @@ function leef(dt) {
         fiets,
         samen,
       });
-      dorp.raad.bij();
       $('#dorpknop').onclick = () => {
         $('#menu').close();
         dorp.menu();
       };
-      $('#sm_robot').onclick = $('#sm_raad').onclick = () => {
-        SV.d.close();
-        if (staat === 'begin') begin(plek, false);
-        dorp.raad.start();
-      };
     } catch (e) {
-      for (const id of ['#sm_robot', '#sm_raad', '#dorpknop', '#k_dorp']) $(id).hidden = true;
+      for (const id of ['#dorpknop', '#k_dorp']) $(id).hidden = true;
       console.warn('Dorp niet geladen', e);
     }
     $('#sm_chat').onclick = () => {

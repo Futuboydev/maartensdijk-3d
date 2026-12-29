@@ -1,11 +1,9 @@
-// Dorpsleven tijdens het vrij rondlopen. De Dorpsraad houdt zijn eigen wedstrijdkas bij.
+// Dorpsleven tijdens het vrij rondlopen: het dorpsmenu, werken bij 1906, vrachtritten en de wegwijzers bij de deuren.
 import { Vector3 } from 'three';
 import { t, bijTaal, huidig } from './taal.js';
 
-import { beurt } from './strategie.js';
 import { ingangen, FABRIEK } from './ingangen.js';
 import { Dorpsvenster, knop, tekst, zoek } from './dorpsvenster.js';
-import { Dorpsraad } from './dorpsraad.js';
 
 const afstand = (v, p) => Math.hypot(v.x - p.x, v.z + p.y);
 const bedrag = (n) => '€' + n.toLocaleString(huidig() === 'nl' ? 'nl-NL' : 'en-GB');
@@ -20,7 +18,6 @@ export class Dorp extends Dorpsvenster {
     super(op.open);
     Object.assign(this, op);
     this.d.id = 'dorpsmenu';
-    this.raad = new Dorpsraad(op);
     this.punt = new Vector3();
     this.vracht = zoek('#vracht');
     this.hoofd = zoek('#k_dorp');
@@ -37,10 +34,7 @@ export class Dorp extends Dorpsvenster {
   stand() {
     const { PR } = this;
     this.saldo = PR.geld;
-    this.aanZet = this.raad.g && this.SM.aan && beurt(this.raad.g)?.id === this.SM.id;
-    this.hoofd.textContent = this.aanZet
-      ? t('Dorp') + ' · ' + t('Jouw beurt')
-      : t('Dorp') + ' · ' + (PR.sandbox ? t('Sandbox') : bedrag(PR.geld));
+    this.hoofd.textContent = t('Dorp') + ' · ' + (PR.sandbox ? t('Sandbox') : bedrag(PR.geld));
   }
   menu() {
     const d = this.toon(t('Dorp')),
@@ -49,12 +43,6 @@ export class Dorp extends Dorpsvenster {
       this.d.close();
       f();
     };
-    knop(
-      k,
-      this.aanZet ? t('Dorpsraad · jouw beurt') : t('Dorpsraad'),
-      dan(() => this.raad.start()),
-      t('Strategie · met vrienden of robots'),
-    ).id = 'naar_raad';
     knop(
       k,
       t('Munda · Vastgoed'),
@@ -212,8 +200,7 @@ export class Dorp extends Dorpsvenster {
       v = R.v,
       r = this.rit;
     this.hoofd.hidden = weg;
-    if (this.saldo !== PR.geld || this.aanZet !== (this.raad.g && this.SM.aan && beurt(this.raad.g)?.id === this.SM.id))
-      this.stand();
+    if (this.saldo !== PR.geld) this.stand();
     b.hidden = true;
     if (r) {
       if (v !== r.wagen || v.variant !== 'vrachtwagen' || Math.hypot(v.x - r.x, v.z - r.z) > dt * 65 + 2)

@@ -1,7 +1,6 @@
 // De lijn tussen spelers. Wie de kamer maakt is de spil: iedereen praat met hem en hij geeft alles door.
 // De browsers praten rechtstreeks met elkaar (WebRTC). Alleen om elkaar te vinden is er een openbare server nodig,
 // die krijgt de kamercode te zien en verder niets van het spel.
-import { keurZet } from './strategie.js';
 import { Peer } from 'peerjs';
 import { PLEK, keurStand, nieuweCode } from './samen.js';
 import { keurBal } from './samenbal.js';
@@ -22,7 +21,6 @@ const VOOR = 'maartensdijk3d-7-', // het cijfer gaat omhoog als de berichten ver
     ['land', 'landen', keurLand, 'land'],
     ['chat', 'chats', keurChat, 'chat'],
     ['saldo', 'saldi', keurSaldo, 'saldo'],
-    ['zet', 'raad', keurZet, 'strategie'],
   ];
 
 export function keurSaldo(w) {
@@ -174,7 +172,6 @@ export class Verbinding {
         const w = keur(d?.[een]);
         if (!w) continue;
         this.seintjes[seintje]?.(id, w);
-        if (seintje === 'strategie') continue;
         for (const [n, q] of this.lijnen) if (n !== id) this.zeg(q, { [alle]: [[id, w]] });
       }
       const s = keurStand(d?.ik);
@@ -245,9 +242,6 @@ export class Verbinding {
   /** jouw werktuig en wat je met het gras doet aan iedereen */
   stuurLand(b) {
     this.post(POST[3], b);
-  }
-  stuurZet(w) {
-    this.post(POST[6], w);
   }
   stuurSaldo(saldo) {
     const w = keurSaldo(saldo);
