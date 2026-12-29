@@ -37,6 +37,17 @@ een geclaimde taak eruit:
     `src/munda.js`, `src/progressie.js`, `src/wegmodellen.js`, `src/auto.js`, `src/groepschat.js`, `src/koffiebeeld.js`,
     `src/samenspel.js`, `src/verbinding.js`, `src/app.js` en `public/dorp.css`. Tests in `test/strategie.mjs`,
     `test/dorpsleven.mjs` en `test/samen.mjs`.
+- `Aan het werk` (Claude, branch `claude/robotspelers`, sinds 30-12-2026) **Robots als echte medespelers, en ieders saldo in beeld (hoge prioriteit).** Wens van Leendert (30-12-2026). Het
+  strategiespel met robots, de Dorpsraad, gaat eruit. In plaats daarvan lopen er robots in het dorp zelf, zoals een andere
+  speler bij samen spelen: ze wandelen, rijden, werken, kopen en racen. Bovenaan staat altijd jouw saldo met daarnaast dat van
+  de andere spelers.
+- `Aan het werk` (Claude, branch `claude/slagerij`, sinds 30-12-2026) **1906 op het juiste adres, met een productieslagerij van binnen (hoge prioriteit).** Wens van Leendert (30-12-2026).
+  Het bedrijf zit aan de Industrieweg 40, aan het noordeinde van de straat. Je loopt er naar binnen en maakt zelf stap voor stap
+  worst en paté, zoals je in de melkstal zelf melkt.
+- `Aan het werk` (Claude, branch `claude/munda`, sinds 30-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
+  Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen.
+- `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Missies duidelijk maken (hoge prioriteit).** Wens van Leendert (30-12-2026). Een missiescherm met alles wat je kunt
+  doen, en de missie die je volgt altijd in beeld: wat je moet doen, welke kant op en hoe ver.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
