@@ -357,6 +357,11 @@ een geclaimde taak eruit:
   gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels en de huizen die `python test/gevels.py` nog meldt. Maak
   het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
+- `Aan het werk` (Claude, branch `claude/huistypen`, sinds 24-12-2026) **Huizen per straat naar het echt.** Vervolg op pull
+  request 3. Ruim 200 plekken in straten die nog nooit waren vergeleken: type gevel, steenkleur, dakkapellen, ronde kappen en
+  een paar verkeerde dakvormen. Winkels en het blauwe houten huis met zijn buren horen er niet bij. Bestanden:
+  `bouw/tabel_straten.py`, `bouw/tabel_dorpsweg.py`, `bouw/recept_rij.py`, `bouw/boog.py`, `bouw/blokken.py`, `bouw/vormen.py`,
+  `bouw/huis.py`, `bouw/los.py`, `bouw/tuin.py`.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
