@@ -3,7 +3,7 @@
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VASTGOED, VOERTUIGEN } from '../src/progressie.js';
+import { BAAL, EERSTE, MISSIE, MISSIES, Progressie, RACE, SAMEN, STER, VASTGOED, VOERTUIGEN } from '../src/progressie.js';
 
 import { maakOpslag } from '../src/opslag.js';
 
@@ -60,6 +60,15 @@ import { maakOpslag } from '../src/opslag.js';
   assert.deepEqual(new Progressie({ bewaar }).staat.vastgoed, ['landhuis']);
 }
 
+// De industriële missie beloont elke drie producties.
+{
+  const p = new Progressie({ bewaar: { lees: () => null, zet: () => {} } });
+  p.tel('charcuterie', 1);
+  p.tel('charcuterie', 2);
+  assert.equal(p.geld, 0);
+  p.tel('charcuterie', MISSIES.charcuterie.doel);
+  assert.equal(p.geld, MISSIES.charcuterie.loon);
+}
 // ---- rekenen ----
 const opslag = () => {
   const data = {};
