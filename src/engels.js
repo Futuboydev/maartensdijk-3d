@@ -1,6 +1,14 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  'Akkerpro-trekker': 'Field Pro tractor',
+  'Ultra-trekker': 'Ultra tractor',
+  'Missie voltooid! +€{0}. {1} vrijgespeeld. Koppel af, sta stil en kies een andere trekker.':
+    'Mission complete! +€{0}. {1} unlocked. Detach, stop and switch tractors.',
+  '{0} beschikbaar': '{0} available',
+  'Beloning: {0}': 'Reward: {0}',
+  'Voltooi ook de balenmissie': 'Complete the bale mission too',
+  '{0} vracht(en) geleverd': '{0} load(s) delivered',
   // Dorpsleven en strategie
 
   '{0} verkocht.': '{0} sold.',

@@ -172,7 +172,7 @@ export class Progressie {
     this.stand[id] = nu;
     this.staat.geld += bij;
     this.bewaarNu();
-    if (bij) this.beloonKlus(id, bij);
+    if (bij) this.beloonKlus(id, bij, id === 'gelekipper' && was === 0 && this.voltooid('balen') ? 'ultra' : undefined);
   }
   /** Een race uitgereden: hoe beter je plaats, hoe meer, en de eerste keer winnen telt extra. Geeft wat je verdient. */
   race(n, plaats, samen = false) {

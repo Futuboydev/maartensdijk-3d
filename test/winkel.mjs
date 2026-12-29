@@ -125,11 +125,32 @@ try {
       });
       assert.equal((await lees()).geld, 250);
       assert.equal((await lees()).stand.balen, 8);
+      // Vrijgespeelde uitvoeringen zijn direct te kiezen via dezelfde bediening, zonder aanschaf.
+      await p.evaluate(() => {
+        __md.R.v.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
+        __md.R.v.v = 0;
+      });
+      await p.keyboard.press('y');
+      await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro', null, { polling: 100 });
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
+      await p.evaluate(() => {
+        const { BK, M } = __md,
+          teken = M.teken;
+        M.teken = () => {};
+        BK.GK.W.vrachten++;
+        for (let i = 0; i < 10; i++) stap();
+        M.teken = teken;
+      });
+      assert.equal((await lees()).geld, 470);
+      await klik('#d_vorm');
+      await p.waitForFunction(() => __md.R.v.vorm === 'ultra', null, { polling: 100 });
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'ultra');
       await p.keyboard.press('Shift+g');
       assert.ok(await p.isVisible('#shop'));
+      assert.match(await p.textContent('#shopmissies'), /Ultra-trekker beschikbaar/);
       await klik('[data-voertuig="auto"]');
       await klik('#shopja');
-      assert.equal((await lees()).geld, 70);
+      assert.equal((await lees()).geld, 290);
       assert.deepEqual((await lees()).voertuigen, ['fiets', 'auto']);
     }
     // Ook na een rit met de trein klopt het saldo op de menuknop al vóór je de winkel opent.

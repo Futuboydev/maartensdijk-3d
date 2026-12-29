@@ -6,6 +6,7 @@ import { browser, luister, server, WERK } from './gereedschap.mjs';
 import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VASTGOED, VOERTUIGEN } from '../src/progressie.js';
 
 import { maakOpslag } from '../src/opslag.js';
+import { volgendeTrekker, trekkerVrij } from '../src/trekkerkeuze.js';
 
 // Beide modi delen dezelfde browser, maar nooit hun voortgang.
 {
@@ -158,6 +159,40 @@ const opslag = () => {
   assert.equal(p.geld, 0);
   assert.equal(p.eigen('fiets'), false);
   assert.equal(p.stand.maaier, 0);
+}
+// De trekkerbeloningen volgen de echte missietellers, kosten niets en blijven beschikbaar na opnieuw laden.
+{
+  const bewaar = opslag(),
+    beloningen = [];
+  let p = new Progressie({ bewaar, beloonKlus: (...a) => beloningen.push(a) });
+  assert.equal(volgendeTrekker('groot', p), 'klein');
+  assert.equal(trekkerVrij('akkerpro', p), false);
+  assert.equal(trekkerVrij('ultra', p), false);
+  p.balen(7);
+  assert.equal(trekkerVrij('akkerpro', p), false);
+  p.balen(8);
+  assert.equal(volgendeTrekker('groot', p), 'akkerpro');
+  assert.equal(volgendeTrekker('akkerpro', p), 'klein');
+  p.erf({ gelekipper: 1 });
+  assert.deepEqual(beloningen, [['gelekipper', 220, 'ultra']]);
+  assert.equal(p.geld, 470);
+  assert.equal(volgendeTrekker('akkerpro', p), 'ultra');
+  p.erf({ gelekipper: 1 });
+  p = new Progressie({ bewaar });
+  assert.equal(p.geld, 470);
+  assert.ok(trekkerVrij('akkerpro', p) && trekkerVrij('ultra', p));
+  assert.equal(volgendeTrekker('ultra', p), 'klein');
+  for (const id of ['constructor', '__proto__', null, 'onbekend']) assert.equal(trekkerVrij(id, p), false);
+  const vrij = new Progressie({ sandbox: true });
+  assert.ok(trekkerVrij('ultra', vrij));
+  assert.equal(volgendeTrekker('akkerpro', vrij), 'ultra');
+  assert.equal(vrij.geld, 0);
+  // Wie eerder al een maïsvracht leverde, hoeft die na de balenmissie niet opnieuw te doen.
+  const eerder = new Progressie();
+  eerder.erf({ gelekipper: 1 });
+  assert.equal(trekkerVrij('ultra', eerder), false);
+  eerder.balen(8);
+  assert.ok(trekkerVrij('ultra', eerder));
 }
 console.log('rekenen goed');
 

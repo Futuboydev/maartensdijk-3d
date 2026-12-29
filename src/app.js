@@ -17,7 +17,7 @@ import { Ringen, LEVELS } from './ringen.js';
 import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
-import { VORMEN } from './boer.js';
+import { TREKKERNAMEN, trekkerVrij, volgendeTrekker } from './trekkerkeuze.js';
 import { drukt, doorDeLucht, fietsStap, overDeWeg } from './kinderstand.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
@@ -152,7 +152,13 @@ function balenGeld() {
   const u = PR?.balen(BK?.B?.gebracht || 0);
   if (!u) return;
   winkel?.ververs();
-  if (u.missie) melding(t('Missie voltooid: balen afgeleverd. Je krijgt €{0}.', u.geld), 4200);
+  if (u.missie) {
+    const naam = TREKKERNAMEN[trekkerVrij('ultra', PR) ? 'ultra' : 'akkerpro'];
+    melding(
+      t('Missie voltooid! +€{0}. {1} vrijgespeeld. Koppel af, sta stil en kies een andere trekker.', u.geld, t(naam)),
+      8500,
+    );
+  }
   // eerst even laten lezen hoeveel er binnen zijn
   else setTimeout(() => melding(t('Je verdient €{0}. Saldo: €{1}', u.geld, PR.geld), 2800), 2400);
 }
@@ -672,7 +678,7 @@ async function wisselTrekker() {
   if (v?.soort !== 'trekker' || R.wacht || RC?.aan) return;
   if (BK.hangt) return melding(t('Koppel eerst de wagen af.'), 2600);
   if (Math.abs(v.v) > 0.8) return melding(t('Zet de trekker eerst stil.'), 2000);
-  const vorm = v.vorm === 'groot' ? 'klein' : 'groot';
+  const vorm = volgendeTrekker(v.vorm, PR);
   R.wacht = true;
   try {
     if (!(await R.wissel(vorm))) return melding(t('Hier is te weinig ruimte. Rijd een stukje verder.'), 2600);
@@ -680,7 +686,7 @@ async function wisselTrekker() {
     R.R.begin(v);
     waas();
     M.belVers = true;
-    melding(t(vorm === 'groot' ? 'De grote trekker' : 'De oude trekker'), 1800);
+    melding(t(TREKKERNAMEN[vorm]), 1800);
   } catch (e) {
     console.error(e);
     melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
@@ -2657,7 +2663,8 @@ function leef(dt) {
     } catch (e) {
       console.warn('Munda niet geladen', e);
     }
-    if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
+    const trekkerVorm = bewaar.lees('trekker', 'groot');
+    R.vorm = trekkerVrij(trekkerVorm, PR) ? trekkerVorm : 'groot';
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
     TS = new TempoScherm({
       M,
