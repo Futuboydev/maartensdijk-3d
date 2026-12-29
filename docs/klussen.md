@@ -589,6 +589,12 @@ een geclaimde taak eruit:
   `bouw/hakselaar.py`, `bouw/gelekipper.py`, `src/hakselaar.js`, `src/gelekipper.js`, `test/oogstmachines.mjs`.
 - `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
   zet ze erbij in `dev/werktuigen.js`.
+- `Nieuw` **Giertank met zodenbemester, model en losse bedieningstests (wens van Wim).** Bouw een merkloze giertank met
+  brede banden, dissel, zuigslang, zichtbare vulling en opklapbare injectiebalk achter de tank, zonder bovengrondse spuit.
+  Toon in de werkplaats het aankoppelpunt, vullen, transportstand en het zakken en optrekken van de injectiebalk. Test de
+  losse bedieningsstanden en modelvorm op desktop en mobiel. Het vulpunt op het erf, koppelen in het spel, mest toedienen
+  op het perceel, betaling en missievoortgang vallen onder de bestaande boerderijmissieclaim: pas na afstemming toevoegen.
+  Zie [#369](https://github.com/leendertvang-dot/maartensdijk-3d/issues/369). Nog niet geclaimd.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
