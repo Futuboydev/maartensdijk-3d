@@ -41,7 +41,7 @@ def zetstijl(p, o, gr):
     s.koz = q["koz"]
     p.kap = kp
     p.kraam = q.get("kraam")
-    p.opb = ("rabat", q["hout"]) if q.get("opb") else None
+    p.opb = (("rabat", q["hout"]) if q.get("hout") else kp) if q.get("opb") else None
     p.schoor = q.get("schoor")
     p.o = q
 

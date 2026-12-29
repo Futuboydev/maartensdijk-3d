@@ -713,6 +713,7 @@ for i, g, p, groot, opr, hard in ERVEN:
             rs = np.random.default_rng(abs(int(a[0] * 10)) * 53 + abs(int(a[1] * 10)))
             mm = (a + b) / 2
             straat = any((hs(SO, *(mm + n * q_)[:, None]) == 1).any() for q_ in np.arange(1.5, 7.6, 0.75))
+            verder = any((hs(SO, *(mm + n * q_)[:, None]) == 1).any() for q_ in np.arange(7.6, 12.0, 0.75))
             j = 0
             while j < m:
                 k = j
@@ -755,8 +756,11 @@ for i, g, p, groot, opr, hard in ERVEN:
                     w = "haag" if bm > 0.9 or laag == "geen" else laag
                 elif wat == 2:
                     w = "haag" if bm > 1.4 else "schutting" if bm < 0.8 and hm < 2.2 else hoog
-                if w == "schutting" and t == 2 and straat and rs.random() < 0.7:
+                # in de voortuin en langs de straat staat nooit een schutting: wat daar hoog is gemeten, is een heg of struiken
+                if w == "schutting" and (t in (1, 3) or t == 2 and (straat or verder and rs.random() < 0.6)):
                     w = "haag"
+                    if t != 2 and wat == 2:
+                        hm = min(hm, 1.7)
                 if w == "geen":
                     continue
                 laag_ = t in (1, 3) if wat == 3 else wat == 1

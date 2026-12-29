@@ -30,6 +30,8 @@ KL = dict(
     lichtgroen=(0.24, 0.40, 0.27),
     grijsgroen=(0.13, 0.19, 0.15),
     lei=(0.052, 0.070, 0.080),
+    kobalt=(0.026, 0.060, 0.24),
+    hout=(0.17, 0.070, 0.030),
 )
 V = lambda n: VF(*KL[n])
 R = lambda n: RB(*KL[n])
@@ -374,8 +376,24 @@ def topdeel(h, kleur, koz=WIT):
                 break
 
 
+def garages(h):
+    """laag voorstuk met alleen garagedeuren, elk huis zijn eigen kleur"""
+    g, L, p = h.g, h.L, h.p
+    n = max(1, int((L - 0.2) // 2.55))
+    if L < 2.2:
+        return
+    w = min(2.4, L / n - 0.35)
+    kl = p.o.get("garage") or ("wit", "zwart", "navy", "flesgroen", "grijs")
+    for i in range(n):
+        d = V(kl[int(h.r.random() * len(kl)) % len(kl)])
+        raam(g, "garage_wit", (i + 0.5) * L / n - w / 2, 0.05, w, min(2.12, h.t - 0.36), d, None, 0.02)
+    p.garage = (pt(g, L / 2, 0, 1), g.n, L)
+
+
 def laag_deel(h, kleur, koz=WIT, blind=0.35):  # lage uitbouw of berging aan de voorkant
     p = h.p
+    if (getattr(p, "o", None) or {}).get("garage") and h.t > 2.1:
+        return garages(h)
     voor = [q for q in getattr(p, "D", ()) if q.n @ p.front > 0.75 and q.L > 1.0 and q.zmax > 2.2]
     hoofd = any(q.zmax > 4.4 and q.L > 2.6 for q in voor)
     if h.t > 2.1 and h.L > (3.2 if hoofd else 2.9) and (h.L > 5.6 or not hoofd and h.L > max(q.L for q in voor) - 0.05):
@@ -602,7 +620,9 @@ def f_distel(h, o):
     g, L, p = h.g, h.L, h.p
     kz = o["koz"]
     if h.t < 3.7 and g.zmax < 4.8:
-        return laag_deel(h, o["dk"], kz, 0.55)
+        if p.gn > 1 and L > 4.4 and any(q.zmax > 4.8 and q.n @ p.front > 0.75 for q in p.D):
+            return garages(h) if p.g % 3 else None  # twee garages of bergingen naast elkaar
+        return laag_deel(h, o["dk"], kz, 0.3)
     if L < 2.0:
         return
     w = min(1.55, L - 1.05)
@@ -700,7 +720,7 @@ F_patr = rijhuis(
 def F_mars(h, o):
     L = h.L
     if h.t < 3.7:
-        return laag_deel(h, o["dk"], WIT)
+        return garages(h) if L > 4.6 else laag_deel(h, o["dk"], WIT)
     h.k = 1.0
     x = 0.0 if L < 5.6 else 0.9
     vak = V(o["paneel"][int(h.r.random() * len(o["paneel"]))]) if o.get("paneel") else WIT
@@ -785,6 +805,10 @@ def F_bung(h, o):  # bungalow: lage brede gevel
         return
     if L < 3.0:
         return h.raam("klein", L / 2 - 0.4, 1.1, 0.8, 0.95, kz)
+    if o.get("kopdicht") and g.zmax - h.t > 1.6 and L > 5:
+        m = float(g.S[int(np.argmax(g.Z))])
+        raam(g, "slaap3", m - 1.02, 3.42, 2.04, min(1.05, ztop(g, m - 1.02, m + 1.02) - 3.52), kz, None, 0.03)
+        return
     x = 0.45
     if h.p.deur is None:
         h.deur("deur70", x, 0.95, o["dk"], kader=kz, h=min(2.05, h.t - 0.2))

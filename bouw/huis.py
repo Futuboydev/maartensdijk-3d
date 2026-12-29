@@ -37,7 +37,7 @@ with open(os.path.join(BRON, "zonnepanelen.json"), encoding="utf-8") as f:
     for k_, z_ in json.load(f).items():
         d_ = DAKEN.setdefault(k_, {})
         d_["zon"] = d_.get("zon", []) + z_
-anders = 0
+anders = grijs = 0
 ROOD = {}  # een rij heeft meestal een soort pannen: de middelste waarde van de rij telt, dat vangt schaduw en bomen op
 for ps in gp.values():
     w = [k[0] for k in (DAKEN.get(str(p.id)[-6:], {}).get("k") for p in ps) if k]
@@ -57,7 +57,10 @@ for p in PN:
         p.pan = soort
         t = {"pan_oranje": (0.88, 0.84, 0.88), "pan_bruin": (0.80, 0.74, 0.74), "pan_donker": (1.08, 1.05, 1.03)}[soort]
         p.pt = tuple(np.array(t) * np.clip(licht / 0.5, 0.85, 1.15))
-print("daken met een andere kleur dan gedacht", anders)
+    elif p.pan == "pan_bruin" and soort == "pan_donker" and rood < 0.06:  # grijs met een zweem bruin
+        grijs += 1
+        p.pan, p.pt = "pan_donker", tuple(np.array((1.12, 0.99, 0.92)) * np.clip(licht / 0.5, 0.85, 1.15))
+print("daken met een andere kleur dan gedacht", anders, "en grijs in plaats van bruin", grijs)
 for p in PN:  # een gebouw uit twee stukken met elk hun eigen muur en dak
     if (getattr(p, "o", None) or {}).get("deel"):
         grens_, muur_, dak_ = p.o["deel"]
@@ -548,8 +551,8 @@ def opdak(q, cx, cy, w, h, naam, koz, k, dz=0.05):
     )
 
 
-def dakkapel(q, p, f, w, z0, cel, h=1.36):
-    """dakkapel op een schuin dak: voorkant rechtop, plat dakje terug tot het dakvlak"""
+def dakkapel(q, p, f, w, z0, cel, vorm=None, h=1.36):
+    """dakkapel op een schuin dak: voorkant rechtop, plat dakje terug tot het dakvlak; vorm="punt" geeft een puntdakje"""
     af = q.n[:2] / np.linalg.norm(q.n[:2])  # richting omlaag langs het dak
     g = Gevel()
     g.n, g.u, g.k, g.p = af, np.array([-af[1], af[0]]), KEYS[p.i], p
@@ -560,10 +563,13 @@ def dakkapel(q, p, f, w, z0, cel, h=1.36):
     tn = math.tan(math.radians(q.pitch))
     z0 = max(z0, float(q.o[:, 2].min()) + 0.18)
     diep = (h + 0.1) / tn
+    top = 0.42 * w if vorm == "punt" else 0.0  # zoveel steekt de nok boven de zijkant uit
     voet = q.m[:2] + g.u * (s.min() + x - q.m[:2] @ g.u) + af * (q.m[2] - z0) / tn
     kader = q.poly.buffer(0.25)
     for _ in range(5):  # smaller maken tot hij op het dakvlak past
-        hoek = [voet + g.u * (k * w / 2) - af * d for k, d in ((-1, 0), (1, 0), (1, diep), (-1, diep))]
+        hoek = [
+            voet + g.u * (k * w / 2) - af * d for k, d in ((-1, 0), (1, 0), (1, diep), (-1, diep), (0, diep + top / tn))
+        ]
         if all(kader.contains(Point(c)) for c in hoek):
             break
         w *= 0.82
@@ -591,16 +597,44 @@ def dakkapel(q, p, f, w, z0, cel, h=1.36):
             else ((onder, achter, boven), ((0, 0), (diep, h), (0, h)))
         )
         BK.quad((*c, c[2]), (*uv, uv[2]), LI[m], t, n=(*(g.u * sg), 0), k=g.k)
-    BK.doos(
-        (*(voet - g.u * (w / 2 + 0.12) - af * diep), z1),
-        g.u * (w + 0.24),
-        af * (diep + 0.18),
-        0.14,
-        LI["verf"],
-        p.st.goot,
-        faces="tnewb",
-        k=g.k,
-    )
+    if vorm == "punt":
+        BK.quad(
+            (b(0, 0, z1), b(w, 0, z1), b(w / 2, 0, z1 + top), b(w / 2, 0, z1 + top)),
+            ((0, h), (w, h), (w / 2, h + top), (w / 2, h + top)),
+            LI[m],
+            t,
+            n=(*af, 0),
+            k=g.k,
+        )
+        za = float(np.hypot(w / 2 + 0.1, top))
+        for s_, sg in ((-0.1, -1), (w + 0.1, 1)):  # de twee pannen vlakjes, met een witte rand aan de voorkant
+            zg = z1 - 0.1 * top / (w / 2)
+            q0, q1, q2, q3 = (
+                b(s_, -0.15, zg),
+                b(w / 2, -0.15, z1 + top),
+                b(w / 2, diep + top / tn, z1 + top),
+                b(s_, diep - 0.1 * top / (w / 2) / tn, zg),
+            )
+            c, uv = ((q3, q0, q1, q2), ((diep, 0), (0, 0), (0, za), (diep + top / tn, za)))
+            if sg > 0:
+                c, uv = (q0, q3, q2, q1), ((0, 0), (diep, 0), (diep + top / tn, za), (0, za))
+            nn = np.array([*(g.u * sg * top), w / 2])
+            BK.quad(c, uv, LI[p.pan], p.pt, n=tuple(nn / np.linalg.norm(nn)), k=g.k)
+            r0, r1 = b(s_, -0.16, zg - 0.13), b(w / 2, -0.16, z1 + top - 0.13)
+            r2, r3 = b(w / 2, -0.16, z1 + top + 0.02), b(s_, -0.16, zg + 0.02)
+            rand = (r0, r1, r2, r3) if sg < 0 else (r1, r0, r3, r2)
+            BK.quad(rand, ((0, 0), (za, 0), (za, 0.15), (0, 0.15)), LI["verf"], p.st.goot, n=(*af, 0), k=g.k)
+    else:
+        BK.doos(
+            (*(voet - g.u * (w / 2 + 0.12) - af * diep), z1),
+            g.u * (w + 0.24),
+            af * (diep + 0.18),
+            0.14,
+            LI["verf"],
+            p.st.goot,
+            faces="tnewb",
+            k=g.k,
+        )
     n = max(1, round(w / ((p.kraam or ("", 2.3))[1])))
     b_ = (w - 0.16) / n
     for i in range(n):
@@ -622,8 +656,8 @@ for p in PN:
     if not c:
         continue
     q = max(c, key=lambda q: q.a)
-    for f, w, z0, cel in lijst:
-        nk += dakkapel(q, p, f, w, z0, cel)
+    for f, w, z0, cel, *vorm in lijst:
+        nk += dakkapel(q, p, f, w, z0, cel, *vorm)
 print("dakkapellen erbij", nk)
 # elk zonnepaneel bij zijn dakvlak zoeken; op dakvlakken met een dakkapel erin past het vaak niet meer
 ZON = {}

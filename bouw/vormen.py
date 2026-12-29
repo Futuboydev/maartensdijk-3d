@@ -59,6 +59,13 @@ VORM = {
                    bij=[(-3.1, 2.0, 0.1, 4.6, 5.7), (-3.1, 3.85, 4.6, 6.1, 2.85), (2.0, 3.0, -7.0, -3.0, 2.8)]),
     "659472": dict(voor=188, kap=[dict(x=(-2.55, 2.5), d=(-5.9, 2.6), goot=(3.65, 5.1), nok=(7.2, -1.65), langs=1, kapel=[(0.35, 2.45, 4.3, 5.9)])],
                    bij=[(-2.3, 2.5, 2.6, 6.2, 4.05, 2.85)]),
+    # ---- Dorpsweg 1890, ten westen van het spoor: breed huis met een lange schuur erachter; de puntige dakkapel staat bij kp ----
+    "660348": dict(voor=22, kap=[dict(x=(-6.4, 6.6), d=(-12.8, -0.9), goot=(4.1, 3.9), nok=(8.2, -7.05), langs=1), dict(x=(-6.3, 4.8), d=(-0.9, 13.7), goot=(2.6, 2.3), nok=(7.0, -0.9)),
+                                 dict(x=(6.6, 9.4), d=(-3.7, 1.5), goot=3.2, nok=5.6, langs=1)]),
+    # ---- twee huizen met een geknikt dak dat in de open data recht is ----
+    "681790": dict(voor=289, kap=[dict(x=(-2.7, 1.9), d=(-7.4, 2.5), goot=2.95, knik=(0.75, 5.0), nok=6.5), dict(x=(1.9, 4.9), d=(-2.0, 3.1), goot=2.9, knik=(0.7, 4.9), nok=6.2, langs=1)],
+                   bij=[(-4.6, 2.3, 2.5, 7.0, 2.9)]),
+    "661303": dict(voor=292, kap=[dict(x=(-4.2, 4.2), d=(-5.3, 5.3), goot=2.8, knik=(0.95, 5.2), nok=7.9)]),
 }
 # fmt: on
 
@@ -103,7 +110,9 @@ def zadel(k):
             achter.append([(a1, b, g1), (m, b, n)])
             continue
         s, h = w[naam]
-        va = a0 + (m - a0) * max(0.0, (h - g0) / (n - g0))  # hier begint het schuine stuk, aan de voor- en de achterkant
+        va = a0 + (m - a0) * max(
+            0.0, (h - g0) / (n - g0)
+        )  # hier begint het schuine stuk, aan de voor- en de achterkant
         ac = a1 + (m - a1) * max(0.0, (h - g1) / (n - g1))
         top = (m, b + sg * s, n)
         voor.append([(a0, b, g0), (va, b, h), top] if h > g0 else [(a0, b, g0), top])

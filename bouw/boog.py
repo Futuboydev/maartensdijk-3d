@@ -77,8 +77,9 @@ class Maat:
         s.za = float(min((q.o[:, 2].min() for q in achter), default=6.0)) if s.plat else ZB
         s.rij = p.gn == 4 and p.opp < 62
         # de voormuren van twee lagen: de booggevel staat vaak iets naar voren
-        w = [(float(s.loc(g.m)[1]), g) for g in p.G if g.n @ f > 0.95 and g.L > 0.9]
+        w = [(float(s.loc(h.m)[1]), h) for g in p.G if g.n @ f > 0.95 for h in delen(g) if h.L > 0.9]
         w = [(d, g) for d, g in w if ztop(g, 0.2, max(0.3, g.L - 0.2)) > 3.6 and d < s.dn]
+        w = [(d, g) for d, g in w if d < min(d for d, _ in w) + 1.2]  # wat verder naar achteren ligt telt niet mee
         x = np.array([s.loc(q)[0] for _, g in w for q in (g.a, g.a + g.u * g.L)])
         s.x0, s.x1 = float(x.min()), float(x.max())
         d = sorted(d for d, _ in w)
@@ -89,7 +90,7 @@ class Maat:
             xx, dd = s.loc(o[:, :2])
             t = xx[o[:, 2] > o[:, 2].max() - 0.5].mean()
             s.boog = 1 if t > (s.x0 + s.x1) / 2 else -1  # kant waar de buren zitten
-            s.a = float(np.clip(np.abs(xx - (s.x1 if s.boog > 0 else s.x0)).max(), 3.1, 3.8))
+            s.a = float(np.clip(np.abs(xx - (s.x1 if s.boog > 0 else s.x0)).max(), 3.6, 3.8))
         if s.rij:
             s.dn = (s.dv + s.da) / 2
             s.dg = s.dv

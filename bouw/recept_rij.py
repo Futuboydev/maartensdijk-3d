@@ -53,6 +53,64 @@ def schuin(g, p, z0, z1, d, s0=0.0, s1=None, laag=None):
         BK.quad(q, ((0, 0), (d, 0), (d, 0.1), (0, 1)), LI["verf"], p.st.goot, n=(*(np.array(g.u) * sg), 0), k=g.k)
 
 
+def sier(g, kleur, b=0.34, golf=True, o=0.150):  # lijst langs de schuine kant van een topgevel, met gegolfde onderrand
+    for k in range(0, len(g.S), 2):
+        a, c, za, zc = g.S[k], g.S[k + 1], g.Z[k], g.Z[k + 1]
+        l = c - a
+        if abs(l) < 0.3 or abs(zc - za) < 0.25 * abs(l):
+            continue
+        f = lambda x: za + (zc - za) * (x - a) / l
+        BK.quad(
+            (pt(g, a, f(a) - b, o), pt(g, c, f(c) - b, o), pt(g, c, f(c) + 0.03, o), pt(g, a, f(a) + 0.03, o)),
+            ((0, 0), (abs(l), 0), (abs(l), b), (0, b)),
+            LI["verf"],
+            kleur,
+            n=(*g.n, 0),
+            k=g.k,
+        )
+        if golf:
+            n = max(1, int(abs(l) / 0.30))
+            d = l / n
+            for i in range(n):
+                x0, x1 = a + i * d, a + (i + 1) * d
+                m0, m1 = x0 + d * 0.22, x0 + d * 0.78
+                BK.quad(
+                    (
+                        pt(g, m0, f(m0) - b - 0.13, o),
+                        pt(g, m1, f(m1) - b - 0.13, o),
+                        pt(g, x1, f(x1) - b + 0.01, o),
+                        pt(g, x0, f(x0) - b + 0.01, o),
+                    ),
+                    ((0, 0), (0.2, 0), (0.3, 0.1), (0, 0.1)),
+                    LI["verf"],
+                    kleur,
+                    n=(*g.n, 0),
+                    k=g.k,
+                )
+
+
+def boograam(g, c, z, w, h, koz, luik=None):
+    raam(g, "roede", c - w / 2, z, w, h - w * 0.28, koz, None, 0.02)
+    n = 6
+    zb = z + h - w * 0.28
+    for i in range(n):
+        a, b = math.pi * i / n, math.pi * (i + 1) / n
+        r, q = w / 2, w * 0.28 + 0.10
+        BK.quad(
+            (
+                pt(g, c, zb, 0.022),
+                pt(g, c + r * math.cos(a), zb + q * math.sin(a) * 1.0, 0.022),
+                pt(g, c + r * math.cos(b), zb + q * math.sin(b), 0.022),
+                pt(g, c, zb, 0.022),
+            ),
+            ((0, 0), (1, 0), (1, 1), (0, 1)),
+            LI["verf"],
+            koz,
+            n=(*g.n, 0),
+            k=g.k,
+        )
+
+
 # ---------------- vanaf de jaren tachtig ----------------
 def F_smal(h, o):
     """Noordeinde en Sterrenlaan 2000: drie smalle ramen boven, beneden rode steen en een hoog raam met roeden"""
@@ -408,26 +466,28 @@ def F_pb66(h, o):
 
 
 def F_tol56(h, o):
-    """Tolakkerweg 1956: per huis een smal en een breed raam onder een betonnen latei"""
+    """Tolakkerweg 1956: per huis een smal en een breed raam onder een betonnen latei, soms met een gekleurde plaat eronder"""
     f = rijhuis(
-        [("klein", 0.90, 3.28, 0.82, 1.20), ("slaap3", 3.15, 3.34, 2.65, 1.12)],
-        [("smalr", 3.00, 0.66, 2.85, 1.62)],
+        [("klein", 0.90, 3.28, 0.82, 1.20), ("een2", 3.05, 3.34, 2.85, 1.18)],
+        [("smalr", 3.05, 0.66, 2.85, 1.62)],
         ("deurglas", 0.80, 0.98),
         ref=6.8,
     )
     f(h, o)
+    if h.t > 4.4 and h.L > 4.2 and o.get("plaat") and h.p.rr.random() < 0.45:
+        h.vlak(3.05, 2.85, 2.42, 3.26, "verf", o["plaat"], 0.02)
 
 
 def F_steijl(h, o):
-    """Steijlingweg 1948: hoge goot met alleen twee kleine raampjes eronder, de slaapkamers zitten in de dakkapel"""
+    """Steijlingweg 1948: hoge goot met alleen een klein raampje eronder, de slaapkamers zitten in de dakkapel"""
     g, L = h.g, h.L
     if h.t < 3.6 or L < 4.2:
         return laag_deel(h, o["dk"], WIT) if L > 2.4 else None
     h.k = L / 5.5
-    h.raam("schuif", 0.75, 0.75, 1.45, 1.72, WIT)
-    h.deur("deurglas", 3.35, 0.95, o["dk"], kader=WIT, boven=0.30)
-    for a in (2.95, 4.30):
-        h.raam("klein", a, 3.42, 0.42, 0.55, WIT)
+    if h.raam("een", 0.70, 0.72, 1.62, 1.72, WIT):
+        h.kist(0.76, 1.50, 2.00, 2.06, 0.05, "verf", WIT, 0.012, "n")
+    h.deur("deurglas", 3.05, 0.95, o["dk"], kader=WIT, boven=0.30)
+    h.raam("klein", 4.45, 3.42, 0.46, 0.58, WIT)
 
 
 def F_od51(h, o):
@@ -468,6 +528,8 @@ def F_vrij(h, o):
     if h.t < 2.2 or L < 1.4:
         return
     top = g.zmax - h.t > 1.6 and g.zmax > 5.2
+    if o.get("laag") and g.zmax < 3.7:  # platte uitbouw van een andere steen
+        bekleed(g, 0, L, 0, 99, *o["laag"], 0.010)
     if not top and h.t > 4.6:
         return F_mar57(h, o) if L > 4.4 else smal_deel(h, o["dk"], kz)
     h.k, h.sp = 1.0, False
@@ -475,6 +537,10 @@ def F_vrij(h, o):
     if p.deur is None and L > 3.4:
         h.deur("deurglas", b - 0.98, 0.98, o["dk"], kader=kz, h=min(2.15, h.t - 0.12))
         b -= 1.5
+    if o.get("garage") and not getattr(p, "garage", None) and b - a > 2.9:
+        raam(g, "garage_wit", a, 0.05, 2.5, min(2.15, h.t - 0.3), V(o["garage"][0]), None, 0.02)
+        p.garage = (pt(g, a + 1.25, 0, 1), g.n, L)
+        a += 3.0
     n = max(1, int((b - a) // 2.9))
     v = (b - a) / n
     for i in range(n):
@@ -525,3 +591,254 @@ def F_kaal(h, o):
             h.deur("deurglas", 0.45, 1.0, o["dk"], kader=WIT)
         if L > 3.4:
             h.raam("slaap", 1.85, 0.95, min(1.6, L - 2.2), 1.15, WIT)
+
+
+# ---------------- nog eens langsgelopen: rijen met een eigen indeling ----------------
+def F_drak(h, o):
+    """Drakensteyn 1994: beneden lichte steen, de verdieping en het vak boven de deur in bruingrijs"""
+    L = h.L
+    if h.t < 4.4 or L < 4.2:
+        return smal_deel(h, o["dk"], WIT) if h.t > 4.4 else laag_deel(h, o["dk"], WIT, 0.2)
+    h.k = L / 5.5
+    for x, w, z in ((0.0, 99, 3.12), (3.05, 1.55, 2.36)):
+        h.vlak(x, w, z, 99, *o["boven"], 0.012)
+    h.raam("smalr", 0.62, 3.36, 1.75, 1.42, WIT, None, 0.022)
+    h.raam("klein", 3.22, 3.36, 0.92, 1.42, WIT, None, 0.022)
+    h.raam("een2", 0.45, 0.72, 1.85, 1.48, WIT)
+    h.deur("deurglas" if h.p.k % 3 else "deur70", 3.18, 0.98, o["dk"], kader=WIT)
+    h.raam("klein", 4.58, 1.55, 0.40, 0.55, WIT)
+    h.p.eigenluifel = True
+
+
+def F_b62w(h, o):
+    """Prins Bernhardlaan 1962: tussen de gemetselde dammen een witte pui over twee lagen, met de voordeur erin"""
+    L = h.L
+    if h.t < 3.7:
+        return laag_deel(h, o["dk"], WIT)
+    if L < 4.2:
+        return smal_deel(h, o["dk"], WIT)
+    h.k = L / 6.0
+    d = V("antraciet")
+    h.vlak(1.02, 3.76, 0.10, min(4.98, h.t - 0.06), "verf", WIT, 0.012)
+    for a in (1.10, 2.98):
+        h.raam("een2", a, 3.44, 1.72, min(1.44, h.t - 3.58), d, None, 0.022)
+    h.deur("deurglas", 1.12, 0.94, o["dk"], kader=None, h=2.2)
+    h.raam("een2", 2.30, 0.72, 2.40, 1.66, WIT, None, 0.022)
+    h.raam("klein", 0.32, 1.52, 0.34, 0.52, WIT)
+    h.p.eigenluifel = True
+
+
+def F_spe65b(h, o):
+    """Spechtlaan 1965: grijze natuursteen tussen het raam beneden en dat erboven, een strookje licht boven de deur"""
+    L = h.L
+    if h.t < 3.7:
+        return laag_deel(h, o["dk"], WIT)
+    if L < 4.2:
+        return smal_deel(h, o["dk"], WIT)
+    h.k = L / 6.0
+    h.vlak(0.62, 2.42, 2.36, 3.36, "beton", (0.98, 0.98, 1.06), 0.014)
+    h.raam("slaap", 1.14, 3.38, 1.38, 1.46, o["koz"], None)
+    h.raam("strook", 4.42, 4.40, 0.72, 0.40, o["koz"])
+    h.raam("een2", 0.66, 0.66, 2.34, 1.68, WIT)
+    h.deur("deurglas", 3.74, 0.95, o["dk"], kader=WIT)
+
+
+def F_sper(h, o):
+    """Sperwerlaan 1970: donkerbruine steen, brede witte ramen en een wit vak naast de voordeur"""
+    L = h.L
+    if h.t < 3.7:
+        return laag_deel(h, o["dk"], WIT)
+    if L < 4.2:
+        return smal_deel(h, o["dk"], WIT)
+    h.k = L / 6.2
+    h.raam("smalr", 0.45, 3.36, 3.85, 1.46, WIT)
+    h.raam("een2", 0.30, 0.52, 3.12, 1.90, WIT)
+    h.vlak(3.50, 1.95, 0.10, 2.42, "verf", WIT, 0.012)
+    h.deur("deurglas", 3.60, 0.95, o["dk"], kader=None, h=2.2)
+    h.p.eigenluifel = True
+
+
+def F_wz59(h, o):
+    """Willem de Zwijgerlaan 1959: wit geschilderde rij met een breed en een smal raam boven elkaar"""
+    L = h.L
+    if h.t < 3.7:
+        return laag_deel(h, o["dk"], WIT)
+    if L < 4.2:
+        return smal_deel(h, o["dk"], WIT)
+    h.k = L / 5.9
+    br = VF(0.115, 0.085, 0.060)
+    h.raam("smalr", 0.55, 3.34, 2.35, 1.46, WIT)
+    h.vlak(3.72, 1.22, 3.30, 4.84, "verf", br, 0.012)
+    h.raam("klein", 3.86, 3.72, 0.94, 1.04, WIT, None, 0.022)
+    h.raam("smalr", 0.55, 0.62, 2.35, 1.72, WIT)
+    h.vlak(3.72, 1.22, 0.10, 2.36, "verf", br, 0.012)
+    h.deur("deurglas", 3.86, 0.95, o["dk"], kader=None, h=2.16)
+    if h.p.rr.random() < 0.4:  # klein pannenluifeltje
+        x, w = h.X(3.62, 1.45)
+        schuin(h.g, h.p, 2.52, 3.02, 0.72, max(0.02, x), min(L - 0.02, x + w))
+    h.p.eigenluifel = True
+
+
+def F_twee55(h, o):
+    """Industrieweg 1955: twee onder een kap met de voordeuren naast elkaar in het midden"""
+    h.k = h.L / 6.6
+    if h.t < 4.4 or h.L < 4.2:
+        return laag_deel(h, o["dk"], WIT)
+    h.vlak(0, 99, 0, 0.62, "steen_oud", (1.05, 0.90, 0.86), 0.012)
+    h.raam("een2", 1.25, 3.40, 1.75, 1.18, WIT)
+    h.raam("klein", 4.35, 3.40, 0.86, 1.18, WIT)
+    h.raam("een2", 0.95, 0.80, 2.15, 1.52, WIT)
+    h.deur("deurglas", 4.25, 0.98, o["dk"], kader=WIT)
+    h.luifel(4.05, 1.40, 2.36, 0.60, o.get("luifel", WIT), 0.10)
+
+
+def F_plan(h, o):
+    """Planetenlaan 1975: grote ramen tussen gemetselde stukken, daarboven alles in gekleurde beplating"""
+    g, L, kl = h.g, h.L, h.p.kap
+    h.sp, h.k = False, 1.0
+    if L < 1.6:
+        return
+    if h.t > 4.4:  # het hoge blok boven de oprit: onderin een open entree in de schaduw
+        b = min(2.6, L - 0.6)
+        x = (L - b) / 2
+        raam(g, "slaap3" if b > 2.2 else "slaap", x, 3.28, b, min(1.42, h.t - 3.5), WIT, None, 0.03)
+        if g.L > 2.4:
+            bekleed(g, 0.30, L - 0.30, 0.05, 2.34, "verf", V("antraciet"), 0.012)
+            h.deur("deurglas", L - 1.42, 0.98, o["dk"], kader=WIT)
+        kist(g, 0, L, 2.36, 2.78, 0.10, *kl, 0, "tnewb")
+        return
+    n = max(1, round(L / 3.4))
+    b = L / n
+    for i in range(n):
+        if (i + h.p.k) % 2:
+            h.raam("pui3", i * b + 0.35, 0.10, b - 0.75, min(2.12, h.t - 0.42), WIT, None, 0.02)
+        else:
+            h.raam("een2", i * b + 0.35, 0.55, b - 0.75, min(1.68, h.t - 0.85), WIT)
+    kist(g, 0, L, max(2.0, h.t - 0.46), h.t - 0.02, 0.24, *kl, 0, "tnewb")
+
+
+def F_havik(h, o):
+    """Havikskruid 1977: topgevel met een smal raam en donkere lamellen erboven tot onder de nok"""
+    g, L, p = h.g, h.L, h.p
+    if g.zmax - h.t < 2.0 or L < 5.5:
+        return F_vogel(h, o)
+    h.k = 1.0
+    h.sp = False
+    m = float(g.S[int(np.argmax(g.Z))])
+    om = p.k % 2 == 1  # de buren zijn gespiegeld
+    X = lambda a, w: L - a - w if om else a
+    b = 1.12
+    a = m if om else m - b
+    bekleed(g, a, a + b, 4.62, 99, *o["kap"], 0.03)
+    for z in np.arange(4.80, ztop(g, a, a + b) + 1.2, 0.16):  # lamellen
+        t = min(ztop(g, a, a + 0.05), 99), min(ztop(g, a + b - 0.05, a + b), 99)
+        if min(t) > z + 0.06:
+            kist(g, a + 0.04, a + b - 0.04, float(z), float(z) + 0.05, 0.055, "verf", V("lood"), 0.03, "tn")
+    raam(g, "smalr", a + 0.03, 3.24, b - 0.06, 1.36, WIT, None, 0.035)
+    h.raam("klein", X(4.60, 0.70), 3.30, 0.70, 1.28, WIT)
+    h.raam("klein", X(0.55, 0.45), 0.85, 0.45, 1.35, WIT)
+    h.raam("een2", X(3.45, 1.80), 0.90, 1.80, 1.28, WIT)
+
+
+def plaats(g, p):
+    """zet een plek in meters om naar de afstand vanaf de linkerkant van deze muur. Aan de voor- en achterkant telt een plek
+    vanaf het midden van het pand naar rechts, gezien vanaf de straat; opzij vanaf het midden naar achteren"""
+    f = p.front / np.hypot(*p.front)
+    r = np.array([-f[1], f[0]])
+    c, k = float(g.n @ f), float(g.n @ r)
+    as_, keer = (r, c < 0) if abs(c) > 0.7 else (-f, k < 0)
+    x0 = float((np.array(g.a) - p.c) @ as_)
+    return (lambda x, w: x0 - x - w) if keer else (lambda x, w: x - x0)
+
+
+def zijde(g, p):
+    """welke lijst bij deze muur hoort: rechts en links gezien vanaf de straat, of achterom"""
+    f = p.front / np.hypot(*p.front)
+    k = float(g.n @ np.array([-f[1], f[0]]))
+    return "rechts" if k > 0.75 else "links" if k < -0.75 else "achterom" if g.n @ f < -0.75 else None
+
+
+def rondje(g, x, z, r0, r1, kleur, uit, van=0.0, tot=2 * math.pi):
+    """ring of schijf op de muur, met het midden op (x, z)"""
+    n = max(6, round(14 * (tot - van) / (2 * math.pi)))
+    P = lambda c, r: pt(g, x + r * math.cos(c), z + r * math.sin(c), uit)
+    for j in range(n):
+        a, b = van + (tot - van) * j / n, van + (tot - van) * (j + 1) / n
+        q = (P(a, r0), P(a, r1), P(b, r1), P(b, r0))
+        BK.quad(q, ((0, 0), (1, 0), (1, 1), (0, 1)), LI["verf"], kleur, n=(*g.n, 0), k=g.k)
+
+
+def F_plek(h, o):
+    """los huis met alles op zijn echte plek. o["wat"] = lijst van (soort, x, onderkant, breedte, hoogte[, kleur[, extra]]),
+    x = linkerkant in meters naar rechts vanaf het midden van het pand, gezien vanaf de straat. Soort is een raam (met een +
+    erachter: met luiken), of deur, dubbel (deur met ramen ernaast), garage, boog (raam met ronde bovenkant), boogdeur, rond,
+    erker, luifel, vlak (kleur = (materiaal, tint)), kist (extra = hoe ver hij uitsteekt), scherm (zonnescherm) of balkon
+    """
+    g, p, L = h.g, h.p, h.L
+    h.sp, h.k = False, 1.0
+    kz = o["koz"]
+    if o.get("plint") is not None and L > 1.0:
+        kist(g, 0, L, -0.05, o.get("ph", 0.42), 0.025, "verf", o["plint"], 0, "tn")
+    if o.get("top_hout") is not None and g.zmax - h.t > 1.4:
+        bekleed(g, 0, L, g.zmax - o.get("th", 1.9), 99, "rabat", o["top_hout"], 0.05)
+    if o.get("sier") and g.zmax - h.t > 1.2:
+        sier(g, o["sier"], golf=o.get("golf", False))
+    plek = plaats(g, p)
+    al = p.__dict__.setdefault("gezet", set())
+    p.eigenluifel = True
+    for i, (wat, x, z, w, hh, *rest) in enumerate(o["wat"]):
+        s = plek(x, w)
+        if i in al or not -0.02 <= s + w / 2 <= L + 0.02 or ztop(g, max(0, s), min(L, s + w)) < z + min(hh, 0.6):
+            continue
+        al.add(i)
+        kl = rest[0] if rest and rest[0] is not None else None
+        ex = rest[1] if len(rest) > 1 else None
+        luik = o.get("luik") if wat.endswith("+") else None
+        wat = wat.rstrip("+")
+        m = s + w / 2
+        if wat == "deur":
+            b = 0.36 if h.t > hh + 0.75 and hh < 2.2 else 0
+            h.deur(ex or "deurglas", s, w, kl or o["dk"], kader=kz, h=hh, boven=b)
+        elif wat == "dubbel":
+            bekleed(g, s, s + w, 0.10, 0.18 + hh, "verf", kl or kz, 0.010)
+            h.deur(ex or "deurglas", m - 0.48, 0.96, o["dk"], kader=None, h=hh)
+            for q in (s + 0.08, m + 0.56):
+                raam(g, "klein", q, 0.50, w / 2 - 0.64, hh - 0.44, kl or kz, None, 0.02)
+        elif wat == "garage":
+            raam(g, ex or "garage_wit", s, z, w, hh, kl or WIT, None, 0.02)
+            p.garage = (pt(g, m, 0, 1), g.n, L)
+        elif wat == "boog":
+            boograam(g, m, z, w, hh, kl or kz)
+            if luik is not None:
+                for q in (s - 0.03 - w * 0.45, s + w + 0.03):
+                    kist(g, q, q + w * 0.45, z - 0.02, z + hh - w * 0.22, 0.045, "rabat", luik, 0.0, "tnew")
+        elif wat == "boogdeur":  # dubbele deur met een halfrond bovenlicht
+            r = w / 2
+            zb = z + hh - r
+            raam(g, "garage_wit", s, z, r - 0.02, zb - z - 0.06, kl or kz, None, 0.02)
+            raam(g, "garage_wit", m + 0.02, z, r - 0.02, zb - z - 0.06, kl or kz, None, 0.02)
+            rondje(g, m, zb, 0.0, r - 0.07, V("antraciet"), 0.02, 0.0, math.pi)
+            rondje(g, m, zb, r - 0.09, r + 0.06, kz, 0.045, 0.0, math.pi)
+            rondje(g, m, zb, r * 0.40, r * 0.40 + 0.05, kz, 0.035, 0.0, math.pi)
+            for a in np.linspace(0.0, math.pi, 6):
+                rondje(g, m, zb, 0.0, r - 0.06, kz, 0.035, a - 0.035, a + 0.035)
+            p.deur = p.deur or (pt(g, m, 0, 0.8), g.n)
+        elif wat == "rond":
+            rondje(g, m, z + w / 2, 0.0, w / 2, V("antraciet"), 0.02)
+            rondje(g, m, z + w / 2, w / 2, w / 2 + 0.09, kl or kz, 0.045)
+        elif wat == "erker":
+            h.erker(s, w, z, z + hh, ex or 0.6, kl or kz, p.st.goot, "een2", max(1, round(w / 1.3)))
+        elif wat == "luifel":
+            h.luifel(s, w, z, ex or 0.8, kl or p.st.goot, hh)
+        elif wat == "vlak":
+            bekleed(g, s, s + w, z, z + hh, *kl, 0.012)
+        elif wat == "kist":
+            kist(g, max(0, s), min(L, s + w), z, z + hh, ex or 0.1, "verf", kl or kz, 0, "tnewb")
+        elif wat == "scherm":
+            h.scherm(s, w, z, kl, hh)
+        elif wat == "balkon":
+            kist(g, s, s + w, z - 0.16, z, 1.1, "beton", (1.15, 1.15, 1.10), 0, "tnewb")
+            for q in (0.08, 0.32, 0.56, 0.80):
+                kist(g, s, s + w, z + q, z + q + 0.15, 1.1, "verf", kl or kz, 1.05, "tnsew")
+        else:
+            h.raam(wat, s, z, w, hh, kl or kz, None if z < 0.35 else "verf", 0.02, luik=luik)
