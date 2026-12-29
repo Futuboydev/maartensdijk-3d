@@ -38,6 +38,13 @@ export class Munda {
       this.knoppen[id] = knop;
     }
     this.bezit = maak('p', venster);
+    this.huur = maak('button', venster);
+    this.huur.className = 'kaal';
+    this.huur.onclick = () => {
+      const bedrag = this.kas.huurinkomsten();
+      this.bericht.textContent = bedrag ? t('Je ontvangt €{0} huurinkomsten.', this.bedrag(bedrag)) : t('De huur is vandaag al geïnd.');
+      this.ververs();
+    };
     this.vraag = maak('section', venster);
     this.vraag.hidden = true;
     this.vraagtekst = maak('p', this.vraag);
@@ -102,6 +109,8 @@ export class Munda {
         (eigen ? t('In bezit') : tekort ? t('Nog €{0} nodig', this.bedrag(tekort)) : t('Beschikbaar'));
     }
     this.bezit.textContent = t('Mijn vastgoed: {0} van {1} woningen', bezit, Object.keys(VASTGOED).length);
+    this.huur.textContent = t('Huur innen');
+    this.huur.disabled = this.kas.sandbox || bezit === 0;
     this.vraag.hidden = !this.keuze;
     this.lijst.hidden = !!this.keuze;
     if (this.keuze) {
