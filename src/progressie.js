@@ -10,10 +10,10 @@ export const VOERTUIGEN = {
 
 // Verzonnen woningen en spelprijzen, niet gekoppeld aan echte bewoners.
 export const VASTGOED = {
-  dorpswoning: { naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000 },
-  rijtjeshuis: { naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000 },
-  vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000 },
-  landhuis: { naam: 'Landhuis', buurt: 'Buitengebied', prijs: 150000 },
+  dorpswoning: { naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000, huur: 250 },
+  rijtjeshuis: { naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000, huur: 350 },
+  vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000, huur: 750 },
+  landhuis: { naam: 'Landhuis', buurt: 'Buitengebied', prijs: 150000, huur: 1500 },
 };
 
 export const MISSIE = { balen: 8, geld: 250 },
@@ -49,6 +49,7 @@ export class Progressie {
       vastgoed: Array.isArray(oud?.vastgoed)
         ? [...new Set(oud.vastgoed.filter((id) => typeof id === 'string' && Object.hasOwn(VASTGOED, id)))]
         : [],
+      laatsteHuur: typeof oud?.laatsteHuur === 'string' ? oud.laatsteHuur : null,
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
     };
@@ -100,6 +101,14 @@ export class Progressie {
     this.staat.vastgoed.push(id);
     this.bewaarNu();
     return true;
+  }
+  huurinkomsten(datum = new Date()) {
+    const dag = datum instanceof Date && !Number.isNaN(datum.valueOf()) ? datum.toISOString().slice(0, 10) : null;
+    if (!dag || !this.staat.vastgoed.length || this.staat.laatsteHuur === dag) return 0;
+    const inkomen = this.staat.vastgoed.reduce((som, id) => som + (VASTGOED[id]?.huur ?? 0), 0);
+    this.staat.laatsteHuur = dag;
+    this.verdien(inkomen);
+    return inkomen;
   }
   // De teller van de balen begint elk bezoek opnieuw. Alleen wat erbij komt telt mee.
   // Ook een halve eerste lading blijft bewaard als je het spel tussendoor sluit.
