@@ -17,6 +17,12 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Aan het werk` (Codex, branch `codex/gemeente-de-bilt`, sinds 29-12-2026) **Gemeente De Bilt.** Breid vanaf nu uitsluitend binnen de gemeentegrens uit met Westbroek, Hollandsche Rading, Groenekan, Bilthoven en De Bilt rond Maartensdijk. Geen verdere uitbreiding naar Hilversum. Vergelijk straatbeelden en verbeter het landschap, de bebouwing en de kaart.
+- `Aan het werk` (Claude, branch `claude/westbroek-groenekan`, sinds 29-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
+  Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie dorpen. Land, wegen, sloten, huizen, bomen, straatnamen en de
+  kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
+  komt in eigen bestanden, zodat De Bilt en Bilthoven er ook in passen.
+
 - `Afgerond` (Codex, 29-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
   scores in het gewone spel. Dit vervangt het eerdere verzoek om het geldsysteem te verwijderen. Kies op het startscherm
   ook Sandbox om alles zonder geld of ontgrendelingen te proberen, los van je gewone opslag.
@@ -205,8 +211,13 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Het wegdek van de A27 echter.** Van dichtbij was het asfalt wazig met kringen erin. Nu zie je de
   korrel, een naad naast de strepen, per rijstrook een iets andere tint en hier en daar een vervangen vak. In
   `src/rijdekbeeld.js` en `test/a27.mjs`.
-- `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
-  snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
+- `Afgerond` (Claude, 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Auto's halen links in en houden
+  daarna weer rechts, vrachtwagens blijven rechts. Bij drie afslagen gaat een deel eraf, de kruising over en er weer op. Het
+  geluid van de snelweg hoor je over de hele lengte. Bestanden: `src/snelwegverkeer.js`, `src/snelweg.js`, `test/a27.mjs`; in
+  `src/app.js` het geluid en de race. In de race over de A27 houdt iedereen als vanouds zijn strook.
+- `Afgerond` **Afslag Hilversum richting Utrecht voor het verkeer.** Hoort bij De A27 groot. Het verkeer neemt nu alle vier
+  de afslagen. Hier ligt de oprit niet in het verlengde van de afrit: de auto's remmen af, keren met een ruime bocht naar links
+  op de kruising en gaan dan rechts de oprit in (Claude). Bestanden: `src/snelwegverkeer.js`, `test/a27.mjs`.
 - `Afgerond` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Tussen Hollandsche Rading en Hilversum ligt nu
   scherpe grond van de open luchtfoto van 2026, met bos waar het echt staat, plassen, wegen en ruim 1500 echte huizen. Het
   wordt pas opgehaald als je die kant op gaat (Claude). Bestanden: `bouw/noord.py`, `src/noord.js`, `src/omgeving.js`,
@@ -333,7 +344,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
   verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
   Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
-- `Nieuw` **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
+- `Aan het werk` (Claude, branch `claude/startverschil`, sinds 29-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
   lag er 502 ms tussen de twee berekende startmomenten nadat de tweede speler een traag eerste beeld kreeg. De grens is
   400 ms. Controleer bij herhaald spelen op de computer en de telefoon of de klokken tijdens het aftellen gelijklopen en
   of de test het verschil goed meet. Behoud de grens. Bestanden: `test/samenrace.mjs`, `src/samenrace.js`, `src/samenspel.js`.
@@ -433,8 +444,12 @@ een geclaimde taak eruit:
   plaatsnaambord, de startknop en de taalknop op één rij. Passen de spelkeuzes er niet onder, dan kun je door het menu
   scrollen. In `public/stijl.css`. Getest met `test/startscherm.mjs` vanuit `test/winkel.mjs` in beide talen, met en zonder
   gedeelde link, op 720 × 405 en op een nagebootste telefoon van 375 × 667 en 667 × 375.
-- `Aan het werk` (Claude, branch `claude/teller-telefoon`, sinds 29-12-2026) **Teller past niet op een staande telefoon.** Met de balenwagen of de maïsmissie loopt de teller onder het
-  kaartje door en tegen het besturingsvak. `MOB=1 node test/ui.mjs` valt daarop om. In `public/stijl.css`.
+- `Afgerond` (Claude, 29-12-2026) **Teller past niet op een staande telefoon.** Met de teller van een klus liep die onder
+  het kaartje door en tegen het besturingsvak. Staand op een telefoon staat de teller van de klus nu onder de snelheid, en
+  het besturingsvak schuift mee omhoog. In `public/stijl.css`, getest met `test/ui.mjs` (laptop en telefoon) en
+  `test/erf.mjs`. Nog niet op een echte telefoon.
+- `Afgerond` (Claude, 29-12-2026) **Menutest volgt de tabvolgorde niet meer.** Sinds de Dorpsraad staat Sandbox rechtsboven
+  bij de taal. `test/ui.mjs` verwacht hem nu na de laatste startknop.
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
@@ -540,6 +555,9 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
+- `Aan het werk` (Claude, branch `claude/gave-gevels`, sinds 29-12-2026) **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
+  En op damwand, golfplaat, beton en dakpannen zie je dichtbij dunne gekleurde lijntjes waar het plaatje van het materiaal opnieuw
+  begint. Bestanden: `src/seizoen.js`, `src/laad.js`, `src/motor.js`.
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
   meer. Op heggen buiten het dorp blijft sneeuw liggen, en ze zijn in de zomer minder fel. Bestanden: `src/groen.js`,
   `src/buiten.js`, `test/seizoen.mjs`.

@@ -246,7 +246,8 @@ function verkeer() {
     opRit = new Map(),
     afslagen = new Set(),
     vorig = [];
-  assert.equal(V.uit.length, 3, 'drie afslagen waar je er weer op kunt');
+  let lus = 0;
+  assert.equal(V.uit.length, 4, 'vier afslagen waar je er weer op kunt');
   for (let t = 0; t < 900; t += 0.1) {
     V.tik(0.1, null, oog);
     V.A.forEach((a, i) => {
@@ -255,6 +256,13 @@ function verkeer() {
         afslagen.add(a.rit.u.naam);
         if (!opRit.has(a)) opRit.set(a, t);
         assert.ok(t - opRit.get(a) < 240, `blijft op afslag ${a.rit.u.naam} hangen`);
+        // in de lus op de kruising bij Hilversum rijdt hij langzaam en blijft hij op het wegdek
+        const { u, d } = a.rit;
+        if (u.van < u.tot && d > u.van && d < u.tot) {
+          lus++;
+          assert.ok(a.v < 6.5, `te hard door de bocht: ${a.v.toFixed(1)} m/s`);
+          assert.ok(D.op(a.x, a.z, a.y), 'naast de weg op de kruising');
+        }
       } else opRit.delete(a);
       // niemand verspringt, behalve wie aan het eind van de A27 weer vooraan begint
       const p = vorig[i],
@@ -265,7 +273,8 @@ function verkeer() {
     if (Math.round(t * 10) % 5 === 0) assert.equal(botsen(V.A), null, `botsing na ${t.toFixed(0)} s`);
   }
   assert.ok(V.tel.wissel > 1000, 'er wordt niet ingehaald');
-  assert.equal(afslagen.size, 3, 'niet elke afslag wordt gebruikt');
+  assert.equal(afslagen.size, 4, 'niet elke afslag wordt gebruikt');
+  assert.ok(lus > 100, 'niemand rijdt door de lus bij Hilversum');
   assert.ok(V.tel.erop > 50 && V.tel.eraf - V.tel.erop < 40, `eraf ${V.tel.eraf}, erop ${V.tel.erop}`);
   // het geluid hoor je over de hele lengte
   for (const s of [500, 5000, 10000]) {
