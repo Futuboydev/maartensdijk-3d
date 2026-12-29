@@ -28,6 +28,7 @@ export const MISSIES = {
   balen: { doel: MISSIE.balen, loon: MISSIE.geld },
   kipper: { doel: 1, loon: 120 },
   gelekipper: { doel: 1, loon: 220 },
+  charcuterie: { doel: 3, loon: 300 },
   maaier: { doel: 1000, loon: 150 },
   hark: { doel: 1000, loon: 180 },
   pers: { doel: 4, loon: 200 },
