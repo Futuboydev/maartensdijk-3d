@@ -69,6 +69,7 @@ import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
 import { Munda } from './munda.js';
+import { Industrieklus } from './industrieklus.js';
 import { Progressie } from './progressie.js';
 import { startproef } from './startproef.js';
 const $ = (s) => document.querySelector(s),
@@ -2631,8 +2632,9 @@ function leef(dt) {
     }
     try {
       new Munda(PR, openVenster, () => winkel?.ververs());
+      new Industrieklus({ PR, openVenster, melding });
     } catch (e) {
-      console.warn('Munda niet geladen', e);
+      console.warn('Munda of industrie niet geladen', e);
     }
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
