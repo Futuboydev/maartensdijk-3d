@@ -443,6 +443,8 @@ een geclaimde taak eruit:
   het kaartje door en tegen het besturingsvak. Staand op een telefoon staat de teller van de klus nu onder de snelheid, en
   het besturingsvak schuift mee omhoog. In `public/stijl.css`, getest met `test/ui.mjs` (laptop en telefoon) en
   `test/erf.mjs`. Nog niet op een echte telefoon.
+- `Aan het werk` (Claude, branch `claude/tabvolgorde`, sinds 29-12-2026) **Menutest volgt de tabvolgorde niet meer.** Sinds de Dorpsraad staat Sandbox rechtsboven bij de taal.
+  `node test/ui.mjs` verwacht hem nog direct na de startknop en valt om. In `test/ui.mjs`.
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
