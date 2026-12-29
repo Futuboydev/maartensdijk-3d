@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import buitendingen
 import cv2
+import landgoed
 import numpy as np
 import shapely
 import wegsoort
@@ -307,6 +308,8 @@ def huizen(P, foto, heggen, hekken):
         k = vakken.setdefault((int((c[0] - WEST) // VAK), int((NOORD - c[1]) // VAK)), ([], []))
         zaad = int(rng.integers(256))
         fijn = vakken.setdefault((DETAIL + int((c[0] - WEST) // DETAILVAK), int((NOORD - c[1]) // DETAILVAK)), ([], []))
+        if landgoed.eigen_pand(F):  # die maakt landhuis.py; het toeval van de huizen erna blijft zo gelijk
+            k = fijn = ([], [])
         goot = ((0.5, 0.5, 0.48), (0.5, 0.5, 0.48), (0.42, 0.4, 0.34), (0.07, 0.075, 0.07))[zaad % 4]
         nok = None
 
