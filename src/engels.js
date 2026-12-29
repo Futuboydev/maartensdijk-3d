@@ -27,6 +27,10 @@ export const EN = {
   Avond: 'Evening',
   Nacht: 'Night',
   // Munda
+  'Huur innen': 'Collect rent',
+  'Vandaag al geïnd': 'Already collected today',
+  'Huur ontvangen: €{0}': 'Rent received: €{0}',
+  '€{0} huur per dag': '€{0} rent per day',
   'Munda – Vastgoed': 'Munda – Real estate',
   'Fictieve woningen en spelprijzen.': 'Fictional homes and game prices.',
   'Sandbox: woningen zijn gratis.': 'Sandbox: homes are free.',
