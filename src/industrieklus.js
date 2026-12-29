@@ -34,7 +34,7 @@ export class Industrieklus {
       knop.onclick = () => this.produceer(product);
     }
     const knop = (this.knop = maak('button'));
-    knop.id = 'industriek knop'.replace(' ', '');
+    knop.id = 'industrieknop';
     knop.className = 'kaal';
     knop.textContent = '1906 Makers – Industrie';
     knop.setAttribute('aria-haspopup', 'dialog');
