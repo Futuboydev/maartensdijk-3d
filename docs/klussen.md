@@ -421,6 +421,8 @@ een geclaimde taak eruit:
   plaatsnaambord, de startknop en de taalknop op één rij. Passen de spelkeuzes er niet onder, dan kun je door het menu
   scrollen. In `public/stijl.css`. Getest met `test/startscherm.mjs` vanuit `test/winkel.mjs` in beide talen, met en zonder
   gedeelde link, op 720 × 405 en op een nagebootste telefoon van 375 × 667 en 667 × 375.
+- `Nieuw` **Teller past niet op een staande telefoon.** Met de balenwagen of de maïsmissie loopt de teller onder het
+  kaartje door en tegen het besturingsvak. `MOB=1 node test/ui.mjs` valt daarop om. In `public/stijl.css`.
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
