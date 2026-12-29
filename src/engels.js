@@ -2,6 +2,25 @@
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
   Sandbox: 'Sandbox',
+  'VGM-kipper': 'VGM tipping trailer',
+  'Het erf – VGM-kipper en machines': 'Farmyard – VGM trailer and machinery',
+  'Maïsakker – hakselaar': 'Maize field – forage harvester',
+  'Kuilplaat – maïs lossen': 'Silage pad – unload maize',
+  'Breng een vracht maïs naar de kuilplaat': 'Deliver a load of maize to the silage pad',
+  'Vul de kipper eerst naast de maïshakselaar.': 'First fill the trailer beside the forage harvester.',
+  'Los alleen op de gemarkeerde kuilplaat bij het erf.': 'Unload only on the marked silage pad at the farmyard.',
+  'Maïs afgeleverd! Haal een nieuwe vracht op.': 'Maize delivered! Collect another load.',
+  'Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.':
+    'Go to the maize field on the map. Drive slowly alongside the harvester.',
+  'Maïs lossen…': 'Unloading maize…',
+  'Sta stil en los met E / RB of de bakknop': 'Stop and unload with E / RB or the tipping button',
+  'Zet de achterkant van de kipper op de gele kuilplaat': 'Position the rear of the trailer over the yellow silage pad',
+  'Kuilplaat: {0} m · volg de kaart': 'Silage pad: {0} m · follow the map',
+  'Maïs laden – rijd rustig mee': 'Loading maize – drive slowly alongside',
+  'Rijd naast de hakselaar, in dezelfde richting': 'Drive alongside the harvester in the same direction',
+  'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
+  'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
+
   'Tijd van de dag': 'Time of day',
   Ochtend: 'Morning',
   Middag: 'Afternoon',

@@ -150,6 +150,9 @@ const opslag = () => {
   assert.equal(p.geld, 250 + 150 + 180 + 200 + 120);
   p.erf({ maaier: 3000 });
   assert.equal(p.geld, 250 + 150 + 180 + 200 + 120 + 300);
+  p.erf({ gelekipper: 1 });
+  p.erf({ gelekipper: 1 });
+  assert.equal(p.geld, 250 + 150 + 180 + 200 + 120 + 300 + 220);
   bewaar.zet('progressie', { geld: '123', voertuigen: { fiets: 1 }, stand: { maaier: -1 } });
   p = new Progressie({ bewaar });
   assert.equal(p.geld, 0);
