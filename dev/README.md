@@ -49,6 +49,7 @@ De hakselaarproef meet de echte grote voorbanden, hoge cabine, zeven maïspunten
 van de uitwerppijp op voet en klep. Dit zijn vorm- en materiaalcontroles, geen vergelijking van foto’s.
 Start voor de echte 3D-proef eerst de werkplaats en voer in een tweede terminal `node dev/dorp.mjs` uit.
 Met `DEV_KWALITEIT=midden node dev/dorp.mjs` doorloop je dezelfde keuzes op stand Normaal. De test meldt per keuze het aantal driehoeken. Op een trage testmachine kan bijvoorbeeld `DEV_WACHT=240000` de wachttijd per browserstap verlengen.
+Met `node dev/driehoekmeting.mjs` meet je op dezelfde startplek in Normaal, zomer om 16:00, per voertuig 30 aanloopbeelden en 30 meetbeelden. De proef meldt minimum, mediaan, maximum en het aantal beelden boven 450.000. Bijvoorbeeld `node dev/driehoekmeting.mjs Maïshakselaar "Gele kipper"` voor alleen deze twee. De teller is die van de werkplaats, inclusief de tekenstappen van het dorpsbeeld; het is geen FPS-meting of harde prestatiecheck.
 Voer met dezelfde server ook `node dev/oogstbediening.mjs` uit: dit controleert alle oogstschuiven met aanraking,
 terugkeren naar beide machines en behoud van een bestaande spelstand op een nagebootste telefoon.
 Controleer ook zelf dat de wielen of rotors bewegen, de camera om het model draait en de seizoenen zichtbaar wisselen.
