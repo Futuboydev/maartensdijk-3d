@@ -353,9 +353,15 @@ een geclaimde taak eruit:
   schot tussen ijzeren stijlen, een rol met kettingen, een wiel en een dakje. Bij de kerk staan vier leilinden en voor de rieten
   boerderij twee geknotte (Claude). De plekken komen uit de basiskaart en de luchtfoto, de maten zijn geschat. Bestanden:
   `src/dorpswegje.js`, `src/groen.js`, `test/dorpsweg.mjs`.
-- `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: nu de winkels) **Algehele
-  gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels en de huizen die `python test/gevels.py` nog meldt. Maak
-  het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
+- `Afgerond` **Winkels waar je naar binnen kijkt.** Achter elke winkelruit zit nu een winkel met diepte: schappen, een toonbank met
+  iemand erachter, kappersstoelen, etalagepoppen, bloemen. Loop je erlangs, dan schuift dat mee. Het zijn geen modellen: de
+  shader rekent per beeldpunt uit wat je door het glas ziet. Echte puien met stijlen, deuren, bovenlichten en zonwering, en op
+  de stoep kratten met planten, tafeltjes, stoepborden en winkelwagens. Tien soorten winkels op het Maertensplein, langs de
+  Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
+  `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
+  75 huizen die `python test/gevels.py` nog meldt, verspreid over het dorp; vaak zit de voordeur in het echt opzij. Maak het
+  hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
