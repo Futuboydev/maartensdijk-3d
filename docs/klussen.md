@@ -80,6 +80,12 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/raadhuis`, sinds 27-12-2026) **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Een
   raadzaal waar je met de hamer slaat en een bruidspaar trouwt. De inrichting en de mensen zijn verzonnen. Bestanden:
   `src/raadhuis*.js`, `src/app.js`, `test/raadhuis.mjs`.
+- `Aan het werk` (Claude, branch `claude/grote-stal`, sinds 29-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
+  van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
+  koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
+  andere kant uit, en balen die je er kiept blijven liggen. De inrichting is verzonnen. De missies horen bij de taak van Codex en
+  veranderen hier niet. Bestanden: `bouw/grotestal.py`, `src/grotestal*.js`, `test/grotestal.mjs`, en een klein stukje `src/glsl.js`,
+  `src/motor.js` en `src/camera.js`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -353,9 +359,15 @@ een geclaimde taak eruit:
   schot tussen ijzeren stijlen, een rol met kettingen, een wiel en een dakje. Bij de kerk staan vier leilinden en voor de rieten
   boerderij twee geknotte (Claude). De plekken komen uit de basiskaart en de luchtfoto, de maten zijn geschat. Bestanden:
   `src/dorpswegje.js`, `src/groen.js`, `test/dorpsweg.mjs`.
-- `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: nu de winkels) **Algehele
-  gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels en de huizen die `python test/gevels.py` nog meldt. Maak
-  het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
+- `Afgerond` **Winkels waar je naar binnen kijkt.** Achter elke winkelruit zit nu een winkel met diepte: schappen, een toonbank met
+  iemand erachter, kappersstoelen, etalagepoppen, bloemen. Loop je erlangs, dan schuift dat mee. Het zijn geen modellen: de
+  shader rekent per beeldpunt uit wat je door het glas ziet. Echte puien met stijlen, deuren, bovenlichten en zonwering, en op
+  de stoep kratten met planten, tafeltjes, stoepborden en winkelwagens. Tien soorten winkels op het Maertensplein, langs de
+  Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
+  `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
+  75 huizen die `python test/gevels.py` nog meldt, verspreid over het dorp; vaak zit de voordeur in het echt opzij. Maak het
+  hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
@@ -421,6 +433,8 @@ een geclaimde taak eruit:
   plaatsnaambord, de startknop en de taalknop op één rij. Passen de spelkeuzes er niet onder, dan kun je door het menu
   scrollen. In `public/stijl.css`. Getest met `test/startscherm.mjs` vanuit `test/winkel.mjs` in beide talen, met en zonder
   gedeelde link, op 720 × 405 en op een nagebootste telefoon van 375 × 667 en 667 × 375.
+- `Aan het werk` (Claude, branch `claude/teller-telefoon`, sinds 29-12-2026) **Teller past niet op een staande telefoon.** Met de balenwagen of de maïsmissie loopt de teller onder het
+  kaartje door en tegen het besturingsvak. `MOB=1 node test/ui.mjs` valt daarop om. In `public/stijl.css`.
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.

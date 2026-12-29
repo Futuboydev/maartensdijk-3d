@@ -134,7 +134,7 @@ try {
   await klik('#naar_deuren');
   assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), 9);
   await klik('#dorpsmenu .keuzes button:first-child');
-  await wacht(() => Math.abs(__md.S.x + 1265) < 1);
+  await wacht(() => __md.KH && Math.abs(__md.S.x + 1265) < 1);
   await stap();
   await p.keyboard.press('e');
   await wacht(() => __md.KH.beeld);
