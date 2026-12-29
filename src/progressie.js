@@ -1,6 +1,7 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
 export const VOERTUIGEN = {
   fiets: { naam: 'Fiets', prijs: 40 },
+  motorfiets: { naam: 'Motorfiets', prijs: 110 },
   auto: { naam: 'Auto', prijs: 180 },
   trekker: { naam: 'Trekker', prijs: 350 },
   heli: { naam: 'Helikopter', prijs: 1200 },
@@ -10,6 +11,9 @@ export const VOERTUIGEN = {
 
 // Verzonnen woningen en spelprijzen, niet gekoppeld aan echte bewoners.
 export const VASTGOED = {
+  studio: { naam: 'Studio', buurt: 'Maertensplein', prijs: 200, huur: 15 },
+  loods: { naam: 'Bedrijfsloods', buurt: 'Industrieweg', prijs: 650, huur: 55 },
+  winkel: { naam: 'Winkelpand', buurt: 'Dorpsweg', prijs: 2000, huur: 190 },
   dorpswoning: { naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000, huur: 250 },
   rijtjeshuis: { naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000, huur: 350 },
   vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000, huur: 750 },
@@ -71,6 +75,7 @@ export class Progressie {
     return soort === 'trekker';
   }
   mag(soort) {
+    if (soort === 'vrachtwagen') return true;
     return this.eigen(soort) || this.leenbaar(soort);
   }
   voltooid(id) {
@@ -85,7 +90,7 @@ export class Progressie {
     if (!(datum instanceof Date) || !Number.isFinite(datum.valueOf())) return 0;
     const dag = datum.toISOString().slice(0, 10);
     if (this.staat.laatsteHuur >= dag) return 0;
-    const huur = this.staat.vastgoed.reduce((som, id) => som + VASTGOED[id].huur, 0);
+    const huur = this.huur;
     if (!huur || !Number.isSafeInteger(this.geld + huur)) return 0;
     this.staat.laatsteHuur = dag;
     this.verdien(huur);
@@ -99,6 +104,18 @@ export class Progressie {
     this.staat.voertuigen.push(soort);
     this.bewaarNu();
     return true;
+  }
+  verkoopVastgoed(id) {
+    if (!this.bezitVastgoed(id)) return false;
+    const na = this.geld + (this.sandbox ? 0 : Math.floor(VASTGOED[id].prijs * 0.8));
+    if (!Number.isSafeInteger(na)) return false;
+    this.staat.vastgoed.splice(this.staat.vastgoed.indexOf(id), 1);
+    this.staat.geld = na;
+    this.bewaarNu();
+    return true;
+  }
+  get huur() {
+    return this.sandbox ? 0 : this.staat.vastgoed.reduce((som, k) => som + VASTGOED[k].huur, 0);
   }
   bezitVastgoed(id) {
     return this.staat.vastgoed.includes(id);

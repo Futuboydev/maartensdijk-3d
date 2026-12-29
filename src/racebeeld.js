@@ -400,6 +400,7 @@ export class Vlam {
     );
     this.o.frustumCulled = false;
     this.o.visible = false;
+    auto.vlam = this.o;
     auto.kast.add(this.o);
   }
   tik(dt) {
