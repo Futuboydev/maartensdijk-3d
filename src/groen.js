@@ -1041,6 +1041,25 @@ export class Groen {
     q || this.rb.set(k, (q = []));
     q.push(b);
   }
+  /** haalt bomen en struiken weg waar weg(x, z) dat zegt, bijvoorbeeld voor een poort; geeft de bomen terug */
+  rooi(weg) {
+    const uit = new Set(this.bomen.filter((b) => weg(b.x, b.z)));
+    this.bomen = this.bomen.filter((b) => !uit.has(b));
+    for (const [k, q] of this.rb)
+      if (q.some((b) => uit.has(b)))
+        this.rb.set(
+          k,
+          q.filter((b) => !uit.has(b)),
+        );
+    for (const [k, q] of this.rst)
+      if (q.some(([x, z]) => weg(x, z)))
+        this.rst.set(
+          k,
+          q.filter(([x, z]) => !weg(x, z)),
+        );
+    this.vulPlaatjes();
+    return [...uit];
+  }
   // bosjes, houtwallen en bossen buiten het dorp, herkend op de luchtfoto
   /** per = vakjes per meter; een tweede keer komen ze erbij */
   omgeving(buf, per) {

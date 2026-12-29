@@ -420,6 +420,10 @@ export const EN = {
   'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  // de grote stal waar je doorheen rijdt
+  'Grote stal': 'Big barn',
+  'De grote stal. De poort gaat vanzelf open: je kunt erdoorheen rijden.':
+    'The big barn. The gate opens by itself: you can drive right through.',
   // de melkstal
   'Maak het uier schoon': 'Clean the udder',
   'Hang het melkstel eraan': 'Attach the milking cups',

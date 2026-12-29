@@ -116,6 +116,11 @@ export class Motor {
       tLV1: { value: null },
       tLV2: { value: null },
       tZV: { value: null },
+      tBin: { value: null },
+      uBin: { value: new T.Vector4() },
+      uBinM: { value: new T.Vector4() },
+      uBinB: { value: new T.Vector4() },
+      uBinP: { value: new T.Vector4() },
       tRand: { value: null },
       tAuto: { value: null },
       tNabij: { value: null },
@@ -455,6 +460,20 @@ export class Motor {
     m.matrixAutoUpdate = false;
     m.userData.bol = o.userData.bol;
     this.sch.add(m);
+    return o;
+  }
+  /** een ander blok op de plek van het blok met dit midden (x, noord), voor een gebouw dat open kan */
+  vervang(cx, cy, b) {
+    const { W, sch } = this,
+      i = W.blokken.findIndex(({ userData: u }) => Math.hypot(u.c.x - cx, u.c.z + cy) < 1);
+    if (i < 0) return null;
+    const [o] = W.blokken.splice(i, 1);
+    W.groep.remove(o);
+    sch.remove(sch.children.find((m) => m.geometry === o.geometry));
+    o.geometry.dispose();
+    this.laatst[0] = 1e9;
+    this.schp = null;
+    return this.blok(b);
   }
   /** hoe ver een deel van het dorp van een plek af ligt, in meters */
   verVan([, , l], x, z) {
@@ -1038,8 +1057,8 @@ export class Motor {
   naarLand(x, z, ruim) {
     return this.terrein.naarLand(x, z, ruim);
   }
-  dakhoogte(x, z) {
-    return this.terrein.dakhoogte(x, z);
+  dakhoogte(x, z, y) {
+    return this.terrein.dakhoogte(x, z, y);
   }
   vast(x, z, hoog = 0) {
     return this.terrein.vast(x, z, hoog);

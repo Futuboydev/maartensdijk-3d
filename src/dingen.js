@@ -133,7 +133,7 @@ const frag =
       float ao=(.35+.65*smoothstep(0.,.55,vP.y+max(N.y,0.)*.6));
       if(vM>14.5)ao*=vK.g;
       // op wat stilstaat blijft sneeuw liggen; wat rijdt heeft een eigen nummer
-      else if(uJaar.z>0.&&uNr<.5){
+      else if(uJaar.z>0.&&uNr<.5&&overdekt(vP,4.9)<.5){
         float s=sneeuwdek(vP,N,.95);
         a=mix(a,SNEEUW,s);
         gl*=1.-s;

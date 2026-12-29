@@ -166,6 +166,7 @@ export class Geluid {
     if (this.anders || o.anderen?.length) (this.anders ||= new Andermotoren(this)).tik(o.anderen);
     this.tikTrekker(o.trekker);
     this.tikKraan(o.kraan);
+    this.tikDeur(o.deur);
     this.tikVerkeer(o.verkeer);
     this.tikTrein(o.trein, o.bel, t);
     this.tikPlekken(o, t);
@@ -470,6 +471,28 @@ export class Geluid {
     if (o) for (const [q, r] of K.q) q.frequency.setTargetAtTime((96 + 46 * o.k) * r, t, 0.12);
     if (K.P.pan && o) K.P.pan.setTargetAtTime(pan, t, 0.1);
   }
+  // ---- schuifdeuren van de grote stal: rollend over de rail, met af en toe een piep. o = { x, z, k } zolang ze schuiven ----
+  tikDeur(o) {
+    if (!o && !this.deurG) return;
+    const c = this.c,
+      t = c.currentTime;
+    if (!this.deurG) {
+      const P = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+      P.connect(this.buiten);
+      this.deurG = {
+        P,
+        rol: this.lus(230, 0.8, 'lowpass', 0, false, P),
+        piep: this.lus(1900, 11, 'bandpass', 0, false, P),
+      };
+    }
+    const { P, rol, piep } = this.deurG,
+      { d, pan } = o ? this.hoor(o.x, o.z, 2) : { d: 1e3, pan: 0 },
+      k = o ? o.k / (1 + (d / 15) ** 1.4) : 0;
+    rol.G.gain.setTargetAtTime(k * (0.5 + 0.16 * Math.sin(t * 31)), t, 0.05);
+    piep.G.gain.setTargetAtTime(k * 0.05 * Math.max(0, Math.sin(t * 3.1) * Math.sin(t * 7.7)), t, 0.04);
+    piep.F.frequency.setTargetAtTime(1750 + 380 * Math.sin(t * 2.3), t, 0.1);
+    if (P.pan && o) P.pan.setTargetAtTime(pan, t, 0.1);
+  }
   /** klauw die dichtslaat om een baal */
   greep(k, x, z) {
     if (!this.c || !this.aan) return;
@@ -678,10 +701,8 @@ export class Geluid {
     this.tikje(240, 0.3, 0.16, 0.8, this.uit, 0.8, 'lowpass');
   }
   /** een koe vlak bij je, in de schuur */
-  loei() {
-    if (!this.c || !this.aan) return;
-    const o = this.oor;
-    this.koe(o.x + (Math.random() - 0.5) * 6, o.z + (Math.random() - 0.5) * 6);
+  loei(x = this.oor.x + (Math.random() - 0.5) * 6, z = this.oor.z + (Math.random() - 0.5) * 6) {
+    if (this.c && this.aan) this.koe(x, z);
   }
   /** een spinnende poes: korte plofjes, in en uit */
   spin() {

@@ -6,6 +6,7 @@ import { Rit } from './rit.js';
 import { LAAGSTE } from './parachute.js';
 import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
+import { Grotestalbezoek } from './grotestalbezoek.js';
 import { Balenklus, HULP as BALENHULP } from './balenklus.js';
 import { TempoScherm, HULP as TEMPOHULP } from './temposcherm.js';
 import { GroteKaart } from './kaart.js';
@@ -95,6 +96,7 @@ let M,
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   BK, // balen halen met de trekker
+  GS, // de grote stal waar je doorheen rijdt
   PR,
   winkel, // geld, missies en eigen voertuigen
   TS, // snelheidsregeling van de auto
@@ -933,6 +935,7 @@ function werkGeluidBij() {
     anderen: anderen(),
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
+    deur: GS?.klank(c.x, c.z),
     trein: leeft && V.trein.dichtbij(c.x, c.z),
     bel: leeft && V.trein.bel(c.x, c.z),
     plekken: V?.plekken,
@@ -2487,6 +2490,7 @@ function lus(nu) {
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
+  GS.tik(dt);
   balenGeld();
   if (nu > mt && BK.EK.klaar) PR?.erf(BK.EK.E.gedaan);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
@@ -2636,6 +2640,12 @@ function leef(dt) {
     }
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
+    GS = new Grotestalbezoek(M, {
+      melding,
+      loei: (x, z) => G.loei(x, z),
+      jij: () => (R.v?.pos?.y > 12 ? null : R.v || S),
+      anderen: () => (SM?.aan ? SM.gasten.hindernissen() : []),
+    });
     TS = new TempoScherm({
       M,
       R,
@@ -2963,6 +2973,7 @@ function leef(dt) {
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           // balen horen bij het dorp, maar zonder balen doet de rest het ook
           await BK.laad().catch((e) => console.warn('balen niet geladen', e));
+          await GS.laad().catch((e) => console.warn('de grote stal blijft dicht', e));
           await VB.laad();
           landAan();
           huizenAan();
@@ -3039,6 +3050,7 @@ function leef(dt) {
       V,
       VB,
       BK,
+      GS,
       TS,
       wedstrijd: () => [W, SP],
       F,

@@ -53,6 +53,8 @@ const vert =
       vL=EZ*zonlicht(p,vec3(0.))*.5+omgeving(vec3(0.,1.,0.));
       // niet vlak voor je oog
       bool dicht=distance(p,uOog)<(uSoort<.5?.7:1.5)||p.y<.02;
+      // onder een dak valt niets; sta je er zelf onder, dan zie je ook niet wat er bovenop valt
+      dicht=dicht||overdekt(p,overdekt(uOog,8.6)>.5?99.:4.9)>.5;
       gl_Position=dicht?vec4(2.,2.,2.,1.):projectionMatrix*(viewMatrix*vec4(p+(X*k.x+Y*k.y)*s,1.));
     }
   `;

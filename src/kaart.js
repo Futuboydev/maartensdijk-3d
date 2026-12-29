@@ -13,6 +13,7 @@ import { DEUR as INGANG2 } from './sporthal.js';
 import { DEUR as INGANG3 } from './brandweer.js';
 import { DEUR as INGANG4 } from './kantine.js';
 import { DEUR as INGANG5 } from './maartenskerk.js';
+import { INGANG as INGANG6 } from './grotestal.js';
 
 const $ = (s) => document.querySelector(s),
   graad = Math.PI / 180;
@@ -166,6 +167,7 @@ export class GroteKaart {
       [INGANG3, 'Brandweerkazerne'],
       [INGANG4, 'Voetbalkantine'],
       [INGANG5, 'Sint-Maartenskerk'],
+      [INGANG6, 'Grote stal'],
     ]) {
       this.speld({
         naam: t(naam),
