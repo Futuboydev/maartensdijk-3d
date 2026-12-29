@@ -69,6 +69,22 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/wagenbouw`, sinds 30-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
   zandkippers. Het land en de andere huizen van Groenekan horen bij `claude/westbroek-groenekan`.
+- `Aan het werk` (Claude, branch `claude/giertank`, sinds 30-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim
+  (issue #369), door Leendert gevraagd op 30-12-2026. Hang de tank achter de trekker, vul hem bij de mestsilo met een zuigslang en breng
+  de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
+  balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
+  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, en een regel in `dev/werktuigen.js`.
+- `Aan het werk` (Claude, branch `claude/werkplaats-online`, sinds 30-12-2026) **De werkplaats openen vanuit het spel op internet.** Wens
+  van Wim (issue #367), door Leendert gevraagd op 30-12-2026. De bouw zet de werkplaats onder `dev/`, met een knop in het menu en een
+  weg terug, ook als de site in een submap staat. Bestanden: `dev/index.html`, `dev/werkplaats.js`, `dev/punten.js`,
+  `dev/bouwopties.mjs`, `package.json` en een regel in `public/index.html`. De proeven uit #403 blijven van Wim.
+- `Aan het werk` (Claude, branch `claude/werkplaats-grens`, sinds 30-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue
+  #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
+  veel is, vooral bij vrij vliegen. Vloeiend spelen op trage apparaten blijft bij `claude/vloeiend`.
+- `Aan het werk` (Claude, branch `claude/telefoon-vakken`, sinds 30-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
+  Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
+  snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
+  Bestanden: `public/stijl.css`, `test/ui.mjs`. De balk bovenin blijft bij `claude/missies`.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
