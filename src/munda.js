@@ -38,6 +38,7 @@ export class Munda {
       this.knoppen[id] = knop;
     }
     this.bezit = maak('p', venster);
+    this.verkoop = maak('div', venster);
     this.vraag = maak('section', venster);
     this.vraag.hidden = true;
     this.vraagtekst = maak('p', this.vraag);
@@ -85,19 +86,36 @@ export class Munda {
     return geld.toLocaleString(huidig() === 'en' ? 'en-GB' : 'nl-NL');
   }
   ververs() {
-    this.titel.textContent = this.knop.textContent = t('Munda – Vastgoed');
+    this.titel.textContent = this.knop.textContent = t('Munda · Vastgoed');
     this.dicht.textContent = t('Sluiten');
     this.nee.textContent = t('Annuleren');
-    this.ja.textContent = t('Kopen');
-    this.saldo.textContent = t('Saldo: €{0}', this.bedrag(this.kas.geld));
+    const verkopen = this.kas.bezitVastgoed(this.keuze);
+    this.ja.textContent = t(verkopen ? 'Verkopen' : 'Kopen');
+    this.saldo.textContent = this.kas.sandbox
+      ? t('Sandbox · gratis vastgoed, zonder huur.')
+      : t(
+          'Saldo {0} · {1} huur per dag. Verkoop voor 80% van de koopprijs.',
+          '€' + this.bedrag(this.kas.geld),
+          '€' + this.bedrag(this.kas.huur),
+        );
     this.uitleg.textContent =
       t('Fictieve woningen en spelprijzen.') + (this.kas.sandbox ? ' ' + t('Sandbox: woningen zijn gratis.') : '');
+    this.verkoop.replaceChildren();
+    this.verkoop.hidden = !!this.keuze;
     let bezit = 0;
     for (const [id, woning] of Object.entries(VASTGOED)) {
       const knop = this.knoppen[id],
         eigen = this.kas.bezitVastgoed(id),
         tekort = this.kas.sandbox ? 0 : Math.max(0, woning.prijs - this.kas.geld);
-      if (eigen) bezit++;
+      if (eigen) {
+        bezit++;
+        const b = maak('button', this.verkoop);
+        b.className = 'kaal';
+        b.dataset.verkoop = id;
+        b.textContent =
+          t(woning.naam) + ' · ' + t('Verkopen') + (this.kas.sandbox ? '' : ' €' + this.bedrag(woning.prijs * 0.8));
+        b.onclick = () => this.bevestig(id);
+      }
       knop.disabled = eigen || tekort > 0;
       knop.classList.toggle('eigen', eigen);
       knop.firstChild.textContent = t(woning.naam);
@@ -106,28 +124,30 @@ export class Munda {
         ' · ' +
         (this.kas.sandbox ? t('Gratis') : '€' + this.bedrag(woning.prijs)) +
         ' · ' +
-        t('€{0} huur per dag', this.bedrag(woning.huur)) +
-        ' · ' +
+        (this.kas.sandbox ? '' : t('€{0} huur per dag', this.bedrag(woning.huur)) + ' · ') +
         (eigen ? t('In bezit') : tekort ? t('Nog €{0} nodig', this.bedrag(tekort)) : t('Beschikbaar'));
     }
     this.innen.textContent = t('Huur innen');
+    this.innen.hidden = this.kas.sandbox;
     this.innen.disabled = !bezit || !!this.keuze;
-    this.bezit.textContent = t('Mijn vastgoed: {0} van {1} woningen', bezit, Object.keys(VASTGOED).length);
+    this.bezit.textContent = t('Mijn vastgoed: {0} van {1} panden', bezit, Object.keys(VASTGOED).length);
     this.vraag.hidden = !this.keuze;
     this.lijst.hidden = !!this.keuze;
     if (this.keuze) {
       const woning = VASTGOED[this.keuze],
         prijs = this.kas.sandbox ? 0 : woning.prijs;
-      this.vraagtekst.textContent = t(
-        '{0} kopen voor €{1}? Je houdt €{2} over.',
-        t(woning.naam),
-        this.bedrag(prijs),
-        this.bedrag(this.kas.geld - prijs),
-      );
+      this.vraagtekst.textContent = verkopen
+        ? t('{0} verkopen voor €{1}?', t(woning.naam), this.bedrag(prijs * 0.8))
+        : t(
+            '{0} kopen voor €{1}? Je houdt €{2} over.',
+            t(woning.naam),
+            this.bedrag(prijs),
+            this.bedrag(this.kas.geld - prijs),
+          );
     }
   }
   bevestig(id) {
-    if (this.keuze || this.knoppen[id].disabled) return;
+    if (this.keuze || (this.knoppen[id].disabled && !this.kas.bezitVastgoed(id))) return;
     this.keuze = id;
     this.bericht.textContent = '';
     this.ververs();
@@ -143,10 +163,11 @@ export class Munda {
     const id = this.keuze;
     if (!id) return;
     this.keuze = null;
-    const gelukt = this.kas.koopVastgoed(id);
+    const verkopen = this.kas.bezitVastgoed(id),
+      gelukt = verkopen ? this.kas.verkoopVastgoed(id) : this.kas.koopVastgoed(id);
     this.ververs();
     this.bericht.textContent = gelukt
-      ? t('{0} gekocht.', t(VASTGOED[id].naam))
+      ? t(verkopen ? '{0} verkocht.' : '{0} gekocht.', t(VASTGOED[id].naam))
       : t('Aankoop niet gelukt. Controleer je saldo.');
     if (gelukt) this.gekocht();
     this.dicht.focus();

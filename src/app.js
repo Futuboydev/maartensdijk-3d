@@ -53,6 +53,7 @@ import { Torenbezoek } from './torenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
+import { Dorp } from './dorp.js';
 import { Groepschat } from './groepschat.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
@@ -117,6 +118,7 @@ let M,
   OS, // het klavier van het orgel
   MT, // snelheid meten
   SM, // samen spelen via internet
+  dorp,
   SV, // en het venster daarvan
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
@@ -146,6 +148,7 @@ function maat() {
 }
 /** telt de balen die je thuisbracht, en betaalt */
 function balenGeld() {
+  if (sandbox) return;
   const u = PR?.balen(BK?.B?.gebracht || 0);
   if (!u) return;
   winkel?.ververs();
@@ -227,6 +230,7 @@ const meet = {
 const WACHT = 9000; // zo lang wacht een sprong hooguit op zijn stuk van het dorp, in ms
 let sprong = 0; // nummer van de laatste sprong
 function spring(p, vlot) {
+  dorp?.onderbreek();
   const nr = ++sprong;
   const w = $('#waas');
   w.classList.add('snel');
@@ -487,8 +491,10 @@ HULP.samen = [
   ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
 ];
 HULP.samenPad = HULP.samen;
-let hulpOpen = true;
+let hulpOpen = true,
+  hulpT;
 function rijhulp(soort) {
+  clearTimeout(hulpT);
   const h = $('#rijhulp');
   h.hidden = !soort;
   if (!soort) return;
@@ -496,6 +502,11 @@ function rijhulp(soort) {
     kop = document.createElement('summary'),
     lijst = document.createElement('div');
   details.open = hulpOpen;
+  if (details.open)
+    hulpT = setTimeout(() => {
+      if (details.isConnected) details.open = false;
+    }, 14000);
+  kop.addEventListener('click', () => clearTimeout(hulpT));
   kop.textContent = document.documentElement.lang === 'en' ? 'Controls' : 'Besturing';
   kop.style.cursor = 'pointer';
   kop.style.pointerEvents = 'auto';
@@ -596,13 +607,15 @@ async function springUit() {
     R.wacht = false;
   }
 }
-async function rijd(soort) {
+async function rijd(keuze) {
+  const soort = ['motorfiets', 'vrachtwagen'].includes(keuze) ? 'auto' : keuze;
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
-  if (R.v?.soort !== soort && winkel && !winkel.mag(soort)) return;
+  const wissel = soort === 'auto' && R.v?.soort === 'auto' && keuze !== (R.v.variant || 'auto');
+  if ((R.v?.soort !== soort || wissel) && winkel && !winkel.mag(keuze)) return;
   ringStop();
   raceStop();
   if (R.v) {
-    const zelfde = R.v.soort === soort,
+    const zelfde = R.v.soort === soort && !wissel,
       r = R.stapUit();
     if (r === 'landt') {
       RL.stop();
@@ -620,7 +633,7 @@ async function rijd(soort) {
     if (r === 'remt' || zelfde) return;
   }
   RL.stop();
-  const v = await stapIn(soort);
+  const v = await stapIn(soort, keuze);
   if (v && !v.lucht) BK.ingestapt();
   if (!v?.lucht) return;
   if (soort === 'f35')
@@ -676,12 +689,12 @@ async function wisselTrekker() {
   }
 }
 $('#d_vorm').onclick = wisselTrekker;
-async function stapIn(soort) {
+async function stapIn(soort, variant) {
   if (S.fiets) fiets(false);
   R.wacht = true;
   const w = setTimeout(() => melding(komt(soort), 20000), 250);
   try {
-    const v = await R.neem(soort);
+    const v = await R.neem(soort, variant);
     clearTimeout(w);
     if (!v) {
       melding(t('Hier is geen plek. Loop een stukje verder en probeer het opnieuw.'), 3600);
@@ -1090,7 +1103,7 @@ function huizenAan() {
       trein: () => (V.klaar ? V.trein : null),
       open: openVenster,
       bewaar,
-      verdien: (u) => PR?.trein(u.n, u.sterren),
+      verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),
       uitVoertuig,
       deur(p, binnen) {
         waas();
@@ -1314,7 +1327,7 @@ async function raceNaar(n, samen = null) {
     if (R.v) R.klaar();
     R.wegen ||= (await laadWegen(M)).wegen;
     if (!S.fiets) fiets(true, true);
-  } else if (R.v?.soort !== soort) {
+  } else if (R.v?.soort !== soort || (soort === 'auto' && R.v.model.wat)) {
     if (R.v) R.klaar();
     // in het open veld is er altijd plek voor een helikopter
     const p = lucht ? P.plekken.find((q) => q.naam === 'Weilanden') : P.plekken[0];
@@ -1547,6 +1560,12 @@ addEventListener('keydown', (e) => {
   }
   if (!$('#uitnodiging').hidden && (e.code === 'KeyN' || (e.code === 'Enter' && e.target.tagName !== 'BUTTON')))
     return uitnodiging(e.code === 'Enter');
+  if (e.key === '?' && !$('#rijhulp').hidden) return $('#rijhulp summary').click();
+  if (e.shiftKey && e.code === 'Enter' && SM?.aan) {
+    e.preventDefault();
+    return $('#k_chat').click();
+  }
+  if (e.code === 'KeyE' && !$('#vracht').hidden) return dorp.loket();
   if (!RC.aan && BK?.toets(e.code)) return;
   if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
@@ -1560,7 +1579,8 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyZ' || e.code === 'Escape') return raceStop();
     if (/^Key[MFRXHKVNBOIJPUE]$/.test(e.code)) return;
   }
-  if (e.code === 'KeyG' && e.shiftKey) return winkel?.toon();
+  if (e.shiftKey && e.code === 'KeyM' && !$('#k_dorp').hidden) return dorp?.menu();
+  if (e.code === 'KeyG' && e.shiftKey) return sandbox ? dorp?.menu() : winkel?.toon();
   if (e.code === 'KeyZ') return racen();
   if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
@@ -2005,6 +2025,7 @@ const PAD = new Pad({
     if (!in_) return;
     const e = document.activeElement;
     if ($('dialog[open]') || OS?.open || staat === 'film') e?.click?.();
+    else if (staat === 'lopen' && !$('#vracht').hidden) dorp?.loket();
     else if (KB.binnen && orgelBegin()) return;
     else if (staat === 'lopen' && HZ.some((h) => h.doe())) return;
     else if (staat === 'begin') (e?.tagName === 'BUTTON' ? e : $('#loop')).click();
@@ -2472,7 +2493,7 @@ function lus(nu) {
   // Wedstrijden en rondvluchten kunnen ook met een geleend voertuig.
   // Geef het na afloop terug, zodra de uitslag of de keuze voor een volgende rit dicht is.
   if (PR && (R.v || S.fiets) && !RC.aan && !RG.aan && !RL.aan && !R.wacht && !$('dialog[open]')) {
-    if (R.v && R.v.soort !== 'parachute' && !PR.mag(R.v.soort) && !R.uit) R.stapUit();
+    if (R.v && R.v.soort !== 'parachute' && !PR.mag(R.v.variant || R.v.soort) && !R.uit) R.stapUit();
     if (S.fiets && !PR.eigen('fiets')) fiets(false);
   }
   R.stil(dt);
@@ -2488,7 +2509,7 @@ function lus(nu) {
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
   balenGeld();
-  if (nu > mt && BK.EK.klaar) PR?.erf(BK.EK.E.gedaan);
+  if (!sandbox && nu > mt && BK.EK.klaar) PR?.erf(BK.EK.E.gedaan);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
     kerkBij(dt);
@@ -2503,7 +2524,7 @@ function lus(nu) {
     else {
       const { x, z } = S;
       S.tik(dt);
-      if (!S.fiets && !R.v) PR?.loop(Math.hypot(S.x - x, S.z - z));
+      if (!sandbox && !S.fiets && !R.v) PR?.loop(Math.hypot(S.x - x, S.z - z));
     }
     S.h = huis()?.h ?? (M.ophoging?.(S.x, S.z, S.h) || 0);
     kerkBij(dt);
@@ -2515,6 +2536,7 @@ function lus(nu) {
     else M.teken(S.x + c * S.dx, S.oog + S.dy + S.h, S.z - s * S.dx, S.kijk, S.hoogte, dt, huis()?.beeldhoek);
   }
   helmBij(dt);
+  dorp?.tik(dt, !!W || KB.binnen || !!huis() || RC.aan || RG.aan || RL.aan || R.wacht || !!R.v?.lucht);
   if (nu > gt) {
     // toerentallen lopen vloeiender mee als het geluid vaker wordt bijgesteld dan de meters
     gt = nu + (R.v ? 30 : 90);
@@ -2625,6 +2647,7 @@ function leef(dt) {
     PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
     try {
       winkel = new Winkel(PR, openVenster, melding);
+      if (sandbox) $('#shopknop').hidden = true;
     } catch (e) {
       $('#shopknop').hidden = true;
       console.warn('Winkel niet geladen', e);
@@ -2684,7 +2707,7 @@ function leef(dt) {
             SM.race.binnen(uitslag.duur, uitslag.punten);
             uitslag.wie = raceRijen;
           }
-          uitslag.geld = PR?.ringen(uitslag.n, uitslag.sterren, uitslag.samen);
+          uitslag.geld = sandbox ? 0 : PR?.ringen(uitslag.n, uitslag.sterren, uitslag.samen);
           RS.uitslag(uitslag);
         },
       },
@@ -2739,7 +2762,7 @@ function leef(dt) {
           SM.race.binnen(uitslag.tijd);
           uitslag.wie = raceRijen;
         }
-        uitslag.geld = PR?.race(uitslag.n, uitslag.plaats, uitslag.samen);
+        uitslag.geld = sandbox ? 0 : PR?.race(uitslag.n, uitslag.plaats, uitslag.samen);
         RZ.uitslag(uitslag);
         if (uitslag.plaats <= 3) G.doelpunt();
       },
@@ -2790,6 +2813,7 @@ function leef(dt) {
     const chat = new Groepschat(
       () => SM,
       (id) => t(KLEUREN[id][0]),
+      openVenster,
     );
     SM = new Samenspel(
       M,
@@ -2800,7 +2824,11 @@ function leef(dt) {
         R,
         weg: !!W || KB.binnen || !!huis() || staat !== 'lopen',
         toet: performance.now() < toetTot,
-        saldo: { geld: PR.geld, sandbox },
+        saldo: {
+          geld: sandbox ? 0 : PR.geld,
+          sandbox,
+          stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
+        },
       }),
       {
         erbij(id) {
@@ -2818,14 +2846,18 @@ function leef(dt) {
         },
         anders() {
           SV.bij();
+          dorp?.raad.bij();
+          HZ[0]?.beeld?.visite(HZ[0].zit ? SM.spelers.filter((p) => p.id !== SM.id && p.saldo?.stoel) : []);
           chat.bij();
           autoKleur();
         },
+        strategie: (id, w) => dorp?.raad.hoor(id, w),
         chat: (id, tekst) => chat.ontvang(id, tekst),
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
         hart() {
+          dorp?.raad.hart();
           BK.ploeg?.stuur();
           BK.hooi?.stuur();
         },
@@ -2855,6 +2887,7 @@ function leef(dt) {
       afst: (p) => K.afstand({ x: p.x, y: -p.z }),
       naar: naarSpeler,
       binnen() {
+        dorp?.raad.bij();
         chat.bij();
         autoKleur();
         if (staat !== 'begin') return;
@@ -2864,6 +2897,43 @@ function leef(dt) {
         volgMaker();
       },
     });
+    SM.gasten.vrij = () => RC.aan || RG.aan;
+    try {
+      dorp = new Dorp({
+        M,
+        S,
+        R,
+        PR,
+        SM,
+        chat,
+        open: openVenster,
+        melding,
+        rijd,
+        spring,
+        shop: () => winkel?.toon(),
+        plekken: P.plekken,
+        ververs: () => winkel?.ververs(),
+        fiets,
+        samen,
+      });
+      dorp.raad.bij();
+      $('#dorpknop').onclick = () => {
+        $('#menu').close();
+        dorp.menu();
+      };
+      $('#sm_robot').onclick = $('#sm_raad').onclick = () => {
+        SV.d.close();
+        if (staat === 'begin') begin(plek, false);
+        dorp.raad.start();
+      };
+    } catch (e) {
+      for (const id of ['#sm_robot', '#sm_raad', '#dorpknop', '#k_dorp']) $(id).hidden = true;
+      console.warn('Dorp niet geladen', e);
+    }
+    $('#sm_chat').onclick = () => {
+      SV.d.close();
+      chat.knop.click();
+    };
     TR = new Trailer(
       $('#film'),
       { M, R, V, route: P.route },
@@ -2938,16 +3008,18 @@ function leef(dt) {
     $('#anders').hidden = false;
     const modus = $('#modusknop');
     modus.disabled = false;
-    modus.textContent = sandbox ? 'Normaal spel' : 'Sandbox';
+    bijTaal(() => {
+      modus.textContent = t(sandbox ? 'Normaal spel' : 'Sandbox');
+      if (sandbox)
+        $('#begin .uitleg').textContent = t('Sandbox · alle voertuigen en levels vrij. Je gewone spel blijft apart.');
+    });
     modus.onclick = () => {
       const url = new URL(location.href);
       if (sandbox) url.searchParams.delete('modus');
       else url.searchParams.set('modus', 'sandbox');
       location.href = url.href;
     };
-    if (sandbox)
-      $('#begin .uitleg').textContent =
-        'Sandbox – alle voertuigen gratis beschikbaar. Je normale voortgang blijft apart.';
+
     // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
     setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
@@ -2979,6 +3051,7 @@ function leef(dt) {
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
     window.__md = {
+      dorp,
       M,
       S,
       meet,

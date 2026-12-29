@@ -198,9 +198,13 @@ export class Rit {
     return krap;
   }
   /** klaarzetten: staat hij al in de buurt, dan loop je ernaartoe; anders wordt hij gebracht */
-  async neem(soort) {
-    const v = await this.haal(soort),
-      { S } = this,
+  async neem(soort, variant = 'auto') {
+    const v = await this.haal(soort);
+    if (soort === 'auto' && variant !== (v.variant || 'auto')) {
+      v.wisselAuto(variant);
+      v.toon(false);
+    }
+    const { S } = this,
       d = v.g.visible ? Math.hypot(v.x - S.x, v.z - S.z) : 1e9;
     // een Chinook die na een sprong nog zonder jou rondvliegt, haalt je op
     if (d > (v.lucht ? 60 : 40) || v.buiten || (v.lucht && !v.staat)) {

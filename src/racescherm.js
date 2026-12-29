@@ -79,7 +79,7 @@ export class RaceScherm {
   mag(n) {
     if (n === undefined) return false;
     // met een ander erbij mag alles, en in de kinderstand ook
-    if (this.samen || this.kind) return true;
+    if (this.bewaar.sandbox || this.samen || this.kind) return true;
     const L = this.van(this.banen[n].soort || 'auto'),
       i = L.indexOf(n);
     return i === 0 || this.beste[L[i - 1]]?.plaats <= 3;

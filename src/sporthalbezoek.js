@@ -15,7 +15,8 @@ export class Sporthalbezoek {
     this.meter = document.querySelector('#worpmeter');
     this.naald = this.meter.firstElementChild;
     try {
-      this.K.best = Math.max(0, Number(localStorage.getItem(SLEUTEL)) || 0);
+      this.sleutel = op.bewaar?.sandbox ? SLEUTEL.replace('md_', 'md_sandbox_') : SLEUTEL;
+      this.K.best = Math.max(0, Number(localStorage.getItem(this.sleutel)) || 0);
     } catch {}
   }
   get binnen() {
@@ -96,7 +97,7 @@ export class Sporthalbezoek {
     );
     if (!record) return;
     try {
-      localStorage.setItem(SLEUTEL, String(punten));
+      localStorage.setItem(this.sleutel, String(punten));
     } catch {}
   }
   knopBij() {
