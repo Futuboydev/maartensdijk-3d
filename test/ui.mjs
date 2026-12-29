@@ -57,7 +57,8 @@ if (mob) await p.tap('#loop');
 else {
   await druk('Tab');
   await focus('#loop');
-  for (const k of [
+  const startknoppen = [
+    '#modusknop',
     '#b_auto',
     '#b_trekker',
     '#b_heli',
@@ -70,7 +71,8 @@ else {
     '#b_film',
     '#b_samen',
     '#plekstart',
-  ]) {
+  ];
+  for (const k of startknoppen) {
     await druk('Tab');
     await focus(k);
   }
@@ -78,7 +80,7 @@ else {
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < 12; i++) await druk('Shift+Tab');
+  for (let i = 0; i < startknoppen.length; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
