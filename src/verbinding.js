@@ -25,7 +25,8 @@ const VOOR = 'maartensdijk3d-7-', // het cijfer gaat omhoog als de berichten ver
 
 export function keurSaldo(w) {
   return w && Number.isSafeInteger(w.geld) && w.geld >= 0 && typeof w.sandbox === 'boolean'
-    ? { geld: w.geld, sandbox: w.sandbox } : null;
+    ? { geld: w.geld, sandbox: w.sandbox }
+    : null;
 }
 
 export function keurChat(w) {

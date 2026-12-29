@@ -157,11 +157,13 @@ export class Gasten {
     if (this.verstopt) return null;
     for (const g of this.G.values()) {
       const maat = MAAT[g.soort];
-      if (!maat || !g.v?.g.visible || !Number.isFinite(g.x) || !Number.isFinite(g.z) ||
-          Math.abs((g.y || 0) - h) > 1.5) continue;
-      const dx = x - g.x, dz = z - g.z, s = Math.sin(g.kijk), c = Math.cos(g.kijk);
-      if (Math.abs(dx * c - dz * s) < maat[1] / 2 &&
-          Math.abs(dx * s + dz * c) < maat[0] / 2)
+      if (!maat || !g.v?.g.visible || !Number.isFinite(g.x) || !Number.isFinite(g.z) || Math.abs((g.y || 0) - h) > 1.5)
+        continue;
+      const dx = x - g.x,
+        dz = z - g.z,
+        s = Math.sin(g.kijk),
+        c = Math.cos(g.kijk);
+      if (Math.abs(dx * c - dz * s) < maat[1] / 2 && Math.abs(dx * s + dz * c) < maat[0] / 2)
         return { kijk: g.kijk, v: 0 };
     }
     return null;

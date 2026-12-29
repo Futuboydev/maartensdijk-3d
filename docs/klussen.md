@@ -107,7 +107,10 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Claude, branch `claude/landhuizen`, sinds 25-12-2026) **Landhuizen Eyckenstein en Rustenhoven toevoegen (hoge prioriteit).** Neem beide historische landhuizen bij Maartensdijk op in de speelwereld, op hun werkelijke locatie, met herkenbare gevels, daken, ramen, kleuren en verhoudingen op basis van referentiefoto's. Modelleer ook de karakteristieke oprijlanen en directe omgeving; breid de kaart uit waar nodig en maak de locaties bereikbaar voor de speler.
 
-- `Aan het werk` (Claude, branch `claude/kwaliteit-overal`, sinds 25-12-2026) **Beeldkwaliteit standaard altijd Zeer hoog (hoge prioriteit).** Stel op alle apparaten, inclusief telefoons en desktops, de standaardkwaliteit in op Zeer hoog. Dit vervangt de eerdere desktop-only standaard. Behoud de mogelijkheid om de kwaliteit handmatig te verlagen en respecteer een expliciet opgeslagen gebruikerskeuze.
+- `Afgerond` **Beeldkwaliteit standaard altijd Zeer hoog (hoge prioriteit).** Wie nog niets koos, begint op elk
+  apparaat op Zeer hoog en gaat zelf terug als het te traag gaat. Ging die start niet goed (grafische kaart gestopt of
+  tabblad weggegooid), dan begint hij de volgende keer als vanouds. Een eigen keuze blijft staan. Nog niet op een echte
+  telefoon gemeten (Claude). Bestanden: `src/app.js`, `src/startproef.js`, `test/ui.mjs`.
 
 - `Afgerond` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. Knop Samen, toets U: maak een kamer en
   geef de code of de link door. Tot zes spelers zien elkaar lopen, fietsen, rijden, vliegen en springen, elk in een eigen kleur
@@ -484,7 +487,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Even water na een verre sprong.** Wie vlak na de start via de kaart ver weg sprong, zag daar water met losse
   struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
   zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
-- `Aan het werk` (Codex, branch `codex/terrein`, sinds 26-12-2026) **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
+- `Afgerond` (Codex) **Terrein als eigen onderdeel.** Botsingskaart, grondsoorten, straatnamen,
+  schoolplein, landgrenzen en hoogtes staan in `src/terrein.js`, zonder browser of tekenwerk. Bestaande spelonderdelen
+  kunnen hun vragen nog via `src/motor.js` stellen. Extra land, gebouwen en rijdek die later laden tellen meteen mee.
+  Getest in `test/terrein.mjs` en met 300.000 vergelijkingen met de vorige code op de echte dorpskaarten.
 - `Afgerond` (Claude, met akkoord van Wim) **Je speelt je niet meer vast na de eerste missie.** De trekker blijft altijd te leen.
   Na de eerste acht balen levert elke baal €25 op, en €40 met je eigen trekker. Races en het ringenspel betalen ook, en de eerste
   keer winnen of een level halen telt extra. Wie al vastzat, kan meteen verder. De bedragen staan bovenaan `src/progressie.js`.

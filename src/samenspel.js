@@ -52,7 +52,7 @@ export class Samenspel {
         eind: (reden) => {
           this.race.leeg();
           this.saldi.clear();
-    this.gasten.leeg();
+          this.gasten.leeg();
           this.seintjes.eind?.(reden);
           this.seintjes.anders?.();
         },
@@ -91,7 +91,15 @@ export class Samenspel {
   /** iedereen in de kamer, jij eerst */
   get spelers() {
     if (!this.aan) return [];
-    const maak = (id, g) => ({ id, naam: KLEUREN[id][0], kleur: KLEUREN[id][1], x: g?.x, z: g?.z, soort: g?.soort, saldo: id === this.id ? this.lees().saldo : this.saldi.get(id) });
+    const maak = (id, g) => ({
+      id,
+      naam: KLEUREN[id][0],
+      kleur: KLEUREN[id][1],
+      x: g?.x,
+      z: g?.z,
+      soort: g?.soort,
+      saldo: id === this.id ? this.lees().saldo : this.saldi.get(id),
+    });
     return [maak(this.id), ...[...this.gasten.G].sort((a, b) => a[0] - b[0]).map(([id, g]) => maak(id, g))];
   }
   stuur() {

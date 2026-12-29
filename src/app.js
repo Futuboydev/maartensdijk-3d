@@ -70,6 +70,7 @@ import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
 import { Munda } from './munda.js';
 import { Progressie } from './progressie.js';
+import { startproef } from './startproef.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -79,14 +80,15 @@ const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
 const graad = Math.PI / 180,
   bewaar = maakOpslag(sandbox);
 const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
+const proef = startproef(bewaar);
 let M,
   S,
   P,
   G = new Geluid(),
   staat = 'laden',
   kwal = gekozen ?? 'auto',
-  // op de computer begint wie nog niets koos op de hoogste stand
-  hoogste = gekozen === null && !tik,
+  // wie nog niets koos begint op elk apparaat op de hoogste stand, tenzij dat eerder niet goed ging
+  hoogste = gekozen === null && !proef.teZwaar(),
   plek = null,
   meldT = 0,
   R, // auto, trekker, helikopter, F-35, Chinook en parachute
@@ -899,7 +901,7 @@ function werkGeluidBij() {
     q = leeft && V.dichtbij(c.x, c.z);
   G.tik({
     boom: M.groenheid(c.x, c.z),
-    weg: Math.max(0, c.x + 1120),
+    weg: V?.klaar ? V.snelweg.afstand(c.x, c.z) : Math.max(0, c.x + 1120),
     fiets: S.fiets && !v ? S.snelheid : 0,
     oor: { x: c.x, y: c.y, z: c.z, kijk: M.kijk },
     binnen,
@@ -1348,7 +1350,10 @@ async function raceNaar(n, samen = null) {
   }
   if (RZ.kind) R.zelf = (v) => (lucht ? doorDeLucht : overDeWeg)(v, RC, kindGas());
   if (v) R.R.begin(v);
-  if (V.klaar) V.verkeer.toon(false);
+  if (V.klaar) {
+    V.verkeer.toon(false);
+    V.snelweg.alsVanouds(!!wat.a27);
+  }
   S.stop();
   waas();
   M.belVers = true;
@@ -1371,6 +1376,7 @@ function raceOp() {
   if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null, leid: null });
   if (R.vloot.trekker) Object.assign(R.vloot.trekker, { wat: R.vloot.trekker.eigen, hulp: null });
   if (V.klaar) V.verkeer.toon(V.aan);
+  if (V.klaar) V.snelweg.alsVanouds(false);
 }
 function raceStop() {
   if (!RC?.aan) return;
@@ -2582,6 +2588,7 @@ function leef(dt) {
     };
     doek.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      proef.mislukt();
       document.exitPointerLock?.();
       staat = 'fout';
       $('#begin').hidden = false;
@@ -2780,7 +2787,10 @@ function leef(dt) {
       },
     });
     // de test zoekt met window.__samen op een eigen server
-    const chat = new Groepschat(() => SM, (id) => t(KLEUREN[id][0]));
+    const chat = new Groepschat(
+      () => SM,
+      (id) => t(KLEUREN[id][0]),
+    );
     SM = new Samenspel(
       M,
       $('#bordjes'),
@@ -2913,6 +2923,7 @@ function leef(dt) {
     weer.zet(bewaar.lees('weer', 'droog') === 'regen', true);
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
     tijdstip = new Dagkeuze(M, bewaar);
+    if (hoogste) proef.begin();
     stand(beginStand());
     addEventListener('resize', maat);
     S.zet(plek.x, -plek.y, -plek.k * graad);
@@ -2934,7 +2945,9 @@ function leef(dt) {
       else url.searchParams.set('modus', 'sandbox');
       location.href = url.href;
     };
-    if (sandbox) $('#begin .uitleg').textContent = 'Sandbox – alle voertuigen gratis beschikbaar. Je normale voortgang blijft apart.';
+    if (sandbox)
+      $('#begin .uitleg').textContent =
+        'Sandbox – alle voertuigen gratis beschikbaar. Je normale voortgang blijft apart.';
     // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
     setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);

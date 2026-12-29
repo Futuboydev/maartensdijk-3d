@@ -150,7 +150,9 @@ const vert =
     }
   `;
 // Lichte interieurshader: geen geneste lichtlussen of reflecties per pixel.
-const frag = KOP + `
+const frag =
+  KOP +
+  `
     in vec3 vL,vN,vE;
     flat in int vK;
     uniform vec3 uOogK,uLan;

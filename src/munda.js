@@ -47,6 +47,13 @@ export class Munda {
     this.ja = maak('button', rij);
     this.nee.onclick = () => this.annuleer();
     this.ja.onclick = () => this.koop();
+    this.innen = maak('button', venster);
+    this.innen.onclick = () => {
+      const huur = this.kas.huurinkomsten();
+      this.ververs();
+      this.bericht.textContent = huur ? t('Huur ontvangen: €{0}', this.bedrag(huur)) : t('Vandaag al geïnd');
+      if (huur) this.gekocht();
+    };
     this.bericht = maak('p', venster);
     this.bericht.setAttribute('role', 'status');
     venster.addEventListener('cancel', (e) => {
@@ -99,8 +106,12 @@ export class Munda {
         ' · ' +
         (this.kas.sandbox ? t('Gratis') : '€' + this.bedrag(woning.prijs)) +
         ' · ' +
+        t('€{0} huur per dag', this.bedrag(woning.huur)) +
+        ' · ' +
         (eigen ? t('In bezit') : tekort ? t('Nog €{0} nodig', this.bedrag(tekort)) : t('Beschikbaar'));
     }
+    this.innen.textContent = t('Huur innen');
+    this.innen.disabled = !bezit || !!this.keuze;
     this.bezit.textContent = t('Mijn vastgoed: {0} van {1} woningen', bezit, Object.keys(VASTGOED).length);
     this.vraag.hidden = !this.keuze;
     this.lijst.hidden = !!this.keuze;

@@ -10,10 +10,10 @@ export const VOERTUIGEN = {
 
 // Verzonnen woningen en spelprijzen, niet gekoppeld aan echte bewoners.
 export const VASTGOED = {
-  dorpswoning: { naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000 },
-  rijtjeshuis: { naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000 },
-  vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000 },
-  landhuis: { naam: 'Landhuis', buurt: 'Buitengebied', prijs: 150000 },
+  dorpswoning: { naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000, huur: 250 },
+  rijtjeshuis: { naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000, huur: 350 },
+  vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000, huur: 750 },
+  landhuis: { naam: 'Landhuis', buurt: 'Buitengebied', prijs: 150000, huur: 1500 },
 };
 
 export const MISSIE = { balen: 8, geld: 250 },
@@ -45,6 +45,7 @@ export class Progressie {
       voertuigen: Array.isArray(oud?.voertuigen)
         ? [...new Set(oud.voertuigen.filter((v) => typeof v === 'string' && Object.hasOwn(VOERTUIGEN, v)))]
         : [],
+      laatsteHuur: typeof oud?.laatsteHuur === 'string' ? oud.laatsteHuur : '',
       vastgoed: Array.isArray(oud?.vastgoed)
         ? [...new Set(oud.vastgoed.filter((id) => typeof id === 'string' && Object.hasOwn(VASTGOED, id)))]
         : [],
@@ -78,6 +79,16 @@ export class Progressie {
     if (!Number.isSafeInteger(bedrag) || bedrag <= 0 || !Number.isSafeInteger(this.geld + bedrag)) return;
     this.staat.geld += bedrag;
     this.bewaarNu();
+  }
+  huurinkomsten(datum = new Date()) {
+    if (!(datum instanceof Date) || !Number.isFinite(datum.valueOf())) return 0;
+    const dag = datum.toISOString().slice(0, 10);
+    if (this.staat.laatsteHuur >= dag) return 0;
+    const huur = this.staat.vastgoed.reduce((som, id) => som + VASTGOED[id].huur, 0);
+    if (!huur || !Number.isSafeInteger(this.geld + huur)) return 0;
+    this.staat.laatsteHuur = dag;
+    this.verdien(huur);
+    return huur;
   }
   koop(soort) {
     if (typeof soort !== 'string' || !Object.hasOwn(VOERTUIGEN, soort)) return false;
