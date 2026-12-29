@@ -4,9 +4,9 @@ import { Grapjes } from './grapjes.js';
 import { Grapbeeld } from './grapbeeld.js';
 
 const NAAM = 'md_grapjes';
-const lees = () => {
+const lees = (naam) => {
   try {
-    return JSON.parse(localStorage.getItem(NAAM)) || [];
+    return JSON.parse(localStorage.getItem(naam)) || [];
   } catch {
     return [];
   }
@@ -16,7 +16,8 @@ export class Grapbezoek {
   /** op = zoals bij de andere gebouwen: { melding(tekst, ms), knop: element, vrij() } */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
-    this.K = new Grapjes(lees());
+    this.sleutel = op.bewaar?.sandbox ? 'md_sandbox_grapjes' : NAAM;
+    this.K = new Grapjes(lees(this.sleutel));
     this.binnen = false;
     this.koe = -1;
     try {
@@ -83,7 +84,7 @@ export class Grapbezoek {
     this.kwaak();
     if (wat[0] === 'kwaak') return;
     try {
-      localStorage.setItem(NAAM, JSON.stringify([...K.heb]));
+      localStorage.setItem(this.sleutel, JSON.stringify([...K.heb]));
     } catch {
       // dan onthoudt hij het niet
     }

@@ -7,8 +7,8 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   OPENT = 30, // op zoveel meter van een poort gaan de deuren open, eerder als je hard rijdt
   DUUR = 2.4; // zoveel tellen doen ze erover
 
-/** midden van de zuidpoort en de richting recht naar binnen (X en Z van three.js), voor de kaart */
-export const INGANG = { x: -341.07, z: -113.4, u: [0.299, -0.9543] };
+/** midden van de zuidpoort en de richting recht naar binnen (X en Z van three.js), voor ingangen.js */
+export const DEUR = { x: -341.07, z: -113.4, u: [0.299, -0.9543] };
 
 export class Grotestal {
   /** m = grotestal.json */

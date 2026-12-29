@@ -9,7 +9,7 @@ import { VORMEN } from '../src/boer.js';
 import { Balen } from '../src/balen.js';
 import { Regie } from '../src/camera.js';
 import { zonnestand } from '../src/daglicht.js';
-import { INGANG } from '../src/grotestal.js';
+import { DEUR } from '../src/grotestal.js';
 import { Stallicht } from '../src/grotestallicht.js';
 import { Rit } from '../src/rit.js';
 import { laadModel } from '../src/voertuig.js';
@@ -37,10 +37,10 @@ const DT = 1 / 60,
       for (let i = 0; i < n * 60; i++) H.tik(DT, ...w);
     };
   assert.ok(
-    Math.hypot(INGANG.x - H.poorten[0][0], INGANG.z - H.poorten[0][1]) < 0.05,
+    Math.hypot(DEUR.x - H.poorten[0][0], DEUR.z - H.poorten[0][1]) < 0.05,
     'De ingang op de kaart klopt niet',
   );
-  assert.ok(INGANG.u[0] * H.lx + INGANG.u[1] * H.lz > 0.9999);
+  assert.ok(DEUR.u[0] * H.lx + DEUR.u[1] * H.lz > 0.9999);
   wacht(5, wie(MIDDEN, 120));
   assert.equal(H.stand, 0, 'De poorten staan open terwijl er niemand is');
   assert.ok(vast(MIDDEN, H.l0) && vast(MIDDEN, H.l1), 'Je kunt door een dichte poort');

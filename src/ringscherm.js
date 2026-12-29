@@ -30,7 +30,7 @@ export class RingScherm {
   }
   /** level n mag als het vorige gehaald is; met een ander erbij mag alles */
   mag(n) {
-    return n < this.levels.length && (this.samen || n === 0 || this.beste[n - 1]?.sterren > 0);
+    return n < this.levels.length && (this.bewaar.sandbox || this.samen || n === 0 || this.beste[n - 1]?.sterren > 0);
   }
   sluit() {
     for (const d of ['#ringkies', '#ringuit']) if ($(d).open) $(d).close();
