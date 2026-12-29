@@ -12,9 +12,20 @@ def kies(p):
     return None
 
 
+def diep(m):
+    """donkere steen nog iets donkerder: de kleurafwerking van de site haalt donkere kleuren op, en dan valt bruine steen
+    in de zon te licht uit vergeleken met de foto's"""
+    naam, t = m
+    y = float(np.dot(TM[naam] * np.array(t), (0.2126, 0.7152, 0.0722)))
+    return naam, tuple(float(v) for v in np.array(t) * np.clip((y / 0.17) ** 0.5, 0.62, 1.0))
+
+
 def zetstijl(p, o, gr):
     """kleuren kiezen: per blok of per huis"""
     q = dict(o)
+    for k in ("m", "onder", "boven", "dam", "band", "laag"):
+        if isinstance(q.get(k), tuple) and isinstance(q[k][0], str) and q[k][0].startswith("steen"):
+            q[k] = diep(q[k])
     rr = p.rr if o.get("per_huis") else gr
     for k in ("dk", "hout", "koz", "goot"):
         v = q.get(k)

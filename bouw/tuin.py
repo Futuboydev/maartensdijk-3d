@@ -685,6 +685,10 @@ for i, g, p, groot, opr, hard in ERVEN:
             ty = np.where(pub, np.where(vz, 1, 2), np.where(tus, np.where(vz, 3, 4), 0))
             if p is not None and eigen_tuin(p):  # wat er langs de straat staat, staat in voortuin.py
                 ty = np.where(ty == 1, 0, ty)
+            if p is not None and (getattr(p, "o", None) or {}).get(
+                "open"
+            ):  # open voorterrein, bijvoorbeeld om te parkeren
+                ty = np.where(np.isin(ty, (1, 2, 3)), 0, ty)
             if groot:
                 ty = np.where((ty == 2) & (so == 12), 5, ty)
             if p is None:
@@ -758,9 +762,7 @@ for i, g, p, groot, opr, hard in ERVEN:
                     w = "haag" if bm > 1.4 else "schutting" if bm < 0.8 and hm < 2.2 else hoog
                 # in de voortuin en langs de straat staat nooit een schutting: wat daar hoog is gemeten, is een heg of struiken
                 if w == "schutting" and (t in (1, 3) or t == 2 and (straat or verder and rs.random() < 0.6)):
-                    w = "haag"
-                    if t != 2 and wat == 2:
-                        hm = min(hm, 1.7)
+                    w, wat, hm = "haag", 1, float(rs.choice([0.75, 0.95, 1.2]))
                 if w == "geen":
                     continue
                 laag_ = t in (1, 3) if wat == 3 else wat == 1

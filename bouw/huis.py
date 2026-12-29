@@ -47,7 +47,7 @@ for p in PN:
     k = DAKEN.get(str(p.id)[-6:], {}).get("k")
     if not k and ROOD.get(p.i) is not None:  # helemaal vol panelen: zoals de buren
         k = [ROOD[p.i], 0, 0.5, 0.5, 0.5]
-    if not k or p.s != "huis" or p.pan == "riet" or (getattr(p, "o", None) or {}).get("deel"):
+    if not k or p.s != "huis" or p.pan == "riet" or (getattr(p, "o", None) or {}).get("deel") or p.rc is F_plek:
         continue
     rood, licht = k[0] if ROOD.get(p.i) is None else ROOD[p.i], sum(k[2:]) / 3
     soort = "pan_oranje" if rood > 0.24 else "pan_bruin" if rood > 0.13 else "pan_donker"

@@ -19,6 +19,7 @@ Zo lees je een regel:  "659912": RV(steen, dak, koz=kozijnkleur, dk=deurkleur, g
   loggia            (van, tot) als deel van de breedte: witte pui over twee lagen met een balkon ertussen
   bloembak, luifel  bak onder de ramen in de topgevel; donkere band boven de ramen beneden (allebei een kleur)
   laag3=1           bovenste laag met planken bekleed; kpf=1: kp ook als de open data al een dakkapel heeft
+  open=1            geen heg of hek aan de straat, bijvoorbeeld een open plein om te parkeren
   rc                ander recept uit recept.py; extra="naam": functie uit los.py die na de gevels nog iets toevoegt
   dr                dakramen aan de voorkant: lijst van (deel van de breedte van links, deel van de hoogte van het dakvlak)
   vast=1            het recept is compleet: geen ramen of deuren erbij verzinnen; voortuin=1: zie voortuin.py
@@ -237,14 +238,14 @@ LOS = {
     "673386": RV(("steen_licht", (1.02, 0.94, 1.02)), OR, rc=F_blind, vast=1, schoor=0),
     "663663": RV(("steen_licht", (0.94, 0.80, 0.70)), OR, goot=V("flesgroen"), schuurdeur=Z_, straat=0, schoor=0),
     # ---- losse huizen buiten het midden van de Dorpsweg, elk raam op zijn plek (rc=F_plek in recept_rij.py) ----
-    "660348": RV(("steen_oud", (0.95, 1.04, 1.16)), ("pan_donker", (1.70, 1.62, 1.25)), rc=F_plek, vast=1, luik=R("roodbruin"), plint=V("grijs"), ph=0.45, schoor=2,
+    "660348": RV(("steen_oud", (0.98, 1.02, 1.06)), ("pan_donker", (1.70, 1.62, 1.25)), rc=F_plek, vast=1, luik=R("bruin"), plint=V("grijs"), ph=0.45, schoor=2,
                  kp=[(0.52, 1.6, 5.0, "roede", "punt")], **kw(WIT, "roede", 2.0),
-                 wat=[("boog+", x, 0.75, 1.10, 1.75) for x in (-5.25, -2.25, 0.75, 3.65)], rechts=[("boog+", x, 0.85, 1.0, 1.60) for x in (-10.6, -6.2)]),
+                 wat=[("boog+", x, 0.65, 1.20, 2.05) for x in (-5.25, -2.25, 0.75, 3.65)], rechts=[("boog+", x, 0.75, 1.1, 1.85) for x in (-10.6, -6.2)]),
     "660345": RV(("steen_geel", (0.62, 0.66, 0.74)), ("pan_donker", (1.25, 1.02, 0.95)), rc=F_plek, vast=1, dk="wit", schoor=1, plint=VF(0.10, 0.045, 0.035), ph=0.5,
                  wat=[("een2", -4.9, 0.75, 2.4, 1.45), ("dubbel", -0.5, 0.1, 2.2, 2.15), ("klein", 2.7, 0.75, 0.8, 1.45), ("een2", 3.65, 0.75, 1.9, 1.45)]),
     "674730": RV(("steen_oud", (1.60, 1.02, 0.78)), RT, rc=F_plek, vast=1, luik=R("wit"), schoor=1,
                  wat=[("slaap", -2.6, 3.75, 1.6, 1.1), ("slaap", 0.75, 3.75, 1.6, 1.1), ("stolp+", -3.4, 0.75, 1.8, 1.6), ("stolp+", 1.4, 0.75, 2.1, 1.6)]),
-    "682012": RV(ST, ("pan_bruin", (0.95, 0.85, 0.80)), koz=A_, rc=F_plek, vast=1, dk="antraciet", schoor=0, plint=V("grijs"), ph=0.3,
+    "682012": RV(ST, ("pan_bruin", (0.95, 0.85, 0.80)), koz=A_, rc=F_plek, vast=1, open=1, dk="antraciet", schoor=0, plint=V("grijs"), ph=0.3,
                  wat=[("slaap", x, 3.7, 1.3, 1.3) for x in (-2.2, 0.9, 4.0, 7.1, 9.5)] + [("een", x, 0.6, 2.0, 1.7) for x in (-2.0, 0.9, 5.4, 8.6)]
                      + [("scherm", x - 0.1, 2.42, 2.2, 1.1, V("donkerrood")) for x in (-2.0, 0.9, 5.4, 8.6)] + [("deur", 3.6, 0.1, 1.0, 2.15)],
                  rechts=[("pui3", -4.0, 3.55, 2.6, 2.1, WIT), ("balkon", -4.2, 3.5, 3.0, 1.0, A_), ("slaap", -1.7, 6.6, 1.1, 1.0)]),
@@ -254,14 +255,14 @@ LOS = {
     "666397": RV(("steen_licht", (1.05, 0.86, 0.78)), DP, ro="roede", maat=(1.1, 1.45), nb=2, dp=0.15, straat=0, dk="wit", kp=[(0.55, 1.9, 4.2, "slaap")], **kw(WIT, "slaap", 1.9)),
     "674724": RV(("steen_oud", (1.30, 1.28, 1.07)), DP, rc=F_plek, vast=1, schoor=3, dk="wit",
                  wat=[("strook", -3.0, 4.35, 0.8, 0.45), ("strook", -2.05, 4.35, 1.05, 0.45, A_), ("een", 1.5, 3.55, 2.1, 1.2), ("een2", 1.2, 0.75, 2.6, 1.45), ("deur", -2.9, 0.1, 0.98, 2.12), ("klein", -1.5, 0.95, 0.9, 1.2)]),
-    "660349": RV(ST, MOS, koz=Z_, rc=F_plek, vast=1, dk="zwart", schoor=1, plint=V("grijs"), ph=0.25, kp=[(0.50, 1.0, 4.5, "een2")], **kw(WIT, "een2", 1.4),
+    "660349": RV(ST, ("pan_donker", (1.25, 1.38, 0.95)), koz=Z_, rc=F_plek, vast=1, dk="zwart", schoor=1, plint=V("grijs"), ph=0.25, kp=[(0.50, 1.0, 4.5, "een2")], **kw(WIT, "een2", 1.4),
                  wat=[("r2x3", -3.3, 0.65, 0.95, 2.35), ("r3x3", -0.95, 0.65, 1.6, 2.35), ("deur", 2.1, 0.1, 0.95, 2.25)]),
     "663656": RV(ST, ("pan_donker", (0.80, 0.78, 0.76)), koz=Z_, rc=F_plek, vast=1, schoor=0, dk="zwart",
                  wat=[("klein", x, 1.45, 0.55, 0.45) for x in (-4.3, -2.6, -0.8, 1.0)], rechts=[("boog", -1.0, 1.9, 0.8, 1.0)]),
-    "662282": RV(("steen_bruin", (0.66, 0.62, 0.62)), DP, rc=F_plek, vast=1, goot=V("antraciet"), sier=V("antraciet"), top_hout=R("lood"), th=1.3, schoor=0, dk="antraciet",
+    "662282": RV(("steen_bruin", (0.56, 0.52, 0.53)), DP, rc=F_plek, vast=1, goot=V("antraciet"), sier=V("antraciet"), top_hout=R("lei"), th=1.3, schoor=0, dk="antraciet",
                  wat=[("slaap", -0.95, 3.55, 0.95, 1.10), ("een2", -3.3, 0.75, 1.4, 1.45), ("slaap3", -0.9, 0.70, 2.9, 1.5)],
                  hoog=[("slaap", 1.55, 4.75, 1.15, 1.35), ("slaap", 1.95, 6.85, 1.05, 1.15)]),
-    "679876": RV(("steen_bruin", (0.66, 0.62, 0.62)), DP, rc=F_plek, vast=1, goot=V("antraciet"), sier=V("antraciet"), top_hout=R("lood"), th=2.6, schoor=0, dk="antraciet",
+    "679876": RV(("steen_bruin", (0.56, 0.52, 0.53)), DP, rc=F_plek, vast=1, goot=V("antraciet"), sier=V("antraciet"), top_hout=R("lei"), th=2.6, schoor=0, dk="antraciet",
                  wat=[("slaap", -2.6, 4.75, 1.15, 1.35), ("slaap", -2.9, 6.85, 1.05, 1.15), ("slaap3", -2.6, 0.70, 2.6, 1.5), ("deur", 0.8, 0.1, 0.98, 2.12), ("klein", 0.8, 3.5, 0.9, 1.1)]),
     "662323": RV(("steen_licht", (0.62, 0.48, 0.46)), ("pan_donker", (1.15, 1.05, 1.00)), koz=V("donkerrood"), goot=V("donkerrood"), rc=F_plek, vast=1, schoor=0, dk="donkerrood",
                  wat=[("een2", -5.7, 1.35, 2.3, 1.35), ("pui3", -1.4, 0.95, 3.4, 1.95), ("dubbel", 5.2, 0.1, 2.4, 2.2), ("een2", 8.0, 0.9, 1.4, 1.3), ("kist", 4.4, 2.75, 5.2, 0.35, None, 1.3)]),
@@ -279,7 +280,7 @@ LOS = {
                  wat=[("deur", -4.6, 0.1, 1.0, 2.2), ("pui3", -1.2, 0.12, 4.6, 2.3)], hoog=[("een2", -0.9, 3.75, 1.35, 1.5), ("een2", 1.5, 3.75, 1.35, 1.5), ("strook", 0.75, 7.6, 0.45, 1.7)]),
     "664993": RV(("steen_oud", (1.14, 1.10, 1.20)), ("pan_donker", (1.40, 1.35, 1.00)), rc=F_plek, vast=1, schoor=1, dk="wit", kpf=1, kp=[(0.34, 2.1, 6.75, "slaap")], **kw(WIT, "slaap", 2.2),
                  wat=[("garage", 0.1, 0.05, 2.4, 2.15), ("garage", 3.3, 0.05, 2.4, 2.15), ("een2", -3.0, 3.45, 1.9, 1.35), ("pui3", -3.0, 0.15, 2.0, 2.15)], hoog=[("een2", -0.2, 4.55, 1.45, 1.15)]),
-    "661284": RV(("steen_oud", (1.32, 1.05, 1.00)), DP, rc=F_plek, vast=1, goot=V("donkerrood"), dk="bruin", schoor=0, **kw(WIT, "slaap3", 2.6),
+    "661284": RV(("steen_oud", (1.32, 1.08, 1.05)), ("pan_donker", (1.30, 1.22, 1.08)), rc=F_plek, vast=1, goot=V("donkerrood"), dk="bruin", schoor=0, **kw(WIT, "slaap3", 2.6),
                  wat=[("een", -3.7, 0.80, 1.9, 1.45, V("bruin")), ("vlak", -0.35, 0.10, 0.95, 2.35, ("verf", WIT)), ("deur", 0.65, 0.1, 0.98, 2.2), ("een2", 4.1, 0.80, 2.6, 1.45, V("bruin"))]),
     "681790": RV(("steen_oud", (1.22, 1.04, 1.00)), OR, rc=F_plek, vast=1, luik=R("flesgroen"), goot=V("flesgroen"), sier=V("flesgroen"), schoor=1, dk="flesgroen",
                  wat=[("tee+", -1.30, 0.70, 1.0, 1.85), ("tee+", 1.05, 0.70, 1.0, 1.85), ("slaap", -0.15, 3.45, 1.1, 1.05)], rechts=[("een", -5.2, 0.8, 1.0, 1.5), ("deur", -2.4, 0.1, 0.95, 2.12)]),
@@ -290,7 +291,7 @@ LOS = {
     "660164": RV(("steen_bruin", (0.52, 0.50, 0.50)), OR2, rc=F_plek, vast=1, dk="zwart", schoor=1, **kw(WIT, "slaap3", 2.4),
                  wat=[("een2", -9.3, 0.75, 2.2, 1.45), ("deur", -6.0, 0.1, 0.98, 2.12), ("slaap3", -3.6, 0.75, 2.6, 1.45), ("slaap3", 2.0, 0.75, 2.4, 1.45), ("een2", 6.4, 0.75, 1.8, 1.4)],
                  rechts=[("dubbel", 1.2, 0.1, 2.1, 2.3), ("erker", -2.9, 0.70, 2.3, 1.55, None, 0.45)]),
-    "682468": RV(("steen_oud", (0.42, 0.70, 1.02)), ("pan_donker", (1.40, 1.48, 1.28)), rc=F_plek, vast=1, dk="zwart", schoor=1, goot=V("antraciet"), kp=[(0.27, 1.35, 4.55, "een"), (0.53, 1.35, 4.55, "een"), (0.79, 1.35, 4.55, "een")],
+    "682468": RV(("steen_oud", (0.40, 0.68, 1.02)), ("pan_donker", (1.40, 1.48, 1.28)), rc=F_plek, vast=1, dk="zwart", schoor=1, goot=V("antraciet"), kp=[(0.27, 1.35, 4.55, "een"), (0.53, 1.35, 4.55, "een"), (0.79, 1.35, 4.55, "een")],
                  kap=("verf", V("lood")), kraam=("een", 1.5), wat=[("een2", -4.0, 0.80, 2.1, 1.55), ("deur", -0.9, 0.1, 1.0, 2.15), ("een2", 1.65, 0.80, 1.75, 1.45), ("kist", 1.5, 2.35, 2.1, 0.22, V("antraciet"), 0.2)]),
     "660297": RV(("steen_bruin", (0.66, 0.60, 0.58)), OR2, rc=F_plek, vast=1, dk="wit", schoor=0, wat=[("slaap", -1.6, 3.65, 1.4, 1.0), ("slaap", 0.75, 3.65, 1.4, 1.0), ("een2", -1.8, 0.80, 2.2, 1.45), ("deur", 2.2, 0.1, 0.98, 2.12)]),
     "661372": RV(("steen_oud", (1.12, 0.92, 0.90)), ("pan_donker", (1.10, 1.00, 0.95)), rc=F_plek, vast=1, goot=V("flesgroen"), sier=V("flesgroen"), schoor=1, dk="flesgroen",
