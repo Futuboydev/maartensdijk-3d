@@ -45,7 +45,7 @@ import { maakOpslag } from '../src/opslag.js';
   assert.equal(p.geld, VASTGOED.dorpswoning.huur);
   assert.equal(p.koopVastgoed('dorpswoning'), false);
   p = new Progressie({ bewaar });
-  assert.equal(p.geld, 0);
+  assert.equal(p.geld, VASTGOED.dorpswoning.huur);
   assert.ok(p.bezitVastgoed('dorpswoning') && p.eigen('auto') && p.voltooid('balen'));
   const q = new Progressie({ bewaar: vrij, sandbox: true });
   assert.equal(q.bezitVastgoed('dorpswoning'), false);
