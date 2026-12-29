@@ -1,5 +1,5 @@
 // De hoge gele kipper op twee assen, voor de maïs. Hij koppelt, rijdt en kiept precies als de gewone kipper; alleen de maten,
-// de kleuren en het model zijn anders. Hij staat nog nergens in het dorp: boerderijmissie 2 zet hem neer.
+// de kleuren en het model zijn anders. Boerderijmissie 2 gebruikt dit model via maiskipper.js.
 import { rondom } from './kar.js';
 import { Kipper } from './kipper.js';
 

@@ -7,6 +7,7 @@ const namen = {
   lopen: () => t('Loop 100 meter'),
   balen: () => t('Breng 8 balen naar de schuur'),
   kipper: () => t('Kiep een vracht gras'),
+  gelekipper: () => t('Breng een vracht maïs naar de kuilplaat'),
   maaier: () => t('Maai 1.000 m² gras'),
   hark: () => t('Hark 1.000 m² gras'),
   pers: () => t('Pers 4 balen'),

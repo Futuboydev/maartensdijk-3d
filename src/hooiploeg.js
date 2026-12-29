@@ -49,6 +49,10 @@ export class Hooiploeg {
   get eigen() {
     const { BK } = this,
       nu = BK.klussen.find((k) => k.W.trekker);
+    if (nu?.W.soort === 'gelekipper') {
+      this.laatste = null;
+      return 0;
+    }
     if (nu) this.laatste = nu.W;
     const w = this.laatste;
     if (!w?.zichtbaar) return 0;

@@ -1,5 +1,4 @@
-// De zelfrijdende maïshakselaar: het model met alles wat eraan beweegt. Hij rijdt nog niet zelf en staat nog nergens in het
-// dorp: boerderijmissie 2 stuurt hem. Zet per beeld de standen hieronder en roep dan tik() aan.
+// De zelfrijdende maïshakselaar: het model met alles wat eraan beweegt. Boerderijmissie 2 stuurt hem via maiswerk.js. Zet per beeld de standen hieronder en roep dan tik() aan.
 import * as T from 'three';
 import { groep } from './maaier.js';
 import { Voertuig } from './voertuig.js';

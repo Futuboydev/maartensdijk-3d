@@ -379,16 +379,16 @@ button {
   font-weight: 600;
 }
 /* laadstand en de volgende stap van de baalmissie blijven samen, ook op een kleine telefoon */
-#meter #m_baalvak {
+#meter :is(#m_baalvak, #m_maisvak) {
   display: grid;
   grid-template-columns: auto auto;
   column-gap: 6px;
   row-gap: 3px;
 }
-#meter #m_baalvak[hidden] {
+#meter :is(#m_baalvak, #m_maisvak)[hidden] {
   display: none;
 }
-#meter #m_baalvak .baalmissie {
+#meter :is(#m_baalvak, #m_maisvak) .baalmissie {
   grid-column: 1 / -1;
   max-width: 22ch;
   font-size: 12px;
@@ -521,7 +521,7 @@ button {
 }
 @media (max-width: 560px) {
   #erfvak button {
-    width: 20vw;
+    width: 16vw;
     font-size: 12px;
   }
   #erfvak small {
@@ -536,7 +536,7 @@ button {
     transform: none;
   }
   #erfvak button {
-    width: clamp(56px, (100vw - 370px) / 5, 88px);
+    width: clamp(56px, (100vw - 370px) / 6, 88px);
     padding: 5px 2px 4px;
     font-size: 12px;
   }
@@ -2144,6 +2144,7 @@ h3 {
   border-radius: 12px;
   padding: 18px 22px 20px;
 }
+#munda,
 #shop {
   width: min(520px, 94vw);
   max-height: 90vh;
@@ -2152,9 +2153,11 @@ h3 {
   border-radius: 12px;
   padding: 18px 22px 20px;
 }
+#munda > * + *,
 #shop > * + * {
   margin-top: 14px;
 }
+#mundasaldo,
 #shopgeld {
   color: var(--bord);
   font-size: 19px;
@@ -2166,6 +2169,7 @@ h3 {
 #shopbericht {
   font-weight: 650;
 }
+#mundalijst,
 #shoplijst {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));

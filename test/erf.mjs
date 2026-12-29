@@ -20,8 +20,8 @@ const M = dorp();
   assert.ok(Math.hypot(p.x - START[0], -p.y - START[1]) < 1, 'de plek op de kaart klopt niet met het erf: ' + START);
   // tellers: alleen erbij, en onzin uit de opslag telt niet
   const E = new Erf({ balen: 3, pers: 'x', maaier: -4 });
-  assert.deepEqual(E.gedaan, { balen: 3, kipper: 0, maaier: 0, hark: 0, pers: 0 });
-  const nu = { balen: 6, kipper: 0, maaier: 10, hark: 0, pers: 0 };
+  assert.deepEqual(E.gedaan, { balen: 3, kipper: 0, maaier: 0, hark: 0, pers: 0, gelekipper: 0 });
+  const nu = { balen: 6, kipper: 0, maaier: 10, hark: 0, pers: 0, gelekipper: 0 };
   assert.equal(E.tel(nu), false);
   assert.equal(E.tel({ ...nu, balen: 8 }), true);
   assert.equal(E.tel({ ...nu, balen: 0 }), false);
@@ -38,6 +38,9 @@ async function bezoek(opties, vorm) {
   const c = await b.newContext(opties),
     p = await c.newPage();
   p.on('pageerror', (e) => fouten.push(e.message));
+  p.on('console', (m) => {
+    if (m.type() === 'error' && m.text().includes('Maïsakker en kuilplaat')) fouten.push(m.text());
+  });
   luister(p);
   await p.addInitScript((vorm) => {
     let rij = [],
@@ -109,10 +112,12 @@ async function proef(vorm) {
   const vak = await p.locator('#erfvak').boundingBox(),
     { width } = p.viewportSize();
   assert.ok(vak.x >= 0 && vak.x + vak.width <= width, 'de knoppen passen niet op het scherm');
+  assert.equal(await p.textContent('#erfvak button:nth-child(6) b'), 'VGM-kipper');
+  assert.ok(await p.evaluate(() => __md.BK.GK.W.zichtbaar && __md.BK.GK.W.vol === 0));
   await foto('begin');
   // elke machine erachter, meteen na elkaar, en er een stuk mee rijden
-  const soorten = ['balenwagen', 'kipper', 'maaier', 'hark', 'pers'];
-  for (const n of [0, 1, 2, 3, 4, 2, 0]) {
+  const soorten = ['balenwagen', 'kipper', 'maaier', 'hark', 'pers', 'gelekipper'];
+  for (const n of [0, 1, 2, 3, 4, 5, 2, 0]) {
     await kies(n);
     assert.deepEqual(await achter(), [soorten[n], true], `${vorm}: machine ${n + 1} komt er niet achter`);
     const r = await p.evaluate((n) => {
@@ -175,8 +180,9 @@ async function proef(vorm) {
   assert.equal(await p.isVisible('#erfvak'), false);
   assert.equal(await p.evaluate(() => __md.BK.EK.toets('Digit1')), false);
   console.log(vorm, 'goed');
+  await p.context().close();
 }
-await Promise.all([proef('klein'), proef('groot')]);
+for (const vorm of process.env.VORM ? [process.env.VORM] : ['klein', 'groot']) await proef(vorm);
 assert.deepEqual(fouten, []);
 await b.close();
 s.stop();
