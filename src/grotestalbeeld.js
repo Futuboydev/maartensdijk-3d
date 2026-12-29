@@ -225,8 +225,8 @@ export class Grotestalbeeld {
   // ---- wat de motor van alles wat beweegt wil weten ----
   bij(oog) {
     const { midden, stand } = this.stal,
-      d = Math.hypot(oog.x - midden[0], oog.z - midden[1]);
-    const zie = d < DICHTBIJ && (stand > 0 || this.stal.binnen(oog.x, oog.z));
+      d = Math.hypot(oog.x - midden[0], oog.z - midden[1]),
+      zie = d < DICHTBIJ && (stand > 0 || this.stal.binnen(oog.x, oog.z));
     if (zie !== this.zie) for (const o of this.los) o.visible = zie;
     this.zie = zie;
     if (zie) this.vee.bij(oog);

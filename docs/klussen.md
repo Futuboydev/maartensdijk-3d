@@ -80,12 +80,13 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/raadhuis`, sinds 27-12-2026) **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Een
   raadzaal waar je met de hamer slaat en een bruidspaar trouwt. De inrichting en de mensen zijn verzonnen. Bestanden:
   `src/raadhuis*.js`, `src/app.js`, `test/raadhuis.mjs`.
-- `Aan het werk` (Claude, branch `claude/grote-stal`, sinds 29-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
-  van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
-  koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
-  andere kant uit, en balen die je er kiept blijven liggen. De inrichting is verzonnen. De missies horen bij de taak van Codex en
-  veranderen hier niet. Bestanden: `bouw/grotestal.py`, `src/grotestal*.js`, `test/grotestal.mjs`, en een klein stukje `src/glsl.js`,
-  `src/motor.js` en `src/camera.js`.
+- `Afgerond` (Claude, 29-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel van gebouwen betreden. De groene stal
+  aan de weilanden op x -340, y 134 heeft aan twee kanten schuifpoorten die voor je opengaan, ook voor wie met je meespeelt. Je rijdt
+  er met trekker en wagen dwars doorheen, en balen die je er kiept blijven liggen. Binnen eten koeien van het hooi, valt de zon door
+  het gaas en branden 's nachts lampen. Regen en sneeuw blijven buiten. Je staat gewoon in de wereld, dus dit is geen klasse in `HZ`:
+  de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
+  `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
+  nog niet beluisterd.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.

@@ -239,8 +239,8 @@ export class Dorp extends Dorpsvenster {
       b.textContent = v ? t('1906 · Laden · E') : t('1906 · Werken · E');
       b.hidden = false;
     }
-    const cam = this.M.cam,
-      onderdak = this.M.terrein.hal?.binnen(cam.position.x, cam.position.z); // in de grote stal ben je al binnen
+    const { cam, terrein } = this.M,
+      onderdak = terrein?.hal?.binnen(cam.position.x, cam.position.z); // in de grote stal ben je al binnen
     for (let i = 0; i < this.deuren.length; i++) {
       const { plek } = this.deuren[i],
         bord = this.wijzers[i],

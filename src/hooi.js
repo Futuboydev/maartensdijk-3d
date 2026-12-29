@@ -1,4 +1,4 @@
-// Hooi en stro: het beeld van de halmen en de kleur in de shader. Voor de ronde balen en voor wat er in de schuur ligt.
+// Hooi en stro: het beeld van de halmen en de kleur in de shader. Voor de ronde balen en voor wat er in de grote stal ligt.
 
 /** twee texturen uit balen.webp: halmen van opzij (herhaalt zich) en de platte kant van een ronde baal; een keer ophalen */
 export function hooi(M) {

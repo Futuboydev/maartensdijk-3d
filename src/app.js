@@ -2666,8 +2666,8 @@ function leef(dt) {
     GS = new Grotestalbezoek(M, {
       melding,
       loei: (x, z) => G.loei(x, z),
-      jij: () => (R.v?.pos?.y > 12 ? null : R.v || S),
-      anderen: () => (SM?.aan ? SM.gasten.hindernissen() : []),
+      jij: () => (R.v?.pos?.y > 4 ? null : R.v || S),
+      anderen: () => (SM?.aan ? SM.gasten.klank : []).filter((g) => g.y < 4).map((g) => ({ ...g, snelheid: g.v })),
     });
     TS = new TempoScherm({
       M,

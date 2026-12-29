@@ -36,10 +36,7 @@ const DT = 1 / 60,
     wacht = (n, ...w) => {
       for (let i = 0; i < n * 60; i++) H.tik(DT, ...w);
     };
-  assert.ok(
-    Math.hypot(DEUR.x - H.poorten[0][0], DEUR.z - H.poorten[0][1]) < 0.05,
-    'De ingang op de kaart klopt niet',
-  );
+  assert.ok(Math.hypot(DEUR.x - H.poorten[0][0], DEUR.z - H.poorten[0][1]) < 0.05, 'De ingang op de kaart klopt niet');
   assert.ok(DEUR.u[0] * H.lx + DEUR.u[1] * H.lz > 0.9999);
   wacht(5, wie(MIDDEN, 120));
   assert.equal(H.stand, 0, 'De poorten staan open terwijl er niemand is');
@@ -52,6 +49,14 @@ const DT = 1 / 60,
     H.tik(DT, wie(MIDDEN, l, 11));
     if (l > H.l0 - 4) assert.ok(H.stand > 0.98, 'De poort is nog niet open als je er hard op af rijdt');
   }
+  // van het dak af kom je altijd naast de muur terecht, en wie ernaast staat blijft staan
+  for (let s = H.s0; s < H.s1; s += 1.7)
+    for (let l = H.l0; l < H.l1; l += 1.9) {
+      const [x, z] = H.naast(...H.uit(s, l)),
+        ver = Math.min(s - H.s0, H.s1 - s, l - H.l0, H.l1 - l);
+      assert.ok(!H.binnen(x, z, -1.4) && Math.hypot(x - H.uit(s, l)[0], z - H.uit(s, l)[1]) < ver + 1.6);
+    }
+  assert.deepEqual(H.naast(...H.uit(MIDDEN, -5)), H.uit(MIDDEN, -5));
   for (let l = -8; l < 58; l += 0.1)
     for (const s of [13.3, MIDDEN, 18.2]) assert.ok(!vast(s, l), `De voergang is niet vrij op ${s}, ${l.toFixed(1)}`);
   for (const [s, l] of [
@@ -331,6 +336,17 @@ await vooruit(240);
 q = await lees();
 assert.ok(q.binnen && q.l > 1.5, `Je komt niet binnen, maar tot ${q.l.toFixed(1)}`);
 await foto('lopen');
+// in de fotostand kun je omhoog tot onder het dak
+await (MOB ? p.tap('#k_foto') : p.keyboard.press('p'));
+await stap(2);
+await p.evaluate(() => (__md.S.t.op = 1));
+await stap(400);
+await p.evaluate(() => (__md.S.t.op = 0));
+await foto('foto');
+q = await lees();
+assert.ok(q.cam[1] > 5 && q.cam[1] < H.nok(q.s), `In de fotostand kom je binnen op ${q.cam[1].toFixed(1)} m`);
+await (MOB ? p.tap('#f_klaar') : p.keyboard.press('Escape'));
+await stap(2);
 // in de regen, met een natte straat buiten en een droge vloer binnen
 await kies('weer', 'regen');
 await zet(14.6, 9, -25);
@@ -368,6 +384,25 @@ await p.evaluate(() => {
     __stap(1, true);
   }
 });
+// wie met de helikopter op het dak landt en uitstapt, zakt er niet doorheen
+for (const [s, l] of [
+  [3, 20],
+  [MIDDEN, 8],
+]) {
+  const d = await p.evaluate(
+    async ([x, z]) => {
+      const { R, S, GS } = __md,
+        v = await R.neem('heli');
+      v.neerzetten(x, z, 0);
+      const { y } = v.pos;
+      __stap(2, true);
+      R.stapUit();
+      return { y, in: !!R.v, binnen: GS.stal.binnen(S.x, S.z), ver: Math.hypot(S.x - x, S.z - z) };
+    },
+    H.uit(s, l),
+  );
+  assert.ok(d.y > 4 && !d.in && !d.binnen && d.ver < 25, `Van het dak op ${s}, ${l}: ${JSON.stringify(d)}`);
+}
 // met het licht van de stal erbij vraagt geen shader om meer texturen dan elke videokaart aankan
 const meest = await p.evaluate(() => {
   const { R } = __md.M,

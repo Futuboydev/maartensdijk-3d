@@ -41,6 +41,20 @@ export class Grotestal {
     const [s, l] = this.in(x, z);
     return s > this.s0 + ruim && s < this.s1 - ruim && l > this.l0 + ruim && l < this.l1 - ruim;
   }
+  /** plek buiten naast de dichtstbijzijnde muur, voor wie op het dak staat; anders de plek zelf */
+  naast(x, z) {
+    const { s0, s1, l0, l1 } = this,
+      [s, l] = this.in(x, z),
+      R = 1.5;
+    if (!this.binnen(x, z, -R)) return [x, z];
+    const [[, a, b]] = [
+      [s - s0, s0 - R, l],
+      [s1 - s, s1 + R, l],
+      [l - l0, s, l0 - R],
+      [l1 - l, s, l1 + R],
+    ].sort((p, q) => p[0] - q[0]);
+    return this.uit(a, b);
+  }
   /** binnenkant van het dak, van west naar oost */
   nok(s) {
     const { dak } = this.m;

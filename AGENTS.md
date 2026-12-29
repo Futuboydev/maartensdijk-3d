@@ -134,6 +134,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `schuurvorm.js`             | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                             |
 | `schuurbeeld.js`            | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                  |
 | `schuurbezoek.js`           | In en uit lopen, de knop en het geluid van de schuur                                                               |
+| `grotestal.js`              | De grote stal waar je doorheen rijdt: vloer, muren, dak voor de camera en schuifdeuren; weet niets van beeld       |
+| `grotestalbeeld.js`         | Haalt de dichte gevels uit de wereld en zet de open stal neer: deuren, gaas, lichtplaten, hooi en licht            |
+| `grotestallicht.js`         | Hoeveel daglicht er binnen is, opgeteld voor de stand van de zon; weet niets van beeld                             |
+| `grotestalvee.js`           | De koeien in de grote stal, die eten, opkijken en herkauwen                                                        |
+| `grotestalbezoek.js`        | In en uit rijden of lopen, het geluid en de uitleg van de grote stal; je blijft daar in de gewone wereld           |
 | `stal.js`                   | De melkstal: waar je loopt, elke koe op haar plek, schoonmaken, melken en wisselen; weet niets van beeld of geluid |
 | `stalvorm.js`               | De put, hekken, melkglazen, tank en het melkstel als vormen                                                        |
 | `stalbeeld.js`              | De melkstal in beeld: lampen, lopende koeien, melk in het glas (`Motor.zaal`)                                      |
@@ -194,6 +199,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
 | `kraan.js`                  | Het rekenwerk van de kraan: hoe staan giek en arm, en hoe komt hij daar                                            |
 | `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                                            |
+| `hooi.js`                   | Het beeld en de kleur van hooi en stro, voor de balen en de grote stal                                             |
 | `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart                                 |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp                                    |
 | `snelweg.js`                | Verkeer op de A27, dat remt voor wie er rijdt, en het geluidsscherm                                                |
@@ -291,6 +297,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gelekipper.py`                      | De hoge gele kipper op twee assen                                                               |
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                   |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                            |
+| `grotestal.py`                       | De grote stal waar je doorheen rijdt: gevels, spanten, boxen, hooi en het licht binnen          |
 | `maaier.py`                          | De schijvenmaaier                                                                               |
 | `hark.py`                            | De dubbele cirkelhark                                                                           |
 | `pers.py`                            | De balenpers                                                                                    |
@@ -324,7 +331,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`,
-`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 Panelen op donkere daken ziet hij niet. Die zijn met de hand van de luchtfoto gehaald en staan in `bronnen/zonnepanelen.json`,
@@ -378,6 +385,9 @@ Een huis aanpassen gaat zo:
 - `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
+- `node test/grotestal.mjs` rijdt met beide trekkers en een volle wagen door de grote stal, kiept daar balen, en kijkt naar het licht op
+  elk uur, de camera en de poorten. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in
+  `werk/grotestal_*.jpg`.
 - `node test/klas.mjs` loopt het klaslokaal in, maakt de rekenles, luidt de bel, voert de vissen en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
 - `node test/kantine.mjs` loopt de kantine in, speelt tafelvoetbal en luidt de bel. Rekent ook na of de tafel eerlijk is. `MOB=1`
@@ -529,6 +539,8 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
   32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
+- In de grote stal rijd en loop je onder een dak. Vraag `dakhoogte(x, z, y)` daarom met je eigen hoogte erbij als je daar kunt
+  komen, anders zit je ineens op het dak. In een shader zegt `overdekt(p, hoogte)` of een plek onder dat dak ligt.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.
 - Een browser zonder venster die de muis vastzet, stuurt zichzelf tienduizenden muisbewegingen per seconde en legt de machine

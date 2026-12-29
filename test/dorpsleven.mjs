@@ -1,6 +1,7 @@
 // Speel vanaf het beginscherm zonder verbinding met een andere speler.
 import assert from 'node:assert/strict';
 import { browser, server } from './gereedschap.mjs';
+import { ingangen } from '../src/ingangen.js';
 const s = await server(),
   b = await browser();
 try {
@@ -132,7 +133,7 @@ try {
   });
   await klik('#k_dorp');
   await klik('#naar_deuren');
-  assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), 9);
+  assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), ingangen().length);
   await klik('#dorpsmenu .keuzes button:first-child');
   await wacht(() => __md.KH && Math.abs(__md.S.x + 1265) < 1);
   await stap();

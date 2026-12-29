@@ -136,7 +136,14 @@ class Stuk:
             if np.cross(u, v) @ t < 0:
                 I = I[:, ::-1]
             s.b.poly(
-                [wereld(*p) for p in V], I, [richting(*q) for q in np.vstack([N, N])], UV, lay, stof[1], ao=[ao] * len(V), k=s.k
+                [wereld(*p) for p in V],
+                I,
+                [richting(*q) for q in np.vstack([N, N])],
+                UV,
+                lay,
+                stof[1],
+                ao=[ao] * len(V),
+                k=s.k,
             )
 
     def rond(s, plek, r0, r1, z0, z1, stof, n=20, boven=True, onder=False, ao=1.0):
@@ -183,7 +190,12 @@ def plavei(st, s0, s1, l0, l1, z, stof, ss=None, ls=None):
             uv = [(u, v), (u + b - a, v), (u + b - a, v + d - c), (u, v + d - c)]
             uv = uv[2:] + uv[:2] if toeval.random() < 0.5 else uv
             licht = toeval.uniform(0.94, 1.05)
-            st.vlak([(a, c, z), (b, c, z), (b, d, z), (a, d, z)], (stof[0], tuple(min(2, q * licht) for q in stof[1])), uv, n=(0, 0, 1))
+            st.vlak(
+                [(a, c, z), (b, c, z), (b, d, z), (a, d, z)],
+                (stof[0], tuple(min(2, q * licht) for q in stof[1])),
+                uv,
+                n=(0, 0, 1),
+            )
 
 
 def muurtje(st, a, b, plek, z0, z1, n, stof=None):
@@ -192,7 +204,12 @@ def muurtje(st, a, b, plek, z0, z1, n, stof=None):
     for c, d in stukjes(min(a, b), max(a, b)):
         c, d = (c, d) if kant > 0 else (d, c)
         w = abs(d - c)
-        st.vlak([plek(c, z0), plek(d, z0), plek(d, z1), plek(c, z1)], stof or PLINT, ((0.05, z0 + 0.1), (0.05 + w, z0 + 0.1), (0.05 + w, z1 + 0.1), (0.05, z1 + 0.1)), n=n)
+        st.vlak(
+            [plek(c, z0), plek(d, z0), plek(d, z1), plek(c, z1)],
+            stof or PLINT,
+            ((0.05, z0 + 0.1), (0.05 + w, z0 + 0.1), (0.05 + w, z1 + 0.1), (0.05, z1 + 0.1)),
+            n=n,
+        )
 
 
 BK = Bak()
@@ -253,7 +270,13 @@ def kopgevel(l, kant):
     kist(p0, p1, -0.16, 0.05, ph, ph + 0.12, ZINK, "tbns")
     kist(p0 - BLAD - 0.05, B - 0.06, 0.05, 0.30, ph + 0.22, ph + 0.36, ZINK)
     romp.balk(
-        (p0 - BLAD - 0.1, uit(0.2), ph + 0.41), (B - 0.02, uit(0.2), ph + 0.41), 0.40, 0.025, ZINK, (0, kant * 0.18, 1), True
+        (p0 - BLAD - 0.1, uit(0.2), ph + 0.41),
+        (B - 0.02, uit(0.2), ph + 0.41),
+        0.40,
+        0.025,
+        ZINK,
+        (0, kant * 0.18, 1),
+        True,
     )
     # loopdeur, waar geen schuifdeur langskomt
     a = 0.98
@@ -325,7 +348,17 @@ for i, (l, kant) in enumerate(((Z0 - 0.19, -1), (L + 0.19, 1))):
         DEUREN.append([round(s0, 3), round(l, 3), -1 if j == 0 else 1])
 
 # ---- vloer ----
-PLATEN = [(0, 1.3), (1.3, 3.9), (3.9, 6.5), (6.5, 9.1), (9.1, HEK + 0.08), (HEK + 0.08, 14.2), (14.2, 16.75), (16.75, 19.3), (19.3, B)]
+PLATEN = [
+    (0, 1.3),
+    (1.3, 3.9),
+    (3.9, 6.5),
+    (6.5, 9.1),
+    (9.1, HEK + 0.08),
+    (HEK + 0.08, 14.2),
+    (14.2, 16.75),
+    (16.75, 19.3),
+    (19.3, B),
+]
 RIJEN = [(Z0 + i * VAK / 2, Z0 + (i + 1) * VAK / 2) for i in range(16)]
 plavei(binnen, 0, B, Z0, L, 0.035, VLOER, PLATEN, RIJEN)
 for i in range(1, 16):  # voegen
@@ -338,7 +371,14 @@ for l0, l1 in ((Z0 - 0.02, Z0 + 0.14), (L - 0.14, L + 0.02)):  # stalen strip in
 # ---- binnenkant van de muren en het dak ----
 for l, kant in ((Z0 + 0.03, 1), (L - 0.03, -1)):
     p0, p1, ph = POORT
-    ring = [(0, 1.05), (p0 - 0.14, 1.05), (p0 - 0.14, ph + 0.12), (p1 + 0.14, ph + 0.12), (p1 + 0.14, 1.05), (B - 0.06, 1.05)]
+    ring = [
+        (0, 1.05),
+        (p0 - 0.14, 1.05),
+        (p0 - 0.14, ph + 0.12),
+        (p1 + 0.14, ph + 0.12),
+        (p1 + 0.14, 1.05),
+        (B - 0.06, 1.05),
+    ]
     ring += [(B - 0.06, 6.29), (NOK, 8.61), (SPRONG, 6.98), (SPRONG, 6.5), (0, 4.97)]
     binnen.gevel(ring, l, kant, BINNEN, 0.95)
     for a, b in ((0, p0 - 0.14), (p1 + 0.14, B)):
@@ -358,7 +398,9 @@ for s, kant in ((0.0, 1), (B - 0.06, -1)):
     binnen.doos(a, b, Z0, L, 1.0, 1.05, PLINT, "t")
     top = GAAS[1] if kant > 0 else GAAS[2]
     # wat er boven het gaas nog dicht is
-    binnen.vlak([(s, van, top), (s, tot, top), (s, tot, dak(s) - 0.05), (s, van, dak(s) - 0.05)], BINNEN, n=(kant, 0, 0))
+    binnen.vlak(
+        [(s, van, top), (s, tot, top), (s, tot, dak(s) - 0.05), (s, van, dak(s) - 0.05)], BINNEN, n=(kant, 0, 0)
+    )
     for z in (GAAS[0] + 0.05, (GAAS[0] + top) / 2, top):
         binnen.balk((s + kant * 0.05, Z0, z), (s + kant * 0.05, L, z), 0.05, 0.07, STAAL)
     # het gaas zelf, net achter de regels
@@ -367,7 +409,9 @@ for s, kant in ((0.0, 1), (B - 0.06, -1)):
     eigen.vlak(P, (NET, (1, 1, 1)), uv, n=(kant, 0, 0))
 # de sprong in het dak
 binnen.vlak(
-    [(SPRONG + 0.04, Z0, 6.5), (SPRONG + 0.04, L, 6.5), (SPRONG + 0.04, L, 7.0), (SPRONG + 0.04, Z0, 7.0)], BINNEN, n=(1, 0, 0)
+    [(SPRONG + 0.04, Z0, 6.5), (SPRONG + 0.04, L, 6.5), (SPRONG + 0.04, L, 7.0), (SPRONG + 0.04, Z0, 7.0)],
+    BINNEN,
+    n=(1, 0, 0),
 )
 for a, b, f in ((0, SPRONG, laag), (SPRONG, NOK, west), (NOK, B - 0.02, oost)):
     P = [(b, Z0, f(b) - 0.045), (a, Z0, f(a) - 0.045), (a, L, f(a) - 0.045), (b, L, f(b) - 0.045)]
@@ -467,7 +511,9 @@ for l in (9.6, 24.8, 34.9):
         erin.doos(a, b, l + c, l + d, 0.5, 0.62, ZINK)
 # koeborstel
 erin.buis([(SPRONG - 0.1, Z0 + 2 * VAK, 2.0), (SPRONG - 0.75, Z0 + 2 * VAK, 1.95)], 0.03, STAAL, 6)
-erin.rond((SPRONG - 0.72, Z0 + 2 * VAK), 0.20, 0.23, 1.0, 1.85, ("riet", ECHT("riet", 0.17, 0.13, 0.03)), 18, onder=True)
+erin.rond(
+    (SPRONG - 0.72, Z0 + 2 * VAK), 0.20, 0.23, 1.0, 1.85, ("riet", ECHT("riet", 0.17, 0.13, 0.03)), 18, onder=True
+)
 
 
 # ---- hooi en stro ----
@@ -490,7 +536,13 @@ V, N, UV, I = [], [], [], []
 m = len(D_)
 for i, l in enumerate(ls):
     for j, (d, h) in enumerate(D_):
-        V.append((HEK + (d if j == 0 else d * rand[i]), l + toeval.normal(0, 0.03), 0.03 + max(0, h * hoog[i] * toeval.uniform(0.85, 1.15))))
+        V.append(
+            (
+                HEK + (d if j == 0 else d * rand[i]),
+                l + toeval.normal(0, 0.03),
+                0.03 + max(0, h * hoog[i] * toeval.uniform(0.85, 1.15)),
+            )
+        )
         UV.append((l * 0.62, d * 0.9 + 0.04))
         if i + 1 < nl and j + 1 < m:
             a = i * m + j
@@ -502,7 +554,16 @@ N = np.zeros_like(V)
 for k in range(3):
     np.add.at(N, T_[:, k], fn)
 N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-BK.poly([wereld(*v) for v in V], T_, [richting(*q) for q in N], UV, HOOI, (1, 1, 1), ao=np.clip(0.55 + V[:, 2] * 2, 0, 1), k=stro.k)
+BK.poly(
+    [wereld(*v) for v in V],
+    T_,
+    [richting(*q) for q in N],
+    UV,
+    HOOI,
+    (1, 1, 1),
+    ao=np.clip(0.55 + V[:, 2] * 2, 0, 1),
+    k=stro.k,
+)
 
 
 def pakje(s, l, z, draai=0.0, lang=0.94, br=0.46, h=0.35):
@@ -525,9 +586,24 @@ def pakje(s, l, z, draai=0.0, lang=0.94, br=0.46, h=0.35):
     for y in (-0.21, 0.21):  # touwen
         d = 0.006
         for P in (
-            [punt(a + d, y - 0.008, 0), punt(a + d, y + 0.008, 0), punt(a + d, y + 0.008, h + d), punt(a + d, y - 0.008, h + d)],
-            [punt(-a - d, y + 0.008, 0), punt(-a - d, y - 0.008, 0), punt(-a - d, y - 0.008, h + d), punt(-a - d, y + 0.008, h + d)],
-            [punt(a + d, y - 0.008, h + d), punt(a + d, y + 0.008, h + d), punt(-a - d, y + 0.008, h + d), punt(-a - d, y - 0.008, h + d)],
+            [
+                punt(a + d, y - 0.008, 0),
+                punt(a + d, y + 0.008, 0),
+                punt(a + d, y + 0.008, h + d),
+                punt(a + d, y - 0.008, h + d),
+            ],
+            [
+                punt(-a - d, y + 0.008, 0),
+                punt(-a - d, y - 0.008, 0),
+                punt(-a - d, y - 0.008, h + d),
+                punt(-a - d, y + 0.008, h + d),
+            ],
+            [
+                punt(a + d, y - 0.008, h + d),
+                punt(a + d, y + 0.008, h + d),
+                punt(-a - d, y + 0.008, h + d),
+                punt(-a - d, y - 0.008, h + d),
+            ],
         ):
             erin.vlak(P, ("verf", ECHT("verf", 0.45, 0.12, 0.03)))
 
@@ -590,12 +666,28 @@ erin.doos(20.80, 20.86, b0 + 0.38, b0 + 0.60, 0.95, 1.12, BLAUW)
 erin.doos(20.92, 20.98, b0 + 0.38, b0 + 0.60, 0.95, 1.12, BLAUW)
 erin.buis([(20.70, b0 + 0.49, 1.03), (20.88, b0 + 0.49, 1.03)], 0.012, ZINK, 6)
 erin.doos(21.1, 21.5, b1 - 0.95, b1 - 0.35, 0.93, 1.17, ROOD)  # gereedschapskist
-erin.buis([(21.3, b1 - 0.85, 1.17), (21.3, b1 - 0.85, 1.25), (21.3, b1 - 0.45, 1.25), (21.3, b1 - 0.45, 1.17)], 0.012, ZWART, 5)
+erin.buis(
+    [(21.3, b1 - 0.85, 1.17), (21.3, b1 - 0.85, 1.25), (21.3, b1 - 0.45, 1.25), (21.3, b1 - 0.45, 1.17)],
+    0.012,
+    ZWART,
+    5,
+)
 for i, (kleur, r) in enumerate(((ZINK, 0.05), (ROOD, 0.045), (BLAUW, 0.05))):
     erin.rond((21.3, b0 + 0.95 + i * 0.16), r, r, 0.93, 1.05 + i * 0.03, kleur, 10)
     erin.rond((21.25, b0 + 0.6 + i * 0.3), 0.1, 0.1, 0.32, 0.55, kleur, 12)
 erin.doos(21.52, 21.56, b0 + 0.05, b1 - 0.05, 1.2, 2.25, HOUTB, "tbnesw")
-for i, (l, w, h) in enumerate(((0.2, 0.05, 0.55), (0.38, 0.06, 0.42), (0.6, 0.22, 0.12), (1.0, 0.05, 0.6), (1.2, 0.05, 0.5), (1.4, 0.05, 0.4), (1.65, 0.34, 0.13), (2.15, 0.05, 0.62))):
+for i, (l, w, h) in enumerate(
+    (
+        (0.2, 0.05, 0.55),
+        (0.38, 0.06, 0.42),
+        (0.6, 0.22, 0.12),
+        (1.0, 0.05, 0.6),
+        (1.2, 0.05, 0.5),
+        (1.4, 0.05, 0.4),
+        (1.65, 0.34, 0.13),
+        (2.15, 0.05, 0.62),
+    )
+):
     erin.doos(21.49, 21.52, b0 + 0.1 + l, b0 + 0.1 + l + w, 2.12 - h, 2.12, (ZINK, ROOD, STAAL)[i % 3], "tbnesw")
     if w < 0.1:
         erin.doos(21.485, 21.52, b0 + 0.07 + l, b0 + 0.13 + l + w, 2.05, 2.13, ZWART, "tbnesw")
@@ -627,7 +719,15 @@ def band(s, l, z, r, w):
         a, b = j * (n + 1), ((j + 1) % len(D)) * (n + 1)
         for i in range(n):
             I += [(a + i, a + i + 1, b + i + 1), (a + i, b + i + 1, b + i)]
-    BK.poly([wereld(*v) for v in V], I, [richting(*q) for q in N], UV, LI["asfalt"], ECHT("asfalt", 0.028, 0.027, 0.027), k=erin.k)
+    BK.poly(
+        [wereld(*v) for v in V],
+        I,
+        [richting(*q) for q in N],
+        UV,
+        LI["asfalt"],
+        ECHT("asfalt", 0.028, 0.027, 0.027),
+        k=erin.k,
+    )
 
 
 for i in range(4):
@@ -643,7 +743,16 @@ for laagje in range(4):
     for i in range(2 if laagje < 3 else 1):
         l, z = 11.66 + i * 0.52, 0.155 + laagje * 0.14
         erin.doos(20.66 + laagje * 0.02, 21.5, l, l + 0.48, z, z + 0.13, ("stuc", ECHT("stuc", 0.55, 0.52, 0.42)))
-        erin.doos(20.655 + laagje * 0.02, 20.66 + laagje * 0.02, l + 0.1, l + 0.38, z + 0.03, z + 0.10, (ROOD, BLAUW)[laagje % 2], "w")
+        erin.doos(
+            20.655 + laagje * 0.02,
+            20.66 + laagje * 0.02,
+            l + 0.1,
+            l + 0.38,
+            z + 0.03,
+            z + 0.10,
+            (ROOD, BLAUW)[laagje % 2],
+            "w",
+        )
 VAST.append([20.5, 21.9, 11.5, 12.8])
 # ladder, bezem en schop tegen de muur
 for l in (15.2, 15.62):
@@ -666,11 +775,34 @@ erin.rond((21.42, 20.1), 0.02, 0.02, 1.42, 1.48, ZWART, 8)
 # ---- koeien: [s, l, kijkt naar (graden vanaf het oosten, tegen de klok in), uitvoering] ----
 KOEIEN = []
 eerste = Z0 + 0.55 + 0.61
-for l, soort in ((2.2, 0), (4.1, 3), (6.9, 2), (8.3, 0), (12.4, 3), (14.6, 2), (16.2, 0), (20.9, 2), (22.6, 3), (27.6, 0), (30.5, 2), (32.3, 3), (37.4, 0)):
+for l, soort in (
+    (2.2, 0),
+    (4.1, 3),
+    (6.9, 2),
+    (8.3, 0),
+    (12.4, 3),
+    (14.6, 2),
+    (16.2, 0),
+    (20.9, 2),
+    (22.6, 3),
+    (27.6, 0),
+    (30.5, 2),
+    (32.3, 3),
+    (37.4, 0),
+):
     # met de kop midden in een opening van het voerhek
     l = eerste + round((l - eerste) / KIER) * KIER
     KOEIEN.append([round(10.32 + toeval.normal(0, 0.05), 2), round(l, 2), round(toeval.normal(0, 1.5), 1), soort])
-for s, l, g in ((1.35, 7.1, 180), (1.35, 18.7, 180), (6.0, 11.8, 0), (6.05, 26.9, 0), (8.2, 16.5, 180), (8.2, 21.1, 180), (6.0, 33.8, 0), (8.2, 36.2, 180)):
+for s, l, g in (
+    (1.35, 7.1, 180),
+    (1.35, 18.7, 180),
+    (6.0, 11.8, 0),
+    (6.05, 26.9, 0),
+    (8.2, 16.5, 180),
+    (8.2, 21.1, 180),
+    (6.0, 33.8, 0),
+    (8.2, 36.2, 180),
+):
     # midden in een box
     i = round((l - ST0 - 0.06) / BOX - 0.5)
     KOEIEN.append([s, round(ST0 + 0.06 + (i + 0.5) * BOX, 2), g, 5])
@@ -681,17 +813,30 @@ for s, l, g, soort in ((3.7, 13.5, 80, 1), (3.6, 29.4, -95, 4), (10.2, 25.6, 95,
 # De zon draait, dus het licht valt uiteen in delen die los van elkaar sterker en zwakker worden: de hemel, de zon van drie kanten
 # en op het dak, en de lampen. src/grotestalbeeld.js telt ze op. De zon die ergens recht op schijnt zit er niet bij, die tekent de
 # site zelf. Hier telt x = oost en y = noord.
-naar_wereld = lambda d: np.stack([ES[0] * d[..., 0] + EL[0] * d[..., 1], ES[1] * d[..., 0] + EL[1] * d[..., 1], d[..., 2]], -1)
+naar_wereld = lambda d: np.stack(
+    [ES[0] * d[..., 0] + EL[0] * d[..., 1], ES[1] * d[..., 0] + EL[1] * d[..., 1], d[..., 2]], -1
+)
 # [naam, waar de zon dan staat in eigen maten]; de site rekent met hoeveel ze meer of minder van die kant schijnt
-ZONNEN = {"west": (-0.693, -0.611, 0.383), "oost": (0.918, -0.106, 0.383), "zuid": (-0.274, -0.744, 0.61), "dak": (0, 0, 1)}
+ZONNEN = {
+    "west": (-0.693, -0.611, 0.383),
+    "oost": (0.918, -0.106, 0.383),
+    "zuid": (-0.274, -0.744, 0.61),
+    "dak": (0, 0, 1),
+}
 OW, OZ = B - 0.06, L  # binnenmaat
 # vlakken: 0 vloer, 1 west, 2 oost, 3 zuid, 4 noord, 5 laag dak, 6 hoog dak west, 7 hoog dak oost, 8 de sprong in het dak
 CEL = [(44, 82), (41, 10), (41, 14), (22, 18), (22, 18), (11, 41), (5, 41), (6, 41), (41, 1)]
 VAN = np.cumsum([0] + [a * b for a, b in CEL])
-KLEUR = np.array([(0.24, 0.23, 0.20)] + [(0.22, 0.215, 0.18)] * 2 + [(0.29, 0.29, 0.27)] * 2 + [(0.27, 0.265, 0.245)] * 4)
+KLEUR = np.array(
+    [(0.24, 0.23, 0.20)] + [(0.22, 0.215, 0.18)] * 2 + [(0.29, 0.29, 0.27)] * 2 + [(0.27, 0.265, 0.245)] * 4
+)
 GAASKLEUR = np.array([0.16, 0.25, 0.19])
 vf_ = lambda f, a, b: ((f(b) - f(a)) / (b - a), f(a) - a * (f(b) - f(a)) / (b - a))
-DAKEN = [(5, 0, SPRONG, *vf_(laag, 0, SPRONG)), (6, SPRONG, NOK, *vf_(west, SPRONG, NOK)), (7, NOK, OW, *vf_(oost, NOK, OW))]
+DAKEN = [
+    (5, 0, SPRONG, *vf_(laag, 0, SPRONG)),
+    (6, SPRONG, NOK, *vf_(west, SPRONG, NOK)),
+    (7, NOK, OW, *vf_(oost, NOK, OW)),
+]
 
 
 def omgeving(d):
@@ -729,7 +874,12 @@ def cel(vlak, H):
     """nummer van het vakje waar een straal terechtkomt"""
     s, l, z = H[..., 0], H[..., 1], H[..., 2]
     uv = [(s / OW, l / OZ), (l / OZ, z / 5), (l / OZ, z / 7), (s / OW, z / 9), (s / OW, z / 9)]
-    uv += [(s / SPRONG, l / OZ), ((s - SPRONG) / (NOK - SPRONG), l / OZ), ((s - NOK) / (OW - NOK), l / OZ), (l / OZ, 0 * z)]
+    uv += [
+        (s / SPRONG, l / OZ),
+        ((s - SPRONG) / (NOK - SPRONG), l / OZ),
+        ((s - NOK) / (OW - NOK), l / OZ),
+        (l / OZ, 0 * z),
+    ]
     uit = np.zeros(vlak.shape, int)
     for i, (u, v) in enumerate(uv):
         k = vlak == i
@@ -803,7 +953,12 @@ def lampop(P, kant):
         d = np.array(q) - P
         r = np.linalg.norm(d, axis=-1)
         d /= r[..., None]
-        uit += sterk * (zij + (1 - zij) * np.maximum(d[..., 2], 0)) * np.maximum((d * kant).sum(-1), 0) / np.maximum(r, 0.35) ** 2
+        uit += (
+            sterk
+            * (zij + (1 - zij) * np.maximum(d[..., 2], 0))
+            * np.maximum((d * kant).sum(-1), 0)
+            / np.maximum(r, 0.35) ** 2
+        )
     return uit
 
 
@@ -874,7 +1029,9 @@ def licht():
     diep = np.minimum(lg, OZ - lg)
     masker = np.where(inpoort, np.clip((diep + 0.6) / 2, 0, 1), masker)
     s = np.clip(sg, 0.15, OW - 0.15)
-    Q = np.stack([s, np.clip(lg, 0.15, OZ - 0.15), np.minimum(np.maximum(zg, 0.1), np.vectorize(dak)(s) - 0.15)], -1).reshape(-1, 3)
+    Q = np.stack(
+        [s, np.clip(lg, 0.15, OZ - 0.15), np.minimum(np.maximum(zg, 0.1), np.vectorize(dak)(s) - 0.15)], -1
+    ).reshape(-1, 3)
     d = bol(640)
     dw = naar_wereld(d)
     kant = np.array([(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float)
@@ -905,7 +1062,9 @@ def licht():
             deel = v / veld * (1 if b == "hemel" else 7.7)
             warm[b] = round(float(deel[..., 0].mean() / deel[..., 2].mean()), 3)
             byte = np.clip(np.round(deel[..., 1] * ZACHT * 127.5), 0, 255)
-        print(f"  {b:6} hoogste {byte.max():.0f}, midden op de voergang {byte.reshape(nl_, nz, ns, 6)[22, 3, 16].astype(int).tolist()}")
+        print(
+            f"  {b:6} hoogste {byte.max():.0f}, midden op de voergang {byte.reshape(nl_, nz, ns, 6)[22, 3, 16].astype(int).tolist()}"
+        )
         # per richting achter elkaar, dat pakt beter in
         data += byte.astype(np.uint8).T.tobytes()
     data += np.round(masker.ravel() * 255).astype(np.uint8).tobytes()
