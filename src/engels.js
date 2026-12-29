@@ -136,6 +136,10 @@ export const EN = {
   Overnemen: 'Take over',
   Blokkeren: 'Block',
   'Geld geven': 'Give money',
+  'Samen leveren': 'Deliver together',
+  'Lever samen evenveel kratten, maximaal drie per persoon. Jullie krijgen allebei de marktprijs plus €25 per krat.':
+    'Deliver the same number of crates, up to three each. Both of you get the market price plus €25 per crate.',
+  '{0} × · +€{1} per persoon': '{0} × · +€{1} each',
   'Krat geven': 'Give a crate',
   'VGM-kipper': 'VGM tipping trailer',
   'Het erf – VGM-kipper en machines': 'Farmyard – VGM trailer and machinery',

@@ -1,5 +1,18 @@
 import assert from 'node:assert/strict';
-import { beurt, denk, huur, leesPartij, opties, partij, RONDEN, stand, vermogen, zet } from '../src/strategie.js';
+import {
+  beurt,
+  denk,
+  DOEL,
+  totaal,
+  huur,
+  leesPartij,
+  opties,
+  partij,
+  RONDEN,
+  stand,
+  vermogen,
+  zet,
+} from '../src/strategie.js';
 import { ingangen, FABRIEK } from '../src/ingangen.js';
 import { maakToestel } from '../src/rit.js';
 import { dorp } from './dorp.mjs';
@@ -15,6 +28,17 @@ for (const samen of [true, false]) {
       assert.ok(!zet(g, (p.id + 1) % 6, 'werk', 0));
       assert.ok(zet(g, p.id, ...denk(g)));
       assert.ok(p.geld >= 0 && p.oogst >= 0 && p.krat >= 0);
+    }
+    if (samen) {
+      // De robots kunnen samen met een actieve speler winnen, maar niet als die alleen werkt.
+      const doel = DOEL * g.mensen.length;
+      assert.ok(totaal(g) >= doel);
+      const passief = partij(1, [0], aantal, true);
+      while (beurt(passief)) {
+        const lid = beurt(passief);
+        assert.ok(zet(passief, lid.id, ...(lid.robot ? denk(passief) : ['werk', 0])));
+      }
+      assert.ok(totaal(passief) < doel);
     }
     assert.equal(g.zetten.length, (1 + aantal) * RONDEN);
     assert.deepEqual(leesPartij(stand(g)), g);
@@ -54,6 +78,21 @@ assert.ok(zet(team, 0, 'deel', 1));
 assert.ok(zet(team, 1, 'lever', 0));
 assert.equal(team.mensen[1].geld, 535);
 assert.deepEqual(leesPartij(stand(team)), team);
+for (const samen of [true, false]) {
+  const vracht = partij(4, [0, 3], 0, samen);
+  assert.ok(!zet(vracht, 0, 'samen', 3));
+  for (const actie of ['oogst', 'maak']) {
+    assert.ok(zet(vracht, 0, actie, 0));
+    assert.ok(zet(vracht, 3, actie, 0));
+  }
+  assert.ok(!zet(vracht, 0, 'samen', 0));
+  assert.equal(zet(vracht, 0, 'samen', 3), samen);
+  for (const p of vracht.mensen) {
+    assert.equal(p.krat, samen ? 1 : 4);
+    assert.equal(p.geld, samen ? 500 + 3 * (90 + 25) : 500);
+  }
+  assert.deepEqual(leesPartij(stand(vracht)), vracht);
+}
 const kas = new Progressie({ sandbox: true });
 assert.ok(kas.koopVastgoed('studio'));
 assert.equal(kas.huur, 0);

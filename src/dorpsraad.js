@@ -15,6 +15,7 @@ import {
   ronde,
   beurt,
   prijs,
+  levering,
   huur,
   overname,
   vermogen,
@@ -39,9 +40,10 @@ const acties = {
   sper: 'Blokkeren',
   help: 'Geld geven',
   deel: 'Krat geven',
+  samen: 'Samen leveren',
 };
 const terrein = [...BOUW, 'groei', 'koop'],
-  overleg = ['help', 'deel', 'sper'];
+  overleg = ['help', 'deel', 'sper', 'samen'];
 
 // Een rij huisjes, akkers, loodsen of bomen per wijk. Alleen eigen tekenvormen.
 function wijkbeeld(el, w) {
@@ -271,7 +273,15 @@ export class Dorpsraad extends Dorpsvenster {
         'Een park naast woningen verhoogt de huur met €14 per niveau. Een fabriek verlaagt die met €8. Dat geldt ook over de wijkgrens van je tegenstander.',
       ),
     );
-    if (!g.samen)
+    if (g.samen)
+      tekst(
+        uitleg,
+        'p',
+        t(
+          'Lever samen evenveel kratten, maximaal drie per persoon. Jullie krijgen allebei de marktprijs plus €25 per krat.',
+        ),
+      );
+    else
       tekst(
         uitleg,
         'p',
@@ -339,13 +349,25 @@ export class Dorpsraad extends Dorpsvenster {
       }
       const samen = tekst(d, 'div', null, 'keuzes');
       for (const [a, i] of kies)
-        if (overleg.includes(a))
+        if (overleg.includes(a)) {
+          const { aantal, opbrengst } = levering(
+            g,
+            ik,
+            g.mensen.find((p) => p.id === i),
+          );
           knop(
             samen,
             t(acties[a]) + ' · ' + naam(i),
             () => this.doe(a, i),
-            a === 'sper' ? t('€35 · één beurt') : a === 'help' ? '€100' : t('1 krat'),
+            a === 'samen'
+              ? t('{0} × · +€{1} per persoon', aantal, opbrengst)
+              : a === 'sper'
+                ? t('€35 · één beurt')
+                : a === 'help'
+                  ? '€100'
+                  : t('1 krat'),
           ).dataset.zet = a;
+        }
     }
     if (g.zetten.length) {
       const log = tekst(d, 'div', null, 'raadlog');

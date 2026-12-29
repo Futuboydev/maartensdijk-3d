@@ -3,7 +3,7 @@
 import { PLEK } from './samen.js';
 
 export const RONDEN = 14,
-  DOEL = 3400;
+  DOEL = 4200;
 export const WIJKEN = [
   'Achterwetering',
   'Tolakkerweg',
@@ -27,6 +27,10 @@ export const buren = (i, j) => Math.abs((i % 4) - (j % 4)) + Math.abs(Math.floor
 export const ronde = (g) => Math.floor(g.zetten.length / g.mensen.length) + 1;
 export const beurt = (g) => (ronde(g) > RONDEN ? null : g.mensen[g.zetten.length % g.mensen.length]);
 export const prijs = (g) => VRAAG[(ronde(g) - 1) % VRAAG.length];
+export function levering(g, p, q) {
+  const aantal = Math.min(3, p.krat, q.krat);
+  return { aantal, opbrengst: aantal * (prijs(g) + 25) };
+}
 const bezit = (g, p) => g.kaart.filter((w) => w.eigenaar === p.id);
 function steun(g, id, i) {
   return g.kaart.reduce((n, w, j) => n + Number(w.eigenaar === id && buren(i, j)), 0);
@@ -101,6 +105,7 @@ export function opties(g) {
     if (q !== p) {
       if (p.geld >= 100) lijst.push(['help', q.id]);
       if (p.krat >= 1) lijst.push(['deel', q.id]);
+      if (g.samen && p.krat && q.krat) lijst.push(['samen', q.id]);
       if (!g.samen && q.krat && !q.dicht && p.geld >= 35) lijst.push(['sper', q.id]);
     }
   return lijst;
@@ -127,6 +132,14 @@ export function zet(g, id, actie, i) {
       const n = Math.min(p.krat, 6);
       p.krat -= n;
       p.geld += prijs(g) * n;
+      break;
+    }
+    case 'samen': {
+      const { aantal, opbrengst } = levering(g, p, q);
+      for (const lid of [p, q]) {
+        lid.krat -= aantal;
+        lid.geld += opbrengst;
+      }
       break;
     }
     case 'help':
@@ -206,6 +219,10 @@ export function denk(g) {
         return !land && !p.oogst && over > 1 && stijl === 2 ? 180 : 75;
       case 'maak':
         return 45 * Math.min(p.oogst, 4);
+      case 'samen': {
+        const { aantal, opbrengst } = levering(g, p, q);
+        return (opbrengst - 70 * aantal) * 2;
+      }
       case 'deel':
         return g.samen && p.krat === 1 && q.krat >= 3 && q.krat < 6 && prijs(g) >= 135 ? 135 : 0;
       case 'help':
