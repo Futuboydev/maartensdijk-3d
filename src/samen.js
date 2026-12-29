@@ -28,13 +28,13 @@ export function leesCode(tekst) {
   return c.length === LANG && [...c].every((k) => TEKENS.includes(k)) ? c : null;
 }
 
-// Een stand is een rij getallen: soort, tijd, x, y, z, kijk, neig, rol, vaart en vier getallen die per soort verschillen
+// Een stand is een rij getallen: soort, tijd, x, y, z, kijk, neig, rol, vaart, vier getallen die per soort verschillen en de toeter
 const T = 1,
   X = 2,
   Y = 3,
   Z = 4,
   HOEKEN = [5, 6, 7],
-  AANTAL = 13,
+  AANTAL = 14,
   // verder dan dit kan niemand komen
   GRENS = 40000;
 export function maakStand(soort, tijd, { x, y = 0, z, kijk, neig = 0, rol = 0, vaart = 0, extra = [] }) {
@@ -60,7 +60,8 @@ const VERTRAGING = 130, // zoveel ms loopt een ander achter, zodat er altijd twe
 export class Volger {
   constructor() {
     this.rij = [];
-    this.klok = this.doel = null; // verschil tussen onze klok en die van de ander, nu en waar het heen gaat
+    // verschil tussen onze klok en die van de ander: doel is de beste schatting, klok loopt er vloeiend achteraan voor het beeld
+    this.klok = this.doel = null;
     this.nu = 0;
   }
   voeg(s, nu) {

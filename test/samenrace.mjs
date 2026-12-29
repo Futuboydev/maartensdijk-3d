@@ -2,7 +2,7 @@
 //   node test/samenrace.mjs         beelden komen in werk/samen_race_*.png
 //   MOB=1 node test/samenrace.mjs   de tweede bezoeker heeft een telefoon
 import assert from 'node:assert/strict';
-import { FASE, SamenRace, keurBriefje } from '../src/samenrace.js';
+import { FASE, RINGEN, SamenRace, keurBriefje } from '../src/samenrace.js';
 
 // ---- rekenen, zonder browser ----
 {
@@ -25,7 +25,7 @@ import { FASE, SamenRace, keurBriefje } from '../src/samenrace.js';
   let zaad = 11;
   const gok = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647;
   /** een kamer met spelers; elk heeft een eigen klok, en een op de drie berichten raakt zoek */
-  const kamer = (n, verlies = 0.33) => {
+  const kamer = (n, verlies = 0.33, mis = { ms: 0 }) => {
     const klok = [0, 90000, 4000, 777],
       onderweg = [],
       S = Array.from({ length: n }, (_, i) => {
@@ -36,7 +36,7 @@ import { FASE, SamenRace, keurBriefje } from '../src/samenrace.js';
               start: () => seen.push(['start']),
               af: (r) => seen.push(['af', r]),
             },
-            (id) => klok[i] - klok[id],
+            (id) => (id === i || !S[id].erin ? undefined : klok[i] - klok[id] + mis.ms),
           );
         return Object.assign(s, { seen, nr: i, erin: true });
       });
@@ -111,6 +111,63 @@ import { FASE, SamenRace, keurBriefje } from '../src/samenrace.js';
     b.stop();
     loop(3000);
     assert.deepEqual(a.seen.at(-1), ['nodig', null, undefined]);
+  }
+  // na een hapering schat je de klok van de ander eerst verkeerd; tijdens het aftellen komt dat goed
+  {
+    const toeval = zaad, // de proeven hierna houden hun eigen reeks
+      mis = { ms: 600 },
+      { S, nu, loop } = kamer(2, 0.33, mis),
+      [a, b] = S;
+    a.roep(0, 4, nu(a));
+    loop(1500);
+    b.ja(1, nu(b));
+    for (const s of S) s.staat();
+    loop(900);
+    assert.ok(b.tel(nu(b)) - a.tel(nu(a)) > 0.02, 'deze proef klopt niet');
+    mis.ms = 0;
+    loop(100);
+    const [ta, tb] = [a.tel(nu(a)), b.tel(nu(b))];
+    assert.ok(ta > 1 && Math.abs(ta - tb) < 0.01, `niet bijgesteld: ${ta} ${tb}`);
+    mis.ms = 600;
+    loop(100);
+    assert.ok(Math.abs(a.tel(nu(a)) - b.tel(nu(b))) < 0.01, 'een hapering tijdens het aftellen maakt je later');
+    // valt de ander weg, dan verspringt je eigen start niet
+    a.erin = false;
+    loop(500);
+    assert.ok(Math.abs(b.tel(nu(b)) - (tb - 0.6)) < 0.03, 'de start verspringt als de ander weg is');
+    zaad = toeval;
+  }
+  // ringenspel: wie de meeste punten heeft wint, ook als die later klaar is
+  {
+    const { S, nu, loop } = kamer(2),
+      [a, b] = S;
+    a.roep(0, RINGEN + 2, nu(a));
+    loop(1500);
+    assert.equal(b.ja(1, nu(b)), RINGEN + 2);
+    for (const s of S) s.staat();
+    loop(6000);
+    a.ver(500);
+    b.ver(300);
+    a.binnen(40, 700);
+    loop(1500);
+    for (const s of S)
+      assert.deepEqual(
+        s.uitslag.map((q) => [q.id, q.fase]),
+        [
+          [0, FASE.binnen],
+          [1, FASE.rijdt],
+        ],
+      );
+    b.binnen(55, 900);
+    loop(1500);
+    for (const s of S)
+      assert.deepEqual(
+        s.uitslag.map((q) => [q.id, q.ver]),
+        [
+          [1, 900],
+          [0, 700],
+        ],
+      );
   }
   // tegelijk uitnodigen: het laagste nummer gaat voor
   for (const [baan, eind] of [
@@ -200,8 +257,22 @@ await A.p.locator('#ck_lijst button').nth(1).click();
 await tot(() => !document.querySelector('#uitnodiging').hidden, 'de uitnodiging', [B]);
 assert.match(await B.p.textContent('#un_tekst'), mob ? /Rood wil racen: \S/ : /Rood wil racen: Rondje kerk/);
 await B.foto('race_vraag');
+// B heeft een trage computer: het eerste beeld van de race duurt langer dan het hele aftellen. Toch start iedereen tegelijk
+await B.p.evaluate(() => {
+  const { M } = __md,
+    { teken } = M;
+  M.teken = function (...a) {
+    if (__md.RC.aan) {
+      M.teken = teken;
+      for (const eind = performance.now() + 4500; performance.now() < eind;);
+    }
+    return teken.apply(this, a);
+  };
+});
 await tot(() => __md.RC.aan, 'de start van A', [A]);
-assert.match(await A.p.textContent('#ck_ronde'), /Wacht op de anderen, 1 van 1 klaar/);
+await tot(() => /Wacht op de anderen, 1 van 1 klaar/.test(document.querySelector('#ck_ronde').textContent), 'A klaar', [
+  A,
+]);
 if (mob) await B.p.tap('#un_ja');
 else await B.p.keyboard.press('Enter');
 await tot(() => __md.RC.aan && __md.RC.tel !== null, 'samen klaarstaan');

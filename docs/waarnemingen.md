@@ -93,7 +93,7 @@ Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto
 - **N -190 (rond 1800)**: langhuis, voorhuis wit gepleisterd met zwarte plint, stal van oude steen. Vier brede ramen van 4x5 ruiten met donker raamhout, okergele kozijnen en donkergroene luiken, boven een raam in het midden, donkere vorsten.
 - **Z 315 en Z 350**: kleine ruiten (3x4 en 4x4), zwarte luiken tot aan de bovenruiten, zwarte plint.
 - **Riet**: 25 tot 35 cm dik, rond op de hoeken, de rand haaks afgesneden en ruim 30 cm over de muur. Vorsten van rode of grijze pannen in specie op de nok. Geen goot.
-- **In de sloot langs de Dorpsweg** staan twee stuwtjes uit de 19e eeuw (26498 en 26499), ook rijksmonument: houten schot tussen ijzeren stijlen, juk met rol en kettingen, een dakje en een wiel. Nog niet gebouwd.
+- **In de sloot langs de Dorpsweg** staan twee stuwtjes uit de 19e eeuw (26498 en 26499), ook rijksmonument: houten schot tussen ijzeren stijlen, juk met rol en kettingen, een dakje en een wiel. Gebouwd in `src/dorpswegje.js`.
 
 ## Tolakkerweg (24 dec 2026, vanuit de open luchtfoto en de monumentenlijst, niet vanaf de straat gezien)
 
@@ -120,3 +120,12 @@ Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto
 - **Hallen Dierenriem 1977**: paarsrode steen beneden met donkerrode staalkolommen, bruine metalen band 1,2 hoog, donkergroen metalen schuin dak; daarnaast witte damwand met laaddeur.
 - **Toutenburglaan flats 1973**: beige steen, 2 lagen, witte balkonplaten, blauwe dakrand, brede witte ramen, roodbruine plint.
 - **Vredesteinlaan, dagopvang**: zwarte liggende planken, oranje pannen, creme ramen en dubbele deuren, 4 dakramen. Ernaast rode steen met donkergrijs dak.
+
+## Bantamlaan (26 december 2026)
+
+- Het pand met bouwjaar 2024 staat in de BAG en de BGT. In de gebruikte 3D BAG en op de hoogtekaart ontbreekt het nog.
+  De voorjaarsluchtfoto van PDOK (2026) laat een donker zadeldak, panelen aan de westkant en een lage aanbouw zien.
+- De omtrek van ongeveer 137 m² komt uit de [BAG](https://api.pdok.nl/kadaster/bag/ogc/v2/collections/pand).
+  Goothoogte (5,55 m), nokhoogte (8,75 m), hoogte van de aanbouw (2,95 m), paneelindeling en gevels zijn schattingen.
+- Bij een volgende import controleert `bouw/bantamlaan.py` eerst het pandnummer en het overlappende grondvlak.
+  Controleer na de wereldbouw met `python test/bantamlaan.py` de dakvlakken, panelen, hoogte en botsingen.

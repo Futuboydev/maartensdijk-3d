@@ -6,6 +6,7 @@ import os
 import afwerking
 import platdak
 import riet
+import schuurdak
 from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
@@ -30,6 +31,11 @@ def paneel(p):
 # --- dakkleur en zonnepanelen zoals op de luchtfoto (dakfoto.py) ---
 with open(os.path.join(BRON, "daken.json"), encoding="utf-8") as f:
     DAKEN = json.load(f)
+# met de hand van dezelfde luchtfoto: daken waar dakfoto.py de panelen niet van de pannen kan onderscheiden
+with open(os.path.join(BRON, "zonnepanelen.json"), encoding="utf-8") as f:
+    for k_, z_ in json.load(f).items():
+        d_ = DAKEN.setdefault(k_, {})
+        d_["zon"] = d_.get("zon", []) + z_
 anders = 0
 ROOD = {}  # een rij heeft meestal een soort pannen: de middelste waarde van de rij telt, dat vangt schaduw en bomen op
 for ps in gp.values():
@@ -57,6 +63,13 @@ KAPPEN = riet.leg(PN, FA, TR, E, NB, L, drop, gp.values())
 
 uoff = lambda x, y, u: float((x * u[0] + y * u[1]) % 50)
 DKP = {}
+# waar het raam van een dakkapel met een scheve onderkant begint, voor zijn zijwangen
+DREMPEL = {}
+for i in np.where(isw & SAME & (NB >= 0))[0]:
+    fa, dak = FA[int(E[i, 6])], FA[NB[i]]
+    if L[i] > 1 and abs(WZ[i][0] - WZ[i][1]) >= 0.25 and min(ZT[i]) - max(WZ[i]) > 0.73:
+        if dak.n[:2] @ NO[i] > 0.8 * np.hypot(*dak.n[:2]):
+            DREMPEL[fa] = max(DREMPEL.get(fa, 0), max(WZ[i]) + 0.04)
 for i in np.where(isw)[0]:
     fa = FA[int(E[i, 6])]
     if getattr(fa, "eigen", False):  # deze muren tekent kerk.py
@@ -95,6 +108,26 @@ for i in np.where(isw)[0]:
     else:
         m, t = p.m, p.mt
     m, t = getattr(fa, "steen", None) or (m, t)
+    voor = NB[i] >= 0 and (FA[NB[i]].n[:2] @ NO[i] > 0 or (opbouw and abs(NO[i] @ p.front) > 0.7))
+    # ligt de onderkant van een dakkapel scheef in de open data, dan staat het raam boven het hoogste punt, met pannen eronder
+    scheef = abs(z1 - z0) >= 0.25
+    recht = NB[i] >= 0 and FA[NB[i]].n[:2] @ NO[i] > 0.8 * np.hypot(*FA[NB[i]].n[:2])
+    kapel = dk and l > 1.0 and voor and (not scheef or recht)
+    # onder het raam loopt het dak door, ook aan de zijkant van de dakkapel
+    zs = (
+        max(z0, z1) + 0.04 if kapel and scheef and min(t0, t1) - max(z0, z1) > 0.73 else DREMPEL.get(fa, 0) if dk else 0
+    )
+    if not fa.riet and zs - 0.05 > min(z0, z1) and min(t0, t1) > zs:
+        o0, o1 = max(z0, zs), max(z1, zs)
+        BK.quad(
+            ((*a, z0), (*b, z1), (*b, o1), (*a, o0)),
+            ((s0, z0), (s0 + l, z1), (s0 + l, o1), (s0, o0)),
+            LI[p.pan],
+            p.pt,
+            n=n,
+            k=k,
+        )
+        z0, z1 = o0, o1
     for (f0, u0), (f1, u1) in zip(stuk[:-1], stuk[1:]):
         c0, c1, v0, v1 = a + (b - a) * f0, a + (b - a) * f1, z0 + (z1 - z0) * f0, z0 + (z1 - z0) * f1
         BK.quad(
@@ -106,8 +139,7 @@ for i in np.where(isw)[0]:
             k=k,
             ao=(0.8, 0.8, 1, 1) if z0 < 0.1 else (0.85, 0.85, 1, 1),
         )
-    voor = FA[NB[i]].n[:2] @ NO[i] > 0 or (opbouw and abs(NO[i] @ p.front) > 0.7)
-    if dk and l > 1.0 and abs(z1 - z0) < 0.25 and voor:  # dakkapel-voorkant
+    if kapel:  # dakkapel-voorkant
         p.dakkapel = True
         h = min(t0, t1) - max(z0, z1) - 0.28
         if h > 0.45:
@@ -169,6 +201,10 @@ for i in np.where(isw)[0]:
         )
 # --- dakvlakken ---
 nd = 0
+straatkleur = lambda k: np.maximum(lin(k) - (0, 0, 0.03), 0.01) * (0.42, 0.435, 0.50)  # zelfde ijking als de straten
+SCHUREN = schuurdak.laad()
+for q in FA:
+    q.schuur = schuurdak.zoek(SCHUREN, q) if PN[q.pi].s in ("hal", "stal") else None
 for fi, q in enumerate(FA):
     p = PN[q.pi]
     k = KEYS[p.i]
@@ -184,7 +220,11 @@ for fi, q in enumerate(FA):
         if e2[2] < 0:
             e1, e2 = -e1, -e2
         if p.s in ("hal", "stal") and q.a > 25:
-            la, t = ("golfplaat", tuple(np.clip(lin(p.kl) * 0.8 / TM["golfplaat"], 0.6, 2)))
+            r = [(FA[i].a, FA[i].schuur[0]) for i in p.fi if FA[i].schuur]
+            # half het dakvlak zelf en half het hele pand: zo valt de zonkant van de foto er grotendeels uit
+            kl = np.average([k for _, k in r], 0, [a for a, _ in r]) if r else p.kl
+            kl = (kl + q.schuur[0]) / 2 if q.schuur else kl
+            la, t = "golfplaat", tuple(np.clip(straatkleur(kl) / TM["golfplaat"], 0.2, 2))
         elif p.s == "schuur" and S_.pf < 0.35 and q.pitch < 28:
             la, t = "dakleer", (0.8, 0.8, 0.8)
         elif p.s == "kas, warenhuis":
@@ -197,12 +237,12 @@ for fi, q in enumerate(FA):
         e1 = np.array([1.0, 0, 0])
         e2 = np.array([0, 1.0, 0])
         kl = platdak.kleur(DAKEN, p, q)
-        c = np.maximum(lin(kl) - (0, 0, 0.03), 0.01) * (0.42, 0.435, 0.50)  # zelfde ijking als de straten
+        c = straatkleur(kl)
         v = kl.mean()
         if kl[1] - max(kl[0], kl[2]) > 0.03 and v < 0.5:
             la, t = "gras", (0.8, 0.8, 0.7)
         elif p.s == "tank":
-            la, t = "beton", (0.8, 0.86, 0.8)
+            la, t = "beton", (1.25, 1.26, 1.22)
         else:
             la = "dakleer" if v < 0.62 else "beton"
             t = tuple(np.clip(c / TM[la], 0.35, 1.9))
@@ -376,7 +416,8 @@ NOK = {}
 for i, j in RD_:
     a = FA[int(E[i, 6])]
     b = FA[j]
-    if a.pitch < 18 or b.pitch < 18 or a.n[:2] @ NO[i] > -0.2 or b.n[:2] @ NO[i] < 0.2:
+    # een flauw pannendak heeft ook een nok; daaronder is het plat, zie de pannen hierboven
+    if a.pitch < 12 or b.pitch < 12 or a.n[:2] @ NO[i] > -0.2 or b.n[:2] @ NO[i] < 0.2:
         continue
     key = (round(MID[i, 0] * 2), round(MID[i, 1] * 2))
     if (
@@ -584,7 +625,13 @@ for p in PN:
                 ZON.setdefault(id(q), []).append(((c @ q.e1, c @ q.e2), (1.63, 0.96) if ligt else (0.96, 1.63)))
                 break
 for q in FA:  # panelen op stallen en hallen
-    if PN[q.pi].s != "huis":
+    if q.schuur:
+        for x, y, b, h in q.schuur[2] if hasattr(q, "e1") else ():
+            nx, ny = schuurdak.panelen(b, h)
+            for i, j in np.ndindex(nx, ny):
+                c = (x + ((i + 0.5) / nx - 0.5) * b, y + ((j + 0.5) / ny - 0.5) * h)
+                opdak(q, *c, b / nx - 0.03, h / ny - 0.03, "dak", (0.12, 0.13, 0.16), KEYS[q.pi], 0.09)
+    elif PN[q.pi].s != "huis":
         for c, m in ZON.get(id(q), ()):
             opdak(q, *c, *m, "dak", (0.12, 0.13, 0.16), KEYS[q.pi], 0.09)
 for q in FA:
@@ -598,6 +645,7 @@ for q in FA:
         or q.a < (7 if id(q) in ZON else 18)
         or not hasattr(q, "e1")
         or len(q.h)
+        and id(q) not in ZON
     ):
         continue
     c = q.o - q.m
@@ -615,12 +663,14 @@ for q in FA:
         )
     )
     v = r.random()
-    n_ = sum(ok(*c, *m, 0.0) for c, m in ZON.get(id(q), ()))
+    n_ = sum(ok(*c, *m, -0.1) for c, m in ZON.get(id(q), ()))
     if n_:
         for c, m in ZON[id(q)]:
-            if ok(*c, *m, 0.0):
+            if ok(*c, *m, -0.1):
                 opdak(q, *c, *m, "dak", (0.12, 0.13, 0.16), KEYS[p.i], 0.09)
         nz += 1
+    elif len(q.h):
+        pass
     elif (getattr(p, "o", None) or {}).get("dr"):
         if q.n[:2] @ p.front > 0.3 and q.a == max(FA[i].a for i in p.fi if FA[i].n[:2] @ p.front > 0.3):
             s_ = 1 if q.e1[:2] @ np.array([-p.front[1], p.front[0]]) > 0 else -1

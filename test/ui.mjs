@@ -57,7 +57,8 @@ if (mob) await p.tap('#loop');
 else {
   await druk('Tab');
   await focus('#loop');
-  for (const k of [
+  const startknoppen = [
+    '#modusknop',
     '#b_auto',
     '#b_trekker',
     '#b_heli',
@@ -70,7 +71,8 @@ else {
     '#b_film',
     '#b_samen',
     '#plekstart',
-  ]) {
+  ];
+  for (const k of startknoppen) {
     await druk('Tab');
     await focus(k);
   }
@@ -78,7 +80,7 @@ else {
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < 12; i++) await druk('Shift+Tab');
+  for (let i = 0; i < startknoppen.length; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
@@ -245,6 +247,10 @@ if (mob) {
   await druk('Tab');
   await focus('#kwal input:checked');
   await druk('Tab');
+  await focus('#jaar input:checked');
+  await druk('Tab');
+  await focus('#weer input:checked');
+  await druk('Tab');
   await focus('#taal input:checked');
   await druk('Tab');
   await focus('#gevoel');
@@ -296,7 +302,7 @@ if (mob) {
 assert.equal(await p.locator('dialog[open]').count(), 0);
 await c.close();
 
-// ---- beeldkwaliteit: wie nog niets koos begint op de computer op de hoogste stand, de telefoon niet ----
+// ---- beeldkwaliteit: wie nog niets koos begint op elk apparaat op de hoogste stand ----
 {
   const c2 = await b.newContext(
     mob
@@ -304,30 +310,38 @@ await c.close();
       : { viewport: { width: 1200, height: 675 } },
   );
   let q;
-  const begin = async (keuze) => {
+  const begin = async (keuze, terug, zwaar) => {
     // steeds een verse pagina: weggaan terwijl het dorp nog binnenkomt duurt op de testmachine soms te lang
     await q?.close();
     q = await c2.newPage();
     q.on('pageerror', () => fouten++);
-    await q.addInitScript((k) => {
-      window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
-      if (k) localStorage.setItem('md_kw', JSON.stringify(k));
-      else localStorage.clear();
-    }, keuze);
+    await q.addInitScript(
+      ([k, terug, zwaar]) => {
+        window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
+        if (!terug) localStorage.clear();
+        if (zwaar) localStorage.setItem('md_zwaar', 'true');
+        if (k) localStorage.setItem('md_kw', JSON.stringify(k));
+      },
+      [keuze, terug, zwaar],
+    );
     await q.goto(s.url);
     await q.waitForFunction(() => window.__md, null, { timeout: 120000, polling: 200 });
     return q.evaluate(() => __md.M.stand);
   };
   // zeventig beelden van zoveel milliseconden aan de meter voeren
-  const traag = (ms) =>
-    q.evaluate((ms) => {
-      const { meet, M } = __md,
-        nu = performance.now() + 60000;
-      meet.t.length = 0;
-      for (let i = 0; i < 70; i++) meet.voeg(ms, nu);
-      return M.stand;
-    }, ms);
-  if (mob) assert.equal(await begin(), 'laag', 'De telefoon hoort op licht te beginnen');
+  const traag = (ms, aantal = 70) =>
+    q.evaluate(
+      ([ms, aantal]) => {
+        const { meet, M } = __md,
+          nu = performance.now() + 60000;
+        meet.t.length = 0;
+        meet.wacht = 0;
+        for (let i = 0; i < aantal; i++) meet.voeg(ms, nu);
+        return M.stand;
+      },
+      [ms, aantal],
+    );
+  if (mob) assert.equal(await begin(), 'ultra', 'De telefoon hoort op zeer hoog te beginnen');
   else {
     assert.equal(await begin(), 'ultra', 'Een nieuwe speler op de computer hoort op zeer hoog te beginnen');
     assert.equal(await q.isChecked('#kwal input[value=auto]'), true);
@@ -335,11 +349,44 @@ await c.close();
     assert.equal(await traag(28), 'hoog', 'Een iets te trage computer gaat een stap terug');
     assert.equal(await begin(), 'ultra');
     assert.equal(await traag(60), 'midden', 'Een trage computer gaat terug naar normaal');
+    // een echt trage laptop: twee seconden kijken, en dan meteen genoeg eraf
+    assert.equal(await begin(), 'ultra');
+    assert.equal(await traag(300, 8), 'laag', 'Een hele trage computer gaat meteen naar licht');
+    assert.equal(await begin(), 'ultra');
+    assert.equal(await traag(100, 21), 'midden', 'Een trage computer wacht te lang met terugschakelen');
+    // ook onder vijf beelden per seconde gaat hij verder omlaag
+    assert.equal(await traag(300, 6), 'midden');
+    assert.ok(await q.evaluate(() => __md.M.B.schaal < 0.5), 'de resolutie gaat niet omlaag');
+    assert.equal(await traag(300, 6), 'laag');
+    assert.equal(await begin(null, true), 'laag', 'Een volgend bezoek begint weer te zwaar');
+    assert.equal(await q.isChecked('#kwal input[value=auto]'), true);
     assert.equal(await begin('midden'), 'midden', 'Een eigen keuze blijft staan');
     assert.equal(await begin('auto'), 'midden', 'Wie zelf Automatisch koos begint als vanouds');
     assert.equal(await begin('ultra'), 'ultra');
     assert.equal(await traag(60), 'ultra', 'Een vaste keuze verandert niet vanzelf');
   }
+  const zuinig = mob ? 'laag' : 'midden'; // waar je begint als zeer hoog niet de standaard is
+  assert.equal(await begin(), 'ultra', 'Een nieuwe speler hoort op elk apparaat op zeer hoog te beginnen');
+  assert.equal(await q.isChecked('#kwal input[value=auto]'), true);
+  assert.equal(await traag(16), 'ultra', 'Een snel apparaat blijft op zeer hoog');
+  assert.equal(await traag(28), 'hoog', 'Een iets te traag apparaat gaat een stap terug');
+  assert.equal(await begin(), 'ultra');
+  assert.equal(await traag(60), 'midden', 'Een traag apparaat gaat terug naar normaal');
+  assert.equal(await begin('laag'), 'laag', 'Wie lager koos blijft lager');
+  assert.equal(await begin('midden'), 'midden', 'Een eigen keuze blijft staan');
+  assert.equal(await begin('auto'), zuinig, 'Wie zelf Automatisch koos begint als vanouds');
+  assert.equal(await begin('ultra'), 'ultra');
+  assert.equal(await traag(60), 'ultra', 'Een vaste keuze verandert niet vanzelf');
+  assert.equal(await begin(null, false, true), zuinig, 'Na een mislukte start hoort hij lager te beginnen');
+  assert.equal(await begin('ultra', false, true), 'ultra', 'Een eigen keuze gaat ook dan voor');
+  // zelf weggaan tijdens de start telt niet als mislukt, de grafische kaart kwijtraken wel
+  const vlag = () => q.evaluate(() => localStorage.getItem('md_zwaar'));
+  await begin();
+  assert.equal(await vlag(), 'true');
+  await q.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide')));
+  assert.equal(await vlag(), 'false');
+  await q.evaluate(() => __md.M.R.getContext().getExtension('WEBGL_lose_context').loseContext());
+  await q.waitForFunction(() => localStorage.getItem('md_zwaar') === 'true', null, { timeout: 30000, polling: 100 });
   await c2.close();
 }
 await b.close();

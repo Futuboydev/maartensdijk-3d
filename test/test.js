@@ -6,6 +6,7 @@ import { Voetbal } from '../src/voetbal.js';
 import { Wedstrijd } from '../src/wedstrijd.js';
 import { Spelers } from '../src/spelers.js';
 import { Balen } from '../src/balen.js';
+import { Dorpswegje } from '../src/dorpswegje.js';
 const q = new URLSearchParams(location.search),
   d = document.getElementById('doek');
 const M = new Motor(d, 'data/', { bewaar: true, aa: q.get('aa') !== '0', werkers: 2 });
@@ -13,11 +14,15 @@ window.M = M;
 window.klaar = (async () => {
   const t = performance.now();
   await M.laadBasis([+(q.get('x') || 0), +(q.get('z') || 0)]);
+  M.seizoen('zomer'); // net als het spel, vóór de plaatjes: anders staan de bomen kaal
   M.G.plaatjes(M.R, 192);
   M.kwaliteit(q.get('k') || 'hoog');
   M.maat(+(q.get('b') || 1280), +(q.get('h') || 720), +(q.get('dpr') || 1));
   window.S = new Speler((x, z, h) => M.vast(x, z, h), d);
-  if (q.get('alles')) await M.laadRest();
+  if (q.get('alles')) {
+    await M.laadRest();
+    new Dorpswegje(M);
+  }
   // het voetbalveld hoort bij het dorp
   if (q.get('veld') !== '0') {
     window.VB = await new Voetbal(M).laad();

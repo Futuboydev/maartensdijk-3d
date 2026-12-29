@@ -1,18 +1,21 @@
-// Tegen elkaar racen via internet, het rekenwerk: uitnodigen, samen starten en wie waar ligt.
+// Tegen elkaar racen of ringen vliegen via internet, het rekenwerk: uitnodigen, samen starten en wie waar ligt.
 // Iedereen stuurt steeds zijn eigen briefje rond. Raakt er een zoek, dan maakt het volgende het goed.
 // Weet niets van het internet, de pagina of het beeld.
 
 /** hoe ver iemand is met deze race */
 export const FASE = { laadt: 1, klaar: 2, rijdt: 3, binnen: 4, weg: 5 };
+/** vanaf dit nummer is een parcours een level van het ringenspel; daar telt niet hoe ver je bent, maar je punten */
+export const RINGEN = 50;
 const LANG = 7,
   AFTEL = 3500, // zoveel ms na het startsein begint de race
   GEDULD = 25000, // zo lang wacht wie uitnodigt op de anderen
   ALLEEN = 60000,
+  VAST = 1000, // zoveel ms voor de start ligt het moment vast
   BEURT = 200,
   RUSTIG = 1000;
 
 // een briefje: welke race (wie nodigde uit en de hoeveelste), parcours, fase, start op de klok van wie uitnodigde,
-// hoe ver je bent in meters en je eindtijd in seconden
+// hoe ver je bent in meters (of je punten) en je eindtijd in seconden
 const VAN = 0,
   KEER = 1,
   BAAN = 2,
@@ -107,8 +110,10 @@ export class SamenRace {
   ver(meters) {
     if (this.ik?.[STAAT] === FASE.rijdt) this.ik[VER] = Math.round(meters * 10) / 10;
   }
-  binnen(tijd) {
+  /** ver = je punten, bij het ringenspel */
+  binnen(tijd, ver) {
     if (!this.bezig) return;
+    if (ver !== undefined) this.ik[VER] = ver;
     this.ik[TIJD] = Math.round(tijd * 1000) / 1000;
     this.zet(FASE.binnen);
   }
@@ -128,6 +133,9 @@ export class SamenRace {
     const { ik } = this;
     if (!ik) return null;
     if (ik[STAAT] < FASE.rijdt) this.wacht(nu, kamer);
+    // een bericht is altijd even onderweg, dus een schatting valt hooguit te laat uit: bijstellen kan alleen naar eerder
+    else if (ik[STAAT] === FASE.rijdt && this.begint - nu > VAST && this.klok(ik[VAN]) !== undefined)
+      this.begint = Math.max(nu + VAST, Math.min(this.begint, this.moment));
     if (nu - this.T < (this.bezig ? BEURT : RUSTIG)) return null;
     this.T = nu;
     return [...ik];
@@ -187,7 +195,7 @@ export class SamenRace {
       if (b[START] && !ik[START]) ik[START] = b[START];
     }
     if (!ik[START] || this.begint !== null) return;
-    const begint = ik[START] + (baas ? 0 : this.klok(ik[VAN]) || 0);
+    const begint = this.moment;
     if (ik[STAAT] === FASE.laadt) {
       // de anderen wachten niet eindeloos
       if (nu > begint) this.af('telaat');
@@ -197,6 +205,11 @@ export class SamenRace {
     this.begint = Math.max(nu, Math.min(nu + AFTEL, begint));
     this.zet(FASE.rijdt);
     this.op.start?.();
+  }
+  /** de start op onze eigen klok, zo goed als we het verschil met de ander nu kennen */
+  get moment() {
+    const { ik } = this;
+    return ik[START] + (ik[VAN] === this.id ? 0 : this.klok(ik[VAN]) || 0);
   }
   af(reden) {
     this.zet(FASE.weg);
@@ -211,12 +224,15 @@ export class SamenRace {
     const L = this.anderen;
     return [L.filter((a) => a.fase >= FASE.klaar).length + (this.ik?.[STAAT] >= FASE.klaar ? 1 : 0), L.length + 1];
   }
-  /** de uitslag tot nu toe: eerst wie binnen is op tijd, dan wie nog rijdt */
+  /** de uitslag tot nu toe: eerst wie binnen is op tijd, dan wie nog rijdt; bij het ringenspel op punten */
   get uitslag() {
     if (!this.ik) return [];
-    const ik = { id: this.id, fase: this.ik[STAAT], ver: this.ik[VER], tijd: this.ik[TIJD], ik: true };
+    const punten = this.ik[BAAN] >= RINGEN,
+      ik = { id: this.id, fase: this.ik[STAAT], ver: this.ik[VER], tijd: this.ik[TIJD], ik: true };
     return [ik, ...this.anderen]
       .filter((a) => a.fase === FASE.rijdt || a.fase === FASE.binnen)
-      .sort((a, b) => (a.tijd || 1e9) - (b.tijd || 1e9) || b.ver - a.ver);
+      .sort(
+        (a, b) => (punten ? b.ver - a.ver : 0) || (a.tijd || 1e9) - (b.tijd || 1e9) || b.ver - a.ver || a.id - b.id,
+      );
   }
 }

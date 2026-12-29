@@ -1,9 +1,132 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  Sandbox: 'Sandbox',
+  'VGM-kipper': 'VGM tipping trailer',
+  'Het erf – VGM-kipper en machines': 'Farmyard – VGM trailer and machinery',
+  'Maïsakker – hakselaar': 'Maize field – forage harvester',
+  'Kuilplaat – maïs lossen': 'Silage pad – unload maize',
+  'Breng een vracht maïs naar de kuilplaat': 'Deliver a load of maize to the silage pad',
+  'Vul de kipper eerst naast de maïshakselaar.': 'First fill the trailer beside the forage harvester.',
+  'Los alleen op de gemarkeerde kuilplaat bij het erf.': 'Unload only on the marked silage pad at the farmyard.',
+  'Maïs afgeleverd! Haal een nieuwe vracht op.': 'Maize delivered! Collect another load.',
+  'Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.':
+    'Go to the maize field on the map. Drive slowly alongside the harvester.',
+  'Maïs lossen…': 'Unloading maize…',
+  'Sta stil en los met E / RB of de bakknop': 'Stop and unload with E / RB or the tipping button',
+  'Zet de achterkant van de kipper op de gele kuilplaat': 'Position the rear of the trailer over the yellow silage pad',
+  'Kuilplaat: {0} m · volg de kaart': 'Silage pad: {0} m · follow the map',
+  'Maïs laden – rijd rustig mee': 'Loading maize – drive slowly alongside',
+  'Rijd naast de hakselaar, in dezelfde richting': 'Drive alongside the harvester in the same direction',
+  'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
+  'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
+
+  'Tijd van de dag': 'Time of day',
+  Ochtend: 'Morning',
+  Middag: 'Afternoon',
+  Avond: 'Evening',
+  Nacht: 'Night',
+  // Munda
+  'Huur innen': 'Collect rent',
+  'Vandaag al geïnd': 'Already collected today',
+  'Huur ontvangen: €{0}': 'Rent received: €{0}',
+  '€{0} huur per dag': '€{0} rent per day',
+  'Munda – Vastgoed': 'Munda – Real estate',
+  'Fictieve woningen en spelprijzen.': 'Fictional homes and game prices.',
+  'Sandbox: woningen zijn gratis.': 'Sandbox: homes are free.',
+  Gratis: 'Free',
+  Beschikbaar: 'Available',
+  'Nog €{0} nodig': 'Need €{0} more',
+  'Mijn vastgoed: {0} van {1} woningen': 'My property: {0} of {1} homes',
+  'Aankoop niet gelukt. Controleer je saldo.': 'Purchase unsuccessful. Check your balance.',
+  Dorpswoning: 'Village home',
+  Rijtjeshuis: 'Terraced house',
+  'Vrijstaande woning': 'Detached house',
+  Landhuis: 'Country house',
+  Buitengebied: 'Countryside',
+  // voortgang en voertuigshop
+  Voertuigshop: 'Vehicle shop',
+  'Voertuigshop · €{0}': 'Vehicle shop · €{0}',
+  Voertuigen: 'Vehicles',
+  Missies: 'Missions',
+  'In bezit': 'Owned',
+  Voltooid: 'Completed',
+  '{0} gekocht.': '{0} purchased.',
+  'Saldo: €{0}': 'Balance: €{0}',
+  'Loop 100 meter': 'Walk 100 metres',
+  'Breng 8 balen naar de schuur': 'Deliver 8 bales to the barn',
+  'Kiep een vracht gras': 'Tip a load of grass',
+  'Maai 1.000 m² gras': 'Mow 1,000 m² of grass',
+  'Hark 1.000 m² gras': 'Rake 1,000 m² of grass',
+  'Pers 4 balen': 'Make 4 bales',
+  Annuleren: 'Cancel',
+  Kopen: 'Buy',
+  '{0} kopen voor €{1}? Je houdt €{2} over.': 'Buy {0} for €{1}? You will have €{2} left.',
+  'Missie voltooid! {0} · +€{1} · Saldo €{2}': 'Mission complete! {0} · +€{1} · Balance €{2}',
+  'Nog €{0} nodig voor {1}.': 'You need €{0} more for {1}.',
+  'voertuigshop en missies': 'vehicle shop and missions',
+  'Shift G': 'Shift G',
+  'Je kunt altijd een trekker lenen. Met je eigen trekker verdien je meer per baal.':
+    'You can always borrow a tractor. Earn more per bale with your own tractor.',
+  'Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Voor die spellen leen je het voertuig. Je voortgang blijft in deze browser bewaard.':
+    'Earn money by racing, flying through rings or driving the train. You can borrow the vehicle for these games. Progress is saved in this browser.',
+  '€{0}, nu te leen': '€{0}, free to borrow now',
+  'Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.':
+    'Every bale you bring home is worth €{0}, or €{1} with your own tractor.',
+  'Je verdient €{0}. Saldo: €{1}': 'You earn €{0}. Balance: €{1}',
+  'Je verdient €{0}.': 'You earn €{0}.',
+  'Missie voltooid: balen afgeleverd. Je krijgt €{0}.': 'Mission complete: bales delivered. You receive €{0}.',
+  // meerijden in de trein
+  'Stap in de trein': 'Board the train',
+  'Andere kant': 'Other side',
+  'Goede reis! Veeg om rond te kijken. Met Andere kant ga je bij het andere raam zitten.':
+    'Have a good trip! Swipe to look around. Other side moves you to the other window.',
+  'Goede reis! Met C ga je bij het andere raam zitten, met Q stap je uit.':
+    'Have a good trip! Press C for the other window, Q to get off.',
+  'De trein wil nu niet mee. Probeer het later nog eens.': 'The train will not cooperate right now. Try again later.',
+  'Station Hollandsche Rading. Druk op Uitstappen, of blijf zitten.':
+    'Hollandsche Rading station. Press Get off, or stay seated.',
+  'Station Hollandsche Rading. Druk op E om uit te stappen, of blijf zitten.':
+    'Hollandsche Rading station. Press E to get off, or stay seated.',
+  'Eindpunt. Je zit nu in de trein terug naar Hollandsche Rading.':
+    'End of the line. You are now on the train back to Hollandsche Rading.',
+  // zelf de trein rijden
+  Fluit: 'Horn',
+  Uitstappen: 'Get off',
+  Trein: 'Train',
+  'Rijd zelf de trein': 'Drive the train',
+  'Zelf de trein rijden': 'Drive the train',
+  'Rijd de trein naar station Hollandsche Rading. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord met de 4. Een trein heeft een lange remweg!':
+    'Drive the train to Hollandsche Rading station. Arrive on time, and stop as close as you can to the blue sign with the 4. A train takes a long way to stop!',
+  'Verder rijden': 'Keep driving',
+  'Langs het dorp': 'Past the village',
+  'Vanuit Hilversum': 'From Hilversum',
+  'Land eerst, dan kun je in de trein stappen.': 'Land first, then you can board the train.',
+  'Zet eerst Verkeer, vogels en eenden aan.': 'Turn on Traffic, birds and ducks first.',
+  'Schuif links omhoog voor gas en omlaag om te remmen. Stop bij het blauwe bord met de 4.':
+    'Slide up on the left for power and down to brake. Stop at the blue sign with the 4.',
+  'W is gas, S is remmen. Begin op tijd met remmen, en stop bij het blauwe bord met de 4.':
+    'W is power, S is brake. Start braking in time, and stop at the blue sign with the 4.',
+  'Van buiten': 'From outside',
+  'In de cabine': 'In the cab',
+  'Nog niet bij het perron. Rijd nog {0} meter door.': 'Not at the platform yet. Drive another {0} metres.',
+  'Hier houdt het spoor op. Druk op Uitstappen.': 'The track ends here. Press Get off.',
+  '{0} km/u': '{0} km/h',
+  'Rem! {0} m': 'Brake! {0} m',
+  '{0} km': '{0} km',
+  'Voorbij het perron! Rijd verder, of stap uit en probeer het nog eens.':
+    'Past the platform! Keep driving, or get off and try again.',
+  Aangekomen: 'Arrived',
+  'Goed gereden!': 'Well driven!',
+  'Perfect gestopt!': 'Perfect stop!',
+  'Je stond {0} meter voor het bord.': 'You stopped {0} metres before the sign.',
+  'Je stond {0} meter voorbij het bord.': 'You stopped {0} metres past the sign.',
+  'Binnen 4 meter is een ster waard.': 'Within 4 metres earns a star.',
+  'Je was op tijd.': 'You were on time.',
+  'Je was {0} seconden te laat.': 'You were {0} seconds late.',
   // startscherm
-  'Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen staan op hun echte plek.':
-    'Walk, cycle or drive through the village, or take the helicopter and see it from above. Every street and house is where it really stands.',
+  'Begin te voet. Loop 100 meter voor je eerste €40 of leen een trekker voor een klus. Koop je voertuigen via Meer.':
+    'Start on foot. Walk 100 metres for your first €40 or borrow a tractor for a job. Buy vehicles under More.',
   'Het dorp laden': 'Loading the village',
   'Het dorp laden, {0}%': 'Loading the village, {0}%',
   Laden: 'Loading',
@@ -26,26 +149,45 @@ export const EN = {
   'Dwars door de polder': 'Across the polder',
   'Laag over de A27': 'Low over the A27',
   'De grote acht': 'The big figure eight',
+  'Koppel eerst de wagen af.': 'Uncouple the trailer first.',
+  'Hier is te weinig ruimte. Rijd een stukje verder.': 'There is not enough room here. Drive on a little.',
+  'De grote trekker': 'The big tractor',
+  'De oude trekker': 'The old tractor',
+  'andere trekker': 'other tractor',
+  'Andere trekker': 'Other tractor',
+  Pijltjes: 'Arrows',
+  'Kinderstand: alleen gas geven, sturen gaat vanzelf': 'Kids mode: just hold the gas, it steers itself',
+  'Houd de spatiebalk ingedrukt': 'Hold down the space bar',
+  'Houd je vinger op het scherm': 'Keep your finger on the screen',
+  'Houd de spatiebalk ingedrukt om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Hold down the space bar to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
+  'Houd je vinger op het scherm om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Keep your finger on the screen to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
+  'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
   Nee: 'No',
   'Iedereen in de kamer krijgt een uitnodiging. De race begint als wie meedoet klaarstaat.':
     'Everyone in the room gets an invitation. The race starts once everyone who joins is ready.',
   'Wacht op de anderen, {0} van {1} klaar': 'Waiting for the others, {0} of {1} ready',
+  '{0} wil ringen vliegen: {1}': '{0} wants to fly through rings: {1}',
+  'Nog niet iedereen is klaar': 'Not everyone has finished yet',
+  '{0} wint!': '{0} wins!',
+  '{0} punten, vliegt nog': '{0} points, still flying',
   'Nog onderweg': 'Still on the way',
   '{0} wil racen: {1}': '{0} wants to race: {1}',
   'Dat kan nu niet. Maak eerst af waar je mee bezig bent.': 'Not possible right now. Finish what you are doing first.',
-  'Niemand doet mee. Je kunt wel alleen racen.': 'Nobody is joining. You can still race on your own.',
-  'Het laden duurde te lang. De race is al begonnen.': 'Loading took too long. The race has already started.',
-  'De race gaat niet door.': 'The race is cancelled.',
+  'Niemand doet mee. Je kunt het wel alleen spelen.': 'Nobody is joining. You can still play on your own.',
+  'Het laden duurde te lang. Ze zijn al begonnen.': 'Loading took too long. They have already started.',
+  'Het gaat niet door.': 'It is cancelled.',
   'Over de A27': 'Along the A27',
   'Trekkers op de Dorpsweg': 'Tractors on Dorpsweg',
   'Rondje kerk': 'Round the church',
   'Sprint naar de Dorpsweg': 'Sprint to Dorpsweg',
   'Wielerronde van het zuiden': 'Cycling tour of the south',
   'Ringen gemist: {0}.': 'Rings missed: {0}.',
-  'Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.':
-    'You start at the back. Drifting with the handbrake and jumping off a ramp fill your turbo. All streets are closed off, but the A27 has normal traffic.',
+  'Jij begint achteraan. Stuur mee in de bocht, dan ga je harder. Driften en springen over een schans vullen je turbo: tik op de rem of de handrem terwijl je stuurt, en blijf sturen. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.':
+    'You start at the back. Steer into the corner to go faster. Drifting and jumping off a ramp fill your turbo: tap the brake or handbrake while steering, and keep steering. All streets are closed off, but the A27 has normal traffic.',
   'Jij begint achteraan. Deze trekkers zijn opgevoerd. Rem op tijd, want ze zijn zwaar.':
     'You start at the back. These tractors are tuned up. Brake in time, because they are heavy.',
   'Jij begint achteraan. Trap hard door met Shift. Vlak achter een ander heb je minder wind en ga je sneller.':
@@ -163,6 +305,187 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de kantine
+  'Speel tafelvoetbal': 'Play table football',
+  Tafelvoetbal: 'Table football',
+  'Schiet!': 'Shoot!',
+  'Rondje van de zaak!': 'A round on the house!',
+  'Jij bent blauw. Schuif met je duim naar links en rechts. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb left and right. First to five wins.',
+  'Jij bent blauw. Schuif met je duim op en neer. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb up and down. First to five wins.',
+  'Jij bent blauw. Schuif met W en S of met de muis, schiet met E of spatie. Vijf punten wint.':
+    'You are blue. Slide with W and S or the mouse, shoot with E or space. Five points wins.',
+  'De kantine. Speel tafelvoetbal, of luid de bel aan de bar.':
+    'The clubhouse. Play table football, or ring the bell at the bar.',
+  'De kantine is open. Loop door de glazen deuren naar binnen.':
+    'The clubhouse is open. Walk in through the glass doors.',
+  'Nieuwe bal!': 'New ball!',
+  'Goal voor rood.': 'Goal for red.',
+  'Goal!': 'Goal!',
+  'Rood wint met {0}. Volgende keer beter!': 'Red wins {0}. Better luck next time!',
+  'Gewonnen met {0}!': 'You win {0}!',
+  Vandaag: 'Today',
+  Tosti: 'Toastie',
+  'Broodje bal': 'Meatball roll',
+  Patat: 'Chips',
+  Soep: 'Soup',
+  Thee: 'Tea',
+  Ranja: 'Squash',
+  // de Sint-Maartenskerk
+  'Steek een kaarsje aan': 'Light a candle',
+  'Blaas de kaarsjes uit': 'Blow out the candles',
+  'Trek aan het touw': 'Pull the rope',
+  'Trek nu!': 'Pull now!',
+  'Pak een lampion': 'Take a lantern',
+  'Hang de lampion terug': 'Hang the lantern back',
+  'Bekijk het glas': 'Look at the glass',
+  'Alle kaarsjes branden.': 'All the candles are lit.',
+  'Het wordt avond. Op 11 november lopen kinderen met een lampion langs de deuren.':
+    'Evening falls. On 11 November children go from door to door with a lantern.',
+  'Sint Maarten sneed zijn mantel doormidden en gaf de helft aan een bedelaar die het koud had.':
+    'Saint Martin cut his cloak in two and gave half to a beggar who was cold.',
+  'Trek steeds als het touw naar beneden gaat.': 'Pull each time the rope goes down.',
+  'Te vroeg! Wacht tot het touw naar beneden gaat.': 'Too early! Wait until the rope goes down.',
+  'De Sint-Maartenskerk. Steek een kaarsje aan, luid de klok of pak een lampion.':
+    'Saint Martin’s church. Light a candle, ring the bell or take a lantern.',
+  'Het hele dorp hoort de klok!': 'The whole village can hear the bell!',
+  'De deur van de Sint-Maartenskerk is open. Loop maar naar binnen.':
+    'The door of Saint Martin’s church is open. Walk right in.',
+  // de brandweerkazerne
+  'Luid het alarm': 'Sound the alarm',
+  'Trek je pak aan': 'Put on your suit',
+  'Pak de slang': 'Take the hose',
+  'Water aan': 'Water on',
+  'Water uit': 'Water off',
+  Zwaailicht: 'Flashing lights',
+  'Brand! Ren naar de kapstok en trek je pak aan.': 'Fire! Run to the coat rack and put on your suit.',
+  'Pak aan, helm op. Haal de slang bij de brandweerwagen.': 'Suit on, helmet on. Get the hose from the fire engine.',
+  'Richt op het vuur en zet het water aan. Blus alle zes de ramen.':
+    'Aim at the fire and turn the water on. Put out all six windows.',
+  'De brandweerkazerne. Links naast de deur zit de alarmknop, voor een oefening.':
+    'The fire station. The alarm button for a drill is next to the door, on your left as you came in.',
+  'Nog een raam.': 'One window left.',
+  'Nog {0} ramen.': '{0} windows left.',
+  'Loop door de grote witte deur de brandweerkazerne in.': 'Walk through the big white door into the fire station.',
+  'Brand meester in {0} seconden. Je snelste tijd!': 'Fire out in {0} seconds. Your fastest time!',
+  'Brand meester in {0} seconden. Goed gedaan!': 'Fire out in {0} seconds. Well done!',
+  // de sporthal
+  Mik: 'Aim',
+  'Gooi!': 'Throw!',
+  Tijd: 'Time',
+  Punten: 'Points',
+  Record: 'Best',
+  'De sporthal. Kijk naar een basket, druk op Mik en gooi als de streep in het groen staat.':
+    'The sports hall. Look at a basket, press Aim and throw when the marker is in the green.',
+  'Drie punten!': 'Three points!',
+  'Raak! Twee punten.': 'In! Two points.',
+  'Loop door de glazen deuren de sporthal in.': 'Walk through the glass doors into the sports hall.',
+  'Tijd! {0} punten, een nieuw record!': 'Time! {0} points, a new record!',
+  'Tijd! {0} punten. Nog een keer?': 'Time! {0} points. One more go?',
+  // het klaslokaal
+  'Begin met de les': 'Start the lesson',
+  'Kies {0}': 'Choose {0}',
+  'Luid de bel': 'Ring the bell',
+  'Draai aan de wereldbol': 'Spin the globe',
+  'Voer de vissen': 'Feed the fish',
+  'Tingeling! Iedereen naar binnen.': 'Ding-a-ling! Everybody inside.',
+  'Daar komen ze al. Etenstijd!': 'Here they come. Dinner time!',
+  'Het klaslokaal. Op het bord links staat een rekenles voor je klaar.':
+    'The classroom. A maths lesson is waiting for you on the board to your left.',
+  'De deur van de klas is open. Loop maar naar binnen.': 'The classroom door is open. Just walk in.',
+  'Goedemorgen allemaal!': 'Good morning everyone!',
+  'Vandaag: hoofdrekenen': 'Today: mental arithmetic',
+  'Kom naar het bord en begin met de les.': 'Come to the board and start the lesson.',
+  'Je beste cijfer: {0}': 'Your best mark: {0}',
+  Rapport: 'Report',
+  '{0} van de {1} goed': '{0} out of {1} correct',
+  'Een tien met een griffel!': 'Ten out of ten, with a gold star!',
+  'Oefenen maar!': 'Keep practising!',
+  'Goed gedaan!': 'Well done!',
+  'Goed gedaan, een {0}!': 'Well done, that is a {0}!',
+  'Een {0}. Nog een keer?': 'A {0}. One more try?',
+  'Som {0} van {1}': 'Sum {0} of {1}',
+  // de groene schuur
+  'Geef hooi': 'Give hay',
+  'Aai de koe': 'Pet the cow',
+  Radio: 'Radio',
+  'Aai de poes': 'Pet the cat',
+  'Ze vindt het prima. Je hand ruikt nu wel naar koe.': 'She likes it. Your hand does smell of cow now.',
+  'Prrrr. De baas van de schuur keurt je goed.': 'Purrrr. The boss of the barn approves of you.',
+  'De koeien houden van een walsje.': 'The cows love a little waltz.',
+  'Radio uit.': 'Radio off.',
+  'De schuur van binnen. Je eigen balen liggen vooraan: {0}.':
+    'Inside the barn. The bales you brought are at the front: {0}.',
+  'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
+  'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
+  'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  // de melkstal
+  'Maak het uier schoon': 'Clean the udder',
+  'Hang het melkstel eraan': 'Attach the milking cups',
+  'Tap een glas melk': 'Pour a glass of milk',
+  'Nieuwe melkronde': 'New milking round',
+  'Schoon! De lamp wordt oranje: hang nu het melkstel eraan.':
+    'Clean! The light turns orange: now attach the milking cups.',
+  'Vers uit de tank. Je hebt nu een melksnor.': 'Fresh from the tank. You now have a milk moustache.',
+  'De koeien staan weer klaar.': 'The cows are ready again.',
+  'De melkstal. Loop de put in en melk alle {0} koeien. Een rode lamp betekent: eerst schoonmaken.':
+    'The milking parlour. Walk into the pit and milk all {0} cows. A red light means: clean first.',
+  'Ze trapt het melkstel eraf! Hang het er weer aan.': 'She kicks off the milking cups! Put them back on.',
+  'Nog een koe.': 'One more cow.',
+  'Nog {0} koeien.': '{0} more cows.',
+  'Loop door de grote groene deuren de melkstal in.': 'Walk through the big green doors into the milking parlour.',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Je snelste tijd!':
+    'All cows milked: {0} litres in {1} seconds. Your fastest time!',
+  'Alle koeien gemolken: {0} liter in {1} seconden. Goed gedaan!':
+    'All cows milked: {0} litres in {1} seconds. Well done!',
+  // geheim, zie grapjes.js
+  VERBODEN: 'FORBIDDEN',
+  'DIT BORD TE LEZEN': 'TO READ THIS SIGN',
+  'OOK DE': 'THE BACK',
+  ACHTERKANT: 'AS WELL',
+  'Boe.': 'Moo.',
+  'Boe. Volgens mij vindt ze je aardig.': 'Moo. I think she likes you.',
+  'Boe. Vrij vertaald: er zit iets geels {0}.': 'Moo. Loosely translated: there is something yellow {0}.',
+  'Boe. Vrij vertaald: wat een mooie toeter heb jij.': 'Moo. Loosely translated: what a lovely horn you have.',
+  'Boe-gie woe-gie!': 'Moo-gie woo-gie!',
+  'bij het spoor, waar de weg onder de snelweg door gaat': 'by the railway, where the road goes under the motorway',
+  'op het sportpark, waar niemand een bal zoekt': 'at the sports park, where nobody looks for a ball',
+  'vlak bij de winkels, om een hoekje': 'close to the shops, round a corner',
+  'tussen de sla en de bonen': 'between the lettuce and the beans',
+  'bij de school, waar je je verstopt met verstoppertje': 'at the school, where you hide for hide-and-seek',
+  'in een hoekje naast de oude kerk': 'in a corner beside the old church',
+  'in het bos, voorbij het eind van het dorp': 'in the woods, past the end of the village',
+  'Betrapt. Je las het toch.': 'Caught you. You read it anyway.',
+  'En nu ook nog de achterkant. Jij bent niet te stoppen.': 'And now the back as well. There is no stopping you.',
+  'Kwaak! Een badeendje. Dat zijn er {0} van de {1}.': 'Quack! A rubber duck. That makes {0} of {1}.',
+  'Kwaak! Dat was de laatste. Je toeter loeit voortaan, en in de vijver bij het Gerard de Witpad is hun grote broer.':
+    'Quack! That was the last one. Your horn moos from now on, and their big brother is in the pond by the Gerard de Witpad.',
+  // op de koffie
+  'Koffie aan de Tolakkerweg': 'Coffee on Tolakkerweg',
+  Aanbellen: 'Ring the bell',
+  'Ga aan tafel': 'Sit down',
+  'Neem een slok': 'Take a sip',
+  'Neem een hap': 'Take a bite',
+  'Sta op': 'Get up',
+  'Loop eerst weer naar buiten.': 'Walk back outside first.',
+  'Ga lekker zitten. De koffie is bijna klaar!': 'Make yourself comfortable. Coffee is almost ready!',
+  'Gezellig dat je er was! Kom je gauw weer? De deur staat altijd open. Nou ja, na de bel dan.':
+    'Lovely having you! Come back soon? The door is always open. Well, after you ring the bell.',
+  'Er doet niemand open. Probeer het zo nog eens.': 'Nobody answers. Try again in a moment.',
+  'Hé, visite! Kom binnen, kom binnen. Voeten vegen hoeft niet, dat doet de hond wel.':
+    'Hey, visitors! Come in, come in. No need to wipe your feet, the dog does the floors.',
+  'Daar ben je weer! Ik rook je al aankomen. Of was dat de koffie?':
+    'There you are again! I could smell you coming. Or was that the coffee?',
+  'Kom erin! Ik had net per ongeluk een gebakje te veel gehaald. Alweer.':
+    'Come on in! I just bought one cake too many by accident. Again.',
+  'Kijk eens, met slagroom. Zonder slagroom is het gewoon brood.':
+    'Here you go, with whipped cream. Without the cream it is just bread.',
+  'Zo, en nu vertellen. Hoe is het buiten?': 'Right, tell me everything. How is it outside?',
+  'Er zit slagroom op je neus. Laat zitten, staat je goed.': 'There is cream on your nose. Leave it, it suits you.',
+  'Schoon op! Zo hoort dat.': 'All gone! That is how it should be.',
+  'Het ruikt hier naar verse koffie. Zou er iemand thuis zijn?':
+    'It smells of fresh coffee here. Would anyone be home?',
   // de Dorpskerk en het orgel
   'Speel orgel': 'Play the organ',
   Voorspelen: 'Listen',
@@ -173,6 +496,19 @@ export const EN = {
   'Wijsje kiezen': 'Choose a tune',
   Klavier: 'Keyboard',
   'Loop eerst de kerk uit.': 'Walk out of the church first.',
+  'De toren op': 'Climb the tower',
+  Domtoren: 'Dom Tower',
+  'Geef de klok een zet': 'Push the bell',
+  'Wind het uurwerk op': 'Wind the clock',
+  Verrekijker: 'Binoculars',
+  'Verrekijker weg': 'Put binoculars away',
+  'Weer naar binnen': 'Back inside',
+  'Dat is hard, zo dichtbij!': 'That is loud, this close!',
+  'Het gewicht hangt weer boven.': 'The weight is back at the top.',
+  'Het uurwerk is al helemaal opgewonden.': 'The clock is already fully wound.',
+  'Loop de trap op naar boven, langs de klok.': 'Climb the stairs to the top, past the bell.',
+  'Boven! Loop rond de spits en kijk uit over het dorp.':
+    'You made it! Walk around the spire and look out over the village.',
   'De Dorpskerk van binnen. Voorin staat het orgel.': 'Inside the village church. The organ is at the far end.',
   'Loop door de groene deur de kerk in.': 'Walk through the green door into the church.',
   'Het geluid staat uit. Zet het bovenin aan om het orgel te horen.':
@@ -258,6 +594,18 @@ export const EN = {
   zuid: 'south',
   // menu
   Beeldkwaliteit: 'Image quality',
+  Seizoen: 'Season',
+  Weer: 'Weather',
+  Droog: 'Dry',
+  Regen: 'Rain',
+  Lente: 'Spring',
+  Zomer: 'Summer',
+  Herfst: 'Autumn',
+  Winter: 'Winter',
+  'Het wordt lente': 'Spring is coming',
+  'Het wordt zomer': 'Summer is coming',
+  'Het wordt herfst': 'Autumn is coming',
+  'Het wordt winter': 'Winter is coming',
   Automatisch: 'Automatic',
   automatisch: 'automatic',
   Licht: 'Low',
@@ -301,6 +649,7 @@ export const EN = {
   'Boven het dorp': 'Above the village',
   Weilanden: 'Meadows',
   Hooiland: 'Hay field',
+  'Het erf': 'The farmyard',
   Voetbalveld: 'Football pitch',
   // toetsen
   'Lopen en fietsen': 'Walking and cycling',
@@ -371,6 +720,13 @@ export const EN = {
   Reddingen: 'Saves',
   Balbezit: 'Possession',
   'Blauw wint!': 'Blue wins!',
+  'Tegen iemand in de kamer': 'Against someone in the room',
+  '{0} wil tegen je voetballen': '{0} wants to play football against you',
+  '{0} is gestopt met de wedstrijd': '{0} left the match',
+  '{0} is gestopt. De computer speelt verder.': '{0} left. The computer takes over.',
+  'Even wachten op {0}': 'Waiting for {0}',
+  'Jij bent Blauw': 'You are Blue',
+  'Jij bent Rood': 'You are Red',
   'Rood wint!': 'Red wins!',
   'Overtreding!': 'Foul!',
   'Uit!': 'Out!',
@@ -532,6 +888,8 @@ export const EN = {
   'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.':
     'The bales are the yellow dots on the map. Stop the trailer next to a bale and press RB.',
   'De balenwagen staat los.': 'The bale trailer is unhitched.',
+  'De balenwagen staat los. Nog een keer koppelt de kipper aan.':
+    'The bale trailer is unhitched. Once more hitches the tipper.',
   'Hier is geen plek voor de wagen. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the trailer here. Drive to a straight piece of road or into the field.',
   'Koppel eerst de balenwagen aan.': 'Hitch the bale trailer first.',
@@ -539,6 +897,19 @@ export const EN = {
   'Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.':
     'No bale within reach here. Stop with the crane close to one, on the left or right.',
   'Verder ligt hier niets. Rijd naar de volgende baal.': 'Nothing else here. Drive on to the next bale.',
+  'Wagen vol! Volg het groene schuuricoon en zet de achterkant van de wagen recht voor de grote deuren.':
+    'Trailer full! Follow the green barn icon and line the rear of the trailer up with the large doors.',
+  'De opslag in de schuur is vol. Deze lading past er niet meer bij.':
+    'The barn storage is full; this load will not fit.',
+  'In de schuur: {0} afgeleverd, nog {1} in het land.': 'In the barn: {0} delivered, {1} still in the field.',
+  '{0} balen buiten gelost. Alleen lossen bij de schuurdeur telt voor de missie.':
+    '{0} bales unloaded outside. Only unloading at the barn door counts for the mission.',
+  'Los nu met Q / LB of de vloerknop': 'Unload now using Q / LB or the floor button',
+  'Zet de achterkant voor de schuurdeur': 'Line up the rear with the barn door',
+  'Groene schuur – balen lossen': 'Green barn – unload bales',
+  'Groene schuur: {0} m': 'Green barn: {0} m',
+  'Laad balen (gele stippen)': 'Load bales (yellow dots)',
+  'Binnen: {0}/8 · {1}': 'Inside: {0}/8 · {1}',
   'De wagen is vol. Breng de balen naar de groene schuur en kiep ze daar.':
     'The trailer is full. Take the bales to the green barn and tip them out there.',
   'De kraan stopt na deze baal.': 'The crane stops after this bale.',
@@ -553,6 +924,146 @@ export const EN = {
   '{0} balen gelost': '{0} bales unloaded',
   'Bij de schuur: {0} erbij, nog {1} in het land.': 'At the barn: {0} more, still {1} in the field.',
   'Alle balen zijn binnen. Goed gewerkt!': 'All the bales are in. Good work!',
+  'Die baal is net door een ander gepakt.': 'Someone else just took that bale.',
+  '{0}: {1} erbij bij de schuur, nog {2} in het land.': '{0}: {1} more at the barn, {2} left in the field.',
+  // snelheidsregeling van de auto
+  Snelheidsregeling: 'Speed control',
+  'Doelsnelheid lager': 'Lower target speed',
+  'Doelsnelheid hoger': 'Higher target speed',
+  'Doelsnelheid {0} km/u': 'Target speed {0} km/h',
+  Pedalen: 'Pedals',
+  Gas: 'Gas',
+  Rem: 'Brake',
+  'Rem, en achteruit als je stilstaat': 'Brake, and reverse when standing still',
+  'Gas: hoe hoger je duim, hoe harder': 'Accelerator: the higher your thumb, the faster',
+  Stapvoets: 'Walking pace',
+  Dorp: 'Village',
+  Vrij: 'Free',
+  'Stapvoets: hooguit {0} km/u, om te parkeren en voor krappe straatjes.':
+    'Walking pace: {0} km/h at most, for parking and narrow streets.',
+  'Dorp: rustig rijden, hooguit {0} km/u.': 'Village: easy driving, {0} km/h at most.',
+  'Vrij: zo hard als je wilt, en met turbo.': 'Free: as fast as you like, with turbo.',
+  'Vrij rijden. Kies een andere stand': 'Free driving. Choose another mode',
+  '{0}, hooguit {1} km/u. Kies een andere stand': '{0}, {1} km/h at most. Choose another mode',
+  'tik wisselt': 'tap to change',
+  'Turbo werkt in de stand Vrij. Druk op E.': 'Turbo works in Free mode. Press E.',
+  'Op de snelweg mag het vlotter. Druk op E voor Vrij.': 'You can go faster on the motorway. Press E for Free.',
+  'Op de snelweg mag het vlotter. Tik op het bord voor Vrij.':
+    'You can go faster on the motorway. Tap the sign for Free.',
+  'gas en rem, kort tikken is een halve meter': 'accelerate and brake, a quick tap is half a metre',
+  'rustiger of vlotter: stapvoets, dorp, vrij': 'slower or faster: walking pace, village, free',
+  'doelsnelheid lager of hoger': 'lower or higher target speed',
+  'turbo, in de stand Vrij': 'turbo, in Free mode',
+  'Gas en Rem': 'Gas and Brake',
+  'hoe hoger je duim, hoe harder': 'the higher your thumb, the harder',
+  Bord: 'Sign',
+  'stapvoets, dorp of vrij': 'walking pace, village or free',
+  'W of S kort': 'Tap W or S',
+  'een halve meter vooruit of achteruit': 'half a metre forwards or backwards',
+  // maaien
+  Schijven: 'Discs',
+  '% gemaaid': '% mown',
+  'Maaien of optillen': 'Mow or lift',
+  'maaien of optillen': 'mow or lift',
+  'maaier afkoppelen': 'unhitch the mower',
+  'De maaier staat los. Nog een keer koppelt de hark aan.': 'The mower is unhitched. Once more hitches the rake.',
+  'Hier is geen plek voor de maaier. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the mower here. Drive to a straight piece of road or into the field.',
+  'Rijd naar het groene weiland op de kaart en tik op de schijven. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and tap the discs. The mower works on your right.',
+  'Rijd naar het groene weiland op de kaart en druk op RB. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and press RB. The mower works on your right.',
+  'Rijd naar het groene weiland op de kaart en druk op E. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and press E. The mower works on your right.',
+  'De maaier kan hier niet opzij. Rijd een stukje verder het land in.':
+    'The mower cannot swing out here. Drive a little further into the field.',
+  'De maaier klapt in. Druk daarna nog een keer.': 'The mower is folding in. Press again after that.',
+  'Hier valt niets te maaien. Het weiland staat groen op de kaart.':
+    'There is nothing to mow here. The meadow is green on the map.',
+  'Het hele weiland is gemaaid. Goed gewerkt! Het gras groeit vanzelf weer.':
+    'The whole meadow is mown. Good work! The grass grows back by itself.',
+  // harken
+  Hark: 'Rake',
+  '% op rijen': '% in rows',
+  'Harken of optillen': 'Rake or lift',
+  'harken of optillen': 'rake or lift',
+  'hark afkoppelen': 'unhitch the rake',
+  'De hark staat los. Nog een keer koppelt de balenpers aan.': 'The rake is unhitched. Once more hitches the baler.',
+  'De hark kan hier niet uitklappen. Rijd een stukje verder het land in.':
+    'The rake cannot unfold here. Drive a little further into the field.',
+  'De hark klapt op. Druk daarna nog een keer.': 'The rake is folding up. Press again after that.',
+  'Hier valt niets te harken. Het losse gras staat geel op de kaart.':
+    'There is nothing to rake here. The loose grass is yellow on the map.',
+  'Al het gemaaide gras ligt op rijen. Goed gewerkt!': 'All the mown grass lies in rows. Good work!',
+  'Hier is geen plek voor de hark. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the rake here. Drive to a straight piece of road or into the field.',
+  'Rijd over het gele stuk op de kaart en tik op de hark. De rij komt achter je te liggen.':
+    'Drive over the yellow part of the map and tap the rake. The row ends up behind you.',
+  'Rijd over het gele stuk op de kaart en druk op RB. De rij komt achter je te liggen.':
+    'Drive over the yellow part of the map and press RB. The row ends up behind you.',
+  'Rijd over het gele stuk op de kaart en druk op E. De rij komt achter je te liggen.':
+    'Drive over the yellow part of the map and press E. The row ends up behind you.',
+  // het erf
+  'Kies een machine': 'Choose a machine',
+  Balenwagen: 'Bale trailer',
+  Kipper: 'Tipper',
+  Maaier: 'Mower',
+  Balenpers: 'Baler',
+  '1 baal': '1 bale',
+  '{0} balen': '{0} bales',
+  '1 vracht': '1 load',
+  '{0} vrachten': '{0} loads',
+  '{0} ha': '{0} ha',
+  'Terug op zijn plek.': 'Back in its place.',
+  'Dit is het erf. Kies bovenaan welke machine je achter de trekker wilt.':
+    'This is the farmyard. Choose at the top which machine you want behind the tractor.',
+  'Hier staan de machines van de boerderij. Pak de trekker om er een aan te koppelen.':
+    'This is where the farm machines are kept. Take the tractor to hitch one.',
+  // kiepen
+  Bak: 'Bed',
+  '% vol': '% full',
+  'Kiepen of laten zakken': 'Tip or lower',
+  'kiepen of laten zakken': 'tip or lower',
+  'kipper afkoppelen': 'unhitch the tipper',
+  'De kipper staat los. Nog een keer koppelt de maaier aan.': 'The tipper is unhitched. Once more hitches the mower.',
+  'Kiep de lading in een weiland, niet hier.': 'Tip the load in a field, not here.',
+  'Achter de kipper is geen plek. Rijd een stukje naar voren.':
+    'There is no room behind the tipper. Drive forward a little.',
+  'De bak zakt nog. Druk daarna nog een keer.': 'The bed is still coming down. Press again after that.',
+  'De bak is leeg. Hang hem opnieuw aan voor een nieuwe lading.': 'The bed is empty. Hitch it again for a new load.',
+  'Hier is geen plek voor de kipper. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the tipper here. Drive to a straight piece of road or into the field.',
+  'Breng het gras naar een weiland. Sta stil en tik op de bak om te kiepen.':
+    'Take the grass to a field. Stop and tap the bed to tip.',
+  'Breng het gras naar een weiland. Sta stil en druk op RB om te kiepen.':
+    'Take the grass to a field. Stop and press RB to tip.',
+  'Breng het gras naar een weiland. Sta stil en druk op E om te kiepen.':
+    'Take the grass to a field. Stop and press E to tip.',
+  // balen persen
+  Baal: 'Bale',
+  '% van de baal': '% of the bale',
+  'Persen of optillen': 'Bale or lift',
+  'persen of optillen': 'bale or lift',
+  'balenpers afkoppelen': 'unhitch the baler',
+  'De balenpers staat los. Nog een keer koppelt de balenwagen aan.':
+    'The baler is unhitched. Once more hitches the bale trailer.',
+  'Achter de pers is geen plek voor de baal. Til de pers op en rijd een stukje verder.':
+    'There is no room for the bale behind the baler. Lift the baler and drive on a little.',
+  'De pers is nog bezig. Druk daarna nog een keer.': 'The baler is still busy. Press again after that.',
+  'De baal is klaar. De trekker stopt even, dan rolt hij eruit.':
+    'The bale is ready. The tractor stops for a moment, then it rolls out.',
+  'Hier liggen geen rijen. Ze staan geel op de kaart. Geen geel? Hark dan eerst.':
+    'There are no rows here. They are yellow on the map. No yellow? Then rake first.',
+  'Alle rijen zijn op. Koppel de balenwagen aan en breng de balen naar de schuur.':
+    'All the rows are gone. Hitch the bale trailer and take the bales to the barn.',
+  'Hier is geen plek voor de pers. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the baler here. Drive to a straight piece of road or into the field.',
+  'Rijd recht over een gele rij op de kaart en tik op de baal. Is hij vol, dan rolt er een baal uit.':
+    'Drive straight over a yellow row on the map and tap the bale. Once it is full, a bale rolls out.',
+  'Rijd recht over een gele rij op de kaart en druk op RB. Is hij vol, dan rolt er een baal uit.':
+    'Drive straight over a yellow row on the map and press RB. Once it is full, a bale rolls out.',
+  'Rijd recht over een gele rij op de kaart en druk op E. Is hij vol, dan rolt er een baal uit.':
+    'Drive straight over a yellow row on the map and press E. Once it is full, a bale rolls out.',
   // fotostand
   'Bewaar foto': 'Save photo',
   Bezig: 'Working',

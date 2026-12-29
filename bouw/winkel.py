@@ -1,7 +1,7 @@
 """Winkelpuien: stijlen, deuren, een band en zonwering, en achter het glas een winkel waar je in kijkt.
 
 De winkel zelf is geen model. Elke ruit krijgt mee in welke kamer hij uitkijkt: waar die begint, hoe breed hij is en wat voor
-winkel het is. De shader (src/winkel.js) rekent uit wat je door het glas ziet, en dat schuift mee als je erlangs loopt.
+winkel het is. De shader (src/winkelruit.js) rekent uit wat je door het glas ziet, en dat schuift mee als je erlangs loopt.
 
 Er staat nergens een naam of logo, ook niet op de band. Welke soort winkel waar zit, is een aanname.
 

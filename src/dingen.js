@@ -1,6 +1,9 @@
 // Auto's, lantaarns, borden, banken, koeien; lucht, water en zonnegloed
 import * as T from 'three';
+import { lantaarn } from './zon.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { JAAR } from './seizoen.js';
+import { autovlek } from './autovlek.js';
 import { reik, vooraan } from './groen.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U, ...x });
@@ -45,6 +48,7 @@ const frag =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -94,10 +98,12 @@ const frag =
         // naden, rubber en grille zijn donker, ook op een zwarte auto; alleen velgen en kentekens blijven licht
         float velg=step(800.,q.x)*step(600.,q.y);
         float naad=(1.-smoothstep(0.,.05,t.a))*(1.-smoothstep(.30,.60,t.g))*(1.-velg);
-        a=mix(hk*t.b*t.b*mix(1.,.12,naad),vT*vT*t.b*1.25,t.r);
+        // de tekening loopt een beeldpunt uit; de lak begint daarom eerder, dan blijft een naad een dunne lijn
+        float lak=smoothstep(.0,.5,t.r);
+        a=mix(hk*t.b*t.b*mix(1.,.12,naad),vT*vT*t.b*1.25,lak);
         float gs=smoothstep(.70,.95,t.g);
-        gl=mix(t.g*t.g*.8+gs*.4,.9,t.r);
-        ru=mix(smoothstep(.1,.6,t.g),1.,t.r);
+        gl=mix(t.g*t.g*.8+gs*.4,.9,lak);
+        ru=mix(smoothstep(.1,.6,t.g),1.,lak);
         fg=mix(.046,.082,gs);
         klr=(.05+uRem*1.8)*smoothstep(.8,1.,t.a)*t.b*gs;
       }
@@ -126,10 +132,19 @@ const frag =
       float zl=dot(N,uZon)>0.?zonlicht(vP,N):0.;
       float ao=(.35+.65*smoothstep(0.,.55,vP.y+max(N.y,0.)*.6));
       if(vM>14.5)ao*=vK.g;
+      // op wat stilstaat blijft sneeuw liggen; wat rijdt heeft een eigen nummer
+      else if(uJaar.z>0.&&uNr<.5){
+        float s=sneeuwdek(vP,N,.95);
+        a=mix(a,SNEEUW,s);
+        gl*=1.-s;
+        ru*=1.-s;
+      }
       vec4 l1,l2;
       plek(vP,l1,l2);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl+omgevingp(N,l1,l2)*ao;
-      vec3 c=a*E*PI1+vec3(1.,.05,.03)*klr;
+      vec3 c=a*(E+kunstlicht(vP,N))*PI1+vec3(1.,.05,.03)*klr;
+      if(vM>3.5&&vM<4.5)c+=vec3(5.,3.2,1.55)*uDaglicht.z;
+      if(uNr>.5&&vM>7.5&&vM<9.5)c+=(vM<8.5?vec3(3.2,2.9,2.4):vec3(1.25,.04,.01))*uDaglicht.z;
       vec3 H=normalize(V+uZon);
       c+=EZ*zl*pow(max(dot(N,H),0.),mix(18.,320.,ru))*mix(.02,.70,ru)*max(dot(N,uZon),0.);
       if(gl>0.){
@@ -140,13 +155,15 @@ const frag =
         // rondom een vloeiende rij van daken en kronen, die langzaam verandert als je verder rijdt; de ruis sluit rond, dus geen naad
         float az=atan(R.z,R.x)*.15915494,rij=dot(vP.xz,vec2(.004,.0027));
         float r1=textureLod(tRuis,vec2(az,rij),5.).r,r2=textureLod(tRuis,vec2(az*2.,rij+.5),4.).r;
-        float sk=.17+.55*(r1-.5)+.16*(r2-.5),zacht=.05+fwidth(R.y);
+        // op een vlak dak ligt die rij heel uitgerekt; dan is alleen een zachte, bijna rechte rand nog geloofwaardig
+        float plat=smoothstep(.55,.95,N.y);
+        float sk=.13+(.26*(r1-.5)+.07*(r2-.5))*(1.-.8*plat),zacht=.09+.10*plat+fwidth(R.y);
         vec3 h=lin(lucht(vec3(R.x,max(R.y,.03),R.z),2.5));
         h=mix(h,mix(vec3(.055,.070,.030),vec3(.15,.10,.070),smoothstep(.40,.60,r2)),smoothstep(sk+zacht,sk-zacht,R.y));
         h=mix(h,vec3(.105,.095,.085)*(.35+.65*l2.x),smoothstep(.0,-.05,R.y));
         h*=mix(.5,1.,ao)*mix(.5,1.,min(l2.x,1.));
         c=mix(c,h,f);
-        c+=vec3(1.,.72,.42)*min(pow(max(dot(R,uZon),0.),1200.)*zl*ru*12.,8.);
+        c+=(EZ.x/9.3)*vec3(1.,.72,.42)*min(pow(max(dot(R,uZon),0.),1200.)*zl*ru*12.,8.);
       }
       vec3 k=afwerking(nevel(c,vP));
       o=vec4(horizon(k,vP),1.-uNr/255.);
@@ -155,6 +172,10 @@ const frag =
 // de auto's van anderen zijn iets kleiner dan echt, dan is er ruimte om te passeren; gelijk aan AUTO_MAAT in bouw/ding.py
 export const AUTO_MAAT = 0.9;
 // rijdende auto's: eigen hoogte in plaats van schaal, en wielen die draaien
+/** wat rijdt kan in de camera komen; uDicht = hoeveel ervan weg is, van 0 tot 1 */
+const fragRij = frag
+  .replace('void main(){', 'uniform float uDicht; void main(){')
+  .replace('vec3 N=normalize(vN)', 'if(ign(gl_FragCoord.xy+11.)<uDicht)discard; vec3 N=normalize(vN)');
 const vertRij = vert
   .replace('uniform mat4', 'uniform float uRol;uniform mat4')
   .replace('position*.001*i_a.w', `position*${(0.001 * AUTO_MAAT).toFixed(5)}`)
@@ -189,6 +210,8 @@ export const LAK = [
   [0.24, 0.27, 0.26],
   [0.5, 0.5, 0.49],
 ];
+// hier is het vierde getal het nummer van een tekst, niet een uitvoering
+const TEKST = /^(naambord|kombord|arm\d)$/;
 const VER = {
   auto: [24, 70, 150, 700],
   lamp: [24, 320],
@@ -203,6 +226,11 @@ const VER = {
   koe: [30, 110, 420],
   naambord: [110, 110],
   kombord: [160, 160],
+  wijzer: [170, 170],
+  arm0: [170, 170],
+  arm1: [170, 170],
+  arm2: [170, 170],
+  arm3: [170, 170],
 };
 // Lak spiegelt, dus elke oneffenheid in de richting van het oppervlak zie je als een zaagtand in de weerkaatsing. Hier krijgt
 // elk punt het gemiddelde van de punten eromheen die bijna dezelfde kant op wijzen; naden en randen blijven scherp.
@@ -359,6 +387,7 @@ export class Dingen {
       eerst(R, s, cam);
       this.snij(cam);
     };
+    this.lampen = [];
     this.L = [];
     for (const n in VER)
       if (dmeta[n])
@@ -367,12 +396,17 @@ export class Dingen {
           lees(n, (x, z, r, s, k, t) => [x, z, r, s, k, t]),
         );
   }
+  /** alles van een soort dat er staat, elk een keer */
+  alle(naam) {
+    return [...new Set(this.L.filter((q) => q.naam === naam).flatMap((q) => q.l))];
+  }
   /** een lijst dingen van een soort neerzetten: [x, z, draaiing, schaal, uitvoering, kleur] */
   erbij(n, it) {
+    if (n === 'lamp') for (const i of it) this.lampen.push(lantaarn(i));
     const { geo } = this;
     const soort = new Map();
     for (const i of it) {
-      const k = n === 'naambord' || n === 'kombord' ? 0 : i[4];
+      const k = TEKST.test(n) ? 0 : i[4];
       if (!soort.has(k)) soort.set(k, []);
       soort.get(k).push(i);
     }
@@ -395,10 +429,11 @@ export class Dingen {
         o.matrixAutoUpdate = false;
         o.renderOrder = 0;
         this.g.add(o);
+        if (n === 'auto' && lod < 3) autovlek(o, geo[gn], IA);
         const V = VER[n],
           meer = !!geo[`${n}${k}_${lod + 1}`];
         this.L.push({
-          n,
+          naam: n,
           l,
           o,
           g,
@@ -427,13 +462,14 @@ export class Dingen {
     const o = new T.Mesh(g, mat);
     o.frustumCulled = false;
     o.matrixAutoUpdate = false;
+    if (/^auto\d_[0-2]$/.test(naam)) autovlek(o, m, IA, AUTO_MAAT);
     return { o, g, IA, IB, n: 0 };
   }
   rijMat(nr) {
     return RUW(
       vertRij,
-      frag,
-      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 } },
+      fragRij,
+      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 }, uDicht: { value: 0 } },
       { side: T.DoubleSide },
     );
   }
@@ -460,6 +496,11 @@ export class Dingen {
         L[0].IA.needsUpdate = true;
         mat.uniforms.uRol.value = rol % (2 * Math.PI);
         mat.uniforms.uRem.value = rem;
+      },
+      /** hoeveel ervan vervaagd is, van 0 tot 1 */
+      dicht(k) {
+        mat.uniforms.uDicht.value = k;
+        if (k >= 1) for (const q of L) q.o.visible = false;
       },
       /** ander nummer voor de bewegingsvector */
       nummer(n) {
@@ -495,6 +536,16 @@ export class Dingen {
       q.g.instanceCount = v;
       if (anders) this.stuur(q);
     }
+  }
+  /** een ding uit de lijst staat een andere kant op: meteen bijwerken, zonder de hele lijst opnieuw te kiezen */
+  draai(i) {
+    for (const q of this.L)
+      if (q.n && q.l.includes(i))
+        for (let j = 0; j < q.n * 4; j += 4)
+          if (q.A[j] === Math.fround(i[0]) && q.A[j + 1] === Math.fround(i[1])) {
+            q.A[j + 2] = i[2];
+            this.stuur(q);
+          }
   }
   stuur(q) {
     for (const a of [q.IA, q.IB]) {
@@ -557,8 +608,15 @@ export function lucht(sc, U) {
           vec3 d=normalize(p.xyz/p.w-uOog);
           // vlak boven de horizon over in de kleur waar de verste grond in oplost: geen streep vanuit de lucht
           vec3 c=hem(mix(lucht(normalize(vec3(d.x,max(d.y,0.)+.03,d.z)),4.),lucht(d,0.),smoothstep(.018,.075,d.y)));
-          float s=max(dot(d,uZon),0.);
-          c+=vec3(1.,.90,.70)*(pow(s,1400.)*2.+pow(s,90.)*.22);
+          float s=max(dot(d,uSchijf.xyz),0.);
+          float vrij=smoothstep(-.07,.012,uSchijf.y)*(1.-uRegen);
+          c+=mix(vec3(1.,.90,.70),vec3(1.,.48,.13),uDaglicht.y)*(pow(s,1400.)*2.+pow(s,90.)*.22)*vrij;
+          if(uDaglicht.z>0.&&d.y>0.){
+            float maan=max(dot(d,-uSchijf.xyz),0.);
+            vec2 veld=d.xz/(1.+d.y)*270.;
+            float ster=step(.994,rand(floor(veld)))*(1.-smoothstep(.0,.24,length(fract(veld)-.5)));
+            c+=vec3(.76,.84,1.)*(smoothstep(.99972,.99985,maan)+pow(maan,230.)*.17+.56*ster)*uDaglicht.z*smoothstep(0.,.14,d.y)*(1.-uRegen);
+          }
           o=vec4(c+(rand(gl_FragCoord.xy)-.5)*.008,1.);
         }
       `,
@@ -709,7 +767,7 @@ export function water(sc, U, buf) {
             }
           }
           c=mix(c,lh,clamp(f*1.05,0.,1.));
-          c+=vec3(1.,.72,.42)*pow(max(dot(R,uZon),0.),600.)*zl*(1.-kr)*6.;
+          c+=(EZ.x/9.3)*vec3(1.,.72,.42)*pow(max(dot(R,uZon),0.),600.)*zl*(1.-kr)*6.;
           vec3 k=afwerking(nevel(c,vP));
           o=vec4(horizon(k,vP),1.);
         }

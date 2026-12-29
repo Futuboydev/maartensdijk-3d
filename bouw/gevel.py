@@ -22,6 +22,8 @@ IND = unie([geo(x[1], x[2]) for x in D["top"]["functioneel_gebied_vlak"] if x[0]
 
 
 def soort(p):
+    if p.id in nagekeken.SOORT:
+        return nagekeken.SOORT[p.id]
     if str(p.id)[-6:] in SOORT:
         return SOORT[str(p.id)[-6:]]
     for n, gs in top.items():

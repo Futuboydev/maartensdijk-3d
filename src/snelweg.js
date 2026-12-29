@@ -1,22 +1,17 @@
-// Het verkeer op de A27: auto's en vrachtwagens die doorrijden, en voor je remmen als je er zelf rijdt. De weg: rijdek.js.
+// Het verkeer op de A27 in beeld: auto's en vrachtwagens. Hoe ze rijden staat in snelwegverkeer.js, de weg in rijdek.js.
 import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
-import { volg } from './weg.js';
 import { LAK as LAKKEN } from './dingen.js';
+import { Snelwegverkeer, STROOK } from './snelwegverkeer.js';
 
-// rijstroken vanaf de middenberm, midden van elke strook in meters, met snelheid
-const STROOK = [
-  [2.75, 32.5],
-  [6.25, 29.5],
-  [9.75, 24.5],
-];
 export class Snelweg {
   constructor(M, dek) {
     this.M = M;
     this.g = new T.Group();
     M.voertuigen.add(this.g);
-    this.dek = dek;
-    this.lijn = dek.lijnen();
+    this.V = new Snelwegverkeer(dek);
+    this.lijn = this.V.lijn;
+    this.A = this.V.A;
     for (const l of this.lijn) this.scherm(l);
     this.maakVerkeer();
     this.nul = new T.Matrix4();
@@ -109,45 +104,29 @@ export class Snelweg {
     this.g.add(o);
   }
   maakVerkeer() {
-    const { D } = this.M;
-    this.A = [];
-    let zaad = 7;
-    const r = () => ((zaad = (zaad * 16807) % 2147483647) % 10007) / 10007;
-    this.lijn.forEach((l, b) =>
-      STROOK.forEach(([q, v], k) => {
-        // op elke strook rijdt iedereen even hard; de tussenruimte verschilt
-        for (let s = r() * 60; s < l.lang - 30; s += (k === 0 ? 70 : 52) + r() * r() * 420)
-          this.A.push({
-            l,
-            b,
-            k,
-            q,
-            s,
-            v: v * (b ? 1 : 0.985),
-            wens: v * (b ? 1 : 0.985),
-            wacht: 0,
-            vracht: k === 2 && r() < 0.32,
-            soort: [0, 1, 2, 0, 1, 3][Math.floor(r() * 6)],
-            lak: Math.floor(r() * 12),
-          });
-      }),
-    );
-    this.rijen = [0, 1].flatMap((b) => [0, 1, 2].map((k) => this.A.filter((a) => a.b === b && a.k === k)));
-    // zes stroken: elk een eigen nummer voor de bewegingsvector, want binnen een strook rijdt alles gelijk op
+    const { D } = this.M,
+      autos = this.A.filter((a) => !a.vracht);
     this.sets = [];
+    const voeg = (nr, rij) => {
+      const mat = D.rijMat(nr);
+      for (let soort = 0; soort < 4; soort++)
+        for (let lod = 0; lod < 4; lod++) {
+          const L = rij.filter((a) => a.soort === soort),
+            q = L.length && D.stel(`auto${soort}_${lod}`, L.length, mat);
+          if (!q) continue;
+          this.g.add(q.o);
+          this.sets.push({ ...q, L, lod, soort, nr });
+        }
+    };
+    // zes groepen die even hard rijden, elk met een eigen nummer voor de bewegingsvector
     for (let b = 0; b < 2; b++)
-      for (let k = 0; k < 3; k++) {
-        const mat = D.rijMat(13 + b * 3 + k),
-          rij = this.A.filter((a) => a.b === b && a.k === k && !a.vracht);
-        for (let soort = 0; soort < 4; soort++)
-          for (let lod = 0; lod < 4; lod++) {
-            const L = rij.filter((a) => a.soort === soort),
-              q = L.length && D.stel(`auto${soort}_${lod}`, L.length, mat);
-            if (!q) continue;
-            this.g.add(q.o);
-            this.sets.push({ ...q, L, lod, soort });
-          }
-      }
+      for (let k = 0; k < 3; k++)
+        voeg(
+          13 + b * 3 + k,
+          autos.filter((a) => a.b === b && a.k === k),
+        );
+    // wie remt, wacht of op een afrit rijdt doet niet met zijn groep mee: die krijgt nummer 19, zie beeld.js
+    voeg(19, autos);
     this.vracht = new Vrachtwagens(
       this.M,
       this.A.filter((a) => a.vracht),
@@ -160,21 +139,10 @@ export class Snelweg {
   /** jij = {x, z, vx, vz, maat, h}: wie achter je rijdt, remt */
   tik(dt, jij) {
     this.tijd += dt;
-    this.rem(dt, jij);
+    this.V.tik(dt, jij, this.oog);
+    for (const a of this.A) a.anders = !!a.rit || Math.abs(a.v - a.wens) > (a.anders ? 0.8 : 1.5);
     const u = {},
       { x: ox, z: oz } = this.oog;
-    for (const a of this.A) {
-      a.s += a.v * dt;
-      if (a.s > a.l.lang) a.s -= a.l.lang;
-      // alleen uitrekenen wat in de buurt is, de rest om de beurt
-      a.l.op(a.s, 0, u);
-      const o = a.q - u.b;
-      a.x = u.x - u.dz * o;
-      a.z = u.z + u.dx * o;
-      a.y = u.y + 0.05;
-      a.r = Math.atan2(-u.dz, u.dx);
-      a.d = Math.hypot(a.x - ox, a.z - oz);
-    }
     for (let i = 0; i < 6; i++) {
       const l = this.lijn[i < 3 ? 0 : 1],
         v = STROOK[i % 3][1] * (i < 3 ? 0.985 : 1) * dt;
@@ -183,38 +151,13 @@ export class Snelweg {
       this.terug[i].makeTranslation(-u.dx * v, 0, -u.dz * v);
     }
   }
-  rem(dt, jij) {
-    const p = jij && this.dek.op(jij.x, jij.z, jij.h),
-      b = p ? this.dek.banen.indexOf(p.q) : -1;
-    let op = null;
-    if (b >= 0) {
-      const l = this.lijn[b],
-        [s, o] = l.bij(jij.x, jij.z),
-        u = l.op(s);
-      op = { s, q: o + u.b, v: jij.vx * u.dx + jij.vz * u.dz, half: jij.maat[0] / 2, breed: jij.maat[1] / 2 };
-    }
-    for (const rij of this.rijen) {
-      for (let i = 0; i < rij.length; i++) {
-        const a = rij[i],
-          voor = rij[(i + 1) % rij.length],
-          neus = a.vracht ? 3.2 : 2.2;
-        let kop = null;
-        // wie voor hem rijdt telt pas mee als die langzamer gaat, anders houdt iedereen gewoon zijn plek
-        if (voor !== a && voor.v < voor.wens - 0.3) {
-          const gat = (voor.s - a.s + a.l.lang) % a.l.lang;
-          if (gat < 160) kop = { gat: gat - neus - (voor.vracht ? 13.5 : 2.2), v: voor.v };
-        }
-        if (op && a.b === b && Math.abs(op.q - a.q) < 1.1 + op.breed) {
-          const gat = op.s - a.s;
-          if (gat > 0 && gat < 160 && (!kop || gat - neus - op.half < kop.gat))
-            kop = { gat: gat - neus - op.half, v: Math.max(0, op.v) };
-        }
-        if (kop || a.v < a.wens - 0.02) {
-          volg(a, kop, dt, a.wens, 1.6, 8);
-          if (!kop && a.v > a.wens - 0.4) a.v = a.wens;
-        }
-      }
-    }
+  /** tijdens de race over de A27 houdt iedereen zijn strook, zie snelwegverkeer.js */
+  alsVanouds(aan) {
+    this.V.alsVanouds(aan);
+  }
+  /** meters tot de dichtstbijzijnde rijbaan, voor het geluid */
+  afstand(x, z) {
+    return this.V.afstand(x, z);
   }
   /** rijdt hier een auto of vrachtwagen, voor wie op hoogte h is */
   raak(x, z, h = 0) {
@@ -237,6 +180,7 @@ export class Snelweg {
     return null;
   }
   bij(oog, f) {
+    const { blik } = this.M;
     this.oog.copy(oog);
     if (!this.g.visible || this.A[0].x === undefined) return;
     for (const q of this.sets) {
@@ -245,7 +189,7 @@ export class Snelweg {
         d1 = [24, 70, 150, 3200][q.lod] * f;
       for (const a of q.L) {
         const d = Math.hypot(a.d, oog.y);
-        if (d < d0 || d >= d1) continue;
+        if (d < d0 || d >= d1 || a.anders !== (q.nr === 19) || !blik.ziet(a.x, a.y + 1, a.z, 4)) continue;
         q.IA.setXYZW(n, a.x, a.z, a.r, a.y);
         const c = LAKKEN[a.lak];
         q.IB.array.set([c[0] * 255, c[1] * 255, c[2] * 255, q.soort], n * 4);
@@ -255,7 +199,7 @@ export class Snelweg {
       q.o.visible = n > 0;
       if (n) q.IA.needsUpdate = q.IB.needsUpdate = true;
     }
-    this.vracht.bij();
+    this.vracht.bij(blik, f);
   }
   dingen() {
     return this.g.visible ? this.terug.map((m, i) => [13 + i, this.nul, m]) : [];
@@ -318,6 +262,7 @@ class Vrachtwagens {
     doos(0.75, 2.95, 1.24, 0.5, 3.3, 0, 0.22);
     doos(0.85, 2.3, 1.15, 3.3, 3.85, 0, 0.7);
     doos(2.62, 2.93, 1.15, 1.95, 2.95, 3, 0.09);
+    const romp = I.length; // van ver weg zijn de wielen niet meer te zien
     for (const x of [-11.6, -10.3, -9.0, 0.2, 2.1])
       for (const z of [-1.12, 1.12]) {
         const k = P.length / 3,
@@ -337,27 +282,19 @@ class Vrachtwagens {
         K.push(2);
         for (let i = 0; i < n; i++) I.push(c, k + i * 2 + (z > 0 ? 1 : 0), k + i * 2 + 2 + (z > 0 ? 1 : 0));
       }
-    const g = new T.InstancedBufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
-    g.setAttribute('a_n', new T.BufferAttribute(new Float32Array(N), 3));
-    g.setAttribute('a_k', new T.BufferAttribute(new Float32Array(K), 1));
-    g.setIndex(I);
-    this.IA = new T.InstancedBufferAttribute(new Float32Array(L.length * 4), 4).setUsage(T.DynamicDrawUsage);
-    this.IB = new T.InstancedBufferAttribute(new Float32Array(L.length * 4), 4);
-    L.forEach((a, i) => this.IB.setXYZW(i, i * 1.7, a.lak / 12, 15 + a.b * 3, 0));
-    g.setAttribute('i_a', this.IA);
-    g.setAttribute('i_b', this.IB);
-    g.instanceCount = L.length;
-    g.boundingSphere = new T.Sphere();
-    this.o = new T.Mesh(
-      g,
-      new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        uniforms: M.U,
-        side: T.DoubleSide,
-        vertexShader:
-          KOP +
-          `
+    const vast = {
+      position: new T.BufferAttribute(new Float32Array(P), 3),
+      a_n: new T.BufferAttribute(new Float32Array(N), 3),
+      a_k: new T.BufferAttribute(new Float32Array(K), 1),
+    };
+    this.eigen = L.map((a, i) => [i * 1.7, a.lak / 12, 15 + a.b * 3, 0]);
+    const mat = new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      uniforms: M.U,
+      side: T.DoubleSide,
+      vertexShader:
+        KOP +
+        `
             in vec3 position,a_n;
             in float a_k;
             in vec4 i_a,i_b;
@@ -376,10 +313,10 @@ class Vrachtwagens {
               gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
             }
           `,
-        fragmentShader:
-          KOP +
-          LICHT +
-          `
+      fragmentShader:
+        KOP +
+        LICHT +
+        `
             in vec3 vP,vN,vL;
             flat in float vK;
             flat in vec4 vI;
@@ -405,12 +342,36 @@ class Vrachtwagens {
               o=vec4(klaar(c,vP),1.-vI.z/255.);
             }
           `,
-      }),
-    );
-    this.o.frustumCulled = false;
+    });
+    this.o = new T.Group();
+    this.netten = [I, I.slice(0, romp)].map((index) => {
+      const g = new T.InstancedBufferGeometry(),
+        maak = () => new T.InstancedBufferAttribute(new Float32Array(L.length * 4), 4).setUsage(T.DynamicDrawUsage),
+        q = { g, A: maak(), B: maak(), n: 0 };
+      for (const n in vast) g.setAttribute(n, vast[n]);
+      g.setAttribute('i_a', q.A);
+      g.setAttribute('i_b', q.B);
+      g.setIndex(index);
+      g.boundingSphere = new T.Sphere();
+      q.o = new T.Mesh(g, mat);
+      q.o.frustumCulled = false;
+      this.o.add(q.o);
+      return q;
+    });
   }
-  bij() {
-    this.L.forEach((a, i) => this.IA.setXYZW(i, a.x, a.z, a.r, a.y));
-    this.IA.needsUpdate = true;
+  bij(blik, f) {
+    for (const q of this.netten) q.n = 0;
+    this.L.forEach((a, i) => {
+      if (!blik.ziet(a.x, a.y + 2, a.z, 15)) return;
+      const q = this.netten[a.d < 450 * f ? 0 : 1];
+      q.A.setXYZW(q.n, a.x, a.z, a.r, a.y);
+      this.eigen[i][2] = a.anders ? 19 : 15 + a.b * 3;
+      q.B.setXYZW(q.n++, ...this.eigen[i]);
+    });
+    for (const q of this.netten) {
+      q.g.instanceCount = q.n;
+      q.o.visible = q.n > 0;
+      q.A.needsUpdate = q.B.needsUpdate = true;
+    }
   }
 }

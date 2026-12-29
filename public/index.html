@@ -20,11 +20,11 @@
     <main id="begin">
       <h1 class="kom"><span>Maartensdijk</span><small>gem. De Bilt</small></h1>
       <p class="uitleg">
-        Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen
-        staan op hun echte plek.
+        Begin te voet. Loop 100 meter voor je eerste €40 of leen een trekker voor een klus. Koop je voertuigen via Meer.
       </p>
       <div class="keuze">
         <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
+        <button id="modusknop" class="wijzer groot" disabled>Sandbox</button>
         <div id="anders" hidden>
           <button id="b_auto" class="kaal">
             <svg viewBox="0 0 24 24">
@@ -246,6 +246,13 @@
       </button>
       <div id="meter" hidden>
         <p><b id="m_snel">0</b><small>km/u</small></p>
+        <div id="m_tempo" role="group" aria-label="Snelheidsregeling" hidden>
+          <button id="t_min" aria-label="Doelsnelheid lager" aria-keyshortcuts="-">−</button>
+          <button id="t_stand" aria-keyshortcuts="Q E">
+            <i class="bord" aria-hidden="true"></i><span><span class="naam"></span><small></small></span>
+          </button>
+          <button id="t_plus" aria-label="Doelsnelheid hoger" aria-keyshortcuts="+">+</button>
+        </div>
         <p id="m_turbovak" hidden><small>Turbo</small><i id="m_turbo"></i></p>
         <p id="m_hoogvak"><b id="m_hoog">0</b><small>m hoog</small></p>
         <p id="m_baalvak" hidden><b id="m_baal">0</b><small>van 8 balen</small></p>
@@ -253,6 +260,7 @@
       </div>
       <canvas id="helm" aria-hidden="true" hidden></canvas>
       <div id="rijhulp" hidden></div>
+      <div id="erfvak" role="group" aria-label="Kies een machine" hidden></div>
       <div id="duim" hidden>
         <button id="d_op" aria-label="Omhoog">
           <svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" /></svg>
@@ -274,6 +282,9 @@
             <circle cx="13" cy="17" r="2.400" />
             <path d="M3 13h14v-6M3 13V9M17 13h4.500" />
           </svg>
+        </button>
+        <button id="d_vorm" aria-label="Andere trekker" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4 9h14l-4-4M20 15H6l4 4" /></svg>
         </button>
         <button id="d_los" aria-label="Kiepen en lossen">
           <svg viewBox="0 0 24 24">
@@ -308,6 +319,10 @@
             <path d="M4 6a10 10 0 0 0 0 12M20 6a10 10 0 0 1 0 12M12 9v3.500M12 15v.1" />
           </svg>
         </button>
+      </div>
+      <div id="pedalen" role="group" aria-label="Pedalen" hidden>
+        <button id="p_rem" aria-label="Rem, en achteruit als je stilstaat"><i></i><span>Rem</span></button>
+        <button id="p_gas" aria-label="Gas: hoe hoger je duim, hoe harder"><i></i><span>Gas</span></button>
       </div>
       <button id="schop" aria-label="Schieten" hidden>
         <svg viewBox="0 0 24 24">
@@ -344,6 +359,7 @@
         <button id="st_stop">Stoppen</button>
       </section>
       <section id="ringstand" aria-label="Ringenspel" hidden>
+        <b id="rg_plaats" hidden></b>
         <span id="rg_ring"></span>
         <b id="rg_punten"></b>
         <b id="rg_tijd"></b>
@@ -355,7 +371,21 @@
         <b id="ck_tijd"></b>
         <button id="ck_stop">Stoppen</button>
       </section>
+      <p id="ck_gas" hidden></p>
       <p id="roep" aria-live="assertive" hidden></p>
+      <section id="treinstand" aria-label="Trein" hidden>
+        <b id="tr_snel"></b>
+        <b id="tr_ver"></b>
+        <span id="tr_tijd"></span>
+        <button id="tr_fluit" aria-keyshortcuts="T">Fluit</button>
+        <button id="tr_camera" aria-keyshortcuts="C">Camera</button>
+        <button id="tr_stop" aria-keyshortcuts="Q">Uitstappen</button>
+      </section>
+      <section id="reisstand" aria-label="Trein" hidden>
+        <b id="rs_snel"></b>
+        <button id="rs_kant" aria-keyshortcuts="C">Andere kant</button>
+        <button id="rs_stop" aria-keyshortcuts="Q">Uitstappen</button>
+      </section>
       <section id="uitnodiging" aria-label="Uitnodiging" hidden>
         <p id="un_tekst" role="alert"></p>
         <button id="un_ja">Meedoen <kbd>Enter</kbd></button>
@@ -367,6 +397,7 @@
         <button data-niveau="normaal">Normaal</button>
         <button data-niveau="moeilijk">Moeilijk</button>
         <button data-niveau="samen">Met z'n tweeën</button>
+        <button id="v_net" hidden>Tegen iemand in de kamer</button>
         <button id="v_stop" class="kaal">Terug</button>
       </section>
       <section id="einde" aria-label="Uitslag" hidden>
@@ -398,6 +429,23 @@
         <button id="f_klaar" class="kaal">Terug</button>
         <p id="f_hulp"></p>
       </div>
+      <button id="k_koffie" aria-keyshortcuts="E" hidden><span>Aanbellen</span> <kbd>E</kbd></button>
+      <button id="k_schuur" aria-keyshortcuts="E" hidden><span>Geef hooi</span> <kbd>E</kbd></button>
+      <button id="k_stal" aria-keyshortcuts="E" hidden><span>Maak het uier schoon</span> <kbd>E</kbd></button>
+      <button id="k_klas" aria-keyshortcuts="E" hidden><span>Begin met de les</span> <kbd>E</kbd></button>
+      <button id="k_sporthal" aria-keyshortcuts="E" hidden><span>Mik</span> <kbd>E</kbd></button>
+      <button id="k_brandweer" aria-keyshortcuts="E" hidden><span>Luid het alarm</span> <kbd>E</kbd></button>
+      <button id="k_maarten" aria-keyshortcuts="E" hidden><span>Steek een kaarsje aan</span> <kbd>E</kbd></button>
+      <button id="k_kantine" aria-keyshortcuts="E" hidden><span>Speel tafelvoetbal</span> <kbd>E</kbd></button>
+      <div id="tafelstand" role="group" aria-label="Tafelvoetbal" hidden>
+        <output>0 – 0</output>
+        <button aria-keyshortcuts="Q"><span>Stoppen</span> <kbd>Q</kbd></button>
+      </div>
+      <div id="worpmeter" aria-hidden="true" hidden><i></i></div>
+      <button id="k_grap" aria-keyshortcuts="E" hidden><span>Aai de koe</span> <kbd>E</kbd></button>
+      <button id="k_toren" aria-keyshortcuts="E" hidden><span>De toren op</span> <kbd>E</kbd></button>
+      <button id="k_reis" aria-keyshortcuts="E" hidden><span>Stap in de trein</span> <kbd>E</kbd></button>
+      <button id="k_trein" aria-keyshortcuts="E" hidden><span>Rijd zelf de trein</span> <kbd>E</kbd></button>
       <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
       <section id="orgel" aria-label="Orgel" hidden>
         <div class="rij">
@@ -466,12 +514,16 @@
         Vlieg door de oranje ring. Recht door het midden en veel ringen op rij geven meer punten. Rem af voor een
         scherpe bocht.
       </p>
+      <label id="rk_samen" class="metkamer" hidden
+        ><input type="checkbox" checked /> Samen met iedereen in de kamer</label
+      >
       <ol id="rk_lijst"></ol>
     </dialog>
     <dialog id="ringuit" class="ringen" aria-labelledby="ru_kop">
       <h2 id="ru_kop"></h2>
       <p id="ru_ster" class="ster" role="img"></p>
       <p id="ru_punten"></p>
+      <ol id="ru_samen" class="kameruitslag" hidden></ol>
       <p id="ru_uitleg"></p>
       <div class="rij">
         <button id="ru_verder">Volgend level</button>
@@ -517,6 +569,31 @@
       </p>
     </dialog>
 
+    <dialog id="treinkies" class="ringen" aria-labelledby="tk_kop">
+      <header>
+        <h2 id="tk_kop">Zelf de trein rijden</h2>
+        <button class="dicht" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <p>
+        Rijd de trein naar station Hollandsche Rading. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord
+        met de 4. Een trein heeft een lange remweg!
+      </p>
+      <ol id="tk_lijst"></ol>
+    </dialog>
+    <dialog id="treinuit" class="ringen" aria-labelledby="tn_kop">
+      <h2 id="tn_kop"></h2>
+      <p id="tn_ster" class="ster" role="img"></p>
+      <p id="tn_uitleg"></p>
+      <div class="rij">
+        <button id="tn_ander"></button>
+        <button id="tn_weer">Nog een keer</button>
+        <button id="tn_verder" class="kaal">Verder rijden</button>
+        <button id="tn_uit" class="kaal">Uitstappen</button>
+      </div>
+    </dialog>
+
     <dialog id="racekies" class="ringen" aria-labelledby="ck_kop">
       <header>
         <h2 id="ck_kop">Race</h2>
@@ -525,7 +602,15 @@
         </button>
       </header>
       <div id="ck_soort" role="group" aria-label="Voertuig"></div>
-      <label id="ck_samen" hidden><input type="checkbox" checked /> Samen met iedereen in de kamer</label>
+      <label id="ck_samen" class="metkamer" hidden
+        ><input type="checkbox" checked /> Samen met iedereen in de kamer</label
+      >
+      <label id="ck_kind" class="metkamer"
+        ><input type="checkbox" /> Kinderstand: alleen gas geven, sturen gaat vanzelf</label
+      >
+      <label id="ck_hulp" class="metkamer"
+        ><input type="checkbox" checked /> Rijhulp: remt voor de bocht en stuurt een beetje mee</label
+      >
       <p id="ck_uitleg"></p>
       <ol id="ck_lijst"></ol>
     </dialog>
@@ -533,7 +618,7 @@
       <h2 id="cu_kop"></h2>
       <p id="cu_ster" class="ster" role="img"></p>
       <p id="cu_tijd"></p>
-      <ol id="cu_samen" hidden></ol>
+      <ol id="cu_samen" class="kameruitslag" hidden></ol>
       <p id="cu_uitleg"></p>
       <div class="rij">
         <button id="cu_verder">Volgend parcours</button>
@@ -559,6 +644,19 @@
         ><label><input type="radio" name="kw" value="ultra" /><span>Zeer hoog</span></label>
         <p id="meting"></p>
       </fieldset>
+      <fieldset id="jaar">
+        <legend>Seizoen</legend>
+        <label><input type="radio" name="jaar" value="lente" /><span>Lente</span></label
+        ><label><input type="radio" name="jaar" value="zomer" checked /><span>Zomer</span></label
+        ><label><input type="radio" name="jaar" value="herfst" /><span>Herfst</span></label
+        ><label><input type="radio" name="jaar" value="winter" /><span>Winter</span></label
+        ><label><input type="radio" name="jaar" value="auto" /><span>Automatisch</span></label>
+      </fieldset>
+      <fieldset id="weer">
+        <legend>Weer</legend>
+        <label><input type="radio" name="weer" value="droog" checked /><span>Droog</span></label
+        ><label><input type="radio" name="weer" value="regen" /><span>Regen</span></label>
+      </fieldset>
       <fieldset id="taal">
         <legend>Taal</legend>
         <label><input type="radio" name="taal" value="nl" checked /><span lang="nl">Nederlands</span></label
@@ -567,11 +665,21 @@
       <label class="schuif"
         >Draaisnelheid<input type="range" id="gevoel" min=".4" max="2.2" step=".1" value="1"
       /></label>
+      <fieldset id="tijdstip">
+        <legend><b>Tijd van de dag</b> · <time>16:00</time></legend>
+        <label><input type="radio" name="tijdstip" value="auto" checked /><span>Automatisch</span></label>
+        <label><input type="radio" name="tijdstip" value="ochtend" /><span>Ochtend</span></label>
+        <label><input type="radio" name="tijdstip" value="middag" /><span>Middag</span></label>
+        <label><input type="radio" name="tijdstip" value="avond" /><span>Avond</span></label>
+        <label><input type="radio" name="tijdstip" value="nacht" /><span>Nacht</span></label>
+      </fieldset>
       <label class="vink"
         ><input type="checkbox" id="bob" checked /><span>Beeld beweegt mee met je stappen</span></label
       >
       <label class="vink"><input type="checkbox" id="leven" checked /><span>Verkeer, vogels en eenden</span></label>
       <div class="rij">
+        <button id="treinknop" class="kaal">Zelf de trein rijden</button>
+        <button id="shopknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+G">Voertuigshop</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
       </div>
@@ -592,6 +700,33 @@
           Beeldmateriaal Nederland, CC BY 4.0). <a href="licenties.txt" target="_blank">Alle licenties</a>
         </p>
       </section>
+    </dialog>
+    <dialog id="shop" aria-labelledby="shopkop">
+      <header>
+        <h2 id="shopkop">Voertuigshop</h2>
+        <button class="dicht" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <p id="shopgeld" role="status"></p>
+      <p id="shopbericht" role="status"></p>
+      <div id="shopinhoud">
+        <div id="shoplijst" role="group" aria-label="Voertuigen"></div>
+        <h3>Missies</h3>
+        <p id="shoptip"></p>
+        <ul id="shopmissies"></ul>
+        <p>
+          Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Voor die spellen leen je het voertuig.
+          Je voortgang blijft in deze browser bewaard.
+        </p>
+      </div>
+      <div id="shopvraag" hidden>
+        <p id="kooptekst"></p>
+        <div class="rij">
+          <button class="kaal" id="shopnee">Annuleren</button>
+          <button class="kaal" id="shopja" aria-describedby="kooptekst">Kopen</button>
+        </div>
+      </div>
     </dialog>
     <dialog id="meet" aria-label="Snelheid meten">
       <header>

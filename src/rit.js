@@ -3,7 +3,7 @@ import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Auto } from './auto.js';
 import { Heli } from './heli.js';
-import { Boer } from './boer.js';
+import { Boer, VORMEN } from './boer.js';
 import { F35 } from './f35.js';
 import { Chinook } from './chinook.js';
 import { Springer, LAAGSTE } from './parachute.js';
@@ -66,8 +66,11 @@ export const CAMERA = {
   },
 };
 
-/** een nieuw toestel met zijn model; ook voor de voertuigen van wie met je meespeelt, met een eigen bewegingsnummer */
-export async function maakToestel(M, soort, nr) {
+/**
+ * een nieuw toestel met zijn model; ook voor de voertuigen van wie met je meespeelt, met een eigen bewegingsnummer.
+ * vorm = welke trekker, zie VORMEN in boer.js
+ */
+export async function maakToestel(M, soort, nr, vorm = 'klein') {
   const model = (naam) => laadModel(M.L, naam);
   if (soort === 'parachute') return new Springer(M, await model('speler'), nr);
   const [Soort, naam] = {
@@ -75,21 +78,30 @@ export async function maakToestel(M, soort, nr) {
     f35: [F35, 'f35'],
     chinook: [Chinook, 'chinook'],
     auto: [Auto, 'sportwagen'],
-  }[soort] || [Boer, 'trekker'];
-  const v = new Soort(M, await model(naam), ...(soort === 'trekker' ? [await model('leven')] : []));
+  }[soort] || [Boer, VORMEN[vorm].model];
+  const v = new Soort(M, await model(naam), ...(soort === 'trekker' ? [await model('leven'), vorm] : []));
   if (nr) v.U.uNr.value = v.nr = nr;
   return v;
 }
+
+/** toetsen zijn aan of uit: sturen komt vlot op en gaat nog vlotter terug naar het midden */
+export const inloop = (nu, wil, dt) => {
+  const vlot = dt * (Math.abs(wil) < Math.abs(nu) || wil * nu < 0 ? 12 : 8);
+  return nu + klem(wil - nu, -vlot, vlot);
+};
 
 export class Rit {
   constructor({ M, S, kaart, naam }) {
     Object.assign(this, { M, S, kaart, naam });
     this.v = null;
     this.vloot = {};
+    this.vorm = 'klein'; // welke trekker je kiest
     this.R = new Regie(M);
     this.wegen = null;
     this.pad = null; // spelcontroller
-    this.duim = { op: 0, neer: 0, hand: 0, turbo: 0 }; // knoppen op het scherm
+    this.duim = { op: 0, neer: 0, hand: 0, turbo: 0, gas: 0, rem: 0 }; // knoppen en pedalen op het scherm
+    this.zelf = null; // kinderstand in een race: geeft de invoer in plaats van je toetsen
+    this.tempo = null; // snelheidsregeling voor de auto; zonder rij je vrij
   }
   /** modellen alvast ophalen, zodat instappen meteen gaat */
   async haal(soort) {
@@ -99,8 +111,8 @@ export class Rit {
         lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook';
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
-      const v = await maakToestel(M, soort);
-      if (lucht || soort === 'auto') {
+      const v = await maakToestel(M, soort, 0, this.vorm);
+      if (lucht || soort === 'auto' || soort === 'trekker') {
         v.k = new Klokken(lucht ? 1024 : 512, lucht ? 320 : 256, this.kaart, M.I.rand);
         v.U.tScherm.value = v.k.t;
         if (soort === 'auto') this.opAuto?.(v);
@@ -118,6 +130,14 @@ export class Rit {
       throw e;
     }));
   }
+  /** de andere trekker, op dezelfde plek; geeft of het paste */
+  async wissel(vorm) {
+    const v = this.vloot.trekker,
+      past = !v || v.wissel(vorm, await laadModel(this.M.L, VORMEN[vorm].model));
+    if (past) this.vorm = vorm;
+    if (past && v) v.toon(v.g.visible);
+    return past;
+  }
   /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past; de trekker mag ook in het weiland staan */
   wegplek(x, z, kijk, a = this.vloot.auto, h) {
     const op = this.M.dek?.wegplek(x, z, h, kijk);
@@ -132,7 +152,7 @@ export class Rit {
       };
     let krap = null,
       ruimst = -1;
-    if (a.soort === 'trekker' && this.M.bodem(x, z) === WEIDE)
+    if (a.soort === 'trekker' && (this.M.bodem(x, z) === WEIDE || this.erf?.(x, z)))
       for (const om of [0, 0.5, -0.5, 1.1, -1.1, 1.8, -1.8, 2.6, -2.6])
         if (a.past(x, z, kijk + om) && vrij(x, z, kijk + om) === ver.length) return [x, z, kijk + om];
     if (this.M.buiten && this.M.buitenRand(x, z)) {
@@ -270,8 +290,7 @@ export class Rit {
         return 'landt';
       }
       // zover weg is niets om op te lopen: hij brengt je naar de dichtstbijzijnde rand
-      const [x0, y0, x1, y1] = this.M.land;
-      v.land(klem(v.x, x0 + 90, x1 - 90), klem(v.z, 90 - y1, -90 - y0));
+      v.land(...this.M.naarLand(v.x, v.z, 90));
       return 'terug';
     }
     if (v.lucht && !this.opHetLand(v.x, v.z)) return 'buiten';
@@ -282,8 +301,7 @@ export class Rit {
     return this.klaar();
   }
   opHetLand(x, z) {
-    const [x0, y0, x1, y1] = this.M.land;
-    return x > x0 + 24 && x < x1 - 14 && -z > y0 + 14 && -z < y1 - 14;
+    return this.M.opLand(x, z, 20);
   }
   /** de dichtstbijzijnde plek waar je kunt lopen; onder een parachute kom je ook midden in het spoor of een sloot neer */
   loopplek(x, z) {
@@ -309,10 +327,9 @@ export class Rit {
     v.U.uBinnen.value = 0;
     for (const k in v.in) v.in[k] = 0;
     if (v.soort === 'parachute') {
-      const [x0, y0, x1, y1] = this.M.land,
-        c = this.vloot.chinook;
+      const c = this.vloot.chinook;
       v.toon(false);
-      S.zet(...this.loopplek(klem(v.x, x0 + 24, x1 - 24), klem(v.z, 24 - y1, -24 - y0)), v.kijk);
+      S.zet(...this.loopplek(...this.M.naarLand(v.x, v.z, 24)), v.kijk);
       c.doel = null;
       if (!c.staat) c.land(S.x, S.z);
       this.opUit?.(v);
@@ -337,8 +354,13 @@ export class Rit {
   invoer(dt) {
     const { v, S, pad: p, duim: d } = this,
       t = S.t,
-      i = v.in,
-      as = (a, b) => (t[a] || 0) - (t[b] || 0),
+      i = v.in;
+    if (this.zelf) {
+      Object.assign(i, this.zelf(v), { tempo: null });
+      if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
+      return;
+    }
+    const as = (a, b) => (t[a] || 0) - (t[b] || 0),
       x = klem(as('r', 'l') + as('dr', 'dl') + S.joy[0] + (p?.lx || 0), -1, 1),
       y = klem(as('v', 'a') - S.joy[1] - (p?.ly || 0), -1, 1);
     if (v.lucht) {
@@ -347,17 +369,21 @@ export class Rit {
       i.z = klem(as('e', 'q') + (p?.rb || 0) - (p?.lb || 0), -1, 1);
       i.h = klem((t.op || 0) - (t.snel || 0) + d.op - d.neer + (p?.rt || 0) - (p?.lt || 0), -1, 1);
     } else {
-      const g = klem((t.v || 0) - (S.joy[1] < 0 ? S.joy[1] * 1.15 : 0) + (p?.rt || 0), 0, 1),
+      // met een duim op een pedaal is de joystick alleen om te sturen
+      const joy = d.gas || d.rem ? 0 : S.joy[1],
+        g = klem((t.v || 0) - (joy < 0 ? joy * 1.15 : 0) + (p?.rt || 0) + (d.gas || 0), 0, 1),
         // een klein stukje naar achter is nog sturen, daarna rem je zo hard als je trekt
-        r = klem((t.a || 0) + Math.max(0, S.joy[1] - 0.2) * 1.4 + (p?.lt || 0), 0, 1);
+        r = klem((t.a || 0) + Math.max(0, joy - 0.2) * 1.4 + (p?.lt || 0) + (d.rem || 0), 0, 1);
       // toetsen zijn aan of uit; een klein beetje inloop maakt sturen rustig
-      i.stuur += klem(x - i.stuur, -dt * 5, dt * 5);
+      i.stuur = inloop(i.stuur, x, dt);
       i.gas = this.uit ? 0 : g;
       i.rem = this.uit ? 1 : r;
       i.hand = t.op || d.hand || p?.b ? 1 : 0;
       i.turbo = t.snel || d.turbo || p?.a ? 1 : 0;
       // bij het aftellen van een race sta je nog op de rem
       if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
+      i.tempo = null;
+      if (v.soort === 'auto' && !this.uit) this.tempo?.stuur(i, v, dt);
     }
     if (p && (p.rx || p.ry)) this.R.draai(-p.rx * dt * 2.4, -p.ry * dt * 1.7);
   }

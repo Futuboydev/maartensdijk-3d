@@ -6,18 +6,18 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
   AFTEL = 3,
   NAAST = 11, // zo ver van de baan telt het niet meer als meerijden
+  TOETER = [0.7, 7], // na zoveel seconden achter jou toetert er een, en daarna even niemand
   TERUG = 2.6; // na zoveel seconden naast de baan of vast word je teruggezet
 export const SCHANS = { lang: 8, breed: 3, hoog: 1.5 };
 /** de auto tijdens een race: meer grip en trek, en de handrem laat je glijden zonder veel vaart te verliezen */
 export const RACEAUTO = {
+  soepel: true, // rijdt met raceauto.js
+  durf: 1.12, // met rijhulp zoveel harder door de bocht dan de tegenstanders durven
   top: 62,
   trek: [11.5, 10, 8.2, 6.6, 5.2, 4],
-  greep: { weg: 15, los: 9, gras: 7 },
-  stroef: { weg: 0.14, los: 0.7, gras: 1.1 },
-  handrem: 1.6,
-  // een paaltje raken kost vaart, maar je schampt erlangs in plaats van stil te staan
+  greep: { weg: 24, los: 17, gras: 15 },
+  stroef: { weg: 0.14, los: 0.9, gras: 1.8 },
   schuin: 0.1,
-  klap: 0.15,
 };
 /** de trekker is opgevoerd, anders duurt een parcours te lang */
 export const RACETREKKER = {
@@ -40,6 +40,7 @@ export class Race {
     Object.assign(this, { op, vast, beeld, dek, verkeer });
     this.V = []; // het verkeer waar de tegenstanders omheen moeten
     this.fase = 'uit'; // uit, aftellen, race
+    this.mild = false; // kinderstand: wie voor je ligt, wacht een beetje op je
     this.banen = [];
     this.L = [];
   }
@@ -60,6 +61,7 @@ export class Race {
     this.samen = samen;
     this.wie = wie;
     this.V = [];
+    this.toeterT = 0;
     this.ronden = wat.ronden;
     this.schansen = wat.schans.map(([deel, kant]) => {
       const s = deel * B.lang,
@@ -200,6 +202,51 @@ export class Race {
     this.rangorde();
     this.beeld?.tik(dt, this, auto);
   }
+  /**
+   * rijhulp voor deze plek: grens = zo hard kun je hier met de bocht die eraan komt, stuur = de kant van de baan op (1 is
+   * rechts). Je rijdt nog steeds zelf: de hulp remt op tijd en geeft het stuur een duwtje.
+   */
+  hulp({ x, z, kijk, v }) {
+    const { B, jij } = this;
+    if (this.fase !== 'race' || jij.naast) return null;
+    const hier = B.op(jij.s),
+      straks = B.op(jij.s + v * 0.3),
+      ver = jij.s + 6 + v * 0.3,
+      d = B.op(ver),
+      // blijf aan de kant waar je zelf rijdt, maar wel op de weg
+      p = B.op(ver, klem(B.wat.a27 ? jij.o : jij.o * 0.5 + d.o * 0.5, d.links, d.rechts)),
+      e = Math.atan2(-(p.x - x), -(p.z - z)) - kijk;
+    return {
+      grens: Math.min(hier.v, straks.v) * 1.02,
+      stuur: klem(Math.atan2(Math.sin(e), Math.cos(e)) * -3, -1, 1),
+    };
+  }
+  /**
+   * voor raceauto.js: waar de baan heen gaat, hoe ver je uit het midden zit (o), hoe hard je hooguit naar links en naar rechts mag
+   * om binnen de randen te blijven (m/s), en in = naar het midden toe
+   */
+  leid() {
+    if (this.fase !== 'race') return null;
+    const { B, jij } = this,
+      { o } = jij,
+      v = Math.max(jij.v, 6),
+      hier = B.op(jij.s),
+      q = B.op(jij.s + v * 0.1);
+    let links = -99,
+      rechts = 99;
+    // een versmalling zie je zo op tijd aankomen
+    for (const t of [0.25, 0.4, 0.6, 0.85, 1.15]) {
+      const r = B.op(jij.s + v * t);
+      // een handbreed van de rand af, als de ruimte er is
+      const ruim = klem((r.rechts - r.links - 0.4) / 2, 0, 0.3);
+      links = Math.max(links, (r.links + ruim - o) / t);
+      rechts = Math.min(rechts, (r.rechts - ruim - o) / t);
+    }
+    if (links > rechts) links = rechts = (links + rechts) / 2;
+    const k = Math.sign((hier.links + hier.rechts) / 2 - o) || 1,
+      naast = o < hier.links - 0.2 || o > hier.rechts + 0.2;
+    return { dx: q.dx, dz: q.dz, krom: q.krom, o, links, rechts, naast, in: [-hier.dz * k, hier.dx * k] };
+  }
   /** zo ver ben je, voor de anderen */
   get ver() {
     return this.jij.s;
@@ -278,13 +325,15 @@ export class Race {
     const weg = Math.hypot(auto.x - (jij.x ?? auto.x - 9), auto.z - (jij.z ?? auto.z));
     jij.x = auto.x;
     jij.z = auto.z;
-    jij.stil = weg < 1.2 * dt && auto.gas ? jij.stil + dt : Math.max(0, jij.stil - dt * 2);
+    jij.gang = (jij.gang ?? 9) + (weg / Math.max(dt, 1e-3) - (jij.gang ?? 9)) * naar(dt, 8);
+    const vast = this.wie.vast ? jij.gang < 2.5 : weg < 1.2 * dt;
+    jij.stil = vast && auto.gas ? jij.stil + dt : Math.max(0, jij.stil - dt * 2);
     jij.om = mee < -0.3 && auto.v > 3 ? jij.om + dt : 0;
     if (jij.om > 1.2) {
       jij.om = -2;
       this.op.verkeerd?.();
     }
-    if (jij.naast > TERUG || jij.stil > TERUG) {
+    if (jij.naast > TERUG || jij.stil > (this.wie.vast || TERUG)) {
       jij.naast = jij.stil = 0;
       this.op.terug?.(this.vrij(jij.s));
     }
@@ -310,7 +359,7 @@ export class Race {
       q = B.op(a.s);
     // wie ver voor ligt doet het rustiger aan, wie achterop raakt zet aan
     const gat = a.s - jij.s,
-      band = klem(1 - gat / 900, 0.86, 1.12);
+      band = this.mild ? klem(0.92 - gat / 200, 0.6, 1) : klem(1 - gat / 900, 0.86, 1.12);
     let wil = q.v * a.kunde * band,
       o = q.o + a.baan;
     if (a.klaar) wil = B.rond ? 14 : klem((B.lang - 8 - a.s) * 0.6, 0, 20);
@@ -322,6 +371,12 @@ export class Race {
       const d = b.s - a.s - (b.half ? b.half - lang / 2 : 0);
       if (d <= 0.5 || d > 9 + a.v * 0.9 || Math.abs(b.o - a.o) > naast) continue;
       if (!voor || d < voor.d) voor = { d, b };
+    }
+    // jij rijdt in de weg
+    a.wacht = voor?.b === jij && voor.d < 8 + a.v * 0.3 && jij.v < wil - 2 && a.v > 3 ? (a.wacht || 0) + dt : 0;
+    if (a.wacht > TOETER[0] && this.tijd > this.toeterT) {
+      this.toeterT = this.tijd + TOETER[1];
+      a.toetert = this.tijd + 0.5;
     }
     if (voor && voor.b.v < wil) {
       const { b, d } = voor,

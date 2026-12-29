@@ -68,7 +68,7 @@ def haal(west, noord, maat, rand):
 class Dingen:
     """D = bronnen/buiten.json.gz; weg en huis = kaarten met fijn beeldpunten per meter"""
 
-    def __init__(self, D, weg, huis, fijn, west, noord, rand, fout, water):
+    def __init__(self, D, weg, huis, fijn, west, noord, rand, fout, water, bekend=()):
         self.fijn, self.west, self.noord = fijn, west, noord
         self.rng = np.random.default_rng(23)
         self.vrij = cv2.distanceTransform(1 - ((weg | huis) > 0).astype(np.uint8), cv2.DIST_L2, 5) / fijn
@@ -92,7 +92,7 @@ class Dingen:
                 self.landhek(np.array(q[2]) / 100)
             elif q[0] in PAAL.values():
                 self.paal(q[0], q[1] / 100, q[2] / 100)
-        self.namen = buitennamen.Namen(D, self, rand, fout)
+        self.namen = buitennamen.Namen(D, self, rand, fout, bekend)
 
     def ruimte(self, x, y):
         """meters tot de dichtstbijzijnde weg of muur, 0 als je erop staat"""
@@ -252,7 +252,7 @@ class Dingen:
             for x, y, *_ in self.lamp + self.bord + self.paaltje + self.namen.naam + self.namen.kom:
                 m[int((self.noord - y) * f), int((x - self.west) * f)] = 1
 
-    def schrijf(self):
+    def schrijf(self, bestand="buiten_ding.json"):
         """lamp, bord en paaltje: [x, y in dm, draaiing in 256sten, soort, ...]; heg: [x, y, x, y in dm, hoog, dik in cm, ...]
 
         naambord en kombord: hetzelfde met het nummer van de tekst; namen = de teksten na die van het dorp, / is een rode streep
@@ -267,7 +267,7 @@ class Dingen:
         N = self.namen
         d.update(naambord=rij(N.naam), kombord=rij(N.kom), namen=N.erbij)
         t = json.dumps(d, separators=(",", ":"), ensure_ascii=False)
-        open(SITE + "/buiten_ding.json", "w").write(t)
+        open(f"{SITE}/{bestand}", "w").write(t)
         meters = sum(math.hypot(h[2] - h[0], h[3] - h[1]) for h in self.heg)
         soorten = [sum(h[5] == s for h in self.hek) for s in (RASTER, GAAS, LANDHEK)]
         print("raster, gaas, landhek", *soorten, end=" ")

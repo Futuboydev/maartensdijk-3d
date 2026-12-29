@@ -209,6 +209,8 @@ for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
     r = reeks(x, y)
     if RIJBAAN.contains(Point(x, y)):  # lichtmasten en het portaal, die maakt snelweg.py
         continue
+    if voortuin.binnen(x, y):
+        continue
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue
@@ -233,6 +235,8 @@ for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
         v = int(r.choice([10, 2], p=[0.5, 0.5]))
     zet("boom", x, y, r.uniform(0, 6.28), min(h, 21), v, t)
     nt += 1
+for q in voortuin.losse():
+    zet(*q)
 print("losse bomen", nt, "bomen", len(OBJ["boom"]), "struiken", len(OBJ["struik"]))
 # ---- palen ----
 for (pl,), t, c in bgt["paal"]:

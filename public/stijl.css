@@ -81,9 +81,15 @@ button {
 /* plaatsnaambord */
 #begin {
   position: fixed;
-  left: var(--rand);
-  bottom: max(26px, env(safe-area-inset-bottom));
-  width: min(470px, calc(100vw - 2 * var(--rand)));
+  left: 0;
+  bottom: 0;
+  width: min(506px, 100%);
+  max-height: 100vh;
+  max-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(26px, env(safe-area-inset-bottom)) var(--rand);
+  overflow-y: auto;
+  scroll-padding: 10px;
 }
 .kom {
   display: inline-block;
@@ -177,7 +183,7 @@ button {
 .wijzer.groot {
   padding: 16px 52px 13px 22px;
   font-size: 22px;
-  min-width: 270px;
+  min-width: min(270px, 100%);
 }
 .wijzer.groot:hover:not(:disabled)::after,
 .wijzer.groot:active::after {
@@ -240,7 +246,7 @@ button {
   border-radius: 3px;
   margin-top: 14px;
   overflow: hidden;
-  width: 270px;
+  width: min(270px, 100%);
 }
 .laadlijn i {
   display: block;
@@ -356,7 +362,7 @@ button {
   align-items: baseline;
   gap: 6px;
 }
-#meter p + p {
+#meter p ~ p {
   background: var(--bord);
   color: var(--wit);
 }
@@ -371,6 +377,22 @@ button {
 #meter small {
   font-size: 15px;
   font-weight: 600;
+}
+/* laadstand en de volgende stap van de baalmissie blijven samen, ook op een kleine telefoon */
+#meter :is(#m_baalvak, #m_maisvak) {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+  row-gap: 3px;
+}
+#meter :is(#m_baalvak, #m_maisvak)[hidden] {
+  display: none;
+}
+#meter :is(#m_baalvak, #m_maisvak) .baalmissie {
+  grid-column: 1 / -1;
+  max-width: 22ch;
+  font-size: 12px;
+  line-height: 1.2;
 }
 /* er ligt een baal binnen bereik van de kraan */
 #meter p#m_kan {
@@ -429,6 +451,115 @@ button {
     max-width: calc(100vw - 208px);
   }
 }
+/* op het erf: een knop per machine, midden boven */
+#erfvak {
+  position: fixed;
+  left: 50%;
+  top: calc(max(16px, env(safe-area-inset-top)) + 128px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  background: var(--lijn);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  max-width: calc(100vw - 20px);
+}
+#erfvak[hidden] {
+  display: none;
+}
+#erfvak button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 104px;
+  min-width: 0;
+  padding: 9px 4px 7px;
+  background: var(--plaat);
+  color: var(--bord);
+  font-size: 14px;
+  line-height: 1.25;
+  touch-action: manipulation;
+}
+#erfvak svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 26px;
+  height: 26px;
+}
+#erfvak small {
+  color: var(--inkt);
+  font-size: 13px;
+}
+#erfvak kbd {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--inkt);
+}
+#erfvak button:hover {
+  background: var(--wit);
+}
+#erfvak button:focus-visible {
+  outline-offset: -3px;
+}
+#erfvak button[aria-pressed='true'],
+#erfvak button[aria-pressed='true'] :is(small, kbd) {
+  background: var(--bord);
+  color: var(--wit);
+}
+@media (pointer: coarse) {
+  #erfvak kbd {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  #erfvak button {
+    width: 16vw;
+    font-size: 12px;
+  }
+  #erfvak small {
+    font-size: 12px;
+  }
+}
+/* liggend op de telefoon: links, naast de balk met voertuigen */
+@media (max-height: 560px) and (pointer: coarse) {
+  #erfvak {
+    top: calc(max(16px, env(safe-area-inset-top)) + 54px);
+    left: var(--rand);
+    transform: none;
+  }
+  #erfvak button {
+    width: clamp(56px, (100vw - 370px) / 6, 88px);
+    padding: 5px 2px 4px;
+    font-size: 12px;
+  }
+  #erfvak small {
+    font-size: 11.5px;
+  }
+}
+/* de melding komt onder de knoppen van het erf, en staand schuiven die onder het straatnaambord */
+@media (pointer: coarse) {
+  body:has(#erfvak:not([hidden])) #melding {
+    top: calc(max(16px, env(safe-area-inset-top)) + 232px);
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  #erfvak {
+    top: calc(max(16px, env(safe-area-inset-top)) + 152px);
+  }
+}
+@media (pointer: coarse) and (max-height: 560px) {
+  body:has(#erfvak:not([hidden])) #melding {
+    top: calc(max(16px, env(safe-area-inset-top)) + 138px);
+  }
+}
 /* trekker met balenwagen: laden zit het dichtst bij je duim */
 .boert #duim {
   grid-template-columns: 68px 68px;
@@ -442,13 +573,16 @@ button {
 .boert #d_hand {
   order: 3;
 }
+#d_vorm {
+  order: 0;
+}
 #d_los {
   order: 4;
 }
 #d_laad {
   order: 5;
 }
-.balen #d_toet {
+.balen :is(#d_toet, #d_vorm) {
   display: none;
 }
 #d_laad.kan {
@@ -748,7 +882,7 @@ button {
 #vooraf h2 {
   margin-bottom: 6px;
 }
-#vooraf [data-niveau] {
+#vooraf :is([data-niveau], #v_net) {
   background: var(--bord);
   color: var(--wit);
   border-radius: 8px;
@@ -786,14 +920,14 @@ button {
     right: calc(max(22px, env(safe-area-inset-right)) + 105px);
   }
 }
-:is(#schop, #pass, #hoog, #truc, #veldje, #herhaling, #stand, #roep, #vooraf, #einde, #kracht)[hidden] {
+:is(#schop, #pass, #hoog, #truc, #veldje, #herhaling, #stand, #roep, #vooraf, #einde, #kracht, #v_net)[hidden] {
   display: none;
 }
 /* ringenspel en race: de stand bovenaan, en de vensters om te kiezen en voor de uitslag */
-:is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar) {
+:is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar, #d_vorm) {
   display: none !important;
 }
-:is(#ringstand, #racestand) {
+:is(#ringstand, #racestand, #treinstand, #reisstand) {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
   left: 50%;
@@ -808,13 +942,13 @@ button {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-:is(#ringstand, #racestand)[hidden] {
+:is(#ringstand, #racestand, #treinstand, #reisstand)[hidden] {
   display: none;
 }
-:is(#ringstand, #racestand) > * {
+:is(#ringstand, #racestand, #treinstand, #reisstand) > * {
   padding: 10px 14px 7px;
 }
-:is(#ringstand, #racestand) .haast {
+:is(#ringstand, #racestand, #treinstand, #reisstand) .haast {
   background: var(--rood);
   color: var(--wit);
 }
@@ -824,7 +958,7 @@ button {
   font-weight: 650;
 }
 @media (max-width: 480px) {
-  :is(#ringstand, #racestand) > * {
+  :is(#ringstand, #racestand, #treinstand, #reisstand) > * {
     padding-inline: 9px;
     font-size: 15px;
   }
@@ -861,7 +995,7 @@ button {
   background: var(--bord);
   color: var(--wit);
 }
-:is(#rk_lijst, #ck_lijst) {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) {
   list-style: none;
   margin: 14px 0 0;
   padding: 0;
@@ -869,7 +1003,7 @@ button {
   grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 10px;
 }
-:is(#rk_lijst, #ck_lijst) button {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) button {
   width: 100%;
   height: 100%;
   min-height: 66px;
@@ -882,37 +1016,37 @@ button {
   border-radius: 8px;
   padding: 10px 12px 7px;
 }
-:is(#rk_lijst, #ck_lijst) button:hover:enabled {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) button:hover:enabled {
   background: #dfeaf3;
 }
-:is(#rk_lijst, #ck_lijst) button:disabled {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) button:disabled {
   background: #e4e9eb;
   color: var(--grijs);
   cursor: default;
 }
-:is(#rk_lijst, #ck_lijst) b {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) b {
   grid-row: span 3;
   align-self: center;
   font-size: 25px;
   color: var(--bord);
 }
-:is(#rk_lijst, #ck_lijst) :disabled b {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) :disabled b {
   color: var(--grijs);
 }
-:is(#rk_lijst, #ck_lijst) .naam {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) .naam {
   font-weight: 700;
 }
-:is(#rk_lijst, #ck_lijst) :is(small, .slot) {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) :is(small, .slot) {
   font-size: 14.5px;
   color: var(--grijs);
 }
-:is(#ringuit, #raceuit) {
+:is(#ringuit, #raceuit, #treinuit) {
   text-align: center;
 }
-:is(#ringuit, #raceuit)[open] {
+:is(#ringuit, #raceuit, #treinuit)[open] {
   width: min(440px, calc(100vw - 24px));
 }
-:is(#ru_ster, #cu_ster) {
+:is(#ru_ster, #cu_ster, #tn_ster) {
   font-size: 46px;
   line-height: 1;
 }
@@ -920,29 +1054,54 @@ button {
   font-size: 25px;
   font-weight: 750;
 }
-:is(#ringuit, #raceuit) .rij {
+:is(#ringuit, #raceuit, #treinuit) .rij {
   justify-content: center;
   margin-top: 18px;
 }
-:is(#ringuit, #raceuit) .rij button {
+:is(#ringuit, #raceuit, #treinuit) .rij button {
   border-radius: 8px;
   padding: 12px 16px 9px;
   font-weight: 650;
   background: #e0e6e9;
 }
-:is(#ringuit, #raceuit) .rij :is(#ru_verder, #ru_verder[hidden] + #ru_weer, #cu_verder, #cu_verder[hidden] + #cu_weer) {
+:is(#ringuit, #raceuit, #treinuit)
+  .rij
+  :is(#tn_ander, #ru_verder, #ru_verder[hidden] + #ru_weer, #cu_verder, #cu_verder[hidden] + #cu_weer) {
   background: var(--bord);
   color: var(--wit);
 }
-:is(#ringuit, #raceuit) [hidden] {
+:is(#ringuit, #raceuit, #treinuit) [hidden] {
   display: none;
 }
-#racestand [hidden] {
+:is(#racestand, #ringstand, #treinstand, #reisstand) [hidden] {
   display: none;
 }
-#ck_plaats {
+:is(#ck_plaats, #rg_plaats, #tr_snel, #rs_snel) {
   background: var(--bord);
   color: var(--wit);
+}
+/* kinderstand: een grote aanwijzing, en geen knoppen die je niet nodig hebt */
+#ck_gas {
+  position: fixed;
+  left: 50%;
+  bottom: max(13vh, 88px);
+  translate: -50%;
+  margin: 0;
+  padding: 16px 28px 13px;
+  border-radius: 14px;
+  background: var(--bord);
+  color: var(--wit);
+  font-size: clamp(20px, 3.4vw, 34px);
+  font-weight: 750;
+  text-align: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+  box-shadow: 0 5px 16px #0c1f2e4d;
+}
+#ck_gas[hidden],
+.kindrace :is(#duim, #pedalen, #joy, #d_op, #d_neer, #k_race) {
+  display: none !important;
 }
 /* de turbo: een balk naast de snelheid */
 #meter #m_turbovak {
@@ -962,12 +1121,227 @@ button {
 #m_turbo.aan {
   background-image: linear-gradient(#ffd166, #ffd166);
 }
+/* de snelheidsregeling van de auto: een verkeersbord met de doelsnelheid, en daarnaast lager en hoger */
+#m_tempo {
+  display: flex;
+  background: var(--plaat);
+  border-left: 1px solid var(--lijn);
+}
+#m_tempo[hidden] {
+  display: none;
+}
+#m_tempo button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  color: var(--bord);
+  font-size: 26px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+#m_tempo button[hidden] {
+  display: none;
+}
+#m_tempo button:hover {
+  background: var(--wit);
+}
+#m_tempo button:focus-visible {
+  outline-offset: -3px;
+}
+#m_tempo button:disabled {
+  color: #9aa7b0;
+  cursor: default;
+}
+#m_tempo #t_stand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 4px;
+  min-width: 122px;
+  font-size: 17px;
+  text-align: left;
+}
+#t_stand > span {
+  display: grid;
+  line-height: 1.12;
+  padding-top: 3px;
+}
+#meter #t_stand small {
+  font-size: 13px;
+  color: var(--grijs);
+  white-space: pre;
+}
+#t_stand .bord {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding-top: 3px;
+  font-style: normal;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111;
+  background: var(--wit);
+  border-radius: 50%;
+}
+/* een snelheidslimiet, een adviessnelheid en het einde van alle verboden */
+#t_stand .bord.dorp {
+  border: 5px solid #c4161c;
+}
+#t_stand .bord.stap {
+  color: var(--wit);
+  background: var(--bord);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 2px var(--bord),
+    inset 0 0 0 3.5px var(--wit);
+}
+#t_stand .bord.vrij {
+  border: 1.5px solid #8b979f;
+  background: linear-gradient(
+      135deg,
+      transparent 39%,
+      #333 40% 43%,
+      transparent 44% 47%,
+      #333 48% 51%,
+      transparent 52% 55%,
+      #333 56% 59%,
+      transparent 60%
+    )
+    var(--wit);
+}
+/* gas en rem onder je rechterduim: hoe hoger je duim, hoe dieper het pedaal */
+#pedalen {
+  --gas: min(156px, 38vh);
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+#pedalen[hidden] {
+  display: none;
+}
+#pedalen button {
+  position: relative;
+  width: 74px;
+  height: calc(var(--gas) * 0.74);
+  border-radius: 14px;
+  overflow: hidden;
+  background: repeating-linear-gradient(#00518f17 0 3px, transparent 3px 15px) #f3f5f6e0;
+  color: var(--bord);
+  font-size: 17px;
+  font-weight: 750;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  touch-action: none;
+}
+#pedalen #p_gas {
+  height: var(--gas);
+}
+#pedalen i {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--in, 0) * 100%);
+  background: var(--bord);
+  opacity: 0.42;
+}
+#pedalen #p_rem i {
+  background: var(--rood);
+}
+#pedalen span {
+  position: absolute;
+  inset: auto 0 9px;
+}
+#pedalen .in {
+  box-shadow:
+    0 0 0 3px var(--wit),
+    0 5px 16px #0c1f2e40;
+}
+@media (pointer: coarse) {
+  .pedaal #mini {
+    right: calc(max(16px, env(safe-area-inset-right)) + 172px);
+  }
+  .pedaal #duim {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + min(156px, 38vh) + 12px);
+    grid-auto-flow: column;
+    gap: 10px;
+  }
+  .pedaal #duim button {
+    width: 58px;
+    height: 58px;
+  }
+  .pedaal #duim svg {
+    width: 29px;
+    height: 29px;
+  }
+}
+/* kleine telefoon liggend: de turbo smaller, anders schuift de teller onder het kaartje */
+@media (pointer: coarse) and (max-width: 740px) and (orientation: landscape) {
+  .pedaal #m_turbovak small {
+    display: none;
+  }
+  .pedaal #m_turbo {
+    width: 56px;
+  }
+}
+/* staand is er naast de pedalen alleen plek voor de teller: het bord eronder, het kaartje erboven */
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  .pedaal #meter {
+    flex-direction: column;
+  }
+  .pedaal #m_tempo {
+    border: 0;
+    border-top: 1px solid var(--lijn);
+    height: 50px;
+  }
+  .pedaal #m_tempo #t_stand {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+  }
+  .pedaal #m_tempo button:not(#t_stand) {
+    min-width: 44px;
+  }
+  .pedaal #m_tempo:has(#t_min:not([hidden])) #t_stand > span {
+    display: none;
+  }
+  .pedaal #mini {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 168px);
+  }
+  .pedaal #duim {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 292px);
+    grid-auto-flow: row;
+  }
+  .pedaal #rijhulp {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 122px);
+    max-width: calc(100vw - 160px);
+  }
+}
 /* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
 .kerk #vervoer,
+.toren #vervoer,
+.treint :is(#vervoer, #k_foto, #straat, #schop),
 .kerk #k_foto,
 .orgelt :is(#straat, #mini, #gids, #joy) {
   display: none !important;
 }
+#k_koffie,
+#k_schuur,
+#k_stal,
+#k_klas,
+#k_sporthal,
+#k_toren,
+#k_brandweer,
+#k_maarten,
+#k_kantine,
+#k_grap,
+#k_trein,
+#k_reis,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -981,6 +1355,18 @@ button {
   font-weight: 700;
   box-shadow: 0 6px 18px #0c1f2e66;
 }
+#k_koffie kbd,
+#k_schuur kbd,
+#k_stal kbd,
+#k_klas kbd,
+#k_sporthal kbd,
+#k_toren kbd,
+#k_brandweer kbd,
+#k_maarten kbd,
+#k_kantine kbd,
+#k_grap kbd,
+#k_trein kbd,
+#k_reis kbd,
 #k_orgel kbd {
   font: inherit;
   opacity: 0.75;
@@ -1096,7 +1482,23 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, .klavier) kbd {
+  :is(
+      #k_orgel,
+      #k_koffie,
+      #k_schuur,
+      #k_stal,
+      #k_klas,
+      #k_sporthal,
+      #k_toren,
+      #k_brandweer,
+      #k_maarten,
+      #k_kantine,
+      #k_grap,
+      #k_trein,
+      #k_reis,
+      .klavier
+    )
+    kbd {
     display: none;
   }
 }
@@ -1111,7 +1513,110 @@ button {
     font-size: 14px;
   }
 }
-:is(#orgel, #k_orgel)[hidden] {
+/* boven de tekst */
+#k_koffie,
+#k_schuur,
+#k_stal,
+#k_klas,
+#k_sporthal,
+#k_toren,
+#k_brandweer,
+#k_maarten,
+#k_kantine,
+#k_grap {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
+}
+/* hoe hard je gooit: groen in het midden is raak */
+#worpmeter {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 164px);
+  translate: -50%;
+  width: min(320px, 60vw);
+  height: 20px;
+  border: 3px solid var(--wit);
+  border-radius: 8px;
+  background: linear-gradient(90deg, #c8371f 0 22%, #f0b323 36% 38%, #2fa34a 42% 58%, #f0b323 62% 64%, #c8371f 78%);
+  box-shadow: 0 6px 18px #0c1f2e66;
+}
+#worpmeter i {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--wit);
+  box-shadow: 0 0 0 2px #0c1f2e;
+}
+/* de stand bij het tafelvoetbal: blauw ben jij */
+#tafelstand {
+  position: fixed;
+  left: 50%;
+  top: calc(max(12px, env(safe-area-inset-top)) + 4px);
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 8px 6px 18px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #1b4fa8 0 8px, var(--bord) 8px);
+  color: var(--wit);
+  box-shadow: 0 6px 18px #0c1f2e66;
+}
+#tafelstand output {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#tafelstand button {
+  min-height: 44px;
+  padding: 8px 14px 6px;
+  font-size: 16px;
+}
+#tafelstand kbd {
+  font: inherit;
+  opacity: 0.75;
+}
+@media (pointer: coarse) {
+  #tafelstand kbd {
+    display: none;
+  }
+}
+/* op een smal scherm onder de knoppen */
+@media (max-width: 720px) {
+  #tafelstand {
+    top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+  }
+}
+/* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
+@media (pointer: coarse) {
+  :is(#k_stal, #k_klas, #k_sporthal, #k_toren, #k_brandweer, #k_maarten, #k_kantine) {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
+  }
+  #worpmeter {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px);
+  }
+}
+:is(
+  #orgel,
+  #k_orgel,
+  #k_koffie,
+  #k_schuur,
+  #k_stal,
+  #k_klas,
+  #k_sporthal,
+  #k_toren,
+  #k_brandweer,
+  #k_maarten,
+  #k_kantine,
+  #k_grap,
+  #k_trein,
+  #k_reis,
+  #worpmeter,
+  #tafelstand
+)[hidden] {
   display: none;
 }
 /* de film vanaf het startscherm */
@@ -1484,7 +1989,7 @@ h3 {
   top: 0;
   transform-origin: 0 0;
 }
-#kaartland {
+.kaartland {
   position: absolute;
   pointer-events: none;
 }
@@ -1639,6 +2144,113 @@ h3 {
   border-radius: 12px;
   padding: 18px 22px 20px;
 }
+#munda,
+#shop {
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  margin: auto;
+  border-radius: 12px;
+  padding: 18px 22px 20px;
+}
+#munda > * + *,
+#shop > * + * {
+  margin-top: 14px;
+}
+#mundasaldo,
+#shopgeld {
+  color: var(--bord);
+  font-size: 19px;
+  font-weight: 700;
+}
+#shopbericht:empty {
+  display: none;
+}
+#shopbericht {
+  font-weight: 650;
+}
+#mundalijst,
+#shoplijst {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));
+  gap: 8px;
+}
+.shopitem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--bord);
+  color: var(--wit);
+  text-align: left;
+}
+.shopitem:not(:disabled):hover {
+  background: var(--diep);
+}
+.shopitem:disabled {
+  color: var(--grijs);
+  background: #e0e6e9;
+  opacity: 1;
+  cursor: default;
+}
+.shopitem span {
+  font-weight: 650;
+  text-align: right;
+}
+.shopitem.eigen {
+  color: #15583b;
+  background: #d7ecdf;
+  opacity: 1;
+}
+#shopinhoud > * + *,
+#shopvraag .rij {
+  margin-top: 12px;
+}
+#shopinhoud p {
+  color: var(--grijs);
+}
+#shopmissies {
+  padding: 0;
+  list-style: none;
+}
+#shopmissies li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--lijn);
+}
+#shopmissies b {
+  color: var(--bord);
+  font-variant-numeric: tabular-nums;
+}
+#shopvraag button {
+  min-height: 44px;
+  background: #e0e6e9;
+}
+#shopvraag #shopja {
+  color: var(--wit);
+  background: var(--bord);
+}
+.tekoop {
+  position: relative;
+}
+.tekoop::after {
+  content: '€';
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 15px;
+  line-height: 16px;
+  font-size: 13px;
+  border-radius: 50%;
+  color: var(--wit);
+  background: var(--bord);
+}
 #menu > * + * {
   margin-top: 18px;
 }
@@ -1782,7 +2394,8 @@ summary {
 .over a {
   color: var(--bord);
 }
-@media (max-width: 1080px) {
+/* onder deze breedte schuiven de knoppen over het straatnaambord */
+@media (max-width: 1260px) {
   #boven {
     flex-direction: column;
     align-items: flex-end;
@@ -1824,16 +2437,6 @@ summary {
   .straatbord {
     top: calc(max(16px, env(safe-area-inset-top)) + 110px);
     max-width: calc(100vw - 32px);
-  }
-  #anders {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  #anders .kaal {
-    grid-template-columns: auto 1fr;
-    justify-items: start;
-    align-items: center;
-    gap: 9px;
-    padding: 9px 13px 7px;
   }
   #gids {
     top: calc(max(16px, env(safe-area-inset-top)) + 108px);
@@ -1883,20 +2486,96 @@ summary {
     padding-left: 12px;
   }
 }
+@media (max-width: 760px), (max-height: 560px) {
+  #begin {
+    /* Houd bovenaan ruimte vrij voor de vaste taalknop. */
+    padding-top: calc(max(16px, env(safe-area-inset-top)) + 54px);
+  }
+  #anders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #anders .kaal {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px 8px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+}
+/* Op lage schermen delen het bord en de taalknop de eerste rij. */
+@media (max-width: 350px), (max-width: 760px) and (max-height: 760px), (max-height: 560px) {
+  #begin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+  }
+  .kom {
+    order: -2;
+    padding: 5px;
+  }
+  .kom span,
+  .kom small {
+    padding-inline: 12px;
+  }
+  .kom span {
+    padding-top: 8px;
+    font-size: clamp(20px, 6.6vw, 29px);
+  }
+  .kom small {
+    padding-block: 4px 6px;
+    font-size: 15px;
+  }
+  #taalknop {
+    position: static;
+    order: -1;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .uitleg,
+  .keuze,
+  .laadlijn,
+  .toetsen {
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+  .uitleg,
+  .toetsen {
+    padding: 9px 12px 7px;
+    font-size: 15px;
+  }
+  .wijzer.groot {
+    min-width: 0;
+    padding: 13px 38px 10px 15px;
+    font-size: 19px;
+  }
+}
 @media (max-height: 560px) {
   .uitleg {
     display: none;
   }
-  .kom span {
-    padding-top: 12px;
-    font-size: 36px;
-  }
-  .toetsen {
-    margin-top: 8px;
-  }
   #mini {
     width: 104px;
     height: 104px;
+  }
+}
+/* Liggend past de wegwijzer tussen het bord en de taalknop. */
+@media (min-width: 480px) and (max-height: 560px) {
+  #begin {
+    width: min(720px, 100%);
+  }
+  .keuze {
+    display: contents;
+  }
+  #loop {
+    order: -1;
+  }
+  #anders {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   }
 }
 /* telefoon en tablet: onderin zitten je duimen, dus meldingen bovenaan */
@@ -2055,7 +2734,7 @@ summary {
     display: none;
   }
 }
-#ck_samen {
+.metkamer {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2063,22 +2742,22 @@ summary {
   margin-top: 6px;
   font-weight: 650;
 }
-#ck_samen[hidden] {
+.metkamer[hidden] {
   display: none;
 }
-#ck_samen input {
+.metkamer input {
   width: 21px;
   height: 21px;
   accent-color: var(--bord);
 }
-#cu_samen {
+.kameruitslag {
   display: grid;
   gap: 5px;
   margin-top: 12px;
   padding: 0;
   list-style: none;
 }
-#cu_samen li {
+.kameruitslag li {
   display: flex;
   justify-content: space-between;
   padding: 9px 13px 6px;
@@ -2236,4 +2915,33 @@ summary {
 }
 #samen [hidden] {
   display: none;
+}
+/* de trein: snelheid, afstand, tijd en drie knoppen op een rij */
+:is(#treinstand, #reisstand) {
+  left: max(16px, env(safe-area-inset-left));
+  translate: none;
+}
+:is(#treinstand, #reisstand) button {
+  border-left: 1px solid #0c1f2e24;
+  font-weight: 650;
+}
+:is(#tr_stop, #rs_stop):is(button) {
+  background: var(--bord);
+  color: var(--wit);
+}
+:is(#treinstand, #reisstand) :is(b, span) {
+  min-width: 74px;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  :is(#treinstand, #reisstand) {
+    top: calc(max(16px, env(safe-area-inset-top)) + 62px);
+  }
+  :is(#treinstand, #reisstand) > * {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  :is(#treinstand, #reisstand) :is(b, span) {
+    min-width: 54px;
+  }
 }

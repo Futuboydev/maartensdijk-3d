@@ -5,11 +5,14 @@ import { laadModel } from './voertuig.js';
 import { Balenwagen, NR } from './balenwagen.js';
 import { Baalbeeld } from './baalbeeld.js';
 import { inStappen, LANGSTE } from './stappen.js';
+import { losKlaar, opslagplek, opslagvak, OPSLAG } from './baalopslag.js';
+import { naarDorp, naarSchuur, KIJK } from './schuur.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   G = 9.81,
   STAP = 1 / 120,
   STROEF = { vloer: 0.1, grond: 0.19, zij: 0.7 }, // rollen over de planken, over het land, en opzij schuiven
+  ERBIJ = 32, // zoveel balen van de pers kunnen er liggen; daarna wordt de oudste opnieuw gebruikt
   HOOG = 1.35, // zoveel tilt de kraan een baal op voordat hij opzij draait
   UITROL = 0.9, // wie zo langzaam rijdt, staat zo stil: dan wacht de kraan even
   NUMMER = { ligt: 0, rolt: 19, vloer: 19, kar: NR.wagen, klauw: NR.klauw }; // voor de bewegingsvector
@@ -46,8 +49,10 @@ export function overProfiel(P, r, d, grond = 0) {
 }
 
 class Baal {
-  constructor(i, [x, y, graden, laag, stro, groep], maat, grond) {
-    Object.assign(this, { i, maat, groep, stro: !!stro });
+  /** kring = { ik, bezet }: met wie je samen balen haalt, zie samenbalen.js */
+  constructor(i, [x, y, graden, laag, stro, groep], maat, grond, kring) {
+    Object.assign(this, { i, maat, groep, stro: !!stro, kring });
+    this.n = this.van = 0; // hoe vaak hij van zijn plek ging, en door wie het laatst
     this.kijk = (-graden * Math.PI) / 180; // hier rolt hij heen, de as ligt dwars
     this.rol = i * 1.7;
     this.grond = grond;
@@ -58,11 +63,17 @@ class Baal {
     this.vak = -1;
     this.steunt = []; // balen die eronder liggen
     this.draagt = 0; // en hoeveel erop
+    this.val = this.valV = 0; // hoogte boven de grond en vaart omlaag, als hij uit de pers valt
+    this.vers = 0; // zo lang duwt de pers er nog niet tegen
     this.zet('ligt');
   }
   zet(waar) {
+    if (this.waar === 'ligt' && waar !== 'ligt' && waar !== 'ver') {
+      this.n++;
+      this.van = this.kring.ik;
+    }
     this.waar = waar;
-    this.nr = NUMMER[waar];
+    this.nr = NUMMER[waar] ?? 19;
     this.beweegt = waar !== 'ligt';
   }
   /** plek op de grond naar plek in beeld */
@@ -80,12 +91,16 @@ export class Balen {
     this.op = op;
     this.L = [];
     this.wagen = null;
+    this.werktuigen = []; // maaier en hark, hangen soms in plaats van de wagen achter de trekker, zie maaiklus.js
     this.laadt = false; // de kraan gaat door tot er niets meer ligt of de kar vol is
     this.bezig = null; // baal die de kraan nu pakt of vasthoudt
     this.rest = 0;
     this.binnen = 0;
+    this.gebracht = 0; // hoeveel jij er zelf thuisbracht
     this.bereik = 0;
     this.gerold = 0; // hoeveel balen er al van de wagen rolden
+    this.kring = { ik: 0, bezet: new Map() }; // jouw nummer bij samen spelen, en balen waar een ander net naar reikt
+    this.gasten = null; // de wagens van de anderen, zie gastwagen.js
     this.m4 = new T.Matrix4();
     this.schaal = new T.Vector3();
   }
@@ -102,7 +117,7 @@ export class Balen {
         createImageBitmap(beeld, 0, 0, h * 2, h, o),
         createImageBitmap(beeld, h * 2, 0, h, h, o),
       ]);
-    return this.begin(m, trekker, new Baalbeeld(M, m.baal, delen, m.plekken.length));
+    return this.begin(m, trekker, new Baalbeeld(M, m.baal, delen, m.plekken.length + ERBIJ));
   }
   /** alles klaarzetten; beeld tekent de balen. Rekenen gaat ook zonder beeld, zie test/balen.mjs */
   begin(m, trekker, beeld) {
@@ -110,9 +125,8 @@ export class Balen {
     this.m = m;
     this.maat = m.baal;
     this.beeld = beeld;
-    this.L = m.plekken.map((p, i) => new Baal(i, p, m.baal, M.ophoging?.(p[0], -p[1]) || 0));
-    this.stapels();
-    for (const b of this.L) b.leg();
+    this.trekkermodel = trekker;
+    this.leg();
     this.wagen = new Balenwagen(M, m, trekker);
     // wat rolt of op de wagen ligt, hoort bij de schaduw van de wagen
     if (beeld.los) this.wagen.sch.add(beeld.los.o);
@@ -122,6 +136,71 @@ export class Balen {
     this.beeld.schaduw(this.L);
     this.tik(0);
     return this;
+  }
+  /** alle balen op de plek waar ze in het begin liggen */
+  leg() {
+    const { m, M, kring } = this;
+    this.L = m.plekken.map((p, i) => new Baal(i, p, m.baal, M.ophoging?.(p[0], -p[1]) || 0, kring));
+    this.stapels();
+    for (const b of this.L) b.leg();
+  }
+  /** opnieuw beginnen, ook met een lege wagen */
+  opnieuw() {
+    const { wagen: w } = this;
+    this.leg();
+    this.vakken.fill(null);
+    this.bezig = null;
+    this.reikt = this.laadt = w.wilKiep = false;
+    this.gelost = 0;
+    if (!w.kraan.rust) w.kraan.vouw();
+    this.binnen = this.tel();
+    this.beeld.schaduw(this.L);
+  }
+  /** zoveel balen kunnen er hooguit zijn */
+  get meest() {
+    return this.m.plekken.length + ERBIJ;
+  }
+  /** een baal van de pers erbij, met nummer i */
+  erbij(i, x = 0, z = 0) {
+    const b = new Baal(i, [x, -z, 0, 0, 0, 'land'], this.maat, 0, this.kring);
+    b.gemaakt = this.gemaakt = (this.gemaakt || 0) + 1;
+    this.L.push(b);
+    return b;
+  }
+  /** een vrij nummer voor een baal van de pers; iedere speler begint ergens anders te zoeken */
+  nummer() {
+    const van = this.m.plekken.length,
+      op = new Set(this.L.map((b) => b.i));
+    for (let k = 0; k < ERBIJ; k++) {
+      const i = van + ((this.kring.ik * 5 + k) % ERBIJ);
+      if (!op.has(i)) return i;
+    }
+    return -1;
+  }
+  /** er rolt een baal uit de pers: kijk = de richting van de pers, y = hoogte van zijn midden */
+  uitPers(x, z, kijk, y) {
+    const { M, maat } = this,
+      gemaakt = this.L.filter((b) => b.gemaakt),
+      i = this.nummer();
+    let b;
+    if (i >= 0) b = this.erbij(i, x, z);
+    else {
+      // liever een die al bij de schuur ligt
+      const vrij = gemaakt.filter((q) => q.waar === 'ligt' && !q.draagt).sort((p, q) => p.gemaakt - q.gemaakt);
+      b = vrij.find((q) => this.thuis(q)) || vrij[0];
+      if (!b) return;
+      this.los(b);
+    }
+    b.gemaakt = this.gemaakt = (this.gemaakt || 0) + 1;
+    b.grond = M.ophoging?.(x, z) || 0;
+    Object.assign(b, { kijk, laag: 0, opWeg: false, val: Math.max(0, y - b.grond - maat.straal), valV: 0, vers: 1.6 });
+    b.p.set(x, y, z);
+    b.zet('rolt');
+    // naar achteren eruit
+    b.v = [Math.sin(kijk) * 2.3, Math.cos(kijk) * 2.3];
+    b.leg(maat.straal + b.val);
+    this.beeld.schaduw(this.L);
+    return b;
   }
   /** wie ligt er op wie? een baal met iets erop kan niet weg */
   stapels() {
@@ -143,10 +222,16 @@ export class Balen {
   get trekker() {
     return this.wagen?.trekker || null;
   }
-  /** ligt deze baal bij de schuur? */
+  /** Alleen balen die op een opslagplek in de schuur liggen, tellen mee. */
   thuis(b) {
-    const [x, y, r] = this.m.schuur;
-    return b.waar === 'ligt' && Math.hypot(b.p.x - x, b.p.z + y) < r;
+    return b.waar === 'ligt' && opslagvak(b.p.x, b.p.z) >= 0;
+  }
+  get losKlaar() {
+    return losKlaar(this.wagen);
+  }
+  vrijeVakken() {
+    const bezet = new Set(this.L.filter((b) => this.thuis(b)).map((b) => opslagvak(b.p.x, b.p.z)));
+    return OPSLAG.map((_, i) => i).filter((i) => !bezet.has(i));
   }
   /** balen die erheen gebracht zijn; wat al op het erf lag telt niet */
   tel() {
@@ -162,8 +247,9 @@ export class Balen {
     const { wagen: w } = this;
     if (!w?.trekker) return [];
     const uit = [];
+    const bezet = new Set(this.kring.bezet.values());
     for (const b of this.L) {
-      if (b.waar !== 'ligt' || b.draagt) continue;
+      if (b.waar !== 'ligt' || b.draagt || bezet.has(b.i) || this.thuis(b)) continue;
       const d = w.reikt(b.p.x, b.p.z);
       if (d) uit.push([d + 0.8 * Math.abs(hoekje(w.boven(b.p.x, b.p.z, 0, 0).om - w.kraan.p.om)), b]);
     }
@@ -246,6 +332,43 @@ export class Balen {
     for (const q of b.steunt) q.draagt--;
     b.steunt = [];
   }
+  /** een ander heeft deze baal: haal hem uit de kraan of van de wagen */
+  verlies(b) {
+    const w = this.wagen;
+    this.los(b);
+    b.naarSchuur = false;
+    if (this.vakken[b.vak] === b) this.vakken[b.vak] = null;
+    b.vak = -1;
+    if (this.bezig !== b) return;
+    this.bezig = null;
+    this.reikt = this.laadt = false;
+    w.kraan.vouw();
+  }
+  /** stil op de grond, waar hij nu is */
+  neer(b) {
+    b.vak = -1;
+    b.naarSchuur = false;
+    b.laag = b.val = 0;
+    b.v = [0, 0];
+    b.zet('ligt');
+    this.opGrond(b);
+    b.opWeg = this.M.bodem?.(b.p.x, b.p.z) === 1;
+  }
+  opGrond(b, h) {
+    b.grond = this.M.ophoging?.(b.p.x, b.p.z) || 0;
+    b.leg(h);
+  }
+  /** een baal gaat mee met een wagen, op zijn vak of in de klauw */
+  mee(b, w, klauw) {
+    const { m4 } = this;
+    if (klauw) w.greep(m4);
+    else w.vak(b.vak, this.maat.straal, m4);
+    b.nr = klauw ? w.G.nr : w.W.nr;
+    m4.decompose(b.p, b.q, this.schaal);
+    b.q.multiply(QX.setFromAxisAngle(XAS, b.rol));
+    b.grond = this.M.ophoging?.(b.p.x, b.p.z) || 0;
+    b.kijk = w.kijk;
+  }
   /** de wagen rijdt weg terwijl de kraan nog naar een baal reikt */
   breekAf() {
     const b = this.bezig;
@@ -269,7 +392,9 @@ export class Balen {
     if (this.bezig) return this.op.zeg?.('kraan');
     if (!this.aantal) return this.op.zeg?.('leeg');
     if (Math.abs(w.trekker.v) > 0.8) return this.op.zeg?.('stilstaan');
-    if (!this.ruimteAchter()) return this.op.zeg?.('geenplek');
+    this.lostBinnen = this.losKlaar;
+    if (this.lostBinnen && this.vrijeVakken().length < this.aantal) return this.op.zeg?.('schuurvol');
+    if (!this.lostBinnen && !this.ruimteAchter()) return this.op.zeg?.('geenplek');
     w.wilKiep = true;
     w.kraan.vouw();
     this.kiepT = 0;
@@ -328,17 +453,7 @@ export class Balen {
       } else this.rest = 0;
     }
     // wat op de wagen of in de klauw zit, gaat mee
-    const s = this.schaal,
-      { m4 } = this;
-    for (const b of this.L) {
-      if (b.waar === 'kar') w.vak(b.vak, this.maat.straal, m4);
-      else if (b.waar === 'klauw') w.greep(m4);
-      else continue;
-      m4.decompose(b.p, b.q, s);
-      b.q.multiply(QX.setFromAxisAngle(XAS, b.rol));
-      b.grond = this.M.ophoging?.(b.p.x, b.p.z) || 0;
-      b.kijk = w.kijk;
-    }
+    for (const b of this.L) if (b.waar === 'kar' || b.waar === 'klauw') this.mee(b, w, b.waar === 'klauw');
     if ((this.wacht = (this.wacht || 0) - dt) <= 0) {
       this.wacht = 0.15;
       this.bereik = w.trekker && !this.vol && Math.abs(w.v) < 4 ? this.pakbaar().length : 0;
@@ -403,8 +518,30 @@ export class Balen {
           this.vakken[b.vak] = null;
           b.vak = -1;
           b.zet('rolt');
+          b.naarSchuur = this.lostBinnen && this.losKlaar;
           this.gelost = (this.gelost || 0) + 1;
           this.op.geluid?.('plof', klem(0.35 + b.u * 0.2, 0, 1), b.p.x, b.p.z);
+        }
+        continue;
+      }
+      if (this.thuis(b)) continue;
+      if (b.naarSchuur) {
+        // Rol na het kiepen zichtbaar door de ingang; binnen neemt de schuur de baal over.
+        const [l, r] = naarSchuur(b.p.x, b.p.z),
+          stap = 2.4 * h;
+        const [x, z] = naarDorp(l + stap, klem(r, -1.25, 1.25));
+        b.p.x = x;
+        b.p.z = z;
+        b.kijk = KIJK + Math.PI;
+        b.rol += stap / this.maat.straal;
+        b.v = [Math.sin(b.kijk) * 2.4, Math.cos(b.kijk) * 2.4];
+        if (l > 0.6) {
+          const vrij = this.vrijeVakken()[0];
+          const [a, c] = vrij === undefined ? naarDorp(-0.9, klem(r, -1.25, 1.25)) : opslagplek(vrij);
+          b.p.x = a;
+          b.p.z = c;
+          this.neer(b);
+          this.opgeslagen = true;
         }
         continue;
       }
@@ -427,12 +564,23 @@ export class Balen {
     }
     // tegen elkaar
     for (const b of L) {
+      if (this.thuis(b) || b.naarSchuur) continue;
       for (const o of this.L) {
-        if (o === b || o.waar === 'kar' || o.waar === 'klauw' || (o.beweegt && o.i < b.i)) continue;
+        if (this.thuis(o) || o.naarSchuur) continue;
+        if (o === b || o.waar === 'kar' || o.waar === 'klauw' || o.waar === 'ver' || (o.beweegt && o.i < b.i)) continue;
         if (Math.abs(o.p.x - b.p.x) < 1.4 && Math.abs(o.p.z - b.p.z) < 1.4) this.bots(b, o, L);
       }
     }
-    for (const b of L) b.leg(b.waar === 'vloer' ? b.hoog : r);
+    for (const b of L) {
+      if (this.thuis(b)) continue;
+      if (b.val > 0) {
+        b.valV += G * h;
+        b.val = Math.max(0, b.val - b.valV * h);
+        if (!b.val) this.op.geluid?.('plof', 0.8, b.p.x, b.p.z);
+      }
+      if (b.vers > 0) b.vers -= h;
+      b.leg(b.waar === 'vloer' ? b.hoog : r + b.val);
+    }
   }
   /** twee balen duwen elkaar weg; wat stil lag begint mee te rollen */
   bots(a, b, L) {
@@ -517,12 +665,13 @@ export class Balen {
         b.opWeg = this.M.bodem?.(b.p.x, b.p.z) === 1;
         klaar++;
       }
-    if (!klaar) return;
+    if (!klaar && !this.opgeslagen) return;
     this.beeld.schaduw(this.L);
     if (this.L.some((b) => b.waar === 'rolt' || b.waar === 'vloer')) return;
     // alles ligt stil: hoeveel zijn er thuis?
     const was = this.binnen;
     this.binnen = this.tel();
+    this.gebracht += Math.max(0, this.binnen - was);
     if (this.gelost)
       this.op.zeg?.(
         this.binnen > was ? 'binnen' : 'gelost',
@@ -530,6 +679,7 @@ export class Balen {
         this.over,
       );
     this.gelost = 0;
+    this.opgeslagen = false;
   }
   /** de trekker duwt bij elke stap die hij zet, anders springt hij bij trage beelden over een baal heen */
   zoekBoer() {
@@ -540,10 +690,12 @@ export class Balen {
   /** de trekker en de wagen duwen losse balen voor zich uit; zit zo'n baal klem, dan stopt de trekker */
   duw(dt, t) {
     const { wagen: w } = this,
-      ding = [[t.x, t.z, t.kijk, 1.07, 2.12, t]];
+      ding = [[t.x, t.z, t.kijk, t.voet[0] + 0.05, t.voet[1], t]];
     if (w.trekker === t) ding.push([...w.uit(0.68, 0), w.kijk, 1.15, 3.05, w]);
+    for (const m of this.werktuigen) if (m.trekker === t) ding.push([...m.uit(...m.midden), m.kijk, ...m.half, m]);
     for (const b of this.L) {
-      if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag) continue;
+      if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag || b.vers > 0 || b.naarSchuur || this.thuis(b))
+        continue;
       for (const [x, z, kijk, hb, hl, wie] of ding) {
         const dx = b.p.x - x,
           dz = b.p.z - z;
@@ -599,6 +751,7 @@ export class Balen {
     const vlekken = w.zichtbaar
       ? [[w.x, this.M.ophoging?.(w.x, w.z, w.h) || 0, w.z, w.kijk, 0.95, 1.9, 0.75, 0.62]]
       : [];
+    for (const m of this.werktuigen) if (m.zichtbaar) vlekken.push(m.vlek);
     this.beeld.bij(this.L, vlekken, oog, f);
   }
   dingen() {
@@ -622,7 +775,8 @@ export class Balen {
         dz < -0.9 ||
         b.waar === 'kar' ||
         b.waar === 'klauw' ||
-        b.waar === 'vloer'
+        b.waar === 'vloer' ||
+        b.waar === 'ver'
       )
         continue;
       if (boer && !b.draagt && !b.laag) continue;
@@ -634,7 +788,7 @@ export class Balen {
   }
   /** wat het verkeer in de weg kan staan: de wagen, en balen op straat */
   hindernis() {
-    const uit = [],
+    const uit = [...this.werktuigen.flatMap((m) => m.hindernis()), ...(this.gasten?.hindernis() || [])],
       { wagen: w } = this;
     if (w?.zichtbaar) {
       const [x, z] = w.uit(0.7, 0);

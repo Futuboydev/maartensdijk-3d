@@ -4,7 +4,9 @@ const KOP = 'precision highp float;precision highp int;precision highp sampler2D
 const VS = KOP + 'in vec2 position;out vec2 u;void main(){u=position*.5+.5;gl_Position=vec4(position,0.,1.);}';
 // zoveel nummers zijn er voor dingen die bewegen (0 = staat stil); welke bezet zijn staat in AGENTS.md. Boven de 53 past
 // het niet meer op elke telefoon
-export const DINGEN = 49;
+export const DINGEN = 53;
+/** merkje in de alfa voor gras: geen ding dat beweegt, wel iets dat geen hoekschaduw geeft */
+export const GRAS = 135;
 const halton = (i, b) => {
   let f = 1,
     r = 0;
@@ -49,7 +51,7 @@ export class Beeld {
     this.mAO = M(
       `
         in vec2 u;
-        uniform sampler2D tD;
+        uniform sampler2D tD,tK;
         uniform vec4 uIn;
         uniform vec4 uP;
         uniform float uN;
@@ -61,6 +63,9 @@ export class Beeld {
         vec3 vp(vec2 c){
           float z=zz(c);
           return vec3((c/uIn.xy*2.-1.)*uP.xy*z,z);
+        }
+        float gras(vec2 c){
+          return step(abs(texelFetch(tK,ivec2(clamp(c,vec2(0.),uIn.xy-1.)),0).a*255.-${255 - GRAS}.),1.);
         }
         void main(){
           vec2 c=floor(u*uIn.xy)+.5;
@@ -80,18 +85,20 @@ export class Beeld {
           for(int i=0;i<K;i++){
             float f=(float(i)+fract(a*1.7))/float(K);
             float w=a+float(i)*2.39996;
-            vec3 S=vp(c+vec2(cos(w),sin(w))*rp*max(f,.08));
+            vec2 q=c+vec2(cos(w),sin(w))*rp*max(f,.08);
+            vec3 S=vp(q);
             vec3 v=S-P;
             float d2=dot(v,v);
             float h=max(dot(N,v)/sqrt(d2+1e-5)-.10,0.);
-            s+=h*max(0.,1.-d2/(R*R*1.6));
+            // elke spriet zou een donkere hoek maken; gras heeft zijn eigen schaduw al, van onder naar boven
+            s+=h*max(0.,1.-d2/(R*R*1.6))*(1.-gras(q));
           }
           float ao=clamp(1.-s*1.7/float(K),0.,1.);
           ao=mix(ao,1.,smoothstep(60.,140.,P.z));
           o=vec4(ao);
         }
       `,
-      { tD: t(), uIn: v4(), uP: v4(), uN: { value: 0 } },
+      { tD: t(), tK: t(), uIn: v4(), uP: v4(), uN: { value: 0 } },
     );
     this.mMaal = M(
       `
@@ -123,7 +130,7 @@ export class Beeld {
         in vec2 u;
         uniform sampler2D tC,tD,tH;
         uniform vec4 uIn,uUit;
-        uniform vec2 uJ;
+        uniform vec2 uJ; // hoeveel dit beeld verschoven is getekend, in beeldpunten
         uniform mat4 uTerug,uDing[${DINGEN}];
         uniform float uNieuw,uMax,uKlem;
         out vec4 o;
@@ -238,7 +245,8 @@ export class Beeld {
             vec2 q=(c+(vec2(i&3,i>>2)+.5)*.25)/s;
             float l=dot(texture(tC,q).rgb,vec3(.2126,.7152,.0722)),k=texture(tD,q*uS).r>.99999?.07:1.;
             // het eigen voertuig telt niet mee, anders wordt de straat te licht als je binnenin zit
-            k*=step(.999,texture(tM,q*uS).a);
+            float al=texture(tM,q*uS).a;
+            k*=max(step(.999,al),step(abs(al*255.-${255 - GRAS}.),1.));
             a+=min(l,1.)*k;
             w+=k;
           }
@@ -281,7 +289,7 @@ export class Beeld {
         in vec2 u;
         uniform sampler2D tC,tB1,tB2,tB3;
         uniform vec4 uUit;
-        uniform float uN,uK;
+        uniform float uN,uK,uVaart;
         out vec4 o;
         void main(){
           vec2 e=uUit.zw;
@@ -291,6 +299,16 @@ export class Beeld {
           vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-3),0.,1.));
           vec3 w=am*-(.165*uK);
           c=clamp((a*w+b*w+d*w+f*w+c)/(1.+4.*w),0.,1.);
+          // vaart: naar de randen toe trekt het beeld uit, het midden blijft scherp
+          if(uVaart>0.){
+            vec2 d=u-vec2(.5,.54);
+            float r=smoothstep(.2,.62,length(d*vec2(1.,.9)))*uVaart,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uN*5.1,vec2(.06711056,.00583715))));
+            if(r>.01){
+              vec3 s=c;
+              for(int i=0;i<6;i++)s+=texture(tC,clamp(u-d*r*.013*(float(i)+j),e*2.5,1.-e*2.5)).rgb;
+              c=s/7.;
+            }
+          }
           vec3 g=texture(tB1,u).rgb*.30+texture(tB2,u).rgb*.36+texture(tB3,u).rgb*.42;
           c=1.-(1.-c)*(1.-g*vec3(.34,.29,.22));
           vec2 v=u-.5;
@@ -303,8 +321,12 @@ export class Beeld {
           o=vec4(c+r*.012,1.);
         }
       `,
-      { tC: t(), tB1: t(), tB2: t(), tB3: t(), uUit: v4(), uN: { value: 0 }, uK: { value: 1 } },
+      { tC: t(), tB1: t(), tB2: t(), tB3: t(), uUit: v4(), uN: { value: 0 }, uK: { value: 1 }, uVaart: { value: 0 } },
     );
+  }
+  /** hoe hard de randen van het beeld uittrekken, 0 tot 1 */
+  vaart(v) {
+    this.mE.uniforms.uVaart.value = v;
   }
   maat(b, h, ib, ih) {
     // uitvoer b x h, invoer hoogstens ib x ih
@@ -421,6 +443,7 @@ export class Beeld {
     if (this.ao) {
       const A = this.mAO.uniforms;
       A.tD.value = rt.depthTexture;
+      A.tK.value = rt.texture;
       A.uIn.value.set(w, h, 1 / this.ib, 1 / this.ih);
       A.uP.value.set(1 / e[0], 1 / e[5], e[14], e[10]);
       A.uN.value = this.n % 64;
@@ -441,7 +464,7 @@ export class Beeld {
     P.tH.value = a.texture;
     P.uIn.value.set(w, h, 1 / this.ib, 1 / this.ih);
     P.uUit.value.set(b, H, 1 / b, 1 / H);
-    P.uJ.value.set(-this.jx, -this.jy);
+    P.uJ.value.set(this.jx, this.jy);
     P.uTerug.value.multiplyMatrices(this.vorig, V);
     // bewegende dingen: eerst terug naar waar ze vorig beeld stonden
     for (const [i, nu, toen] of this.dingen || [])

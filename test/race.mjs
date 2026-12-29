@@ -34,6 +34,14 @@ if (!MOB)
       `Parcours ${n + 1} is te moeilijk: ${alleen.uitslag.tijd} en ${derde}`,
     );
   }
+// een gewone speler met toetsen, die laat kijkt en het gas inhoudt, komt met rijhulp netjes rond
+if (!MOB)
+  for (let n = 0; n < DORP; n++) {
+    const u = rijd(n, { gewoon: true });
+    console.log(`gewone speler, parcours ${n + 1}: plaats ${u.uitslag?.plaats}, ${u.stoot} keer ergens tegenaan`);
+    assert.ok(u.uitslag, `Een gewone speler komt niet rond op parcours ${n + 1}`);
+    assert.ok(u.terug <= 3 && u.stoot < 90, `Een gewone speler vliegt overal uit de bocht: ${u.stoot} en ${u.terug}`);
+  }
 if (BEELD === '0') {
   console.log('goed');
   process.exit();
@@ -93,6 +101,20 @@ assert.equal(await p.textContent('#ck_ronde'), 'Ronde 1 van 3');
 assert.equal(await p.evaluate(() => __md.V.verkeer.aan), false, 'Er rijdt nog verkeer over het parcours');
 await stap(8);
 await foto('start');
+// tijdens het aftellen gaat het dorp langs het parcours alvast naar de videokaart, en daarna staat alles weer zoals het stond
+const klaar = await p.evaluate(() => {
+  const { VO, M } = __md,
+    zicht = () => {
+      let n = 0;
+      M.sc.traverse((o) => (n += o.visible + 2 * o.frustumCulled + 4 * o.children.length));
+      return n;
+    },
+    rij = VO.rij.length,
+    voor = zicht();
+  for (let i = 0; i < 900 && VO.rij.length; i++) VO.tik();
+  return { rij, over: VO.rij.length, zelfde: zicht() === voor };
+});
+assert.ok(klaar.rij > 50 && klaar.over === 0 && klaar.zelfde, 'Voorladen klopt niet: ' + JSON.stringify(klaar));
 
 // ---- de coureur ----
 await p.evaluate(() => {
@@ -128,14 +150,56 @@ await p.evaluate(() => {
   };
 });
 await p.evaluate(() => door((r) => r.jij.s > 40));
+// de tegenstanders om je heen hoor je
+if (await p.evaluate(() => __md.G.c?.state === 'running')) {
+  const S = await p.evaluate(() => [...__md.G.anders.S.keys()]);
+  assert.ok(S.length > 0 && S.every((id) => id[0] === 'r'), 'Je hoort geen tegenstanders: ' + S);
+} else console.log('geen geluid op deze computer');
 await p.evaluate(() => (__turbo = true));
 await stap(9);
 assert.ok(await p.evaluate(() => __md.R.v.turboAan && __md.VL.o.visible), 'De turbo doet niets');
 await foto('turbo');
 await p.evaluate(() => (__turbo = false));
+// wie glijdt laat rook en een zwart spoor achter, en na een tijdje is dat weer weg
+const rook = await p.evaluate(() => {
+  const { BR, R } = __md,
+    v = R.v,
+    oud = { x: v.x, z: v.z, slip: v.slip },
+    tel = () => [BR.wolk.pufjes.length, BR.o.visible];
+  for (let i = 0; i < 30; i++) {
+    v.slip = 0.8;
+    v.x += 0.4;
+    BR.tik(1 / 60);
+  }
+  const erbij = tel();
+  Object.assign(v, oud, { slip: 0 });
+  for (let i = 0; i < 200; i++) BR.tik(0.1);
+  return { erbij, straks: tel() };
+});
+assert.ok(rook.erbij[0] > 5 && rook.erbij[1], 'Geen rook of spoor bij het driften');
+assert.deepEqual(rook.straks, [0, false], 'De rook of het spoor blijft hangen');
 await p.evaluate(() => door((r) => r.jij.s > 122));
 await stap(6);
 await foto('bocht');
+// een tegenstander die in de camera komt vult het beeld niet, maar vanaf je stoel zie je hem gewoon
+const zicht = await p.evaluate(() => {
+  const RB = __md.RC.beeld,
+    { a, auto } = RB.L.find((q) => q.auto),
+    { jij } = RB.race,
+    oud = [a.x, a.z],
+    zie = (achter, naast) => {
+      const y = a.y + 1.8,
+        oog = { x: jij.x + achter, y, z: jij.z };
+      Object.assign(a, { x: oog.x, z: oog.z + naast });
+      RB.bij(oog, 1);
+      return auto.g.children.some((o) => o.visible);
+    },
+    uit = { inCamera: zie(6, 0), ernaast: zie(6, 6), stoel: zie(0.5, 2) };
+  [a.x, a.z] = oud;
+  RB.bij(__md.M.cam.position, 1);
+  return uit;
+});
+assert.deepEqual(zicht, { inCamera: false, ernaast: true, stoel: true }, 'Zicht in de race');
 
 // ---- over de schans ----
 await p.evaluate(() => {
@@ -195,6 +259,7 @@ if (MOB) {
   await p.waitForSelector('#raceuit[open]');
   await stap(2);
   await foto('uitslag');
+  assert.match(await p.textContent('#cu_uitleg'), /Je verdient €\d+\./);
   const bewaard = await p.evaluate(() => JSON.parse(localStorage.getItem('md_race')));
   assert.ok(bewaard[0].plaats >= 1 && bewaard[0].tijd > 60, JSON.stringify(bewaard));
   assert.ok(await p.evaluate(() => __md.V.verkeer.aan), 'Het verkeer komt niet terug');

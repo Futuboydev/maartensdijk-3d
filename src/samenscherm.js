@@ -71,8 +71,8 @@ export class SamenScherm {
   toon(code) {
     if (code) $('#sm_code').value = code;
     this.fout('');
-    this.bij();
     this.open(this.d);
+    this.bij(); // na het openen: een dicht venster houdt zijn oude lijst
     if (code) $('#sm_mee').focus();
   }
   /** waarom je eruit ligt */
@@ -117,7 +117,9 @@ export class SamenScherm {
       const [b, s, k] = li.children,
         ik = p.id === spel.id;
       zet(b, ik ? t('{0} (jij)', t(p.naam)) : t(p.naam));
-      zet(s, ik || p.x === undefined ? '' : p.soort === 'weg' ? t('Even binnen') : this.afst(p));
+      const afstand = ik || p.x === undefined ? '' : p.soort === 'weg' ? t('Even binnen') : this.afst(p);
+      const saldo = p.saldo ? (p.saldo.sandbox ? 'Sandbox' : '€' + p.saldo.geld.toLocaleString('nl-NL')) : '—';
+      zet(s, [afstand, saldo].filter(Boolean).join(' · '));
       zet(k, t('Ga erheen'));
       k.hidden = ik;
       k.disabled = p.x === undefined || p.soort === 'weg';

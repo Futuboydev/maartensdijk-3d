@@ -1,5 +1,5 @@
 // De andere spelers in beeld: te voet, op de fiets en in elk voertuig, met een naambordje erboven.
-// Ze staan niet in de weg: je kunt door elkaar heen lopen en rijden, want op afstand klopt een botsing nooit precies.
+// Grondspelers blokkeren elkaar lokaal via de bestaande botsingscontrole van de motor.
 import * as T from 'three';
 import { Schaduwen } from './verkeer.js';
 import { MAAT, LUCHT, Medespeler } from './medespeler.js';
@@ -12,7 +12,7 @@ const // bewegingsnummers van de voetballers: tijdens een wedstrijd zie je de an
   FASEN = ['grond', 'val', 'open', 'zweef'];
 
 /** wat er over jou de lijn op gaat; niets zien = 'weg' */
-export function eigenStand(tijd, { M, S, R, weg }) {
+export function eigenStand(tijd, { M, S, R, weg, toet }) {
   if (weg) return maakStand('weg', tijd, { x: S.x, z: S.z, kijk: S.kijk });
   const { v } = R;
   if (!v) {
@@ -24,7 +24,7 @@ export function eigenStand(tijd, { M, S, R, weg }) {
       z: S.z,
       kijk,
       vaart,
-      extra: [S.trapt ? 1 : 0],
+      extra: [S.trapt ? 1 : 0, 0, 0, 0, toet && S.fiets ? 1 : 0],
     });
   }
   const { soort } = v;
@@ -35,7 +35,7 @@ export function eigenStand(tijd, { M, S, R, weg }) {
       z: v.z,
       kijk: v.kijk,
       vaart: v.v,
-      extra: [v.stuur, v.in.rem > 0 ? 1 : 0, v.in.hand ? 1 : 0],
+      extra: [v.stuur, v.in.rem > 0 ? 1 : 0, v.in.hand ? 1 : 0, v.vorm === 'groot' ? 1 : 0, toet ? 1 : 0],
     });
   const plek = { x: v.pos.x, y: v.pos.y, z: v.pos.z, kijk: v.kijk, neig: v.neig, rol: v.rol };
   if (soort === 'parachute')
@@ -65,7 +65,10 @@ class Gast extends Medespeler {
   }
   tik(dt, nu) {
     const q = this.volger.op(nu);
-    if (q) this.stand(q.s, dt, q.sprong);
+    if (!q) return;
+    this.stand(q.s, dt, q.sprong);
+    this.vaart = Math.abs(q.s[8]);
+    this.toeter = q.s[13] > 0.5;
   }
   /** het bordje, en ver weg minder detail */
   bij(cam, b, h, ver) {
@@ -142,6 +145,28 @@ export class Gasten {
   }
   dingen() {
     return [...this.G.values()].filter((g) => g.v?.g.visible).map(({ v }) => [v.nr, v.nu, v.vorig]);
+  }
+  /** voor het geluid: wie waar rijdt of vliegt */
+  get klank() {
+    return [...this.G]
+      .filter(([, g]) => g.v)
+      .map(([id, { soort, x, y, z, vaart, toeter }]) => ({ id: 'g' + id, soort, x, y, z, v: vaart, toeter }));
+  }
+  /** Lokale botsing met een zichtbare medespeler; geen botsingen door verdiepingen of in gebouwen. */
+  raak(x, z, h) {
+    if (this.verstopt) return null;
+    for (const g of this.G.values()) {
+      const maat = MAAT[g.soort];
+      if (!maat || !g.v?.g.visible || !Number.isFinite(g.x) || !Number.isFinite(g.z) || Math.abs((g.y || 0) - h) > 1.5)
+        continue;
+      const dx = x - g.x,
+        dz = z - g.z,
+        s = Math.sin(g.kijk),
+        c = Math.cos(g.kijk);
+      if (Math.abs(dx * c - dz * s) < maat[1] / 2 && Math.abs(dx * s + dz * c) < maat[0] / 2)
+        return { kijk: g.kijk, v: 0 };
+    }
+    return null;
   }
   /** wie op de grond rijdt of loopt: het verkeer hoort voor hem te remmen */
   hindernissen() {
