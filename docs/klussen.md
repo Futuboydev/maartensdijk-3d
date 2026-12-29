@@ -339,7 +339,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
   verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
   Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
-- `Nieuw` **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
+- `Aan het werk` (Claude, branch `claude/startverschil`, sinds 29-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
   lag er 502 ms tussen de twee berekende startmomenten nadat de tweede speler een traag eerste beeld kreeg. De grens is
   400 ms. Controleer bij herhaald spelen op de computer en de telefoon of de klokken tijdens het aftellen gelijklopen en
   of de test het verschil goed meet. Behoud de grens. Bestanden: `test/samenrace.mjs`, `src/samenrace.js`, `src/samenspel.js`.
