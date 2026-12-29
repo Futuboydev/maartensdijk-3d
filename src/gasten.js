@@ -1,5 +1,6 @@
 // De andere spelers in beeld: te voet, op de fiets en in elk voertuig, met een naambordje erboven.
 // Grondspelers blokkeren elkaar lokaal via de bestaande botsingscontrole van de motor.
+import { WEGMODELLEN } from './wegmodellen.js';
 import * as T from 'three';
 import { Schaduwen } from './verkeer.js';
 import { MAAT, LUCHT, Medespeler } from './medespeler.js';
@@ -35,7 +36,13 @@ export function eigenStand(tijd, { M, S, R, weg, toet }) {
       z: v.z,
       kijk: v.kijk,
       vaart: v.v,
-      extra: [v.stuur, v.in.rem > 0 ? 1 : 0, v.in.hand ? 1 : 0, v.vorm === 'groot' ? 1 : 0, toet ? 1 : 0],
+      extra: [
+        v.stuur,
+        v.in.rem > 0 ? 1 : 0,
+        v.in.hand ? 1 : 0,
+        soort === 'auto' ? WEGMODELLEN.indexOf(v.variant || 'auto') : v.vorm === 'groot' ? 1 : 0,
+        toet ? 1 : 0,
+      ],
     });
   const plek = { x: v.pos.x, y: v.pos.y, z: v.pos.z, kijk: v.kijk, neig: v.neig, rol: v.rol };
   if (soort === 'parachute')
@@ -76,7 +83,7 @@ class Gast extends Medespeler {
       zichtbaar = !!v && ver < ZICHT;
     this.detail(zichtbaar, ver);
     if (this.soort === 'weg' || !v) return (bord.hidden = true);
-    const hoog = LUCHT[this.soort]?.[2] || (this.soort === 'parachute' ? 2.2 : MAAT[this.soort][2]);
+    const hoog = LUCHT[this.soort]?.[2] || (this.soort === 'parachute' ? 2.2 : (this.v?.maten || MAAT[this.soort])[2]);
     p.set(this.x, v.g.position.y + hoog + 0.35, this.z).project(cam);
     bord.hidden = p.z > 1 || p.z < -1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05;
     if (bord.hidden) return;
@@ -137,7 +144,9 @@ export class Gasten {
       g.bij(cam, innerWidth, innerHeight, Math.hypot(g.x - oog.x, (g.y || 0) - oog.y, g.z - oog.z));
       if (!g.v) continue;
       const maat =
-        MAAT[g.soort] || (LUCHT[g.soort] && g.v.pos.y - this.M.ophoging(g.x, g.z, g.v.pos.y) < 0.6 && LUCHT[g.soort]);
+        g.v.maten ||
+        MAAT[g.soort] ||
+        (LUCHT[g.soort] && g.v.pos.y - this.M.ophoging(g.x, g.z, g.v.pos.y) < 0.6 && LUCHT[g.soort]);
       if (maat)
         L.push({ x: g.v.g.position.x, z: g.v.g.position.z, kijk: g.kijk, v: 0, maat, fiets: g.soort === 'fiets' });
     }
@@ -154,9 +163,9 @@ export class Gasten {
   }
   /** Lokale botsing met een zichtbare medespeler; geen botsingen door verdiepingen of in gebouwen. */
   raak(x, z, h) {
-    if (this.verstopt) return null;
+    if (this.verstopt || this.vrij?.()) return null;
     for (const g of this.G.values()) {
-      const maat = MAAT[g.soort];
+      const maat = g.v?.maten || MAAT[g.soort];
       if (!maat || !g.v?.g.visible || !Number.isFinite(g.x) || !Number.isFinite(g.z) || Math.abs((g.y || 0) - h) > 1.5)
         continue;
       const dx = x - g.x,
@@ -172,6 +181,6 @@ export class Gasten {
   hindernissen() {
     return [...this.G.values()]
       .filter((g) => g.v && MAAT[g.soort])
-      .map((g) => ({ x: g.x, z: g.z, maat: MAAT[g.soort] }));
+      .map((g) => ({ x: g.x, z: g.z, maat: g.v.maten || MAAT[g.soort] }));
   }
 }

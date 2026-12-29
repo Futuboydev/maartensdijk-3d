@@ -1,36 +1,43 @@
-// Tijdelijke kamerchat; berichten worden nooit in de spelopslag geschreven.
-export class Groepschat {
-  constructor(spel, naam) {
+// Alleen voor deze kamer. Zet tekst als tekst op het scherm en bewaar niets op schijf.
+import { t } from './taal.js';
+import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
+export class Groepschat extends Dorpsvenster {
+  constructor(spel, naam, open) {
+    super(open);
     Object.assign(this, { spel, naam });
-    const knop = (this.knop = document.createElement('button'));
-    knop.textContent = 'Chat';
-    knop.hidden = true;
-    Object.assign(knop.style, { position: 'fixed', right: '12px', top: '25%', zIndex: '20' });
-    const d = (this.d = document.createElement('dialog'));
-    d.style.width = 'min(420px, 90vw)';
-    d.innerHTML =
-      '<h2>Groepschat</h2><div role="log" aria-live="polite" style="height:180px;overflow:auto;overflow-wrap:anywhere"></div><form><input aria-label="Bericht" maxlength="300" required placeholder="Typ een bericht" style="max-width:65%"><button>Verstuur</button></form><button type="button">Sluiten</button>';
-    this.log = d.querySelector('[role=log]');
-    const input = d.querySelector('input');
-    d.querySelector('form').onsubmit = (e) => {
-      e.preventDefault();
-      const s = this.spel(),
-        tekst = input.value.trim();
-      if (s?.lijn.stuurChat(tekst)) {
-        this.ontvang(s.id, tekst);
-        input.value = '';
-      }
+    this.d.id = 'groepschat';
+    this.knop = zoek('#k_chat');
+    this.knop.onclick = () => {
+      if (!this.spel()?.aan || this.d.open) return;
+      const d = this.toon(t('Groepschat'));
+      this.knop.textContent = t('Chat');
+      this.scores = tekst(d, 'p', null, 'saldi');
+      d.append(this.log);
+      const f = tekst(d, 'form'),
+        invoer = (this.invoer = tekst(f, 'input'));
+      invoer.maxLength = 300;
+      invoer.required = true;
+      invoer.placeholder = t('Typ een bericht');
+      invoer.setAttribute('aria-label', t('Bericht'));
+      tekst(f, 'button', t('Verstuur'), 'keus');
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        const s = this.spel(),
+          zin = invoer.value.trim();
+        if (s?.lijn.stuurChat(zin)) {
+          this.ontvang(s.id, zin);
+          invoer.value = '';
+          invoer.focus();
+        }
+      };
+      this.bij();
+      this.log.scrollTop = this.log.scrollHeight;
+      invoer.focus();
     };
-    d.lastElementChild.onclick = () => d.close();
-    for (const event of ['keydown', 'keyup']) d.addEventListener(event, (e) => e.stopPropagation());
-    knop.onclick = () => {
-      if (!this.spel()?.aan || d.open) return;
-      document.exitPointerLock?.();
-      knop.textContent = 'Chat';
-      d.showModal();
-      input.focus();
-    };
-    document.body.append(knop, d);
+    this.log = document.createElement('div');
+    this.log.setAttribute('role', 'log');
+    this.log.setAttribute('aria-live', 'polite');
+    for (const soort of ['keydown', 'keyup']) this.d.addEventListener(soort, (e) => e.stopPropagation());
   }
   bij() {
     const s = this.spel(),
@@ -38,19 +45,24 @@ export class Groepschat {
     if (code !== this.code) {
       this.code = code;
       this.log.replaceChildren();
-      this.knop.textContent = 'Chat';
+      if (this.invoer) this.invoer.value = '';
+      this.knop.textContent = t('Chat');
       if (this.d.open) this.d.close();
     }
     this.knop.hidden = !code;
+    if (code && this.d.open)
+      this.scores.textContent = s.spelers
+        .map((p) => this.naam(p.id) + ' ' + (!p.saldo ? '—' : p.saldo.sandbox ? t('Sandbox') : '€' + p.saldo.geld))
+        .join(' · ');
   }
-  ontvang(id, tekst) {
+  ontvang(id, zin) {
     this.bij();
     if (!this.code) return;
-    const p = document.createElement('p');
-    p.textContent = this.naam(id) + ': ' + tekst;
-    this.log.append(p);
+    const p = tekst(this.log, 'p');
+    tekst(p, 'b', this.naam(id) + ' · ');
+    p.append(zin);
     while (this.log.children.length > 100) this.log.firstChild.remove();
     this.log.scrollTop = this.log.scrollHeight;
-    if (!this.d.open) this.knop.textContent = 'Chat • nieuw';
+    if (!this.d.open) this.knop.textContent = t('Chat · nieuw');
   }
 }

@@ -1,5 +1,6 @@
 // Rijden met de sportwagen: model, rijgedrag, botsen en versnellingen. De trekker (boer.js) rijdt met eigen getallen op dezelfde manier.
 import * as T from 'three';
+import { wegmodel } from './wegmodellen.js';
 import { Voertuig } from './voertuig.js';
 import { inStappen } from './stappen.js';
 import { afketsen, soepelStap } from './raceauto.js';
@@ -93,8 +94,52 @@ export class Auto extends Voertuig {
     this.q = new T.Quaternion();
     this.e = new T.Euler();
   }
+  wisselAuto(soort) {
+    if (soort === (this.variant || 'auto')) return;
+    this.sportwagen ??= this.model;
+    this.variant = soort;
+    const m = (this.model = soort === 'auto' ? this.sportwagen : wegmodel(soort));
+    this.beeld = m.beeld;
+    this.wat = { ...SPORT, ...m.wat };
+    this.voet = this.wat.voet;
+    this.breedte = this.wat.breedte;
+    const [b, l] = this.voet;
+    this.omtrek = omtrek(
+      m.wat
+        ? [
+            [-b, -l],
+            [b, -l],
+            [b, l],
+            [-b, l],
+          ]
+        : SPORT.hoeken,
+    );
+    this.g.clear();
+    this.sch.clear();
+    this.kast.clear();
+    this.g.add(this.kast);
+    if (!m.wat && this.vlam) this.kast.add(this.vlam);
+    this.maten = m.maten;
+    this.wielen = [];
+    this.stuurwiel = null;
+    this.isVer = false;
+    this.bouw(m);
+    this.sprong = true;
+  }
   /** de delen van het model op hun plek */
   bouw(model) {
+    if (model.wat) {
+      this.deel('romp', this.kast);
+      if (model.delen.glas) this.deel('glas', this.kast);
+      for (const [i, [x, b]] of model.assen.entries())
+        for (const s of b ? [-1, 1] : [-1]) {
+          const n = new T.Group();
+          n.position.set(s * b, model.straal, -x);
+          this.g.add(n);
+          this.wielen.push({ n, w: this.deel('wiel', n), s: -1, voor: !i, straal: model.straal });
+        }
+      return;
+    }
     for (const n of ['romp', 'binnen', 'glas']) this.deel(n, this.kast);
     const [sx, sy, sz] = model.stuur,
       kolom = new T.Group();
@@ -510,6 +555,7 @@ export class Auto extends Voertuig {
     const tr = this.schok * 0.03 * Math.sin(this.tijd * 57);
     this.kast.position.y = this.deining + tr;
     this.kast.rotation.set(this.duik + tr * 0.4, 0, this.hel + tr * 0.3, 'YXZ');
+    if (this.variant === 'motorfiets') this.kast.rotation.z = klem(this.stuur * this.v * 0.22, -0.48, 0.48);
     this.U.uLamp.value.set(
       this.motor ? 1 : 0.25,
       this.motor ? 0.55 : 0.12,
