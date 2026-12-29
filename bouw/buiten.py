@@ -420,6 +420,8 @@ def grond(kaart, huis, dingen, A, fijn, per=8, naam="buiten_grond.bin"):
     i, j = ((A["x"] / per - WEST) * fijn).astype(int), ((NOORD - A["y"] / per) * fijn).astype(int)
     binnen = (i >= 0) & (j >= 0) & (i < MAAT * fijn) & (j < MAAT * fijn)
     vast[j[binnen], i[binnen]] = 1
+    if naam == "buiten_grond.bin":
+        landgoed.lopen(vast, WEST, NOORD, fijn)
     soort = np.zeros((MAAT, MAAT), np.uint8)
     for n, m in ((1, kaart["weg"]), (2, kaart["water"]), (3, huis)):
         soort[m[1::2, 1::2] > 0] = n
@@ -648,13 +650,14 @@ def maak():
     raakt[STRtree(G).query(shapely.points(A["x"] / 8, A["y"] / 8), "dwithin", 0.8)[0]] = True
     i, j = ((A["x"] / 8 - WEST) * fijn).astype(int), ((NOORD - A["y"] / 8) * fijn).astype(int)
     raakt |= kaart["weg"][np.clip(j, 0, MAAT * fijn - 1), np.clip(i, 0, MAAT * fijn - 1)] > 0
-    A = uit_het_water(A[~raakt], kaart, fijn)
+    A = landgoed.bomen(uit_het_water(A[~raakt], kaart, fijn), kaart["weg"], WEST, NOORD, fijn)
     open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A.tobytes(), 9, mtime=0))
     huis = np.zeros_like(kaart["weg"])
     for p in D["pand"]:
         for f in p[2]:
             teken(huis, "Polygon", [np.reshape(r, (-1, 3)).tolist() for r in f], fijn)
     dingen = buitendingen.Dingen(D, kaart["weg"], huis, fijn, WEST, NOORD, RAND, FOUT, kaart["water"])
+    dingen.heg += landgoed.HEGGEN
     dingen.schrijf()
     grond(kaart, huis, dingen, A, fijn)
     namen = []

@@ -165,10 +165,12 @@ class Huis:
         V, N = [], []
         ck, sk, ca, sa = math.cos(knik), math.sin(knik), math.cos(kijk), math.sin(kijk)
         D = np.array([[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]]) @ np.array([[ck, 0, -sk], [0, 1, 0], [sk, 0, ck]])
+        U = []
         for j in range(m + 1):
             f = math.pi * j / m
-            for i in range(n):
+            for i in range(n + 1):  # op de naad twee punten, dan loopt de textuur door
                 a = 2 * math.pi * i / n
+                U.append((a * max(r[:2]), f * r.mean()))
                 e = np.array([math.sin(f) * math.cos(a), math.sin(f) * math.sin(a), -math.cos(f)])
                 w = e / r
                 N.append(D @ (w / np.linalg.norm(w)))
@@ -176,9 +178,8 @@ class Huis:
         I = []
         for j in range(m):
             for i in range(n):
-                a, b = j * n + i, j * n + (i + 1) % n
-                I += [(a, b, b + n)] * (j > 0) + [(a, b + n, a + n)] * (j < m - 1)
-        U = [(p[0] + p[1], p[2]) for p in V]
+                a, b = j * (n + 1) + i, j * (n + 1) + i + 1
+                I += [(a, b, b + n + 1)] * (j > 0) + [(a, b + n + 1, a + n + 1)] * (j < m - 1)
         BK.poly(
             s.wereld(V), I, s.richting(N), U, LI[stof[0]], stof[1], ao=np.full(len(V), ao), k=s.k, fijn=r.max() < 0.1
         )
@@ -348,6 +349,7 @@ class Wand:
     def lat(w, P, b, d, stof, dicht=False, dik=0.0):
         """een lat van breedte b langs punten op de muur, naar links van de looprichting; dik = zover steekt hij uit d omhoog"""
         P = [np.array(p, float) for p in P]
+        P = [p for i, p in enumerate(P) if (i == 0 and not dicht) or np.hypot(*(p - P[i - 1])) > 1e-5]
         m = len(P) if dicht else len(P) - 1
         E = [P[(i + 1) % len(P)] - P[i] for i in range(m)]
         N = [np.array([-e[1], e[0]]) / np.hypot(*e) for e in E]

@@ -227,15 +227,14 @@ def fronton(h, a, b, v):
         q = i * math.pi / 6
         r0, r1, d = 0.27, 0.35, 0.012
         e, f = (math.sin(q), math.cos(q)), (math.cos(q), -math.sin(q))
-        veld.vel([(c[0] + e[0] * r + f[0] * t, c[1] + e[1] * r + f[1] * t) for r, t in ((r0, -d), (r0, d), (r1, d), (r1, -d))][::-1], -0.09, GOUD)
+        veld.vel([(c[0] + e[0] * r + f[0] * t, c[1] + e[1] * r + f[1] * t) for r, t in ((r0, -d), (r0, d), (r1, d), (r1, -d))], -0.09, GOUD)
     for q, l in ((1.05, 0.19), (-0.9, 0.27)):  # tien over twee
         e, f = (math.sin(q), math.cos(q)), (math.cos(q), -math.sin(q))
-        veld.vel([(c[0] + e[0] * r + f[0] * t, c[1] + e[1] * r + f[1] * t) for r, t in ((-0.04, -0.016), (-0.04, 0.016), (l, 0.007), (l, -0.007))][::-1], -0.08, GOUD)
+        veld.vel([(c[0] + e[0] * r + f[0] * t, c[1] + e[1] * r + f[1] * t) for r, t in ((-0.04, -0.016), (-0.04, 0.016), (l, 0.007), (l, -0.007))], -0.08, GOUD)
     # de schuine lijsten: drie treden naar voren, met een rij tandjes
     for q in (-1, 1):
         for d0, d1, o0, o1 in ((-0.06, 0.12, 0.46, 0.30), (-0.06, 0.33, 0.31, 0.12), (-0.06, 0.44, 0.13, 0.0)):
-            P = [(m + q * half, z0 - o0), (m, top - o0), (m, top - o1), (m + q * half, z0 - o1)]
-            P = [(s, max(z, z0 - 0.0)) for s, z in P]
+            P = [(m + q * (half - o0 / k), z0), (m, top - o0), (m, top - o1), (m + q * (half - o1 / k), z0)]
             veld.plaat(P if q < 0 else P[::-1], d0, d1, CREME)
         n = 22
         for i in range(1, n):
@@ -519,6 +518,7 @@ def achterhuis(h):
     h.vlak((E[2], E[1], T[1], T[2]), LEI)
     h.vlak(((-8.5, -2.4, y), (1.0, -2.4, y), (1.0, 6.3, y), (-8.5, 6.3, y)), PLAT)
     h.vlak(((-8.5, 1.2, 8.0), (-8.5, -2.4, 8.0), (-8.5, -2.4, y), (-8.5, 1.2, y)), LEI)
+    h.vlak(((-8.5, -2.4, 8.0), (-4.0, -2.4, 8.0), (-4.0, -2.4, y), (-8.5, -2.4, y)), LEI)
     h.nok(E[1], T[1], LOOD)
     # aanbouwen met een plat dak
     for u0, u1, w0, w1, hg, S in ((-13.4, c, 1.8, 7.05, 6.85, 2), (-17.1, -13.4, 1.75, 7.3, 3.75, 1), (b, 13.75, v0, 5.8, 4.3, 1)):
