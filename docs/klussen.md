@@ -45,9 +45,13 @@ een geclaimde taak eruit:
   Het bedrijf zit aan de Industrieweg 40, aan het noordeinde van de straat. Je loopt er naar binnen en maakt zelf stap voor stap
   worst en paté, zoals je in de melkstal zelf melkt.
 - `Aan het werk` (Claude, branch `claude/munda`, sinds 30-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
-  Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen.
+  Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
+  huizen (30-12-2026). Namen van bewoners komen er niet in.
 - `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Missies duidelijk maken (hoge prioriteit).** Wens van Leendert (30-12-2026). Een missiescherm met alles wat je kunt
   doen, en de missie die je volgt altijd in beeld: wat je moet doen, welke kant op en hoe ver.
+- `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Een balk met icoontjes (hoge prioriteit).** Wens van Leendert (30-12-2026). Te veel zit verstopt. Op de pc
+  staan de voertuigshop, Munda, de missies, racen, samen spelen en de rest als icoontje met naam in een vaste balk. Op de
+  telefoon zitten ze samen met de andere knoppen in een menu dat uitklapt.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
