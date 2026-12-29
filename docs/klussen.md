@@ -482,6 +482,11 @@ een geclaimde taak eruit:
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
+- `Nieuw` **Driehoekengrens in de werkplaats onderzoeken.** Op Normaal, op De laan, bleef Vrij vliegen op 32 meter in alle
+  30 meetbeelden boven 450.000; de sportwagen had drie pieken boven de grens. Vergelijk de werkplaatsteller met de telling
+  van de hoofdtekenstap in het gewone spel en meet ook beeldkwaliteit en snelheid op echte apparaten. Gebruik de proef
+  uit concept-PR [#403](https://github.com/leendertvang-dot/maartensdijk-3d/pull/403) en de uitkomsten in
+  [#406](https://github.com/leendertvang-dot/maartensdijk-3d/issues/406). Stem eventuele renderwijzigingen af met de bestaande claims.
 - `Nieuw` **Luisteren.** Het geluid van de rotor, de motor, de toeter, de koeien en de klok is gemeten, maar nog niet door
   iemand beluisterd. De trein en de bel van de overweg ook niet. Klinkt iets raar of te hard, schrijf op wat.
   Bestand: `src/geluid.js`.
