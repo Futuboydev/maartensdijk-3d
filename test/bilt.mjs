@@ -1,0 +1,112 @@
+// node test/bilt.mjs — grens, tegelnaden, de twee winkelstraten en de sprong vanaf de kaart.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { BiltGrond, PLAATSEN, ASFALT, KLINKER } from '../src/biltgrond.js';
+import { Wegennet } from '../src/wegennet.js';
+import { browser, server, WORTEL } from './gereedschap.mjs';
+
+const lees = (naam) => fs.readFileSync(path.join(WORTEL, 'public/data/bilt', naam));
+const data = JSON.parse(lees('land.json'));
+const grond = new BiltGrond(
+  data.vakken,
+  data.vakken.map(([x, y]) => Uint8Array.from(gunzipSync(lees(x + '_' + y + '.bin'))).buffer),
+);
+const net = new Wegennet(data, [-600, -500, 550, 450]);
+
+for (const p of PLAATSEN) {
+  const z = -p.y;
+  assert.equal(grond.cel(p.x, z), p.x < 0 ? ASFALT : KLINKER);
+  assert.equal(grond.vast(p.x, z), false);
+  assert.equal(net.naam(p.x, z), p.naam.split(' · ')[1]);
+  for (let i = 0; i < 18; i += 0.25) {
+    const k = (p.k * Math.PI) / 180;
+    assert.equal(
+      grond.vast(p.x + Math.sin(k) * i, z - Math.cos(k) * i),
+      false,
+      p.naam + ' vrij voor de speler op ' + i + ' m',
+    );
+  }
+}
+for (const [x, z] of [
+  [0, 0],
+  [1526, 2285.9],
+  [-1500, 3000],
+  [1500, -6500],
+  [-2500, 5250],
+  [3200, 5500],
+  [2000, 8150],
+]) {
+  assert.ok(!grond.heeft(x, z), 'buiten het nieuwe land of al bebouwd ' + x + ',' + z);
+  const [a, b] = grond.klem(x, z, 20);
+  for (const [u, v] of [
+    [0, 0],
+    [-20, 0],
+    [20, 0],
+    [0, -20],
+    [0, 20],
+  ])
+    assert.ok(grond.heeft(a + u, b + v));
+}
+for (const x of [1526, 2047.9, 2048])
+  for (const z of [2286, 3214, 4095.9, 4096]) assert.ok(grond.heeft(x, z), 'naad bij ' + x + ',' + z);
+let aantal = 0;
+for (const q of grond.vakken) {
+  assert.equal(q.bomen.byteLength % 8, 0);
+  if (q.n) {
+    const buf = gunzipSync(lees(q.x + '_' + q.y + '_huizen.bin'));
+    const n = buf.readUInt32LE();
+    let bytes = 4 + 16 * n;
+    for (let i = 0; i < n; i++) bytes += 24 * buf.readUInt32LE(12 + i * 16) + 2 * buf.readUInt32LE(16 + i * 16);
+    assert.equal(bytes, buf.byteLength);
+  }
+  aantal += q.n;
+}
+console.log(aantal, 'panden in', data.vakken.length, 'vakken. Grens, aansluitingen en rijbaan goed.');
+if (!process.argv.includes('kaart')) process.exit(0);
+
+// Ook de echte kaart testen. Geen doorlopende beelden nodig voor springen, net als in kaart.mjs.
+const s = await server(),
+  b = await browser();
+try {
+  const p = await b.newPage({ viewport: { width: 980, height: 640 } });
+  const fouten = [],
+    verzoeken = [];
+  p.on('pageerror', (e) => fouten.push(e.message));
+  p.on('request', (r) => {
+    if (r.url().includes('/data/bilt/')) verzoeken.push(r.url());
+  });
+  await p.addInitScript(() => {
+    window.requestAnimationFrame = () => 0;
+    localStorage.setItem('md_kw', '"laag"');
+    localStorage.setItem('md_geluid', 'false');
+  });
+  await p.goto(s.url + '#-300,-430,90');
+  const wacht = (fn, arg) => p.waitForFunction(fn, arg, { timeout: 120000, polling: 100 });
+  await wacht(() => window.__md?.M.G?.P && __md.M.buitenKlaar);
+  assert.deepEqual(verzoeken, []);
+  for (const plaats of PLAATSEN) {
+    await p.evaluate(() => document.querySelector('#k_kaart').click());
+    await wacht(() => __md.M.bilt?.grond && document.querySelector('#kaart').open);
+    const knop = p.locator('#plekken button').filter({ hasText: plaats.naam });
+    assert.equal(await knop.count(), 1);
+    assert.equal((await p.locator('#spelden button').filter({ visible: true }).count()) > 0, true);
+    await knop.click();
+    await wacht(
+      ({ x, y }) => !document.querySelector('#kaart').open && Math.hypot(__md.S.x - x, __md.S.z + y) < 5,
+      plaats,
+    );
+    const hier = await p.evaluate(() => {
+      const { M, S } = __md;
+      M.bilt.tik({ x: S.x, z: S.z, y: 2 }, 500);
+      return [M.naam(S.x, S.z), M.vast(S.x, S.z), M.bilt.g.children.some((m) => m.visible), M.opLand(S.x, S.z, 15)];
+    });
+    assert.deepEqual(hier, [plaats.naam.split(' · ')[1], false, true, true]);
+    console.log(plaats.naam, 'bereikbaar');
+  }
+  assert.deepEqual(fouten, []);
+} finally {
+  await b.close();
+  s.stop();
+}

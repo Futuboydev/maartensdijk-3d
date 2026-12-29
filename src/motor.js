@@ -15,6 +15,7 @@ import { Omgeving } from './omgeving.js';
 import { verhard } from './erfvloer.js';
 import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
+import { Bilt } from './bilt.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
@@ -494,6 +495,7 @@ export class Motor {
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
     this.noord = new Noord(this);
+    if (this.buiten) this.bilt = new Bilt(this);
     if (this.buiten)
       this.G.wild = (i, j) => {
         const land = this.buiten.op((i + 0.5) * VAK, (j + 0.5) * VAK);
@@ -891,6 +893,7 @@ export class Motor {
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
     this.buiten?.bij(cam.position, this.verBlok);
     this.noord?.tik(cam.position, this.verBlok);
+    this.bilt?.tik(cam.position, this.verBlok);
     this.dag.lampen(cam.position, this.D.lampen, this.eigen);
     this.tekenVoertuig();
     const l = this.laatst,
@@ -1063,7 +1066,7 @@ export class Motor {
     return new Terrein(I, {
       buiten: () => this.buiten,
       dek: () => this.dek,
-      naam: (x, z) => this.wegennet?.naam(x, z),
+      naam: (x, z) => (this.bilt?.grond?.heeft(x, z) && this.bilt.net.naam(x, z)) || this.wegennet?.naam(x, z),
       muurBij: (x, z, h) => this.muurBij?.(x, z, h),
       kroonhoogte: (x, z) => this.G?.kroonhoogte(x, z),
       bakenhoogte: (x, z) => this.bakens?.hoogte(x, z),
