@@ -14,6 +14,7 @@
   --inkt: #1d2b35;
   --grijs: #54646f;
   --rand: max(18px, env(safe-area-inset-left));
+  --robot: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 1h2v4h5a3 3 0 0 1 3 3v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8a3 3 0 0 1 3-3h5zM7.500 10v4h2.200v-4zm6.800 0v4h2.200v-4z"/></svg>');
   font-family: Overpass, 'Segoe UI', sans-serif;
   color: var(--inkt);
 }
@@ -259,11 +260,133 @@ button {
   display: none;
 }
 
-/* tijdens het lopen */
-.straatbord {
+/* tijdens het lopen: bovenaan ieders saldo, daaronder waar je bent */
+#saldi {
   position: fixed;
   left: var(--rand);
   top: max(16px, env(safe-area-inset-top));
+  z-index: 1;
+  display: flex;
+  border-radius: 10px;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  font-size: 16px;
+  line-height: 1.1;
+}
+#saldi .speler {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 13px 9px 11px;
+  background: var(--plaat);
+  white-space: nowrap;
+}
+#saldi .speler + .speler {
+  border-left: 1px solid var(--lijn);
+}
+#saldi .speler:first-child {
+  border-radius: 10px 0 0 10px;
+}
+#saldi .speler:last-child {
+  border-radius: 0 10px 10px 0;
+}
+#saldi .speler:only-child {
+  border-radius: 10px;
+}
+#saldi:hover .speler:not(.jij) {
+  background: var(--wit);
+}
+#saldi .jij {
+  background: #075940;
+  color: var(--wit);
+}
+#saldi .stip {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--k);
+}
+#saldi .jij .stip {
+  box-shadow: 0 0 0 2px var(--wit);
+}
+#saldi .stip:has(svg) {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: none;
+}
+#saldi .stip svg {
+  width: 100%;
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#saldi b {
+  font-weight: 600;
+}
+#saldi .geld {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1400px) {
+  #saldi .speler:not(.jij) b {
+    display: none;
+  }
+}
+/* wie voor staat */
+#saldi .speler > svg {
+  display: none;
+  width: 19px;
+  height: 14px;
+  margin: -3px 0 0 -1px;
+  fill: #e2a400;
+}
+#saldi .jij > svg {
+  fill: #ffd257;
+}
+#saldi .voor > svg {
+  display: block;
+}
+#saldi .verschil {
+  position: absolute;
+  top: 100%;
+  right: 8px;
+  margin-top: 4px;
+  padding: 4px 8px 2px;
+  border-radius: 7px;
+  background: #0b6b4c;
+  color: var(--wit);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 14px;
+  animation: verschil 1.7s ease-out both;
+}
+#saldi .verschil.eraf {
+  background: #7a4a10;
+}
+@keyframes verschil {
+  0% {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  14%,
+  70% {
+    opacity: 1;
+    translate: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.straatbord {
+  position: fixed;
+  left: var(--rand);
+  top: calc(max(16px, env(safe-area-inset-top)) + 50px);
   background: var(--bord);
   color: var(--wit);
   border-radius: 5px;
@@ -1785,13 +1908,29 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhul
 
 /* tijdens het meten hoeft er niets op het scherm behalve de voortgang */
 .meten
-  :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #duim, #schop, #pass, #kracht, #ringstand, #racestand) {
+  :is(
+    #saldi,
+    #straat,
+    #boven,
+    #mini,
+    #meter,
+    #helm,
+    #rijhulp,
+    #gids,
+    #duim,
+    #schop,
+    #pass,
+    #kracht,
+    #ringstand,
+    #racestand
+  ) {
   display: none !important;
 }
 
 /* fotostand: alles weg behalve een smalle balk */
 .foto
   :is(
+    #saldi,
     #straat,
     #boven,
     #mini,
@@ -2452,10 +2591,13 @@ summary {
   .foto #duim {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 138px);
   }
-  /* bord op de derde rij, onder het vervoer: daarnaast is geen plek meer */
+  /* onder het vervoer: eerst ieders saldo, dan het bord */
+  #saldi {
+    top: calc(max(16px, env(safe-area-inset-top)) + 108px);
+  }
   .straatbord {
-    top: calc(max(16px, env(safe-area-inset-top)) + 110px);
-    max-width: calc(100vw - 32px);
+    top: calc(max(16px, env(safe-area-inset-top)) + 152px);
+    max-width: calc(100vw - 150px);
   }
   #gids {
     top: calc(max(16px, env(safe-area-inset-top)) + 108px);
@@ -2620,8 +2762,11 @@ summary {
   }
 }
 @media (pointer: coarse) and (max-height: 560px) {
-  .straatbord {
+  #saldi {
     top: max(16px, env(safe-area-inset-top));
+  }
+  .straatbord {
+    top: calc(max(16px, env(safe-area-inset-top)) + 42px);
   }
   #melding {
     top: calc(max(16px, env(safe-area-inset-top)) + 58px);
@@ -2816,6 +2961,16 @@ summary {
   display: block;
   font-size: 12.5px;
 }
+/* een robot is te herkennen aan zijn hoofd met antenne */
+#bordjes .robot b::before {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin: -3px 5px -2px 0;
+  background: currentColor;
+  mask: var(--robot) center / contain no-repeat;
+}
 .foto #bordjes {
   display: none;
 }
@@ -2909,28 +3064,65 @@ summary {
   color: var(--rood);
   font-weight: 650;
 }
+#sm_robots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+#sm_robots[hidden] {
+  display: none;
+}
+#sm_robots span {
+  flex: 1;
+  font-weight: 650;
+}
+#sm_robots output {
+  min-width: 1.6ch;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 750;
+}
+#samen #sm_robots button {
+  width: 46px;
+  padding: 9px 0 6px;
+  font-size: 22px;
+  line-height: 1;
+}
 #sm_wie {
   list-style: none;
   margin: 8px 0 14px;
   padding: 0;
 }
 #sm_wie li {
-  display: flex;
+  display: grid;
+  grid-template: 'stip naam ga kom' auto 'stip info ga kom' auto / 16px 1fr auto auto;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
+  column-gap: 10px;
+  min-height: 54px;
 }
 #sm_wie li::before {
   content: '';
+  grid-area: stip;
   width: 16px;
   height: 16px;
   border-radius: 50%;
   background: var(--k);
 }
+#sm_wie b {
+  grid-area: naam;
+}
 #sm_wie span {
-  flex: 1;
+  grid-area: info;
   color: var(--grijs);
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
+}
+#sm_wie button {
+  grid-row: 1 / 3;
+}
+#samen #sm_wie button {
+  padding-inline: 12px;
 }
 #samen [hidden] {
   display: none;

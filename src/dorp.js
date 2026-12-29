@@ -34,7 +34,7 @@ export class Dorp extends Dorpsvenster {
   stand() {
     const { PR } = this;
     this.saldo = PR.geld;
-    this.hoofd.textContent = t('Dorp') + ' · ' + (PR.sandbox ? t('Sandbox') : bedrag(PR.geld));
+    this.hoofd.textContent = t('Dorp');
   }
   menu() {
     const d = this.toon(t('Dorp')),

@@ -33,7 +33,7 @@
 }
 #dorp {
   position: fixed;
-  top: calc(max(16px, env(safe-area-inset-top)) + 58px);
+  top: calc(max(16px, env(safe-area-inset-top)) + 102px);
   left: var(--rand);
   display: flex;
   gap: 5px;
@@ -235,6 +235,39 @@
 #munda section button:last-child {
   background: #075940;
   color: white;
+}
+/* smal of laag: alleen het bedrag, de kleur zegt wie het is */
+@media (max-width: 760px), (max-height: 560px) {
+  #saldi {
+    font-size: 14px;
+  }
+  #saldi .speler {
+    gap: 5px;
+    padding: 9px 9px 7px 8px;
+  }
+  #saldi .speler:not(.jij) b {
+    display: none;
+  }
+  #saldi .stip {
+    width: 10px;
+    height: 10px;
+  }
+  #saldi .stip:has(svg) {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-width: 760px) {
+  #dorp {
+    top: calc(max(16px, env(safe-area-inset-top)) + 152px);
+    left: auto;
+    right: 16px;
+  }
+}
+@media (max-height: 560px) {
+  #dorp {
+    top: calc(max(16px, env(safe-area-inset-top)) + 84px);
+  }
 }
 @media (max-width: 680px) {
   .dorpsvenster .inhoud {

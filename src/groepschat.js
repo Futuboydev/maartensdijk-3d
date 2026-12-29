@@ -41,7 +41,8 @@ export class Groepschat extends Dorpsvenster {
   }
   bij() {
     const s = this.spel(),
-      code = s?.aan ? s.code : null;
+      // met alleen robots heeft de kamer geen code
+      code = s?.aan ? s.code || 'dorp' : null;
     if (code !== this.code) {
       this.code = code;
       this.log.replaceChildren();

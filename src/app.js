@@ -63,6 +63,8 @@ import { Jaarloop } from './jaarloop.js';
 import { Regen } from './regen.js';
 import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
+import { Robots } from './robots.js';
+import { Saldobalk } from './saldobalk.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
@@ -120,6 +122,8 @@ let M,
   SM, // samen spelen via internet
   dorp,
   SV, // en het venster daarvan
+  RO, // de robots die meespelen
+  SB, // ieders saldo, altijd bovenaan
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
   $('#hulp').innerHTML = t(
@@ -1295,7 +1299,7 @@ function nodigUit(id, n) {
   if (!mag) return;
   $('#un_tekst').textContent = t(
     n === VOETBAL ? '{0} wil tegen je voetballen' : n >= RINGEN ? '{0} wil ringen vliegen: {1}' : '{0} wil racen: {1}',
-    t(KLEUREN[id][0]),
+    wieIs(id),
     t(wat.naam),
   );
   G.raceTel(2);
@@ -1675,7 +1679,7 @@ function roep(tekst, ms = 900) {
   roepT = setTimeout(() => (r.hidden = true), ms);
 }
 /** nog een keer, tegen dezelfde soort tegenstander */
-const wedstrijdWeer = () => (BAL && inKamer() ? balNodig() : wedstrijd(bewaar.lees('niveau', 'normaal')));
+const wedstrijdWeer = () => (BAL && metMensen() ? balNodig() : wedstrijd(bewaar.lees('niveau', 'normaal')));
 /** nieuwe wedstrijd, vanaf elke plek in het dorp; zonder niveau vraagt hij er eerst om */
 /** samen = via internet, zie BAL */
 async function wedstrijd(niveau, samen = null) {
@@ -1707,7 +1711,7 @@ async function wedstrijd(niveau, samen = null) {
   $('#melding').classList.remove('aan');
   $('#einde').hidden = true;
   $('#vooraf').hidden = !!niveau;
-  $('#v_net').hidden = !inKamer();
+  $('#v_net').hidden = !metMensen();
   schopPad = schopDuim = passPad = passDuim = false;
   for (const k in ook) ook[k] = false;
   toets.clear();
@@ -1785,7 +1789,11 @@ async function wedstrijd(niveau, samen = null) {
 }
 /** kijken er twee mensen naar dit scherm, of kijk je alleen toe: dan is er geen 'jij' */
 const zelfde = () => (BAL ? !!W.volg && !W.speelt : W.samen);
-const inKamer = () => SM?.aan && SM.spelers.length > 1;
+const inKamer = () => SM?.aan && SM.spelers.length > 1,
+  /** en zijn daar mensen bij? Robots voetballen niet en vliegen niet door ringen */
+  metMensen = () => !!SM?.metMensen,
+  /** hoe een andere speler heet */
+  wieIs = (id) => (SM?.isRobot(id) || RO?.is(id) ? t('Robot {0}', t(KLEUREN[id][0])) : t(KLEUREN[id][0]));
 /** iedereen in de kamer uitnodigen voor een wedstrijd; de eerste die ja zegt is je tegenstander, de rest kijkt toe */
 function balNodig() {
   SM.race.roep(SM.id, VOETBAL, performance.now());
@@ -2504,6 +2512,7 @@ function lus(nu) {
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   keerOm();
   ringBij(dt);
+  RO?.tik(dt);
   SM?.tik(dt);
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
@@ -2556,6 +2565,7 @@ function lus(nu) {
     }
     mini();
     straat(nu);
+    SB?.bij();
   }
 }
 /** verkeer en dieren weten waar jij bent, en wat er geparkeerd staat */
@@ -2591,6 +2601,41 @@ function leef(dt) {
     stil,
     vliegt ? v.pos : v ? null : M.cam.position,
   );
+}
+/** robots spelen mee zoals een andere speler; window.__robots zegt in een test hoeveel */
+async function robotsAan() {
+  const { wegen } = await laadWegen(M);
+  R.wegen ||= wegen;
+  RO = new Robots({
+    M,
+    V,
+    SM,
+    bewaar,
+    sandbox,
+    plekken: P.plekken,
+    wegen,
+    op: {
+      wegen: () => R.wegen,
+      banen: () => RACE.weg.banen,
+      jij: () => ({ geld: PR.geld, voertuigen: PR.staat.voertuigen, x: R.v?.x ?? S.x, z: R.v?.z ?? S.z }),
+      vrij: () =>
+        staat === 'lopen' &&
+        !W &&
+        !F.aan &&
+        !R.wacht &&
+        !R.v?.lucht &&
+        !KB.binnen &&
+        !huis() &&
+        !RC.aan &&
+        !RG.aan &&
+        !RL.aan &&
+        !dorp?.rit &&
+        !BK.trekker &&
+        !$('dialog[open]'),
+    },
+  });
+  if (Number.isInteger(window.__robots)) RO.aantal = window.__robots;
+  SV.robots = RO;
 }
 (async () => {
   taal(new URLSearchParams(location.search).get('taal') || bewaar.lees('taal', 'nl'));
@@ -2713,7 +2758,14 @@ function leef(dt) {
       },
       new RingBeeld(M),
     );
-    RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop, kamer: inKamer });
+    RS = new RingScherm({
+      levels: LEVELS,
+      bewaar,
+      open: openVenster,
+      kies: ringBegin,
+      stop: ringStop,
+      kamer: metMensen,
+    });
     const seinen = {
       tel(n) {
         roep(n || t('Start!'), 800);
@@ -2762,7 +2814,8 @@ function leef(dt) {
           SM.race.binnen(uitslag.tijd);
           uitslag.wie = raceRijen;
         }
-        uitslag.geld = sandbox ? 0 : PR?.race(uitslag.n, uitslag.plaats, uitslag.samen);
+        // van robots win je hetzelfde als van de tegenstanders van de computer
+        uitslag.geld = sandbox ? 0 : PR?.race(uitslag.n, uitslag.plaats, uitslag.samen && metMensen());
         RZ.uitslag(uitslag);
         if (uitslag.plaats <= 3) G.doelpunt();
       },
@@ -2810,11 +2863,7 @@ function leef(dt) {
       },
     });
     // de test zoekt met window.__samen op een eigen server
-    const chat = new Groepschat(
-      () => SM,
-      (id) => t(KLEUREN[id][0]),
-      openVenster,
-    );
+    const chat = new Groepschat(() => SM, wieIs, openVenster);
     SM = new Samenspel(
       M,
       $('#bordjes'),
@@ -2828,33 +2877,42 @@ function leef(dt) {
           geld: sandbox ? 0 : PR.geld,
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
+          bezit: PR.staat.vastgoed,
         },
       }),
       {
         erbij(id) {
-          melding(t('{0} doet mee', t(KLEUREN[id][0])), 2600);
+          // je eigen robots horen er vanaf het begin bij
+          if (!RO?.is(id)) melding(t('{0} doet mee', wieIs(id)), 2600);
           volgMaker();
         },
         eraf(id) {
           BK.ploeg?.weg(id);
           BK.hooi?.weg(id);
-          melding(t('{0} is weg', t(KLEUREN[id][0])), 2600);
+          if (!RO?.is(id)) melding(t('{0} is weg', wieIs(id)), 2600);
         },
+        plaats: () => RO?.plaats(),
         eind(reden) {
           SV.eind(reden);
           if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
         },
         anders() {
           SV.bij();
+          SB?.bij();
           HZ[0]?.beeld?.visite(HZ[0].zit ? SM.spelers.filter((p) => p.id !== SM.id && p.saldo?.stoel) : []);
           chat.bij();
           autoKleur();
         },
-        chat: (id, tekst) => chat.ontvang(id, tekst),
+        chat(id, tekst) {
+          chat.ontvang(id, tekst);
+          // wat een robot zegt, staat ook even in beeld
+          if (RO?.is(id) && !$('dialog[open]')) melding(wieIs(id) + ': ' + tekst, 4200);
+        },
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
         hart() {
+          RO?.hart();
           BK.ploeg?.stuur();
           BK.hooi?.stuur();
         },
@@ -2877,6 +2935,11 @@ function leef(dt) {
       },
       window.__samen,
     );
+    SB = new Saldobalk({
+      open: samen,
+      spelers: () =>
+        SM.aan ? SM.spelers : [{ id: 0, naam: KLEUREN[0][0], kleur: KLEUREN[0][1], saldo: { geld: PR.geld, sandbox } }],
+    });
     BK.lijn = { SM, melding, verstopt: () => !!W || KB.binnen || !!huis() || RC.aan };
     SV = new SamenScherm({
       spel: SM,
@@ -3028,6 +3091,7 @@ function leef(dt) {
           await VB.laad();
           landAan();
           huizenAan();
+          await robotsAan();
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
@@ -3115,6 +3179,9 @@ function leef(dt) {
       RG,
       RS,
       SM,
+      get RO() {
+        return RO;
+      },
       get LB() {
         return LB;
       },

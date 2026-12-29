@@ -1,6 +1,35 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  // Robots en ieders saldo
+  'Robots spelen altijd mee. Wil je ook met vrienden spelen? Maak dan een kamer en geef de code door, of vul de code in die je kreeg.':
+    'Robots always play along. Want to play with friends too? Create a room and share the code, or enter the code you were given.',
+  'Robots in het dorp': 'Robots in the village',
+  'Tegen de andere spelers en robots': 'Against the other players and robots',
+  'Een robot minder': 'One robot fewer',
+  'Een robot erbij': 'One robot more',
+  'Robot {0}': 'Robot {0}',
+  'Laat komen': 'Call over',
+  'Ik kom eraan.': 'On my way.',
+  'Hoi!': 'Hi!',
+  'Hoi! Zin in een race?': 'Hi! Fancy a race?',
+  'Hoi! Mooi weer om te vliegen.': 'Hi! Nice weather for flying.',
+  'Kijk, dit is nieuw: {0}.': 'Look, this is new: {0}.',
+  'Ik heb nu een pand: {0}. Jij ook al?': 'I own a property now: {0}. Do you?',
+  'Hoi! Ik heb al €{0}. En jij?': 'Hi! I already have €{0}. How about you?',
+  'Ik sta voor. Bij 1906 kun je goed verdienen.': 'I’m ahead. You can earn well at 1906.',
+  'Hoi! Jij staat voor. Niet lang meer.': 'Hi! You’re ahead. Not for long.',
+  'Hoe kom jij aan zoveel geld?': 'How did you get that much money?',
+  'Hoi! We staan bijna gelijk.': 'Hi! We’re almost level.',
+  'Het is spannend. Wie koopt het eerste huis?': 'It’s close. Who will buy the first house?',
+  'Ik heb €{0}.': 'I have €{0}.',
+  'Eerste! Wil je een nieuwe kans?': 'First! Want another go?',
+  'Goed gereden. De volgende win ik.': 'Well driven. I’ll win the next one.',
+  'Gekocht: {0}!': 'Bought: {0}!',
+  'Gekocht op Munda: {0}, {1}.': 'Bought on Munda: {0}, {1}.',
+  Jij: 'You',
+  'Saldo van alle spelers': 'Everyone’s balance',
+
   // Dorpsleven
 
   '{0} verkocht.': '{0} sold.',

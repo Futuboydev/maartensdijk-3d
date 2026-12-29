@@ -450,6 +450,7 @@
       <button id="k_reis" aria-keyshortcuts="E" hidden><span>Stap in de trein</span> <kbd>E</kbd></button>
       <button id="k_trein" aria-keyshortcuts="E" hidden><span>Rijd zelf de trein</span> <kbd>E</kbd></button>
       <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
+      <button id="saldi" aria-haspopup="dialog"></button>
       <div id="dorp">
         <button id="k_dorp" aria-haspopup="dialog" aria-keyshortcuts="Shift+M">Dorp</button
         ><button id="k_chat" aria-haspopup="dialog" aria-keyshortcuts="Shift+Enter" hidden>Chat</button>
@@ -550,7 +551,10 @@
         </button>
       </header>
       <div id="sm_begin">
-        <p>Maak een kamer en geef de code door. Of vul de code in die je kreeg. Daarna zie je elkaar in het dorp.</p>
+        <p>
+          Robots spelen altijd mee. Wil je ook met vrienden spelen? Maak dan een kamer en geef de code door, of vul de
+          code in die je kreeg.
+        </p>
         <button id="sm_maak">Kamer maken</button>
         <form id="sm_vorm">
           <label for="sm_code">Code van een ander</label>
@@ -567,10 +571,17 @@
       <div id="sm_in" hidden>
         <p id="sm_kamer" class="code"></p>
         <button id="sm_link">Kopieer link</button>
-        <button id="sm_chat">Groepschat</button>
+      </div>
+      <div id="sm_spelers" hidden>
         <p id="sm_aantal" role="status"></p>
         <ul id="sm_wie"></ul>
-        <button id="sm_weg" class="kaal">Kamer verlaten</button>
+        <div id="sm_robots" role="group" aria-label="Robots in het dorp" hidden>
+          <span>Robots in het dorp</span>
+          <button id="sm_min" aria-label="Een robot minder">−</button><output id="sm_n">2</output
+          ><button id="sm_plus" aria-label="Een robot erbij">+</button>
+        </div>
+        <button id="sm_chat">Groepschat</button>
+        <button id="sm_weg" class="kaal" hidden>Kamer verlaten</button>
       </div>
       <p id="sm_fout" role="alert"></p>
       <p class="klein">
@@ -613,7 +624,7 @@
       </header>
       <div id="ck_soort" role="group" aria-label="Voertuig"></div>
       <label id="ck_samen" class="metkamer" hidden
-        ><input type="checkbox" checked /> Samen met iedereen in de kamer</label
+        ><input type="checkbox" checked /> Tegen de andere spelers en robots</label
       >
       <label id="ck_kind" class="metkamer"
         ><input type="checkbox" /> Kinderstand: alleen gas geven, sturen gaat vanzelf</label
