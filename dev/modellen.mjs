@@ -4,6 +4,7 @@ import { Group } from 'three';
 import { werktuigen, toonbank } from './werktuigen.js';
 import { proefwaarden } from './machineproef.js';
 import { modelgegevens } from './modelgegevens.js';
+import { controleerHakselvorm } from './hakselvorm.mjs';
 import { controleerKippervorm } from './kippervorm.mjs';
 
 const L = modelLader();
@@ -22,6 +23,7 @@ for (const item of werktuigen) {
     eerste.regels.reduce((som, r) => som + r.driehoeken, 0),
   );
   if (item.model === 'hakselaar') {
+    controleerHakselvorm(w.model);
     assert.equal(eerste.driehoeken, 20816);
     assert.deepEqual(
       eerste.regels.find((r) => r.naam === 'trommel'),
