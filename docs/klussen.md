@@ -18,6 +18,10 @@ een geclaimde taak eruit:
 ## Eerst
 
 - `Aan het werk` (Codex, branch `codex/gemeente-de-bilt`, sinds 29-12-2026) **Gemeente De Bilt.** Breid vanaf nu uitsluitend binnen de gemeentegrens uit met Westbroek, Hollandsche Rading, Groenekan, Bilthoven en De Bilt rond Maartensdijk. Geen verdere uitbreiding naar Hilversum. Vergelijk straatbeelden en verbeter het landschap, de bebouwing en de kaart.
+- `Nieuw` **Westbroek, Groenekan en Hollandsche Rading.** Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door
+  Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie dorpen. Land, wegen, sloten, huizen, bomen, straatnamen en de
+  kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
+  komt in eigen bestanden, zodat De Bilt en Bilthoven er ook in passen.
 
 - `Afgerond` (Codex, 29-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
   scores in het gewone spel. Dit vervangt het eerdere verzoek om het geldsysteem te verwijderen. Kies op het startscherm
