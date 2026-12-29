@@ -1322,6 +1322,25 @@ button {
     max-width: calc(100vw - 160px);
   }
 }
+/* met de stand van een klus erbij is de teller hoger: het besturingsvak schuift mee omhoog */
+body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhulp {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px);
+}
+/* staand op een telefoon staat de teller van een klus onder de snelheid: naast elkaar past het niet bij het kaartje */
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  #meter:has(:is(#m_baalvak, #m_maisvak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) {
+    flex-direction: column;
+  }
+  body:has(#meter:not([hidden]) :is(#m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) #rijhulp {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 100px);
+  }
+  #meter :is(#m_baalvak, #m_maisvak) .baalmissie {
+    max-width: min(30ch, 100vw - 178px);
+  }
+  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhulp {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 140px);
+  }
+}
 /* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
 .kerk #vervoer,
 .toren #vervoer,

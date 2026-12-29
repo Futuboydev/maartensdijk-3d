@@ -280,7 +280,7 @@ if (mob) {
     await stap(2);
     // niets valt over iets anders heen
     const vak = {};
-    for (const k of ['#d_kar', '#d_hand', '#d_los', '#d_laad', '#meter', '#rijhulp']) {
+    for (const k of ['#d_kar', '#d_hand', '#d_los', '#d_laad', '#meter', '#rijhulp', '#mini']) {
       const v = await p.locator(k).boundingBox();
       if (!v) assert.equal(k, '#rijhulp', k + ' is niet te zien');
       else {
