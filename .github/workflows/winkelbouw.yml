@@ -1,11 +1,12 @@
 name: Winkelbouw
 on:
-  push:
-    branches: [codex/winkelbouw-131]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   bouw:
+    if: github.head_ref == 'codex/winkelbouw-131'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
