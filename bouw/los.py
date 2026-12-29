@@ -1,6 +1,6 @@
 """Losse huizen (Dorpsweg) en bijzondere gebouwen, elk met een eigen beschrijving."""
 
-from tabel_dorpsweg import *
+from blokken import *
 from straatpunt import S as STRATEN
 
 
@@ -243,49 +243,53 @@ def kapelpoort(p):
     p.deur = (pt(g, m, 0, 1.0), g.n)
 
 
+def schuurpoort(p):
+    """oude schuur aan de Dorpsweg: zwarte planken met een dubbele deur, in de top een rond raampje"""
+    g = max((g for g in p.G if g.n @ p.front > 0.9), key=lambda g: g.zmax)
+    m = float(g.S[int(np.argmax(g.Z))])
+    bekleed(g, 0.25, g.L - 0.25, 0.05, 2.95, "rabat", R("zwart"), 0.03)
+    for x in (m - 1.32, m + 0.02):
+        raam(g, "garage_hout", x, 0.06, 1.30, 2.25, V("antraciet"), None, 0.05)
+        raam(g, "roede", x + 0.30, 1.45, 0.70, 0.62, V("antraciet"), None, 0.06)
+    for x, w, z, h in ((m - 1.42, 0.10, 0.0, 2.42), (m + 1.32, 0.10, 0.0, 2.42), (m - 1.42, 2.84, 2.32, 0.10)):
+        kist(g, x, x + w, z, z + h, 0.09, "verf", V("antraciet"), 0, "tnew")
+    r, n = 0.42, 14  # rond raampje
+    z = min(4.55, ztop(g, m - 0.5, m + 0.5) - 0.65)
+    for i in range(n):
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        P = lambda q, w, o: pt(g, m + w * math.cos(q), z + w * math.sin(q), o)
+        BK.quad((P(a, 0, 0.02), P(a, r, 0.02), P(b, r, 0.02), P(b, 0, 0.02)), ((0, 0), (1, 0), (1, 1), (0, 1)), LI["verf"], V("zwart"), n=(*g.n, 0), k=g.k)
+        BK.quad((P(a, r, 0.05), P(a, r + 0.09, 0.05), P(b, r + 0.09, 0.05), P(b, r, 0.05)), ((0, 0), (1, 0), (1, 1), (0, 1)), LI["verf"], WIT, n=(*g.n, 0), k=g.k)
+    p.deur = (pt(g, m, 0, 1.0), g.n)
+
+
+def puntgevels(p):
+    """winkel aan de Dorpsweg met een steile zwarte kap: twee houten topgevels steken erdoorheen"""
+    g = max((g for g in p.G if g.n @ p.front > 0.9), key=lambda g: g.L)
+    for m, b in ((g.L * 0.50, 4.3), (g.L * 0.86, 4.1)):
+        x0, x1, zk, zt, d = m - b / 2, m + b / 2, 4.35, 8.1, 0.50
+        n3 = (*g.n, 0)
+        for q in (((x0, 2.95), (x1, 2.95), (x1, zk), (x0, zk)), ((x0, zk), (x1, zk), (m, zt), (m, zt))):
+            BK.quad([pt(g, x, z, d) for x, z in q], q, LI["rabat"], R("bruin"), n=n3, k=g.k)
+        l = math.hypot(b / 2, zt - zk)
+        diep = 5.0
+        for s, xa in ((-1, x0), (1, x1)):  # dakvlakken en wangen
+            P = (pt(g, xa, zk, d + 0.16), pt(g, xa, zk, -diep), pt(g, m, zt, -diep), pt(g, m, zt, d + 0.16))
+            U = ((0, 0), (diep, 0), (diep, l), (0, l))
+            P, U = (P, U) if s > 0 else (P[::-1], U[::-1])
+            BK.quad(P, U, LI[p.pan], p.pt, k=g.k)
+            Q = (pt(g, xa, 2.95, d), pt(g, xa, 2.95, -0.1), pt(g, xa, zk, -0.1), pt(g, xa, zk, d))
+            V_ = ((0, 0), (0.6, 0), (0.6, 1.4), (0, 1.4))
+            Q, V_ = (Q, V_) if s > 0 else (Q[::-1], V_[::-1])
+            BK.quad(Q, V_, LI["rabat"], R("bruin"), k=g.k)
+            R_ = ((xa, zk - 0.18), (m, zt - 0.18), (m, zt + 0.06), (xa, zk + 0.06))
+            R_ = R_ if s < 0 else R_[::-1]
+            BK.quad([pt(g, x, z, d + 0.17) for x, z in R_], R_, LI["verf"], WIT, n=n3, k=g.k)
+        for x in (m - 1.02, m + 0.14):
+            raam(g, "slaap", x, 3.70, 0.88, 1.25, WIT, None, d + 0.015)
+
+
 # ---------------- bijzondere gebouwen ----------------
-def balkon(g, s, w, z, d, kl, o0=0.0, hek=1.02):  # met afgeronde hoeken
-    P = [
-        (0, 0),
-        (0, d * 0.55),
-        (w * 0.05, d * 0.82),
-        (w * 0.16, d),
-        (w * 0.84, d),
-        (w * 0.95, d * 0.82),
-        (w, d * 0.55),
-        (w, 0),
-    ]
-    for (a, b), (c, e) in zip(P[:-1], P[1:]):
-        l = math.hypot(c - a, e - b)
-        q = [pt(g, s + a, z, o0 + b), pt(g, s + c, z, o0 + e)]
-        BK.quad(
-            (q[0], q[1], (*q[1][:2], z + 0.16), (*q[0][:2], z + 0.16)),
-            ((0, 0), (l, 0), (l, 0.16), (0, 0.16)),
-            LI["beton"],
-            (1.3, 1.3, 1.25),
-            k=g.k,
-        )
-        for sg in (1, -1):
-            r = q if sg > 0 else q[::-1]
-            BK.quad(
-                ((*r[0][:2], z + 0.24), (*r[1][:2], z + 0.24), (*r[1][:2], z + hek + 0.1), (*r[0][:2], z + hek + 0.1)),
-                ((0, 0), (l, 0), (l, 0.8), (0, 0.8)),
-                LI["verf"],
-                kl,
-                k=g.k,
-            )
-    for (a, b), (c, e), (f, h_) in (
-        ((0, 0), (w * 0.05, d * 0.82), (w * 0.16, d)),
-        ((0, 0), (w * 0.16, d), (w * 0.84, d)),
-        ((0, 0), (w * 0.84, d), (w * 0.95, d * 0.82)),
-        ((0, 0), (w * 0.95, d * 0.82), (w, 0)),
-    ):
-        for zz, om in ((z + 0.16, 1), (z, 0)):
-            t = [pt(g, s + a, zz, o0 + b), pt(g, s + c, zz, o0 + e), pt(g, s + f, zz, o0 + h_)]
-            t = t if not om else t[::-1]
-            BK.quad((t[0], t[1], t[2], t[2]), ((0, 0), (1, 0), (1, 1), (1, 1)), LI["beton"], (1.1, 1.1, 1.05), k=g.k)
-
-
 def staaf(g, s, z0, o0, z1, o1, kl, b=0.07):  # schuine staander in het vlak loodrecht op de gevel
     for q in (-b / 2, b / 2):
         BK.quad(
@@ -597,9 +601,17 @@ HALDAK = ("golfplaat", (0.42, 0.52, 0.44))
 GROOT = {
     "679769": (maertens, OKER, None, ("verf", V("antraciet"))),
     "660305": (maertens, OKER, None, ("verf", V("antraciet"))),
-    "680878": (maertens, OKER, None, ("verf", V("antraciet"))),
-    "664982": (dijck, ("steen_geel", (1.08, 0.98, 0.76)), None, None),
-    "660313": (dijck, ("steen_geel", (1.08, 0.98, 0.76)), None, None),
+    "680878": (stadsvilla, OKER, None, ("verf", V("antraciet"))),
+    "664982": (stadsvilla, OKER, None, ("verf", V("antraciet"))),
+    "681878": (appart91, ("steen_geel", (0.86, 0.80, 0.78)), DP, None),
+    "681879": (appart91, ("steen_geel", (0.86, 0.80, 0.78)), DP, None),
+    "662108": (alexia, ("steen_rood", (1.00, 0.93, 0.90)), DP, None),
+    "662109": (alexia, ("steen_rood", (1.00, 0.93, 0.90)), DP, None),
+    "660329": (grasp, ("steen_rood", (1.12, 1.12, 1.10)), DP, None),
+    "660331": (grasp, ("steen_rood", (1.12, 1.12, 1.10)), DP, None),
+    "660339": (grasp, ("steen_rood", (1.12, 1.12, 1.10)), DP, None),
+    "660340": (grasp, ("steen_rood", (1.12, 1.12, 1.10)), DP, None),
+    "660313": (dijck, ("steen_geel", (1.12, 0.98, 0.56)), None, None),
     "661165": (schoolb, ("stuc", (0.95, 0.90, 0.78)), None, None),
     "679764": (gezond, ("rabat", R("paars")), ("golfplaat", (0.80, 0.85, 0.95)), None),
     "660333": (martin, ("steen_bruin", (1.12, 1.42, 1.55)), ("pan_donker", (1.3, 1.5, 1.0)), None),
@@ -657,9 +669,12 @@ for p in PN:
             "vierstee": VF(0.045, 0.07, 0.09),
             "halbruin": VF(0.075, 0.050, 0.037),
             "touten": VF(0.05, 0.09, 0.20),
+            "stadsvilla": V("antraciet"),
+            "appart91": V("antraciet"),
+            "grasp": V("antraciet"),
         }.get(f.__name__, WIT)
         p.opb = opb
-        p.opbz = 8.0 if f is maertens else 2.5
+        p.opbz = 8.0 if f in (maertens, stadsvilla) else 2.5
         if pan:
             p.pan, p.pt = pan
 print("losse gebouwen", nl, "bijzonder", sum(p.s == "eigen" for p in PN))
@@ -780,9 +795,10 @@ def recvul(p):
                 sier=o.get("sier"),
                 scherm=None,
                 luik=o.get("luik"),
-                nb=max(1, int(g.L // 3.6)),
-                maat=(min(1.2, o.get("maat", (1.1, 1.5))[0]), 1.35),
-                zs=0.95,
+                nb=max(1, int(g.L // o.get("zbb", 3.6))),
+                maat=o.get("zmaat", (min(1.2, o.get("maat", (1.1, 1.5))[0]), 1.35)),
+                zs=o.get("zzs", 0.95),
+                ro=o.get("zro", o.get("ro", "stolp")),
                 boog=None,
                 bx=None,
                 tx=None,

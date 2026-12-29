@@ -7,6 +7,7 @@ import afwerking
 import platdak
 import riet
 import schuurdak
+from boog import *
 from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
@@ -75,6 +76,8 @@ for i in np.where(isw)[0]:
     if getattr(fa, "eigen", False):  # deze muren tekent kerk.py
         continue
     p = PN[fa.pi]
+    if getattr(p, "eigenbouw", None):
+        continue
     a, b = E[i, :2], E[i, 2:4]
     l = L[i]
     z0, z1 = WZ[i]
@@ -91,7 +94,8 @@ for i in np.where(isw)[0]:
         t0, t1 = stuk[0][1], stuk[-1][1]
     s0 = uoff(*a, U[i])
     n = (*NO[i], 0)
-    dk = SAME[i] and fa.a < (34 if p.kap else 16) and drop[i] < 2.9 and FA[NB[i]].pitch > 18 and fa.pitch < 30
+    grens = 34 if p.kap or p.s == "huis" else 16
+    dk = SAME[i] and fa.a < grens and drop[i] < 2.9 and FA[NB[i]].pitch > 18 and fa.pitch < 30
     kapz = (getattr(p, "o", None) or {}).get("kapz", 4.3)
     opbouw = p.kap and p.s == "huis" and SAME[i] and z0 > kapz and 0.8 < drop[i] < 3.3 and fa.pitch < 40 and fa.a < 60
     dk = dk or opbouw
@@ -207,6 +211,8 @@ for q in FA:
     q.schuur = schuurdak.zoek(SCHUREN, q) if PN[q.pi].s in ("hal", "stal") else None
 for fi, q in enumerate(FA):
     p = PN[q.pi]
+    if getattr(p, "eigenbouw", None):
+        continue
     k = KEYS[p.i]
     S_ = p.st
     P_, I = earcut([q.o[:, :2]] + [h[:, :2] for h in q.h])
@@ -416,6 +422,8 @@ NOK = {}
 for i, j in RD_:
     a = FA[int(E[i, 6])]
     b = FA[j]
+    if getattr(PN[a.pi], "eigenbouw", None):
+        continue
     # een flauw pannendak heeft ook een nok; daaronder is het plat, zie de pannen hierboven
     if a.pitch < 12 or b.pitch < 12 or a.n[:2] @ NO[i] > -0.2 or b.n[:2] @ NO[i] < 0.2:
         continue
@@ -489,12 +497,18 @@ for pi, (l, i, z) in NOK.items():
     gemeten = SCHOOR.get(str(p.id)[-6:])
     if gemeten is None:
         geloot = p.schoor is None and p.jaar < 1996 and r.random() < 0.8
-        # in een rij staat de schoorsteen op de muur met de buren: een per twee huizen (1) of bij elk huis (2)
-        if not (geloot or p.schoor in (1, 2)) or rij and p.schoor != 2 and p.k % 2:
+        # in een rij staat de schoorsteen op de muur met de buren: een per twee huizen (1) of bij elk huis (2),
+        # bij een twee-onder-een-kap soms juist op de kopgevels (3)
+        kop = p.schoor == 3 and p.gn > 1
+        if not (geloot or p.schoor in (1, 2, 3)):
+            continue
+        if kop and 0 < p.k < p.gn - 1 or rij and p.schoor not in (2, 3) and p.k % 2:
             continue
         links = np.array([-p.front[1], p.front[0]]) @ U[i] < 0
         e = (0.0 if links else l) if rij else l * r.choice([0.16, 0.84, 0.5], p=[0.4, 0.4, 0.2])
-        c = E[i, :2] + U[i] * (e if rij else np.clip(e, 0.35, l - 0.35))
+        if kop:
+            e = l - 0.30 if (p.k > 0) != links else 0.30
+        c = E[i, :2] + U[i] * (e if rij or kop else np.clip(e, 0.35, l - 0.35))
         schoorsteen(p, c, U[i], NO[i], z, 0.95 + r.random() * 0.35, rij)
         continue
     for x, y, h in gemeten:
@@ -686,7 +700,11 @@ for q in FA:
 riet.maak(KAPPEN, BK, LI, KEYS)
 platdak.maak(BK, LI, PN, FA, RAAM, DAKEN)
 for p in PN:
-    gevelvul(p)
+    if getattr(p, "eigenbouw", None):
+        p.deur = None
+        p.eigenbouw(p)
+    else:
+        gevelvul(p)
 afwerking.maak(PN, KEYS)
 print(
     "schoorstenen",

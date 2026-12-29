@@ -6,7 +6,9 @@ from tabel_straten import *
 def kies(p):
     for st, (a, b), f, o in REG:
         if p.straat in st and a <= p.jaar <= b:
-            return f, o
+            x0, y0, x1, y1 = o.get("waar", (-9999, -9999, 9999, 9999))
+            if x0 < p.c[0] < x1 and y0 < p.c[1] < y1:
+                return f, o
     return None
 
 
@@ -14,7 +16,7 @@ def zetstijl(p, o, gr):
     """kleuren kiezen: per blok of per huis"""
     q = dict(o)
     rr = p.rr if o.get("per_huis") else gr
-    for k in ("dk", "hout", "koz"):
+    for k in ("dk", "hout", "koz", "goot"):
         v = q.get(k)
         if isinstance(v, tuple) and v and isinstance(v[0], str):
             n = v[int(rr.random() * len(v)) % len(v)]

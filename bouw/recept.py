@@ -27,6 +27,8 @@ KL = dict(
     leem=(0.38, 0.33, 0.24),
     roodbruin=(0.15, 0.062, 0.042),
     babyblauw=(0.38, 0.62, 0.80),
+    lichtgroen=(0.24, 0.40, 0.27),
+    grijsgroen=(0.13, 0.19, 0.15),
 )
 V = lambda n: VF(*KL[n])
 R = lambda n: RB(*KL[n])
@@ -670,7 +672,8 @@ def F_mars(h, o):
         return laag_deel(h, o["dk"], WIT)
     h.k = 1.0
     x = 0.0 if L < 5.6 else 0.9
-    h.vlak(x + 0.28, 2.05, 3.36, min(4.78, h.t - 0.1), "verf", WIT, 0.012)
+    vak = V(o["paneel"][int(h.r.random() * len(o["paneel"]))]) if o.get("paneel") else WIT
+    h.vlak(x + 0.28, 2.05, 3.36, min(4.78, h.t - 0.1), "verf", vak, 0.012)
     h.raam("small", x + 0.32, 3.40, 1.98, min(1.32, h.t - 3.55), o["kz2"], None, 0.02)
     h.raam("smalr", x + 0.32, 0.80, 1.72, 1.42, o["kz2"], latei=None)
     h.deur("deur70", x + 2.35, 0.92, o["dk"], kader=WIT, boven=0.0)

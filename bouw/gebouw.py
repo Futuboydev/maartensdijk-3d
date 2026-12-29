@@ -2,6 +2,7 @@
 
 from grond import *
 from bak import *
+from vormen import VORM, hervorm
 from scipy.spatial import cKDTree
 import cv2
 
@@ -97,6 +98,9 @@ def extra():
 
 
 extra()
+for p in PN:
+    if str(p.id)[-6:] in VORM:
+        hervorm(p)
 BLD = unie([p.fp for p in PN])
 # --- alle dakvlakken ---
 FA = []
