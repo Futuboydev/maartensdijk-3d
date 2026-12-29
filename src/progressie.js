@@ -34,6 +34,16 @@ export const MISSIES = {
 };
 const aantal = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
 
+// Een kalenderdag in UTC. Een teruggezette klok mag geen extra huur opleveren.
+function huurdag(datum) {
+  if (!(datum instanceof Date) || !Number.isFinite(datum.valueOf())) return null;
+  const dag = datum.toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(dag) ? dag : null;
+}
+function bewaardeHuurdag(dag) {
+  return typeof dag === 'string' && huurdag(new Date(dag)) === dag ? dag : null;
+}
+
 export class Progressie {
   constructor({ bewaar, sandbox = false, beloonKlus = () => {} } = {}) {
     this.sandbox = sandbox;
@@ -46,10 +56,10 @@ export class Progressie {
       voertuigen: Array.isArray(oud?.voertuigen)
         ? [...new Set(oud.voertuigen.filter((v) => typeof v === 'string' && Object.hasOwn(VOERTUIGEN, v)))]
         : [],
-      laatsteHuur: typeof oud?.laatsteHuur === 'string' ? oud.laatsteHuur : '',
       vastgoed: Array.isArray(oud?.vastgoed)
         ? [...new Set(oud.vastgoed.filter((id) => typeof id === 'string' && Object.hasOwn(VASTGOED, id)))]
         : [],
+      laatsteHuur: bewaardeHuurdag(oud?.laatsteHuur),
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
     };
@@ -81,16 +91,6 @@ export class Progressie {
     this.staat.geld += bedrag;
     this.bewaarNu();
   }
-  huurinkomsten(datum = new Date()) {
-    if (!(datum instanceof Date) || !Number.isFinite(datum.valueOf())) return 0;
-    const dag = datum.toISOString().slice(0, 10);
-    if (this.staat.laatsteHuur >= dag) return 0;
-    const huur = this.staat.vastgoed.reduce((som, id) => som + VASTGOED[id].huur, 0);
-    if (!huur || !Number.isSafeInteger(this.geld + huur)) return 0;
-    this.staat.laatsteHuur = dag;
-    this.verdien(huur);
-    return huur;
-  }
   koop(soort) {
     if (typeof soort !== 'string' || !Object.hasOwn(VOERTUIGEN, soort)) return false;
     const v = VOERTUIGEN[soort];
@@ -111,6 +111,24 @@ export class Progressie {
     this.staat.vastgoed.push(id);
     this.bewaarNu();
     return true;
+  }
+  get huurPerDag() {
+    return this.sandbox ? 0 : this.staat.vastgoed.reduce((som, id) => som + VASTGOED[id].huur, 0);
+  }
+  huurBeschikbaar(datum = new Date()) {
+    const dag = huurdag(datum),
+      bedrag = this.huurPerDag;
+    if (!dag || (this.staat.laatsteHuur && dag <= this.staat.laatsteHuur)) return 0;
+    return Number.isSafeInteger(this.geld + bedrag) ? bedrag : 0;
+  }
+  huurinkomsten(datum = new Date()) {
+    const bedrag = this.huurBeschikbaar(datum);
+    if (!bedrag) return 0;
+    // Saldo en laatst geïnde dag worden als één voortgangsobject bewaard.
+    this.staat.geld += bedrag;
+    this.staat.laatsteHuur = huurdag(datum);
+    this.bewaarNu();
+    return bedrag;
   }
   // De teller van de balen begint elk bezoek opnieuw. Alleen wat erbij komt telt mee.
   // Ook een halve eerste lading blijft bewaard als je het spel tussendoor sluit.

@@ -60,6 +60,46 @@ import { maakOpslag } from '../src/opslag.js';
   assert.deepEqual(new Progressie({ bewaar }).staat.vastgoed, ['landhuis']);
 }
 
+// Munda: alleen bezit levert huur op, maximaal eenmaal per kalenderdag.
+{
+  const data = new Map(),
+    storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const bewaar = maakOpslag(false, storage),
+    vrij = maakOpslag(true, storage);
+  const vandaag = new Date('2026-12-29T10:00:00Z'),
+    morgen = new Date('2026-12-30T00:00:00Z');
+  let p = new Progressie({ bewaar });
+  assert.equal(p.huurinkomsten(vandaag), 0);
+  assert.equal(p.staat.laatsteHuur, null);
+  p.verdien(60000);
+  assert.ok(p.koopVastgoed('dorpswoning'));
+  assert.ok(p.koopVastgoed('rijtjeshuis'));
+  assert.equal(p.huurPerDag, 600);
+  assert.equal(p.huurBeschikbaar(vandaag), 600);
+  assert.equal(p.huurinkomsten(new Date('ongeldig')), 0);
+  assert.equal(p.huurinkomsten(vandaag), 600);
+  assert.equal(p.geld, 600);
+  assert.equal(p.huurinkomsten(new Date('2026-12-29T23:59:59Z')), 0);
+  p = new Progressie({ bewaar });
+  assert.equal(p.geld, 600);
+  assert.equal(p.huurBeschikbaar(vandaag), 0);
+  assert.equal(p.huurinkomsten(new Date('2026-12-28T10:00:00Z')), 0, 'klok terugzetten levert niets op');
+  assert.equal(p.huurinkomsten(morgen), 600);
+  assert.equal(p.geld, 1200);
+  assert.equal(p.huurinkomsten(new Date('2027-01-05T00:00:00Z')), 600, 'geen inhaalhuur voor gemiste dagen');
+  const q = new Progressie({ bewaar: vrij, sandbox: true });
+  assert.ok(q.koopVastgoed('landhuis'));
+  assert.equal(q.huurPerDag, 0);
+  assert.equal(q.huurinkomsten(vandaag), 0);
+  assert.equal(q.geld, 0);
+  assert.equal(new Progressie({ bewaar }).geld, 1800);
+  bewaar.zet('progressie', { geld: Number.MAX_SAFE_INTEGER, vastgoed: ['landhuis'], laatsteHuur: 'onzin' });
+  p = new Progressie({ bewaar });
+  assert.equal(p.staat.laatsteHuur, null);
+  assert.equal(p.huurinkomsten(vandaag), 0, 'geen overloop');
+  assert.equal(p.staat.laatsteHuur, null);
+}
+
 // ---- rekenen ----
 const opslag = () => {
   const data = {};
@@ -252,6 +292,21 @@ await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
 await p.evaluate(() => document.querySelector('#k_menu').click());
 await p.click('#mundaknop');
 assert.ok(await woning.isDisabled());
+const innen = p.locator('#mundahuur');
+assert.ok(await innen.isEnabled());
+await innen.click();
+assert.equal(await p.evaluate(() => __md.PR.geld), 575);
+assert.ok(await innen.isDisabled());
+assert.match(await p.locator('#munda [role=status]').textContent(), /€250 huurinkomsten/);
+assert.match(await p.locator('#shopknop').textContent(), /€575/);
+assert.match(
+  await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).laatsteHuur),
+  /^\d{4}-\d{2}-\d{2}$/,
+);
+await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
+await p.evaluate(() => document.querySelector('#k_menu').click());
+await p.click('#mundaknop');
+assert.ok(await innen.isDisabled());
 await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
 assert.deepEqual(fouten, []);
 console.log('goed');

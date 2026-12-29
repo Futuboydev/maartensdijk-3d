@@ -27,10 +27,15 @@ export const EN = {
   Avond: 'Evening',
   Nacht: 'Night',
   // Munda
+  'Sandbox: woningen zijn gratis, zonder huurinkomsten.': 'Sandbox: homes are free, without rental income.',
+  'Huur is eenmaal per kalenderdag (UTC) te innen. Gemiste dagen tellen niet mee.':
+    'Rent can be collected once per calendar day (UTC). Missed days do not count.',
+  '€{0} huur/dag': '€{0} rent/day',
+  'Huur per dag: €{0}': 'Rent per day: €{0}',
+  'Nu te innen: €{0}': 'Available to collect: €{0}',
   'Huur innen': 'Collect rent',
-  'Vandaag al geïnd': 'Already collected today',
-  'Huur ontvangen: €{0}': 'Rent received: €{0}',
-  '€{0} huur per dag': '€{0} rent per day',
+  'Je ontvangt €{0} huurinkomsten.': 'You receive €{0} in rental income.',
+  'Geen huur beschikbaar.': 'No rent available.',
   'Munda – Vastgoed': 'Munda – Real estate',
   'Fictieve woningen en spelprijzen.': 'Fictional homes and game prices.',
   'Sandbox: woningen zijn gratis.': 'Sandbox: homes are free.',
