@@ -2780,7 +2780,10 @@ function leef(dt) {
       },
     });
     // de test zoekt met window.__samen op een eigen server
-    const chat = new Groepschat(() => SM, (id) => t(KLEUREN[id][0]));
+    const chat = new Groepschat(
+      () => SM,
+      (id) => t(KLEUREN[id][0]),
+    );
     SM = new Samenspel(
       M,
       $('#bordjes'),
@@ -2934,7 +2937,9 @@ function leef(dt) {
       else url.searchParams.set('modus', 'sandbox');
       location.href = url.href;
     };
-    if (sandbox) $('#begin .uitleg').textContent = 'Sandbox – alle voertuigen gratis beschikbaar. Je normale voortgang blijft apart.';
+    if (sandbox)
+      $('#begin .uitleg').textContent =
+        'Sandbox – alle voertuigen gratis beschikbaar. Je normale voortgang blijft apart.';
     // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
     setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);

@@ -22,7 +22,7 @@ const richting = (a, b) => Math.atan2(-(c * a + s * b), -(c * b - s * a)),
 /** hier staat de trekker als er op zijn eigen plek geen ruimte is: [x, z, kijk], met de neus naar de brug over de sloot */
 export const START = [...uit(4, 13), richting(1, 0)];
 /** de machines, van west naar oost */
-export const MACHINES = ['balen', 'kipper', 'maaier', 'hark', 'pers'];
+export const MACHINES = ['balen', 'kipper', 'maaier', 'hark', 'pers', 'gelekipper'];
 
 /** sta je op het erf? ruim = zoveel meter erbij */
 export function opErf(x, z, ruim = 0) {
@@ -31,7 +31,7 @@ export function opErf(x, z, ruim = 0) {
 }
 /** plek van machine n: midden tussen zijn wielen, met de dissel het erf op */
 export function plek(n) {
-  const [x, z] = uit((n - (MACHINES.length - 1) / 2) * TUSSEN, 0);
+  const [x, z] = uit((n - 2) * TUSSEN, 0);
   return { x, z, kijk: HET_ERF_OP };
 }
 
@@ -55,8 +55,9 @@ export class Erf {
   tel(nu) {
     let meer = false;
     for (const m of MACHINES) {
-      const bij = nu[m] - (this.was[m] ?? nu[m]);
-      this.was[m] = nu[m];
+      const waarde = nu[m] ?? 0;
+      const bij = waarde - (this.was[m] ?? waarde);
+      this.was[m] = waarde;
       // balen kunnen ook weer van hun plek, dat telt niet terug
       if (bij > 0) {
         this.gedaan[m] += bij;

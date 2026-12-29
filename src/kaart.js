@@ -1,6 +1,7 @@
 // De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan.
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
 import { KaartLand } from './kaartland.js';
+import { LAADPLEK, KUILWEG } from './maisplek.js';
 import { LOSPLEK } from './baalopslag.js';
 import { KIJK as SCHUURKIJK } from './schuur.js';
 import { getal, t } from './taal.js';
@@ -150,7 +151,13 @@ export class GroteKaart {
     this.wijs(...this.hier);
     $('#plekken').innerHTML = '';
     $('#spelden').innerHTML = '';
-    for (const p of this.plekken()) this.speld(p);
+    for (const p of this.plekken())
+      this.speld(p.naam === 'Het erf' ? { ...p, naam: t('Het erf – VGM-kipper en machines') } : p);
+    for (const [p, naam] of [
+      [LAADPLEK, 'Maïsakker – hakselaar'],
+      [KUILWEG, 'Kuilplaat – maïs lossen'],
+    ])
+      this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true });
     this.speld({ ...KOFFIEPLEK, naam: t('Koffie aan de Tolakkerweg'), ingang: true });
     for (const [deur, naam] of [
       [INGANG0, 'Melkstal'],

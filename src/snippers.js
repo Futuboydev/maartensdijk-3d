@@ -95,4 +95,28 @@ export class Snippers {
     }
     this.o.visible = this.nu < this.tot;
   }
+  /** Haksel dat vanuit de klep naar de bak van de kipper vliegt. */
+  straal(dt, actief, plek, doel) {
+    this.nu += dt;
+    this.U.uNu.value = this.nu;
+    if (actief) {
+      this.rest = Math.min(30, this.rest + dt * PER);
+      const w = Math.random,
+        duur = 0.55;
+      for (; this.rest >= 1; this.rest--) {
+        this.P.setXYZW(this.k, ...plek, this.nu - w() * dt);
+        this.V.setXYZW(
+          this.k,
+          (doel[0] - plek[0]) / duur + (w() - 0.5) * 0.8,
+          (doel[1] - plek[1]) / duur + 4.9 * duur + (w() - 0.5) * 0.5,
+          (doel[2] - plek[2]) / duur + (w() - 0.5) * 0.8,
+          w(),
+        );
+        this.k = (this.k + 1) % N;
+      }
+      this.P.needsUpdate = this.V.needsUpdate = true;
+      this.tot = this.nu + LEEFT;
+    }
+    this.o.visible = this.nu < this.tot;
+  }
 }
