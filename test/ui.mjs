@@ -58,7 +58,6 @@ else {
   await druk('Tab');
   await focus('#loop');
   const startknoppen = [
-    '#modusknop',
     '#b_auto',
     '#b_trekker',
     '#b_heli',
@@ -76,6 +75,10 @@ else {
     await druk('Tab');
     await focus(k);
   }
+  // Sandbox staat rechtsboven bij de taal en komt daarom pas na de laatste startknop
+  await druk('Tab');
+  await focus('#modusknop');
+  await druk('Shift+Tab');
   await druk('Enter');
   await focus('#kies');
   await druk('Escape');
