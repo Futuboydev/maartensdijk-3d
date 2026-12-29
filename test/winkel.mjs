@@ -106,9 +106,10 @@ try {
     await klik('#shopknop');
     assert.match(await p.textContent(fiets), mobiel ? /Owned/ : /In bezit/);
     assert.equal((await lees()).geld, 0);
-    if (!mobiel) {
+    {
       // De afleverbeweging zelf wordt in balen.mjs getest. Volg hier de teller via het erf tot aan de kassa.
       await klik('#shop .dicht');
+      if (mobiel) await p.setViewportSize({ width: 667, height: 375 });
       await klik('#k_trekker');
       await p.waitForFunction(() => __md.R.v?.soort === 'trekker' && __md.BK.klaar, null, {
         polling: 100,
@@ -130,7 +131,8 @@ try {
         __md.R.v.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
         __md.R.v.v = 0;
       });
-      await p.keyboard.press('y');
+      const wissel = () => (mobiel ? klik('#d_vorm') : p.keyboard.press('y'));
+      await wissel();
       await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
       await p.evaluate(() => {
@@ -142,12 +144,18 @@ try {
         M.teken = teken;
       });
       assert.equal((await lees()).geld, 470);
-      await klik('#d_vorm');
+      await wissel();
       await p.waitForFunction(() => __md.R.v.vorm === 'ultra', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'ultra');
-      await p.keyboard.press('Shift+g');
+      if (mobiel) {
+        await klik('#k_menu');
+        await klik('#shopknop');
+      } else await p.keyboard.press('Shift+g');
       assert.ok(await p.isVisible('#shop'));
-      assert.match(await p.textContent('#shopmissies'), /Ultra-trekker beschikbaar/);
+      assert.match(
+        await p.textContent('#shopmissies'),
+        mobiel ? /Ultra tractor available/ : /Ultra-trekker beschikbaar/,
+      );
       await klik('[data-voertuig="auto"]');
       await klik('#shopja');
       assert.equal((await lees()).geld, 290);
