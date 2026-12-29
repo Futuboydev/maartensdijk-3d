@@ -52,6 +52,23 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Een balk met icoontjes (hoge prioriteit).** Wens van Leendert (30-12-2026). Te veel zit verstopt. Op de pc
   staan de voertuigshop, Munda, de missies, racen, samen spelen en de rest als icoontje met naam in een vaste balk. Op de
   telefoon zitten ze samen met de andere knoppen in een menu dat uitklapt.
+- `Aan het werk` (Claude, branch `claude/vloeiend`, sinds 30-12-2026) **Minder haperen tijdens het spelen (hoogste prioriteit).** Wens van Leendert (30-12-2026). Meten waar de
+  tijd blijft, sneller naar een lagere beeldkwaliteit als een apparaat het niet haalt, en minder werk per beeld. Bestanden:
+  `src/soepel.js`, `src/app.js`, `src/motor.js` en wat de meting aanwijst.
+- `Aan het werk` (Claude, branch `claude/besturing`, sinds 30-12-2026) **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
+  (30-12-2026). Je botst nu te snel, op de computer en op de telefoon. Rustiger sturen, hulp om op de weg te blijven en afremmen
+  voor wat er staat. Een botsing geeft schade aan je voertuig en aan wat je raakt: palen, borden, hekken en geparkeerde auto's.
+  Bestanden: `src/auto.js`, `src/boer.js`, `src/tempo.js`, `src/rit.js`, `src/raceauto.js`, `src/voertuig.js`, `src/dingen.js` en
+  eigen bestanden.
+- `Aan het werk` (Claude, branch `claude/wagenpark`, sinds 30-12-2026) **Een mooie vrachtwagen en motorfiets, en een paar extra voertuigen (hoge prioriteit).** Wens van
+  Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
+  bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij `claude/slagerij`. Bestanden: `src/wegmodellen.js`,
+  `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
+- `Aan het werk` (Claude, branch `claude/branden`, sinds 30-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
+  ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene en zwaailicht naar de brand en blust hem.
+- `Aan het werk` (Claude, branch `claude/wagenbouw`, sinds 30-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
+  de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
+  zandkippers. Het land en de andere huizen van Groenekan horen bij `claude/westbroek-groenekan`.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
