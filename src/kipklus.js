@@ -39,16 +39,17 @@ const TEKEN =
   '<path d="M4 16 17 4l3 3.500-9 9zM3 20h18M4 16l3 .5"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>';
 
 export class Kipklus extends Maaiklus {
-  constructor(app) {
+  constructor(app, wat = {}) {
     super(app, {
       model: 'trekker',
       Soort: Kipper,
       vak: 'm_kipvak',
-      zin: ZIN,
+      zin: { ...ZIN },
       hulp: HULP,
       teken: TEKEN,
       knop: 'Kiepen of laten zakken',
       eenheid: '% vol',
+      ...wat,
     });
   }
   los(v) {

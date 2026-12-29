@@ -7,6 +7,7 @@ const namen = {
   lopen: () => t('Loop 100 meter'),
   balen: () => t('Breng 8 balen naar de schuur'),
   kipper: () => t('Kiep een vracht gras'),
+  gelekipper: () => t('Breng een vracht maïs naar de kuilplaat'),
   maaier: () => t('Maai 1.000 m² gras'),
   hark: () => t('Hark 1.000 m² gras'),
   pers: () => t('Pers 4 balen'),
@@ -77,9 +78,11 @@ export class Winkel {
   }
   ververs() {
     const { kas } = this;
-    $('#shoptip').textContent = kas.sandbox ? 'Sandbox: alle voertuigen zijn gratis beschikbaar.' : kas.voltooid('balen')
-      ? t('Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.', BAAL.geleend, BAAL.eigen)
-      : t('Je kunt altijd een trekker lenen. Met je eigen trekker verdien je meer per baal.');
+    $('#shoptip').textContent = kas.sandbox
+      ? 'Sandbox: alle voertuigen zijn gratis beschikbaar.'
+      : kas.voltooid('balen')
+        ? t('Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.', BAAL.geleend, BAAL.eigen)
+        : t('Je kunt altijd een trekker lenen. Met je eigen trekker verdien je meer per baal.');
     $('#shopknop').textContent = t('Voertuigshop · €{0}', kas.geld);
     $('#shopgeld').textContent = t('Saldo: €{0}', kas.geld);
     for (const [id, v] of Object.entries(VOERTUIGEN)) {
@@ -87,11 +90,13 @@ export class Winkel {
       knop.disabled = kas.eigen(id) || kas.geld < v.prijs;
       knop.classList.toggle('eigen', kas.eigen(id));
       knop.firstChild.textContent = t(v.naam);
-      knop.lastChild.textContent = kas.sandbox ? 'Gratis beschikbaar' : kas.eigen(id)
-        ? t('In bezit')
-        : kas.leenbaar(id)
-          ? t('€{0}, nu te leen', v.prijs)
-          : '€' + v.prijs;
+      knop.lastChild.textContent = kas.sandbox
+        ? 'Gratis beschikbaar'
+        : kas.eigen(id)
+          ? t('In bezit')
+          : kas.leenbaar(id)
+            ? t('€{0}, nu te leen', v.prijs)
+            : '€' + v.prijs;
       for (const prefix of ['#b_', '#k_']) {
         const toegang = $(prefix + id);
         if (!toegang) continue;

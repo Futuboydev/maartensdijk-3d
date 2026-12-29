@@ -5,11 +5,19 @@ import { bijTaal, getal, t } from './taal.js';
 
 const $ = (s) => document.querySelector(s),
   LANGZAAM = 5, // m/s; rijd je harder, dan ga je ergens heen en zijn de knoppen weg
-  NAAM = { balen: 'Balenwagen', kipper: 'Kipper', maaier: 'Maaier', hark: 'Hark', pers: 'Balenpers' },
+  NAAM = {
+    balen: 'Balenwagen',
+    kipper: 'Kipper',
+    maaier: 'Maaier',
+    hark: 'Hark',
+    pers: 'Balenpers',
+    gelekipper: 'VGM-kipper',
+  },
   /** hoeveel ermee gedaan is */
   TELLER = {
     balen: (n) => (n === 1 ? t('1 baal') : t('{0} balen', n)),
     kipper: (n) => (n === 1 ? t('1 vracht') : t('{0} vrachten', n)),
+    gelekipper: (n) => (n === 1 ? t('1 vracht') : t('{0} vrachten', n)),
     maaier: (n) => t('{0} ha', getal(n / 1e4, 1)),
     hark: (n) => t('{0} ha', getal(n / 1e4, 1)),
     pers: (n) => (n === 1 ? t('1 baal') : t('{0} balen', n)),
@@ -25,17 +33,20 @@ export class Erfklus {
     this.vak = $('#erfvak');
   }
   machine(naam) {
-    const { MK, HK, PK, KK, B } = this.BK;
-    return { balen: B.wagen, kipper: KK.W, maaier: MK.W, hark: HK.W, pers: PK.W }[naam];
+    const { MK, HK, PK, KK, GK, B } = this.BK;
+    return { balen: B.wagen, kipper: KK.W, maaier: MK.W, hark: HK.W, pers: PK.W, gelekipper: GK?.klaar ? GK.W : null }[
+      naam
+    ];
   }
   /** alle machines zijn er: zet ze klaar en maak de knoppen */
   begin() {
     const { BK, E } = this,
       teken = $('#d_kar svg').innerHTML,
-      { MK, HK, PK, KK } = BK,
-      lijst = { kipper: KK, maaier: MK, hark: HK, pers: PK };
-    for (const m of MACHINES) if (!this.machine(m).zichtbaar) E.zet(m, this.machine(m));
-    this.knoppen = MACHINES.map((m, i) => {
+      { MK, HK, PK, KK, GK } = BK,
+      lijst = { kipper: KK, maaier: MK, hark: HK, pers: PK, gelekipper: GK };
+    this.machines = MACHINES.filter((m) => this.machine(m));
+    for (const m of this.machines) if (!this.machine(m).zichtbaar) E.zet(m, this.machine(m));
+    this.knoppen = this.machines.map((m, i) => {
       const b = document.createElement('button');
       b.innerHTML = `<svg viewBox="0 0 24 24">${lijst[m]?.wat.teken || teken}</svg><b></b><small></small><kbd>${i + 1}</kbd>`;
       b.onclick = () => {
@@ -53,10 +64,11 @@ export class Erfklus {
   }
   /** wat elke machine dit bezoek deed */
   stand() {
-    const { B, MK, HK, PK, KK } = this.BK;
+    const { B, MK, HK, PK, KK, GK } = this.BK;
     return {
       balen: B.gebracht,
       kipper: KK.W.vrachten,
+      gelekipper: GK?.W?.vrachten ?? 0,
       maaier: MK.W.gemaaid,
       hark: HK.W.geharkt,
       pers: PK.W.gemaakt,
@@ -71,14 +83,14 @@ export class Erfklus {
       BK.zeg('stilstaan');
       return false;
     }
-    const had = MACHINES.find((m) => this.machine(m).trekker === v);
+    const had = this.machines.find((m) => this.machine(m).trekker === v);
     if (had) {
       BK.wagen(true);
       // de bak moet eerst zakken of de kraan is nog bezig; dat is dan al gemeld
       if (BK.hangt) return false;
     }
     // wat hier los staat gaat op zijn plek, dan is er ruimte om weg te rijden
-    for (const m of MACHINES) {
+    for (const m of this.machines) {
       const W = this.machine(m);
       if (m === had || opErf(W.x, W.z, 12)) E.zet(m, W);
     }
@@ -100,15 +112,15 @@ export class Erfklus {
     return BK.hangt;
   }
   los(v) {
-    for (const m of MACHINES)
+    for (const m of this.machines)
       if (this.machine(m).trekker === v) (m === 'balen' ? this.BK.B : this.machine(m)).koppel(null);
     v.zetKar(null);
   }
   /** toets ingedrukt; geeft of die hier iets betekent */
   toets(code) {
-    const n = /^Digit([1-5])$/.exec(code)?.[1];
-    if (!n || !this.zicht) return false;
-    this.kies(MACHINES[n - 1]);
+    const n = /^Digit([1-6])$/.exec(code)?.[1];
+    if (!n || !this.zicht || !this.machines[n - 1]) return false;
+    this.kies(this.machines[n - 1]);
     return true;
   }
   toon() {
@@ -116,7 +128,7 @@ export class Erfklus {
     vak.hidden = !zicht;
     if (!zicht) return;
     this.knoppen.forEach((b, i) => {
-      const m = MACHINES[i],
+      const m = this.machines[i],
         n = E.gedaan[m];
       b.children[1].textContent = t(NAAM[m]);
       b.children[2].textContent = TELLER[m](n);
@@ -132,7 +144,7 @@ export class Erfklus {
       meer = E.tel(this.stand());
     if (meer) this.bewaar?.zet('erf', E.gedaan);
     // hangt hij ergens anders achter, dan mag je hem weer van ver zien
-    for (const m of MACHINES) if (this.machine(m).trekker) this.machine(m).ver = 0;
+    for (const m of this.machines) if (this.machine(m).trekker) this.machine(m).ver = 0;
     if (zicht !== this.zicht || (meer && zicht)) {
       this.zicht = zicht;
       this.toon();

@@ -36,6 +36,9 @@ jobs:
           - naam: Film, weiland en beeld
             bestand: beeld
             tests: node test/trailer.mjs && node test/progressie.mjs && node test/land.mjs && node test/driehoeken.mjs && node test/lak.mjs && node test/oogstmachines.mjs
+          - naam: Erf en maïsmissie
+            bestand: mais
+            tests: node test/mais.mjs && node test/erf.mjs
           - naam: Voertuigshop en missies
             bestand: winkel
             tests: node test/winkel.mjs

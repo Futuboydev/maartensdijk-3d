@@ -6,6 +6,7 @@ import { Hooiploeg } from './hooiploeg.js';
 import { Erfklus } from './erfklus.js';
 import { Harkklus } from './harkklus.js';
 import { Kipklus } from './kipklus.js';
+import { Maisklus } from './maisklus.js';
 import { Maaiklus } from './maaiklus.js';
 import { Persklus } from './persklus.js';
 import { t } from './taal.js';
@@ -75,6 +76,7 @@ export class Balenklus {
     this.HK = new Harkklus(app);
     this.PK = new Persklus({ ...app, B: this.B });
     this.KK = new Kipklus(app);
+    this.GK = new Maisklus(app);
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
     this.EK = new Erfklus(app, this); // kiezen op het erf
     this.lijn = null; // { SM, verstopt, melding } voor samen spelen, zie balenploeg.js
@@ -150,6 +152,8 @@ export class Balenklus {
       if (!werktuig.los(v)) return true;
       if (werktuig === MK) this.losgemaakt(t('De maaier staat los. Nog een keer koppelt de hark aan.'), 'hark');
       else if (werktuig === HK) this.losgemaakt(t('De hark staat los. Nog een keer koppelt de balenpers aan.'), 'pers');
+      else if (werktuig === this.GK)
+        this.losgemaakt(t('De VGM-kipper staat los. Nog een keer koppelt hij aan.'), 'gelekipper');
       else if (werktuig === this.KK)
         this.losgemaakt(t('De kipper staat los. Nog een keer koppelt de maaier aan.'), 'maaier');
       else this.losgemaakt(t('De balenpers staat los. Nog een keer koppelt de balenwagen aan.'), 'balen');
@@ -161,10 +165,12 @@ export class Balenklus {
   /** een machine achter de trekker: 'balen', 'kipper', 'maaier', 'hark' of 'pers' */
   hangAan(wat) {
     const v = this.trekker,
-      { MK, HK, PK, KK } = this;
+      { MK, HK, PK, KK, GK } = this;
     if (wat === 'balen') return this.balenwagen();
     if (v.snelheid > 1.5) return this.zeg('stilstaan') || true;
-    if ({ maaier: MK, hark: HK, pers: PK, kipper: KK }[wat].koppel(v)) {
+    const klus = { maaier: MK, hark: HK, pers: PK, kipper: KK, gelekipper: GK }[wat];
+    if (!klus?.klaar) return false;
+    if (klus.koppel(v)) {
       this.volgende = null;
       this.toon();
       this.hulp('balen');
@@ -316,9 +322,14 @@ export class Balenklus {
     this.ploeg?.tik(dt);
     // het weiland komt later dan de balen; zonder maaier kun je nog wel balen halen
     if (!this.maaiT && this.M.weiland)
-      this.maaiT = Promise.all(this.klussen.map((k) => k.laad())).then(
+      this.maaiT = Promise.all([
+        ...this.klussen.map((k) => k.laad()),
+        this.GK.laad().catch((e) => console.warn('maïsmissie niet geladen', e)),
+      ]).then(
         () => {
+          if (this.GK.klaar) this.klussen.push(this.GK);
           B.werktuigen = this.klussen.map((k) => k.W);
+          if (this.GK.klaar) B.werktuigen.push(this.GK.H);
           this.EK.begin();
         },
         (e) => console.warn('maaier, hark, pers of kipper niet geladen', e),
