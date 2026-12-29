@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Codex, branch `codex/sandbox-dorp`, sinds 28-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
+- `Afgerond` (Codex, 29-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
   scores in het gewone spel. Dit vervangt het eerdere verzoek om het geldsysteem te verwijderen. Kies op het startscherm
   ook Sandbox om alles zonder geld of ontgrendelingen te proberen, los van je gewone opslag.
   - Een blijvend uitklapbare legenda voor machinebesturing en duidelijke ingangen op straat en op de kaart.
@@ -25,6 +25,12 @@ een geclaimde taak eruit:
   - Munda voor het kopen van huizen en ander vastgoed en inkomsten uit bezit.
   - Werken op het industrieterrein bij 1906 Makers van charcuterie, ossenworst en paté produceren.
   - Een bestuurbare motorfiets en vrachtwagen, met betaalde vrachtritten.
+  - Aanvulling van 29-12-2026. In de Dorpsraad spelen maximaal zes mensen en robots tegen elkaar of samen.
+    Veertien rondes met wijkbouw, huur, landbouw, handel, hulp, overnames en blokkades. De partij heeft een eigen kas.
+  - Uitwerking in `src/strategie.js`, `src/dorpsraad.js`, `src/dorp.js`, `src/dorpsvenster.js`, `src/ingangen.js`,
+    `src/munda.js`, `src/progressie.js`, `src/wegmodellen.js`, `src/auto.js`, `src/groepschat.js`, `src/koffiebeeld.js`,
+    `src/samenspel.js`, `src/verbinding.js`, `src/app.js` en `public/dorp.css`. Tests in `test/strategie.mjs`,
+    `test/dorpsleven.mjs` en `test/samen.mjs`.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,

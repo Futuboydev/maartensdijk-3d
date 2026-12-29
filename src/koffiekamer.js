@@ -184,6 +184,11 @@ function gordijn(v, r, s0, s1, y0, y1) {
     v.vlak([p(s(i), y0, g(i)), p(s(i + 1), y0, g(i + 1)), p(s(i + 1), y1, g(i + 1)), p(s(i), y1, g(i))], N, K.GORDIJN);
   }
 }
+export function bijstoel() {
+  const v = new Vorm();
+  stoel(v, [0, 0], -1);
+  return v.klaar();
+}
 function stoel(v, [x, z], kant) {
   // kant = 1: de rugleuning zit aan de lage z
   const rug = z - kant * 0.2;
