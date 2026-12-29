@@ -1,0 +1,22 @@
+name: Winkelbouw
+on:
+  push:
+    branches: [codex/winkelbouw-131]
+permissions:
+  contents: read
+jobs:
+  bouw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -r bouw/requirements.txt
+      - run: python bouw/wereld.py snel
+      - run: git diff --name-only -- public/data > bestanden && cat bestanden && tar czf dorp.tgz -T bestanden
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winkelkaarten
+          path: dorp.tgz
+          retention-days: 1
