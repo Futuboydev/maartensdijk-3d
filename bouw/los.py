@@ -254,7 +254,7 @@ def schuurpoort(p):
     m = float(g.S[int(np.argmax(g.Z))])
     bekleed(g, 0.25, g.L - 0.25, 0.05, 2.95, "rabat", R("zwart"), 0.03)
     for x in (m - 1.32, m + 0.02):
-        raam(g, "garage_hout", x, 0.06, 1.30, 2.25, V("antraciet"), None, 0.05)
+        raam(g, "garage_wit", x, 0.06, 1.30, 2.25, V("flesgroen"), None, 0.05)
         raam(g, "roede", x + 0.30, 1.45, 0.70, 0.62, V("antraciet"), None, 0.06)
     for x, w, z, h in ((m - 1.42, 0.10, 0.0, 2.42), (m + 1.32, 0.10, 0.0, 2.42), (m - 1.42, 2.84, 2.32, 0.10)):
         kist(g, x, x + w, z, z + h, 0.09, "verf", V("antraciet"), 0, "tnew")
@@ -696,7 +696,9 @@ def naar_de_weg(p):
 nl = 0
 for p in PN:
     i = str(p.id)[-6:] if str(p.id)[0] != "x" else str(p.id)
-    if i in LOS:
+    if i in LOS and LOS[i].get("kies"):
+        p.front = np.array(LOS[i]["voor"], float) / np.hypot(*LOS[i]["voor"])
+    elif i in LOS:
         p.s = "huis"
         p.rc = LOS[i].get("rc", F_los)
         zetstijl(p, LOS[i], np.random.default_rng(abs(int(round(p.c[0] * 3))) * 97 + abs(int(round(p.c[1] * 3)))))
@@ -864,6 +866,8 @@ def recvul(p):
             if kap:
                 h.t, h.kap = z, True
             F_los(h, q)
+        elif t > 2.3 and c < -0.75 and o.get("achter"):
+            o["achter"](H(g, p), o)
         elif t > 2.3:
             huisgevel(g, p, "achter" if c < -0.75 else "zij")
     if o.get("extra"):

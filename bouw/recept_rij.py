@@ -21,7 +21,8 @@ def dammen(h, m, t, b=0.42):
 
 
 def pijpen(h, t=WIT):
-    """witte regenpijp op de scheiding, elk huis een"""
+    """witte regenpijp op de scheiding, elk huis een; afwerking.py zet er dan geen tweede naast"""
+    h.p.o["pijp"] = 1
     kist(h.g, 0.0, 0.08, 0.05, h.t - 0.05, 0.10, "verf", t, 0.04, "new")
 
 
@@ -73,6 +74,7 @@ def F_smal(h, o):
 def voordak(h, zg, zk, d=0.62, kraam="slaap3", breed=3.2, zijde=0.0):
     """dak dat tot laag voor de gevel doorloopt, met een dakkapel waar de open data de muur hoger maakt"""
     g, L, p = h.g, h.L, h.p
+    p.eigenluifel = True
     bekleed(g, 0, L, zg + 0.45, 99, p.pan, p.pt, 0.03)
     schuin(g, p, zg, zg + 1.75 * d, d)
     xs = [x for x in np.arange(0.2, L - 0.2, 0.1) if ztop(g, x, x + 0.1) > zk + 0.95]
@@ -109,18 +111,79 @@ def F_bever(h, o):
 
 
 def F_od39(h, o):
-    """Otto Doornenbalweg 1939: laag, met een groot oranje dak en een witte dakkapel op de scheiding"""
+    """Otto Doornenbalweg 1939: laag, met een groot oranje dak dat tot vlak boven de ramen doorloopt"""
     g, L = h.g, h.L
     if h.t < 3.5 or L < 4.2:
         if h.t > 2.2 and L > 2.2:
             h.raam("slaap", L / 2 - 0.65, 0.85, 1.3, 1.15, WIT)
         return
-    voordak(h, 2.98, 4.20, 0.62, "slaap", 2.2, 0.0)
+    z = min(3.05, h.t - 0.75)
+    bekleed(g, 0, L, z + 0.40, 99, h.p.pan, h.p.pt, 0.03)
+    schuin(g, h.p, z, h.t - 0.02, 0.62)
     h.k = L / 5.2
     h.raam("slaap", 0.55, 0.82, 1.55, 1.32, WIT)
     h.deur("deurglas", 3.10, 0.95, o["dk"], kader=WIT, h=2.1)
     for a in (2.55, 4.45):
         h.raam("klein", a, 1.62, 0.32, 0.62, WIT)
+    h.p.eigenluifel = True
+
+
+def F_dill91(h, o):
+    """Dillenburg 1991: lichte twee-onder-een-kap met een paarsbruine baan op de scheiding en onder de goot"""
+    g, L = h.g, h.L
+    if h.t < 4.4 or L < 4.4:
+        return smal_deel(h, o["dk"], WIT) if h.t > 4.4 else laag_deel(h, o["dk"], WIT, 0.2)
+    h.k = 1.0
+    d = o["dam"]
+    h.vlak(L - 0.62, 0.62, 0, 99, *d, 0.014)
+    h.vlak(0, L, h.t - 1.02, 99, *d, 0.012)
+    h.vlak(0, L, 0, 0.62, *d, 0.012)
+    b = min(2.25, L - 2.4)
+    h.raam("smalr", L - 0.70 - b, 3.42, b, min(1.62, h.t - 3.55), WIT, None, 0.02)
+    h.raam("strook", 0.55, 4.30, 0.80, 0.46, WIT, None, 0.02)
+    h.raam("small", L - 0.70 - b * 0.82, 0.92, b * 0.82, 1.32, WIT)
+    h.deur("deurglas", 0.55, 0.98, o["dk"], kader=WIT)
+
+
+def A_hof75(h, o):
+    """achterkant van de rijen uit 1975, die je vanaf de garages ziet: boven een baan van ramen en gekleurde vakken"""
+    g, L = h.g, h.L
+    if h.t < 4.4 or L < 3.0:
+        return huisgevel(g, h.p, "achter")
+    h.sp, h.k = False, 1.0
+    kl = tuple(h.p.st.goot)
+    a, b = 0.42, L - 0.42
+    bekleed(g, a, b, 3.36, min(4.78, h.t - 0.24), "verf", kl if max(kl) < 0.6 else V("flesgroen"), 0.012)
+    w = (b - a) * 0.40
+    for x, n in ((a + 0.04, "small"), (b - w - 0.04, "smalr")):
+        h.raam(n, x, 3.40, w, min(1.32, h.t - 3.72), WIT, None, 0.022)
+    raam(g, "schuif", a, 0.10, min(2.7, L - 2.0), 2.18, WIT)
+    if L > 4.4:
+        raam(g, "deurglas", b - 0.95, 0.10, 0.95, 2.12, WIT, None, 0.02)
+
+
+def F_vrede(h, o):
+    """Vredesteinlaan: lange schuur met woningen, deels baksteen met zwarte deuren, deels zwarte planken met tuindeuren"""
+    g, L, p = h.g, h.L, h.p
+    if h.t < 2.2 or L < 3:
+        return
+    h.sp, h.k = False, 1.0
+    steen = (g.m - p.c) @ np.array([p.front[1], -p.front[0]]) > o["deel"][0]
+    n = max(1, round(L / 3.1))
+    b = L / n
+    for i in range(n):
+        x = (i + 0.5) * b
+        if steen and i % 3 == 1:
+            h.deur("deurglas", x - 0.5, 1.0, o["dk"], kader=o["koz"], boven=0.0)
+        elif not steen and i % 3 == 1:
+            h.raam("pui3", x - 0.95, 0.10, 1.9, 2.15, o["koz"], None)
+            p.deur = p.deur or (pt(g, x, 0, 0.9), g.n)
+        else:
+            h.raam("roede", x - 0.42, 0.95, 0.84, 1.15, o["koz"], latei=(1.0, 0.88, 0.62) if steen else None)
+
+
+def F_blind(h, o):
+    """dichte gevel: alleen aan de andere kanten zitten ramen"""
 
 
 def F_dill92(h, o):

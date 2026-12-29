@@ -47,7 +47,7 @@ for p in PN:
     k = DAKEN.get(str(p.id)[-6:], {}).get("k")
     if not k and ROOD.get(p.i) is not None:  # helemaal vol panelen: zoals de buren
         k = [ROOD[p.i], 0, 0.5, 0.5, 0.5]
-    if not k or p.s != "huis" or p.pan == "riet":
+    if not k or p.s != "huis" or p.pan == "riet" or (getattr(p, "o", None) or {}).get("deel"):
         continue
     rood, licht = k[0] if ROOD.get(p.i) is None else ROOD[p.i], sum(k[2:]) / 3
     soort = "pan_oranje" if rood > 0.24 else "pan_bruin" if rood > 0.13 else "pan_donker"
@@ -58,6 +58,12 @@ for p in PN:
         t = {"pan_oranje": (0.88, 0.84, 0.88), "pan_bruin": (0.80, 0.74, 0.74), "pan_donker": (1.08, 1.05, 1.03)}[soort]
         p.pt = tuple(np.array(t) * np.clip(licht / 0.5, 0.85, 1.15))
 print("daken met een andere kleur dan gedacht", anders)
+for p in PN:  # een gebouw uit twee stukken met elk hun eigen muur en dak
+    if (getattr(p, "o", None) or {}).get("deel"):
+        grens_, muur_, dak_ = p.o["deel"]
+        for i in p.fi:
+            if (FA[i].m[:2] - p.c) @ np.array([p.front[1], -p.front[0]]) > grens_:
+                FA[i].steen, FA[i].pan = muur_, dak_
 for q in FA:  # riet is geen vlak met pannen maar een dikke kap: riet.py
     q.riet = riet.is_riet(q, PN[q.pi])
 KAPPEN = riet.leg(PN, FA, TR, E, NB, L, drop, gp.values())
@@ -150,7 +156,7 @@ for i in np.where(isw)[0]:
             nk, bk = p.kraam or (("r2x2", 9) if fa.riet else ("slaap3" if l < 3 else "smalr", 2.3))
             la, ce = RAAM[nk]
             nn = max(1, round(l / bk))
-            w = min(1.35, l * 0.6) if fa.riet else (l - 0.24) / nn  # in riet een klein raam in het midden
+            w = min(p.kraam[1] if p.kraam else 1.35, l * 0.6) if fa.riet else (l - 0.24) / nn  # in riet in het midden
             h = min(h, 1.35) if h < 1.6 else 1.3
             for j in range(nn):
                 q = lambda s, z: (a[0] + U[i, 0] * s + NO[i, 0] * 0.02, a[1] + U[i, 1] * s + NO[i, 1] * 0.02, z)
@@ -238,7 +244,7 @@ for fi, q in enumerate(FA):
         elif p.s in ("kerk", "Sint-Maartenskerk", "toren"):
             la, t = "pan_donker", (1.0, 1.02, 1.08)
         else:
-            la, t = p.pan, p.pt
+            la, t = getattr(q, "pan", None) or (p.pan, p.pt)
     else:
         e1 = np.array([1.0, 0, 0])
         e2 = np.array([0, 1.0, 0])

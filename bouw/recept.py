@@ -29,6 +29,7 @@ KL = dict(
     babyblauw=(0.38, 0.62, 0.80),
     lichtgroen=(0.24, 0.40, 0.27),
     grijsgroen=(0.13, 0.19, 0.15),
+    lei=(0.052, 0.070, 0.080),
 )
 V = lambda n: VF(*KL[n])
 R = lambda n: RB(*KL[n])
@@ -336,6 +337,7 @@ class H:
 
     def luifel(s, a, w, z, d, t, dik=0.14):
         x, w = s.X(a, w)
+        s.p.eigenluifel = True
         (
             kist(s.g, x, x + w, z, z + dik, d, "verf", t, 0, "tnewb")
             if z + dik < ztop(s.g, max(0, x), min(s.L, x + w))
@@ -462,6 +464,8 @@ def rijhuis(boven, onder, deur=None, ref=6.0, laag=None, extra=None, wc=None):
         L0 = o.get("latei")
         if extra:
             extra(h, o)
+        if o.get("onder"):
+            f_plint(*o["onder"])(h, o)
         for n, a, z, w, hh in onder:
             h.raam(n, a, z, w, hh, kz, latei=L0)
         if deur:
@@ -483,14 +487,41 @@ def rijhuis(boven, onder, deur=None, ref=6.0, laag=None, extra=None, wc=None):
     return f
 
 
+def toren84(h, o):
+    """hoektoren in de molenbuurt: links een balkon met witte latten boven een inpandige ingang, rechts twee kleine ramen"""
+    g, L = h.g, h.L
+    h.sp, h.k = False, 1.0
+    b = min(2.45, L * 0.42)
+    roze, wijn = ("steen_licht", (0.72, 0.70, 0.84)), o["kz2"]
+    bekleed(g, 0, b, 0, 99, *roze, 0.012)
+    raam(g, "een2", 0.22, 5.95, b - 0.44, min(1.62, h.t - 6.15), WIT, None, 0.03)
+    raam(g, "pui3", 0.22, 3.02, b - 0.44, 2.12, WIT, None, 0.03)
+    kist(g, 0, b, 2.62, 2.92, 0.95, "beton", (1.15, 1.15, 1.10), 0, "tnewb")
+    for z in (3.02, 3.26, 3.50, 3.74):
+        kist(g, 0.05, b - 0.02, z, z + 0.15, 0.93, "verf", WIT, 0.88, "tnsew")
+    bekleed(g, 0.34, b - 0.08, 0.02, 2.60, "verf", V("antraciet"), 0.02)  # de inpandige ingang ligt in de schaduw
+    h.deur("deur70", 0.75, 0.95, o["dk"], kader=None, h=2.2)
+    kist(g, 0, 0.34, 0, 2.62, 0.95, *roze, 0, "nsew")
+    if L - b < 2.2:
+        return
+    x = b + (L - b) * 0.52
+    for z in (4.35, 6.85):
+        h.raam("klein", x - 0.31, z, 0.62, 0.66, wijn)
+    kist(g, b + 0.06, min(L - 0.1, b + 3.2), 2.46, 2.66, 0.85, "verf", WIT, 0, "tnewb")
+    raam(g, "deurglas", min(x - 0.2, L - 1.15), 0.08, 0.95, 2.2, o["dk"], None, 0.02)
+    h.p.eigenluifel = True
+
+
 def f_molen(h, o):
     g, L = h.g, h.L
+    if h.t > 7.4 and is_goot(g) and L > 4.4:
+        return toren84(h, o)
     zl, zr = ztop(g, 0.2, 0.5), ztop(g, L - 0.5, L - 0.2)
     if max(zl, zr) - min(zl, zr) < 1.0 or L < 4:
         return F_rij2(h, o)
     h.sp = zl > zr
     h.k = L / 5.5
-    rb = ("steen_rood", (1.25, 1.12, 1.0))
+    rb = ("steen_licht", (0.72, 0.70, 0.84))
     kz = o["koz"]
     h.vlak(0, 5.5, 0, 0.86, *rb)
     h.vlak(0, 0.62, 0.86, 2.55, *rb)
@@ -918,18 +949,30 @@ def F_st48(h, o):
     h.raam("klein", 3.18, 1.5, 0.36, 0.6, WIT)
 
 
-def F_vogel(h, o):  # steile topgevels naar de straat met een donker balkon op de verdieping
+def F_vogel(h, o):
+    """steile topgevels naar de straat: aan een kant planken en een balkon, met het grote raam eronder"""
     g, L = h.g, h.L
     if g.zmax - h.t < 2.0 or L < 4.5:
         if h.t > 4.6:
             return F_mar57(h, o) if L > 4 else smal_deel(h, o["dk"], WIT)
         return topdeel(h, o["dk"], WIT) if g.zmax > 5.0 and L > 2.5 else laag_deel(h, o["dk"], WIT, 0.2)
+    h.sp, h.k = False, 1.0
     m = float(g.S[int(np.argmax(g.Z))])
-    h.raam("pui3", m - 1.25, 3.0, 2.5, 2.1, WIT, None)
-    if ztop(g, m - 1.5, m + 1.5) > 4.2:
-        kist(g, m - 1.6, m + 1.6, 2.78, 2.92, 1.0, "beton", (1.0, 1.0, 1.0), 0, "tnewb")
-        kist(g, m - 1.6, m + 1.6, 2.95, 3.85, 1.0, "rabat", R("zwart"), 0.94, "tnsewb")
-        for x in (m - 1.6, m + 1.55):
-            kist(g, x, x + 0.05, 2.95, 3.85, 0.95, "rabat", R("zwart"), 0, "tew")
-    h.raam("een", 0.55, 0.7, min(2.3, L * 0.42), 1.5, WIT)
-    h.deur("deurglas", L - 1.6, 0.95, o["dk"], kader=WIT)
+    kl = R(o["hout_n"]) if o.get("hout_n") else R("zwart")
+    a, b = (m - 0.05, min(L - 0.12, m + 2.75)) if h.p.k % 2 == 0 else (max(0.12, m - 2.75), m + 0.05)
+    bekleed(g, a, b, 2.95, 99, "rabat", kl, 0.03)
+    w = min(2.1, b - a - 0.4)
+    x = (a + b) / 2 - w / 2
+    raam(g, "pui3", x, 3.0, w, min(2.05, ztop(g, x, x + w) - 3.15), WIT, None, 0.045)
+    if b - a > 1.6:
+        kist(g, a, b, 2.78, 2.92, 1.0, "beton", (1.0, 1.0, 1.0), 0, "tnewb")
+        kist(g, a, b, 2.95, 3.88, 1.0, "rabat", kl, 0.94, "tnsewb")
+        for q in (a, b - 0.05):
+            kist(g, q, q + 0.05, 2.95, 3.88, 0.95, "rabat", kl, 0, "tew")
+    h.raam("een", a + 0.1, 0.72, b - a - 0.2, 1.52, WIT)
+    s = 0.55 if m < (a + b) / 2 else L - 1.5
+    h.deur("deurglas", s, 0.95, o["dk"], kader=WIT)
+    for i in (0, 1):  # smalle ramen naast de voordeur
+        q = s + 1.35 + i * 0.62 if m < (a + b) / 2 else s - 0.72 - i * 0.62
+        if 0.1 < q < L - 0.5 and not a - 0.5 < q < b + 0.1:
+            h.raam("klein", q, 0.85, 0.34, 1.35, WIT)

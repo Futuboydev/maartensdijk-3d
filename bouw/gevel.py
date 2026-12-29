@@ -435,6 +435,19 @@ def rij(g, naam, b, w, z0, h, koz=WIT, p=1.0, r=None, m=0.5, **k):
             raam(g, naam, s, z0, w, h, koz, **k)
 
 
+# kleuren van garagedeuren en van de dakrand erboven
+DEUREN = [
+    (0.80, 0.72, 0.55),
+    (0.42, 0.43, 0.44),
+    (0.030, 0.085, 0.055),
+    (0.030, 0.045, 0.090),
+    (0.19, 0.030, 0.025),
+    (0.066, 0.070, 0.076),
+    (0.016, 0.050, 0.035),
+]
+RANDEN = [(0.066, 0.070, 0.076), WIT, (0.016, 0.050, 0.035), (0.066, 0.070, 0.076), WIT, (0.15, 0.065, 0.032)]
+
+
 def gevelvul(p):
     S_ = p.st
     r = S_.r
@@ -453,17 +466,24 @@ def gevelvul(p):
                 if p.fd < 13 and p.opp > 11 and p.opp < 60 and g.L < 8.5 and t > 2.15:
                     n = 2 if g.L > 5.4 else 1
                     w = min(2.45, (g.L - 0.4) / n - 0.25)
+                    kies = np.random.default_rng(abs(int(p.c[0] * 13)) * 41 + abs(int(p.c[1] * 13)))
+                    blok = np.random.default_rng(p.g * 7 + 3)
+                    boei = p.opp < 60 and p.jaar > 1958 and g.zmax - g.zmin < 0.25 and t > 2.3
                     for i in range(n):
+                        q = kies.random()
                         raam(
                             g,
-                            "garage_wit" if S_.pf < 0.5 else "garage_hout",
+                            "garage_hout" if q < 0.15 else "garage_wit",
                             (i + 0.5) * g.L / n - w / 2,
                             0.05,
                             w,
-                            min(2.1, t - 0.2),
-                            WIT,
+                            min(2.1, t - (0.40 if boei else 0.2)),
+                            WIT if q < 0.42 else DEUREN[int((q - 0.42) / 0.58 * len(DEUREN))],
                             None,
                         )
+                    if boei:  # brede houten dakrand boven de deuren
+                        kl = RANDEN[int(blok.random() * len(RANDEN))]
+                        kist(g, -0.04, g.L + 0.04, t - 0.32, t + 0.03, 0.12, "verf", kl, 0, "tnewb")
                     p.deur = (pt(g, g.L / 2, 0, 1), g.n)
                     p.garage = (pt(g, g.L / 2, 0, 1), g.n, g.L)
                 elif t > 2.05:
