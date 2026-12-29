@@ -1,17 +1,16 @@
-import { chromium } from 'playwright';
+import { browser } from '../test/gereedschap.mjs';
 import assert from 'node:assert/strict';
 
 const kwaliteit = process.env.DEV_KWALITEIT || 'laag';
 assert.ok(['laag', 'midden'].includes(kwaliteit), 'Kies laag of midden voor DEV_KWALITEIT');
 console.log('Werkplaats op stand', kwaliteit === 'midden' ? 'Normaal' : 'Laag');
 
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM || undefined,
-  args: ['--enable-unsafe-swiftshader'],
-});
+const wachttijd = Number(process.env.DEV_WACHT || 120000);
+assert.ok(Number.isInteger(wachttijd) && wachttijd > 0 && wachttijd <= 600000, 'Ongeldige DEV_WACHT');
+const b = await browser();
+const pagina = await b.newPage({ viewport: { width: 640, height: 440 } });
+const fouten = [];
 try {
-  const pagina = await browser.newPage({ viewport: { width: 640, height: 440 } });
-  const fouten = [];
   pagina.on('console', (m) => {
     if (m.type() === 'error' && !m.text().includes('favicon')) fouten.push(m.text().slice(0, 200));
   });
@@ -20,10 +19,14 @@ try {
     if (r.status() >= 400) console.log(r.url());
   });
   pagina.on('pageerror', (e) => fouten.push(e.message));
-  pagina.setDefaultTimeout(120000);
+  pagina.setDefaultTimeout(wachttijd);
   await pagina.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));
   await pagina.goto('http://127.0.0.1:' + (process.env.DEV_POORT || 8081) + '/dev/?kwaliteit=' + kwaliteit);
-  await pagina.waitForSelector('fieldset:enabled');
+  await pagina.waitForFunction(() => {
+    const tekst = document.querySelector('output')?.textContent;
+    return document.querySelector('fieldset:enabled') || tekst?.startsWith('Laden mislukt');
+  });
+  assert.ok(await pagina.locator('fieldset:enabled').count(), await pagina.locator('output').textContent());
   // De werkplaats gebruikt het echte spellicht, ook bij schemer en nacht.
   for (const [uur, tijd] of [
     [0, '00:00'],
@@ -128,6 +131,17 @@ try {
     console.log(tekst);
   }
   assert.deepEqual(fouten, []);
+} catch (e) {
+  // Meld ook de zichtbare laadstatus en de browserfouten als de 3D-proef afbreekt.
+  console.error(
+    'Werkplaatsstatus:',
+    await pagina
+      .locator('output')
+      .textContent({ timeout: 5000 })
+      .catch(() => 'onbereikbaar'),
+  );
+  if (fouten.length) console.error('Browserfouten:', fouten);
+  throw e;
 } finally {
-  await browser.close();
+  await b.close();
 }
