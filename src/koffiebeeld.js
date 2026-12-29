@@ -4,6 +4,8 @@ import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
 import { Voertuig, stofNr } from './voertuig.js';
 import { DEUR } from './koffieplek.js';
+import { KLEUREN } from './samen.js';
+import { bijstoel } from './koffiekamer.js';
 import { KAMER, MEUBELS, STOEL, TAFEL } from './koffie.js';
 import { dingen, HANGLAMP, K, kamer, RAMEN } from './koffiekamer.js';
 
@@ -320,9 +322,49 @@ export class Koffiebeeld {
     this.d.koffie2.position.set(kl, y + 0.06, kr);
     this.d.koffie2.scale.set(0.037, 1, 0.037);
     this.maakMens(M, model, mat);
+    this.bezoek = new Map();
+    this.maakGast = (id) => {
+      const g = new T.Group(),
+        gast = { g };
+      this.maakMens.call(gast, M, model, mat, KLEUREN[id][2]);
+      this.g.add(g);
+      gast.mens.position.y = 0.57 - gast.heup;
+      for (const q of gast.been) {
+        q.h.rotation.x = 1.53;
+        q.n.rotation.x = -1.52;
+      }
+      for (const q of gast.arm) {
+        q.h.rotation.x = 0.15;
+        q.n.rotation.x = 1.55;
+      }
+      gast.stoel = new T.Mesh((this.extraStoel ??= bijstoel()), los);
+      gast.kop = this.d.kop.clone();
+      g.add(gast.stoel, gast.kop);
+      this.bezoek.set(id, gast);
+      return gast;
+    };
     this.maakDamp(M);
   }
-  maakMens(M, model, mat) {
+  visite(lijst) {
+    const plekken = [
+      [3.32, -0.32, 0],
+      [4.42, -0.34, 0],
+      [2.67, -1.17, -Math.PI / 2],
+      [5.03, -1.17, Math.PI / 2],
+      [3.25, -2, Math.PI],
+    ];
+    for (const p of this.bezoek.values()) p.g.visible = false;
+    lijst.forEach(({ id, saldo }, i) => {
+      const p = this.bezoek.get(id) || this.maakGast(id),
+        [x, z, hoek] = plekken[i];
+      p.g.visible = true;
+      p.stoel.visible = i !== 0;
+      p.g.position.set(x, 0, z);
+      p.g.rotation.y = hoek;
+      p.doe = saldo.stoel;
+    });
+  }
+  maakMens(M, model, mat, kleur) {
     const bron = new Voertuig(M, model, 0).U.uMa.value,
       kleed = (zet, trui, mouw = 0) => {
         const L = bron.map((q) => q.clone());
@@ -335,7 +377,7 @@ export class Koffiebeeld {
       },
       broek = [0.075, 0.07, 0.062],
       huid = [0.52, 0.29, 0.2],
-      trui = [0.16, 0.035, 0.032],
+      trui = kleur || [0.16, 0.035, 0.032],
       haar = [0.24, 0.225, 0.2],
       boven = kleed({ huid, haar }, trui),
       mouw = kleed({ huid }, trui, 0.3),
@@ -380,7 +422,7 @@ export class Koffiebeeld {
     this.heup = model.heup[2];
     this.stapFase = 0;
     // jouw eigen arm, in een blauwe trui
-    this.eigen = deel('onderarm', this.g, kleed({}, [0.045, 0.075, 0.14], 0.215));
+    if (!kleur) this.eigen = deel('onderarm', this.g, kleed({}, [0.045, 0.075, 0.14], 0.215));
   }
   /** damp boven een vol kopje */
   maakDamp(M) {
@@ -476,6 +518,24 @@ export class Koffiebeeld {
       this.eigen.quaternion.setFromUnitVectors(RECHT, C.negate());
     }
     this.gastheer(dt, t, blik, man);
+    for (const [id, p] of this.bezoek) {
+      if (!p.g.visible) continue;
+      const a = p.arm[1],
+        slok = p.doe === 2,
+        hap = p.doe === 3;
+      p.romp.rotation.x = -0.07 + 0.013 * Math.sin(t * 2 + id);
+      p.hoofd.rotation.y = 0.1 * Math.sin(t + id);
+      p.hoofd.rotation.x = slok ? -0.14 : hap ? 0.12 : 0;
+      a.h.rotation.x += ((slok || hap ? 0.62 : 0.15) - a.h.rotation.x) * (1 - Math.exp(-dt * 9));
+      const hoog = (a.h.rotation.x - 0.15) / 0.47;
+      a.n.rotation.x = 1.55 + 0.58 * hoog;
+      p.kop.position.set(0.16 - 0.11 * hoog, TAFEL.hoog + 0.01 + 0.48 * hoog, -0.49 + 0.32 * hoog);
+      p.kop.rotation.x = 0.4 * hoog;
+      if (hap) {
+        p.kop.position.set(0.16, TAFEL.hoog + 0.01, -0.49);
+        p.kop.rotation.x = 0;
+      }
+    }
     this.damp.position.copy(d.koffie.position);
     this.damp.rotation.y = Math.atan2(this.oog.x - kop.x, this.oog.z - kop.z);
     this.damp.material.uniforms.uDicht.value = S.kop * (1 - 0.6 * heft);

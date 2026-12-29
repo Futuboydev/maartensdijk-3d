@@ -2,6 +2,7 @@
 export function maakOpslag(sandbox = false, opslag) {
   const prefix = sandbox ? 'md_sandbox_' : 'md_';
   return {
+    sandbox,
     lees(k, d) {
       try {
         const v = (opslag ?? globalThis.localStorage).getItem(prefix + k);

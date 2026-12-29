@@ -12,6 +12,7 @@
     <link rel="icon" href="icoon.svg" type="image/svg+xml" />
     <link rel="preload" href="letter/overpass.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="stijl.css" />
+    <link rel="stylesheet" href="dorp.css" />
   </head>
   <body class="start">
     <canvas id="doek" tabindex="-1" aria-label="3D-beeld van Maartensdijk"></canvas>
@@ -24,7 +25,6 @@
       </p>
       <div class="keuze">
         <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
-        <button id="modusknop" class="wijzer groot" disabled>Sandbox</button>
         <div id="anders" hidden>
           <button id="b_auto" class="kaal">
             <svg viewBox="0 0 24 24">
@@ -109,7 +109,10 @@
         <i id="laad"></i>
       </div>
       <p class="toetsen" id="hulp"></p>
-      <button id="taalknop" class="kaal" lang="en">English</button>
+      <div id="speelwijze">
+        <button id="modusknop" class="kaal" disabled>Sandbox</button
+        ><button id="taalknop" class="kaal" lang="en">English</button>
+      </div>
     </main>
 
     <section id="film" aria-label="Film" hidden>
@@ -447,6 +450,12 @@
       <button id="k_reis" aria-keyshortcuts="E" hidden><span>Stap in de trein</span> <kbd>E</kbd></button>
       <button id="k_trein" aria-keyshortcuts="E" hidden><span>Rijd zelf de trein</span> <kbd>E</kbd></button>
       <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
+      <div id="dorp">
+        <button id="k_dorp" aria-haspopup="dialog" aria-keyshortcuts="Shift+M">Dorp</button
+        ><button id="k_chat" aria-haspopup="dialog" aria-keyshortcuts="Shift+Enter" hidden>Chat</button>
+      </div>
+      <div id="ingangen" aria-hidden="true"></div>
+      <button id="vracht" aria-keyshortcuts="E" hidden></button>
       <section id="orgel" aria-label="Orgel" hidden>
         <div class="rij">
           <div class="registers" role="group" aria-label="Registers"></div>
@@ -543,6 +552,7 @@
       <div id="sm_begin">
         <p>Maak een kamer en geef de code door. Of vul de code in die je kreeg. Daarna zie je elkaar in het dorp.</p>
         <button id="sm_maak">Kamer maken</button>
+        <button id="sm_robot">Strategie met robots</button>
         <form id="sm_vorm">
           <label for="sm_code">Code van een ander</label>
           <div class="rij">
@@ -558,6 +568,7 @@
       <div id="sm_in" hidden>
         <p id="sm_kamer" class="code"></p>
         <button id="sm_link">Kopieer link</button>
+        <button id="sm_raad">Dorpsraad</button><button id="sm_chat">Groepschat</button>
         <p id="sm_aantal" role="status"></p>
         <ul id="sm_wie"></ul>
         <button id="sm_weg" class="kaal">Kamer verlaten</button>
@@ -680,6 +691,7 @@
       <div class="rij">
         <button id="treinknop" class="kaal">Zelf de trein rijden</button>
         <button id="shopknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+G">Voertuigshop</button>
+        <button id="dorpknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+M">Dorp</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
       </div>
