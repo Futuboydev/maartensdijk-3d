@@ -211,7 +211,7 @@ een geclaimde taak eruit:
   daarna weer rechts, vrachtwagens blijven rechts. Bij drie afslagen gaat een deel eraf, de kruising over en er weer op. Het
   geluid van de snelweg hoor je over de hele lengte. Bestanden: `src/snelwegverkeer.js`, `src/snelweg.js`, `test/a27.mjs`; in
   `src/app.js` het geluid en de race. In de race over de A27 houdt iedereen als vanouds zijn strook.
-- `Nieuw` **Afslag Hilversum richting Utrecht voor het verkeer.** Hoort bij De A27 groot. Daar zit boven aan de afrit een
+- `Aan het werk` (Claude, branch `claude/a27-hilversum`, sinds 29-12-2026) **Afslag Hilversum richting Utrecht voor het verkeer.** Hoort bij De A27 groot. Daar zit boven aan de afrit een
   scherpe knik naar de oprit, daarom neemt het verkeer die afslag niet. Bestanden: `src/snelwegverkeer.js`.
 - `Afgerond` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Tussen Hollandsche Rading en Hilversum ligt nu
   scherpe grond van de open luchtfoto van 2026, met bos waar het echt staat, plassen, wegen en ruim 1500 echte huizen. Het
