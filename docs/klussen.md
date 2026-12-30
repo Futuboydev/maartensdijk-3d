@@ -54,9 +54,12 @@ een geclaimde taak eruit:
   vijf bij Samen spelen, en ze blijven als je de kamer openzet voor vrienden. Bovenaan staat altijd jouw saldo met daarnaast
   dat van de anderen. Bestanden: `src/robots.js`, `src/robotspeler.js`, `src/robotweg.js`, `src/robotrace.js`,
   `src/saldobalk.js`, `src/verbinding.js`, `src/samenspel.js` en `src/samenscherm.js`. Test: `test/robots.mjs`.
-- `Aan het werk` (Claude, branch `claude/slagerij`, sinds 30-12-2026) **1906 op het juiste adres, met een productieslagerij van binnen (hoge prioriteit).** Wens van Leendert (30-12-2026).
-  Het bedrijf zit aan de Industrieweg 40, aan het noordeinde van de straat. Je loopt er naar binnen en maakt zelf stap voor stap
-  worst en paté, zoals je in de melkstal zelf melkt.
+- `Afgerond` (Claude, 30-12-2026) **1906 op het juiste adres, met een productieslagerij van binnen.** Wens van Leendert (30-12-2026).
+  Het bedrijf staat aan de Industrieweg 40, met een eigen pui, etalages en een laadperron. Je loopt door de glazen deur naar binnen en
+  maakt zelf ossenworst of paté: schone jas, handen wassen, vlees uit de koelcel, malen, kruiden, mengen, vullen, roken of garen,
+  snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
+  de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
+  `test/slagerij.mjs`.
 - `Aan het werk` (Claude, branch `claude/munda`, sinds 30-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
   Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
   huizen (30-12-2026). Namen van bewoners komen er niet in.

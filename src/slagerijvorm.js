@@ -758,12 +758,17 @@ function vuller(v) {
     K.RVS,
     8,
   );
-  // de tafel met een groen vak: zo lang moet een worst zijn
   const T = SPUL.vultafel;
   tafel(v, [T[0], T[1], T[2], T[3]], 0.94);
   for (const l of [T[0], T[1] - 0.02]) v.doos(l, l + 0.02, 0.94, 0.98, T[2], T[3], K.RVS);
-  const [ga, gb] = GROEN.worst.map((q) => tr + q * WORSTLANG);
-  plat(v, T[0] + 0.03, T[1] - 0.03, ga, gb, 0.9415, K.GROEN);
+}
+/** het groene vak op de vultafel: zo lang moet een worst zijn */
+export function worstvak() {
+  const v = new Vorm(),
+    [a, b] = SPUL.vultafel,
+    [ga, gb] = GROEN.worst.map((q) => TUIT[2] + q * WORSTLANG);
+  plat(v, a + 0.03, b - 0.03, ga, gb, 0.9415, K.GROEN);
+  return v;
 }
 
 function kast(v) {

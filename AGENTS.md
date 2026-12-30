@@ -14,7 +14,8 @@ gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je kl
 1. **Geen beeld van anderen in de repo.** Geen screenshots van Google Maps of Street View, ook niet als textuur of in een
    issue. Kijken mag, overnemen niet. Eigen vergelijkingsfoto's horen in `referentie/`, die map staat in `.gitignore`.
 2. **Niets over bewoners.** Geen huisnummers, namen, kentekens of briefkaarten van wie waar woont.
-3. **Geen merken.** Geen winkelnamen, logo's of affiches. Een winkel krijgt een pui, geen naam.
+3. **Geen merken.** Geen winkelnamen, logo's of affiches. Een winkel krijgt een pui, geen naam. Alleen 1906
+   Makers van charcuterie heet in het spel zo, op verzoek van Leendert. Op de gevel staat het huisnummer, geen naam of logo.
 4. **Uiterlijk gaat voor.** De eerste vier beelden van de Dorpsweg zijn de maatlat. Een wijziging die sneller is maar er
    zichtbaar slechter uitziet, gaat niet door.
 5. **Het moet op een gewone laptop lopen.** Op stand Normaal staan er nu 160.000 tot 450.000 driehoeken in beeld, de
@@ -151,6 +152,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `stalvorm.js`               | De put, hekken, melkglazen, tank en het melkstel als vormen                                                        |
 | `stalbeeld.js`              | De melkstal in beeld: lampen, lopende koeien, melk in het glas (`Motor.zaal`)                                      |
 | `stalbezoek.js`             | In en uit lopen, de knop en het geluid van de melkstal                                                             |
+| `slagerij.js`               | De slagerij van 1906: waar je loopt, en van koelcel tot pallet worst of paté maken; weet niets van beeld of geluid |
+| `slagerijvorm.js`           | Machines, koelcel, rookkast, vlees en verpakking als vormen                                                        |
+| `slagerijplaat.js`          | De schermen, etiketten en borden in de slagerij, getekend op een doek                                              |
+| `slagerijvolk.js`           | De collega's en je eigen armen                                                                                     |
+| `slagerijbeeld.js`          | De slagerij in beeld: lampen, staal, draaiende machines en wat je draagt (`Motor.zaal`)                            |
+| `slagerijbezoek.js`         | In en uit lopen, de knop, de meter, het loon en het geluid van de slagerij, en de gevel in het dorp                |
 | `klas.js`                   | Een klaslokaal in de Kingschool: waar je loopt, de rekenles en wat je er doet; weet niets van beeld of geluid      |
 | `klasvorm.js`               | Tafels, stoelen, kasten, aquarium en de rest van het lokaal als vormen                                             |
 | `klasplaat.js`              | Wat er op het digibord, de tekeningen en de wereldbol staat, getekend op een doek                                  |
@@ -299,6 +306,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`               |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                    |
 | `landhuis.py`                        | Zet de landhuizen, het koetshuis en hun tuin in `landhuis.bin`: na `buiten.py`                  |
+| `slagerij.py`                        | De gevel van 1906 aan de Industrieweg 40: pui, ramen, laaddeur en spullen op de stoep           |
 | `eyckenstein.py`, `rustenhoven.py`   | De vorm van die huizen, met alle maten                                                          |
 | `landgoed.py`                        | De lanen, het gras, de heggen en de bomen daar; voor `tuin.py`, `wegsoort.py` en `buiten.py`    |
 | `bouwstenen.py`                      | Gereedschap om een gebouw helemaal uit te tekenen: lijsten, zuilen, luiken, ramen met diepte    |
@@ -344,7 +352,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`,
-`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 Panelen op donkere daken ziet hij niet. Die zijn met de hand van de luchtfoto gehaald en staan in `bronnen/zonnepanelen.json`,
@@ -399,6 +407,8 @@ Een huis aanpassen gaat zo:
 - `node test/koffie.mjs` belt aan bij het koffiehuisje, drinkt koffie, eet gebak en loopt weer naar buiten. Beelden in `werk/koffie_*.jpg`.
 - `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
+- `node test/slagerij.mjs` loopt bij 1906 naar binnen, maakt ossenworst en paté en loopt weer naar buiten, `MOB=1` als telefoon en
+  `MOB=2` als telefoon rechtop. Met `beeld` erachter komen er beelden in `werk/slagerij_*.jpg`, met `REKEN=1` alleen het rekenwerk.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
 - `node test/klas.mjs` loopt het klaslokaal in, maakt de rekenles, luidt de bel, voert de vissen en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/klas_*.jpg`.

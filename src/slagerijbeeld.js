@@ -622,6 +622,7 @@ export class Slagerijbeeld {
     this.straal = zet(V.straal(K.KRUID, 0.42), { eigen: { x: 1 } });
     this.trechter = zet(V.berg(1), { eigen: {} });
     // wat er uit de vuller komt
+    this.vak = zet(V.worstvak());
     this.worst = Array.from({ length: AANTAL }, () => zet(V.eenWorst(), { eigen: {} }));
     this.terrine = Array.from({ length: AANTAL }, () => {
       const q = groep(0, 0, 0);
@@ -870,6 +871,7 @@ export class Slagerijbeeld {
       klaar = W.maten.length,
       ligt = ['vul', 'vult', 'rek'].includes(fase),
       vult = fase === 'vult';
+    this.vak.visible = !pate;
     this.worst.forEach((q, i) => {
       const af = i < klaar;
       q.visible = ligt && !pate && (af || (i === klaar && vult && W.meter > 0.03));
