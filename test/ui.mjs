@@ -338,8 +338,8 @@ await c.close();
       ([ms, aantal]) => {
         const { meet, M } = __md,
           nu = performance.now() + 60000;
-        meet.t.length = 0;
-        meet.wacht = 0;
+        meet.regel.t.length = 0;
+        meet.regel.wacht = 0;
         for (let i = 0; i < aantal; i++) meet.voeg(ms, nu);
         return M.stand;
       },
