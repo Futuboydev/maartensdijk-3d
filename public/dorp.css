@@ -272,3 +272,7 @@
     padding: 8px 9px;
   }
 }
+/* het uitklapmenu op de telefoon gaat voor de vraag om je telefoon te draaien */
+body:has(#boven.open) #draai {
+  display: none;
+}
