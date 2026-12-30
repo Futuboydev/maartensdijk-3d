@@ -235,9 +235,14 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `grond.py`, `basis.py`               | Open data inlezen, wegen en terrein indelen                                                     |
 | `gebouw.py`, `gevel.py`              | Daken en muren uit 3D BAG, basisfuncties voor ramen, deuren en kisten                           |
-| `recept.py`                          | Gevelfuncties: hoe een type huis eruitziet                                                      |
+| `recept.py`, `recept_rij.py`         | Gevelfuncties: hoe een type huis eruitziet; de tweede is voor rijen en twee-onder-een-kappers   |
 | `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                                |
 | `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand           |
+| `stijl.py`                           | Zoekt bij elk huis de regel uit die tabellen, en zet steen en verf op de goede donkerte         |
+| `vormen.py`                          | Panden waarvan de vorm in de open data niet klopt, met hun eigen dakvlakken                     |
+| `kapel.py`                           | Zet scheve dakkapellen uit de open data recht                                                   |
+| `boog.py`                            | Huizen met een ronde kap en een spitse booggevel, rond de Prinses Amalialaan                    |
+| `blokken.py`, `bedrijf.py`           | Appartementen en de brandweerkazerne; de hallen aan de Industrieweg                             |
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                                     |
 | `winkel.py`                          | Winkelpuien met zonwering en stoep, en welke kamer er achter het glas zit                       |
 | `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat                 |
@@ -358,6 +363,8 @@ Een huis aanpassen gaat zo:
 
 - `test/kijkpunten.json` bevat 105 vaste kijkpunten. `python test/naast.py s5 d12` legt een render naast je eigen foto uit
   `referentie/`.
+- `test/straatplekken.json` bevat nog 431 plekken langs de straten waar de huizen met het straatbeeld zijn vergeleken, in
+  dezelfde opmaak. Een plek als plaatje: `npm run beeld -- werk/a.jpg "x,y,kijk,op"`.
 - `python test/gevels.py` geeft een lijst van huizen met een kale of vreemde voorkant.
 - `node test/taal.mjs` meldt zinnen zonder Engelse vertaling. Nieuwe tekst in de code gaat door `t('...')`, de vertaling
   komt in `src/engels.js`.

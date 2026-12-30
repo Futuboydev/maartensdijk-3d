@@ -445,11 +445,20 @@ een geclaimde taak eruit:
   75 huizen die `python test/gevels.py` nog meldt, verspreid over het dorp; vaak zit de voordeur in het echt opzij. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
-- `Aan het werk` (Claude, branch `claude/huistypen`, sinds 24-12-2026) **Huizen per straat naar het echt.** Vervolg op pull
-  request 3. Ruim 200 plekken in straten die nog nooit waren vergeleken: type gevel, steenkleur, dakkapellen, ronde kappen en
-  een paar verkeerde dakvormen. Winkels en het blauwe houten huis met zijn buren horen er niet bij. Bestanden:
-  `bouw/tabel_straten.py`, `bouw/tabel_dorpsweg.py`, `bouw/recept_rij.py`, `bouw/boog.py`, `bouw/blokken.py`, `bouw/vormen.py`,
-  `bouw/huis.py`, `bouw/los.py`, `bouw/tuin.py`.
+- `Nieuw` **Huizen per straat naar het echt.** Overdracht op 30-12-2026, wens van Leendert: Codex of Wim kan verder. Het werk staat
+  in branch `claude/huistypen`, pull request 404 (concept). Neem die branch over en begin niet opnieuw.
+  Wat er is: 431 plekken langs de straten zijn met het straatbeeld vergeleken en bijna alle huistypen zijn aangepast: gevels,
+  steen, dakkapellen, ronde kappen, dakvormen, brandweerkazerne, appartementen en hallen. Ook weg: een verzonnen extra raam bij
+  377 huizen, de witte band tussen twee kleuren steen en losse bomen die bij de kroon van een straatboom horen. Wat er per
+  straat te zien is, staat in [waarnemingen.md](waarnemingen.md). De plekken staan in `test/straatplekken.json`.
+  Wat nog moet: 1. de huizen uit commit `5ddda69` nakijken, die zijn na het bouwen nog niet met het straatbeeld vergeleken;
+  2. `npm test`, `MOB=1 node test/ui.mjs`, `python test/gevels.py`, `node test/driehoeken.mjs`, `voortuin`, `boerderij`,
+  `brandweer` en `winkelruit` draaien, dat is sinds deze wijzigingen nog niet gebeurd; 3. de vier plekken van de maatlat
+  vergelijken en de driehoeken voor en na in de pull request zetten; 4. de nieuwste `main` ophalen en het dorp opnieuw bouwen.
+  Nog niet goed: de smalle dakkapellen op het rieten huis aan de Dorpsweg bij de Bantamlaan. Winkels en het blauwe houten huis
+  met zijn buren horen er niet bij. Bestanden: `bouw/tabel_straten.py`, `bouw/tabel_dorpsweg.py`, `bouw/recept.py`,
+  `bouw/recept_rij.py`, `bouw/boog.py`, `bouw/blokken.py`, `bouw/bedrijf.py`, `bouw/vormen.py`, `bouw/kapel.py`,
+  `bouw/stijl.py`, `bouw/huis.py`, `bouw/los.py`, `bouw/tuin.py`, `bouw/ding.py`.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).

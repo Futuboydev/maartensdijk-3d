@@ -83,6 +83,39 @@ Alleen in woorden: geen foto's en geen huisnummers. Maten in meters, geschat t.o
 - Z 262 (1974): rij: groot bont bruinrood dak tot begane grond, zwarte doorlopende raamstrook boven, witte ramen beneden.
 - Z 290 (1897): boerderij rode steen, riet met wolfseind, klein wit raam. Z 300 (1919): bakstenen topgevel met schoorsteen, klein gebouwtje met dubbele zwarte deuren, donker dak.
 
+## Nagekeken per straat (24 tot 30 december 2026)
+
+Ruim 430 plekken opnieuw vergeleken met het straatbeeld. Waar dit afwijkt van de lijst hierboven, geldt dit. De waarden staan in
+`bouw/tabel_straten.py`; losse huizen staan met alles op zijn plek in `bouw/tabel_dorpsweg.py` (`F_plek`).
+
+- **Prinses Irenelaan 1957**: oranjerode steen. Alle huizen dezelfde kant op: deur links met een klein vierkant raam erboven,
+  rechts een groot raam boven en beneden. Geen luifels.
+- **Prinses Margrietlaan 1957**: roodbruine steen, alle huizen dezelfde kant op, boven twee gelijke ramen, deur met bovenlicht.
+- **Koningin Julianalaan 1957**: het noordelijke blok oranjerood en niet gespiegeld, de lage rij bruiner met de deuren naast elkaar.
+- **Valklaan 1966 en Patrijslaan 1966**: beige steen over beide lagen. Alleen om de voordeur en het kleine raam zit een vak van
+  rode steen, tot aan de verdieping. **Patrijslaan 1967**: helemaal beige, boven een klein vierkant raam naast een breed raam.
+- **Valklaan 1967**: bungalows met links een raam, de deur met zijlicht in het midden en rechts een breed raam.
+- **Twee kleuren steen boven elkaar** (Merellaan, Gruttolaan, Nachtegaallaan 1966): zonder witte band ertussen.
+- **Sperwerlaan 1970**: het oostelijke blok heeft gele dammen van bijna een meter breed, het blok ernaast is oranjebruin zonder
+  dammen. **Kievitlaan 1970**: bruine steen tussen gele dammen, donkergroene kozijnen.
+- **Willem de Zwijgerlaan 1959**: de zuidelijke helft van het westblok is donkergrijs geschilderd, met witte vakken naast de deuren.
+- **Planetenlaan 1975**: paren met een beplating rondom in een eigen kleur per paar.
+- **Havikskruid 1977**: topgevel met een smalle baan donkere lamellen boven een smal raam, tot onder de nok.
+- **Vogelwikke 1977**: zonder raam in de stenen helft van de topgevel, balkon in wit, grijs of zwart. Het noordelijke rijtje is
+  paarsig van steen.
+- **Distelvink 1979**: zalmkleurige steen, in elke berging aan de straat een brede deur in een eigen kleur.
+- **Marsbuurt 1975**: okergele steen. **Molenbuurt 1984**: bijna crème, veel lichter dan de foto's in de schaduw doen denken.
+- **Prinsenlaan 2000**: grijsbruine topgevel. Aan de lage kant een houten garagedeur onder een lange witte luifel, aan de andere
+  kant een begane grond van roodbruine steen met een breed raam.
+- **Molenweg 2003**: topgevels van licht grijsroze steen, rond raampje onder de nok, erker met een balkon van witte planken.
+- **Dr. J.J.F. Steijlingweg 1998**: pannenluifels boven de woonkamers met daarboven een breed raam, elders een laag raam.
+- **Tuinlaan, smalle mansardehuizen**: donkerbruine steen, een raam in het midden van de verdieping, deur met een boogje erboven.
+- **Kometenlaan 1976**: laag onder een donker dak, met een brede dakkapel per huis.
+- **Prins Bernhardlaan 1991**: de lange kanten hebben ramen, balkons en een glazen trappenhuis, de kopgevels zijn dicht.
+- **Hallen Dierenriem**: zalmkleurige steen met donkere kolommen; een hal heeft okergele planken, de andere bruine.
+- **Bomen**: een brede kroon van een boom langs de straat heeft op de hoogtekaart meer dan een top. Die telden als losse bomen
+  mee en verstopten de huizen. `bouw/ding.py` slaat ze nu over.
+
 ## Oude rieten boerderijen langs de Dorpsweg (25 dec 2026)
 
 Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto's op Wikimedia Commons uit 1957, 1966, 1970 en 2021. De maten zijn van die foto's gemeten, met de voetafdruk in 3D BAG als liniaal. Achterkanten zijn niet gezien en staan er eenvoudig bij.
@@ -95,14 +128,16 @@ Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto
 - **Riet**: 25 tot 35 cm dik, rond op de hoeken, de rand haaks afgesneden en ruim 30 cm over de muur. Vorsten van rode of grijze pannen in specie op de nok. Geen goot.
 - **In de sloot langs de Dorpsweg** staan twee stuwtjes uit de 19e eeuw (26498 en 26499), ook rijksmonument: houten schot tussen ijzeren stijlen, juk met rol en kettingen, een dakje en een wiel. Gebouwd in `src/dorpswegje.js`.
 
-## Tolakkerweg (24 dec 2026, vanuit de open luchtfoto en de monumentenlijst, niet vanaf de straat gezien)
+## Tolakkerweg (24 dec 2026, vanuit de open luchtfoto en de monumentenlijst; de gevels zijn op 29 dec vanaf de straat nagekeken)
 
 - **Weg**: twee rijstroken met een dubbele onderbroken streep, op stukken een klinkerstrook ertussen. Rood fietspad en stoep aan de oostkant, sloot en weiland aan de westkant.
 - **Rotonde**: straal 16, overrijdbare lichte ring, in het midden een hoge witte wegwijzer. Zebra's met haaientanden op alle drie de armen.
 - **Oude raadhuis (rond 1600)**: baksteen met natuurstenen banden, natuurstenen blokken boven de ramen, zadeldak met trapgevels, oranjerode pannen.
-- **1954-1956**: twee onder een kap, donkere pannen, schoorsteen op de nok. Steenkleur en kozijnen zijn een aanname.
-- **1933-1938**: grote huizen onder een schilddak met donkere pannen. Ook hier is de gevel een aanname.
-- **2013**: twee woongebouwen van twee en drie lagen met plat dak, een ervan gebogen. De gevels zijn een aanname.
+- **1954-1956**: twee onder een kap, roodbruine steen, witte ramen, donkere pannen, schoorsteen op de nok. Het vrijstaande huis uit
+  1954 heeft beige steen, een rode plint en een topgevel met twee ramen boven elkaar.
+- **1933-1938**: grote huizen van rode steen onder een schilddak met donkere pannen.
+- **2013**: twee woongebouwen van twee en drie lagen met plat dak, een ervan gebogen: bruine steen, witte galerijen op dunne witte
+  kolommen, oranje deuren. Ernaast twee smalle rode topgevels.
 
 ## Molenweg, Tuinlaan, bijzondere gebouwen
 
