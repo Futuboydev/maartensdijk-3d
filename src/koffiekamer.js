@@ -93,7 +93,7 @@ export const bol = (v, [x, y, z], [a, b, c], k, n = 12) => {
     }
 };
 /** kussen: een blok met bolle kanten */
-function kussen(v, x0, x1, y0, y1, z0, z1, k, bolling = 0.35) {
+export function kussen(v, x0, x1, y0, y1, z0, z1, k, bolling = 0.35) {
   const c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2],
     h = [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2],
     n = 12,

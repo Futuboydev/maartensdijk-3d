@@ -22,6 +22,8 @@ Zo lees je een regel:  "659912": RV(steen, dak, koz=kozijnkleur, dk=deurkleur, g
   open=1            geen heg of hek aan de straat, bijvoorbeeld een open plein om te parkeren
   rc                ander recept uit recept.py; extra="naam": functie uit los.py die na de gevels nog iets toevoegt
   dr                dakramen aan de voorkant: lijst van (deel van de breedte van links, deel van de hoogte van het dakvlak)
+  gevels            functie die alle gevels van dit huis tekent, zoals in steenhuis.py; schoorb = breedte van de schoorsteen,
+                    pijpen = hoeveel pijpen erop
   vast=1            het recept is compleet: geen ramen of deuren erbij verzinnen; voortuin=1: zie voortuin.py
   straat=0          de voorkant niet naar de Dorpsweg draaien; voor=(x, y): vaste richting van de voorkant
   deel              gebouw uit twee stukken: (grens, muur, dak) voor alles links van de grens, in meters van het midden
@@ -32,6 +34,7 @@ Kleuren: KL in recept.py (V(naam) = verf, R(naam) = planken). De grote rieten bo
 """
 
 from stijl import *
+import steenhuis
 
 # fmt: off
 S1 = ("steen_rood", (1.11, 1.02, 0.95))     # rood
@@ -231,9 +234,8 @@ LOS = {
     "728844": RV(ST, DP, koz=A_, goot=V("grijs"), ro="een2", maat=(1.9, 1.7), dk="antraciet", rb="een", m2=(1.6, 1.4), straat=0, schoor=0),
     "660348": RV(S1, DP, ro="schuif", maat=(1.15, 1.75), nb=5, dp=0.5, luik=R("groen"), plint=A_, dk="flesgroen", rb="schuif", m2=(1.0, 1.4), nt=1, rt="slaap", mt=(1.1, 1.2)),
     # ---- naar eigen foto's ----
-    "664983": RV(("rabat", R("babyblauw")), OR2, dk="zwart", goot=V("grijs"), rc=F_houthuis, voor=(0.32, 0.95), schoor=2, vast=1, voortuin=1),
-    "660310": RV(("steen_geel", (0.72, 0.80, 0.98)), DP, rc=F_plek, vast=1, dk="wit", plint=VF(0.10, 0.045, 0.035), ph=0.5, voor=(0.32, 0.95), schoor=2, straat=0,
-                 wat=[("erker", -4.40, 0.66, 4.60, 2.50, None, 0.95), ("smalr", -2.70, 3.62, 1.95, 1.32), ("klein", -2.00, 6.75, 0.56, 0.80)]),
+    "664983": RV(("rabat", R("babyblauw")), OR2, dk="zwart", goot=V("grijs"), rc=F_houthuis, voor=(0.32, 0.95), schoor=2, vast=1, voortuin=1, pijpen=2),
+    "660310": RV(("steen_geel", (0.72, 0.80, 0.98)), DP, dk="wit", voor=(0.32, 0.95), gevels=steenhuis.gevels, vast=1, voortuin=1, schoorb=1.0),
     "659444": RV(("steen_geel", (0.66, 0.61, 0.47)), ("pan_donker", (1.30, 1.22, 1.14)), dk="wit", goot=VF(0.40, 0.38, 0.32), rc=F_bung77, straat=0, schoor=0, vast=1, voortuin=1, dr=[(0.30, 0.62), (0.46, 0.62), (0.64, 0.62), (0.72, 0.62)]),
     # ---- straten in het dorp, nog eens vergeleken ----
     "682122": RV(("steen_oud", (0.96, 1.02, 1.12)), ("pan_bruin", (0.60, 0.60, 0.62)), voor=(0.96, -0.28), goot=Z_, ro="slaap3", maat=(2.0, 1.55), zs=0.72, nb=1, dp=None, erk=(0.45, 2.1), schoor=1, **kw(A_, "slaap3", 1.7)),

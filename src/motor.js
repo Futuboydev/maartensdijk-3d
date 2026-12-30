@@ -5,6 +5,7 @@ import { SEIZOENEN } from './seizoen.js';
 import { struiken, VAK } from './struiken.js';
 import { InBeeld } from './inbeeld.js';
 import { Lader, pixels } from './laad.js';
+import { snoei } from './snoei.js';
 import { Terrein } from './terrein.js';
 import { Wereld } from './wereld.js';
 import { Groen } from './groen.js';
@@ -90,6 +91,7 @@ export class Motor {
     this.B = new Beeld(this.R);
     this.L = new Lader(basis, opt.werkers || 3);
     this.sc = new T.Scene();
+    snoei(this.sc);
     this.sch = new T.Scene();
     this.sc.matrixAutoUpdate = false;
     this.voertuigen = new T.Group();

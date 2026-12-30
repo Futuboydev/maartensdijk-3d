@@ -652,6 +652,37 @@ export const EN = {
   'Grote stal': 'Big barn',
   'De grote stal. De poort gaat vanzelf open: je kunt erdoorheen rijden.':
     'The big barn. The gate opens by itself: you can drive right through.',
+  // het oude raadhuis
+  'Doe de ambtsketen om': 'Put on the chain of office',
+  'Sla met de hamer': 'Bang the gavel',
+  'Vraag het ja-woord': 'Ask for the first yes',
+  'Vraag het de ander ook': 'Ask the other one too',
+  'Laat ze de ringen geven': 'Let them exchange rings',
+  'Raap de ring op': 'Pick up the ring',
+  'Laat ze de akte tekenen': 'Let them sign the register',
+  'Die staat je goed! Trek nu aan het koord van de bel, aan de andere kant.':
+    'It suits you! Now pull the bell rope, on the other side.',
+  'Daar komt het bruidspaar. Ga maar vast achter de tafel staan.':
+    'Here come the happy couple. Take your place behind the table.',
+  'Stilte in de zaal!': 'Silence in the hall!',
+  'Oeps! De ring valt en rolt weg!': 'Oops! The ring falls and rolls away!',
+  'Gevonden! Snel terug naar de tafel.': 'Found it! Quickly, back to the table.',
+  'De raadzaal. Vandaag trouw jij een bruidspaar! De ambtsketen ligt op de kast, rechts achterin.':
+    'The council chamber. Today you marry a couple! The chain of office is on the cabinet, at the back on the right.',
+  'Het oude raadhuis. Loop door de groene deur naar binnen.': 'The old town hall. Walk in through the green door.',
+  'Lieve mensen, welkom! Vraag nu het ja-woord.': 'Dear people, welcome! Now ask for the first yes.',
+  'Ja! Heel graag zelfs.': 'Yes! I would love to.',
+  'Ja, ik wil!': 'Yes, I do!',
+  'Eh... ja! Natuurlijk ja!': 'Er... yes! Of course, yes!',
+  'Waar is de ring? Volg de blikken van de gasten.': 'Where is the ring? Follow the eyes of the guests.',
+  'Je eerste bruidspaar is getrouwd. Luid de bel voor het volgende paar.':
+    'Your first couple is married. Ring the bell for the next couple.',
+  'Je hebt nu {0} bruidsparen getrouwd. Luid de bel voor het volgende paar.':
+    'You have now married {0} couples. Ring the bell for the next couple.',
+  'Dat is twee keer ja. Nu de ringen!': 'That makes two yeses. Now the rings!',
+  'De ringen zitten. Sla met de hamer, dan is het echt.': 'The rings are on. Bang the gavel to make it official.',
+  'Getrouwd! Nu nog de akte tekenen.': 'Married! Just the register to sign.',
+  'Gefeliciteerd! Leve het bruidspaar!': 'Congratulations! Three cheers for the couple!',
   // de melkstal
   'Maak het uier schoon': 'Clean the udder',
   'Hang het melkstel eraan': 'Attach the milking cups',

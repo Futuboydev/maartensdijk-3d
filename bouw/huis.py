@@ -486,6 +486,8 @@ def schoorsteen(p, c, u, n, z, h, rij):
     """gemetselde schoorsteen met betonnen dekplaat en pijp, midden op c, h meter boven het dak"""
     global ns
     w = (0.95 if p.schoor != 2 else 0.7) if rij else 0.62 if p.jaar > 1950 else 0.8
+    eigen = getattr(p, "o", None) or {}
+    w = eigen.get("schoorb", w)
     o = c - u * w / 2 - n * 0.24
     m = (p.m, p.mt) if p.m.startswith("steen") else ("steen_oud", (1, 1, 1))
     m = (getattr(p, "boer", None) or {}).get("schoor", m)
@@ -493,8 +495,10 @@ def schoorsteen(p, c, u, n, z, h, rij):
     BK.doos((*o, z - 0.5), u * w, n * 0.48, h + 0.5, LI[m[0]], m[1], faces="nesw", k=k)
     plaat = (*(o - u * 0.06 - n * 0.06), z + h)
     BK.doos(plaat, u * (w + 0.12), n * 0.6, 0.08, LI["beton"], (0.8, 0.8, 0.8), k=k, faces="tneswb")
-    pijp = (*(c - u * 0.12 - n * 0.12), z + h + 0.08)
-    BK.doos(pijp, u * 0.24, n * 0.24, 0.3, LI["steen_rood"], (1.1, 0.8, 0.7), k=k)
+    pijpen = eigen.get("pijpen", 1)
+    for i in range(pijpen):
+        pijp = (*(c + u * ((i + 0.5) / pijpen - 0.5) * w - u * 0.12 - n * 0.12), z + h + 0.08)
+        BK.doos(pijp, u * 0.24, n * 0.24, 0.3, LI["steen_rood"], (1.1, 0.8, 0.7), k=k)
     ns += 1
 
 

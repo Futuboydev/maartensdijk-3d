@@ -168,6 +168,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `slagerijvolk.js`           | De collega's en je eigen armen                                                                                     |
 | `slagerijbeeld.js`          | De slagerij in beeld: lampen, staal, draaiende machines en wat je draagt (`Motor.zaal`)                            |
 | `slagerijbezoek.js`         | In en uit lopen, de knop, de meter, het loon en het geluid van de slagerij, en de gevel in het dorp                |
+| `raadhuis.js`               | Het oude raadhuis: waar je loopt, en elke stap van een bruiloft; weet niets van beeld of geluid                    |
+| `raadhuisvorm.js`           | De raadzaal als vormen: ramen, balken, stoelen, tafel, haard, kroonluchters                                        |
+| `raadhuismens.js`           | Veel mensen in een keer tekenen, elk met een eigen houding en eigen kleren                                         |
+| `raadhuisbeeld.js`          | De raadzaal in beeld: zon en kaarslicht, bruidspaar, gasten, confetti (`Motor.zaal`)                               |
+| `raadhuisbezoek.js`         | In en uit lopen, de knop en het geluid van het raadhuis                                                            |
 | `klas.js`                   | Een klaslokaal in de Kingschool: waar je loopt, de rekenles en wat je er doet; weet niets van beeld of geluid      |
 | `klasvorm.js`               | Tafels, stoelen, kasten, aquarium en de rest van het lokaal als vormen                                             |
 | `klasplaat.js`              | Wat er op het digibord, de tekeningen en de wereldbol staat, getekend op een doek                                  |
@@ -249,6 +254,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                                          |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                                   |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                                              |
+| `snoei.js`                  | Slaat bij het tekenen over wat verborgen is, zodat daar geen rekenwerk in gaat zitten                              |
 | `soepel.js`                 | Rekenwerk achter de automatische beeldkwaliteit, en wat je computer de vorige keer aankon                          |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                                               |
 | `pad.js`                    | Spelcontroller                                                                                                     |
@@ -285,6 +291,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                           |
 | `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                  |
 | `zuidrand.py`                        | De vijver, de paardenbak en de longeerbak aan de zuidrand, met de hand van de luchtfoto         |
+| `steenhuis.py`                       | De gevels van het stenen huis tegenover het Maertensplein: erker, carportkant, tuinkant         |
 | `voortuin.py`                        | Tuinen die met de hand zijn ingetekend, naar luchtfoto en zicht vanaf de straat                 |
 | `nagekeken.py`                       | Gebouwen die in de open data ontbreken of de verkeerde vorm hebben: schuurtjes, aanbouwen, silo |
 | `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken               |
@@ -444,6 +451,8 @@ Een huis aanpassen gaat zo:
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
 - `node test/koffie.mjs` belt aan bij het koffiehuisje, drinkt koffie, eet gebak en loopt weer naar buiten. Beelden in `werk/koffie_*.jpg`.
+- `node test/raadhuis.mjs` loopt het oude raadhuis in, trouwt twee bruidsparen, raapt de weggerolde ring op en loopt weer naar
+  buiten. Met `beeld` erachter komen er beelden in `werk/raadhuis_*.jpg`.
 - `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
 - `node test/slagerij.mjs` loopt bij 1906 naar binnen, maakt ossenworst en paté en loopt weer naar buiten, `MOB=1` als telefoon en
@@ -515,6 +524,7 @@ Een huis aanpassen gaat zo:
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
 - `node test/sprong.mjs` springt met een trage verbinding meteen na de start ver weg en kijkt of dat stuk er eerst staat.
+- `node test/soepel.mjs` bootst snelle en trage apparaten na en kijkt of het beeld snel vloeiend is en dat ook blijft.
 - `node test/soepelrace.mjs` telt hoe vaak de raceauto hapert, met en zonder rijhulp, en kijkt of je niet wint zonder te sturen.
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.

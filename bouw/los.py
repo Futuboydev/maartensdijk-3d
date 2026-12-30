@@ -842,6 +842,8 @@ def recvul(p):
         for g in p.G:
             bekleed(g, 0, g.L, o["bovenkap"], 99, *p.kap, 0.007)
     p.D = [h for g in p.G for h in delen(zonder_kapel(g, kapel[id(g)]) if id(g) in kapel else g)]
+    if o.get("gevels"):  # een huis dat al zijn gevels zelf tekent
+        return o["gevels"](p)
     for g in sorted(p.D, key=lambda g: (-round(float(g.n @ p.front), 1), -round(min(g.zmax, 6.0) / 1.6), -g.L)):
         if g.zmax < 1.9 or g.L < 0.9:
             continue

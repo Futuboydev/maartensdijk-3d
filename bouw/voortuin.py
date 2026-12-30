@@ -228,13 +228,80 @@ def houtwerk(G):
         a, b = t.plek(s0, 0.07), t.plek(s1, 0.07)
         for z in (0.08, 0.44, 0.78):
             BK.doos((*a, z), t.diep * 0.015, b - a, 0.015, LI["verf"], groen, faces="tnsew")
+        for s in np.arange(s0, s1 - 0.7, 0.14):  # het gaas: schuine draden, heen en terug
+            for van, tot in ((s, s + 0.7), (s + 0.7, s)):
+                p, q, r = t.plek(van, 0.075), t.plek(tot, 0.075), t.langs * 0.004
+                hoeken = ((*(p - r), 0.08), (*(p + r), 0.08), (*(q + r), 0.78), (*(q - r), 0.78))
+                for c, kant in ((hoeken, -1), (hoeken[::-1], 1)):
+                    BK.quad(c, ((0, 0), (1, 0), (1, 1), (0, 1)), LI["verf"], groen, n=(*(t.diep * kant), 0))
         G["lijn"](G["COL"], a, b, 0.25)
     G["haag"](t.plek(-6.6, 0.8), t.plek(-6.9, 20.5), 1.6, 0.8, (0.95, 0.92, 0.80))
 
 
 HOUTHUIS.bouw = houtwerk
 
-TUINEN = (BUNGALOW, HOUTHUIS)
+# ---- het stenen huis daarnaast; hetzelfde nulpunt, dus deze tuin ligt op langs 14 tot 29 ----
+STEENHUIS = Tuin(
+    (-571.9, -334.55),
+    (0.950, -0.313),
+    [(14.35, 0.1), (28.6, 0.1), (28.6, 22.6), (14.35, 22.6)],
+    ("grind", (1.12, 1.08, 1.0)),
+)
+STEENHUIS.leg(
+    BORDER,
+    [(17.6, 5.6), (24.6, 5.6), (24.6, 8.4), (17.6, 8.4)],  # onder de erker
+    [(23.9, 7), (25.4, 7), (25.4, 16.4), (23.9, 16.4)],
+    [(26.4, 4), (28.9, 4), (28.9, 23), (26.4, 23)],
+    [(20.7, 20.3), (28.9, 20.3), (28.9, 23), (20.7, 23)],
+    [(22.5, -0.2), (28.9, -0.2), (28.9, 5), (25, 4.4)],
+)
+STEENHUIS.leg(
+    BESTRATING,
+    [(14, -1.3), (16.6, -1.3), (17.3, 7), (17.3, 14), (14, 14)],  # de oprit en de grond onder de carport
+    [(20.8, 16.5), (26.4, 16.5), (26.4, 20.2), (20.8, 20.2)],  # het terras
+)
+STEENHUIS.struiken = (
+    (18.4, 6.0, 0.7, 0, 120),
+    (22.9, 6.2, 0.8, 1, 110),
+    (24.8, 8.3, 0.9, 0, 170),
+    (25.0, 10.9, 1.1, 0, 253),
+    (25.0, 13.4, 1.4, 1, 90),
+    (27.0, 10.5, 1.2, 0, 140),
+    (26.9, 13.3, 1.0, 1, 120),
+    (26.9, 16.2, 1.4, 2, 110),
+    (26.8, 19.0, 1.0, 0, 130),
+    (25.9, 21.4, 1.4, 5, 120),
+    (22.4, 21.6, 1.1, 1, 110),
+    (24.8, 1.6, 1.2, 1, 100),
+    (26.6, 2.6, 1.5, 0, 110),
+)
+STEENHUIS.bomen = ((26.8, 5.5, 8.3, 10, 110),)
+
+
+def carport(G):
+    """plat dak met een brede witte rand op een zwarte paal, een laag muurtje met bloembakken en de beukenhaag achter de tuin"""
+    BK, LI, t = G["BK"], G["LI"], STEENHUIS
+    wit, zwart, steen = (1.0, 1.0, 0.97), (0.03, 0.03, 0.03), (0.72, 0.80, 0.98)
+
+    def blok(s0, s1, d0, d1, z0, z1, stof, tint, zijden="tnsew"):
+        a = t.plek(s0, d0)
+        BK.doos((*a, z0), t.diep * (d1 - d0), t.langs * (s1 - s0), z1 - z0, LI[stof], tint, faces=zijden)
+
+    blok(14.0, 17.15, 8.2, 13.6, 2.68, 3.0, "verf", wit, "nsewb")
+    blok(14.0, 17.15, 8.2, 13.6, 2.95, 3.01, "dakleer", (1.0, 1.0, 1.0), "t")
+    blok(14.08, 14.18, 8.4, 8.5, 0, 2.7, "verf", zwart)
+    blok(14.05, 14.25, 9.2, 13.5, 0, 0.55, "steen_geel", steen)
+    for d in np.arange(9.5, 13.2, 0.75):
+        blok(14.03, 14.27, d, d + 0.55, 0.55, 0.73, "verf", (0.62, 0.20, 0.07))
+        blok(14.06, 14.24, d + 0.03, d + 0.52, 0.72, 0.90, "haag", (1.0, 1.0, 0.9))
+    G["lijn"](G["COL"], t.plek(14.15, 8.4), t.plek(14.15, 8.5), 0.15)
+    G["lijn"](G["COL"], t.plek(14.15, 9.2), t.plek(14.15, 13.6), 0.25)
+    G["haag"](t.plek(28.35, 6.2), t.plek(28.2, 22), 1.8, 0.7, (1.25, 0.72, 0.62))
+
+
+STEENHUIS.bouw = carport
+
+TUINEN = (BUNGALOW, HOUTHUIS, STEENHUIS)
 RAND = shapely.union_all([t.rand for t in TUINEN])
 KAAL = shapely.union_all([t.kaal for t in TUINEN])
 

@@ -46,6 +46,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
+import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
@@ -71,7 +72,7 @@ import { Saldobalk } from './saldobalk.js';
 import { Taakbalk } from './taakbalk.js';
 import { Missies } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
-import { geheugen, klaar, kleiner, terug } from './soepel.js';
+import { geheugen, Regelaar } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
@@ -189,23 +190,14 @@ const lukte = geheugen(bewaar), // wat deze computer de vorige keer aankon
     stand(n);
     lukte.zet(n);
   };
+const REGEL = new Regelaar();
 const meet = {
-  t: [],
-  slot: 0,
-  wacht: 0,
-  hoger: true,
-  reset() {
-    this.t.length = 0;
-    this.wacht = performance.now() + 1200;
-  },
+  regel: REGEL,
+  reset: () => REGEL.nieuw(performance.now()),
   voeg(dt, nu) {
-    if (nu < this.wacht || document.hidden) return;
-    this.t.push(dt);
-    if (!klaar(this.t, M.stand)) return;
-    const s = [...this.t].sort((a, b) => a - b),
-      m = s[s.length >> 1],
-      z = s[Math.floor(s.length * 0.86)];
-    this.t.length = 0;
+    const B = M.B,
+      m = document.hidden ? 0 : REGEL.voeg(dt, nu, M.stand);
+    if (!m) return;
     this.ms = m;
     const el = $('#meting');
     if (el)
@@ -214,36 +206,13 @@ const meet = {
         Math.round(1000 / m),
         `${M.b} × ${M.h}`,
         t(STAND_NAAM[M.stand]),
-        Math.round(M.B.schaal * 100),
+        Math.round(B.schaal * 100),
       );
     if (kwal !== 'auto') return;
     // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
-    const r = ['laag', 'midden', 'hoog', 'ultra'],
-      i = r.indexOf(M.stand),
-      B = M.B,
-      top = M.s.in;
-    if (M.stand === 'ultra' && m > 24) {
-      // zeer hoog is vooral zwaar in driehoeken, daar helpt een lagere resolutie niet: meteen terug
-      this.hoger = false;
-      this.slot = 0;
-      wissel(terug(m));
-    } else if (m > 24) {
-      const bodem = m > 34 ? 0.46 : 0.56;
-      if (B.schaal > bodem) B.schaal = kleiner(B.schaal, m, bodem);
-      else if (i > 0 && m > 42) {
-        this.hoger = false;
-        wissel(r[i - 1]);
-      }
-      this.slot = 0;
-      this.wacht = nu + 500;
-    } else if (m < 17.6 && z < 21) {
-      if (++this.slot >= 2) {
-        this.slot = 0;
-        if (B.schaal < top - 0.01) B.schaal = Math.min(top, B.schaal * 1.07);
-        else if (this.hoger && i < 2 && !(tik && i > 0)) wissel(r[i + 1]);
-        this.wacht = nu + 500;
-      }
-    } else this.slot = 0;
+    const q = REGEL.oordeel(nu, { stand: M.stand, schaal: B.schaal, top: M.s.in, tik });
+    if (q?.schaal) B.schaal = q.schaal;
+    if (q?.stand) wissel(q.stand);
   },
 };
 // ---- lopen, springen ----
@@ -1157,6 +1126,7 @@ function huizenAan() {
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'));
   erbij(Stalbezoek, $('#k_stal'));
+  erbij(Raadhuisbezoek, $('#k_raadhuis'));
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
   erbij(Brandweerbezoek, $('#k_brandweer'));
@@ -2136,7 +2106,7 @@ document.querySelectorAll('[name=kw]').forEach((r) => {
     kwal = r.value;
     hoogste = false;
     bewaar.zet('kw', kwal);
-    meet.hoger = true;
+    REGEL.hoger = true;
     stand(beginStand());
   };
 });
@@ -3229,6 +3199,9 @@ async function robotsAan() {
       },
       get BW() {
         return HZ.find((h) => h instanceof Brandweerbezoek);
+      },
+      get RH() {
+        return HZ.find((h) => h instanceof Raadhuisbezoek);
       },
       get ST() {
         return HZ.find((h) => h instanceof Stalbezoek);

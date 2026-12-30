@@ -46,7 +46,7 @@ await p.addInitScript((zaad) => {
 }, +process.env.ZAAD || 7);
 const open = async () => {
   await p.goto(s.url + '#-20,-6,262');
-  await p.waitForFunction(() => window.__md?.M.G?.P && __md.M.compleet, null, {
+  await p.waitForFunction(() => window.__md?.M.G?.P && __md.M.compleet && __md.GS.beeld, null, {
     timeout: 80000,
     polling: 100,
   });

@@ -1,6 +1,7 @@
 // Zet de huizen en bomen langs een parcours alvast op de videokaart terwijl je bij de start staat te wachten. Anders gebeurt dat
 // tijdens het rijden, bij elke bocht waar je iets voor het eerst ziet, en dat voel je als schokjes.
 import * as T from 'three';
+import { alles } from './snoei.js';
 
 const DICHTBIJ = 200, // meters van het parcours
   TIJD = 7, // zoveel milliseconden per beeld
@@ -38,6 +39,7 @@ export class Voorladen {
       }
       for (const k of o.children) langs(k);
     };
+    alles(M.sc);
     langs(M.sc);
   }
   stop() {

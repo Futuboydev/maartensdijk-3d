@@ -57,6 +57,14 @@ import { SOORTEN, Volger, keurStand, leesCode, maakStand, nieuweCode } from '../
   z.op(20);
   for (let t = 50; t <= 18000; t += 50) z.voeg(s(t, t / 100), 18020);
   assert.ok(Math.abs(z.op(18040).s[2] - 179) < 2, 'Loopt achter na vastlopen');
+  // Het eerste beeld bij de start van een race blokkeert langer dan vijf seconden.
+  const haper = new Volger();
+  haper.voeg(s(10000, 0), 12020);
+  haper.voeg(s(10050, 0), 18020);
+  haper.voeg(s(15400, 0), 18021);
+  assert.ok(Math.abs(haper.doel - 2020) < 1, 'De laadpauze verschuift de start van de race');
+  haper.voeg(s(25, 0), 18025);
+  assert.equal(haper.doel, 18000, 'Na verversen moet de klok wel opnieuw beginnen');
   // verplaatst via de kaart: niet door het hele dorp schuiven
   const m = new Volger();
   m.voeg(s(0, 0), 0);

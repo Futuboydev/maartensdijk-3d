@@ -137,6 +137,14 @@ import { FASE, RINGEN, SamenRace, keurBriefje } from '../src/samenrace.js';
     assert.ok(Math.abs(b.tel(nu(b)) - (tb - 0.6)) < 0.03, 'de start verspringt als de ander weg is');
     zaad = toeval;
   }
+  // Klaar voor de race, maar het eerste beeld met het startsein komt 600 ms te laat.
+  {
+    const b = new SamenRace({}, () => 2000);
+    b.neem(1, [0, 1, 2, FASE.klaar, 0, 0, 0], 3000);
+    b.hoor(0, [0, 1, 2, FASE.rijdt, 5000, 0, 0]);
+    b.tik(7600, [0]);
+    assert.equal(b.tel(7600), -0.6);
+  }
   // ringenspel: wie de meeste punten heeft wint, ook als die later klaar is
   {
     const { S, nu, loop } = kamer(2),
@@ -285,6 +293,7 @@ await tot(() => __md.RC.fase === 'race', 'de start');
 const [t1, t2] = await Promise.all(
   [A, B].map((q) => q.p.evaluate(() => Date.now() - __md.SM.race.tel(performance.now()) * -1000)),
 );
+console.log('Startverschil', Math.round(Math.abs(t1 - t2)), 'ms');
 assert.ok(Math.abs(t1 - t2) < 400, `niet tegelijk gestart: ${t1 - t2} ms`);
 
 // ---- B komt eerder binnen dan A ----

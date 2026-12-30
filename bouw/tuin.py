@@ -709,6 +709,8 @@ for i, g, p, groot, opr, hard in ERVEN:
             # aan beide kanten bestraat: hier rijd je door. De hoogtekaart is ouder dan de foto, dus ook iets wat daar dwars
             # over de oprit stond telt niet; een schutting langs de oprit blijft
             door = (erf(EK, *(S_ + n * 0.9).T) == 1) & (erf(EK, *(S_ - n * 0.9).T) == 1)
+            # met de hand ingetekend en aan beide kanten bestraat: een gedeelde oprit, daar staat niets tussen
+            ty = np.where(door & voortuin.binnen(*(S_ + n * 0.9).T) & voortuin.binnen(*(S_ - n * 0.9).T), 0, ty)
             if door.any():
                 over = [OPRIT[k_] for k_ in OPT.query(LineString([a, b]).buffer(1.2), predicate="intersects")]
                 dwars = any(abs(math.cos(lengte(w_) - math.atan2(u_[1], u_[0]))) < 0.6 for w_ in over)

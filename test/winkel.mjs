@@ -140,6 +140,8 @@ try {
       await wissel();
       await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
+      // De balen kunnen er al zijn terwijl de kippers nog laden.
+      await p.waitForFunction(() => (stap(), __md.BK.EK.klaar && __md.BK.GK.klaar), null, { polling: 150 });
       await p.evaluate(() => {
         const { BK, M } = __md,
           teken = M.teken;
