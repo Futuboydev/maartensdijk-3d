@@ -70,7 +70,7 @@ import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
 import { Munda } from './munda.js';
-import { Progressie } from './progressie.js';
+import { Progressie, VOERTUIGEN } from './progressie.js';
 import { startproef } from './startproef.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
@@ -125,7 +125,7 @@ bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>Shift+R</kbd> motorfiets, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
 function fout(tekst) {
@@ -292,9 +292,9 @@ function keerOm() {
     keert = false;
   }, 190);
 }
-/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal', 'ringen' of 'rond' (rondvlucht) */
+/** Zonder keuze begin je te voet. Een voertuig dat nog te koop is opent eerst de winkel. */
 function begin(p, metMuis, hoe) {
-  if (hoe && ['auto', 'trekker', 'heli', 'f35', 'chinook'].includes(hoe) && winkel && !winkel.mag(hoe)) return;
+  if (hoe && Object.hasOwn(VOERTUIGEN, hoe) && winkel && !winkel.mag(hoe)) return;
   zetLiggend();
   staat = 'lopen';
   body.classList.remove('start');
@@ -532,7 +532,9 @@ function rijhulp(soort) {
 function toonRit() {
   const s = R?.v?.soort,
     lucht = !!R?.v?.lucht;
-  $('#k_auto').setAttribute('aria-pressed', s === 'auto');
+  const keuze = R?.v?.variant || s;
+  $('#k_auto').setAttribute('aria-pressed', keuze === 'auto');
+  $('#k_motorfiets').setAttribute('aria-pressed', keuze === 'motorfiets');
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
@@ -661,6 +663,7 @@ async function rijd(keuze) {
 const komt = (soort) =>
   ({
     auto: t('De auto komt eraan'),
+    motorfiets: t('De motorfiets komt eraan'),
     trekker: t('De trekker komt eraan'),
     heli: t('De helikopter komt eraan'),
     f35: t('De F-35 komt eraan'),
@@ -692,7 +695,7 @@ $('#d_vorm').onclick = wisselTrekker;
 async function stapIn(soort, variant) {
   if (S.fiets) fiets(false);
   R.wacht = true;
-  const w = setTimeout(() => melding(komt(soort), 20000), 250);
+  const w = setTimeout(() => melding(komt(variant === 'motorfiets' ? variant : soort), 20000), 250);
   try {
     const v = await R.neem(soort, variant);
     clearTimeout(w);
@@ -879,7 +882,7 @@ let EF = null, // je eigen fiets, geladen als je voor het eerst opstapt
   efLaadt = null;
 function fiets(a, race = false) {
   if (a && kerkEerst()) return;
-  if (a && R?.v) return rijd(R.v.soort);
+  if (a && R?.v) return rijd(R.v.variant || R.v.soort);
   if (a && !race && winkel && !winkel.mag('fiets')) return;
   S.fiets = a;
   S.koers = S.kijk;
@@ -1479,6 +1482,7 @@ $('#f_zoom').oninput = (e) => (F.fov = 12 * (88 / 12) ** (1 - e.target.value / 1
 $('#r_loop').onclick = () => rondleiding('lopend');
 $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
+$('#b_motorfiets').onclick = (e) => begin(plek, e.detail > 0, 'motorfiets');
 $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 $('#b_f35').onclick = (e) => begin(plek, e.detail > 0, 'f35');
@@ -1588,7 +1592,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyU') samen();
   else if (e.code === 'KeyM') K.open();
   else if (e.code === 'KeyF') fiets(!S.fiets);
-  else if (e.code === 'KeyR') rijd('auto');
+  else if (e.code === 'KeyR') rijd(e.shiftKey ? 'motorfiets' : R.v?.variant || 'auto');
   else if (e.code === 'KeyX') rijd('trekker');
   else if (e.code === 'KeyY') wisselTrekker();
   else if (e.code === 'KeyH') rijd('heli');
@@ -2064,7 +2068,7 @@ const PAD = new Pad({
     in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && (K.isOpen ? K.sluit() : !$('dialog[open]') && K.open()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('heli'),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && !RC.aan && foto(!F.aan),
-  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('auto'),
+  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd(R.v?.variant || 'auto'),
   rechts: (in_) =>
     in_ &&
     !ALS.loop(1) &&
@@ -2187,6 +2191,7 @@ const TOETSEN = [
   [
     'Auto',
     ['R', 'instappen en uitstappen'],
+    ['Shift+R', 'op en van de motorfiets'],
     ['W S, A D', 'gas en rem, sturen'],
     ['W of S kort', 'een halve meter vooruit of achteruit'],
     ['Q E', 'rustiger of vlotter: stapvoets, dorp, vrij'],

@@ -20,7 +20,11 @@ try {
     window.stap = (n = 1) => {
       const { M } = __md,
         teken = M.teken;
-      M.teken = () => {};
+      // Het ruimtelijke geluid gebruikt ook zonder beeld de positie en kijkrichting van de camera.
+      M.teken = (x, y, z, kijk) => {
+        M.cam.position.set(x, y, z);
+        M.kijk = kijk;
+      };
       for (let i = 0; i < n; i++) {
         tijd = Math.max(performance.now(), tijd + 1000 / 60);
         const vorige = rij;
@@ -154,10 +158,30 @@ try {
   const normaal = await p.evaluate(() => localStorage.getItem('md_progressie'));
   await p.goto(s.url + '?modus=sandbox');
   await wacht(() => window.__md);
-  await p.press('#loop', 'Enter');
-  await p.waitForTimeout(500);
+  await p.press('#b_motorfiets', 'Enter');
+  await wacht(() => __md.R.v?.variant === 'motorfiets');
   await stap();
   assert.ok(await p.evaluate(() => __md.PR.mag('f35') && __md.PR.mag('motorfiets') && __md.PR.sandbox));
+  await p.keyboard.press('m');
+  assert.ok(await p.isVisible('#kaart'));
+  await p.keyboard.press('m');
+  await klik('#k_auto');
+  await wacht(() => __md.R.v?.variant === 'auto');
+  assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'false');
+  assert.equal(await p.getAttribute('#k_auto', 'aria-pressed'), 'true');
+  await p.keyboard.press('Shift+r');
+  await wacht(() => __md.R.v?.variant === 'motorfiets');
+  await p.keyboard.down('w');
+  const afstand = await p.evaluate(() => {
+    const { x, z } = __md.R.v;
+    stap(90);
+    return Math.hypot(__md.R.v.x - x, __md.R.v.z - z);
+  });
+  await p.keyboard.up('w');
+  assert.ok(afstand > 1, 'De motorfiets rijdt niet weg');
+  await klik('#k_motorfiets');
+  await p.evaluate(() => stap(240));
+  assert.ok(await p.evaluate(() => !__md.R.v));
   await klik('#k_dorp');
   await klik('#naar_panden');
   await klik('[data-vastgoed=landhuis]');

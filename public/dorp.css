@@ -55,6 +55,20 @@
 #dorp #k_chat {
   background: var(--bord);
 }
+/* Bij weinig ruimte horen Dorp en Chat naast het straatbord, onder de voertuigknoppen. */
+@media (max-width: 600px) {
+  #dorp {
+    top: calc(max(16px, env(safe-area-inset-top)) + 110px);
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    max-width: 48vw;
+    justify-content: flex-end;
+  }
+  .straatbord {
+    max-width: calc(52vw - 37px);
+    overflow-wrap: anywhere;
+  }
+}
 #samen :is(#sm_robot, #sm_raad, #sm_chat) {
   background: #075940;
   color: white;

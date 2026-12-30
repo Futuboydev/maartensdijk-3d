@@ -402,8 +402,8 @@ export const EN = {
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
-  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
-    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ring game, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
+  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>Shift+R</kbd> motorfiets, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
+    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>Shift+R</kbd> motorcycle, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ring game, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
   // film
@@ -686,6 +686,7 @@ export const EN = {
   'Fiets (F)': 'Bike (F)',
   Fiets: 'Bike',
   'Auto (R)': 'Car (R)',
+  'Motorfiets (Shift+R)': 'Motorcycle (Shift+R)',
   'Trekker (X)': 'Tractor (X)',
   'Helikopter (H)': 'Helicopter (H)',
   'Kaart openen': 'Open the map',
@@ -803,6 +804,8 @@ export const EN = {
   'Achter de fiets': 'Behind the bike',
   'Door je eigen ogen': 'Through your own eyes',
   'instappen en uitstappen': 'get in and out',
+  'Shift+R': 'Shift+R',
+  'op en van de motorfiets': 'get on and off the motorcycle',
   'gas en rem, sturen': 'throttle and brake, steer',
   'gas en rem': 'throttle and brake',
   'gas, rem en sturen': 'throttle, brake and steer',
@@ -940,6 +943,7 @@ export const EN = {
     'Move the mouse to look around. Press Esc to get the mouse back.',
   'De helikopter komt eraan': 'The helicopter is on its way',
   'De auto komt eraan': 'The car is on its way',
+  'De motorfiets komt eraan': 'The motorcycle is on its way',
   'De F-35 komt eraan': 'The F-35 is on its way',
   Chinook: 'Chinook',
   'Chinook (K)': 'Chinook (K)',

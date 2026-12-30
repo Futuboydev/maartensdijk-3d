@@ -38,6 +38,11 @@ try {
     await p.goto(s.url);
     await wacht();
     await startscherm(p, mobiel, false);
+    await klik('#b_motorfiets');
+    assert.ok(await p.isVisible('#shop[open]'));
+    assert.match(await p.textContent('#shopbericht'), mobiel ? /€110 more.*Motorcycle/ : /€110 nodig.*Motorfiets/);
+    await klik('#shop .dicht');
+    assert.ok(await p.isVisible('#begin'));
     await klik('#b_auto');
     assert.ok(await p.isVisible('#shop'));
     assert.equal(await p.locator('#shoplijst button:enabled').count(), 0);
@@ -141,6 +146,24 @@ try {
     assert.ok((await p.textContent('#shopknop')).endsWith(bedrag));
     await klik('#shopknop');
     assert.ok((await p.textContent('#shopgeld')).endsWith(bedrag));
+    // De motor is naast de auto te koop en te besturen, ook zonder eigen auto.
+    await klik('#shop .dicht');
+    await klik('#k_motorfiets');
+    await klik('[data-voertuig="motorfiets"]');
+    await klik('#shopja');
+    assert.equal((await lees()).geld, saldo + 240 - 110);
+    await klik('#shop .dicht');
+    await klik('#k_motorfiets');
+    await p.waitForFunction(() => __md.R.v?.variant === 'motorfiets', null, { polling: 100 });
+    assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'true');
+    assert.equal(await p.getAttribute('#k_auto', 'aria-pressed'), 'false');
+    if (mobiel) {
+      await p.setViewportSize({ width: 360, height: 640 });
+      await klik('#k_motorfiets');
+    } else await p.keyboard.press('r');
+    assert.ok(await p.evaluate(() => !__md.R.v));
+    assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'false');
+    assert.equal(await p.isVisible('#shop'), false);
     assert.deepEqual(fouten, []);
     await p.close();
     console.log(mobiel ? 'Telefoon: goed' : 'Computer: goed');
