@@ -20,8 +20,17 @@ const M = dorp();
   assert.ok(Math.hypot(p.x - START[0], -p.y - START[1]) < 1, 'de plek op de kaart klopt niet met het erf: ' + START);
   // tellers: alleen erbij, en onzin uit de opslag telt niet
   const E = new Erf({ balen: 3, pers: 'x', maaier: -4 });
-  assert.deepEqual(E.gedaan, { balen: 3, kipper: 0, maaier: 0, hark: 0, pers: 0, gelekipper: 0, giertank: 0 });
-  const nu = { balen: 6, kipper: 0, maaier: 10, hark: 0, pers: 0, gelekipper: 0, giertank: 0 };
+  assert.deepEqual(E.gedaan, {
+    balen: 3,
+    kipper: 0,
+    maaier: 0,
+    hark: 0,
+    pers: 0,
+    gelekipper: 0,
+    giertank: 0,
+    voorlader: 0,
+  });
+  const nu = { balen: 6, kipper: 0, maaier: 10, hark: 0, pers: 0, gelekipper: 0, giertank: 0, voorlader: 0 };
   assert.equal(E.tel(nu), false);
   assert.equal(E.tel({ ...nu, balen: 8 }), true);
   assert.equal(E.tel({ ...nu, balen: 0 }), false);
@@ -87,8 +96,10 @@ async function proef(vorm) {
       p.evaluate(() => {
         const { BK, R } = __md,
           W = BK.metWagen ? BK.B.wagen : BK.werktuig?.W,
-          [hx, hz] = R.v.haak(),
-          [ox, oz] = W?.kar.oog() || [hx, hz];
+          // de voorlader zit voorop en heeft geen dissel
+          voorop = W?.soort === 'voorlader',
+          [hx, hz] = voorop ? [R.v.x, R.v.z] : R.v.haak(),
+          [ox, oz] = voorop ? (R.v.voorop === W ? [W.x, W.z] : []) : W?.kar.oog() || [hx, hz];
         return [W?.soort || null, Math.hypot(hx - ox, hz - oz) < 0.05];
       }),
     kies = async (n) => {
@@ -130,7 +141,7 @@ async function proef(vorm) {
   // elke machine erachter, meteen na elkaar, en er een stuk mee rijden
   assert.equal(await p.textContent('#erfvak button:nth-child(7) b'), 'Giertank');
   const soorten = ['balenwagen', ...MACHINES.slice(1)];
-  for (const n of [0, 1, 2, 3, 4, 5, 6, 2, 0]) {
+  for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 2, 0]) {
     await kies(n);
     assert.deepEqual(await achter(), [soorten[n], true], `${vorm}: machine ${n + 1} komt er niet achter`);
     const r = await p.evaluate((n) => {

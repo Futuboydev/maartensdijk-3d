@@ -1,5 +1,6 @@
 // Werken met de trekker op het scherm: knoppen, toetsen, uitleg, de teller en de stippen op de kaart. Balen halen zelf doet
-// balen.js, maaien, harken, persen, kiepen en bemesten doen maaiklus.js, harkklus.js, persklus.js, kipklus.js en gierklus.js.
+// balen.js, maaien, harken, persen, kiepen en bemesten doen maaiklus.js, harkklus.js, persklus.js, kipklus.js en gierklus.js,
+// tillen en stapelen met de voorlader laadklus.js.
 import { Balen } from './balen.js';
 import { Balenploeg } from './balenploeg.js';
 import { Hooiploeg } from './hooiploeg.js';
@@ -8,6 +9,7 @@ import { Gierklus } from './gierklus.js';
 import { Harkklus } from './harkklus.js';
 import { Kipklus } from './kipklus.js';
 import { Maisklus } from './maisklus.js';
+import { Laadklus } from './laadklus.js';
 import { Maaiklus } from './maaiklus.js';
 import { Persklus } from './persklus.js';
 import { t } from './taal.js';
@@ -79,6 +81,7 @@ export class Balenklus {
     this.KK = new Kipklus(app);
     this.GK = new Maisklus(app);
     this.TK = new Gierklus(app);
+    this.VK = new Laadklus({ ...app, B: this.B });
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
     this.EK = new Erfklus(app, this); // kiezen op het erf
     this.lijn = null; // { SM, verstopt, melding } voor samen spelen, zie balenploeg.js
@@ -158,6 +161,8 @@ export class Balenklus {
         this.losgemaakt(t('De VGM-kipper staat los. Nog een keer koppelt hij aan.'), 'gelekipper');
       else if (werktuig === this.TK)
         this.losgemaakt(t('De giertank staat los. Nog een keer koppelt hij aan.'), 'giertank');
+      else if (werktuig === this.VK)
+        this.losgemaakt(t('De voorlader staat los. Nog een keer koppelt hij aan.'), 'voorlader');
       else if (werktuig === this.KK)
         this.losgemaakt(t('De kipper staat los. Nog een keer koppelt de maaier aan.'), 'maaier');
       else this.losgemaakt(t('De balenpers staat los. Nog een keer koppelt de balenwagen aan.'), 'balen');
@@ -169,10 +174,10 @@ export class Balenklus {
   /** een machine achter de trekker, met een naam uit MACHINES in erf.js */
   hangAan(wat) {
     const v = this.trekker,
-      { MK, HK, PK, KK, GK, TK } = this;
+      { MK, HK, PK, KK, GK, TK, VK } = this;
     if (wat === 'balen') return this.balenwagen();
     if (v.snelheid > 1.5) return this.zeg('stilstaan') || true;
-    const klus = { maaier: MK, hark: HK, pers: PK, kipper: KK, gelekipper: GK, giertank: TK }[wat];
+    const klus = { maaier: MK, hark: HK, pers: PK, kipper: KK, gelekipper: GK, giertank: TK, voorlader: VK }[wat];
     if (!klus?.klaar) return false;
     if (klus.koppel(v)) {
       // Laat de meter en het missiekaartje direct zien wat er achter de trekker hangt.
@@ -252,8 +257,10 @@ export class Balenklus {
     return true;
   }
   lossen() {
-    if (!this.trekker || this.werktuig) return false;
-    this.B.lossen();
+    const { werktuig } = this;
+    if (!this.trekker || (werktuig && !werktuig.leg)) return false;
+    if (werktuig) werktuig.leg();
+    else this.B.lossen();
     return true;
   }
   /** toets ingedrukt; geeft of die hier iets betekent */
@@ -305,7 +312,8 @@ export class Balenklus {
     $('#d_kar').hidden = !v;
     $('#d_kar').setAttribute('aria-pressed', hangt);
     knop.hidden = !hangt;
-    $('#d_los').hidden = $('#m_baalvak').hidden = !metWagen;
+    $('#m_baalvak').hidden = !metWagen;
+    this.losknop(wat?.neer, metWagen);
     $('#m_kan').hidden = true;
     knop.classList.remove('kan', 'in');
     // dezelfde grote knop doet het werk van wat er achter hangt
@@ -318,6 +326,16 @@ export class Balenklus {
     document.body.classList.toggle('boert', !!v);
     document.body.classList.toggle('balen', hangt);
     this.stand = '';
+  }
+  /** de tweede knop: kiepen met de balenwagen, een baal neerleggen met de voorlader */
+  losknop(neer, metWagen) {
+    const knop = $('#d_los');
+    knop.hidden = !metWagen && !neer;
+    knop.classList.remove('kan', 'in');
+    this.kiepteken ||= knop.firstElementChild.innerHTML;
+    knop.firstElementChild.innerHTML = neer || this.kiepteken;
+    knop.dataset.nlarialabel = neer ? 'Baal neerleggen' : 'Kiepen en lossen';
+    knop.setAttribute('aria-label', t(knop.dataset.nlarialabel));
   }
   /** elk beeld, nadat de trekker heeft gereden */
   beweeg(dt) {
@@ -332,9 +350,10 @@ export class Balenklus {
         ...this.klussen.map((k) => k.laad()),
         this.GK.laad().catch((e) => console.warn('maïsmissie niet geladen', e)),
         this.TK.laad().catch((e) => console.warn('giertank niet geladen', e)),
+        this.VK.laad().catch((e) => console.warn('voorlader niet geladen', e)),
       ]).then(
         () => {
-          for (const k of [this.GK, this.TK]) if (k.klaar) this.klussen.push(k);
+          for (const k of [this.GK, this.TK, this.VK]) if (k.klaar) this.klussen.push(k);
           B.werktuigen = this.klussen.map((k) => k.W);
           if (this.GK.klaar) B.werktuigen.push(this.GK.H);
           this.EK.begin();
@@ -377,7 +396,7 @@ export class Balenklus {
   /** stippen op de minikaart; x = canvas, punt(x, z) geeft waar dat is, maat = breedte van het vlak */
   mini(x, punt, maat) {
     if (!this.trekker) return;
-    if (this.werktuig) return this.werktuig.mini(x, punt);
+    if (this.werktuig && this.werktuig !== this.VK) return this.werktuig.mini(x, punt);
     const { B } = this,
       stip = (p, r, kleur) => {
         x.beginPath();

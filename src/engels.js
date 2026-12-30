@@ -202,6 +202,35 @@ export const EN = {
   'Vullen of bemesten': 'Fill or inject',
   'vullen of bemesten': 'fill or inject slurry',
   'giertank afkoppelen': 'unhitch the slurry tanker',
+  Voorlader: 'Front loader',
+  'De voorlader staat los. Nog een keer koppelt hij aan.': 'The front loader is off. Press again to hitch it.',
+  'armen omhoog of omlaag': 'arms up or down',
+  'baal neerleggen': 'put the bale down',
+  'Baal neerleggen': 'Put the bale down',
+  'voorlader afkoppelen': 'unhitch the front loader',
+  Armen: 'Arms',
+  'omhoog of omlaag': 'up or down',
+  neerleggen: 'put down',
+  'Armen omhoog of omlaag': 'Arms up or down',
+  'balen verplaatst': 'bales moved',
+  'De armen zakken nog. Druk daarna nog een keer.': 'The arms are still coming down. Press again after that.',
+  'Leg eerst de baal neer.': 'Put the bale down first.',
+  'Er zit geen baal op de tanden. Rijd er rustig recht in.':
+    'There is no bale on the spikes. Drive straight into one, gently.',
+  'Til de baal eerst op, dan kan hij boven op deze twee.': 'Lift the bale first, then it can go on top of these two.',
+  'Hier ligt al een baal. Leg hem ernaast, of boven op twee balen die tegen elkaar liggen.':
+    'There is already a bale here. Put it next to it, or on top of two bales that touch.',
+  'Hier is geen plek voor de baal.': 'There is no room for the bale here.',
+  'Hier is geen plek voor de voorlader. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the front loader here. Drive to a straight road or into the field.',
+  'Hij zit eraan! Til hem op met de armen en leg hem neer met de knop met de baal.':
+    'Got it! Lift it with the arms button and put it down with the bale button.',
+  'Hij zit eraan! Til hem op met RB en leg hem neer met LB.': 'Got it! Lift it with RB and put it down with LB.',
+  'Hij zit eraan! Til hem op met E en leg hem neer met Q.': 'Got it! Lift it with E and put it down with Q.',
+  'De baal ligt. Rijd een stukje achteruit.': 'The bale is down. Back up a little.',
+  'Netjes gestapeld! Rijd een stukje achteruit.': 'Neatly stacked! Back up a little.',
+  'De balen zijn de gele stippen op de kaart. Rijd er rustig recht in met de tanden.':
+    'The bales are the yellow dots on the map. Drive gently straight into one with the spikes.',
   'De giertank staat los. Nog een keer koppelt hij aan.':
     'The slurry tanker is unhitched. Press again to hitch it back on.',
   'De bemester kan hier niet uitklappen. Rijd een stukje verder het gras op.':

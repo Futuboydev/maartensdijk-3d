@@ -710,7 +710,7 @@ a.kaal {
     transform: none;
   }
   #erfvak button {
-    width: clamp(62px, (100vw - 2 * var(--rand) - 104px) / 7, 92px);
+    width: clamp(62px, (100vw - 2 * var(--rand) - 104px) / 8, 92px);
     padding: 5px 2px 4px;
     font-size: 12.5px;
   }
@@ -759,6 +759,7 @@ a.kaal {
 .balen :is(#d_toet, #d_vorm) {
   display: none;
 }
+#d_los.kan,
 #d_laad.kan {
   background: #ffc93c;
   color: var(--inkt);
@@ -1511,10 +1512,12 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidde
 }
 /* staand op een telefoon staat de teller van een klus onder de snelheid: naast elkaar past het niet bij het kaartje */
 @media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
-  #meter:has(:is(#m_baalvak, #m_maisvak, #m_giervak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) {
+  #meter:has(
+    :is(#m_baalvak, #m_maisvak, #m_giervak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak, #m_laadvak):not([hidden])
+  ) {
     flex-direction: column;
   }
-  body:has(#meter:not([hidden]) :is(#m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) #rijhulp {
+  body:has(#meter:not([hidden]) :is(#m_maaivak, #m_harkvak, #m_persvak, #m_kipvak, #m_laadvak):not([hidden])) #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 100px);
   }
   #meter :is(#m_baalvak, #m_maisvak, #m_giervak) .baalmissie {
