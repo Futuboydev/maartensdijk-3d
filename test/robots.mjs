@@ -367,7 +367,7 @@ if (process.env.REKEN !== '1') {
       const v = (q) => document.querySelector(q).getBoundingClientRect(),
         a = v('#saldi');
       if (a.left < 0 || a.right > innerWidth || a.top < 0) return 'buiten beeld';
-      return ['#knoppen', '#vervoer', '#dorp', '#mini'].filter((k) => {
+      return ['#knoppen', '#vervoer', '#taken', '#k_alles', '#straat', '#missie', '#mini'].filter((k) => {
         const b = v(k);
         return b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       });

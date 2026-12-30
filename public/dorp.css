@@ -31,16 +31,6 @@
     font-size: 14px;
   }
 }
-#dorp {
-  position: fixed;
-  top: calc(max(16px, env(safe-area-inset-top)) + 102px);
-  left: var(--rand);
-  display: flex;
-  gap: 5px;
-  max-width: 37vw;
-  flex-wrap: wrap;
-}
-#dorp button,
 #vracht,
 .wegwijzer {
   background: #075940;
@@ -51,9 +41,6 @@
   line-height: 1.2;
   font-weight: 700;
   box-shadow: 0 3px 14px #062d3d38;
-}
-#dorp #k_chat {
-  background: var(--bord);
 }
 #samen #sm_chat {
   background: #075940;
@@ -74,7 +61,7 @@
 }
 #vracht {
   position: fixed;
-  bottom: 82px;
+  bottom: calc(82px + var(--balk));
   left: 50%;
   translate: -50%;
   max-width: 44vw;
@@ -118,7 +105,7 @@
   border: 2px solid white;
   border-bottom: 0;
 }
-:is(.foto, .rondleiding, .wedstrijd, .racet, .ringspel, .treint) :is(#dorp, #vracht, #ingangen) {
+:is(.foto, .rondleiding, .wedstrijd, .racet, .ringspel, .treint) :is(#vracht, #ingangen) {
   display: none;
 }
 .dorpsvenster {
@@ -238,12 +225,17 @@
 }
 /* smal of laag: alleen het bedrag, de kleur zegt wie het is */
 @media (max-width: 760px), (max-height: 560px) {
+  :root {
+    --rij2: calc(var(--top) + var(--saldi, 32px) + 10px);
+  }
   #saldi {
+    max-width: calc(100vw - var(--rand) - 72px);
+    flex-wrap: wrap;
     font-size: 14px;
   }
   #saldi .speler {
     gap: 5px;
-    padding: 9px 9px 7px 8px;
+    padding: 9px 8px 7px;
   }
   #saldi .speler:not(.jij) b {
     display: none;
@@ -255,18 +247,6 @@
   #saldi .stip:has(svg) {
     width: 16px;
     height: 16px;
-  }
-}
-@media (max-width: 760px) {
-  #dorp {
-    top: calc(max(16px, env(safe-area-inset-top)) + 152px);
-    left: auto;
-    right: 16px;
-  }
-}
-@media (max-height: 560px) {
-  #dorp {
-    top: calc(max(16px, env(safe-area-inset-top)) + 84px);
   }
 }
 @media (max-width: 680px) {
@@ -290,9 +270,5 @@
   #rijhulp {
     font-size: 13px;
     padding: 8px 9px;
-  }
-  #dorp button {
-    font-size: 13px;
-    padding: 7px 9px 6px;
   }
 }

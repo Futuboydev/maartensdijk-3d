@@ -8,6 +8,14 @@ const KROON = '<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 16L1 4l6 
   TOON = 1700; // zo lang zie je wat er net bij kwam of af ging
 
 export const bedrag = (n) => '€' + n.toLocaleString(huidig() === 'nl' ? 'nl-NL' : 'en-GB');
+/** op een smal scherm past een groot bedrag niet: dan in duizenden */
+const smal = matchMedia('(max-width: 760px)'),
+  kort = (n) =>
+    n < 10000
+      ? bedrag(n)
+      : '€' +
+        (n / 1000).toLocaleString(huidig() === 'nl' ? 'nl-NL' : 'en-GB', { maximumFractionDigits: n < 1e5 ? 1 : 0 }) +
+        'k';
 
 export class Saldobalk {
   /** spelers() = [{ id, naam, kleur, robot, saldo: { geld, sandbox } }], jij eerst; open() = als je erop klikt */
@@ -16,6 +24,11 @@ export class Saldobalk {
     this.el = zoek('#saldi');
     this.el.onclick = open;
     this.L = new Map(); // nummer -> zijn vakje
+    // wat eronder staat schuift mee als de balk op een smal scherm twee rijen hoog wordt
+    new ResizeObserver(() =>
+      document.documentElement.style.setProperty('--saldi', this.el.offsetHeight + 'px'),
+    ).observe(this.el);
+    smal.addEventListener('change', () => (this.vorig = null));
     bijTaal(() => {
       this.vorig = null;
       this.bij();
@@ -53,7 +66,7 @@ export class Saldobalk {
       v.el.classList.toggle('voor', p.id === voor);
       v.naam.textContent = i ? t(p.naam) : t('Jij');
       const { geld, sandbox } = p.saldo || {};
-      v.geld.textContent = !p.saldo ? '…' : sandbox ? t('Sandbox') : bedrag(geld);
+      v.geld.textContent = !p.saldo ? '…' : sandbox ? t('Sandbox') : (smal.matches ? kort : bedrag)(geld);
       if (v.was !== undefined && geld !== v.was && !sandbox) this.verschil(v, geld - v.was);
       v.was = sandbox ? undefined : geld;
     });

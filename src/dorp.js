@@ -20,57 +20,13 @@ export class Dorp extends Dorpsvenster {
     this.d.id = 'dorpsmenu';
     this.punt = new Vector3();
     this.vracht = zoek('#vracht');
-    this.hoofd = zoek('#k_dorp');
-    this.hoofd.onclick = () => this.menu();
     this.vracht.onclick = () => this.loket();
 
     this.wijzers = ingangen().map(() => tekst(zoek('#ingangen'), 'span', null, 'wegwijzer'));
     bijTaal(() => {
       this.deuren = ingangen();
       this.wijzers.forEach((b, i) => (b.textContent = t('Ingang · {0}', this.deuren[i].naam)));
-      this.stand();
     });
-  }
-  stand() {
-    const { PR } = this;
-    this.saldo = PR.geld;
-    this.hoofd.textContent = t('Dorp');
-  }
-  menu() {
-    const d = this.toon(t('Dorp')),
-      k = kolommen(d);
-    const dan = (f) => () => {
-      this.d.close();
-      f();
-    };
-    knop(
-      k,
-      t('Munda · Vastgoed'),
-      dan(() => zoek('#mundaknop').click()),
-      t('Kopen, verhuren en verkopen'),
-    ).id = 'naar_panden';
-    knop(k, t('Ingangen'), () => this.gebouwen(), t('Ga naar een voordeur')).id = 'naar_deuren';
-    knop(k, FABRIEK.naam, () => this.loket(), t('Industrieweg · Ossenworst en paté')).id = 'naar_werk';
-    knop(
-      k,
-      t('Motorfiets'),
-      dan(() => this.rijd('motorfiets')),
-      this.PR.mag('motorfiets') ? t('Rijden') : '€110',
-    ).id = 'naar_motor';
-    knop(
-      k,
-      t('Vrachtwagen'),
-      dan(() => this.rijd('vrachtwagen')),
-      t('Gratis lenen · laden bij 1906'),
-    ).id = 'naar_wagen';
-    if (!this.PR.sandbox) knop(k, t('Voertuigshop'), dan(this.shop), t('Saldo: €{0}', this.PR.geld));
-    if (this.SM.aan)
-      knop(
-        k,
-        t('Groepschat'),
-        dan(() => this.chat.knop.click()),
-      );
-    else knop(k, t('Samen spelen'), dan(this.samen));
   }
   gebouwen() {
     const d = this.toon(t('Ingangen'));
@@ -89,7 +45,6 @@ export class Dorp extends Dorpsvenster {
     if (!this.PR.sandbox) {
       this.PR.verdien(som);
       this.ververs();
-      this.stand();
     }
     this.melding(wat + (this.PR.sandbox ? '' : ' · +' + bedrag(som)), 3500);
   }
@@ -196,11 +151,9 @@ export class Dorp extends Dorpsvenster {
     this.melding(t('Vrachtrit afgebroken'), 2600);
   }
   tik(dt, weg) {
-    const { R, S, PR, vracht: b } = this,
+    const { R, S, vracht: b } = this,
       v = R.v,
       r = this.rit;
-    this.hoofd.hidden = weg;
-    if (this.saldo !== PR.geld) this.stand();
     b.hidden = true;
     if (r) {
       if (v !== r.wagen || v.variant !== 'vrachtwagen' || Math.hypot(v.x - r.x, v.z - r.z) > dt * 65 + 2)

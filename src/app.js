@@ -18,6 +18,7 @@ import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
 import { VORMEN } from './boer.js';
+import { WEGMODELLEN } from './wegmodellen.js';
 import { drukt, doorDeLucht, fietsStap, overDeWeg } from './kinderstand.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
@@ -65,6 +66,11 @@ import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
 import { Robots } from './robots.js';
 import { Saldobalk } from './saldobalk.js';
+import { Taakbalk } from './taakbalk.js';
+import { Missies } from './missies.js';
+import { FABRIEK } from './ingangen.js';
+import { START as ERF } from './erf.js';
+import { LOSPLEK } from './baalopslag.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
@@ -124,6 +130,9 @@ let M,
   SV, // en het venster daarvan
   RO, // de robots die meespelen
   SB, // ieders saldo, altijd bovenaan
+  TB, // de taakbalk, of het menu op de telefoon
+  MI, // missies: kiezen en volgen
+  MU, // Munda: huizen kopen
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
   $('#hulp').innerHTML = t(
@@ -536,14 +545,14 @@ function rijhulp(soort) {
 function toonRit() {
   const s = R?.v?.soort,
     lucht = !!R?.v?.lucht;
-  $('#k_auto').setAttribute('aria-pressed', s === 'auto');
+  for (const k of WEGMODELLEN) $('#k_' + k).setAttribute('aria-pressed', s === 'auto' && (R.v.variant || 'auto') === k);
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
   $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
   $('#k_camera').hidden = !s && !S?.fiets;
-  $('#k_ringen').hidden = s !== 'f35';
-  $('#k_race').hidden = $('#d_turbo').hidden = $('#m_turbovak').hidden = s !== 'auto';
+  $('#d_turbo').hidden = $('#m_turbovak').hidden = s !== 'auto';
+  TB?.rit(s || (S?.fiets ? 'fiets' : null));
   // de F-35 heeft zijn eigen meters, in de helm
   $('#meter').hidden = !s || s === 'f35';
   $('#d_vorm').hidden = s !== 'trekker' || !!RC?.aan;
@@ -883,7 +892,7 @@ let EF = null, // je eigen fiets, geladen als je voor het eerst opstapt
   efLaadt = null;
 function fiets(a, race = false) {
   if (a && kerkEerst()) return;
-  if (a && R?.v) return rijd(R.v.soort);
+  if (a && R?.v) return rijd(R.v.variant || R.v.soort);
   if (a && !race && winkel && !winkel.mag('fiets')) return;
   S.fiets = a;
   S.koers = S.kijk;
@@ -976,6 +985,114 @@ function openMenu() {
   if ($('dialog[open]')) return;
   winkel?.ververs();
   openVenster($('#menu'));
+}
+// ---- missies en de taakbalk ----
+/** kan er nu een venster open, of ben je ergens mee bezig? */
+const kanVenster = () => staat === 'lopen' && !$('dialog[open]') && !W && !F.aan && !OS.open;
+const missies = () => kanVenster() && MI?.menu();
+const gebouwen = () => kanVenster() && dorp?.gebouwen();
+/** met de trekker op het erf, en deze machine erachter */
+async function naarErf(machine) {
+  const { EK } = BK;
+  if (R.wacht || kerkEerst()) return;
+  if (!EK.klaar) return melding(t('De machines worden nog klaargezet. Probeer het zo nog een keer.'), 3200);
+  RL.stop();
+  if (R.v && R.v.soort !== 'trekker') R.klaar();
+  if (S.fiets) fiets(false);
+  if (!R.v) {
+    S.zet(...ERF);
+    if (!(await stapIn('trekker'))) return;
+  }
+  const { v } = R,
+    had = EK.machines.find((m) => EK.machine(m).trekker === v);
+  if (had === machine) return;
+  if (had) EK.los(v);
+  v.v = 0;
+  v.neerzetten(...ERF);
+  EK.verteld = true; // je hebt al gekozen
+  EK.kies(machine);
+  R.R.begin(v);
+  waas();
+  M.belVers = true;
+}
+/** zet je neer waar een missie begint */
+async function missieBegin(id) {
+  if (EK_MISSIE.includes(id)) return naarErf(id);
+  if (id === 'race') return racen();
+  if (id === 'ringen') return ringspel();
+  if (id === 'trein') return machinist()?.kiezen();
+  if (id === 'huur') return $('#k_munda').click();
+  if (id === 'werk') return dorp?.naar(FABRIEK);
+  if (id !== 'vracht' || dorp?.rit) return;
+  dorp.naar(FABRIEK);
+  // eerst staan, dan instappen
+  await new Promise((klaar) => setTimeout(klaar, 700));
+  if (R.v?.variant !== 'vrachtwagen') await rijd('vrachtwagen');
+  if (R.v?.variant === 'vrachtwagen') dorp.loket();
+}
+const EK_MISSIE = ['balen', 'maaier', 'hark', 'pers', 'kipper', 'gelekipper'],
+  KIEPT = { kipper: 'KK', gelekipper: 'GK' },
+  DOET = {
+    maaier: () => [
+      BK.MK,
+      t('Maai het hoge gras'),
+      t(tik ? 'Tik op de schijven om te maaien' : 'Druk op E om te maaien'),
+    ],
+    hark: () => [
+      BK.HK,
+      t('Rijd over het gemaaide gras'),
+      t(tik ? 'Tik op de hark om te harken' : 'Druk op E om te harken'),
+    ],
+    pers: () => [
+      BK.PK,
+      t('Rijd over de rijen hooi'),
+      t(tik ? 'Tik op de pers om te persen' : 'Druk op E om te persen'),
+    ],
+  };
+/** wat je nu moet doen voor deze missie, en waarheen */
+function missieStap(id) {
+  const plaats = ({ x, y }) => ({ x, z: -y }),
+    fabriek = plaats(FABRIEK);
+  if (id === 'lopen') {
+    const nog = Math.ceil(100 - PR.stand.lopen);
+    return nog > 0
+      ? { zin: t(tik ? 'Sleep links over het scherm. Nog {0} meter.' : 'Loop met W A S D. Nog {0} meter.', nog) }
+      : { zin: t('Klaar! Kies je volgende missie.') };
+  }
+  if (id === 'race') return { zin: t('Kies een parcours en kom als eerste over de streep.') };
+  if (id === 'ringen') return { zin: t('Kies een level en vlieg door de ringen.') };
+  if (id === 'trein') return { zin: t('Kies een rit en vertrek op tijd.') };
+  if (id === 'huur') return { zin: t('Open Munda en koop een pand.') };
+  if (id === 'werk') return { zin: t('Ga naar 1906 op de Industrieweg.'), naar: fabriek };
+  if (id === 'vracht')
+    return dorp?.rit
+      ? { zin: t('Breng de lading naar {0}.', dorp.rit.doel.naam), naar: plaats(dorp.rit.doel) }
+      : R.v?.variant === 'vrachtwagen'
+        ? { zin: t('Rijd naar 1906 en laad de vrachtwagen.'), naar: fabriek }
+        : { zin: t('Leen de vrachtwagen bij 1906.'), naar: fabriek };
+  const { EK, trekker: v } = BK,
+    erf = { zin: t('Haal de machine op het erf.'), naar: { x: ERF[0], z: ERF[1] } };
+  if (!EK.klaar || !v || EK.machine(id)?.trekker !== v) return erf;
+  if (id === 'balen') {
+    const { B } = BK;
+    if (B.aantal) return { zin: t('Breng de balen naar de groene schuur en los ze daar.'), naar: LOSPLEK };
+    const L = B.L.filter((b) => b.waar === 'ligt' && !b.laag && !B.thuis(b)).map((b) => b.p),
+      naar = L.sort((a, b) => Math.hypot(a.x - v.x, a.z - v.z) - Math.hypot(b.x - v.x, b.z - v.z))[0];
+    return { zin: t(tik ? 'Rijd naast een baal en tik op de kraan.' : 'Rijd naast een baal en druk op E.'), naar };
+  }
+  if (id === 'gelekipper') return { zin: BK.GK.missie.textContent };
+  const land = { x: M.weiland.x, z: M.weiland.z };
+  if (KIEPT[id])
+    return BK.KK.W.vol < 0.02
+      ? { zin: t('De bak is leeg. Kies hem opnieuw op het erf.'), naar: erf.naar }
+      : BK.KK.bijLand(v)
+        ? { zin: t(tik ? 'Sta stil en tik op de bak om te kiepen.' : 'Sta stil en druk op E om te kiepen.') }
+        : { zin: t('Rijd met de volle bak naar het weiland.'), naar: land };
+  const [klus, werkt, begint] = DOET[id](),
+    [dwars, langs] = M.weiland.naar(v.x, v.z);
+  if (dwars < -5 || langs < -8 || dwars > M.weiland.breed + 5 || langs > M.weiland.lang + 8)
+    return { zin: t('Rijd naar het weiland. Dat is het groene vlak op de kaart.'), naar: land };
+  return { zin: klus.W.wil ? werkt : begint };
 }
 // ---- samen spelen ----
 function samen() {
@@ -1458,15 +1575,13 @@ $('#plekken').onmousedown = (e) => e.preventDefault();
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
 $('#k_menu').onclick = openMenu;
 $('#k_fiets').onclick = () => fiets(!S.fiets);
-$('#k_auto').onclick = () => rijd('auto');
+for (const k of WEGMODELLEN) $('#k_' + k).onclick = () => rijd(k);
 $('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
 $('#k_chinook').onclick = () => rijd('chinook');
-$('#k_ringen').onclick = ringspel;
 $('#k_samen').onclick = samen;
 $('#b_samen').onclick = () => SV?.toon();
-$('#k_race').onclick = racen;
 $('#d_spring').onclick = () => {
   parachute();
   doek.focus();
@@ -1583,8 +1698,9 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyZ' || e.code === 'Escape') return raceStop();
     if (/^Key[MFRXHKVNBOIJPUE]$/.test(e.code)) return;
   }
-  if (e.shiftKey && e.code === 'KeyM' && !$('#k_dorp').hidden) return dorp?.menu();
-  if (e.code === 'KeyG' && e.shiftKey) return sandbox ? dorp?.menu() : winkel?.toon();
+  if (e.shiftKey && e.code === 'KeyM') return gebouwen();
+  if (e.code === 'KeyG' && e.shiftKey) return sandbox || winkel?.toon();
+  if (e.code === 'KeyQ') return missies();
   if (e.code === 'KeyZ') return racen();
   if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
@@ -1649,7 +1765,7 @@ function voetbal(dt) {
   $('#kracht').hidden = tik || !VB.kracht;
   $('#kracht').style.setProperty('--kracht', VB.kracht);
 }
-$('#k_voetbal').onclick = $('#e_ander').onclick = () => wedstrijd();
+$('#e_ander').onclick = () => wedstrijd();
 $('#e_weer').onclick = () => wedstrijdWeer();
 $('#v_net').onclick = () => balNodig();
 for (const b of document.querySelectorAll('#vooraf [data-niveau]'))
@@ -2566,6 +2682,7 @@ function lus(nu) {
     mini();
     straat(nu);
     SB?.bij();
+    MI?.tik();
   }
 }
 /** verkeer en dieren weten waar jij bent, en wat er geparkeerd staat */
@@ -2698,7 +2815,7 @@ async function robotsAan() {
       console.warn('Winkel niet geladen', e);
     }
     try {
-      new Munda(PR, openVenster, () => winkel?.ververs());
+      MU = new Munda(PR, openVenster, () => winkel?.ververs());
     } catch (e) {
       console.warn('Munda niet geladen', e);
     }
@@ -2957,6 +3074,31 @@ async function robotsAan() {
       },
     });
     SM.gasten.vrij = () => RC.aan || RG.aan;
+    MI = new Missies({
+      kas: PR,
+      open: openVenster,
+      bewaar,
+      begin: (id) => missieBegin(id).catch((e) => console.error(e)),
+      stap: (id) => (staat === 'lopen' && !W && !huis() && !KB.binnen ? missieStap(id) : null),
+      hier: () => ({ x: R.v?.x ?? S.x, z: R.v?.z ?? S.z, kijk: R.v ? M.kijk : S.kijk }),
+    });
+    TB = new Taakbalk({
+      doe: {
+        k_missies: missies,
+        k_munda: () => kanVenster() && MU?.toon(),
+        k_shop: () => kanVenster() && winkel?.toon(),
+        k_werk: () => kanVenster() && dorp?.loket(),
+        k_race: racen,
+        k_ringen: ringspel,
+        k_voetbal: () => wedstrijd(),
+        k_spoor: () => kanVenster() && !R.wacht && machinist()?.kiezen(),
+        k_gebouwen: gebouwen,
+        k_gids: () => (RL.aan ? RL.stop() : rondleiding('lopend')),
+      },
+      uit: () => (S.fiets ? fiets(false) : R.v && rijd(R.v.variant || R.v.soort)),
+      open: () => S.stop(),
+    });
+    if (sandbox) $('#k_shop').hidden = true;
     try {
       dorp = new Dorp({
         M,
@@ -2975,12 +3117,8 @@ async function robotsAan() {
         fiets,
         samen,
       });
-      $('#dorpknop').onclick = () => {
-        $('#menu').close();
-        dorp.menu();
-      };
     } catch (e) {
-      for (const id of ['#dorpknop', '#k_dorp']) $(id).hidden = true;
+      for (const id of ['#k_werk', '#k_gebouwen']) $(id).hidden = true;
       console.warn('Dorp niet geladen', e);
     }
     $('#sm_chat').onclick = () => {
@@ -3179,6 +3317,8 @@ async function robotsAan() {
       RG,
       RS,
       SM,
+      MI,
+      balk: TB,
       get RO() {
         return RO;
       },

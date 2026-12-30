@@ -94,7 +94,7 @@ try {
   });
   const wacht = (f) => p.waitForFunction(f, null, { polling: 100, timeout: 120000 });
   const klik = async (sel) => {
-    await p.locator(sel).click({ timeout: 60000 });
+    await p.click(sel, { timeout: 60000 });
   };
   const stap = () => p.evaluate(() => stap(3));
   const geld = () => p.evaluate(() => __md.PR.geld);
@@ -104,8 +104,7 @@ try {
   await p.setViewportSize({ width: 980, height: 720 });
   await p.waitForTimeout(500);
   await stap();
-  await klik('#k_dorp');
-  await klik('#naar_werk');
+  await klik('#k_werk');
   await klik('#naar_fabriek');
   await wacht(() => Math.abs(__md.S.x + 1282) < 1);
   await stap();
@@ -126,8 +125,7 @@ try {
   }
   assert.equal(await geld(), 145);
   await p.evaluate(() => __md.PR.verdien(55));
-  await klik('#k_dorp');
-  await klik('#naar_panden');
+  await klik('#k_munda');
   await klik('[data-vastgoed=studio]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
   assert.equal(await geld(), 0);
@@ -157,13 +155,11 @@ try {
     __md.R.klaar();
     stap(3);
   });
-  await klik('#k_dorp');
-  await klik('#naar_motor');
+  await klik('#k_motorfiets');
   await klik('[data-voertuig=motorfiets]');
   await klik('#shopja');
   await klik('#shop .dicht');
-  await klik('#k_dorp');
-  await klik('#naar_motor');
+  await klik('#k_motorfiets');
   await wacht(() => __md.R.v?.variant === 'motorfiets');
   await stap();
   await p.evaluate(() => {
@@ -177,8 +173,7 @@ try {
     __md.R.klaar();
     stap(3);
   });
-  await klik('#k_dorp');
-  await klik('#naar_deuren');
+  await klik('#k_gebouwen');
   assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), 9);
   await klik('#dorpsmenu .keuzes button:first-child');
   await wacht(() => __md.KH && Math.abs(__md.S.x + 1265) < 1);
@@ -205,8 +200,7 @@ try {
   await p.waitForTimeout(500);
   await stap();
   assert.ok(await p.evaluate(() => __md.PR.mag('f35') && __md.PR.mag('motorfiets') && __md.PR.sandbox));
-  await klik('#k_dorp');
-  await klik('#naar_panden');
+  await klik('#k_munda');
   await klik('[data-vastgoed=landhuis]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
   assert.equal(await geld(), 0);

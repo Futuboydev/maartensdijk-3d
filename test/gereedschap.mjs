@@ -71,9 +71,40 @@ export async function browser() {
     await c.addInitScript((n) => (window.__robots = n), robots);
     // zonder videokaart staat de pagina bij de start zo'n twintig seconden stil, op een drukke computer langer dan de gewone dertig
     c.setDefaultTimeout(120000);
+    const pagina = c.newPage.bind(c);
+    c.newPage = async () => viaMenu(await pagina());
     return c;
   };
+  b.newPage = async (opties) => {
+    const c = await b.newContext(opties),
+      p = await c.newPage(),
+      dicht = p.close.bind(p);
+    p.close = async () => {
+      await dicht();
+      await c.close();
+    };
+    return p;
+  };
   return b;
+}
+
+/** Op de telefoon zitten de knoppen achter Menu: wie er een aantikt of aanklikt, klapt dat eerst open, zoals een bezoeker. */
+function viaMenu(p) {
+  for (const hoe of ['tap', 'click']) {
+    const doe = p[hoe].bind(p);
+    p[hoe] = async (wat, opties) => {
+      const dicht = await p
+        .evaluate((wat) => {
+          const knop = document.querySelector(wat),
+            menu = document.querySelector('#k_alles');
+          return !!knop?.closest('#boven:not(.open)') && !!menu?.offsetWidth;
+        }, wat)
+        .catch(() => false);
+      if (dicht) await doe('#k_alles');
+      return doe(wat, opties);
+    };
+  }
+  return p;
 }
 
 /**
