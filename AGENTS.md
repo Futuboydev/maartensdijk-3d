@@ -84,6 +84,14 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                                              |
 | `medespeler.js`             | Iemand anders te voet of in een voertuig in beeld, voor samen spelen en de race                                    |
 | `samenscherm.js`            | Het venster van samen spelen                                                                                       |
+| `robots.js`                 | De robots die meespelen: hoeveel, wat ze van het dorp weten en hun plek in de kamer, ook zonder internet           |
+| `robotspeler.js`            | Wat een robot doet: lopen, rijden, werken, kopen, bij je langskomen; hij stuurt dezelfde berichten als een speler  |
+| `robotweg.js`               | De route van een robot over de straten, om geparkeerde auto's heen, en te voet naar een deur; weet niets van beeld |
+| `robotrace.js`              | Robots in een race via de kamer, met het rijgedrag van `race.js` en `luchtrace.js`                                 |
+| `saldobalk.js`              | Bovenaan in beeld: ieders saldo, met een kroontje voor wie voor staat                                              |
+| `taakbalk.js`               | De knoppen onderin op de computer, en het uitklapmenu op de telefoon                                               |
+| `missies.js`                | Het venster met alle missies en het kaartje van de missie die je volgt                                             |
+| `missiewerk.js`             | Per missie: je naar het begin brengen, en wat je nu moet doen en waarheen                                          |
 | `samenrace.js`              | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld |
 | `samenlijst.js`             | De spelers in de uitslag van een race of ringenspel via internet                                                   |
 | `samenbal.js`               | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld   |
@@ -427,6 +435,11 @@ Een huis aanpassen gaat zo:
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
   hij het uitnodigen en starten na met een slechte lijn. De bezoekers zelf staan in `test/bezoekers.mjs`.
+- `node test/robots.mjs` laat robots een half uur spelen zonder browser: ze blijven op de weg, verdienen, kopen, racen mee en
+  maken plaats voor een vriend. Daarna staan ze in het echte spel. `REKEN=1` doet alleen het rekenwerk, `MOB=1` is de telefoon.
+- `node test/taken.mjs` drukt op elke knop van de taakbalk en het menu, kijkt op tien schermmaten of er niets over elkaar valt, en
+  begint aan een paar missies. Met `BEELD=1` komen er plaatjes in `werk/taken_*.png`.
+- In een test doen geen robots mee, tenzij je erom vraagt met `newContext({ robots: 2 })`.
 - `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
