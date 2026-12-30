@@ -390,7 +390,7 @@ function eettafel(v) {
   // melk, suiker en een vaas met tulpen
   draai(
     v,
-    [3.32, y, -1.02],
+    [3.6, y, -1.11],
     [
       [0, 0],
       [0.03, 0],
@@ -402,7 +402,7 @@ function eettafel(v) {
   );
   draai(
     v,
-    [3.24, y, -1.14],
+    [3.72, y, -1.135],
     [
       [0, 0],
       [0.035, 0],
@@ -414,8 +414,8 @@ function eettafel(v) {
     ],
     K.PORSELEIN,
   );
-  const vx = 3.22,
-    vz = -0.86;
+  const vx = 3.08,
+    vz = -1.15;
   draai(
     v,
     [vx, y, vz],
