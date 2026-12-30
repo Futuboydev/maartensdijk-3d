@@ -564,6 +564,41 @@ een geclaimde taak eruit:
 - `Afgerond` **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
   Bestand: `.github/workflows/controle.yml`.
 
+## Boerderij en loonwerk
+
+Wens van Wim (30-12-2026). Doel: een hele boerderijcollectie waarin je zelf boer of loonwerker bent, van ploegen tot voeren.
+Werk van boven naar beneden en maak eerst af wat er al is. De machines moeten kloppen met echte: eerst maten en onderdelen
+opzoeken, dan bouwen.
+
+**Stap 1: de maïsklus goed maken**
+
+- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar`, sinds 30-12-2026) **De hakselaar beter, en zelf ermee rijden (hoogste prioriteit).**
+  De hakselaar blijft staan waar hij was als de kipper leeg is; nu springt hij terug naar het begin. Je stapt zelf in de hakselaar of
+  rijdt met de kipper ernaast. De andere machine rijdt dan een personeelslid van het spel. Bestanden: `src/maiswerk.js`,
+  `src/hakselaar.js`, `src/maisplek.js`, `src/maisbeeld.js` en eigen bestanden.
+- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar`, sinds 30-12-2026) **Een echte VGM-kipper (hoogste prioriteit).** De
+  gele kipper oogt nu nep. Onderzoek hoe een echte landbouwkipper in elkaar zit en bouw hem opnieuw. Bestanden:
+  `bouw/gelekipper.py`, `src/gelekipper.js`.
+- `Nieuw` **Een groot maïsland.** Een echte akker met veel rijen in plaats van de smalle strook. Wat gehakseld is blijft weg.
+- `Nieuw` **Samen hakselen.** In een kamer rijdt de een de hakselaar en de ander de kipper, met maïs en met gras. Bouwt voort op
+  het samen lossen in #427.
+- `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
+- `Nieuw` **Een serieuze kuilplaat.** Met betonnen wanden, voor maïs en voor gras. De kuil groeit met elke vracht.
+
+**Stap 2: de boerderijen**
+
+- `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
+- `Nieuw` **Balen inleveren bij elke boerderij.** Elke boerderij krijgt een herkenbare plek waar je balen aflevert.
+- `Nieuw` **Koeien voeren met een mengwagen.** Laad maïs en gras uit de kuil, meng het en rijd voer voor het voerhek.
+
+**Stap 3: het hele jaar rond**
+
+- `Nieuw` **Ploegen en zaaien.** Ploegen, zaaibed maken, maïs zaaien en zien groeien. Daarna sluit hakselen erop aan.
+- `Nieuw` **Loonwerk.** Klussen aannemen bij boeren in de buurt en betaald krijgen per klus.
+- `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
+- `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
+  kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
+
 ## Verbeteren
 
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
