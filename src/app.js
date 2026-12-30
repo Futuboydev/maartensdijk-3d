@@ -1455,6 +1455,7 @@ $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.o
 $('#k_menu').onclick = openMenu;
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 $('#k_auto').onclick = () => rijd('auto');
+$('#k_motorfiets').onclick = () => rijd('motorfiets');
 $('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
