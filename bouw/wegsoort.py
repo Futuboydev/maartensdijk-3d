@@ -15,6 +15,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import cv2
+import landgoed
 import numpy as np
 import zuidrand
 from paden import BRON, SITE
@@ -86,6 +87,7 @@ def haal():
 def teken(west, noord, fijn):
     """een kaart met fijn beeldpunten per meter: 0 waar geen weg is, anders het nummer van het materiaal"""
     m = np.zeros((MAAT * fijn,) * 2, np.uint8)
+    landgoed.wegen(m, west, noord, fijn, LAAG)
     for nr, ringen in json.load(gzip.open(NAAM, "rt")):
         P = [np.cumsum(np.reshape(r, (-1, 2)), 0) / 100 for r in ringen]
         if P[0][:, 0].max() < west or P[0][:, 0].min() > west + MAAT:
@@ -185,7 +187,7 @@ def maak(naam):
     ver, (j, i) = ndimage.distance_transform_edt(m == 0, return_indices=True)
     m = np.where((ver < 3) & (d < 1.5), m[j, i], m)
     if naam == "buiten":
-        m = dorpserven(m, west, noord)
+        m = landgoed.grond(dorpserven(m, west, noord), west, noord, TERREIN)
     # tussen en naast de rails ligt ballast, daar groeit geen gras
     bed = np.zeros((MAAT, MAAT), np.uint8)
     for l in json.load(open(SITE + "/spoor.json"))["sporen"]:
