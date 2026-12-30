@@ -293,6 +293,7 @@ await p.waitForFunction(() => window.__md, null, { timeout: 60000, polling: 100 
 await (mob ? p.tap('#loop') : p.click('#loop'));
 await p.waitForTimeout(260);
 await stap(2, false);
+if (mob === 2) await p.tap('#draai button');
 await p.waitForFunction(() => (__stap(1, true), __md.SL && __md.M.buitenKlaar), null, {
   timeout: 240000,
   polling: 100,
@@ -344,6 +345,17 @@ const maak = async (i) => {
     }
     assert.ok(q.knop, 'geen knop bij ' + q.fase);
     await druk();
+    if (q.fase !== 'vul' || gezien.has('blik')) continue;
+    // je draait vanzelf naar de worst die groeit, tot je zelf rondkijkt
+    gezien.add('blik');
+    const kijkt = () => p.evaluate(() => [__md.S.kijk, __md.S.hoogte]);
+    await stap(50);
+    const [k, h] = await kijkt();
+    await foto(PRODUCTEN[i].id + '_blik');
+    assert.ok(Math.abs(k - kijkNaar(hier[0], hier[1], [14.75, 4.35])) < 0.05 && h < -0.35, 'je kijkt niet mee');
+    await p.evaluate(() => (__md.S.kijk += 0.4));
+    await stap(8);
+    assert.ok(Math.abs((await kijkt())[0] - k - 0.4) < 0.01, 'zelf rondkijken gaat niet voor');
   }
   assert.fail('het werk komt niet af: ' + JSON.stringify(q));
 };

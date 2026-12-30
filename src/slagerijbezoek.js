@@ -74,6 +74,19 @@ const METER = {
   roken: () => [t('Rook'), (m) => Math.round(100 * m) + ' %'],
   garen: () => [t('In het midden'), (m) => Math.round(6 + 92 * m) + ' °C'],
 };
+/** waar het gebeurt, in maten van de hal: naar binnen, naar rechts en hoogte. Begint er iets, dan draai je daar rustig heen */
+const BLIK = {
+  wast: [1.7, 2.7, 1.05],
+  maalt: [10.3, -1.8, 1.05],
+  kruid: [13.55, -2.3, 1.4],
+  mengt: [13.45, -1.78, 1],
+  leegt: [12.9, -1.3, 0.95],
+  vult: [14.75, 4.35, 0.98],
+  rookt: [14.5, 10.1, 1.45],
+  snijdt: [10.3, 10.5, 1.05],
+  sluit: [8.6, 10.5, 1.05],
+  doos: [8.05, 10.45, 1],
+};
 
 export class Slagerijbezoek {
   /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop: element, vrij(), loon(som, tekst), missie(id) } */
@@ -230,8 +243,33 @@ export class Slagerijbezoek {
       this.klok = 0;
       if (['wast', 'zuigt', 'rookt', 'snijdt', 'maalt'].includes(K.fase)) G.slagerij?.('_' + K.fase);
     }
+    this.meekijken(dt);
     this.beeld.tik(dt);
     this.knopBij();
+  }
+  /** draai naar wat er begint, tot je zelf rondkijkt of wegloopt */
+  meekijken(dt) {
+    const { K, S } = this,
+      punt = BLIK[K.fase];
+    if (K.fase !== this.fase) {
+      this.fase = K.fase;
+      this.blik = punt && { nog: 1 };
+    }
+    const b = this.blik;
+    if (!b) return;
+    const zelf = b.kijk !== undefined && Math.abs(S.kijk - b.kijk) + Math.abs(S.hoogte - b.hoogte) > 0.01,
+      [x, z] = naarDorp(punt[0], punt[1]),
+      [dx, dz] = [x - S.x, z - S.z],
+      ver = Math.hypot(dx, dz);
+    if ((b.nog -= dt) < 0 || zelf || Math.hypot(S.vx, S.vz) > 0.4 || ver < 0.3 || ver > 3.5) {
+      this.blik = null;
+      return;
+    }
+    const om = Math.atan2(-dx, -dz) - S.kijk,
+      deel = 1 - Math.exp(-6 * dt);
+    S.kijk += deel * Math.atan2(Math.sin(om), Math.cos(om));
+    S.hoogte += deel * (Math.atan2(punt[2] - S.oog, ver) - S.hoogte);
+    [b.kijk, b.hoogte] = [S.kijk, S.hoogte];
   }
   klaar(p, punten, som, record) {
     const { K, op } = this,
