@@ -381,6 +381,8 @@ const grasVert =
     uniform float uBuiten;
     // land rond het dorp: weiland, waar de foto groen is en geen weg of sloot ligt
     float land(vec2 x){
+      vec4 deel=bilt(x);
+      if(deel.a>.5)return deel.r<.25?9.:deel.r>.66||deel.b<.3?1.:deel.b>.75?12.:3.;
       vec2 u=fotob(x);
       float v=textureLod(tVlak,u,0.).r;
       vec3 a=textureLod(tFotoB,u,1.).rgb;

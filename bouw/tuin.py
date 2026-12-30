@@ -1,5 +1,6 @@
 """Kavels, tuinen, heggen, schuttingen en opritten zoals erffoto.py ze zag; verzamelt ook struiken en auto's op de oprit."""
 
+import landgoed
 import sportpark
 import volkstuin
 import voortuin
@@ -451,6 +452,7 @@ def recht(q, rot):
 
 def leg_tuin(g, rot):
     """gras, borders en bestrating zoals de foto ze laat zien; geeft de stukken bestrating"""
+    g = landgoed.leg(g, lambda q, laag, tint: q.is_empty or leg(q, ERFZ, laag, tint))
     G_ = vlak(g, EG)
     rest = g.difference(G_) if not G_.is_empty else g
     B_ = bosgrond(rest) if rest.area > 90 and not rest.intersects(voortuin.KAAL) else Polygon()
@@ -836,7 +838,7 @@ def struiken():
     kroon = np.zeros(EK.shape, np.uint8)  # wat bij een boom hoort die er al staat
     for x_, y_, h_, r_ in json.load(open(BRON + "/bomen.json"))["los"]:
         cv2.circle(kroon, (int((x_ - EX) / FIJN), int((y_ - EY) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
-    eigen = voortuin.binnen(x, y)
+    eigen = voortuin.binnen(x, y) | landgoed.binnen(x, y)
     k = (
         ~eigen
         & ((kroon[J, I] == 0) | (EP[J, I] < 1.5))

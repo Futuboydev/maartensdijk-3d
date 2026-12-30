@@ -19,7 +19,13 @@ een geclaimde taak eruit:
 
 - `Nieuw` **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
 
-- `Aan het werk` (Codex, branch `codex/gemeente-de-bilt`, sinds 29-12-2026) **Gemeente De Bilt.** Breid vanaf nu uitsluitend binnen de gemeentegrens uit met Westbroek, Hollandsche Rading, Groenekan, Bilthoven en De Bilt rond Maartensdijk. Geen verdere uitbreiding naar Hilversum. Vergelijk straatbeelden en verbeter het landschap, de bebouwing en de kaart.
+- `Afgerond` (Codex, 30-12-2026) **Gemeente De Bilt. Deel De Bilt en Bilthoven.** Nieuwe kaartdelen blijven voortaan binnen
+  GM0310. Geen uitbreiding richting Hilversum. De twee zuidelijke woonplaatsen hebben terrein, straten, water, bos en
+  gebouwen tot aan de gemeentegrens. Via de kaart kom je op de Hessenweg en de Julianalaan. Deze straten hebben
+  gedetailleerde daken, puien en parkeerplaatsen. Buiten de winkelstraten zijn dakvormen en hoogtes geschat.
+  De Leyenseweg en de Soestdijkseweg Noord lopen door bij het spoor, voorlopig op maaiveldhoogte.
+  Gebouwd met `bouw/gemeentebron.py`, `bouw/bilt.py` en `bouw/winkelstraat.py`. Laden en botsen in `src/bilt.js`
+  en `src/biltgrond.js`. Getest met `node test/bilt.mjs kaart`. De andere drie kernen staan hieronder.
 - `Aan het werk` (Claude, branch `claude/westbroek-groenekan`, sinds 29-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
   Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie dorpen. Land, wegen, sloten, huizen, bomen, straatnamen en de
   kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
@@ -177,7 +183,13 @@ een geclaimde taak eruit:
 
 - `Nieuw` **Gedetailleerde 3D-wereld verbeteren met Street View en Blender op Leenderts computer (hoogste prioriteit).** Open opnieuw Google Maps Street View en maak waar toegestaan referentiescreenshots van straten, gevels, bijzondere gebouwen en straatmeubilair. Gebruik deze als visuele referentie, binnen de toepasselijke gebruiksvoorwaarden; gebruik eigen foto's of open beeldmateriaal wanneer nodig. Werk lokaal op Leenderts computer met Blender aan gedetailleerde geometrie, realistische materialen, geveldetails, begroeiing en straatobjecten. Gebruik HDRI-belichting met passende schaduwen en omgevingslicht, en vertaal dit naar de game-engine waar mogelijk. Exporteer geoptimaliseerde modellen naar de speelwereld, behoud herkenbaarheid en test beeldkwaliteit en prestaties op desktop en mobiel. Stem overlappende bestanden af met de bestaande gebouwenklussen; meld ontbrekende toegang tot de computer, Blender of browser.
 
-- `Aan het werk` (Claude, branch `claude/landhuizen`, sinds 25-12-2026) **Landhuizen Eyckenstein en Rustenhoven toevoegen (hoge prioriteit).** Neem beide historische landhuizen bij Maartensdijk op in de speelwereld, op hun werkelijke locatie, met herkenbare gevels, daken, ramen, kleuren en verhoudingen op basis van referentiefoto's. Modelleer ook de karakteristieke oprijlanen en directe omgeving; breid de kaart uit waar nodig en maak de locaties bereikbaar voor de speler.
+- `Afgerond` **Landhuizen Eyckenstein en Rustenhoven (hoge prioriteit).** Beide staan nu op hun echte plek langs de Dorpsweg, tot
+  in de lijsten uitgetekend: Eyckenstein met het zuilenportiek, de klok, het koepeltje, de balkons en de serre, Rustenhoven met het
+  kuifraam, de stenen leeuwen, de traptoren met koperen koepel, de veranda en het koetshuis. Met grindlanen, brug, hek, rozenperk en
+  taxussen. Je loopt vanaf de weg het bordes en de veranda op, en ze staan bij de plekken op de kaart. Maten komen uit 3D BAG en van
+  open foto's, waar niets van in de repo zit. De achterkant van Eyckenstein en de ramen aan de tuinkant van Rustenhoven staan op geen
+  open foto en zijn een aanname (Claude). Bestanden: `bouw/landhuis.py`, `bouw/eyckenstein.py`, `bouw/rustenhoven.py`,
+  `bouw/landgoed.py`, `bouw/bouwstenen.py`, `src/landhuis.js`, `test/landhuizen.mjs`.
 
 - `Afgerond` **Beeldkwaliteit standaard altijd Zeer hoog (hoge prioriteit).** Wie nog niets koos, begint op elk
   apparaat op Zeer hoog en gaat zelf terug als het te traag gaat. Ging die start niet goed (grafische kaart gestopt of

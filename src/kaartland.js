@@ -33,7 +33,12 @@ export class KaartLand {
   }
   /** de straatnamen erbij, zodra het wegennet er is, en opnieuw als er land bij komt */
   zetNamen() {
-    const n = this.M.wegennet?.wegen.length || 0;
+    const n = (this.M.wegennet?.wegen.length || 0) + (this.M.bilt?.net?.wegen.length || 0);
+    if (this.M.bilt?.grond && !this.zuid) {
+      this.zuid = this.plaat('bilt/kaart.webp', -2048, 2048);
+      this.zuid.style.width = '6144px';
+      this.zuid.style.height = '10240px';
+    }
     if (this.M.noord?.klaar) this.boven ||= this.plaat('noord_kaart.webp', BOVEN[0], BOVEN[1]);
     if (this.aantal === n) return;
     this.aantal = n;
@@ -51,18 +56,18 @@ export class KaartLand {
   }
   /** elke straat buiten het dorp een keer, bij het midden van zijn langste stuk; de langste straat eerst */
   straten() {
-    const N = this.M.wegennet,
-      per = new Map();
-    for (const w of N?.wegen || []) {
-      const naam = N.namen[w.naam - 1],
-        i = w.L.findIndex((l) => l >= w.lang / 2),
-        t = (w.lang / 2 - w.L[i - 1]) / (w.L[i] - w.L[i - 1]),
-        [x, z] = [0, 1].map((k) => w.P[i - 1][k] + (w.P[i][k] - w.P[i - 1][k]) * t);
-      if (!naam) continue;
-      const q = per.get(naam) || per.set(naam, { naam, lang: 0, stuk: 0 }).get(naam);
-      q.lang += w.lang;
-      if (w.lang > q.stuk && this.M.buitenRand(x, z)) Object.assign(q, { stuk: w.lang, x, z });
-    }
+    const per = new Map();
+    for (const N of [this.M.wegennet, this.M.bilt?.net])
+      for (const w of N?.wegen || []) {
+        const naam = N.namen[w.naam - 1],
+          i = w.L.findIndex((l) => l >= w.lang / 2),
+          t = (w.lang / 2 - w.L[i - 1]) / (w.L[i] - w.L[i - 1]),
+          [x, z] = [0, 1].map((k) => w.P[i - 1][k] + (w.P[i][k] - w.P[i - 1][k]) * t);
+        if (!naam) continue;
+        const q = per.get(naam) || per.set(naam, { naam, lang: 0, stuk: 0 }).get(naam);
+        q.lang += w.lang;
+        if (w.lang > q.stuk && this.M.buitenRand(x, z)) Object.assign(q, { stuk: w.lang, x, z });
+      }
     return [...per.values()].filter((q) => q.stuk).sort((a, b) => b.lang - a.lang);
   }
   /** s = beeldpunten per meter: hoe verder je inzoomt, hoe meer namen er passen */
