@@ -59,6 +59,7 @@ else {
   await focus('#loop');
   const startknoppen = [
     '#b_auto',
+    '#b_motorfiets',
     '#b_trekker',
     '#b_heli',
     '#b_f35',
