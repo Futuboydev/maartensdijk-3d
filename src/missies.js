@@ -2,6 +2,7 @@
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
 import { BAAL, EERSTE, MISSIES, RACE, STER } from './progressie.js';
 import { bedrag } from './saldobalk.js';
+import { LOON } from './slagerij.js';
 import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
 import { t, bijTaal } from './taal.js';
 
@@ -37,8 +38,8 @@ const LIJST = [
     id: 'werk',
     groep: 0,
     naam: () => t('Worst maken bij 1906'),
-    loon: () => '€65 – €80',
-    uitleg: () => t('Loop naar binnen op de Industrieweg en maak ossenworst of paté.'),
+    loon: () => LOON.map(bedrag).join(' – '),
+    uitleg: () => t('Ga naar binnen op de Industrieweg 40 en maak zelf ossenworst of paté, van koelcel tot pallet.'),
   },
   {
     id: 'vracht',
@@ -220,12 +221,18 @@ export class Missies extends Dorpsvenster {
     if (!s) return;
     const { x, z, kijk } = this.hier(),
       ver = s.naar ? Math.hypot(s.naar.x - x, s.naar.z - z) : 0,
-      toon = !!s.naar && ver > 9,
-      stand = this.stand(m.id),
+      toon = !!s.naar && ver > (s.dichtbij ? 1.3 : 9),
+      stand = s.stap || this.stand(m.id),
       nu = [
         m.naam(),
         s.zin,
-        toon ? (ver < 995 ? Math.round(ver / 5) * 5 + ' m' : (ver / 1000).toFixed(1) + ' km') : '',
+        toon
+          ? ver < 12
+            ? Math.round(ver) + ' m'
+            : ver < 995
+              ? Math.round(ver / 5) * 5 + ' m'
+              : (ver / 1000).toFixed(1) + ' km'
+          : '',
       ];
     if (toon) {
       // de pijl wijst zoals jij kijkt: recht omhoog is rechtdoor

@@ -17,7 +17,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   DICHTBIJ = 90, // zo dicht bij jou begint hij aan een bezoek te voet
   KIJKT = 45, // meters vooruit letten op wie er voor hem rijdt
   // wat hij per keer verdient, hetzelfde als jij: zie dorp.js en progressie.js
-  LOON = { fabriek: [65, 80], vracht: { Tolakkerweg: 55, Maertensplein: 200 }, gras: 120 };
+  LOON = { fabriek: [80, 100, 120, 140], vracht: { Tolakkerweg: 55, Maertensplein: 200 }, gras: 120 };
 
 /** wat een robot onthoudt tot je weer speelt */
 export const leeg = () => ({ geld: 0, voertuigen: [], vastgoed: [], missies: {}, stand: {} });
@@ -236,7 +236,7 @@ export class Robotspeler {
     const wij = this.vermogen + 60,
       jij = this.rijkste + 60,
       werkt = this.PR.sandbox ? 0 : klem(1.05 - 0.45 * (wij / jij), 0.2, 0.85);
-    if (this.kans(werkt)) return this.kies(['fabriek', 'vracht', 'fabriek', 'gras']);
+    if (this.kans(werkt)) return this.kies(this.W.kanWerken ? ['fabriek', 'vracht', 'fabriek', 'gras'] : ['gras']);
     return this.kies(['wandel', 'ritje', 'wandel']);
   }
   /** wat de rijkste mens in de kamer heeft, met zijn panden erbij */
@@ -431,7 +431,7 @@ export class Robotspeler {
     const { werk } = this.W;
     if (!(yield* this.ga(werk))) return;
     this.soort = 'weg';
-    yield* this.duur(38 + this.toeval() * 22);
+    yield* this.duur(65 + this.toeval() * 30); // zo lang doet een mens er ook over
     this.soort = 'loop';
     this.verdien(this.kies(LOON.fabriek));
   }

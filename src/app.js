@@ -46,6 +46,7 @@ import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
+import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
@@ -1121,6 +1122,8 @@ function huizenAan() {
       open: openVenster,
       bewaar,
       verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),
+      loon: (som, wat) => dorp?.loon(som, wat),
+      missie: (id) => MI?.volg(id),
       uitVoertuig,
       deur(p, binnen) {
         waas();
@@ -1148,6 +1151,7 @@ function huizenAan() {
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));
   erbij(Machinistbezoek, $('#k_trein'));
+  erbij(Slagerijbezoek, $('#k_slagerij'));
   $('#treinknop').onclick = () => {
     $('#menu').close();
     if (staat === 'lopen' && !R.wacht && !W && !RC.aan && !RG.aan && !kerkEerst()) machinist().kiezen();
@@ -2997,7 +3001,12 @@ async function robotsAan() {
       open: openVenster,
       bewaar,
       begin: (id) => werk.begin(id).catch((e) => console.error(e)),
-      stap: (id) => (staat === 'lopen' && !W && !huis() && !KB.binnen ? werk.stap(id) : null),
+      stap(id) {
+        if (staat !== 'lopen' || W || KB.binnen) return null;
+        const h = huis();
+        // in de slagerij wijst het kaartje je van machine naar machine
+        return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
+      },
       hier: () => ({ x: R.v?.x ?? S.x, z: R.v?.z ?? S.z, kijk: R.v ? M.kijk : S.kijk }),
     });
     TB = new Taakbalk({
@@ -3032,6 +3041,7 @@ async function robotsAan() {
         shop: () => winkel?.toon(),
         plekken: P.plekken,
         ververs: () => winkel?.ververs(),
+        slagerij: () => HZ.find((h) => h instanceof Slagerijbezoek),
         fiets,
         samen,
       });
@@ -3196,6 +3206,9 @@ async function robotsAan() {
       },
       get ST() {
         return HZ.find((h) => h instanceof Stalbezoek);
+      },
+      get SL() {
+        return HZ.find((h) => h instanceof Slagerijbezoek);
       },
       get SH() {
         return HZ.find((h) => h instanceof Sporthalbezoek);

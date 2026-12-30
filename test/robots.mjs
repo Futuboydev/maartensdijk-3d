@@ -7,6 +7,8 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { WERK, WORTEL, browser, luister, server } from './gereedschap.mjs';
 import { dorp, json } from './dorp.mjs';
+import { LAND, NOORD, Vlakte, WEST } from '../src/buiten.js';
+import { Wegennet } from '../src/wegennet.js';
 
 // peerjs is er alleen voor de browser: zonder internet is een lege huls genoeg
 const doel = path.join(WERK, 'robots_bundel.mjs');
@@ -55,6 +57,16 @@ const M = dorp(),
   plekken = json('plekken.json').plekken,
   wegen = leesWegen(json('wegen.json'));
 M.ophoging = () => 0;
+// ook het land buiten het dorp: 1906 staat aan de Industrieweg
+M.buiten = new Vlakte(
+  WEST,
+  NOORD,
+  LAND,
+  await M.L.bin('buiten_grond.bin'),
+  new Uint8Array(1024 * 1024),
+  new Uint8Array(await M.L.bin('buiten_soort.bin')),
+);
+M.wegennet = new Wegennet(json('buiten_wegen.json'), M.I.rand);
 
 /** een kamer zonder beeld, met een mens op een vaste plek */
 function kamer({ zaad = 7, geld = 1240, aantal = 2, opslag = null, V = null, vrij = () => false } = {}) {

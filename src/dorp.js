@@ -3,14 +3,11 @@ import { Vector3 } from 'three';
 import { t, bijTaal, huidig } from './taal.js';
 
 import { ingangen, FABRIEK } from './ingangen.js';
+import { LOON } from './slagerij.js';
 import { Dorpsvenster, knop, tekst, zoek } from './dorpsvenster.js';
 
 const afstand = (v, p) => Math.hypot(v.x - p.x, v.z + p.y);
 const bedrag = (n) => '€' + n.toLocaleString(huidig() === 'nl' ? 'nl-NL' : 'en-GB');
-const werk = [
-  ['Ossenworst', 65, ['Mengen', 'Vullen', 'Verpakken']],
-  ['Paté', 80, ['Mengen', 'Malen', 'Portioneren', 'Verpakken']],
-];
 const kolommen = (d) => tekst(d, 'div', null, 'keuzes');
 
 export class Dorp extends Dorpsvenster {
@@ -79,7 +76,7 @@ export class Dorp extends Dorpsvenster {
     }
     const d = this.toon(FABRIEK.naam);
     if (afstand(v || this.S, FABRIEK) > (v ? 32 : 19)) {
-      tekst(d, 'p', t('Werk aan de productielijn of haal een vracht op bij het laadperron.'));
+      tekst(d, 'p', t('Maak zelf worst en paté in de slagerij, of haal een vracht op bij het laadperron.'));
       knop(d, t('Ga naar de Industrieweg'), () => this.naar(FABRIEK)).id = 'naar_fabriek';
       return;
     }
@@ -110,40 +107,21 @@ export class Dorp extends Dorpsvenster {
       }
       return;
     }
-    tekst(d, 'p', t('Kies je werk bij 1906'));
-    for (const [i, [naam, loon, stappen]] of werk.entries())
-      knop(
-        d,
-        t(naam),
-        () => this.lijn(i, 0),
-        stappen.map((s) => t(s)).join(' → ') + (this.PR.sandbox ? '' : ' · +' + bedrag(loon)),
-      ).dataset.product = i;
+    tekst(d, 'p', t('Maak binnen zelf ossenworst of paté, of leen de vrachtwagen en bezorg een vracht.'));
+    knop(
+      d,
+      t('Naar binnen'),
+      () => {
+        this.d.close();
+        if (this.S.fiets) this.fiets(false);
+        this.slagerij()?.in();
+      },
+      this.PR.sandbox ? '' : '+' + bedrag(LOON[0]) + ' – ' + bedrag(LOON[1]),
+    ).id = 'naar_binnen';
     knop(d, t('Vrachtwagen lenen'), () => {
       this.d.close();
       this.rijd('vrachtwagen');
     }).id = 'leen_wagen';
-  }
-  lijn(i, n) {
-    const [naam, loon, stappen] = werk[i];
-    const d = this.toon(t(naam) + ' · ' + (n + 1) + ' / ' + stappen.length);
-    const opgave = tekst(d, 'p', t('Volgende stap: {0}', t(stappen[n])));
-    const k = kolommen(d),
-      volgorde = [...stappen];
-    for (let j = stappen.length - 1; j > 0; j--) {
-      const r = Math.floor(Math.random() * (j + 1));
-      [volgorde[j], volgorde[r]] = [volgorde[r], volgorde[j]];
-    }
-    for (const stap of volgorde)
-      knop(k, t(stap), () => {
-        if (!k.isConnected || !this.d.open || afstand(this.S, FABRIEK) > 19 || this.R.v) return;
-        if (stap !== stappen[n]) {
-          opgave.textContent = t('Probeer eerst {0}', t(stappen[n]).toLowerCase());
-          return;
-        }
-        if (n + 1 < stappen.length) return this.lijn(i, n + 1);
-        this.d.close();
-        this.loon(loon, t('{0} is klaar!', t(naam)));
-      }).dataset.stap = stap;
   }
   onderbreek() {
     if (!this.rit) return;
@@ -176,7 +154,7 @@ export class Dorp extends Dorpsvenster {
             ' m';
       b.hidden = weg;
     } else if (!weg && afstand(v || S, FABRIEK) <= (v ? 32 : 19)) {
-      b.textContent = v ? t('1906 · Laden · E') : t('1906 · Werken · E');
+      b.textContent = v ? t('1906 · Laden · E') : t('1906 · Werken of rijden · E');
       b.hidden = false;
     }
     const cam = this.M.cam;

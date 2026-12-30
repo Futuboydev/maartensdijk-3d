@@ -3,6 +3,7 @@
 import { LOSPLEK } from './baalopslag.js';
 import { START as ERF } from './erf.js';
 import { FABRIEK } from './ingangen.js';
+import { DEUR } from './slagerij.js';
 import { t } from './taal.js';
 
 const plaats = ({ x, y }) => ({ x, z: -y }),
@@ -83,7 +84,7 @@ export class Missiewerk {
       case 'huur':
         return { zin: t('Open Munda en koop een pand.') };
       case 'werk':
-        return { zin: t('Ga naar 1906 op de Industrieweg.'), naar: FABRIEKSDEUR };
+        return { zin: t('Loop bij nummer 40 door de glazen deur naar binnen.'), naar: { x: DEUR.x, z: DEUR.z } };
       case 'vracht':
         if (rit) return { zin: t('Breng de lading naar {0}.', rit.doel.naam), naar: plaats(rit.doel) };
         return {
