@@ -39,6 +39,7 @@ def extra():
     )
     if KERN:
         g = g.intersection(kernbron.land().buffer(-3)) if KERN != "rading" else Polygon()
+        huizen = STRtree([p.fp for p in PN])
     n = 0
     for q in parts(g, 11):
         r = q.minimum_rotated_rectangle
@@ -59,6 +60,10 @@ def extra():
         c = [np.array(x) for x in c]
         if np.linalg.norm(c[1] - c[0]) < np.linalg.norm(c[2] - c[1]):
             c = c[1:] + c[:1]
+        if KERN and not kernbron.staat_er(Polygon(c)) and (la > 14 or not len(huizen.query(q, "dwithin", 30))):
+            continue  # een gat in de kaart, geen gebouw
+        if KERN and q.intersects(kernbron.eigen_plek()):
+            continue
         n += 1
         if anders.vind(q, anders.LEEG) or q.intersection(eigen).area > 0.3 * q.area:
             continue

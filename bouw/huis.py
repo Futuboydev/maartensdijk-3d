@@ -704,9 +704,16 @@ print(
 )
 if __name__ == "__main__":
     os.makedirs(B + "dorp", exist_ok=True)
+    if KERN:
+        import kernbouw
+
+        kernbouw.maak()
     info = BK.schrijf(B + "dorp")
     if KERN:
         json.dump(info, open(B + "dorp/blokken.json", "w"))
+        # wat er buiten 3D BAG om is bijgemaakt; kernland.py wil weten waar je tegenaan loopt
+        los = [[round(p.h, 1), np.round(p.fp.exterior.coords, 1).tolist()] for p in PN if str(p.id).startswith("kx")]
+        json.dump(los, open(B + "dorp/los.json", "w"))
 if not KERN:
     import d1 as DEEL1
 

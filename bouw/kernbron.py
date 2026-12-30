@@ -54,6 +54,15 @@ KERNEN = {
     "groenekan": (-4372.0, -5910.0, -276.0, -2326.0),
     "rading": (-2324.0, 1400.0, 200.0, 2800.0),
 }
+# hier tekent kernbouw.py zelf een gebouw: plek, straal in meters, en vanaf welke hoogte de vlakken van 3D BAG daarvoor weggaan
+EIGEN = (
+    (-4019.0, -751.0, 24.0, 0.0),  # de kerk van Westbroek
+    (-4109.7, -1165.5, 8.0, 15.0),  # molen De Kraai, de schuren eromheen blijven staan
+    (-4109.7, -1165.5, 5.2, 0.0),
+    (-3010.2, -3505.6, 9.5, 10.0),  # molen Geesina
+    (-3010.2, -3505.6, 5.0, 0.0),
+    (-2246.3, -3916.3, 3.4, 0.0),  # de toren van de kerk van Groenekan
+)
 DORP = box(-2324, -2326, 1772, 1770)  # het land rond Maartensdijk, zie buiten.py
 NOORD = box(-1250, 1730, 2846, 5826)  # het land tot Hilversum, zie noord.py
 
@@ -118,6 +127,37 @@ def kern(x, y):
     return "westbroek" if x < -2324 and (y > -2326 or x < -4372) else "groenekan"
 
 
+@functools.cache
+def gebouwen():
+    """waar volgens TOP10NL een gebouw staat"""
+    L = [vorm(f[-2], f[-1]) for f in lees()["kaart"]["top_gebouw_vlak"]]
+    V = [Polygon(np.array(p[0]) / 100) for t, c in L for p in ([c] if t == "Polygon" else c)]
+    return shapely.union_all([shapely.make_valid(v) for v in V])
+
+
+def staat_er(vlak):
+    """kent TOP10NL hier een gebouw"""
+    return vlak.intersection(gebouwen()).area > 0.3 * vlak.area
+
+
+def eigen(f):
+    """dakvlak f maakt plaats voor een gebouw uit kernbouw.py"""
+    p = np.reshape(f[0], (-1, 3)) / 100
+    x, y = p[:, :2].mean(0)
+    return any(np.hypot(x - a, y - b) < r and p[:, 2].max() > z for a, b, r, z in EIGEN)
+
+
+@functools.cache
+def eigen_plek():
+    """waar kernbouw.py zelf iets neerzet"""
+    L = [shapely.Point(a, b).buffer(r) for a, b, r, z in EIGEN if not z]
+    for f in lees()["kaart"]["top_gebouw_vlak"]:
+        if f[0] in ("fort", "bunker"):
+            t, c = vorm(f[-2], f[-1])
+            L += [shapely.make_valid(Polygon(np.array(p[0]) / 100)) for p in ([c] if t == "Polygon" else c)]
+    return shapely.union_all(L)
+
+
 def raakt(vak, l):
     a = np.array(l, float) / 100
     return vak.intersects(box(*a.min(0), *(a.max(0) + 0.01)))
@@ -140,18 +180,24 @@ def dorp(naam):
     pand = []
     for i, (jaar, dak, opp, F) in enumerate(Q["pand"]):
         if kern(*midden(F)) == naam:
-            pand.append(["k%05d" % i, jaar, dak, 0, opp, F])
+            F = [f for f in F if not eigen(f)]
+            if F:
+                pand.append(["k%05d" % i, jaar, dak, 0, opp, F])
     bgt = {k[4:]: v for k, v in lagen.items() if k.startswith("bgt_")}
     top = {k[4:]: v for k, v in lagen.items() if k.startswith("top_")}
     # de oude bouwers willen bij een gebouw ook het nummer weten; dat is er niet
-    top["gebouw_vlak"] = [[[q[0][0], q[0][2], None, None], t, c] for q, t, c in ((f, f[1], f[2]) for f in top["gebouw_vlak"])]
+    top["gebouw_vlak"] = [
+        [[q[0][0], q[0][2], None, None], t, c] for q, t, c in ((f, f[1], f[2]) for f in top["gebouw_vlak"])
+    ]
     top.setdefault("functioneel_gebied_vlak", [])
     nwb = [[[f[0], None, f[1]], t, c] for f, t, c in lagen["nwb"]]
     if naam == "rading":  # de straten daar horen bij het oude land
         for bron in ("buiten", "noord"):
             with gzip.open(os.path.join(BRON, bron + ".json.gz"), "rt", encoding="utf-8") as f:
                 oud = json.load(f)
-            nwb += [[[q[0], None, q[1]], "LineString", q[5]] for q in oud["net"] if q[1] != "snelweg" and raakt(vak, q[5])]
+            nwb += [
+                [[q[0], None, q[1]], "LineString", q[5]] for q in oud["net"] if q[1] != "snelweg" and raakt(vak, q[5])
+            ]
             rijbaan = ["rijbaan lokale weg", "gesloten verharding", None, 0]
             for t, c, *_ in oud["weg"]:
                 if raakt(vak, c[0] if t == "Polygon" else c[0][0]):
