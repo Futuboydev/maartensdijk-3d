@@ -64,9 +64,11 @@ export async function browser() {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: vlaggen });
   // elke pagina krijgt de nagemaakte muisvergrendeling; newPage gaat ook langs newContext
   const nieuw = b.newContext.bind(b);
-  b.newContext = async (opties) => {
+  // robots lopen overal doorheen: een test krijgt ze alleen als hij erom vraagt, met newContext({ robots: 2 })
+  b.newContext = async ({ robots = 0, ...opties } = {}) => {
     const c = await nieuw(opties);
     await c.addInitScript(muisslot);
+    await c.addInitScript((n) => (window.__robots = n), robots);
     // zonder videokaart staat de pagina bij de start zo'n twintig seconden stil, op een drukke computer langer dan de gewone dertig
     c.setDefaultTimeout(120000);
     return c;
