@@ -25,6 +25,8 @@ een geclaimde taak eruit:
   kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
   komt in eigen bestanden, zodat De Bilt en Bilthoven er ook in passen.
 
+- `Aan het werk` (Codex, branch `codex/koffievisite`, sinds 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Houd voor iedere medespeler een eigen plek aan tafel als anderen komen of gaan. Laat kopje, gebak en vork meebewegen bij een slok of hap. Alleen het koffiehuis en de koffieproef.
+
 - `Afgerond` (Codex, 29-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
   scores in het gewone spel. Dit vervangt het eerdere verzoek om het geldsysteem te verwijderen. Kies op het startscherm
   ook Sandbox om alles zonder geld of ontgrendelingen te proberen, los van je gewone opslag.
