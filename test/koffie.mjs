@@ -178,6 +178,88 @@ for (const [n, naam] of [
 }
 await stap(420);
 await foto('tafel');
+// De kamer geeft eenmaal per seconde de activiteit van iedere zittende speler door.
+// Eerst alle stoelen vol, daarna één speler weg en één erbij in een andere volgorde.
+const visite = (...rij) =>
+  p.evaluate((rij) => {
+    __md.KH.beeld.visite(rij.map(([id, stoel = 1]) => ({ id, saldo: { stoel } })));
+  }, rij);
+const gasten = () =>
+  p.evaluate(() => {
+    const b = __md.KH.beeld;
+    return Object.fromEntries(
+      [...b.bezoek]
+        .filter(([, p]) => p.g.visible)
+        .map(([id, p]) => [
+          id,
+          {
+            plek: p.g.position.toArray(),
+            kop: p.kop.position.y,
+            vol: p.koffie.visible,
+            gebak: p.gebak.filter((q) => q.visible).length,
+            hap: p.hap.visible,
+            vork: p.vork.position.y,
+            eigen: p.kop.geometry === b.d.kop.geometry && p.kop !== b.d.kop,
+          },
+        ]),
+    );
+  });
+await visite([1], [2], [3], [4], [5]);
+await stap(2);
+const vol = await gasten();
+assert.equal(new Set(Object.values(vol).map((g) => g.plek.join(','))).size, 5);
+assert.ok(Object.values(vol).every((g) => g.eigen && g.gebak === 3 && g.vol));
+await visite([2, 2], [3, 3], [4], [5], [0]);
+await stap(44);
+await visite([0], [5], [4], [3, 3], [2, 2]);
+await stap(3);
+const eet = await gasten();
+assert.ok(!eet[1]);
+assert.deepEqual(eet[0].plek, vol[1].plek);
+for (const id of [2, 3, 4, 5]) assert.deepEqual(eet[id].plek, vol[id].plek);
+assert.ok(eet[2].kop > 1.1 && eet[2].gebak === 3 && eet[2].vork < 0.8);
+assert.ok(eet[3].hap && eet[3].gebak === 2 && eet[3].vork > 1.1 && eet[3].kop < 0.8);
+// Meet aan de 3D-modellen zelf. Alleen de hoogte testen mist een kopje achter het gezicht.
+const afstanden = await p.evaluate(() => {
+  const b = __md.KH.beeld,
+    drinker = b.bezoek.get(2),
+    eter = b.bezoek.get(3);
+  const punt = (deel, x, y, z) => deel.localToWorld(deel.position.clone().set(x, y, z));
+  const mond = (g) => punt(g.hoofd, 0, 0.681, -0.103);
+  return [
+    punt(drinker.kop, 0, 0.067, -0.04).distanceTo(mond(drinker)),
+    punt(eter.vork, 0, 0.012, 0).distanceTo(mond(eter)),
+    punt(drinker.arm[1].n, 0, -drinker.L2, 0).distanceTo(punt(drinker.kop, -0.06, 0.035, 0)),
+    punt(eter.arm[0].n, 0, -eter.L2, 0).distanceTo(punt(eter.vork, 0, 0, 0.105)),
+  ];
+});
+assert.ok(
+  afstanden.every((a) => a < 0.025),
+  'Afstand bij mond of hand in meters ' + afstanden.join(', '),
+);
+await foto('visite');
+await stap(100);
+const terug = await gasten();
+assert.equal(terug[2].kop, vol[2].kop);
+assert.equal(terug[3].vork, vol[3].vork);
+assert.equal(terug[3].gebak, 2);
+assert.ok(!terug[3].hap);
+for (let i = 0; i < 2; i++) {
+  await visite([2], [3]);
+  await visite([2, 2], [3, 3]);
+  await stap(120);
+}
+const op = await gasten();
+assert.equal(op[2].vol, false);
+assert.equal(op[3].gebak, 0);
+await visite();
+assert.deepEqual(await gasten(), {});
+await visite([2], [3]);
+await stap(2);
+assert.deepEqual(await gasten(), { 2: vol[1], 3: vol[2] });
+assert.equal((await lees()).knop, 'Neem een slok', 'visite eet niet van je eigen bord');
+console.log('Vijf vaste plekken, koffie en gebak goed');
+
 for (const [i, w] of ['slok', 'hap', 'slok', 'hap', 'slok', 'hap'].entries()) {
   assert.equal((await lees()).knop, 'Neem een ' + w);
   await druk();
@@ -190,6 +272,7 @@ assert.equal((await lees()).knop, 'Sta op');
 await druk();
 q = await lees();
 assert.ok(!q.zit && q.binnen);
+assert.deepEqual(await gasten(), {}, 'visite na opstaan');
 await stap(20);
 await foto('dag');
 // zelf weer naar buiten lopen
