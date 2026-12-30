@@ -88,20 +88,32 @@ def vrij(p, r):
     if j < 1946:
         m = k(S1, S2, S2, OO, BR) if not dorps else k(S2, S1, ST, S2)
         o = RV(m, DP, koz=k(WIT, CREME, WIT), ro=k("slaap3", "slaap3", "roede"), maat=(2.0, 1.55), **kw())
-        o.update(dk=V(k("flesgroen", "bruin", "wit", "navy")), nt=1, rt="slaap", mt=(1.5, 1.25), rb="slaap", m2=(1.5, 1.3))
+        o.update(
+            dk=V(k("flesgroen", "bruin", "wit", "navy")), nt=1, rt="slaap", mt=(1.5, 1.25), rb="slaap", m2=(1.5, 1.3)
+        )
         return o
     if j < 1966:
         m = k(S2, OO, S3, S2, RZ)
-        o = RV(m, DP, ro="slaap3", maat=(2.2, 1.55), rb="slaap", m2=(1.6, 1.3), nt=1, rt="slaap3", mt=(1.7, 1.25), **kw())
+        o = RV(
+            m, DP, ro="slaap3", maat=(2.2, 1.55), rb="slaap", m2=(1.6, 1.3), nt=1, rt="slaap3", mt=(1.7, 1.25), **kw()
+        )
         o["dk"] = V(k("wit", "groen", "navy", "bruin"))
         return o
     if j < 1986:
         m = k(S3, RZ, BR, S2, GB)
         o = RV(m, DB, koz=k(WIT, V("bruin"), WIT, CREME), ro="een", maat=(2.3, 1.6), nt=1, rt="slaap3", mt=(2.0, 1.3))
-        o.update(rc=F_bung if p.h < 7 and not kop else None, dk=V(k("bruin", "wit", "groen")), schoor=k(0, 2), rb="slaap", m2=(1.7, 1.3))
+        o.update(
+            rc=F_bung if p.h < 7 and not kop else None,
+            dk=V(k("bruin", "wit", "groen")),
+            schoor=k(0, 2),
+            rb="slaap",
+            m2=(1.7, 1.3),
+        )
         return {a: b for a, b in o.items() if b is not None}
     m = k(BR, S2, GB, RZ, ST)
-    o = RV(m, DP, koz=k(WIT, WIT, A_, CREME), ro=k("slaap3", "roede", "een"), maat=(1.8, 1.5), rb="slaap", m2=(1.5, 1.3))
+    o = RV(
+        m, DP, koz=k(WIT, WIT, A_, CREME), ro=k("slaap3", "roede", "een"), maat=(1.8, 1.5), rb="slaap", m2=(1.5, 1.3)
+    )
     o.update(dk=V(k("zwart", "flesgroen", "wit", "antraciet")), nt=2, rt="slaap", mt=(1.0, 1.25), schoor=k(0, 0, 2))
     return o
 
@@ -152,4 +164,13 @@ def kleed(PN):
             p.rc = o.get("rc", F_los)
             zetstijl(p, o, np.random.default_rng(zaad))
             p.kap, p.kraam = p.o.get("kap"), p.o.get("kraam")
-    print("losse huizen", nl, "in rijen", nr, "naar bouwjaar", nv, "niet gevonden", [k for k, v in plek.items() if not v and kernbron.kern(*k) == KERN])
+    print(
+        "losse huizen",
+        nl,
+        "in rijen",
+        nr,
+        "naar bouwjaar",
+        nv,
+        "niet gevonden",
+        [k for k, v in plek.items() if not v and kernbron.kern(*k) == KERN],
+    )

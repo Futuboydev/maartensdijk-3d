@@ -11,7 +11,11 @@ import cv2
 import kernfoto
 import numpy as np
 
-LANG, BREED, NAAST = 6.0, 1.0, 2.2  # meter: hier wordt over gemiddeld, zo breed is een heg, en zover ernaast is het lichter
+LANG, BREED, NAAST = (
+    6.0,
+    1.0,
+    2.2,
+)  # meter: hier wordt over gemiddeld, zo breed is een heg, en zover ernaast is het lichter
 HOEKEN = 24
 DREMPEL = 0.30
 DIK = 0.65
@@ -58,7 +62,9 @@ def heggen(v, erf, richting, al):
     sterk, hoek = strepen(v)
     hoek = hoek.astype(int)
     vrij = cv2.dilate(erf, np.ones((3, 3), np.uint8)) > 0
-    vrij &= (cv2.dilate(v.huis2, np.ones((3, 3), np.uint8)) | v.weg2 | cv2.dilate(v.water2, np.ones((3, 3), np.uint8))) == 0
+    vrij &= (
+        cv2.dilate(v.huis2, np.ones((3, 3), np.uint8)) | v.weg2 | cv2.dilate(v.water2, np.ones((3, 3), np.uint8))
+    ) == 0
     bezet = np.zeros(sterk.shape, np.uint8)
     for x0, y0, x1, y1, *_ in al:
         cv2.line(bezet, *[(round((x - v.west) * 2), round((v.noord - y) * 2)) for x, y in ((x0, y0), (x1, y1))], 1, 5)

@@ -37,6 +37,7 @@ export class KernGrond {
     for (const q of this.vakken) this.rooster[q.j * breed + q.i] = q;
     this.rand = [west, noord - hoog * maat, west + breed * maat, noord];
     this.rij = (breed * maat) / GROF; // vakjes van de grens naast elkaar
+    this.smal = true; // de weilanden zijn hier 25 tot 40 meter breed
   }
   /** het vak waar deze plek in valt */
   vak(x, z) {
@@ -50,6 +51,10 @@ export class KernGrond {
       j = Math.floor((z + this.noord) / GROF);
     if (i < 0 || j < 0 || i >= this.rij || j >= (this.hoog * this.maat) / GROF) return false;
     return !!((this.grens[(j * this.rij) / 8 + (i >> 3)] >> (i & 7)) & 1);
+  }
+  /** is het vak hier al binnen */
+  klaar(x, z) {
+    return !!this.vak(x, z)?.d;
   }
   /** staat hier iets vast; zolang een vak nog onderweg is, weten we het niet en mag je door */
   vast(x, z) {

@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { Vlakte, WEG } from '../src/buiten.js';
+import { GRAS, Vlakte, WEG } from '../src/buiten.js';
 import { KernGrond, leesVak, PLAATSEN } from '../src/kerngrond.js';
 import { Rijdek } from '../src/rijdek.js';
 import { Wegennet } from '../src/wegennet.js';
+import { kudde } from '../src/weidevee.js';
 import { browser, server, WORTEL } from './gereedschap.mjs';
 
 const lees = (n) => fs.readFileSync(path.join(WORTEL, 'public/data', n)),
@@ -122,6 +123,16 @@ for (const q of G.vakken) {
   }
 }
 assert.ok(bomen > 25000 && bomen < 90000, bomen + ' bomen');
+// tussen de rails ligt ballast, en je kunt er alleen op de overweg langs
+let bedding = 0;
+for (const L of spoor)
+  for (const [x, z] of L) {
+    if (!G.heeft(x, z) || G.soort(x, z) === WEG) continue;
+    bedding++;
+    assert.equal(G.stof(x, z) >> 4, 7, `geen ballast op het spoor bij ${x}, ${-z}`);
+    assert.ok(G.vast(x, z), `je kunt over het spoor lopen bij ${x}, ${-z}`);
+  }
+assert.ok(bedding > 30, 'er ligt geen spoor in Groenekan');
 // in het midden van een rijbaan loop je nergens tegenaan
 let meters = 0,
   vast = 0;
@@ -136,6 +147,22 @@ for (const w of net.wegen) {
 }
 assert.ok(meters > 25000, 'er ligt maar ' + meters + ' m weg');
 assert.ok(vast / meters < 0.004, `op ${vast} van de ${meters} m weg staat iets in het midden`);
+
+// ---- koeien en schapen, ook in de smalle weilanden ----
+let kuddes = 0;
+const alles = {
+  soort: (x, z) => (G.heeft(x, z) ? G : oud(x, z))?.soort(x, z),
+  stof: (x, z) => (G.heeft(x, z) ? G.stof(x, z) : 0),
+  smal: () => G.smal,
+};
+for (let i = Math.floor(G.rand[0] / 170); i < 0; i++)
+  for (let j = Math.floor(-G.rand[3] / 170); j < -G.rand[1] / 170; j++) {
+    if (!G.heeft((i + 0.5) * 170, (j + 0.5) * 170)) continue;
+    const L = kudde(i, j, alles, (x, z) => G.heeft(x, z) && !G.vast(x, z));
+    if (L.length) kuddes++;
+    for (const d of L) assert.ok(!G.vast(d.x, d.z) && G.soort(d.x, d.z) === GRAS, `een dier in de sloot of op de weg`);
+  }
+assert.ok(kuddes > 200 && kuddes < 400, kuddes + ' kuddes');
 
 // ---- de plekken op de kaart ----
 for (const p of PLAATSEN) {
@@ -162,7 +189,7 @@ const teksten = ['dorp', 'buiten_ding', 'noord_ding', 'wijzers', 'kern/ding'].fl
 for (const n of ['naambord', 'kombord'])
   for (let i = 3; i < ding[n].length; i += 4) assert.ok(teksten[ding[n][i]], 'een bord zonder tekst');
 console.log(
-  `${(opp / 1e6).toFixed(1)} km2 land, ${naden} wegen over de naden, ${Math.round(meters / 1000)} km weg, ${bomen} bomen, ${driehoeken} blokken huizen: klopt`,
+  `${(opp / 1e6).toFixed(1)} km2 land, ${naden} wegen over de naden, ${Math.round(meters / 1000)} km weg, ${bomen} bomen, ${kuddes} kuddes, ${driehoeken} blokken huizen: klopt`,
 );
 if (!process.argv.includes('kaart')) process.exit(0);
 

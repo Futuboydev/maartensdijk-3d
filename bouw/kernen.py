@@ -90,7 +90,9 @@ def plaats():
             o, i = o + nv * 24, i + ni * 2
             q = P[:, :8].copy().view("<i2")
             x, y = west + 2048 + q[:, 0] / 15.9, noord - 2048 - q[:, 2] / 15.9
-            m = shapely.contains_xy(v, x[I].mean(1), y[I].mean(1)) & ~np.isin(q[I[:, 0], 3], (HEG, RASTER, GAAS, LANDHEK))
+            m = shapely.contains_xy(v, x[I].mean(1), y[I].mean(1)) & ~np.isin(
+                q[I[:, 0], 3], (HEG, RASTER, GAAS, LANDHEK)
+            )
             weg += int(m.sum())
             I = I[~m]
             if len(I):

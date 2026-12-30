@@ -515,7 +515,7 @@ export class Motor {
     if (this.buiten) this.kernland = new Kernland(this);
     if (this.buiten)
       this.G.wild = (i, j) => {
-        const land = this.buiten.op((i + 0.5) * VAK, (j + 0.5) * VAK);
+        const land = this.buiten.geladen((i + 0.5) * VAK, (j + 0.5) * VAK);
         return land
           ? struiken(land, i, j, (x, z) => this.buitenRand(x, z) && !this.vast(x, z) && this.bodem(x, z) !== 1)
           : null;
