@@ -209,6 +209,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
 | `mengwagen.js`              | De mengwagen: snijbord, vijzel, schuiven en waar het voer eruit komt                                               |
 | `voer*.js`                  | Koeien voeren: plek, rekenen, beeld, en de klus met knop, teller en uitleg                                         |
+| `akker*.js`                 | De akker: ploegen, eggen, zaaien, groeien en bewaren, het beeld, de plek en de klus                                |
+| `ploegtuig.js`              | Ploeg, rotorkopeg en zaaier in de hef van de trekker                                                               |
+| `aanhaak.js`                | Een klus met een eigen machine laten meedoen met de toetsen van balenklus.js                                       |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
@@ -320,6 +323,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gelekipper.py`                      | De hoge gele kipper op twee assen                                                               |
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                   |
 | `mengwagen.py`                       | De mengwagen om koeien te voeren                                                                |
+| `ploeg.py`                           | De wentelploeg, de rotorkopeg en de maïszaaier                                                  |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                            |
 | `maaier.py`                          | De schijvenmaaier                                                                               |
 | `hark.py`                            | De dubbele cirkelhark                                                                           |
@@ -353,7 +357,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.

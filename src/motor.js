@@ -13,6 +13,7 @@ import { Bakens } from './bakens.js';
 import { Torenklok } from './torenklok.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
+import { akkergrond } from './akker.js';
 import { verhard } from './erfvloer.js';
 import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
@@ -405,6 +406,7 @@ export class Motor {
     }
     terrein.grond = new Uint8Array(await p.gr);
     verhard(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
+    akkergrond(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
     padVerhard(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
     {
       // twee beelden van vier auto's naast elkaar; in elk beeld staan de vier kanalen onder en naast elkaar

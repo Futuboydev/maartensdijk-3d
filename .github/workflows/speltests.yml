@@ -32,7 +32,7 @@ jobs:
             tests: node test/trailer.mjs && node test/progressie.mjs && node test/land.mjs && node test/driehoeken.mjs && node test/lak.mjs && node test/oogstmachines.mjs
           - naam: Erf en maïsmissie
             bestand: mais
-            tests: node test/mais.mjs && node test/erf.mjs && node test/voeren.mjs && MOB=1 node test/voeren.mjs
+            tests: node test/mais.mjs && node test/erf.mjs && node test/voeren.mjs && MOB=1 node test/voeren.mjs && node test/ploegen.mjs && MOB=1 node test/ploegen.mjs
           - naam: Voertuigshop en missies
             bestand: winkel
             tests: node test/winkel.mjs && node test/dorpsleven.mjs

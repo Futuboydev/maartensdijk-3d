@@ -1353,4 +1353,42 @@ export const EN = {
   'Laden of lossen': 'Load or unload',
   Koe: 'Cow',
   'Koeien voeren – mengwagen': 'Feed the cows – feed mixer',
+  'Het werktuig staat los.': 'The implement is detached.',
+  'De maïs is rijp': 'The maize is ripe',
+  'De maïs groeit': 'The maize is growing',
+  'Eerst ploegen: haal de ploeg': 'Plough first: fetch the plough',
+  'Nu eggen: haal de rotorkopeg': 'Now harrow: fetch the power harrow',
+  'Nu zaaien: haal de zaaimachine': 'Now sow: fetch the planter',
+  'Rijd naar de akker': 'Drive to the field',
+  'Laat het werktuig zakken': 'Lower the implement',
+  'Ploegen, baan naast baan': 'Ploughing, pass beside pass',
+  'Zaaibed maken': 'Making a seedbed',
+  'Maïs zaaien': 'Sowing maize',
+  'werktuig laten zakken of optillen': 'lower or raise the implement',
+  'werktuig afkoppelen': 'detach the implement',
+  Ploeg: 'Plough',
+  'Hier is geen plek voor het werktuig. Rijd een stukje het land op.':
+    'There is no room for the implement here. Drive further into the field.',
+  'Rijd naar de akker en laat het werktuig daar zakken.': 'Drive to the field and lower the implement there.',
+  'Rijd de akker op en tik op de ploeg om het werktuig te laten zakken. Til het op bij het keren.':
+    'Drive onto the field and tap the plough to lower the implement. Raise it when turning.',
+  'Rijd de akker op en druk op RB om het werktuig te laten zakken. Til het op bij het keren.':
+    'Drive onto the field and press RB to lower the implement. Raise it when turning.',
+  'Rijd de akker op en druk op E om het werktuig te laten zakken. Til het op bij het keren.':
+    'Drive onto the field and press E to lower the implement. Raise it when turning.',
+  'Voor deze stap heb je de ploeg nodig.': 'You need the plough for this step.',
+  'Voor deze stap heb je de rotorkopeg nodig.': 'You need the power harrow for this step.',
+  'Voor deze stap heb je de zaaimachine nodig.': 'You need the planter for this step.',
+  'De maïs groeit al. Hier hoef je nu niets te doen.': 'The maize is already growing. Nothing to do here now.',
+  'De akker is geploegd. Haal nu de rotorkopeg voor een fijn zaaibed.':
+    'The field is ploughed. Now fetch the power harrow for a fine seedbed.',
+  'Het zaaibed ligt klaar. Haal nu de zaaimachine.': 'The seedbed is ready. Now fetch the planter.',
+  'De maïs zit in de grond. Kom over een paar minuten kijken hoe hij groeit.':
+    'The maize is in the ground. Come back in a few minutes to see it grow.',
+  'De maïs op de akker is rijp.': 'The maize on the field is ripe.',
+  'De loonwerker heeft je maïs gehakseld. De akker kan weer geploegd worden.':
+    'The contractor has harvested your maize. The field can be ploughed again.',
+  'Laten zakken of optillen': 'Lower or raise',
+  '% klaar': '% done',
+  'Akker – ploegen en zaaien': 'Field – ploughing and sowing',
 };

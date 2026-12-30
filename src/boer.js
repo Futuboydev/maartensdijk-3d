@@ -210,7 +210,9 @@ export class Boer extends Auto {
       const uitslag = this.wat.uitslag / (1 + (Math.abs(this.v) / 11) ** 1.35),
         terug = this.v < -0.02 || (this.v < 0.4 && i.rem > 0 && !i.gas),
         maat = { basis: this.wat.basis, haak: this.haakUit, lang: aan.kar.lang, uitslag };
-      i.stuur = -stuurMet(-wens * uitslag, terug ? -1 : 1, hoekje(this.kijk - aan.kar.q.kijk), maat) / uitslag;
+      // wat in de hef hangt draait gewoon mee
+      if (!aan.kar.star)
+        i.stuur = -stuurMet(-wens * uitslag, terug ? -1 : 1, hoekje(this.kijk - aan.kar.q.kijk), maat) / uitslag;
       // een volle kar trekt zwaarder op, en voor de hydrauliek geeft de motor wat extra toeren
       this.wat.top = aan.hooguit || MET_KAR.top;
       this.wat.trek = this.eigen.trek.map((t) => t * (0.88 - 0.3 * (aan.zwaar || 0)));

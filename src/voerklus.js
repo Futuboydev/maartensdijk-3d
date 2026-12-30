@@ -1,5 +1,6 @@
 // Koeien voeren op het scherm: de mengwagen aanhangen, wat de knop nu doet, hoeveel erin zit en wat je moet doen. Laden,
 // mengen en lossen doet mengwagen.js. Hangt van buitenaf aan balenklus.js: die verdeelt de toetsen tussen de machines.
+import { haakAan } from './aanhaak.js';
 import { Maaiklus } from './maaiklus.js';
 import { Mengwagen } from './mengwagen.js';
 import { t } from './taal.js';
@@ -86,41 +87,9 @@ export class Voerklus extends Maaiklus {
   bij(BK) {
     if (this.bezig || !BK.EK.klaar) return;
     this.bezig = this.laad().then(
-      () => this.haakAan(BK),
+      () => haakAan(BK, this, () => t('De mengwagen staat los.')),
       (e) => console.warn('koeien voeren niet geladen', e),
     );
-  }
-  /** meedoen met de andere machines: B hangt hem aan als hij vlakbij staat, en hij gaat eraf als je een andere kiest */
-  haakAan(BK) {
-    const wagen = BK.wagen.bind(BK),
-      kies = BK.EK.kies.bind(BK.EK);
-    BK.klussen.push(this);
-    BK.B.werktuigen?.push(this.W);
-    this.BK = BK;
-    BK.wagen = (alleenLos) => {
-      const v = BK.trekker;
-      if (v && this.hangt(v)) {
-        if (this.los(v)) BK.losgemaakt(t('De mengwagen staat los.'), null);
-        return true;
-      }
-      if (v && !alleenLos && !BK.hangt && this.dichtbij(v)) {
-        if (v.snelheid > 1.5) this.zeg('stilstaan');
-        else if (this.koppel(v)) {
-          BK.toon();
-          this.hulp('balen');
-        }
-        return true;
-      }
-      return wagen(alleenLos);
-    };
-    BK.EK.kies = (naam) => {
-      const v = BK.trekker;
-      if (v && this.hangt(v)) {
-        if (!this.los(v)) return false;
-        BK.toon();
-      }
-      return kies(naam);
-    };
   }
   dichtbij(v) {
     return this.klaar && Math.hypot(v.x - this.W.x, v.z - this.W.z) < DICHTBIJ;

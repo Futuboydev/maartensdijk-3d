@@ -188,6 +188,10 @@ export class Progressie {
   trein(n, sterren) {
     return this.beloon(sterren * STER, 'trein' + n);
   }
+  /** een stap op de akker is klaar: ploegen, eggen, zaaien of oogsten */
+  akker(sterren) {
+    return this.beloon(sterren * STER, 'akker');
+  }
   /** de koeien zijn gevoerd */
   voer(sterren) {
     return this.beloon(sterren * STER, 'voeren');

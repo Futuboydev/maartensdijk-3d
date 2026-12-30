@@ -4,6 +4,7 @@ import { PLAATSEN } from './biltgrond.js';
 import { KaartLand } from './kaartland.js';
 import { LAADPLEK, KUILWEG } from './maisplek.js';
 import { VOERPLEK } from './voerplek.js';
+import { start } from './akkerplek.js';
 import { getal, t } from './taal.js';
 import { ingangen, FABRIEK } from './ingangen.js';
 
@@ -178,6 +179,7 @@ export class GroteKaart {
       [LAADPLEK, 'Maïsakker – hakselaar'],
       [KUILWEG, 'Kuilplaat – maïs lossen'],
       [VOERPLEK, 'Koeien voeren – mengwagen'],
+      [start(), 'Akker – ploegen en zaaien'],
     ])
       this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true });
     for (const p of ingangen()) this.speld(p);
