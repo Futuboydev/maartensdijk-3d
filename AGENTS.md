@@ -20,6 +20,9 @@ gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je kl
 5. **Het moet op een gewone laptop lopen.** Op stand Normaal staan er nu 160.000 tot 450.000 driehoeken in beeld, de
    laan bij het begin is het zwaarst. Houd het daarbij en meet voor en na (zie Testen).
 6. De repo is privé. Maak hem niet openbaar en nodig niemand uit zonder dat Leendert het vraagt.
+7. **Nieuwe kaartdelen blijven binnen de gemeente De Bilt.** Gebruik de gemeentegrens van het Kadaster (GM0310).
+   De zes kernen zijn Maartensdijk, Westbroek, Hollandsche Rading, Groenekan, De Bilt en Bilthoven.
+   Het bestaande land bij Hilversum blijft staan. Breid het daar niet verder uit.
 
 ## Snel starten
 
@@ -54,6 +57,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `winkelruit.js`             | Wat je door een winkelruit ziet, per beeldpunt berekend: schappen, toonbank en etalage                             |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
+| `landhuis.js`               | De landhuizen Eyckenstein en Rustenhoven laden, en hoe hoog je staat op het bordes en de veranda                   |
+| `biltgrond.js`, `bilt.js`   | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                   |
 | `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
@@ -280,9 +285,15 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `naald.py`                           | Welke bomen in het naaldbos een den of spar zijn; na `omgeving.py` en `noord.py`                |
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`                |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                |
+| `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                    |
+| `bilt.py`, `winkelstraat.py`          | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt       |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`           |
 | `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`               |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                    |
+| `landhuis.py`                        | Zet de landhuizen, het koetshuis en hun tuin in `landhuis.bin`: na `buiten.py`                  |
+| `eyckenstein.py`, `rustenhoven.py`   | De vorm van die huizen, met alle maten                                                          |
+| `landgoed.py`                        | De lanen, het gras, de heggen en de bomen daar; voor `tuin.py`, `wegsoort.py` en `buiten.py`    |
+| `bouwstenen.py`                      | Gereedschap om een gebouw helemaal uit te tekenen: lijsten, zuilen, luiken, ramen met diepte    |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)               |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                          |
 | `mensen.py`                          | Wandelaars en een hond, in losse delen; ook scikit-image nodig                                  |
@@ -325,7 +336,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`,
-`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 Panelen op donkere daken ziet hij niet. Die zijn met de hand van de luchtfoto gehaald en staan in `bronnen/zonnepanelen.json`,
@@ -350,6 +361,8 @@ Een huis aanpassen gaat zo:
 - `python test/gevels.py` geeft een lijst van huizen met een kale of vreemde voorkant.
 - `node test/taal.mjs` meldt zinnen zonder Engelse vertaling. Nieuwe tekst in de code gaat door `t('...')`, de vertaling
   komt in `src/engels.js`.
+- `node test/bilt.mjs` controleert de grenzen, aansluitingen, gebouwen en rijbanen. Met `kaart` erachter springt de
+  speler via de grote kaart naar de Hessenweg en de Julianalaan.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
 - `node test/voortuin.mjs` kijkt of bij de ingetekende tuinen de oprit en het pad vrij zijn en het muurtje of hek dicht is.
@@ -404,6 +417,8 @@ Een huis aanpassen gaat zo:
   `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
 - `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
   telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.
+- `node test/landhuizen.mjs` loopt van de Dorpsweg naar de deuren van Eyckenstein en Rustenhoven, en kijkt of je nergens dwars
+  doorheen loopt. Met `beeld` erachter komen er beelden in `werk/landhuis_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
 - `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`

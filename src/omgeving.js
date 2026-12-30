@@ -20,7 +20,14 @@ export const FOTO = `
 `;
 /** het land langs de A27 in het noorden: kleur, en als vierde hoe ver de kant van een weg of het water is */
 export const FOTON = `
-  uniform sampler2D tFotoN;
+  uniform sampler2D tFotoN,tBilt;
+  uniform vec3 uBilt;
+  vec4 bilt(vec2 xz){
+    if(uBilt.z==0.)return vec4(0.);
+    vec2 uv=(xz-uBilt.xy)*uBilt.z;
+    if(any(greaterThan(abs(uv-.5),vec2(.499))))return vec4(0.);
+    return textureLod(tBilt,uv,0.);
+  }
   uniform float uNoord;
   vec2 foton(vec2 xz){
     return vec2(xz.x-FN.x,FN.y+xz.y)*FN.z;
@@ -125,7 +132,7 @@ const frag =
     void main(){
       vec2 x=vP.xz,b=fotob(x),v=vec2(x.x-FV.x,FV.y+x.y)*FV.z;
       float ds=distance(vP,uOog);
-      vec4 w=texture(tFotoV,v);
+      vec4 w=texture(tFotoV,v),deel=bilt(x);
       vec2 r=abs(b-.5);
       float k=smoothstep(.499,.455,max(r.x,r.y)),kn=noord(x);
       vec4 fn=vec4(0.);
@@ -140,8 +147,12 @@ const frag =
       float n1=texture(tRuis,x*.0131).r,n2=texture(tRuis,x*.057).r,n3=texture(tRuis,x*.41).b;
       // dichtbij heeft de foto te weinig scherpte: gras en aarde van het dorp eroverheen
       float dicht=smoothstep(260.,20.,ds),tuin=0.,ts=0.;
+      if(deel.a>.5){
+        vec3 veld=mix(vec3(.069,.115,.028),vec3(.041,.065,.016),smoothstep(.65,.94,deel.b));
+        a=mix(a,veld,.82);
+      }
       vec3 foto=a;
-      if(uStof>.5&&ds<700.&&max(k,kn)>.5){
+      if(deel.a<.5&&uStof>.5&&ds<700.&&max(k,kn)>.5){
         ts=stof(kn>.5?foton(x):b,kn>.5,true);
         if(ts>0.)tuin=smoothstep(700.,350.,ds);
         // een gazon is egaal, met een vleug van de kleur op de foto
@@ -159,12 +170,13 @@ const frag =
       vec3 kaal=w.rgb;
       if(k>0.)kaal=mix(kaal,texture(tFotoB,b).rgb,k);
       if(kn>0.)kaal=mix(kaal,fn.rgb,kn);
-      float vl=mix(texture(tVlak,b).r,fn.a,kn),sl=max(fwidth(vl),.004),bz=1.,sloot=0.,rijbaan=0.;
+      if(deel.a>.5)k=1.;
+      float vl=deel.a>.5?deel.r:mix(texture(tVlak,b).r,fn.a,kn),sl=max(fwidth(vl),.004),bz=1.,sloot=0.,rijbaan=0.;
       if(uBuiten>.5&&max(k,kn)>0.){
         k=max(k,kn);
         float weg=smoothstep(.75-sl,.75+sl,vl)*k;
         sloot=smoothstep(.25+sl,.25-sl,vl)*k;
-        bz=mix(1.,texture(tZonB,b).r,k*(1.-kn));
+        if(deel.a<.5)bz=mix(1.,texture(tZonB,b).r,k*(1.-kn));
         // de foto heeft eigen schaduwen, die een andere kant op vallen: haal de donkerste op
         a=mix(a,vec3(.040,.052,.020),.75*k*smoothstep(.040,.016,dot(a,vec3(.3,.6,.1))));
         // natte, donkere kant langs het water en een slijtrand langs het asfalt
@@ -172,7 +184,11 @@ const frag =
         vec3 as=texture(tLaag,vec3(x*vec2(.4,-.4),16.),LB).rgb/max(textureLod(tLaag,vec3(x,16.),12.).rgb,vec3(.004));
         float licht=mix(clamp(dot(kaal,vec3(.3,.6,.1)),.06,.2),.115,.6);
         vec3 wg=vec3(1.03,1.,.96)*licht*mix(vec3(1.),as,smoothstep(120.,15.,ds))*(.88+.24*n3);
-        if(uStof>.5&&weg>0.){
+        if(deel.a>.5&&weg>0.){
+          vec3 rood=steen(x,18.)*vec3(1.12,.88,.85);
+          vec3 stoep=steen(x,20.);
+          wg=mix(wg,mix(rood,stoep,smoothstep(.70,.80,deel.g)),smoothstep(.19,.31,deel.g));
+        }else if(uStof>.5&&weg>0.){
           bool nn=kn>.5;
           float s=stof(nn?foton(x):b,nn,false);
           // gewoon asfalt blijft zoals het was; de rest krijgt de stenen, tegels of het zand van het dorp
@@ -256,6 +272,8 @@ export class Omgeving {
     U.tZonB = { value: leeg };
     U.uBuiten = { value: 0 };
     U.tFotoN = { value: leeg };
+    U.tBilt = { value: leeg };
+    U.uBilt = { value: new T.Vector3() };
     U.tStof = { value: leeg };
     U.tStofN = { value: leeg };
     U.uStof = { value: 0 };
