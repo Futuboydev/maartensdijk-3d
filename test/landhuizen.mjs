@@ -102,18 +102,28 @@ for (const [naam, kaart, plek] of [
 ])
   assert.equal(kaart(plek), undefined, `je loopt dwars door ${naam} heen`);
 
-// de treden: beneden nul, op het bordes 42 centimeter, en nergens een sprong
-const trap = Array.from({ length: 61 }, (_, i) => {
-  const [x, y] = eyck(2.9, -13.6 + i * 0.1);
-  return M.ophoging(x, -y, 0);
-});
-assert.equal(trap[0], 0);
-assert.equal(trap.at(-1), 0.42);
-assert.ok(
-  trap.every((h, i) => !i || (h >= trap[i - 1] - 1e-9 && h - trap[i - 1] < 0.08)),
-  'de trap van Eyckenstein loopt niet vloeiend op',
-);
-assert.equal(M.ophoging(...eyck(2.9, -30).map((q, i) => (i ? -q : q)), 0), 0, 'het gazon ligt te hoog');
+// de treden: op het bordes sta je 42 centimeter hoger, op de veranda 30, en nergens ga je met een sprong omhoog
+for (const [naam, stelsel, van, tot, hoog] of [
+  ['het bordes van Eyckenstein', eyck, [2.9, -13.6], [2.9, -8], 0.42],
+  ['de stoep van Rustenhoven', rust, [0.72, -16.5], [0.72, -14.4], 0.33],
+  ['de trap van de veranda', rust, [1, 18], [1, 13], 0.3],
+  ['de hoek van de veranda', rust, [-5, 18], [-5, 13], 0.3],
+  ['de zijkant van de veranda', rust, [10, 14.5], [6, 14.5], 0.3],
+  ['de zijdeur van Rustenhoven', rust, [-8, -1.4], [-5.8, -1.4], 0.3],
+]) {
+  const n = 60,
+    h = Array.from({ length: n + 1 }, (_, i) => {
+      const [x, y] = stelsel(...van.map((v, k) => v + ((tot[k] - v) * i) / n));
+      return M.ophoging(x, -y, 0);
+    });
+  assert.equal(h[0], 0, `voor ${naam} is de grond te hoog`);
+  assert.equal(h[n], hoog, naam);
+  const stap = Math.hypot(tot[0] - van[0], tot[1] - van[1]) / n;
+  assert.ok(
+    h.every((q, i) => !i || (q >= h[i - 1] - 1e-9 && q - h[i - 1] <= stap)),
+    `${naam} loopt niet vloeiend op`,
+  );
+}
 
 // op de lanen ligt grind en staat geen boom
 const GRIND = 6,

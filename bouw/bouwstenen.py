@@ -21,6 +21,7 @@ Bak.PLEK = LAAGPLEK
 BK = Bak()
 VAK = 1.1  # een muur wordt in vakken van deze maat geknipt, dan kan het licht verlopen
 GLAS = 84  # kale ruit: de enige die de shader niet naar voren haalt, dus er kan een echt kozijn voor staan (wereld.js)
+BRANDT = (6.375, 6.375)  # de grootste maat die past: in src/wereld.js het teken dat er achter deze ruit licht brandt
 
 
 def maal(stof, f):
@@ -371,8 +372,8 @@ class Wand:
         for a, b in zip(R, [*R[1:], R[0]]):
             w.h.vlak((w.p(*a, d0), w.p(*b, d0), w.p(*b, d1), w.p(*a, d1)), stof)
 
-    def glas(w, c, z, b, h, vorm, d):
-        """een kale ruit met gordijnen en een donkere kamer erachter. Het kozijn staat er los voor"""
+    def glas(w, c, z, b, h, vorm, d, licht=False):
+        """een kale ruit met gordijnen en een donkere kamer erachter, of een kamer waar licht brandt. Het kozijn staat er los voor"""
         f = {"recht": 0, "rond": 1, "toog": 1, "oog": 1}[vorm]
         if vorm == "oog":
             S = [(b / 2 * math.sin(a), h / 2 - h / 2 * math.cos(a)) for a in np.linspace(0.02, math.pi - 0.02, 10)]
@@ -382,15 +383,15 @@ class Wand:
         for (x0, y0), (x1, y1) in zip(S[:-1], S[1:]):
             P = [w.p(c - x0, z + y0, d), w.p(c + x0, z + y0, d), w.p(c + x1, z + y1, d), w.p(c - x1, z + y1, d)]
             uv = [(0.5 - x0 / b, y0 / h), (0.5 + x0 / b, y0 / h), (0.5 + x1 / b, y1 / h), (0.5 - x1 / b, y1 / h)]
-            w.h.vlak(P, ("", (1, 1, 1)), uv=uv, laag=GLAS)
+            w.h.vlak(P, ("", (1, 1, 1)), uv=uv, laag=GLAS, par=BRANDT if licht else (0, 0))
 
-    def raam(w, c, z, b, h, kozijn, vorm="recht", diep=0.16, dag=None, roeden=(), breed=0.075):
+    def raam(w, c, z, b, h, kozijn, vorm="recht", diep=0.16, dag=None, roeden=(), breed=0.075, licht=False):
         """een raam in een echt gat, met het kozijn als balkjes. roeden: ('h', hoogte) of ('v', plek, van, tot) als deel van de maat"""
         R = ring(c, z, b, h, vorm)
         w.gaten.append(R)
         if diep:
             w.dag(R, 0, -diep, dag or kozijn)
-        w.glas(c, z, b, h, vorm, -diep)
+        w.glas(c, z, b, h, vorm, -diep, licht)
         w.lat(R, breed, -diep, kozijn, dicht=True, dik=0.05)
         for q in roeden:
             if q[0] == "h":
@@ -494,7 +495,9 @@ def licht(k, cel=0.25, ver=9.0, richtingen=44):
         for d in D:
             r = x * d[0] + y * d[1] + N * d[2]
             vrij, dicht = np.ones(len(V), bool), np.zeros(len(V))
-            los = np.zeros(len(V), bool)  # het punt zelf zit vaak nog in het blokje van de muur: pas tellen als de straal daaruit is
+            los = np.zeros(
+                len(V), bool
+            )  # het punt zelf zit vaak nog in het blokje van de muur: pas tellen als de straal daaruit is
             for t in np.arange(0, ver, cel * 0.8):
                 c = ((S + r * t - laag) / cel).astype(int)
                 in_ = ((c >= 0) & (c < maat)).all(1) & vrij

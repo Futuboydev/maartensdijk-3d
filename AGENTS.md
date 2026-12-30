@@ -54,6 +54,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `winkelruit.js`             | Wat je door een winkelruit ziet, per beeldpunt berekend: schappen, toonbank en etalage                             |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
+| `landhuis.js`               | De landhuizen Eyckenstein en Rustenhoven laden, en hoe hoog je staat op het bordes en de veranda                   |
 | `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
@@ -283,6 +284,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`           |
 | `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`               |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                    |
+| `landhuis.py`                        | Zet de landhuizen, het koetshuis en hun tuin in `landhuis.bin`: na `buiten.py`                  |
+| `eyckenstein.py`, `rustenhoven.py`   | De vorm van die huizen, met alle maten                                                          |
+| `landgoed.py`                        | De lanen, het gras, de heggen en de bomen daar; voor `tuin.py`, `wegsoort.py` en `buiten.py`    |
+| `bouwstenen.py`                      | Gereedschap om een gebouw helemaal uit te tekenen: lijsten, zuilen, luiken, ramen met diepte    |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)               |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                          |
 | `mensen.py`                          | Wandelaars en een hond, in losse delen; ook scikit-image nodig                                  |
@@ -325,7 +330,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`,
-`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 Panelen op donkere daken ziet hij niet. Die zijn met de hand van de luchtfoto gehaald en staan in `bronnen/zonnepanelen.json`,
@@ -404,6 +409,8 @@ Een huis aanpassen gaat zo:
   `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
 - `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
   telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.
+- `node test/landhuizen.mjs` loopt van de Dorpsweg naar de deuren van Eyckenstein en Rustenhoven, en kijkt of je nergens dwars
+  doorheen loopt. Met `beeld` erachter komen er beelden in `werk/landhuis_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
 - `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`

@@ -48,8 +48,19 @@ def kegel(h, r, u, v, breed, hoog):
 def perk(h, r):
     """rond rozenperk met een lage buxusheg eromheen"""
     (x, y), m = (0, 0), landgoed.PERKMAAT
-    h.draai((x, y), [(m + 0.16, 0), (m + 0.17, 0.26), (m + 0.12, 0.37), (m - 0.12, 0.38), (m - 0.17, 0.27), (m - 0.16, 0.05)], BUXUS, 44)
-    h.vlak([(x + (m - 0.1) * math.cos(a), y + (m - 0.1) * math.sin(a), 0.06) for a in [i * math.pi / 12 for i in range(24)]], ("aarde", (0.85, 0.8, 0.78)))
+    h.draai(
+        (x, y),
+        [(m + 0.16, 0), (m + 0.17, 0.26), (m + 0.12, 0.37), (m - 0.12, 0.38), (m - 0.17, 0.27), (m - 0.16, 0.05)],
+        BUXUS,
+        44,
+    )
+    h.vlak(
+        [
+            (x + (m - 0.1) * math.cos(a), y + (m - 0.1) * math.sin(a), 0.06)
+            for a in [i * math.pi / 12 for i in range(24)]
+        ],
+        ("aarde", (0.85, 0.8, 0.78)),
+    )
     rood, roze = ("verf", (0.72, 0.03, 0.05)), ("verf", (1.05, 0.42, 0.45))
     for straal, n in ((2.95, 20), (2.05, 13), (1.15, 7), (0.0, 1)):
         for i in range(n):
@@ -61,7 +72,12 @@ def perk(h, r):
 def pijler(h, p):
     """gemetselde pijler met een natuurstenen dekplaat en een bol"""
     x, y = p
-    for d, z0, z1, s in ((0.36, 0, 0.3, NATUUR), (0.3, 0.3, 1.95, STEEN), (0.38, 1.95, 2.03, NATUUR), (0.42, 2.03, 2.12, NATUUR)):
+    for d, z0, z1, s in (
+        (0.36, 0, 0.3, NATUUR),
+        (0.3, 0.3, 1.95, STEEN),
+        (0.38, 1.95, 2.03, NATUUR),
+        (0.42, 2.03, 2.12, NATUUR),
+    ):
         h.doos((x - d, x + d), (y - d, y + d), (z0, z1), s, "o" if z0 == 0 else "")
     h.draai(p, [(0.42 * 1.35, 2.12), (0.12, 2.3), (0.1, 2.36)], NATUUR, 4, math.pi / 4, math.pi * 2.25, glad=False)
     h.bol((x, y, 2.52), 0.2, NATUUR, 14, 9)
@@ -121,7 +137,19 @@ def lavendel(h):
         n = round((b - a) / 0.36)
         for i in range(n):
             u = a + (b - a) * (i + r.uniform(0.3, 0.7)) / n
-            pol(h, r, u, -8.02 + r.uniform(-0.07, 0.07), r.uniform(0.21, 0.28), r.uniform(0.27, 0.36), blad, bloem, 20, 0.014, True)
+            pol(
+                h,
+                r,
+                u,
+                -8.02 + r.uniform(-0.07, 0.07),
+                r.uniform(0.21, 0.28),
+                r.uniform(0.27, 0.36),
+                blad,
+                bloem,
+                20,
+                0.014,
+                True,
+            )
 
 
 if __name__ == "__main__":

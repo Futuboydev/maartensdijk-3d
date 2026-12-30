@@ -63,7 +63,9 @@ LANEN = dict(
 )
 # hier ligt gras: de stukjes tegel en aarde die de luchtfoto daar gaf, waren grind of schaduw
 GAZON = [
-    Polygon([(852, 196), (945, 205), (1001, 180), (1012, 188), (1032, 200), (1033, 224), (975, 240), (962, 262), (880, 264)]),
+    Polygon(
+        [(852, 196), (945, 205), (1001, 180), (1012, 188), (1032, 200), (1033, 224), (975, 240), (962, 262), (880, 264)]
+    ),
     Polygon([(716, 192), (762, 206), (766, 252), (728, 262), (704, 228), (706, 210)]),
 ]
 VOORTUIN = Polygon([(721.5, 186), (747, 195.5), (749, 215), (744, 221), (723, 221), (720, 206)])
@@ -78,8 +80,23 @@ HEGGEN = [
     )
 ]
 # bomen die er niet staan: waar ze stonden, en tot hoe ver daaromheen
-WEG = [(924, 236, 3), (929.5, 232, 3), (736.5, 196.5, 2.5), (742.2, 195.8, 2.5), (728.5, 193.5, 2.5), (726.5, 212.5, 2.5), (726.5, 229.5, 2.5)]
-TAXUS = [(727.0, 196.6), (735.2, 196.6), (737.8, 203.4), (724.4, 205.6), (*RUST((-6.6, -19.2))[0],), (*RUST((8.9, -19.2))[0],)]  # kegels
+WEG = [
+    (924, 236, 3),
+    (929.5, 232, 3),
+    (736.5, 196.5, 2.5),
+    (742.2, 195.8, 2.5),
+    (728.5, 193.5, 2.5),
+    (726.5, 212.5, 2.5),
+    (726.5, 229.5, 2.5),
+]
+TAXUS = [
+    (727.0, 196.6),
+    (735.2, 196.6),
+    (737.8, 203.4),
+    (724.4, 205.6),
+    (*RUST((-6.6, -19.2))[0],),
+    (*RUST((8.9, -19.2))[0],),
+]  # kegels
 BOCHT = 2.2  # straal van de bocht waar twee lanen samenkomen
 RUIM = 1.6  # zo ver staat een boom op zijn minst naast een laan
 
@@ -134,7 +151,13 @@ def teken(m, vlak, west, noord, fijn, nr):
     """een vlak met gaten op een kaart met fijn beeldpunten per meter"""
     for p in getattr(vlak, "geoms", [vlak]):
         R = [np.array(r.coords) for r in (p.exterior, *p.interiors)]
-        cv2.fillPoly(m, [np.round(((r - (west, noord)) * (fijn, -fijn) - 0.5) * 16).astype(np.int32) for r in R], nr, cv2.LINE_8, 4)
+        cv2.fillPoly(
+            m,
+            [np.round(((r - (west, noord)) * (fijn, -fijn) - 0.5) * 16).astype(np.int32) for r in R],
+            nr,
+            cv2.LINE_8,
+            4,
+        )
 
 
 def wegen(m, west, noord, fijn, laag):
@@ -149,7 +172,9 @@ def grond(m, west, noord, terrein):
     g = np.zeros_like(m)
     for v in GAZON:
         teken(g, v, west, noord, 1, 1)
-    vol = [terrein[n] for n in ("aarde", "tegels", "klinkers_rood", "klinkers_grijs", "grind", "asfalt", "beton", "zand")]
+    vol = [
+        terrein[n] for n in ("aarde", "tegels", "klinkers_rood", "klinkers_grijs", "grind", "asfalt", "beton", "zand")
+    ]
     m = np.where((g > 0) & np.isin(m, vol), terrein["gras"], m)
     p = np.zeros_like(m)
     teken(p, Point(PERK).buffer(PERKMAAT), west, noord, 1, 1)
@@ -189,7 +214,9 @@ def lopen(vast, west, noord, fijn):
         lijn(*EYCK((2.9 + k * 4.85, -11.7), (2.9 + k * 4.85, -7.5)))
         vlak(EYCK((2.9 + k * 2.3, -12.5), (2.9 + k * 4.8, -12.5), (2.9 + k * 4.8, -11.8), (2.9 + k * 2.3, -11.8)), 1)
         rond(EYCK((2.9 + k * 2.4, -12.95))[0], 0.3)
-        vlak(RUST((0.72 + k * 1.2, -15.5), (0.72 + k * 1.7, -15.5), (0.72 + k * 1.7, -14.2), (0.72 + k * 1.2, -14.2)), 1)
+        vlak(
+            RUST((0.72 + k * 1.2, -15.5), (0.72 + k * 1.7, -15.5), (0.72 + k * 1.7, -14.2), (0.72 + k * 1.2, -14.2)), 1
+        )
     vlak(RUST((-6.7, 11.8), (8.3, 11.8), (8.3, 16.3), (-6.7, 16.3)), 0)
     for i in range(7):
         rond(RUST((-6.55 + 14.7 * i / 6, 15.75))[0], 0.28)
@@ -232,6 +259,10 @@ def treden():
     vlak(RUST, (0.72, -15.15), (0.72, -14.1), 1.15, 0.33, 0.33)
     vlak(RUST, (0.8, 16.85), (0.8, 16.15), 2.6, 0, 0.3)
     vlak(RUST, (0.8, 16.15), (0.8, 11.4), 7.7, 0.3, 0.3)
+    # langs de rest van de veranda is het een hoge stap: ook daar ga je niet met een sprong omhoog
+    vlak(RUST, (0.8, 16.55), (0.8, 16.15), 7.7, 0, 0.3)
+    vlak(RUST, (8.9, 13.8), (8.5, 13.8), 2.4, 0, 0.3)
+    vlak(RUST, (-7.3, 13.8), (-6.9, 13.8), 2.4, 0, 0.3)
     vlak(RUST, (-6.8, -1.4), (-6.35, -1.4), 1.2, 0, 0.3)
     vlak(RUST, (-6.35, -1.4), (-5.4, -1.4), 1.0, 0.3, 0.3)
     return uit
