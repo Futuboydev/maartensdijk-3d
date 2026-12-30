@@ -61,7 +61,8 @@ export class Noord {
   wegen() {
     const W = this.M.wegennet;
     if (!W || !this.net) return;
-    const n = W.wegen.length;
+    /** het nummer van de eerste weg van dit land in het wegennet */
+    const n = (this.begin = W.wegen.length);
     W.erbij(this.net);
     this.M.strepen?.erbij(W, W.wegen.slice(n));
     this.M.wegErbij?.(W);

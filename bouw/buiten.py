@@ -51,10 +51,10 @@ BLAD = (0.056, 0.112, 0.012)  # van een heg, zoals in lagen.json
 HOUT = ((0.050, 0.062, 0.046), (0.075, 0.058, 0.044), (0.040, 0.042, 0.044), (0.16, 0.17, 0.155))
 
 
-def zet(west, noord):
-    """een ander vak van dezelfde maat, voor noord.py"""
-    global WEST, NOORD, MIDDEN
-    WEST, NOORD, MIDDEN = west, noord, (west + MAAT // 2, noord - MAAT // 2)
+def zet(west, noord, maat=BIN[2]):
+    """een ander vak, voor noord.py en kernland.py"""
+    global WEST, NOORD, MAAT, MIDDEN
+    WEST, NOORD, MAAT, MIDDEN = west, noord, maat, (west + maat // 2, noord - maat // 2)
 
 
 def haal():

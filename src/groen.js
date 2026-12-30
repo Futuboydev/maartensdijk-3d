@@ -1520,6 +1520,9 @@ export class Groen {
   }
   maakGras() {
     this.gr = [];
+    // op het land van kernland.js krijgt het gras een ander plaatje dan de grond zelf
+    this.grond = {};
+    for (const n of ['tFotoN', 'tStofN', 'uFN', 'uNoord']) this.grond[n] = { value: this.U[n]?.value };
     for (const [L, n] of [
       [14, 7200],
       [42, 8800],
@@ -1550,9 +1553,14 @@ export class Groen {
       g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
       const o = new T.Mesh(
         g,
-        RUW(grasVert, grasFrag, this.eigen({ uVeld: { value: new T.Vector4(L, L > 20 ? 1.5 : 1, 0, 0) } }), {
-          side: T.DoubleSide,
-        }),
+        RUW(
+          grasVert,
+          grasFrag,
+          this.eigen({ uVeld: { value: new T.Vector4(L, L > 20 ? 1.5 : 1, 0, 0) }, ...this.grond }),
+          {
+            side: T.DoubleSide,
+          },
+        ),
       );
       o.frustumCulled = false;
       o.matrixAutoUpdate = false;

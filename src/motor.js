@@ -17,6 +17,7 @@ import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
 import { Bilt } from './bilt.js';
 import { Kernen } from './kernen.js';
+import { Kernland } from './kernland.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
@@ -498,6 +499,7 @@ export class Motor {
     this.noord = new Noord(this);
     if (this.buiten) this.bilt = new Bilt(this);
     if (this.buiten) this.kernen = new Kernen(this);
+    if (this.buiten) this.kernland = new Kernland(this);
     if (this.buiten)
       this.G.wild = (i, j) => {
         const land = this.buiten.op((i + 0.5) * VAK, (j + 0.5) * VAK);
@@ -897,6 +899,7 @@ export class Motor {
     this.noord?.tik(cam.position, this.verBlok);
     this.bilt?.tik(cam.position, this.verBlok);
     this.kernen?.tik(cam.position, this.verBlok);
+    this.kernland?.tik(cam.position, this.verBlok);
     this.dag.lampen(cam.position, this.D.lampen, this.eigen);
     this.tekenVoertuig();
     const l = this.laatst,

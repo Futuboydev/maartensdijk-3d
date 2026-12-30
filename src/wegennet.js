@@ -33,13 +33,27 @@ export class Wegennet {
     this.knoop = new Map();
     this.vakken = new Map();
     this.erbij(w);
+    /** zoveel namen en wegen had het eerste bestand; de andere tellen daarop door, in welke volgorde ze ook komen */
+    this.eerst = [this.namen.length, this.wegen.length];
   }
-  /** nog een stuk land erbij, zie bouw/noord.py; w.open = wegen die eerst doodliepen aan de rand: [nummer, richting] */
+  /**
+   * nog een stuk land erbij, zie bouw/noord.py en bouw/kernland.py
+   * w.open = wegen uit het eerste bestand die doodliepen aan de rand: [nummer, richting]; w.los = de namen beginnen bij 1
+   */
   erbij(w) {
     for (const [i, richting] of w.open || []) this.wegen[i].richting = richting;
     this.vergeet();
     const n = this.wegen.length,
-      nieuw = leesWegen(w).map((q, i) => ({ ...q, i: n + i, richting: w.wegen[i][6], straat: !!w.wegen[i][7] }));
+      [oud] = this.eerst || [0],
+      over = this.namen.length - (w.los ? 0 : oud),
+      naam = (k) => (k > (w.los ? 0 : oud) ? k + over : k),
+      nieuw = leesWegen(w).map((q, i) => ({
+        ...q,
+        naam: naam(q.naam),
+        i: n + i,
+        richting: w.wegen[i][6],
+        straat: !!w.wegen[i][7],
+      }));
     this.namen.push(...w.namen);
     this.wegen.push(...nieuw);
     for (const q of nieuw) {

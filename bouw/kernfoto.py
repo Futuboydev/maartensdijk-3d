@@ -11,6 +11,7 @@ elkaar. De naam is west_zuid van het vak, in meters vanaf het nulpunt van het do
 
 import functools
 import glob
+import gzip
 import json
 import os
 import struct
@@ -81,4 +82,27 @@ def kleur(x, y, naam="lente"):
         u = np.clip((x[k] - a) * f, 0, im.shape[1] - 1).astype(int)
         v = np.clip((b + VAK - y[k]) * f, 0, im.shape[0] - 1).astype(int)
         uit[k] = im[v, u, ::-1] / 255.0
+    return uit
+
+
+def soort(west, noord, maat):
+    """wat er op elke halve meter ligt, met de nummers van TERREIN in wegsoort.py; 0 waar de foto het niet zegt"""
+    n = maat * 2
+    uit = np.zeros((n, n), np.uint8)
+    hoek, s = min(bak("soort")), VAK * 2
+    x0 = hoek[0] + (west - hoek[0]) // VAK * VAK
+    y0 = hoek[1] + (noord - maat - hoek[1]) // VAK * VAK
+    for y in range(y0, noord, VAK):
+        for x in range(x0, west + maat, VAK):
+            b = bak("soort").get((x, y))
+            if b is None:
+                continue
+            q = np.frombuffer(gzip.decompress(b), np.uint8)
+            b = np.empty(q.size * 2, np.uint8)
+            b[::2], b[1::2] = q & 15, q >> 4
+            b = b.reshape(s, s)
+            i, j = (x - west) * 2, (noord - y - VAK) * 2
+            a, c, d, e = max(0, i), max(0, j), min(n, i + s), min(n, j + s)
+            if a < d and c < e:
+                uit[c:e, a:d] = b[c - j : e - j, a - i : d - i]
     return uit
