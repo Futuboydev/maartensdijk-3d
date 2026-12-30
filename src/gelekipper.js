@@ -65,6 +65,6 @@ export class GeleKipper extends Kipper {
     if (!this.zichtbaar) return [];
     const [x, z] = this.uit(1.7, 0),
       v = this.v || 0;
-    return [{ x, z, vx: -Math.sin(this.kijk) * v, vz: -Math.cos(this.kijk) * v, maat: [9, 2.7, 3.65] }];
+    return [{ x, z, vx: -Math.sin(this.kijk) * v, vz: -Math.cos(this.kijk) * v, maat: [9, 2.7, 4] }];
   }
 }

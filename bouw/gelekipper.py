@@ -1,5 +1,5 @@
 """Grote gele silagekipper op twee assen, voor de maïs en het gras. Maten naar een echte silagekipper van een fabrikant uit de
-buurt: 9 meter lang, 2,55 breed en 3,65 hoog, met 36 kuub in de bak. Zonder naam, logo en kenteken.
+buurt: 9 meter lang, 2,55 breed en met de verhoogde bak 4 meter hoog, het hoogste dat op de weg mag. Zonder naam, logo en kenteken.
 
 python bouw/gelekipper.py          maakt public/data/gelekipper.bin en gelekipper.json
 
@@ -14,13 +14,13 @@ RK, BK, YK = 0.75, 0.34, 0.975  # wiel: straal, halve breedte, plek opzij
 AS = 0.91  # de assen liggen zover voor en achter het midden
 DISSEL = 6.19  # oog van de dissel
 X0, X1, Y1 = -2.72, 4.62, 1.275  # bak: achter, voor (onderaan), halve breedte
-Z0, Z1, Z2 = 1.62, 3.27, 3.64  # vloer, onderkant van de bovenrand, bovenkant
+Z0, Z1, Z2 = 1.62, 3.62, 4.00  # vloer, onderkant van de bovenrand, bovenkant
 SCHUIN = 0.60  # zoveel steekt de voorwand bovenaan verder naar voren
 KIEP = [-2.42, 1.44]  # hierom draait de bak
 KLEP = [X0 + 0.02, Z2 - 0.04]  # en hieraan hangt de klep
 D = "kipper"
 # de zijwand van onder naar boven: onderin loopt hij taps toe, daarboven staat hij bijna recht
-ZIJ = [(0.98, Z0 - 0.10), (1.075, Z0 + 0.12), (1.165, Z0 + 0.52), (1.195, Z0 + 0.95), (1.205, Z1)]
+ZIJ = [(0.98, Z0 - 0.10), (1.075, Z0 + 0.12), (1.165, Z0 + 0.62), (1.195, Z0 + 1.20), (1.205, Z1)]
 
 
 def neus(z):
@@ -133,14 +133,14 @@ def bak(M):
         (X0 + 0.55, 1.255, Z1 - 0.10),
         (X0 + 0.32, 1.27, Z1 - 0.18),
     ]
-    pijp(M, "bak", kromme(P + [(X0 + 0.30, 1.275, 2.5), (X0 + 0.30, 1.18, Z0 + 0.05)], 4), 0.011, "rubber", 5, True)
+    pijp(M, "bak", kromme(P + [(X0 + 0.30, 1.275, 2.7), (X0 + 0.30, 1.18, Z0 + 0.05)], 4), 0.011, "rubber", 5, True)
 
 
 def voorwand(M):
     """schuin naar voren, onderin dicht en daarboven een groot kijkrooster, met een ladder ervoor"""
     laag, hoog = Z0 + 0.62, Z2 - 0.17
     y = lambda z: np.interp(z, [p[1] for p in ZIJ], [p[0] for p in ZIJ])
-    P = [Z0 - 0.10, Z0 + 0.12, Z0 + 0.52, laag]
+    P = [Z0 - 0.10, Z0 + 0.12, Z0 + 0.40, laag]
     for a, b in zip(P[:-1], P[1:]):
         V = [(neus(a), -y(a), a), (neus(a), y(a), a), (neus(b), y(b), b), (neus(b), -y(b), b)]
         vlakje(M, "bak", V, "lak", 0.86, True, False, (9, 0, a))

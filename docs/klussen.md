@@ -580,7 +580,7 @@ opzoeken, dan bouwen.
   zelf op de kopakker en wacht op zijn plek tot de kipper terug is. Bestanden: `src/maiswerk.js`, `src/maisveld.js`. Test:
   `test/mais.mjs`.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Een echte VGM-kipper.** Opnieuw gebouwd naar de maten en foto's van de fabrikant:
-  9 meter lang, 36 kuub, schuine voorwand met kijkrooster, pendeltandem, brede banden en een klep die hydraulisch omhoog zwaait.
+  9 meter lang, 4 meter hoog, schuine voorwand met kijkrooster, pendeltandem, brede banden en een klep die hydraulisch omhoog zwaait.
   Zonder logo, zie Beslissen: echte merken op de machines. Bestanden: `bouw/gelekipper.py`, `src/gelekipper.js`.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Een groot maïsland.** 18 bij 75 meter achter het hooiland, goed voor vijf volle kippers.
   Wat gehakseld is blijft weg tot de hele akker klaar is. In het echt is dit stuk grasland. Bestanden: `src/maisplek.js`,
