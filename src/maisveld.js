@@ -12,12 +12,14 @@ export class Maisveld {
     this.n = Math.round(MAIS.breed / RIJ);
     this.m = Math.round(MAIS.lang / PLANT);
     this.vak = new Uint8Array(this.n * this.m);
+    this.ronde = -1; // hoe vaak er al nieuwe maïs stond
     this.nieuw();
   }
   /** overal staat weer hoge maïs */
   nieuw() {
     this.vak.fill(1);
     this.over = this.vak.length;
+    this.ronde++;
     this.vuil = true;
   }
   /** het laatste randje mag weg, dan is de akker klaar */
@@ -25,6 +27,32 @@ export class Maisveld {
     this.vak.fill(0);
     this.over = 0;
     this.vuil = true;
+  }
+  /** de hele akker voor de anderen in de kamer: [ronde, een bit per vakje] */
+  tekst() {
+    const B = new Uint8Array(Math.ceil(this.vak.length / 8));
+    this.vak.forEach((a, i) => (B[i >> 3] |= a << (i & 7)));
+    return [this.ronde, btoa(String.fromCharCode(...B))];
+  }
+  /** de akker van een ander erbij: wat ergens weg is blijft weg, en een latere ronde is nieuwe maïs */
+  voeg(ronde, tekst) {
+    if (ronde < this.ronde) return;
+    let s;
+    try {
+      s = atob(tekst);
+    } catch {
+      return;
+    }
+    if (s.length !== Math.ceil(this.vak.length / 8)) return;
+    const nieuw = ronde > this.ronde;
+    this.ronde = ronde;
+    let over = 0;
+    for (let i = 0; i < this.vak.length; i++) {
+      const staat = (s.charCodeAt(i >> 3) >> (i & 7)) & 1;
+      over += this.vak[i] = nieuw ? staat : this.vak[i] & staat;
+    }
+    if (nieuw || over !== this.over) this.vuil = true;
+    this.over = over;
   }
   /** deel dat al gehakseld is, 0 tot 1 */
   get deel() {
