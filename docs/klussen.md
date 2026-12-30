@@ -29,13 +29,14 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 30-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
   Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie
   dorpen. Bekeken in Street View en in woorden opgeschreven in `docs/waarnemingen.md`. Land tot aan de gemeentegrens met sloten, heggen,
-  bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, twee kerken, twee molens, twee forten en
+  bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
 - `Nieuw` **Gemeente De Bilt: wat nog ontbreekt.** De spoorlijn van Utrecht over Bilthoven naar Den Dolder ligt er nog niet, je ziet er
-  alleen de luchtfoto. De tweede kerk van Westbroek, de kerk van Groenekan en de twee brandweerkazernes hebben een gewone gevel. In
-  de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto gelezen. Langs de straten
-  van de nieuwe dorpen staan alleen auto's op parkeervakken.
+  alleen de luchtfoto. In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
+  gelezen. Langs de straten van de nieuwe dorpen staan alleen auto's op parkeervakken. De smalle sloten rond Maartensdijk zelf zijn van
+  dichtbij niet meer dan een donkere streep. In het nieuwe land zijn ze een halve meter breder getekend, dan zie je het water. Dat kan in
+  `vlakken()` van `bouw/buiten.py` ook.
 
 - `Aan het werk` (Codex, branch `codex/koffievisite`, sinds 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Houd voor iedere medespeler een eigen plek aan tafel als anderen komen of gaan. Laat kopje, gebak en vork meebewegen bij een slok of hap. Alleen het koffiehuis en de koffieproef.
 

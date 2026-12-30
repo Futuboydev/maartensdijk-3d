@@ -9,7 +9,7 @@ NAAM = {  # soort in TOP10NL -> hoe gevel.py en groot.py het noemen
     "fort": "fort",
     "manege": "stal",
     "school": "zaal",
-    "brandweerkazerne": "hal",
+    "brandweerkazerne": "brandweer",  # met een eigen gevel, zie uitruk() in kernbouw.py
     "gemaal": "schuur",
     "transformatorstation": "schuur",
     "pompstation": "hal",
@@ -57,4 +57,4 @@ def _steil(p):
 
 def eigen(p):
     """dit gebouw heeft een eigen functie en krijgt geen gewone gevel"""
-    return p.s in ("molen", "fort", "bunker", "kerk", "toren", "kas, warenhuis", "tank")
+    return p.s in ("molen", "fort", "bunker", "kerk", "toren", "kas, warenhuis", "tank", "brandweer")

@@ -260,6 +260,8 @@ LOSK = {
     (-1455, -4226): BO(ST, DP, nb=3),
     (-1106, -3190): RV(ST, GR, koz=A_, ro="schuif", maat=(1.0, 1.7), nb=5, dp=0.4, dk="zwart", kp=[(0.3, 1.3, 3.2, "slaap"), (0.8, 1.3, 3.2, "slaap")], **kw()),
     (-832, -3289): RV(ST, DP, top_hout=R("wit"), luik=R("zwart"), ro="roede", nb=4, dk="zwart"),
+    # het witte landhuis in het park
+    (-2098, -3887): RV(ST, GR, koz=WIT, ro="slaap3", maat=(1.5, 1.9), zs=0.7, nb=5, dp=0.5, dk="wit", nt=5, rt="slaap3", mt=(1.4, 1.5), rb="slaap", schoor=2),
     # Copijnlaan
     (-2553, -4028): RV(GS, DP, koz=Z_, goot=Z_, ro="een2", maat=(0.9, 2.3), zs=0.1, nb=4, dp=0.7, dk="zwart", schoor=0),
     (-2541, -3994): RV(S2, GR, ro="slaap3", maat=(2.0, 1.5)),

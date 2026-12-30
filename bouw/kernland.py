@@ -547,7 +547,7 @@ def maak_vak(i, j, bekend):
     for p, t, c in bij("bgt_onbegroeidterreindeel", v.om):
         if p[0] == "erf":
             buiten.teken(erf, t, c, 2)
-    D.heg += kerntuin.heggen(v, erf, v.richting(), D.heg)
+    D.heg += kerntuin.heggen(v, erf, v.richting(), D.heg, terrein)
     lente = kernfoto.beeld("lente", west, noord, B, 1)
     zomer = kernfoto.beeld("zomer", west, noord, B, 1)
     oud = kernnaad.oud(west, noord, B)

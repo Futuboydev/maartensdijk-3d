@@ -210,7 +210,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snelwegverkeer.js`         | Rijgedrag op de A27: afstand houden, inhalen en afslaan; weet niets van beeld                                      |
 | `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij                          |
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
-| `trein.js`                  | Treinen en de overwegen: Dorpsweg en Hollandsche Rading                                                            |
+| `trein.js`                  | Treinen en de overwegen: Dorpsweg, Hollandsche Rading en Groenekan                                                 |
 | `halte.js`                  | De stoptrein stopt bij het station: remmen, deuren, reizigers erin en eruit; geen beeld                            |
 | `coupe.js`                  | Het rijtuig van binnen: banken, ramen, deuren en zon door het raam                                                 |
 | `reizigers.js`              | De andere reizigers in het rijtuig                                                                                 |

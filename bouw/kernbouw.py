@@ -310,6 +310,56 @@ def groenekan():
     windvaan(S.o, 16.6, 1.7, False)
 
 
+# --- de andere kerken en de brandweer ---
+def zaalkerk(p):
+    """hoge smalle ramen in de muren en drie naast elkaar in een topgevel; de deur zit midden in de voorgevel"""
+    G = [g for g in p.G if g.L > 2.6]
+    dwars = np.array([-p.front[1], p.front[0]])
+    voor = min((g for g in G if g.n @ p.front > 0.7), key=lambda g: abs((g.m - p.c) @ dwars), default=None)
+    for g in G:
+        c = g.L / 2
+        if g is voor and p.opp > 200:
+            w = min(1.7, g.L - 1)
+            raam(g, "deur_hout", c - w / 2, 0.12, w, min(2.5, g.zmin - 0.2), WIT, None)
+            kist(g, c - w / 2 - 0.3, c + w / 2 + 0.3, 0, 0.12, 1.1, "tegels", (0.9, 0.9, 0.9))
+            plek = [x for x in (c - 2.6, c + 2.6, c - 5.2, c + 5.2) if 1 < x < g.L - 1]
+        elif g.zmax - g.zmin > 1.8 and g.L > 6:
+            plek = [c - 1.9, c, c + 1.9]
+        else:
+            n = max(1, int(g.L // 2.7))
+            plek = [(i + 0.5) * g.L / n for i in range(n)]
+        for x in plek:
+            h = min(ztop(g, x - 0.5, x + 0.5) - 2.1, 4.4)
+            if h > 0.8:
+                raam(g, "kerk", x - 0.42, 1.3, 0.84, h, (0.86, 0.85, 0.82))
+
+
+def uitruk(p, kleur):
+    """een brandweerkazerne: brede roldeuren naar de straat, en een deur met een raam ernaast"""
+    G = [g for g in p.G if g.L > 3.4]
+    voor = max((g for g in G if g.n @ p.front > 0.7), key=lambda g: g.L, default=None)
+    for g in G:
+        if g is not voor:
+            for i in range(int(g.L // 4)):
+                raam(g, "klein", (i + 0.5) * g.L / (g.L // 4) - 0.6, 1.9, 1.2, 0.7, (0.3, 0.3, 0.3))
+            continue
+        n = max(1, min(3, int((g.L - 2.4) // 4.4)))
+        h = min(3.7, ztop(g, 0.5, g.L - 0.5) - 0.5)
+        for i in range(n):
+            a = 0.6 + i * 4.4
+            b = min(a + 3.8, g.L - 0.4)
+            for k, z in enumerate(np.arange(0.06, h - 0.3, h / 7)):  # de panelen van de deur
+                kist(g, a, b, z, z + h / 7 - 0.03, 0.04, "verf", kleur, f="tnswe")
+            kist(g, a - 0.14, a, 0, h + 0.14, 0.07, "verf", (0.88, 0.88, 0.86), f="tnew")
+            kist(g, b, b + 0.14, 0, h + 0.14, 0.07, "verf", (0.88, 0.88, 0.86), f="tnew")
+            kist(g, a - 0.14, b + 0.14, h, h + 0.16, 0.07, "verf", (0.88, 0.88, 0.86), f="tnewb")
+        over = 0.6 + n * 4.4
+        if g.L - over > 1.2:
+            raam(g, "deur70", over, 0.1, 1.0, 2.2, WIT, None)
+        for x in np.arange(over + 2.4, g.L - 1.9, 3.1):
+            raam(g, "een2", x, 0.95, 1.7, 1.5, WIT)
+
+
 # --- molens ---
 def ring(c, r, z, n=8, draai=0.0):
     return [(c[0] + r * math.cos(a), c[1] + r * math.sin(a), z) for a in np.arange(n) * 2 * math.pi / n + draai]
@@ -689,6 +739,11 @@ def maak():
         and kernbron.kern(*v.centroid.coords[0]) == KERN
         and kernbron.land().buffer(5).contains(v.centroid)
     )
+    for p in PN:
+        if p.s == "kerk":
+            zaalkerk(p)
+        elif p.s == "brandweer":
+            uitruk(p, (0.62, 0.035, 0.025) if KERN == "groenekan" else (0.92, 0.92, 0.90))
     n = [0, 0]
     for v in kernbron.omtrekken("fort"):
         if hier(v):

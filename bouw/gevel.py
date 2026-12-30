@@ -449,7 +449,7 @@ def gevelvul(p):
         g.d = getattr(g, "d", voorkant(g.m, g.n))
         c = g.n @ p.front
         t = ztop(g, 0.2, g.L - 0.2) if g.L > 0.6 else g.zmax
-        if p.s in ("kerk", "toren", "Sint-Maartenskerk", "Ontmoetingskerk"):
+        if p.s in ("kerk", "toren", "Sint-Maartenskerk", "Ontmoetingskerk", "brandweer"):
             continue
         if p.s == "schuur":
             if g.L > 2.2 and c > 0.7 and not p.deur:
