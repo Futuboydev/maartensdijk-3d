@@ -62,7 +62,7 @@ jobs:
             tests: node test/terrein.mjs && node test/fiets.mjs && node test/boerderij.mjs && node test/landhuizen.mjs && node test/toren.mjs && node test/dorpsweg.mjs && node test/koffie.mjs && node test/schuur.mjs
           - naam: Landbouw en samen balen
             bestand: landbouw
-            tests: node test/balen.mjs && VORM=groot node test/balen.mjs && node test/maaien.mjs && node test/harken.mjs && node test/persen.mjs && node test/kiepen.mjs && node test/erf.mjs && node test/samenbalen.mjs
+            tests: node test/balen.mjs && VORM=groot node test/balen.mjs && node test/maaien.mjs && node test/harken.mjs && node test/persen.mjs && node test/kiepen.mjs && node test/gier.mjs && node test/erf.mjs && node test/samenbalen.mjs
           - naam: Wandelen en obstakels
             bestand: obstakels
             tests: node test/mensen.mjs && node test/sprong.mjs && node test/rotonde.mjs && node test/soepelrace.mjs

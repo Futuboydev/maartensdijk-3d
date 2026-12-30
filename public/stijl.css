@@ -620,6 +620,12 @@ button {
 #erfvak[hidden] {
   display: none;
 }
+/* onder het missiekaartje, want met zeven machines is de rij breder dan de ruimte ernaast */
+@media (pointer: fine) {
+  body:has(#missie:not([hidden])) #erfvak {
+    top: calc(var(--rij2) + 142px);
+  }
+}
 #erfvak button {
   position: relative;
   display: grid;
@@ -671,29 +677,34 @@ button {
     display: none;
   }
 }
+/* op een smal scherm twee rijen van vier, zonder de tellers */
 @media (max-width: 560px) {
+  #erfvak {
+    flex-wrap: wrap;
+    width: calc(100vw - 20px);
+  }
   #erfvak button {
-    width: 16vw;
-    font-size: 12px;
+    flex: 1 0 calc(25% - 1px);
+    font-size: 13px;
   }
   #erfvak small {
-    font-size: 12px;
+    display: none;
   }
 }
-/* liggend op de telefoon: links, naast de balk met voertuigen */
+/* liggend op de telefoon: onder het missiekaartje, tot aan de knop Uitstappen, en zonder de tellers */
 @media (max-height: 560px) and (pointer: coarse) {
   #erfvak {
-    top: calc(max(16px, env(safe-area-inset-top)) + 54px);
+    top: calc(max(16px, env(safe-area-inset-top)) + 68px);
     left: var(--rand);
     transform: none;
   }
   #erfvak button {
-    width: clamp(56px, (100vw - 370px) / 6, 88px);
+    width: clamp(62px, (100vw - 2 * var(--rand) - 104px) / 7, 92px);
     padding: 5px 2px 4px;
-    font-size: 12px;
+    font-size: 12.5px;
   }
   #erfvak small {
-    font-size: 11.5px;
+    display: none;
   }
 }
 /* de melding komt onder de knoppen van het erf, en staand schuiven die onder het straatnaambord */

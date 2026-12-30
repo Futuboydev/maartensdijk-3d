@@ -1,5 +1,7 @@
 import { Hakselaar } from '../src/hakselaar.js';
 import { GeleKipper } from '../src/gelekipper.js';
+import { Gierland } from '../src/gierland.js';
+import { Giertank } from '../src/giertank.js';
 import { Maaier } from '../src/maaier.js';
 import { Hark } from '../src/hark.js';
 import { Pers } from '../src/pers.js';
@@ -14,6 +16,7 @@ export const werktuigen = [
   ['Kipper', 'trekker', Kipper],
   ['Maïshakselaar', 'hakselaar', Hakselaar, 16, 2],
   ['Gele kipper', 'gelekipper', GeleKipper, 12, 1.8],
+  ['Giertank met zodenbemester', 'giertank', Giertank, 12, 1.4],
 ].map(([naam, model, Soort, afstand = 8, doel = 1]) => ({ naam, model, Soort, afstand, doel, soort: 'werktuig' }));
 
 export function toonbank(M) {
@@ -30,13 +33,17 @@ export function toonbank(M) {
       if (!voorraad.has(item)) {
         const [model, trekker] = await Promise.all([
           laadModel(M.L, item.model),
-          item.Soort === Hakselaar || item.Soort === GeleKipper ? null : laadModel(M.L, 'trekker'),
+          item.Soort === Hakselaar || item.Soort === GeleKipper || item.Soort === Giertank
+            ? null
+            : laadModel(M.L, 'trekker'),
         ]);
         const nieuw = trekker
           ? new item.Soort(M, model, trekker, M.weiland)
           : item.Soort === Hakselaar
             ? new Hakselaar(M, model)
-            : new GeleKipper(M, model, M.weiland);
+            : item.Soort === Giertank
+              ? new Giertank(M, model, model, new Gierland(), {})
+              : new GeleKipper(M, model, M.weiland);
         M.leven.push(nieuw);
         voorraad.set(item, nieuw);
       }
@@ -93,7 +100,8 @@ export function toonbank(M) {
         w.draai = tijd * 6;
         if (w.soort === 'pers') w.klep = stand;
         if (w instanceof Kipper) w.kiep = 0.84 * stand;
-        if (w.soort === 'maaier' || w.soort === 'hark') {
+        if (w instanceof Giertank) w.vol = stand;
+        if (['maaier', 'hark', 'giertank'].includes(w.soort)) {
           w.zetOpzij(stand);
           w.laag = stand;
         }

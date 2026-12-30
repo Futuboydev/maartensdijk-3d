@@ -20,8 +20,8 @@ const M = dorp();
   assert.ok(Math.hypot(p.x - START[0], -p.y - START[1]) < 1, 'de plek op de kaart klopt niet met het erf: ' + START);
   // tellers: alleen erbij, en onzin uit de opslag telt niet
   const E = new Erf({ balen: 3, pers: 'x', maaier: -4 });
-  assert.deepEqual(E.gedaan, { balen: 3, kipper: 0, maaier: 0, hark: 0, pers: 0, gelekipper: 0 });
-  const nu = { balen: 6, kipper: 0, maaier: 10, hark: 0, pers: 0, gelekipper: 0 };
+  assert.deepEqual(E.gedaan, { balen: 3, kipper: 0, maaier: 0, hark: 0, pers: 0, gelekipper: 0, giertank: 0 });
+  const nu = { balen: 6, kipper: 0, maaier: 10, hark: 0, pers: 0, gelekipper: 0, giertank: 0 };
   assert.equal(E.tel(nu), false);
   assert.equal(E.tel({ ...nu, balen: 8 }), true);
   assert.equal(E.tel({ ...nu, balen: 0 }), false);
@@ -113,11 +113,23 @@ async function proef(vorm) {
     { width } = p.viewportSize();
   assert.ok(vak.x >= 0 && vak.x + vak.width <= width, 'de knoppen passen niet op het scherm');
   assert.equal(await p.textContent('#erfvak button:nth-child(6) b'), 'VGM-kipper');
+  const kaartje = await p.locator('#missie').boundingBox();
+  if (kaartje)
+    assert.ok(
+      vak.y >= kaartje.y + kaartje.height || vak.x >= kaartje.x + kaartje.width || vak.y + vak.height <= kaartje.y,
+      'de knoppen op het erf vallen over het missiekaartje',
+    );
+  assert.ok(
+    await p.evaluate(() =>
+      [...document.querySelectorAll('#erfvak button')].every((k) => k.scrollWidth <= k.clientWidth),
+    ),
+    'er valt een naam van een knop af',
+  );
   assert.ok(await p.evaluate(() => __md.BK.GK.W.zichtbaar && __md.BK.GK.W.vol === 0));
   await foto('begin');
   // elke machine erachter, meteen na elkaar, en er een stuk mee rijden
-  const soorten = ['balenwagen', 'kipper', 'maaier', 'hark', 'pers', 'gelekipper'];
-  for (const n of [0, 1, 2, 3, 4, 5, 2, 0]) {
+  const soorten = ['balenwagen', 'kipper', 'maaier', 'hark', 'pers', 'gelekipper', 'giertank'];
+  for (const n of [0, 1, 2, 3, 4, 5, 6, 2, 0]) {
     await kies(n);
     assert.deepEqual(await achter(), [soorten[n], true], `${vorm}: machine ${n + 1} komt er niet achter`);
     const r = await p.evaluate((n) => {

@@ -88,11 +88,11 @@ een geclaimde taak eruit:
 - `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
   zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
-- `Aan het werk` (Claude, branch `claude/giertank-af`, sinds 30-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim
-  (issue #369), door Leendert gevraagd op 30-12-2026. Hang de tank achter de trekker, vul hem bij de mestsilo met een zuigslang en breng
-  de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
-  balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
-  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, en een regel in `dev/werktuigen.js`.
+- `Afgerond` (Claude, 31-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim (issue #369). Kies op het erf de
+  zevende machine, vul de tank bij de standpijp van de mestsilo en breng de mest op de strook naast het hooiland in smalle sleuven in
+  de grond. Dat mag in de lente en de zomer, als het droog is. Wie met je meespeelt ziet de tank, maar niet je sleuven. Het geluid is
+  nog door niemand beluisterd, en op een echte telefoon is het niet geprobeerd. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
+  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, `dev/werktuigen.js`.
 - `Nieuw` **De werkplaats openen vanuit het spel op internet.** Wens
   van Wim (issue #367), door Leendert gevraagd op 30-12-2026. De bouw zet de werkplaats onder `dev/`, met een knop in het menu en een
   weg terug, ook als de site in een submap staat. Bestanden: `dev/index.html`, `dev/werkplaats.js`, `dev/punten.js`,
