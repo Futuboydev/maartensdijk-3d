@@ -205,6 +205,7 @@ een geclaimde taak eruit:
   de wisselknop of de controller; in Sandbox zijn alle uitvoeringen vrij. Bestaande missietellers tellen mee. De
   voertuigvariant is ook bij andere spelers zichtbaar.
   Vervolg in `codex/samen-maiskuil-20261230`: zichtbare VGM-kippers van andere spelers, gezamenlijke kuil en vrachtteller in de kamer (`src/samenmais.js`, `src/hooiploeg.js`, `test/samenland.mjs`). De extra trekkerbeloningen en synchronisatie van de hakselaar zelf blijven open.
+
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
   om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een
@@ -482,8 +483,7 @@ een geclaimde taak eruit:
   steen, dakkapellen, ronde kappen, dakvormen, brandweerkazerne, appartementen en hallen. Ook weg: een verzonnen extra raam bij
   377 huizen, de witte band tussen twee kleuren steen en losse bomen die bij de kroon van een straatboom horen. Wat er per
   straat te zien is, staat in [waarnemingen.md](waarnemingen.md). De plekken staan in `test/straatplekken.json`.
-  Wat nog moet: 1. de huizen uit commit `5ddda69` nakijken, die zijn na het bouwen nog niet met het straatbeeld vergeleken;
-  2. `npm test`, `MOB=1 node test/ui.mjs`, `python test/gevels.py`, `node test/driehoeken.mjs`, `voortuin`, `boerderij`,
+  Wat nog moet: 1. de huizen uit commit `5ddda69` nakijken, die zijn na het bouwen nog niet met het straatbeeld vergeleken; 2. `npm test`, `MOB=1 node test/ui.mjs`, `python test/gevels.py`, `node test/driehoeken.mjs`, `voortuin`, `boerderij`,
   `brandweer` en `winkelruit` draaien, dat is sinds deze wijzigingen nog niet gebeurd; 3. de vier plekken van de maatlat
   vergelijken en de driehoeken voor en na in de pull request zetten; 4. de nieuwste `main` ophalen en het dorp opnieuw bouwen.
   Nog niet goed: de smalle dakkapellen op het rieten huis aan de Dorpsweg bij de Bantamlaan. Winkels en het blauwe houten huis
@@ -635,6 +635,11 @@ opzoeken, dan bouwen.
   zaaien en zien groeien. Daarna sluit hakselen erop aan. Op een eigen akker, los van de maïsstrook van de hakselaar.
   Bestanden: `bouw/ploeg.py`, `src/akker*.js`, `src/ploeg*.js`, `src/zaaier.js`, `test/ploegen.mjs`, en een paar regels in
   `src/app.js` en `src/progressie.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/voorlader`, sinds 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Op het
+  erf kies je een trekker met een voorlader: twee armen voorop die omhoog en omlaag gaan en een balenklem die kantelt. Prik een baal
+  aan, til hem op en leg hem op een andere plek of op een stapel. Hij werkt met de losse balen die er al liggen. De balenmissies van Codex,
+  het voeren en het ploegen veranderen niet. Bestanden: `bouw/voorlader.py`, `src/voorlader.js`, `src/laadklus.js`,
+  `test/voorlader.mjs`, en een paar regels in `src/boer.js`, `src/balen.js`, `src/balenklus.js`, `src/erf.js` en `src/erfklus.js`.
 - `Nieuw` **Loonwerk.** Klussen aannemen bij boeren in de buurt en betaald krijgen per klus.
 - `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
