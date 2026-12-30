@@ -202,6 +202,41 @@ export const EN = {
   'De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.':
     'The field is finished. Drive away and new maize will be standing here later.',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
+  'De hakselaar rijdt terug naar zijn baan.': 'The harvester is driving back to its row.',
+  'In een kamer kun je nog niet wisselen.': 'You cannot switch yet while playing in a room.',
+  'Jij rijdt de hakselaar. Rijd de maïs in, je collega rijdt met de kipper naast je.':
+    'You are driving the harvester. Drive into the maize, your colleague drives the trailer alongside.',
+  'Jij rijdt de kipper. Je collega neemt de hakselaar over.':
+    'You are driving the trailer. Your colleague takes over the harvester.',
+  'Je collega heeft de kipper nodig. Wissel eerst naar de trekker.':
+    'Your colleague needs the trailer. Switch to the tractor first.',
+  'Druk op RB om in de hakselaar te stappen.': 'Press RB to get into the harvester.',
+  'Druk op E om in de hakselaar te stappen.': 'Press E to get into the harvester.',
+  'De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.':
+    'The field is finished! Drive off the land and new maize will grow.',
+  'Hakselen: {0}% van de akker klaar': 'Harvesting: {0}% of the field done',
+  'De kipper is vol. Je collega brengt de maïs naar de kuilplaat.':
+    'The trailer is full. Your colleague takes the maize to the silage pad.',
+  'Je collega lost de maïs op de kuilplaat.': 'Your colleague is unloading at the silage pad.',
+  'Je collega komt terug met de lege kipper.': 'Your colleague is coming back with the empty trailer.',
+  'Rijd naar de maïs op de kaart': 'Drive to the maize on the map',
+  'De bek is omhoog. Laat hem zakken met E / RB of de grote knop.':
+    'The header is raised. Lower it with E / RB or the big button.',
+  'Wacht even, de kipper komt naast je rijden': 'Wait a moment, the trailer is coming alongside',
+  'Rijd recht de maïs in': 'Drive straight into the maize',
+  'Zelf hakselen? Wissel met Q / LB of de knop met de pijlen.':
+    'Want to harvest yourself? Switch with Q / LB or the button with the arrows.',
+  'met de VGM-kipper: zelf in de hakselaar, en terug': 'with the VGM trailer: into the harvester, and back',
+  'Zelf in de hakselaar': 'Drive the harvester yourself',
+  'Terug naar de trekker': 'Back to the tractor',
+  'Bek omlaag of omhoog': 'Lower or raise the header',
+  'bek omlaag of omhoog': 'lower or raise the header',
+  'zelf in de hakselaar': 'drive the harvester yourself',
+  'terug naar de trekker': 'back to the tractor',
+  'Grote knop': 'Big button',
+  'Achter de hakselaar': 'Behind the harvester',
+  'Op het dak': 'On the roof',
+  'Naast het achterwiel': 'Beside the rear wheel',
   'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
 
   'Tijd van de dag': 'Time of day',

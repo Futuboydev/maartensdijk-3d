@@ -1,12 +1,36 @@
-// De maïsmissie op het scherm. Aankoppelen en kiepen gaan net als bij de gewone kipper.
+// De maïsmissie op het scherm. Aankoppelen en kiepen gaan net als bij de gewone kipper. Je kunt wisselen tussen de trekker met de
+// kipper en de hakselaar; de andere machine rijdt dan een personeelslid van het spel.
 import { Hakselaar } from './hakselaar.js';
-import { Kipklus } from './kipklus.js';
+import { Kipklus, HULP } from './kipklus.js';
+import { Bijrijder } from './bijrijder.js';
 import { Maiskipper } from './maiskipper.js';
 import { Maiswerk } from './maiswerk.js';
 import { Maisbeeld } from './maisbeeld.js';
-import { KUIL } from './maisplek.js';
+import { KUIL, LAADPLEK } from './maisplek.js';
+import { Oogster } from './oogster.js';
 import { laadModel } from './voertuig.js';
 import { t } from './taal.js';
+
+const BIJ = 9, // zo dicht bij de hakselaar kun je instappen
+  WISSEL = '<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/>',
+  BEK = '<path d="M3 17h18M5 17l2-6M12 17v-7M19 17l-2-6"/><path d="M8 6h8l2 4H6z"/>';
+/** uitleg onderin, met wisselen erbij */
+const uitleg = (knop, wissel, los) => ({
+  toetsen: [['E', knop], ['Q', wissel], ...HULP.toetsen.slice(1, 4), ...los.map((w) => ['B', w]), HULP.toetsen.at(-1)],
+  tik: [['Grote knop', knop], ['Pijlen', wissel], HULP.tik.at(-1)],
+  pad: [['RB', knop], ['LB', wissel], ...HULP.pad.slice(1, 3)],
+});
+const TREKKER = {
+    hulp: uitleg('kiepen of laten zakken', 'zelf in de hakselaar', ['kipper afkoppelen']),
+    knop: 'Kiepen of laten zakken',
+    wissel: 'Zelf in de hakselaar',
+  },
+  HAKSELAAR = {
+    hulp: uitleg('bek omlaag of omhoog', 'terug naar de trekker', []),
+    knop: 'Bek omlaag of omhoog',
+    wissel: 'Terug naar de trekker',
+    teken: BEK,
+  };
 
 export class Maisklus extends Kipklus {
   constructor(app) {
@@ -19,6 +43,9 @@ export class Maisklus extends Kipklus {
       pad: ['Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.', 6500],
       toets: ['Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.', 6500],
     });
+    Object.assign(TREKKER, { teken: this.wat.teken });
+    Object.assign(this.wat, TREKKER);
+    this.wissels = WISSEL; // het teken op de knop om te wisselen
     this.missie = document.createElement('small');
     this.missie.className = 'baalmissie';
     this.vak.append(this.missie);
@@ -26,53 +53,142 @@ export class Maisklus extends Kipklus {
   async laad() {
     const { M } = this,
       land = M.weiland;
-    const [m, trekker, hakselaar] = await Promise.all(
-      ['gelekipper', 'trekker', 'hakselaar'].map((n) => laadModel(M.L, n)),
+    const [m, trekker, hakselaar, mens] = await Promise.all(
+      ['gelekipper', 'trekker', 'hakselaar', 'leven'].map((n) => laadModel(M.L, n)),
     );
     this.land = land;
     this.W = new Maiskipper(M, m, trekker, land, { zeg: (wat) => this.zeg(wat) });
     this.H = new Hakselaar(M, hakselaar);
+    this.H.bestuurder(mens);
     this.mais = new Maiswerk(this.H, this.W);
+    this.O = this.R.erbij(new Oogster(M, this.H));
+    this.hulpje = new Bijrijder(M, this.W, this.H, this.mais);
     if (M.sc) this.beeld = new Maisbeeld(M, this.mais);
     M.leven.push(this.W, this.H);
     if (this.beeld) M.leven.push(this.beeld);
     this.klaar = true;
   }
+  /** rijd jij de hakselaar? */
+  get zelf() {
+    return !!this.O && this.R.v === this.O;
+  }
+  /** van de trekker in de hakselaar of terug; de ander rijdt meteen verder. Geeft of er iets te wisselen was */
+  wissel() {
+    const { R, W, O } = this,
+      { trekker } = W;
+    if (!trekker || !O || R.wacht || R.uit) return false;
+    if (this.samen?.()) {
+      this.melding(t('In een kamer kun je nog niet wisselen.'), 3000);
+      return true;
+    }
+    R.stapOver(this.zelf ? trekker : O);
+    this.overgestapt?.();
+    this.bijStuur();
+    this.melding(
+      t(
+        this.zelf
+          ? 'Jij rijdt de hakselaar. Rijd de maïs in, je collega rijdt met de kipper naast je.'
+          : 'Jij rijdt de kipper. Je collega neemt de hakselaar over.',
+      ),
+      5500,
+    );
+    return true;
+  }
+  /** zit er iemand anders achter het stuur dan net? */
+  bijStuur() {
+    const { zelf, mais, hulpje, W, R, wat } = this;
+    if (zelf === !!mais.zelf) return;
+    mais.neemOver(zelf ? this.O : null);
+    hulpje.stop();
+    if (zelf) {
+      this.O.wil = true;
+      if (W.wil || W.kiep > 0) hulpje.wat = 'lost';
+    } else if (W.trekker && R.v !== W.trekker) W.trekker.motor = false;
+    Object.assign(wat, zelf ? HAKSELAAR : TREKKER);
+    this.anders?.();
+  }
+  /** te voet bij de hakselaar, met de kipper aan de trekker: instappen kan */
+  get dichtbij() {
+    const { R, S, H, W } = this;
+    return !!this.klaar && !R.v && !R.wacht && !!W.trekker && Math.hypot(S.x - H.x, S.z - H.z) < BIJ;
+  }
+  los(v) {
+    if (!this.zelf) return super.los(v);
+    this.melding(t('Je collega heeft de kipper nodig. Wissel eerst naar de trekker.'), 3200);
+    return false;
+  }
+  werk() {
+    if (!this.zelf) return super.werk();
+    this.O.wil = !this.O.wil;
+    this.toon(true);
+  }
+  toon(aan) {
+    super.toon(aan);
+    if (aan && this.zelf) document.querySelector('#d_laad').classList.toggle('in', this.O.wil);
+  }
   verder(dt) {
+    this.bijStuur();
+    if (this.zelf) this.hulpje.tik(dt);
     this.mais.tik(dt);
     this.beeld?.tik(dt);
+    const bij = this.dichtbij;
+    if (bij && !this.wasBij && !this.tik)
+      this.melding(
+        t(this.pad() ? 'Druk op RB om in de hakselaar te stappen.' : 'Druk op E om in de hakselaar te stappen.'),
+        4000,
+      );
+    this.wasBij = bij;
   }
   meet() {
     super.meet();
-    const { W, H } = this;
-    const doel = W.volGeladen || W.wil || W.kiep > 0 ? KUIL : H;
-    const afstand = Math.round(Math.hypot(W.x - doel.x, W.z - doel.z));
-    this.missie.textContent =
-      W.wil || W.kiep > 0
-        ? t('Maïs lossen…')
-        : W.volGeladen
-          ? W.bijKuil
-            ? t('Sta stil en los met E / RB of de bakknop')
-            : afstand < 15
-              ? t('Zet de achterkant van de kipper op de gele kuilplaat')
-              : t('Kuilplaat: {0} m · volg de kaart', afstand)
-          : this.mais.klaar
-            ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
-            : this.mais.stroom
-              ? t('Maïs laden – rijd rustig mee')
-              : this.mais.inDeWeg
-                ? t('Je staat voor de hakselaar. Ga opzij.')
-                : afstand < 25
-                  ? t(
-                      this.mais.keert
+    this.missie.textContent = this.zelf ? this.zegZelf() : this.zegKipper();
+    if (this.zelf) document.querySelector('#d_laad').classList.toggle('in', this.O.wil);
+  }
+  /** wat je nu moet doen als je zelf hakselt */
+  zegZelf() {
+    const { mais, hulpje, O } = this;
+    if (mais.klaar) return t('De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.');
+    if (mais.stroom) return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.veld.deel * 100));
+    if (hulpje.wat === 'heen') return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
+    if (hulpje.wat === 'lost') return t('Je collega lost de maïs op de kuilplaat.');
+    if (hulpje.wat === 'terug') return t('Je collega komt terug met de lege kipper.');
+    if (hulpje.verdwaald) return t('Rijd naar de maïs op de kaart');
+    if (!O.wil) return t('De bek is omhoog. Laat hem zakken met E / RB of de grote knop.');
+    if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
+    return t('Rijd recht de maïs in');
+  }
+  zegKipper() {
+    const { W, H } = this,
+      doel = W.volGeladen || W.wil || W.kiep > 0 ? KUIL : H,
+      afstand = Math.round(Math.hypot(W.x - doel.x, W.z - doel.z));
+    return W.wil || W.kiep > 0
+      ? t('Maïs lossen…')
+      : W.volGeladen
+        ? W.bijKuil
+          ? t('Sta stil en los met E / RB of de bakknop')
+          : afstand < 15
+            ? t('Zet de achterkant van de kipper op de gele kuilplaat')
+            : t('Kuilplaat: {0} m · volg de kaart', afstand)
+        : this.mais.klaar
+          ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
+          : this.mais.stroom
+            ? t('Maïs laden – rijd rustig mee')
+            : this.mais.inDeWeg
+              ? t('Je staat voor de hakselaar. Ga opzij.')
+              : afstand < 25
+                ? t(
+                    this.mais.terug
+                      ? 'De hakselaar rijdt terug naar zijn baan.'
+                      : this.mais.keert
                         ? 'De hakselaar keert. Keer mee en ga er weer naast rijden.'
                         : 'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting',
-                    )
-                  : t('Maïsakker: {0} m · volg de kaart', afstand);
+                  )
+                : t('Maïsakker: {0} m · volg de kaart', afstand);
   }
   mini(x, punt) {
     const { W, H } = this,
-      doel = W.volGeladen || W.wil || W.kiep > 0 ? KUIL : H,
+      // zelf op de hakselaar zie je waar de kipper is, of de weg naar de maïs
+      doel = this.zelf ? (this.hulpje.verdwaald ? LAADPLEK : W) : W.volGeladen || W.wil || W.kiep > 0 ? KUIL : H,
       p = punt(doel.x, doel.z);
     const m = x.canvas.width / 2,
       ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / Math.max(1, m - 18),

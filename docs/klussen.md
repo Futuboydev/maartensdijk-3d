@@ -572,9 +572,10 @@ opzoeken, dan bouwen.
 
 **Stap 1: de maïsklus goed maken**
 
-- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar-rijden`, sinds 30-12-2026) **Zelf rijden met de hakselaar (hoogste
-  prioriteit).** Je stapt zelf in de hakselaar of rijdt met de kipper ernaast. De andere machine rijdt dan een personeelslid van
-  het spel. Bestanden: `src/maiswerk.js`, `src/hakselaar.js`, `src/rit.js`, `src/balenklus.js` en eigen bestanden.
+- `Afgerond` (Claude voor Wim, 30-12-2026) **Zelf rijden met de hakselaar.** Wissel met Q, LB of de knop met de pijlen tussen de
+  trekker met de kipper en de hakselaar, of stap te voet in met E. De andere machine rijdt een personeelslid: naast je mee, met een
+  volle vracht naar de kuilplaat en weer terug. Alleen nog niet in een kamer, zie Samen hakselen. Bestanden: `src/oogster.js`,
+  `src/bijrijder.js`, `src/dubins.js`, `src/maiswerk.js`, `src/maisklus.js`. Test: `test/hakselen.mjs`.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **De hakselaar blijft staan waar hij was.** Hij rijdt baan na baan over het land, keert
   zelf op de kopakker en wacht op zijn plek tot de kipper terug is. Bestanden: `src/maiswerk.js`, `src/maisveld.js`. Test:
   `test/mais.mjs`.

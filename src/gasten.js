@@ -29,6 +29,8 @@ export function eigenStand(tijd, { M, S, R, weg, toet }) {
     });
   }
   const { soort } = v;
+  // zelf hakselen kan nog niet samen: dan ben je voor de anderen even weg
+  if (soort === 'hakselaar') return maakStand('weg', tijd, { x: v.x, z: v.z, kijk: v.kijk });
   if (!v.lucht)
     return maakStand(soort, tijd, {
       x: v.x,

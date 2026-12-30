@@ -20,6 +20,12 @@ export class Maisveld {
     this.over = this.vak.length;
     this.vuil = true;
   }
+  /** het laatste randje mag weg, dan is de akker klaar */
+  leeg() {
+    this.vak.fill(0);
+    this.over = 0;
+    this.vuil = true;
+  }
   /** deel dat al gehakseld is, 0 tot 1 */
   get deel() {
     return 1 - this.over / this.vak.length;
@@ -112,6 +118,27 @@ export class Hakselweg {
       q += Math.cos(kijk) * l;
     }
     const [x, z] = uitPerceel(p, q);
-    return { x, z, kijk: NOORD - kijk, bocht: d.bocht, baan: d.baan };
+    return { x, z, kijk: NOORD - kijk, bocht: d.bocht, baan: d.baan, van: d.van };
+  }
+  /** tot waar kan hij doorrijden voor er weer maïs komt? Voor wie halverwege de akker overneemt */
+  verder(veld) {
+    const per = BEK / RIJ;
+    for (const d of this.stukken) {
+      if (d.baan < 0) continue;
+      const heen = Math.cos(d.kijk) > 0,
+        telt = (j) => {
+          let n = 0;
+          for (let i = 0; i < per; i++) n += veld.vak[(d.baan * per + i) * veld.m + j];
+          return n;
+        };
+      for (let k = 0; k < veld.m; k++) {
+        const j = heen ? k : veld.m - 1 - k;
+        // een enkele plant die bleef staan telt niet
+        if (telt(j) < 2) continue;
+        const q = MAIS.q + (j + (heen ? 0 : 1)) * PLANT;
+        return Math.max(d.van, d.van + Math.abs(q - d.q) - 5);
+      }
+    }
+    return 0;
   }
 }

@@ -205,6 +205,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `kipper.js`, `kipklus.js`   | De kipper, op dezelfde manier: bak omhoog, klep open en een hoop gras op de grond                                  |
 | `gelekipper.js`             | De grote gele silagekipper op twee assen, met een klep die omhoog zwaait; de maïsmissie gebruikt hem               |
 | `hakselaar.js`              | De maïshakselaar met alles wat eraan beweegt; maiswerk.js rijdt hem over de akker                                  |
+| `oogster.js`                | Zelf rijden met de hakselaar: rijgedrag, botsen en sturen met de achterwielen                                      |
+| `bijrijder.js`              | Het personeelslid op de trekker als jij hakselt: naast je rijden, naar de kuilplaat, lossen en terug               |
+| `dubins.js`                 | De kortste weg vooruit tussen twee plekken voor iets met een draaicirkel; zonder beeld                             |
 | `maisbeeld.js`              | De maïsakker in beeld: planten, stoppels, aarde, de kuilplaat en het haksel dat overvliegt                         |
 | `maisplek.js`               | Waar de maïsakker, de laadplek en de kuilplaat liggen                                                              |
 | `maisveld.js`               | Welke maïs er nog staat en de weg van de hakselaar over het land, baan na baan; zonder beeld                       |
@@ -395,6 +398,7 @@ Een huis aanpassen gaat zo:
   komen er plaatjes in `werk/`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
+- `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/oogstmachines.mjs` zet de maïshakselaar en de gele kipper in het land en kijkt of alles de goede kant op beweegt.
   Met `beeld` erachter komen er plaatjes in `werk/oogst_*.jpg`.
 - `node test/persen.mjs` perst een rij tot balen, en kijkt of er niets blijft liggen en de balen goed terechtkomen. Met `beeld`
