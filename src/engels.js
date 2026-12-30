@@ -145,9 +145,9 @@ export const EN = {
   'Vrachtwagen lenen': 'Borrow a truck',
   'Vrachtrit afgebroken': 'Delivery cancelled',
   'Huur ontvangen': 'Rent received',
-  'Lossen · E': 'Unload · E',
+  Lossen: 'Unload',
   'Rem af om te lossen': 'Brake to unload',
-  '1906 · Laden · E': '1906 · Load · E',
+  '1906 · Laden': '1906 · Load',
   'Tegen elkaar': 'Compete',
   ' (jij)': ' (you)',
   'Typ een bericht': 'Type a message',
@@ -1277,7 +1277,7 @@ export const EN = {
   'Maak binnen zelf ossenworst of paté, of leen de vrachtwagen en bezorg een vracht.':
     'Make beef sausage or pâté yourself inside, or borrow the lorry and deliver a load.',
   'Naar binnen': 'Go inside',
-  '1906 · Werken of rijden · E': '1906 · Work or drive · E',
+  '1906 · Werken of rijden': '1906 · Work or drive',
   'Ga naar binnen op de Industrieweg 40 en maak zelf ossenworst of paté, van koelcel tot pallet.':
     'Go inside at Industrieweg 40 and make beef sausage or pâté yourself, from cold store to pallet.',
   'Loop bij nummer 40 door de glazen deur naar binnen.': 'Walk in through the glass door at number 40.',

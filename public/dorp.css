@@ -61,12 +61,37 @@
 }
 #vracht {
   position: fixed;
-  bottom: calc(82px + var(--balk));
+  bottom: calc(max(30px, env(safe-area-inset-bottom)) + var(--balk) + 68px);
   left: 50%;
   translate: -50%;
   max-width: 44vw;
   padding: 13px;
   font-size: 16px;
+}
+#vracht.toets::after {
+  content: 'E';
+  margin-left: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (pointer: coarse) {
+  #vracht {
+    bottom: 82px;
+  }
+  #vracht.toets::after {
+    content: none;
+  }
+}
+/* staand is er naast het kaartje en de pedalen geen plek: te voet erboven, in de vrachtwagen bovenaan */
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  #vracht {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
+    max-width: 88vw;
+  }
+  .pedaal #vracht {
+    bottom: auto;
+    top: calc(var(--rij2) + 134px);
+  }
 }
 #ingangen {
   pointer-events: none;
@@ -348,6 +373,15 @@
   #werkmeter {
     top: auto;
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px);
+  }
+}
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  #k_slagerij {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
+  }
+  #werkmeter {
+    width: min(380px, 84vw);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 192px);
   }
 }
 /* het uitklapmenu op de telefoon gaat voor de vraag om je telefoon te draaien */

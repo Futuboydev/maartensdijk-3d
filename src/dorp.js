@@ -132,6 +132,11 @@ export class Dorp extends Dorpsvenster {
     const { R, S, vracht: b } = this,
       v = R.v,
       r = this.rit;
+    // op de telefoon valt de toets weg, zie dorp.css
+    const zeg = (tekst, toets) => {
+      if (b.textContent !== tekst) b.textContent = tekst;
+      b.className = toets ? 'toets' : '';
+    };
     b.hidden = true;
     if (r) {
       if (v !== r.wagen || v.variant !== 'vrachtwagen' || Math.hypot(v.x - r.x, v.z - r.z) > dt * 65 + 2)
@@ -140,21 +145,14 @@ export class Dorp extends Dorpsvenster {
       r.x = v.x;
       r.z = v.z;
       const h = Math.atan2(r.doel.x - v.x, r.doel.y + v.z) + v.kijk,
-        ver = afstand(v, r.doel);
-      b.textContent =
-        ver <= 32
-          ? Math.abs(v.v) < 1.2
-            ? t('Lossen · E')
-            : t('Rem af om te lossen')
-          : '↑↗→↘↓↙←↖'[((Math.round((h * 4) / Math.PI) % 8) + 8) % 8] +
-            ' ' +
-            r.doel.naam +
-            ' · ' +
-            Math.round(ver) +
-            ' m';
+        ver = afstand(v, r.doel),
+        pijl = '↑↗→↘↓↙←↖'[((Math.round((h * 4) / Math.PI) % 8) + 8) % 8];
+      if (ver > 32) zeg(`${pijl} ${r.doel.naam} · ${Math.round(ver)} m`);
+      else if (Math.abs(v.v) < 1.2) zeg(t('Lossen'), true);
+      else zeg(t('Rem af om te lossen'));
       b.hidden = weg;
     } else if (!weg && afstand(v || S, FABRIEK) <= (v ? 32 : 19)) {
-      b.textContent = v ? t('1906 · Laden · E') : t('1906 · Werken of rijden · E');
+      zeg(v ? t('1906 · Laden') : t('1906 · Werken of rijden'), true);
       b.hidden = false;
     }
     const cam = this.M.cam;

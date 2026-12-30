@@ -2,7 +2,7 @@
 // het beginscherm als bezoeker.
 import assert from 'node:assert/strict';
 import { browser, server } from './gereedschap.mjs';
-import { dorp } from './dorp.mjs';
+import { buitenom, dorp } from './dorp.mjs';
 import { Progressie } from '../src/progressie.js';
 import { FABRIEK, ingangen } from '../src/ingangen.js';
 import { maakToestel } from '../src/rit.js';
@@ -14,12 +14,12 @@ assert.equal(kas.huur, 0);
 assert.ok(kas.verkoopVastgoed('studio'));
 assert.equal(kas.geld, 0);
 assert.ok(!kas.verkoopVastgoed('studio'));
-const M = dorp();
+const M = await buitenom(dorp());
 for (const p of [...ingangen(), FABRIEK]) assert.ok(!M.vast(p.x, -p.y), p.naam);
 const v = await maakToestel(M, 'auto', 0);
 for (const soort of ['motorfiets', 'vrachtwagen', 'auto']) {
   v.wisselAuto(soort);
-  v.neerzetten(-1282.58, -154.92, -1.9693);
+  v.neerzetten(-1124.5, -418, -4.93);
   v.motor = true;
   v.in.gas = 1;
   for (let i = 0; i < 100; i++) v.tik(1 / 60);
@@ -106,7 +106,11 @@ try {
   await stap();
   await klik('#k_werk');
   await klik('#naar_fabriek');
-  await wacht(() => Math.abs(__md.S.x + 1282) < 1);
+  await p.waitForFunction(([x, y]) => Math.hypot(__md.S.x - x, __md.S.z + y) < 1, [FABRIEK.x, FABRIEK.y], {
+    polling: 100,
+    timeout: 120000,
+  });
+  await wacht(() => __md.SL && __md.M.buitenKlaar);
   await stap();
   // je staat nergens in een muur als je naar een deur of naar je werk springt
   assert.deepEqual(
@@ -114,17 +118,15 @@ try {
     [],
   );
   assert.equal(await p.evaluate(() => __md.M.vast(__md.S.x, __md.S.z)), false);
-  for (const [i, lijn] of [
-    ['Mengen', 'Vullen', 'Verpakken'],
-    ['Mengen', 'Malen', 'Portioneren', 'Verpakken'],
-  ].entries()) {
-    await klik('#vracht');
-    await klik('[data-product="' + i + '"]');
-    await klik('[data-stap=Verpakken]');
-    for (const stap of lijn) await klik('[data-stap=' + stap + ']');
-  }
-  assert.equal(await geld(), 145);
-  await p.evaluate(() => __md.PR.verdien(55));
+  // de slagerij in met de knop bij het laadperron, en weer naar buiten; het werk zelf staat in slagerij.mjs
+  await klik('#vracht');
+  await klik('#naar_binnen');
+  await stap();
+  assert.ok(await p.evaluate(() => __md.SL.binnen && !!__md.M.zaal));
+  await p.evaluate(() => (__md.SL.naarBuiten(), stap(3)));
+  assert.equal(await p.evaluate(() => __md.SL.binnen || __md.M.vast(__md.S.x, __md.S.z)), false);
+  assert.equal(await geld(), 0);
+  await p.evaluate(() => __md.PR.verdien(200));
   await klik('#k_munda');
   await klik('[data-vastgoed=studio]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
@@ -137,7 +139,7 @@ try {
   await p.getByRole('button', { name: 'Verkopen', exact: true }).click();
   await klik('#munda header button');
   assert.equal(await geld(), 175);
-  console.log('Productielijn, kopen, verhuren en verkopen goed');
+  console.log('Slagerij in en uit, kopen, verhuren en verkopen goed');
   await klik('#vracht');
   await klik('#leen_wagen');
   await wacht(() => __md.R.v?.variant === 'vrachtwagen');
@@ -174,7 +176,7 @@ try {
     stap(3);
   });
   await klik('#k_gebouwen');
-  assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), 9);
+  assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), ingangen().length);
   await klik('#dorpsmenu .keuzes button:first-child');
   await wacht(() => __md.KH && Math.abs(__md.S.x + 1265) < 1);
   await stap();
