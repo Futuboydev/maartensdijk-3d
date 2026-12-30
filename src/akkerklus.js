@@ -97,8 +97,8 @@ export class Akkerklus extends Maaiklus {
   }
   /** elk beeld: zodra de andere machines er zijn komen deze erbij */
   bij(BK) {
-    if (this.bezig || !BK.EK.klaar) return;
-    this.bezig = this.laad().then(
+    if (this.haalt || !BK.EK.klaar) return;
+    this.haalt = this.laad().then(
       () => haakAan(BK, this, () => t('Het werktuig staat los.')),
       (e) => console.warn('ploegen en zaaien niet geladen', e),
     );
