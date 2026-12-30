@@ -790,6 +790,7 @@ def F_houthuis(h, o):  # klein houten huis: deur links van het midden, aan elke 
         h.raam("slaap3", L * 0.05, 0.92, L * 0.20, 1.42, kz)
         h.deur("deurglas", L * 0.335, 0.98, o["dk"], kader=kz, boven=0.36)
         h.raam("smalr", L * 0.60, 0.74, L * 0.23, 1.66, kz)
+        h.kist(L * 0.69, 0.3, 0.3, 0.5, 0.03, "verf", V("grijs"))  # rooster onder het raam
     elif L > 8:
         h.raam("een2", L * 0.12, 0.9, 2.2, 1.4, kz)
         h.raam("klein", L * 0.72, 1.2, 0.8, 0.9, kz)
