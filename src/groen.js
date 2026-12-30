@@ -1158,39 +1158,50 @@ export class Groen {
   }
   /**
    * De plaatjes aan de kant waar je heen kijkt, in een eigen korte lijst. De spiegeling op een auto kijkt alle kanten op en
-   * tekent de hele lijst, net als wie recht naar beneden kijkt. Wat voorbij de zichtgrens staat is helemaal in de lucht
-   * opgegaan en valt ook af. De lijst blijft staan tot je een stuk verder bent of draait.
+   * tekent de hele lijst, net als wie op de grond recht omhoog of omlaag kijkt. Vanuit de lucht kijk je schuin op het land: dan
+   * telt een kegel om het beeld, { x, y, z, cos, sin } met de kijkrichting en de halve hoek. Wat voorbij de zichtgrens staat is
+   * helemaal in de lucht opgegaan en valt ook af. De lijst blijft staan tot je een stuk verder bent of draait.
    */
-  kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh) {
-    this.rondom = alles;
-    if (alles || !this.P) return;
+  kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh, kegel) {
+    this.rondom = alles && !kegel;
+    if (this.rondom || !this.P) return;
     const k = this.kant,
       ver = this.U.uVer.value.y,
-      stap = 8 + hh * 0.1;
+      stap = 8 + hh * 0.1,
+      duik = kegel ? kegel.y : 9;
     if (
       k &&
       Math.hypot(cx - k[0], cz - k[1]) < stap &&
       kx * k[2] + kz * k[3] > 0.9988 && // 0,05 rad
       Math.abs(hoek - k[4]) < 0.01 &&
       Math.abs(ver - k[5]) < k[5] * 0.01 &&
-      Math.abs(hh - k[6]) < stap
+      Math.abs(hh - k[6]) < stap &&
+      Math.abs(duik - k[7]) < 0.04
     )
       return;
-    this.kant = [cx, cz, kx, kz, hoek, ver, hh];
+    this.kant = [cx, cz, kx, kz, hoek, ver, hh, duik];
     const sh = Math.sqrt(1 - hoek * hoek),
       d2 = (ver * 1.01 + stap + 10) ** 2;
     for (const n of this.soorten) {
       const { a, b, vol, zicht } = this.P[n],
-        R = this.info.boom[n].R * 1.3;
+        R = this.info.boom[n].R * 1.3,
+        H = this.info.boom[n].H * 0.5;
       zicht.begin();
       for (let i = 0; i < vol * 4; i += 4) {
         const dx = a[i] - cx,
           dz = a[i + 1] - cz;
         const q2 = dx * dx + dz * dz;
         if (q2 > d2) continue;
-        // schuin omlaag zie je in de hoeken van het beeld verder opzij
-        const m = R * a[i + 3] + stap + 2 + (hh && 0.7 * Math.max(0, hh + 9 - 0.36 * Math.sqrt(q2)));
-        if (Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
+        if (kegel) {
+          const dy = H * a[i + 3] - hh - 9,
+            langs = dx * kegel.x + dy * kegel.y + dz * kegel.z,
+            dwars = Math.sqrt(Math.max(0, q2 + dy * dy - langs * langs));
+          if (dwars * kegel.cos - langs * kegel.sin > (R + H) * a[i + 3] + stap + 2) continue;
+        } else {
+          // schuin omlaag zie je in de hoeken van het beeld verder opzij
+          const m = R * a[i + 3] + stap + 2 + (hh && 0.7 * Math.max(0, hh + 9 - 0.36 * Math.sqrt(q2)));
+          if (Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
+        }
         zicht.zet(a[i], a[i + 1], a[i + 2], a[i + 3], b[i], b[i + 1], b[i + 3], b[i + 2]);
       }
       zicht.eind();
@@ -1239,14 +1250,16 @@ export class Groen {
   /**
    * n = driehoeken in het laatste beeld, max = hoeveel er hooguit in mogen. Bij veel verkeer geeft het groen ruimte: het
    * lichtere model begint per beeld een klein stukje eerder, en gaat later nog langzamer terug. Zonder max gebeurt er niets.
+   * minst = hoe ver de huizen hooguit inschikken; uit de lucht mag dat meer, want daar staat niets vlak voor je neus.
    */
-  telling(n, max) {
-    this.vol = !!max && n > max && this.krap > 0.4;
+  telling(n, max, minst = 0.4) {
+    this.krap = Math.max(minst, this.krap);
+    this.vol = !!max && n > max && this.krap > minst;
     if (this.vol) {
       // ver erboven gaat het harder: wie hard rijdt is anders al voorbij voordat het lichter wordt
       const stap = 0.01 + Math.min(0.05, (n / max - 1) * 0.2);
       if (this.rem > 0.7) this.rem = Math.max(0.7, this.rem * (1 - stap));
-      else this.krap = Math.max(0.4, this.krap * (0.99 - stap));
+      else this.krap = Math.max(minst, this.krap * (0.99 - stap));
     } else if (!max) this.rem = this.krap = 1;
     else if (n < max * 0.97) {
       if (this.krap < 1) this.krap = Math.min(1, this.krap + 0.0005);
@@ -1570,13 +1583,15 @@ export class Groen {
     this.rand = f > 0.3;
   }
   /** Alleen de pollen gras die in beeld kunnen komen; de shader zet ze zelf op hun plek rond de kijker. */
-  kiesGras(cx, cz, kx, kz, hoek, alles) {
-    const RUIM = 3; // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+  kiesGras(cx, cz, kx, kz, hoek, alles, hh) {
+    const RUIM = 3, // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+      // uit de lucht wordt het gras dunner als de huizen al ver zijn ingeschikt
+      dun = hh ? Math.min(1, Math.max(0, 4 * this.krap - 1)) : 1;
     for (const o of this.gr) {
       if (!o.visible) continue;
       // onder de sneeuw steekt niet elke pol uit
       const { alle, L } = o.userData,
-        aan = Math.round(o.userData.aan * (1 - 0.45 * this.U.uJaar.value.z)),
+        aan = Math.round(o.userData.aan * (1 - 0.45 * this.U.uJaar.value.z) * dun),
         at = o.geometry.attributes.i_g,
         uit = at.array,
         ver = (L * 0.49 + RUIM) ** 2,
@@ -1604,8 +1619,9 @@ export class Groen {
       at.needsUpdate = true;
     }
   }
-  bij(cx, cz, kx, kz, hoek, alles, hh = 0) {
-    // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen
+  bij(cx, cz, kx, kz, hoek, alles, hh = 0, kegel = null) {
+    // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen, kegel = zie
+    // kiesPlaatjes
     const { V } = this;
     // de schaduwkaart vraagt zijn eigen lijsten op, om een ander midden; die houdt de afstand van het beeld
     if (kx || kz) {
@@ -1616,8 +1632,8 @@ export class Groen {
       }
     }
     for (const o of this.gr) o.visible = this.gras && hh < 18;
-    this.kiesGras(cx, cz, kx, kz, hoek, alles);
-    this.kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh);
+    this.kiesGras(cx, cz, kx, kz, hoek, alles, hh);
+    this.kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh, kegel);
     for (const k of this.soorten)
       V[k].l.forEach((l) => {
         l.blad.begin();

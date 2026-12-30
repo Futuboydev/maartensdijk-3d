@@ -99,7 +99,7 @@ export class Motor {
     this.scm = new T.OrthographicCamera(-1, 1, 1, -1, 1, 280);
     this.tijd = 0;
     this.pr = 1;
-    this.laatst = [1e9, 1e9, 9, 0];
+    this.laatst = [1e9, 1e9, 9, 0, 0, 0]; // x, z, kijk, hoogte, helling en beeldhoek van de laatste keuze
     this.schp = null;
     const leeg = (f = T.RedFormat, v = 255) => {
       const t = new T.DataTexture(new Uint8Array(f === T.RedFormat ? 4 : 16).fill(v), 2, 2, f);
@@ -901,6 +901,8 @@ export class Motor {
       Math.hypot(x - l[0], z - l[1]) > 1.6 + hh * 0.05 ||
       Math.abs(y - l[3]) > 1.5 + hh * 0.08 ||
       dk > 0.14 ||
+      (hh && Math.abs(hoogte - l[4]) > 0.14) ||
+      Math.abs(cam.fov - l[5]) > 4 ||
       this.G.vol
     ) {
       const ho = Math.min(3.1, vh + 0.24 + Math.abs(hoogte) * 0.5),
@@ -909,11 +911,18 @@ export class Motor {
         kz = -Math.cos(kijk);
       // van boven gezien ligt ook wat achter je voeten staat in beeld
       const alles = Math.abs(hoogte) > 0.9 || (hoogte < -0.25 && y > 12);
-      this.G.bij(x, z, kx, kz, c, alles, hh);
+      // verre bomen dan ook niet rondom: een kegel om het beeld, met ruimte voor wat je draait tot de volgende keer
+      const half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * Math.hypot(1, cam.aspect)) + 0.26,
+        ch = Math.cos(hoogte),
+        kegel =
+          alles && hh
+            ? { x: kx * ch, y: Math.sin(hoogte), z: kz * ch, cos: Math.cos(half), sin: Math.sin(half) }
+            : null;
+      this.G.bij(x, z, kx, kz, c, alles, hh, kegel);
       this.D.bij(x, z, kx, kz, c, this.s.kr * (0.5 + 0.5 * this.G.krap), alles, hh);
       // is het druk, dan gaan ook huizen eerder naar het lichtere model, zie telling() in groen.js
-      this.W.zicht(cam.position, this.verBlok, this.s.fijn * this.G.krap, this.s.grof * this.G.krap);
-      this.laatst = [x, z, kijk, y];
+      this.W.zicht(cam.position, this.verBlok, this.s.fijn, this.s.grof, this.G.krap);
+      this.laatst = [x, z, kijk, y, hoogte, cam.fov];
     }
     const zs = Math.max(
       0,
@@ -935,7 +944,7 @@ export class Motor {
     this.R.setRenderTarget(doel);
     this.R.clear(true, true, false);
     this.R.render(this.sc, cam);
-    this.G.telling(this.R.info.render.triangles, this.s.max);
+    this.G.telling(this.R.info.render.triangles, this.s.max, hh ? 0.25 : undefined);
     this.B.eind(cam);
     cam.updateProjectionMatrix();
     this.belichting(dt);

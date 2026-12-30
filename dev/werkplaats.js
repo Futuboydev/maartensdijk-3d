@@ -47,9 +47,11 @@ export async function start(Motor, Rit, EigenFiets) {
     vorig = 0,
     bericht = '',
     waarschuwing = '';
-  M.laadRest().catch(() => {
-    waarschuwing = 'Een deel van het dorp ontbreekt.';
-  });
+  // De metingen in driehoekgrens.mjs wachten hierop: zolang er huizen bij komen, loopt de telling op.
+  M.laadRest().then(
+    () => (doek.dataset.dorp = 'compleet'),
+    () => (waarschuwing = 'Een deel van het dorp ontbreekt.'),
+  );
   jaar.onchange = () => M.seizoen(jaar.value);
   vind('#tijdstip').oninput = (e) => {
     const uur = Number(e.target.value),
