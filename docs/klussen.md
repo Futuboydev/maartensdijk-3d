@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` **Samen koffie met een vaste stoel en gebak.** Houd voor iedere medespeler een eigen plek aan tafel als anderen komen of gaan. Laat kopje, gebak en vork meebewegen bij een slok of hap. Alleen het koffiehuis en de koffieproef.
+- `Aan het werk` (Codex, branch `codex/koffievisite`, sinds 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Houd voor iedere medespeler een eigen plek aan tafel als anderen komen of gaan. Laat kopje, gebak en vork meebewegen bij een slok of hap. Alleen het koffiehuis en de koffieproef.
 
 - `Aan het werk` (Codex, branch `codex/gemeente-de-bilt`, sinds 29-12-2026) **Gemeente De Bilt.** Breid vanaf nu uitsluitend binnen de gemeentegrens uit met Westbroek, Hollandsche Rading, Groenekan, Bilthoven en De Bilt rond Maartensdijk. Geen verdere uitbreiding naar Hilversum. Vergelijk straatbeelden en verbeter het landschap, de bebouwing en de kaart.
 - `Aan het werk` (Claude, branch `claude/westbroek-groenekan`, sinds 29-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
