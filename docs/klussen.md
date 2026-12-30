@@ -625,10 +625,15 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Een groot maïsland.** 18 bij 75 meter achter het hooiland, goed voor vijf volle kippers.
   Wat gehakseld is blijft weg tot de hele akker klaar is. In het echt is dit stuk grasland. Bestanden: `src/maisplek.js`,
   `src/maisveld.js`, `src/maisbeeld.js`.
-- `Nieuw` **Samen hakselen.** In een kamer rijdt de een de hakselaar en de ander de kipper, met maïs en met gras. Bouwt voort op
-  het samen lossen in #427.
+- `Aan het werk` (Claude voor Wim, branch `claude/samen-hakselen`, sinds 31-12-2026) **Samen hakselen.** In een kamer rijdt de een
+  de hakselaar en de ander de kipper, eerst met maïs. Gras volgt bij de grasbek. Bouwt voort op het samen lossen in #427.
+  Bestanden: `src/samenhaksel.js`, `src/mais*.js`, `src/oogster.js`, `test/samenhaksel.mjs`, en een paar regels in
+  `src/samen.js`, `src/samenspel.js`, `src/gasten.js` en `src/hooiploeg.js`.
 - `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
-- `Nieuw` **Een serieuze kuilplaat.** Met betonnen wanden, voor maïs en voor gras. De kuil groeit met elke vracht.
+- `Aan het werk` (Claude voor Wim, branch `claude/kuilplaat`, sinds 31-12-2026) **Een serieuze kuilplaat.** Met betonnen wanden,
+  voor maïs en voor gras. De kuil groeit met elke vracht en je rijdt eroverheen. De maïsklus, de hakselaar en de gedeelde kuil in
+  een kamer blijven werken zoals ze doen. Bestanden: `src/kuil*.js`, `test/kuil.mjs`, en een paar regels in `src/maisplek.js`,
+  `src/maisbeeld.js`, `src/maiskipper.js`, `src/kipper.js` en `src/bijrijder.js`.
 
 **Stap 2: de boerderijen**
 
