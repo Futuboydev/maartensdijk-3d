@@ -714,6 +714,13 @@ async function stapIn(soort, variant) {
     R.wacht = false;
   }
 }
+/** van de trekker in de hakselaar of terug */
+function overgestapt() {
+  waas();
+  S.stop();
+  M.belVers = true;
+  toonRit();
+}
 // ---- rondleiding ----
 async function vlieg(h, eerste) {
   const [x, y, r, hoog, top] = h.lucht;
@@ -940,7 +947,12 @@ function werkGeluidBij() {
       zit: v === a && !F.aan,
       binnen,
     },
-    trekker: b?.g.visible && b.motor ? { ...b.klank, zit: v === b && !F.aan, binnen } : leeft && V.verkeer.boer,
+    trekker:
+      v?.soort === 'hakselaar'
+        ? { ...v.klank, zit: !F.aan, binnen }
+        : b?.g.visible && b.motor
+          ? { ...b.klank, zit: v === b && !F.aan, binnen }
+          : leeft && V.verkeer.boer,
     anderen: anderen(),
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
@@ -1597,7 +1609,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyM') K.open();
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd(e.shiftKey ? 'motorfiets' : R.v?.variant || 'auto');
-  else if (e.code === 'KeyX') rijd('trekker');
+  else if (e.code === 'KeyX') rijd(R.v?.soort === 'hakselaar' ? 'hakselaar' : 'trekker');
   else if (e.code === 'KeyY') wisselTrekker();
   else if (e.code === 'KeyH') rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
@@ -2215,6 +2227,7 @@ const TOETSEN = [
     ['B', 'balenwagen aan- en afkoppelen'],
     ['E', 'baal laden met de kraan'],
     ['Q', 'kiepen en lossen'],
+    ['Q', 'met de VGM-kipper: zelf in de hakselaar, en terug'],
   ],
   [
     'Helikopter',
@@ -2713,7 +2726,7 @@ async function robotsAan() {
     }
     const trekkerVorm = bewaar.lees('trekker', 'groot');
     R.vorm = trekkerVrij(trekkerVorm, PR) ? trekkerVorm : 'groot';
-    BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
+    BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad, overgestapt });
     VK = new Voerklus({
       M,
       R,

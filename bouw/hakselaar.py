@@ -17,7 +17,7 @@ RV, BV, YV = 0.66, 0.25, 1.10  # achterwiel
 AS = -3.05  # plek van de achteras
 VLOER = 1.86  # vloer van de cabine
 VOET = [-1.12, 3.02]  # hier draait de uitwerppijp: x en hoogte
-EIND = [-4.55, 1.72]  # het eind van de pijp, gemeten vanaf de voet als hij naar achteren wijst
+EIND = [-4.55, 2.04]  # het eind van de pijp, gemeten vanaf de voet als hij naar achteren wijst
 OPHANG = [1.62, 0.92]  # hieraan hangt de maïsbek
 BREED = 4.5  # zes rijen maïs
 TROMMELS = [-1.62, -0.54, 0.54, 1.62]
@@ -284,12 +284,12 @@ def uitwerppijp(M):
         [
             (0.02, 0.05),
             (-0.02, 0.50),
-            (-0.28, 1.00),
-            (-0.90, 1.42),
-            (-1.9, 1.74),
-            (-3.0, 1.93),
-            (-3.9, 1.93),
-            (-4.35, 1.83),
+            (-0.28, 1.08),
+            (-0.90, 1.62),
+            (-1.9, 2.02),
+            (-3.0, 2.25),
+            (-3.9, 2.25),
+            (-4.35, 2.15),
             EIND,
         ],
         5,
@@ -305,7 +305,7 @@ def uitwerppijp(M):
         koker(M, "pijp", [P[i] - t[i] * 0.025, P[i], P[i] + t[i] * 0.025], b, h, "kunststof")
     # de cilinder die hem optilt, en een stang voor de klep
     pijp(M, "pijp", [(-0.20, 0, 0.12), (-0.62, 0, 0.72)], 0.048, "kunststof", 9)
-    pijp(M, "pijp", [(-0.58, 0, 0.66), (-0.98, 0, 1.24)], 0.028, "chroom", 8)
+    pijp(M, "pijp", [(-0.58, 0, 0.66), (-0.94, 0, 1.38)], 0.028, "chroom", 8)
     q = np.stack([-t[:, 1], t[:, 0]], 1)
     q *= np.sign(q[:, 1:2])
     pijp(
@@ -317,7 +317,7 @@ def uitwerppijp(M):
         6,
     )
     # werklamp en camera bij het eind
-    blok(M, "pijp", (-4.02, 0.16, 1.74), (-3.92, 0.26, 1.82), "wit")
+    blok(M, "pijp", (-4.02, 0.16, 2.06), (-3.92, 0.26, 2.14), "wit")
     # de klep aan het eind stuurt de straal omlaag; hij draait om zijn bovenrand
     Q = [(0.0, 0.0), (-0.16, -0.05), (-0.30, -0.15), (-0.40, -0.28)]
     koker(M, "uitwerpklep", kromme(Q, 4), 0.33, 0.03, "lak")

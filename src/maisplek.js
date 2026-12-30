@@ -1,9 +1,27 @@
-// De maïsakker ligt op het vrije stuk gras tussen erf en hooiland; deze spelakker en kuilplaat zijn verzonnen.
+// Waar de maïs staat en waar de kuilplaat ligt. De akker ligt op het lege stuk land achter het hooiland. In het echt is dat gras;
+// deze akker en de kuilplaat zijn verzonnen.
 import { uit } from './erf.js';
+import { Land } from './land.js';
 
-export const AKKER = { begin: -46, eind: -13, z: -184, breed: 4.5 };
-export const HAKSELSTART = { x: -43, z: AKKER.z, kijk: -Math.PI / 2 };
-export const LAADPLEK = { x: -36, z: -178, kijk: -Math.PI / 2 };
+/** het hele perceel, op dezelfde manier als WEILAND in land.js: p = meters naar het oosten, q = meters naar het noorden */
+export const PERCEEL = { x: 66, noord: 260, graden: 18.5, breed: 28, lang: 105 };
+/** de maïs daarin. Aan de westkant blijft een strook vrij voor de eerste kipper, aan de korte kanten is ruimte om te keren */
+export const MAIS = { p: 6, q: 12, breed: 18, lang: 75 };
+export const RIJ = 0.75, // meter tussen de rijen
+  PLANT = 0.5; // zo lang is een vakje in een rij
+
+const L = new Land(PERCEEL);
+export const inPerceel = (x, z) => L.naar(x, z),
+  uitPerceel = (p, q) => L.uit(p, q),
+  /** kijkrichting van wie naar het noorden (1) of zuiden (-1) van het perceel rijdt */
+  NOORD = Math.atan2(-L.langs[0], -L.langs[1]);
+
+const plek = (p, q) => {
+  const [x, z] = uitPerceel(p, q);
+  return { x, z, kijk: NOORD };
+};
+/** hier zet je de trekker met de kipper neer: naast de hakselaar aan het begin van de eerste baan */
+export const LAADPLEK = plek(MAIS.p - 2, 9);
 const [x, z] = uit(-16, 13);
 export const KUIL = { x, z, straal: 3.5 };
 export const KUILWEG = { x: x + 10.5, z, kijk: -Math.PI / 2 };

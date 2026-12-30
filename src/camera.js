@@ -11,6 +11,7 @@ export const STANDEN = {
   parachute: ['achter', 'ogen', 'rondom', 'grond', 'boven'],
   auto: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
   trekker: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
+  hakselaar: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
 };
 // waar de vaste camera's zitten, en hoe ver en hoe hoog je er achteraan rijdt
 const HELI = { neus: [0, 0.62, -2.35], ver: 14.5, op: 0.6, ruim: 5, boven: 58, langs: 7.5, buig: -0.1 };
@@ -28,6 +29,7 @@ export class Regie {
       parachute: 'achter',
       auto: 'achter',
       trekker: 'achter',
+      hakselaar: 'achter',
     };
     this.dk = this.dh = 0; // eigen kijkrichting, bovenop de stand
     this.rust = 9;

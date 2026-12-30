@@ -10,7 +10,7 @@ import { MACHINES, naar, opErf, plek, START, uit } from '../src/erf.js';
 import { BAAN, Gierland, PERCEEL, VULPLEK, Vulpunt } from '../src/gierland.js';
 import { Giertank } from '../src/giertank.js';
 import { Land } from '../src/land.js';
-import { AKKER, KUIL } from '../src/maisplek.js';
+import { inPerceel, KUIL, PERCEEL as MAISLAND } from '../src/maisplek.js';
 import { Rit } from '../src/rit.js';
 import { laadModel } from '../src/voertuig.js';
 
@@ -32,7 +32,11 @@ const DT = 1 / 30,
       const [x, z] = land.uit(p, q);
       assert.ok(!M.vast(x, z) && M.bodem(x, z) === 4, `op het perceel staat iets of het is geen gras: ${p}, ${q}`);
       assert.equal(hooi.bij(x, z), null, 'het perceel ligt op het hooiland');
-      assert.ok(x > AKKER.eind + 5 || z < AKKER.z - 5, 'het perceel ligt op de maïsakker');
+      const [a, b] = inPerceel(x, z);
+      assert.ok(
+        a < 0 || b < 0 || a > MAISLAND.breed || b > MAISLAND.lang,
+        'het perceel van de giertank ligt op het maïsland',
+      );
     }
   // zijn plaats op het erf staat los van de buren en de kuilplaat
   const eigen = plek(MACHINES.indexOf('giertank')),
