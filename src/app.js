@@ -45,6 +45,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
+import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
@@ -1139,6 +1140,7 @@ function huizenAan() {
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'));
   erbij(Stalbezoek, $('#k_stal'));
+  erbij(Raadhuisbezoek, $('#k_raadhuis'));
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
   erbij(Brandweerbezoek, $('#k_brandweer'));
@@ -3194,6 +3196,9 @@ async function robotsAan() {
       },
       get BW() {
         return HZ.find((h) => h instanceof Brandweerbezoek);
+      },
+      get RH() {
+        return HZ.find((h) => h instanceof Raadhuisbezoek);
       },
       get ST() {
         return HZ.find((h) => h instanceof Stalbezoek);
