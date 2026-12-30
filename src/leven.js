@@ -71,8 +71,8 @@ export class Leven {
     );
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
-      // die weg ligt in het noordelijke stuk land, dat later laadt
-      M.wegErbij = (net) => this.trein.bijStation(net);
+      // die wegen liggen in stukken land die later laden
+      M.wegErbij = (net) => this.trein.slagbomen(net);
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);
       this.strepen = M.strepen = new Strepen(M, M.wegennet);
       M.leven.push(this.buiten, this.strepen);
@@ -138,7 +138,7 @@ export class Leven {
     const laag = jij && jij.h > 2 ? null : jij;
     this.trein.tik(dt, laag, stil, this.verkeer, this.buiten);
     this.verkeer.tik(dt, laag, stil, this.trein.overweg);
-    this.buiten?.tik(dt, laag, stil, this.trein.overwegen[1]);
+    this.buiten?.tik(dt, laag, stil, this.trein.naaste(this.M.cam.position));
     this.snelweg.tik(dt, jij);
     this.wandel(dt, laag);
     this.vogels.tik(dt, bang);

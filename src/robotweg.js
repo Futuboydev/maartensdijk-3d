@@ -72,13 +72,15 @@ export class Robotwegen {
   /** wegen uit weg.js, vast(x, z) = staat er iets */
   constructor(wegen, vast) {
     this.vast = vast;
+    // de wegen in het dorp en die erbuiten hebben elk hun eigen nummers: waar ze elkaar raken is het dezelfde knoop
+    const knoop = ([x, z]) => Math.round(x * 5) + ',' + Math.round(z * 5);
     this.W = wegen
-      .filter((w) => w.s === 0 || w.s === 3)
+      .filter((w) => (w.s === 0 || w.s === 3) && w.richting !== 2)
       .map((w) => {
         const L = [0];
         for (let i = 1; i < w.P.length; i++)
           L.push(L[i - 1] + Math.hypot(w.P[i][0] - w.P[i - 1][0], w.P[i][1] - w.P[i - 1][1]));
-        return { ...w, L, lang: L.at(-1) };
+        return { ...w, a: knoop(w.P[0]), e: knoop(w.P.at(-1)), L, lang: L.at(-1) };
       })
       .filter((w) => w.lang > 0.5);
     this.K = new Map();

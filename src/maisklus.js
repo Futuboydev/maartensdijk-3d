@@ -141,7 +141,10 @@ export class Maisklus extends Kipklus {
   }
   meet() {
     super.meet();
-    this.missie.textContent = this.zelf ? this.zegZelf() : this.zegKipper();
+    const { kamerOpslag } = this.W;
+    this.missie.textContent =
+      (this.zelf ? this.zegZelf() : this.zegKipper()) +
+      (kamerOpslag == null ? '' : ' · ' + t('Samen gelost: {0} vrachten', kamerOpslag.toFixed(1)));
     if (this.zelf) document.querySelector('#d_laad').classList.toggle('in', this.O.wil);
   }
   /** wat je nu moet doen als je zelf hakselt */

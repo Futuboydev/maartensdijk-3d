@@ -6,36 +6,49 @@ import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/omgeving.py: west, noord, breedte in meters
 export const NOORD = [-1250, 5826, 4096]; // langs de A27 tot in Hilversum, zie bouw/noord.py
-const BINNEN = [-2324, 1770, 4096],
+const HOOGTE = -0.02, // van de grond, in meters
+  BINNEN = [-2324, 1770, 4096],
   VER = [-11027, 10472, 21504];
 export const FOTO = `
   uniform sampler2D tFotoB,tFotoV;
   uniform float uFoto;
-  const vec4 FN=vec4(${NOORD[0]}.,${NOORD[1]}.,${(1 / NOORD[2]).toFixed(9)},0.);
   const vec4 FB=vec4(${BINNEN[0]}.,${BINNEN[1]}.,${(1 / BINNEN[2]).toFixed(9)},0.);
   const vec4 FV=vec4(${VER[0]}.,${VER[1]}.,${(1 / VER[2]).toFixed(9)},0.);
   vec2 fotob(vec2 xz){
     return vec2(xz.x-FB.x,FB.y+xz.y)*FB.z;
   }
 `;
-/** het land langs de A27 in het noorden: kleur, en als vierde hoe ver de kant van een weg of het water is */
+/**
+ * het land langs de A27 in het noorden: kleur, en als vierde hoe ver de kant van een weg of het water is
+ * Een vak van kernland.js gebruikt dezelfde namen met zijn eigen plaatjes (LAP); uFN is de hoek en een gedeeld door de maat.
+ */
 export const FOTON = `
   uniform sampler2D tFotoN,tBilt;
+  uniform vec4 uFN;
   uniform vec3 uBilt;
+  uniform float uKern; // 1 als het land van kernland.js er ligt: dan hoeft wat eraan grenst niet te vervagen
   vec4 bilt(vec2 xz){
     if(uBilt.z==0.)return vec4(0.);
     vec2 uv=(xz-uBilt.xy)*uBilt.z;
     if(any(greaterThan(abs(uv-.5),vec2(.499))))return vec4(0.);
     return textureLod(tBilt,uv,0.);
   }
-  uniform float uNoord;
+  uniform float uNoord; // 2 = een venster om de speler heen, zie kernland.js
   vec2 foton(vec2 xz){
-    return vec2(xz.x-FN.x,FN.y+xz.y)*FN.z;
+    return vec2(xz.x-uFN.x,uFN.y+xz.y)*uFN.zw;
   }
   // 1 waar die foto geldt: tot aan de rand van het land rond het dorp, met zachte randen aan de andere kanten
   float noord(vec2 xz){
-    vec2 n=foton(xz);
-    return uNoord*smoothstep(1700.,1730.,-xz.y)*smoothstep(0.,.02,min(min(n.x,1.-n.x),n.y));
+    #ifdef LAP
+      return 1.;
+    #else
+      vec2 n=foton(xz);
+      if(uNoord>1.5){
+        vec2 b=abs(fotob(xz)-.5),v=abs(n-.5);
+        return max(step(.5,max(b.x,b.y)),step(1730.,-xz.y)*step(${NOORD[0]}.,xz.x))*step(max(v.x,v.y),.5);
+      }
+      return uNoord*smoothstep(1700.,1730.,-xz.y)*smoothstep(0.,.02,min(min(n.x+uKern,1.-n.x),n.y))*step(0.,n.x);
+    #endif
   }
 `;
 /** welke textuur bij WEG en TERREIN uit bouw/wegsoort.py hoort; 0 = daar blijft de foto liggen */
@@ -55,8 +68,8 @@ export const STOF = `
   }
   // de vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
   float stof(vec2 b,bool n,bool tuin){
-    ivec2 maat=textureSize(tStof,0);
-    vec2 q=b*float(maat.x)-.5,f=fract(q);
+    ivec2 maat=n?textureSize(tStofN,0):textureSize(tStof,0);
+    vec2 q=b*vec2(maat)-.5,f=fract(q);
     ivec2 p=ivec2(floor(q));
     vec4 s;
     #define VAKJE(d) stofnr(clamp(p+d,ivec2(0),maat-1),n,tuin)
@@ -135,6 +148,12 @@ const frag =
       vec4 w=texture(tFotoV,v),deel=bilt(x);
       vec2 r=abs(b-.5);
       float k=smoothstep(.499,.455,max(r.x,r.y)),kn=noord(x);
+      #ifdef LAP
+        k=0.;
+      #else
+        // aan de kanten waar het land van kernland.js begint, loopt de foto door tot de rand
+        if(uKern>.5&&max(r.x,r.y)<.5)k=smoothstep(.001,.045,min(min(1.-b.x,1.-b.y+step(x.x,-276.)),b.y+max(uNoord,step(x.x,${NOORD[0]}.))));
+      #endif
       vec4 fn=vec4(0.);
       vec3 a=w.rgb;
       if(kn>0.){
@@ -272,6 +291,8 @@ export class Omgeving {
     U.tZonB = { value: leeg };
     U.uBuiten = { value: 0 };
     U.tFotoN = { value: leeg };
+    U.uFN = { value: new T.Vector4(NOORD[0], NOORD[1], 1 / NOORD[2], 1 / NOORD[2]) };
+    U.uKern = { value: 0 };
     U.tBilt = { value: leeg };
     U.uBilt = { value: new T.Vector3() };
     U.tStof = { value: leeg };
@@ -308,7 +329,8 @@ export class Omgeving {
     this.U.uFoto.value = 1;
     this.klaar = true;
   }
-  grond() {
+  /** het grote grondvlak; gaten = [x0, z0, x1, z1] waar iets anders de grond tekent, zie kernland.js */
+  grond(gaten = []) {
     // een raam om het dorp heen, fijner naarmate het dichterbij is
     const [x0, y0, x1, y1] = this.rand,
       as = (a, b, uit) => {
@@ -327,13 +349,22 @@ export class Omgeving {
     X[X.length - 1] = VER[0] + VER[2];
     Z[0] = -VER[1];
     Z[Z.length - 1] = VER[2] - VER[1];
-    for (const z of Z) for (const x of X) P.push(x, -0.02, z);
+    for (const [a, b, c, d] of gaten) {
+      X.push(a, c);
+      Z.push(b, d);
+    }
+    for (const L of gaten.length ? [X, Z] : []) {
+      const s = [...new Set(L)].sort((a, b) => a - b);
+      L.splice(0, L.length, ...s);
+    }
+    for (const z of Z) for (const x of X) P.push(x, HOOGTE, z);
     const n = X.length;
     for (let j = 0; j < Z.length - 1; j++)
       for (let i = 0; i < n - 1; i++) {
         const mx = (X[i] + X[i + 1]) / 2,
           mz = (Z[j] + Z[j + 1]) / 2;
         if (mx > x0 && mx < x1 && mz > -y1 && mz < -y0) continue;
+        if (gaten.some(([a, b, c, d]) => mx > a && mx < c && mz > b && mz < d)) continue;
         const a = j * n + i;
         I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
       }
@@ -341,14 +372,63 @@ export class Omgeving {
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
     g.setIndex(I);
     g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
+    if (this.o) {
+      this.o.geometry.dispose();
+      this.o.geometry = g;
+      return;
+    }
     const o = new T.Mesh(
       g,
-      new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: vert, fragmentShader: frag, uniforms: this.U }),
+      new T.RawShaderMaterial({
+        glslVersion: T.GLSL3,
+        vertexShader: vert,
+        fragmentShader: frag,
+        uniforms: this.U,
+        // de rand van een gat steekt een stukje onder de grond ernaast
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 2,
+      }),
     );
     o.frustumCulled = false;
     o.matrixAutoUpdate = false;
     o.renderOrder = 5;
     this.sc.add(o);
     this.o = o;
+  }
+  /** platte rechthoeken [x0, z0, x1, z1] op de hoogte van de grond */
+  platen(vlakken) {
+    const g = new T.BufferGeometry(),
+      P = vlakken.flatMap(([x0, z0, x1, z1]) => [x0, HOOGTE, z0, x0, HOOGTE, z1, x1, HOOGTE, z0, x1, HOOGTE, z1]);
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
+    g.setIndex(vlakken.flatMap((_, i) => [0, 1, 2, 2, 1, 3].map((k) => k + i * 4)));
+    g.computeBoundingSphere();
+    return g;
+  }
+  /**
+   * eigen stukken grond in een gat van het grote vlak, zie kernland.js
+   * vlakken: zie platen; hoek = [west, noord, breed, hoog] van de plaatjes; foto en stof zijn texturen
+   */
+  lap(vlakken, [west, noord, breed, hoog], foto, stof) {
+    const o = new T.Mesh(
+      this.platen(vlakken),
+      new T.RawShaderMaterial({
+        glslVersion: T.GLSL3,
+        vertexShader: vert,
+        fragmentShader: '#define LAP\n' + frag,
+        uniforms: {
+          ...this.U,
+          tFotoN: { value: foto },
+          tStofN: { value: stof },
+          uFN: { value: new T.Vector4(west, noord, 1 / breed, 1 / hoog) },
+          uNoord: { value: 1 },
+          uStof: { value: stof ? 1 : 0 },
+        },
+      }),
+    );
+    o.matrixAutoUpdate = false;
+    o.renderOrder = 5;
+    this.sc.add(o);
+    return o;
   }
 }

@@ -214,6 +214,9 @@ button {
   background: var(--wit);
   color: var(--diep);
 }
+a.kaal {
+  text-decoration: none;
+}
 .kaal svg {
   width: 26px;
   height: 26px;
@@ -236,6 +239,14 @@ button {
   padding: 11px 6px 8px;
   font-size: 15.5px;
   box-shadow: 0 5px 16px #0c1f2e33;
+}
+#anders #plekstart {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-block: 9px;
 }
 #taalknop {
   position: fixed;
@@ -531,16 +542,16 @@ button {
   font-weight: 600;
 }
 /* laadstand en de volgende stap van de baalmissie blijven samen, ook op een kleine telefoon */
-#meter :is(#m_baalvak, #m_maisvak) {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak) {
   display: grid;
   grid-template-columns: auto auto;
   column-gap: 6px;
   row-gap: 3px;
 }
-#meter :is(#m_baalvak, #m_maisvak)[hidden] {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak)[hidden] {
   display: none;
 }
-#meter :is(#m_baalvak, #m_maisvak) .baalmissie {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak) .baalmissie {
   grid-column: 1 / -1;
   max-width: 22ch;
   font-size: 12px;
@@ -1484,21 +1495,21 @@ button {
   }
 }
 /* met de stand van een klus erbij is de teller hoger: het besturingsvak schuift mee omhoog */
-body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhulp {
+body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidden])) #rijhulp {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px);
 }
 /* staand op een telefoon staat de teller van een klus onder de snelheid: naast elkaar past het niet bij het kaartje */
 @media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
-  #meter:has(:is(#m_baalvak, #m_maisvak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) {
+  #meter:has(:is(#m_baalvak, #m_maisvak, #m_giervak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) {
     flex-direction: column;
   }
   body:has(#meter:not([hidden]) :is(#m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 100px);
   }
-  #meter :is(#m_baalvak, #m_maisvak) .baalmissie {
+  #meter :is(#m_baalvak, #m_maisvak, #m_giervak) .baalmissie {
     max-width: min(30ch, 100vw - 178px);
   }
-  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhulp {
+  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidden])) #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 140px);
   }
 }
@@ -2077,6 +2088,11 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhul
 #missies {
   width: min(720px, calc(100vw - 20px));
 }
+#missies .inhoud,
+.missielijst {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
 #missies h3 {
   margin: 6px 0 -4px;
   font-size: 17px;
@@ -2160,10 +2176,14 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhul
   }
   .missielijst .rechts {
     flex: 0 0 100%;
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-left: 55px;
+    padding-left: min(55px, 10vw);
+  }
+  .missielijst strong {
+    white-space: normal;
   }
 }
 
@@ -2431,6 +2451,39 @@ h3 {
     0 0 3px #fff,
     0 0 3px #fff,
     0 0 5px #fff;
+}
+/* de namen van de dorpen en de gemeentegrens, zie kaartland.js; --p is het aantal meters per beeldpunt */
+#dorpsnamen span {
+  position: absolute;
+  translate: -50% -50%;
+  transform: scale(var(--p, 1));
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0b2f4a;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 6px #fff,
+    0 0 6px #fff;
+}
+#gemeente {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+#gemeente path {
+  fill: none;
+  stroke: #7a2f8f;
+  stroke-width: calc(2.5px * var(--p, 1));
+  stroke-dasharray: calc(9px * var(--p, 1)) calc(5px * var(--p, 1));
+  stroke-linejoin: round;
+  opacity: 0.8;
 }
 #kaartbeeld {
   position: relative;
@@ -3020,6 +3073,11 @@ summary {
     padding-left: 12px;
   }
 }
+@media (max-height: 760px) {
+  #anders .kaal {
+    padding: 5px 4px;
+  }
+}
 @media (max-width: 760px), (max-height: 560px) {
   #begin {
     /* Houd bovenaan ruimte vrij voor de vaste taalknop. */
@@ -3027,13 +3085,14 @@ summary {
   }
   #anders {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
   #anders .kaal {
     grid-template-columns: auto 1fr;
     justify-items: start;
     align-items: center;
     gap: 6px;
-    padding: 10px 8px 8px;
+    padding: 9px 8px;
     font-size: 15px;
     overflow-wrap: anywhere;
   }
@@ -3109,7 +3168,30 @@ summary {
     order: -1;
   }
   #anders {
-    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 370px), (min-width: 480px) and (max-height: 360px) {
+  #anders .kaal {
+    padding-block: 6px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 480px) and (max-width: 559px) and (max-height: 560px) {
+  .kom span {
+    font-size: 17px;
+  }
+  #loop {
+    font-size: 16px;
+    padding-inline: 8px 26px;
+  }
+  #anders .kaal {
+    padding-inline: 4px;
+    font-size: 13px;
+    gap: 3px;
+  }
+  #anders .kaal svg {
+    width: 20px;
   }
 }
 /* telefoon en tablet: onderin zitten je duimen, dus meldingen bovenaan */

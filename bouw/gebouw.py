@@ -2,6 +2,8 @@
 
 from grond import *
 from bak import *
+from vormen import VORM, hervorm
+import kapel
 from scipy.spatial import cKDTree
 import cv2
 
@@ -37,6 +39,9 @@ def extra():
         .buffer(-0.45, join_style=2)
         .buffer(0.45, join_style=2)
     )
+    if KERN:
+        g = g.intersection(kernbron.land().buffer(-3)) if KERN != "rading" else Polygon()
+        huizen = STRtree([p.fp for p in PN])
     n = 0
     for q in parts(g, 11):
         r = q.minimum_rotated_rectangle
@@ -57,6 +62,10 @@ def extra():
         c = [np.array(x) for x in c]
         if np.linalg.norm(c[1] - c[0]) < np.linalg.norm(c[2] - c[1]):
             c = c[1:] + c[:1]
+        if KERN and not kernbron.staat_er(Polygon(c)) and (la > 14 or not len(huizen.query(q, "dwithin", 30))):
+            continue  # een gat in de kaart, geen gebouw
+        if KERN and q.intersects(kernbron.eigen_plek()):
+            continue
         n += 1
         if anders.vind(q, anders.LEEG) or q.intersection(eigen).area > 0.3 * q.area:
             continue
@@ -65,7 +74,7 @@ def extra():
             BAD.append((Polygon(c), anders.BADEN[bad]))
             continue
         p = Pand()
-        p.id = "x%d" % (n - 1)
+        p.id = ("kx%d" if KERN else "x%d") % (n - 1)
         p.jaar = 1975 if q.area < 60 else 2005
         p.dak = "slanted"
         A, B_, C, D_ = c
@@ -97,6 +106,13 @@ def extra():
 
 
 extra()
+nk = 0
+for p in PN:
+    if str(p.id)[-6:] in VORM:
+        hervorm(p)
+    elif str(p.id)[-6:] not in kapel.NIET:
+        nk += kapel.recht(p)
+print("dakkapellen rechtgezet", nk)
 BLD = unie([p.fp for p in PN])
 # --- alle dakvlakken ---
 FA = []

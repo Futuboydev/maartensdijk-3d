@@ -6,6 +6,8 @@ import { Maiskipper } from '../src/maiskipper.js';
 import { Maiswerk } from '../src/maiswerk.js';
 import { Hakselaar } from '../src/hakselaar.js';
 import { Land } from '../src/land.js';
+import { Gastwerktuigen, werktuigStand } from '../src/gastwerktuig.js';
+import { keurLand } from '../src/samenland.js';
 import { Rit } from '../src/rit.js';
 import { laadModel } from '../src/voertuig.js';
 import { KUIL, LAADPLEK, MAIS, uitPerceel } from '../src/maisplek.js';
@@ -20,7 +22,7 @@ for (let p = MAIS.p; p <= MAIS.p + MAIS.breed; p += 0.5)
     assert.equal(land0.bij(x, z), null, 'maïs ligt op het hooiland');
   }
 
-for (const vorm of ['klein', 'groot']) {
+for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
   const M = dorp(),
     land = new Land(),
     S = { x: 0, z: 0, kijk: 0, t: {}, joy: [0, 0], zet: (x, z, kijk) => Object.assign(S, { x, z, kijk }) },
@@ -92,9 +94,38 @@ for (const vorm of ['klein', 'groot']) {
     stond,
     'de hakselaar hoort te blijven staan tot de kipper terug is',
   );
+  W.samenOpslag(2.5);
+  assert.ok(Math.abs(W.H.g.scale.x - Math.cbrt(2.5)) < 1e-6);
+  assert.equal(W.vrachten, 1, 'gedeelde kuil geeft geen extra persoonlijke beloning');
+  assert.ok(Math.abs(W.opslag - 1) < 1e-6);
+  W.samenOpslag(0);
+  assert.equal(W.hoop, undefined);
+  W.samenOpslag(null);
+  assert.ok(W.hoop && W.H.g.visible, 'na verlaten van de kamer keert de eigen kuil terug');
+  // Netwerkstand van het echte gele model, zonder browser: de andere speler heeft geen eigen maïshoop.
+  const G = new Gastwerktuigen(M, {
+    maak: () => new Maiskipper(M, k, tr, land, {}),
+    gast: () => null,
+    vrij: () => [19],
+  });
+  W.vol = 0.6;
+  W.kiep = 0.7;
+  W.gelost = 0.3;
+  const d = keurLand({ t: 1000, w: werktuigStand(W, 1000) });
+  assert.ok(d);
+  G.stand(1, d.w, 1000);
+  G.tik(0.05, 1200, false);
+  const g = G.werktuig(1);
+  assert.equal(g.soort, 'gelekipper');
+  assert.equal(g.vol, 0.6);
+  assert.equal(g.kiep, 0.7);
+  assert.equal(g.hoop, undefined);
+  G.bij({ x: g.x, y: 0, z: g.z }, 1);
+  G.weg(1);
+  assert.equal(G.werktuig(1), null);
   console.log(vorm, 'VGM-kipper gevuld, gereden en gelost');
 
-  if (vorm === 'groot') continue;
+  if (vorm !== 'klein') continue;
   // de hele akker af, met een kipper die er steeds goed naast rijdt en meteen leeg is
   A.naast = () => H.richt(...H.uit(-1, A.weg.bij(A.s).baan % 2 ? -4.5 : 4.5));
   A.versperd = () => false;
@@ -121,4 +152,27 @@ for (const vorm of ['klein', 'groot']) {
   A.tik(1 / 30);
   assert.ok(!A.klaar && A.veld.deel === 0 && A.s === 0);
   console.log('hele akker gehakseld, banen en bochten vrij');
+}
+
+// Wisselen gebruikt de echte modelkeuze, ook wanneer dezelfde carrosserie een andere uitvoering krijgt.
+{
+  const M = dorp(),
+    S = { x: 0, z: 0, kijk: 0, t: {}, joy: [0, 0], zet: (x, z, kijk) => Object.assign(S, { x, z, kijk }) },
+    R = Object.assign(new Rit({ M, S, kaart: null, naam: () => '' }), { vorm: 'groot' }),
+    t = await R.haal('trekker');
+  t.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
+  const trek = t.wat.trek[0],
+    lak = t.U.uLak.value.toArray();
+  assert.ok(await R.wissel('akkerpro'));
+  assert.equal(t.vorm, 'akkerpro');
+  assert.ok(t.wat.trek[0] > trek);
+  assert.notDeepEqual(t.U.uLak.value.toArray(), lak);
+  const akker = t.wat.trek[0];
+  assert.ok(await R.wissel('ultra'));
+  assert.equal(t.vorm, 'ultra');
+  assert.ok(t.wat.trek[0] > akker);
+  assert.deepEqual(t.U.uLak.value.toArray(), [0.025, 0.08, 0.36]);
+  assert.ok(await R.wissel('klein'));
+  assert.equal(t.vorm, 'klein');
+  console.log('Alle trekkeruitvoeringen wisselen op het erf');
 }

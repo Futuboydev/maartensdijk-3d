@@ -1,6 +1,7 @@
 """Rijlijnen voor de treinen: de twee sporen uit de BGT, elk in de rijrichting.
 
 python bouw/spoor.py            maakt public/data/spoor.json
+python bouw/spoor.py zuid       alleen het stuk langs Groenekan erbij, de rest van het bestand blijft zoals het is
 
 portalen: [x, y, soort] van de betonnen bogen van de bovenleiding, in meters.
 sporen: per spoor [x, y, dx, dy, ...] in cm. In Nederland rijdt een trein rechts, dus op het westelijke spoor naar het
@@ -12,11 +13,70 @@ Draai dit dus opnieuw na omgeving.py.
 
 import gzip
 import json
+import sys
 
+import kernbron
 import numpy as np
 import shapely
 from paden import *
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
+
+EIND = -4440.0  # tot net voorbij de gemeentegrens en het viaduct van de Randweg
+NAAST = 1.92  # zo ver ligt een spoor uit het midden van de baan
+
+
+def baan():
+    """het midden van de spoorbaan langs Groenekan, van noord naar zuid: tussen de randen van het ballastbed in de BGT"""
+    V = [kernbron.vorm(q[-2], q[-1]) for q in kernbron.lees()["kaart"]["bgt_wegdeel"] if q[0] == "spoorbaan"]
+    V = [Polygon(np.array(c[0]) / 100) for t, c in V if t == "Polygon"]
+    v = min((v for v in V if v.area > 5000), key=lambda v: np.hypot(v.bounds[2] + 2688, v.bounds[3] + 3693))
+    # steeds dwars op de lijn kijken waar het midden ligt, en van daar verder
+    p, u, uit = np.array([-2697.0, -3706.0]), np.array([-0.40, -0.916]), []
+    while p[1] > EIND:
+        w = np.array([-u[1], u[0]])
+        d = LineString([p - w * 14, p + w * 14]).intersection(v)
+        d = max(getattr(d, "geoms", [d]), key=lambda g: g.length)
+        if d.is_empty:
+            break
+        c = np.array(d.interpolate(0.5, normalized=True).coords[0])
+        uit.append(c)
+        if len(uit) > 6:
+            u = uit[-1] - uit[-7]
+            u /= np.hypot(*u)
+        p = c + u * 8
+    P = np.array(uit)
+    for _ in range(30):
+        P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+    return P
+
+
+def verder(uit):
+    """de twee sporen doortrekken langs Groenekan; ze hielden op bij de overweg in de Groenekanseweg"""
+    B = baan()
+    u = np.gradient(B, axis=0)
+    u /= np.hypot(*u.T)[:, None]
+    west = np.stack([u[:, 1], -u[:, 0]], 1)
+    for i, kant in ((0, 1), (1, -1)):
+        P = np.cumsum(np.reshape(uit[i], (-1, 2)), 0) / 100
+        P = P if i == 0 else P[::-1]  # nu lopen ze allebei naar het zuiden
+        if P[-1, 1] < -3800:
+            print("spoor", i, "ligt er al tot", round(P[-1, 1]))
+            continue
+        P = np.concatenate([P, B + west * NAAST * kant])
+        P = np.array(LineString(P if i == 0 else P[::-1]).simplify(0.03).coords)
+        k = np.round(P * 100).astype(int)
+        uit[i] = np.vstack([k[:1], np.diff(k, axis=0)]).ravel().tolist()
+    return uit
+
+
+if "zuid" in sys.argv:
+    with open(SITE + "/spoor.json", encoding="utf-8") as f:
+        J = json.load(f)
+    J["sporen"] = verder(J["sporen"])
+    with open(SITE + "/spoor.json", "w", encoding="utf-8") as f:
+        json.dump(J, f, separators=(",", ":"))
+    print("sporen", [round(LineString(np.cumsum(np.reshape(l, (-1, 2)), 0) / 100).length) for l in J["sporen"]], "m")
+    sys.exit()
 
 D = json.load(gzip.open(BRON + "/open_data.json.gz"))
 L = [LineString(np.array(c, float) / 100) for _, t, c in D["bgt"]["spoor"]]
@@ -42,6 +102,7 @@ PORTALEN = [
     (-1552.9, -904.7, 2),
 ]
 # fmt: on
+uit = verder(uit)
 json.dump(dict(sporen=uit, portalen=PORTALEN), open(SITE + "/spoor.json", "w"), separators=(",", ":"))
 print("sporen", [round(l.length) for l in L], "m", os.path.getsize(SITE + "/spoor.json"), "bytes")
 

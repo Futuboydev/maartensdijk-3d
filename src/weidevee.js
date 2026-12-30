@@ -47,7 +47,8 @@ export function kudde(i, j, land, vrij) {
   for (let poging = 0; poging < 5; poging++) {
     const x = (i + t(10 + poging)) * VAK,
       z = (j + t(20 + poging)) * VAK;
-    if (!wei(x, z) || !rond(x, z, 9) || !rond(x, z, 22, 16)) continue;
+    // bij Westbroek en Groenekan zijn de weilanden lang en smal
+    if (!wei(x, z) || !rond(x, z, 9) || !rond(x, z, land.smal?.(x, z) ? 11 : 22, 16)) continue;
     const n = 7 + Math.floor(t(30) * (s === KOE ? 9 : 14)),
       R = s === KOE ? 34 : 24;
     for (let k = 0; k < n * 2 && uit.length < n; k++) {
@@ -272,7 +273,7 @@ export class Weidevee {
     let v = this.vakken.get(k);
     if (v) return v;
     const { M } = this;
-    if (!M.buiten?.op((i + 0.5) * VAK, (j + 0.5) * VAK)) return null; // nog niet geladen
+    if (!M.buiten?.geladen((i + 0.5) * VAK, (j + 0.5) * VAK)) return null; // nog niet binnen
     v = kudde(
       i,
       j,

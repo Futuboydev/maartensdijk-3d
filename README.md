@@ -12,10 +12,13 @@ straten, huizen en tuinen staan op hun echte plek. De site bestaat alleen uit lo
   herhalen en zo sparen voor een auto (R), een eigen trekker of een helikopter (H).
 - Via **Meer → Tijd van de dag** kies je ochtend, middag, avond of nacht. Op Automatisch duurt een etmaal
   zestien minuten, waarvan twaalf minuten tussen zonsopkomst en zonsondergang. De klok begint om 16.00 uur.
+- De hele gemeente De Bilt ligt er: ook Westbroek, Groenekan, Hollandsche Rading, Bilthoven en De Bilt zelf. Open de
+  kaart (M) en kies een plek, of ga er zelf heen.
 - Zeven camerastanden per voertuig (C of 1 tot 7), van de cockpit tot langs de weg.
 - Een rondleiding langs acht plekken met bron, te voet of als rondvlucht op automaat.
 - Verkeer op de Dorpsweg en de A27, vogels, eenden en geluid dat bij de plek hoort.
 - Een fotostand (P), een kaart (M), een spelcontroller en een Engelse versie.
+- Een werkplaats, onder **Meer → Werkplaats**: bekijk elk voertuig en elke machine van dichtbij en laat hem bewegen.
 
 ## Bekijken op je eigen computer
 
@@ -36,7 +39,7 @@ Open daarna http://localhost:8080. Wijzig je iets in `src/`, dan ververs je de p
 2. Kies `maartensdijk-3d`. De instellingen staan al in `netlify.toml`, je hoeft niets in te vullen.
 3. Vanaf dan zet Netlify elke wijziging op `main` vanzelf online.
 
-Liever met de hand: `npm run build` en sleep daarna de map `public` naar Netlify.
+Liever met de hand: `npm run build` en sleep daarna de map `public` naar Netlify. De werkplaats zit daarin, in `public/dev`.
 
 ## Wat staat waar
 

@@ -102,7 +102,7 @@ export class Regie {
       const x = p.x + dx * t,
         y = p.y + dy * t,
         z = p.z + dz * t,
-        h = heli ? M.hoogte(x, z) : M.dakhoogte(x, z);
+        h = heli ? M.hoogte(x, z) : M.dakhoogte(x, z, y);
       if (y < h + 0.25 || y < 0.35) return Math.max(heli || 1.6, t - 0.7);
     }
     return ver;
@@ -164,7 +164,10 @@ export class Regie {
     const p = this.b.copy(v.midden);
     if (heli) p.addScaledVector(v.v, 0);
     if (s === 'boven') {
-      const h = (heli ? plek.boven : 30) * this.zoom;
+      const { hal } = this.M.terrein,
+        // onder een dak past de camera er maar net boven
+        onder = !heli && hal?.binnen(p.x, p.z, 0.4),
+        h = Math.min((heli ? plek.boven : 30) * this.zoom, onder ? hal.plafond(p.x, p.z) - p.y - 0.7 : 1e9);
       this.volg += hoekje(v.kijk - this.volg) * naar(dt, 1.4);
       const f = Math.min(heli ? 15 : 8, snel * (heli ? 0.4 : 0.45)) * Math.min(1, this.zoom);
       this.af += (f - this.af) * naar(dt, 1.2);
@@ -202,19 +205,26 @@ export class Regie {
         ? plek.ver + this.sleep + Math.min(4, snel * 0.07)
         : plek.ver + Math.min(1.5, snel * 0.03) + (v.druk || 0) * 0.9 + this.rek,
       ver = basis * this.zoom * (s === 'rondom' ? 1.1 : 1),
-      hk = klem((plek.neer ?? (heli ? -0.3 : -0.17)) + this.dh, -1.35, 0.5),
       k = this.volg + this.dk,
-      dx = Math.sin(k) * Math.cos(hk),
-      dy = -Math.sin(hk),
-      dz = Math.cos(k) * Math.cos(hk);
+      hal = heli ? undefined : this.M.terrein.hal; // een gebouw waar je doorheen rijdt
     p.y += plek.op;
-    const r = this.ruimte(p, dx, dy, dz, ver, heli ? plek.ruim : 0);
+    let hk = klem((plek.neer ?? (heli ? -0.3 : -0.17)) + this.dh, -1.35, 0.5);
+    // bij een poort zakt hij alvast, zodat hij onder de balk door kan
+    const balk = hal?.balk(p.x, p.z, this.uit.x, this.uit.z, 5 + snel),
+      plat = balk ? Math.max(0, -Math.asin(klem((balk - 0.4 - p.y) / ver, -0.5, 0.9)) - hk) : 0;
+    this.plat = (this.plat || 0) + (plat - (this.plat || 0)) * naar(dt, 3.5);
+    hk += this.plat;
+    const dx = Math.sin(k) * Math.cos(hk),
+      dy = -Math.sin(hk),
+      dz = Math.cos(k) * Math.cos(hk),
+      r = this.ruimte(p, dx, dy, dz, ver, heli ? plek.ruim : 0);
     // een paal of tak langs de weg laat de camera in een race niet verspringen
     this.af = this.af ? (r < this.af && !soepel ? r : this.af + (r - this.af) * naar(dt, r < this.af ? 9 : 3)) : r;
     const d = Math.min(this.af, ver),
       cx = p.x + dx * d,
       cz = p.z + dz * d,
-      cy = Math.max(p.y + dy * d, this.M.dakhoogte(cx, cz) + 0.4);
+      y = Math.min(p.y + dy * d, hal?.plafond(cx, cz) ?? Infinity),
+      cy = Math.max(y, this.M.dakhoogte(cx, cz, y) + 0.4);
     // iets voor het voertuig uit kijken: zo zie je waar je heen gaat
     const vk = s === 'achter' ? (plek.voor ?? (heli ? 9 : 2.4)) : 0;
     this.richt(
@@ -267,12 +277,13 @@ export class Regie {
       snel = v.snelheid,
       o = this.post,
       // een auto rijdt onder de bomen door: alleen muren en daken staan dan in de weg
-      top = (x, z) => (heli ? M.hoogte(x, z) : M.dakhoogte(x, z)),
+      top = (x, z, y) => (heli ? M.hoogte(x, z) : M.dakhoogte(x, z, y)),
       zicht = (x, y, z) => {
         const n = 14;
         for (let i = 1; i < n; i++) {
-          const t = i / n;
-          if (top(x + (p.x - x) * t, z + (p.z - z) * t) > y + (p.y - y) * t + 0.2) return false;
+          const t = i / n,
+            h = y + (p.y - y) * t;
+          if (top(x + (p.x - x) * t, z + (p.z - z) * t, h) > h + 0.2) return false;
         }
         return true;
       },
@@ -297,7 +308,7 @@ export class Regie {
             opzij = heli ? 0 : (Math.random() < 0.5 ? -1 : 1) * (3.4 + Math.random() * 3),
             x = p.x + (f[0] * c - f[1] * s) * r - f[1] * opzij,
             z = p.z + (f[1] * c + f[0] * s) * r + f[0] * opzij;
-          if (M.vast(x, z) || M.dakhoogte(x, z) > 0.3 || (heli && !open(x, z))) continue;
+          if (M.vast(x, z) || M.dakhoogte(x, z, heli ? undefined : 1) > 0.3 || (heli && !open(x, z))) continue;
           const y = heli ? 1.75 : 0.55 + Math.random() * 1.1,
             goed = zicht(x, y, z);
           if (!beste || goed) beste = { x, y, z, t: 0, weg: 0 };

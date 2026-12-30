@@ -70,7 +70,7 @@ export const bladVert =
       float ds=length(vec3(b.xz-uOog.xz,uVlieg.z));
       float bs=gebouwschaduw(p,vec3(0.));
       float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
-      if(fi<.999)f=-max(fi,1e-4);
+      if(fi<.999)f=-fi;
       float te=exp(-t*(uDicht>.5?uDicht/max(s,.001):uDicht));
       te=min(te,uDicht>.5?boomschaduw(p):zonkroon(p));
       vL=vec4(.85*pow(max(te,1e-3),1.35)*bs,a_n.w,f,bs);
@@ -101,9 +101,13 @@ export const BLADLICHT = `
     return c*PI1;
   }
 `;
-// wisselen van detail: het ene model verdwijnt precies waar het andere verschijnt
+// Wisselen van detail. Helemaal buiten het bereik blijft ook bij het uiterste ruisgetal geen blad of tak over.
 const OVERGANG = `
-bool overgang(float z){float n=ign(gl_FragCoord.xy+17.);return z<0.?n<=1.+z:z<.999&&n>z;}
+bool overgang(float z){
+  if(z==0.)return true;
+  float n=ign(gl_FragCoord.xy+17.);
+  return z<0.?n<=1.+z:z<.999&&n>z;
+}
 `;
 // kale takken: op elk kaartje met blad staat in de winter een vertakte twijg
 const TWIJG = `
@@ -210,7 +214,7 @@ export const houtVert =
       vU=a_u;
       float ds=length(vec3(i_a.xy-uOog.xz,uVlieg.z));
       float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
-      if(fi<.999)f=-max(fi,1e-4);
+      if(fi<.999)f=-fi;
       float kr=smoothstep(uKroon.x-uKroon.z*1.05,uKroon.x-uKroon.z*.3,l.y/s)*(1.-.85*uJaar.w);
       vL=vec4(gebouwschaduw(p,vec3(0.))*mix(1.,.22,kr),mix(1.,.42,kr),f,i_b.y);
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
@@ -493,6 +497,14 @@ const grasVert =
         // op de maïsakker groeit geen gras
         vec2 d=b-uAkker.xy;
         if(abs(d.x*uAkker.z+d.y*uAkker.w)<uAkkerM.x&&abs(d.x*uAkker.w-d.y*uAkker.z)<uAkkerM.y)cel=w0=h0=dicht=0.;
+      }
+      // het perceel van de giertank is pas gemaaid: tussen kort gras zie je de sleuven
+      if(g==4.&&inperceel(b)>.5*r){
+        op=.05;
+        cel=0.;
+        w0=.8;
+        h0=.07;
+        tint=vec3(1.75,1.42,1.05);
       }
       // bloemen zijn er in de lente en de zomer
       if(uJaar.y+uJaar.z>.5)cel=cel==3.?1.:cel==2.||cel>9.5?0.:cel;
@@ -1049,6 +1061,25 @@ export class Groen {
     q || this.rb.set(k, (q = []));
     q.push(b);
   }
+  /** haalt bomen en struiken weg waar weg(x, z) dat zegt, bijvoorbeeld voor een poort; geeft de bomen terug */
+  rooi(weg) {
+    const uit = new Set(this.bomen.filter((b) => weg(b.x, b.z)));
+    this.bomen = this.bomen.filter((b) => !uit.has(b));
+    for (const [k, q] of this.rb)
+      if (q.some((b) => uit.has(b)))
+        this.rb.set(
+          k,
+          q.filter((b) => !uit.has(b)),
+        );
+    for (const [k, q] of this.rst)
+      if (q.some(([x, z]) => weg(x, z)))
+        this.rst.set(
+          k,
+          q.filter(([x, z]) => !weg(x, z)),
+        );
+    this.vulPlaatjes();
+    return [...uit];
+  }
   // bosjes, houtwallen en bossen buiten het dorp, herkend op de luchtfoto
   /** per = vakjes per meter; een tweede keer komen ze erbij */
   omgeving(buf, per) {
@@ -1166,39 +1197,50 @@ export class Groen {
   }
   /**
    * De plaatjes aan de kant waar je heen kijkt, in een eigen korte lijst. De spiegeling op een auto kijkt alle kanten op en
-   * tekent de hele lijst, net als wie recht naar beneden kijkt. Wat voorbij de zichtgrens staat is helemaal in de lucht
-   * opgegaan en valt ook af. De lijst blijft staan tot je een stuk verder bent of draait.
+   * tekent de hele lijst, net als wie op de grond recht omhoog of omlaag kijkt. Vanuit de lucht kijk je schuin op het land: dan
+   * telt een kegel om het beeld, { x, y, z, cos, sin } met de kijkrichting en de halve hoek. Wat voorbij de zichtgrens staat is
+   * helemaal in de lucht opgegaan en valt ook af. De lijst blijft staan tot je een stuk verder bent of draait.
    */
-  kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh) {
-    this.rondom = alles;
-    if (alles || !this.P) return;
+  kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh, kegel) {
+    this.rondom = alles && !kegel;
+    if (this.rondom || !this.P) return;
     const k = this.kant,
       ver = this.U.uVer.value.y,
-      stap = 8 + hh * 0.1;
+      stap = 8 + hh * 0.1,
+      duik = kegel ? kegel.y : 9;
     if (
       k &&
       Math.hypot(cx - k[0], cz - k[1]) < stap &&
       kx * k[2] + kz * k[3] > 0.9988 && // 0,05 rad
       Math.abs(hoek - k[4]) < 0.01 &&
       Math.abs(ver - k[5]) < k[5] * 0.01 &&
-      Math.abs(hh - k[6]) < stap
+      Math.abs(hh - k[6]) < stap &&
+      Math.abs(duik - k[7]) < 0.04
     )
       return;
-    this.kant = [cx, cz, kx, kz, hoek, ver, hh];
+    this.kant = [cx, cz, kx, kz, hoek, ver, hh, duik];
     const sh = Math.sqrt(1 - hoek * hoek),
       d2 = (ver * 1.01 + stap + 10) ** 2;
     for (const n of this.soorten) {
       const { a, b, vol, zicht } = this.P[n],
-        R = this.info.boom[n].R * 1.3;
+        R = this.info.boom[n].R * 1.3,
+        H = this.info.boom[n].H * 0.5;
       zicht.begin();
       for (let i = 0; i < vol * 4; i += 4) {
         const dx = a[i] - cx,
           dz = a[i + 1] - cz;
         const q2 = dx * dx + dz * dz;
         if (q2 > d2) continue;
-        // schuin omlaag zie je in de hoeken van het beeld verder opzij
-        const m = R * a[i + 3] + stap + 2 + (hh && 0.7 * Math.max(0, hh + 9 - 0.36 * Math.sqrt(q2)));
-        if (Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
+        if (kegel) {
+          const dy = H * a[i + 3] - hh - 9,
+            langs = dx * kegel.x + dy * kegel.y + dz * kegel.z,
+            dwars = Math.sqrt(Math.max(0, q2 + dy * dy - langs * langs));
+          if (dwars * kegel.cos - langs * kegel.sin > (R + H) * a[i + 3] + stap + 2) continue;
+        } else {
+          // schuin omlaag zie je in de hoeken van het beeld verder opzij
+          const m = R * a[i + 3] + stap + 2 + (hh && 0.7 * Math.max(0, hh + 9 - 0.36 * Math.sqrt(q2)));
+          if (Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
+        }
         zicht.zet(a[i], a[i + 1], a[i + 2], a[i + 3], b[i], b[i + 1], b[i + 3], b[i + 2]);
       }
       zicht.eind();
@@ -1247,14 +1289,16 @@ export class Groen {
   /**
    * n = driehoeken in het laatste beeld, max = hoeveel er hooguit in mogen. Bij veel verkeer geeft het groen ruimte: het
    * lichtere model begint per beeld een klein stukje eerder, en gaat later nog langzamer terug. Zonder max gebeurt er niets.
+   * minst = hoe ver de huizen hooguit inschikken; uit de lucht mag dat meer, want daar staat niets vlak voor je neus.
    */
-  telling(n, max) {
-    this.vol = !!max && n > max && this.krap > 0.4;
+  telling(n, max, minst = 0.4) {
+    this.krap = Math.max(minst, this.krap);
+    this.vol = !!max && n > max && this.krap > minst;
     if (this.vol) {
       // ver erboven gaat het harder: wie hard rijdt is anders al voorbij voordat het lichter wordt
       const stap = 0.01 + Math.min(0.05, (n / max - 1) * 0.2);
       if (this.rem > 0.7) this.rem = Math.max(0.7, this.rem * (1 - stap));
-      else this.krap = Math.max(0.4, this.krap * (0.99 - stap));
+      else this.krap = Math.max(minst, this.krap * (0.99 - stap));
     } else if (!max) this.rem = this.krap = 1;
     else if (n < max * 0.97) {
       if (this.krap < 1) this.krap = Math.min(1, this.krap + 0.0005);
@@ -1526,6 +1570,9 @@ export class Groen {
   }
   maakGras() {
     this.gr = [];
+    // op het land van kernland.js krijgt het gras een ander plaatje dan de grond zelf
+    this.grond = {};
+    for (const n of ['tFotoN', 'tStofN', 'uFN', 'uNoord']) this.grond[n] = { value: this.U[n]?.value };
     for (const [L, n] of [
       [14, 7200],
       [42, 8800],
@@ -1556,9 +1603,14 @@ export class Groen {
       g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
       const o = new T.Mesh(
         g,
-        RUW(grasVert, grasFrag, this.eigen({ uVeld: { value: new T.Vector4(L, L > 20 ? 1.5 : 1, 0, 0) } }), {
-          side: T.DoubleSide,
-        }),
+        RUW(
+          grasVert,
+          grasFrag,
+          this.eigen({ uVeld: { value: new T.Vector4(L, L > 20 ? 1.5 : 1, 0, 0) }, ...this.grond }),
+          {
+            side: T.DoubleSide,
+          },
+        ),
       );
       o.frustumCulled = false;
       o.matrixAutoUpdate = false;
@@ -1578,13 +1630,15 @@ export class Groen {
     this.rand = f > 0.3;
   }
   /** Alleen de pollen gras die in beeld kunnen komen; de shader zet ze zelf op hun plek rond de kijker. */
-  kiesGras(cx, cz, kx, kz, hoek, alles) {
-    const RUIM = 3; // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+  kiesGras(cx, cz, kx, kz, hoek, alles, hh) {
+    const RUIM = 3, // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+      // uit de lucht wordt het gras dunner als de huizen al ver zijn ingeschikt
+      dun = hh ? Math.min(1, Math.max(0, 4 * this.krap - 1)) : 1;
     for (const o of this.gr) {
       if (!o.visible) continue;
       // onder de sneeuw steekt niet elke pol uit
       const { alle, L } = o.userData,
-        aan = Math.round(o.userData.aan * (1 - 0.45 * this.U.uJaar.value.z)),
+        aan = Math.round(o.userData.aan * (1 - 0.45 * this.U.uJaar.value.z) * dun),
         at = o.geometry.attributes.i_g,
         uit = at.array,
         ver = (L * 0.49 + RUIM) ** 2,
@@ -1612,8 +1666,9 @@ export class Groen {
       at.needsUpdate = true;
     }
   }
-  bij(cx, cz, kx, kz, hoek, alles, hh = 0) {
-    // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen
+  bij(cx, cz, kx, kz, hoek, alles, hh = 0, kegel = null) {
+    // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen, kegel = zie
+    // kiesPlaatjes
     const { V } = this;
     // de schaduwkaart vraagt zijn eigen lijsten op, om een ander midden; die houdt de afstand van het beeld
     if (kx || kz) {
@@ -1624,8 +1679,8 @@ export class Groen {
       }
     }
     for (const o of this.gr) o.visible = this.gras && hh < 18;
-    this.kiesGras(cx, cz, kx, kz, hoek, alles);
-    this.kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh);
+    this.kiesGras(cx, cz, kx, kz, hoek, alles, hh);
+    this.kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh, kegel);
     for (const k of this.soorten)
       V[k].l.forEach((l) => {
         l.blad.begin();
