@@ -53,10 +53,13 @@ export class Foto {
       this.vz += ((-ck * f - sk * s) * v - this.vz) * k;
       this.vy += (h * v * 0.8 - this.vy) * k;
       const [x0, y0, z0] = this.thuis,
-        ver = 40 + y0;
+        ver = 40 + y0,
+        // in een gebouw waar je doorheen rijdt blijf je onder het dak
+        dak = M.terrein.hal?.plafond(this.x, this.z),
+        top = this.y <= dak ? dak : y0 + 60;
       this.x = klem(this.x + this.vx * dt, x0 - ver, x0 + ver);
       this.z = klem(this.z + this.vz * dt, z0 - ver, z0 + ver);
-      this.y = klem(this.y + this.vy * dt, M.dakhoogte(this.x, this.z) + 0.25, y0 + 60);
+      this.y = klem(this.y + this.vy * dt, M.dakhoogte(this.x, this.z, this.y) + 0.25, top);
     }
     return this;
   }

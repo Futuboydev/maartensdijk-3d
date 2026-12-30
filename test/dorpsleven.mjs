@@ -2,7 +2,7 @@
 // het beginscherm als bezoeker.
 import assert from 'node:assert/strict';
 import { browser, server } from './gereedschap.mjs';
-import { dorp } from './dorp.mjs';
+import { buitenom, dorp } from './dorp.mjs';
 import { Progressie } from '../src/progressie.js';
 import { FABRIEK, ingangen } from '../src/ingangen.js';
 import { maakToestel } from '../src/rit.js';
@@ -14,12 +14,12 @@ assert.equal(kas.huur, 0);
 assert.ok(kas.verkoopVastgoed('studio'));
 assert.equal(kas.geld, 0);
 assert.ok(!kas.verkoopVastgoed('studio'));
-const M = dorp();
+const M = await buitenom(dorp());
 for (const p of [...ingangen(), FABRIEK]) assert.ok(!M.vast(p.x, -p.y), p.naam);
 const v = await maakToestel(M, 'auto', 0);
 for (const soort of ['motorfiets', 'vrachtwagen', 'auto']) {
   v.wisselAuto(soort);
-  v.neerzetten(-1282.58, -154.92, -1.9693);
+  v.neerzetten(-1124.5, -418, -4.93);
   v.motor = true;
   v.in.gas = 1;
   for (let i = 0; i < 100; i++) v.tik(1 / 60);
@@ -61,6 +61,15 @@ for (let x = 0; x <= 100; x++) {
 dorpeling.loket();
 assert.equal(dorpeling.rit, null);
 assert.equal(dorpeling.PR.geld, 55);
+assert.equal(dorpeling.PR.stand.charcuterie, 0);
+for (let i = 1; i <= 6; i++) {
+  dorpeling.productie(60, 'Paté');
+  assert.equal(dorpeling.PR.geld, 55 + i * 60 + Math.floor(i / 3) * 300);
+}
+dorpeling.PR = kas;
+dorpeling.productie(60, 'Paté');
+assert.equal(kas.stand.charcuterie, 0);
+assert.equal(kas.geld, 0);
 console.log('Spelgeld, ingangen, wegvoertuigen en vrachtrit goed');
 
 const s = await server(),
@@ -82,7 +91,11 @@ try {
     window.stap = (n = 1) => {
       const { M } = __md,
         teken = M.teken;
-      M.teken = () => {};
+      // Het ruimtelijke geluid gebruikt ook zonder beeld de positie en kijkrichting van de camera.
+      M.teken = (x, y, z, kijk) => {
+        M.cam.position.set(x, y, z);
+        M.kijk = kijk;
+      };
       for (let i = 0; i < n; i++) {
         tijd = Math.max(performance.now(), tijd + 1000 / 60);
         const vorige = rij;
@@ -106,7 +119,11 @@ try {
   await stap();
   await klik('#k_werk');
   await klik('#naar_fabriek');
-  await wacht(() => Math.abs(__md.S.x + 1282) < 1);
+  await p.waitForFunction(([x, y]) => Math.hypot(__md.S.x - x, __md.S.z + y) < 1, [FABRIEK.x, FABRIEK.y], {
+    polling: 100,
+    timeout: 120000,
+  });
+  await wacht(() => __md.SL && __md.M.buitenKlaar);
   await stap();
   // je staat nergens in een muur als je naar een deur of naar je werk springt
   assert.deepEqual(
@@ -114,30 +131,29 @@ try {
     [],
   );
   assert.equal(await p.evaluate(() => __md.M.vast(__md.S.x, __md.S.z)), false);
-  for (const [i, lijn] of [
-    ['Mengen', 'Vullen', 'Verpakken'],
-    ['Mengen', 'Malen', 'Portioneren', 'Verpakken'],
-  ].entries()) {
-    await klik('#vracht');
-    await klik('[data-product="' + i + '"]');
-    await klik('[data-stap=Verpakken]');
-    for (const stap of lijn) await klik('[data-stap=' + stap + ']');
-  }
-  assert.equal(await geld(), 145);
-  await p.evaluate(() => __md.PR.verdien(55));
+  // de slagerij in met de knop bij het laadperron, en weer naar buiten; het werk zelf staat in slagerij.mjs
+  await klik('#vracht');
+  await klik('#naar_binnen');
+  await stap();
+  assert.ok(await p.evaluate(() => __md.SL.binnen && !!__md.M.zaal));
+  await p.evaluate(() => (__md.SL.naarBuiten(), stap(3)));
+  assert.equal(await p.evaluate(() => __md.SL.binnen || __md.M.vast(__md.S.x, __md.S.z)), false);
+  assert.equal(await geld(), 0);
+  await p.evaluate(() => __md.PR.verdien(200));
   await klik('#k_munda');
   await klik('[data-vastgoed=studio]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
   assert.equal(await geld(), 0);
   await p.getByRole('button', { name: 'Huur innen', exact: true }).click();
   assert.equal(await geld(), 15);
-  await p.getByRole('button', { name: 'Huur innen', exact: true }).click();
+  assert.ok(await p.getByRole('button', { name: 'Huur innen', exact: true }).isDisabled());
+  assert.equal(await p.evaluate(() => __md.PR.huurinkomsten()), 0);
   assert.equal(await geld(), 15);
   await klik('[data-verkoop=studio]');
   await p.getByRole('button', { name: 'Verkopen', exact: true }).click();
   await klik('#munda header button');
   assert.equal(await geld(), 175);
-  console.log('Productielijn, kopen, verhuren en verkopen goed');
+  console.log('Slagerij in en uit, kopen, verhuren en verkopen goed');
   await klik('#vracht');
   await klik('#leen_wagen');
   await wacht(() => __md.R.v?.variant === 'vrachtwagen');
@@ -174,7 +190,7 @@ try {
     stap(3);
   });
   await klik('#k_gebouwen');
-  assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), 9);
+  assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), ingangen().length);
   await klik('#dorpsmenu .keuzes button:first-child');
   await wacht(() => __md.KH && Math.abs(__md.S.x + 1265) < 1);
   await stap();
@@ -196,10 +212,30 @@ try {
   const normaal = await p.evaluate(() => localStorage.getItem('md_progressie'));
   await p.goto(s.url + '?modus=sandbox');
   await wacht(() => window.__md);
-  await p.press('#loop', 'Enter');
-  await p.waitForTimeout(500);
+  await p.press('#b_motorfiets', 'Enter');
+  await wacht(() => __md.R.v?.variant === 'motorfiets');
   await stap();
   assert.ok(await p.evaluate(() => __md.PR.mag('f35') && __md.PR.mag('motorfiets') && __md.PR.sandbox));
+  await p.keyboard.press('m');
+  assert.ok(await p.isVisible('#kaart'));
+  await p.keyboard.press('m');
+  await klik('#k_auto');
+  await wacht(() => __md.R.v?.variant === 'auto');
+  assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'false');
+  assert.equal(await p.getAttribute('#k_auto', 'aria-pressed'), 'true');
+  await p.keyboard.press('Shift+r');
+  await wacht(() => __md.R.v?.variant === 'motorfiets');
+  await p.keyboard.down('w');
+  const afstand = await p.evaluate(() => {
+    const { x, z } = __md.R.v;
+    stap(90);
+    return Math.hypot(__md.R.v.x - x, __md.R.v.z - z);
+  });
+  await p.keyboard.up('w');
+  assert.ok(afstand > 1, 'De motorfiets rijdt niet weg');
+  await klik('#k_motorfiets');
+  await p.evaluate(() => stap(240));
+  assert.ok(await p.evaluate(() => !__md.R.v));
   await klik('#k_munda');
   await klik('[data-vastgoed=landhuis]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();

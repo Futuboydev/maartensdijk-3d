@@ -10,7 +10,7 @@ export const WEER = `
   #define EZ (uZonkleur*(1.-.95*uRegen))
   /** strooilicht onder een dicht wolkendek heeft bijna geen kleur meer */
   vec3 grauw(vec3 c){
-    return uRegen>0.?mix(c,dot(c,vec3(.3,.5,.2))*vec3(.95,1.,1.05),uRegen*.85):c;
+    return uRegen>0.?mix(c,dot(c,vec3(.3,.5,.2))*vec3(.87,1.,1.13),uRegen*.90):c;
   }
   /** wolkendek in richting d, in beeldkleur; onderaan lichter */
   vec3 wolken(vec3 h,vec3 d){

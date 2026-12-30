@@ -7,6 +7,7 @@ import afwerking
 import platdak
 import riet
 import schuurdak
+from boog import *
 from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
@@ -36,7 +37,9 @@ with open(os.path.join(BRON, "zonnepanelen.json"), encoding="utf-8") as f:
     for k_, z_ in json.load(f).items():
         d_ = DAKEN.setdefault(k_, {})
         d_["zon"] = d_.get("zon", []) + z_
-anders = 0
+if KERN:  # daar kiest kernstijl.py de kleur van het dak
+    DAKEN = {}
+anders = grijs = 0
 ROOD = {}  # een rij heeft meestal een soort pannen: de middelste waarde van de rij telt, dat vangt schaduw en bomen op
 for ps in gp.values():
     w = [k[0] for k in (DAKEN.get(str(p.id)[-6:], {}).get("k") for p in ps) if k]
@@ -46,7 +49,7 @@ for p in PN:
     k = DAKEN.get(str(p.id)[-6:], {}).get("k")
     if not k and ROOD.get(p.i) is not None:  # helemaal vol panelen: zoals de buren
         k = [ROOD[p.i], 0, 0.5, 0.5, 0.5]
-    if not k or p.s != "huis" or p.pan == "riet":
+    if not k or p.s != "huis" or p.pan == "riet" or (getattr(p, "o", None) or {}).get("deel") or p.rc is F_plek:
         continue
     rood, licht = k[0] if ROOD.get(p.i) is None else ROOD[p.i], sum(k[2:]) / 3
     soort = "pan_oranje" if rood > 0.24 else "pan_bruin" if rood > 0.13 else "pan_donker"
@@ -56,7 +59,16 @@ for p in PN:
         p.pan = soort
         t = {"pan_oranje": (0.88, 0.84, 0.88), "pan_bruin": (0.80, 0.74, 0.74), "pan_donker": (1.08, 1.05, 1.03)}[soort]
         p.pt = tuple(np.array(t) * np.clip(licht / 0.5, 0.85, 1.15))
-print("daken met een andere kleur dan gedacht", anders)
+    elif p.pan == "pan_bruin" and soort == "pan_donker" and rood < 0.06:  # grijs met een zweem bruin
+        grijs += 1
+        p.pan, p.pt = "pan_donker", tuple(np.array((1.12, 0.99, 0.92)) * np.clip(licht / 0.5, 0.85, 1.15))
+print("daken met een andere kleur dan gedacht", anders, "en grijs in plaats van bruin", grijs)
+for p in PN:  # een gebouw uit twee stukken met elk hun eigen muur en dak
+    if (getattr(p, "o", None) or {}).get("deel"):
+        grens_, muur_, dak_ = p.o["deel"]
+        for i in p.fi:
+            if (FA[i].m[:2] - p.c) @ np.array([p.front[1], -p.front[0]]) > grens_:
+                FA[i].steen, FA[i].pan = muur_, dak_
 for q in FA:  # riet is geen vlak met pannen maar een dikke kap: riet.py
     q.riet = riet.is_riet(q, PN[q.pi])
 KAPPEN = riet.leg(PN, FA, TR, E, NB, L, drop, gp.values())
@@ -75,6 +87,8 @@ for i in np.where(isw)[0]:
     if getattr(fa, "eigen", False):  # deze muren tekent kerk.py
         continue
     p = PN[fa.pi]
+    if getattr(p, "eigenbouw", None):
+        continue
     a, b = E[i, :2], E[i, 2:4]
     l = L[i]
     z0, z1 = WZ[i]
@@ -91,7 +105,8 @@ for i in np.where(isw)[0]:
         t0, t1 = stuk[0][1], stuk[-1][1]
     s0 = uoff(*a, U[i])
     n = (*NO[i], 0)
-    dk = SAME[i] and fa.a < (34 if p.kap else 16) and drop[i] < 2.9 and FA[NB[i]].pitch > 18 and fa.pitch < 30
+    grens = 34 if p.kap or p.s == "huis" else 16
+    dk = SAME[i] and fa.a < grens and drop[i] < 2.9 and FA[NB[i]].pitch > 18 and fa.pitch < 30
     kapz = (getattr(p, "o", None) or {}).get("kapz", 4.3)
     opbouw = p.kap and p.s == "huis" and SAME[i] and z0 > kapz and 0.8 < drop[i] < 3.3 and fa.pitch < 40 and fa.a < 60
     dk = dk or opbouw
@@ -141,12 +156,14 @@ for i in np.where(isw)[0]:
         )
     if kapel:  # dakkapel-voorkant
         p.dakkapel = True
+        if np.array(n[:2]) @ p.front > 0.3:
+            p.voorkapel = True
         h = min(t0, t1) - max(z0, z1) - 0.28
         if h > 0.45:
             nk, bk = p.kraam or (("r2x2", 9) if fa.riet else ("slaap3" if l < 3 else "smalr", 2.3))
             la, ce = RAAM[nk]
             nn = max(1, round(l / bk))
-            w = min(1.35, l * 0.6) if fa.riet else (l - 0.24) / nn  # in riet een klein raam in het midden
+            w = min(p.kraam[1] if p.kraam else 1.35, l * 0.6) if fa.riet else (l - 0.24) / nn  # in riet in het midden
             h = min(h, 1.35) if h < 1.6 else 1.3
             for j in range(nn):
                 q = lambda s, z: (a[0] + U[i, 0] * s + NO[i, 0] * 0.02, a[1] + U[i, 1] * s + NO[i, 1] * 0.02, z)
@@ -207,6 +224,8 @@ for q in FA:
     q.schuur = schuurdak.zoek(SCHUREN, q) if PN[q.pi].s in ("hal", "stal") else None
 for fi, q in enumerate(FA):
     p = PN[q.pi]
+    if getattr(p, "eigenbouw", None):
+        continue
     k = KEYS[p.i]
     S_ = p.st
     P_, I = earcut([q.o[:, :2]] + [h[:, :2] for h in q.h])
@@ -232,7 +251,7 @@ for fi, q in enumerate(FA):
         elif p.s in ("kerk", "Sint-Maartenskerk", "toren"):
             la, t = "pan_donker", (1.0, 1.02, 1.08)
         else:
-            la, t = p.pan, p.pt
+            la, t = getattr(q, "pan", None) or (p.pan, p.pt)
     else:
         e1 = np.array([1.0, 0, 0])
         e2 = np.array([0, 1.0, 0])
@@ -377,7 +396,8 @@ for i in BD:
             continue
         hb = 0.16 if klein else 0.30
         ov = 0.05 if klein else 0.09
-        m = (LI["verf"], gc) if S_.pf < 0.7 else (LI["hout_schutting"], (0.7, 0.62, 0.55))
+        bekend = getattr(p, "o", None) or p.s == "eigen"  # van deze huizen weten we de kleur van de dakrand
+        m = (LI["verf"], gc) if S_.pf < 0.7 or bekend else (LI["hout_schutting"], (0.7, 0.62, 0.55))
         z = za
         BK.quad(
             (w3(-ov, ov, z - hb), w3(l + ov, ov, z - hb), w3(l + ov, ov, z + 0.05), w3(-ov, ov, z + 0.05)),
@@ -416,6 +436,8 @@ NOK = {}
 for i, j in RD_:
     a = FA[int(E[i, 6])]
     b = FA[j]
+    if getattr(PN[a.pi], "eigenbouw", None):
+        continue
     # een flauw pannendak heeft ook een nok; daaronder is het plat, zie de pannen hierboven
     if a.pitch < 12 or b.pitch < 12 or a.n[:2] @ NO[i] > -0.2 or b.n[:2] @ NO[i] < 0.2:
         continue
@@ -493,12 +515,18 @@ for pi, (l, i, z) in NOK.items():
     gemeten = SCHOOR.get(str(p.id)[-6:])
     if gemeten is None:
         geloot = p.schoor is None and p.jaar < 1996 and r.random() < 0.8
-        # in een rij staat de schoorsteen op de muur met de buren: een per twee huizen (1) of bij elk huis (2)
-        if not (geloot or p.schoor in (1, 2)) or rij and p.schoor != 2 and p.k % 2:
+        # in een rij staat de schoorsteen op de muur met de buren: een per twee huizen (1) of bij elk huis (2),
+        # bij een twee-onder-een-kap soms juist op de kopgevels (3)
+        kop = p.schoor == 3 and p.gn > 1
+        if not (geloot or p.schoor in (1, 2, 3)):
+            continue
+        if kop and 0 < p.k < p.gn - 1 or rij and p.schoor not in (2, 3) and p.k % 2:
             continue
         links = np.array([-p.front[1], p.front[0]]) @ U[i] < 0
         e = (0.0 if links else l) if rij else l * r.choice([0.16, 0.84, 0.5], p=[0.4, 0.4, 0.2])
-        c = E[i, :2] + U[i] * (e if rij else np.clip(e, 0.35, l - 0.35))
+        if kop:
+            e = l - 0.30 if (p.k > 0) != links else 0.30
+        c = E[i, :2] + U[i] * (e if rij or kop else np.clip(e, 0.35, l - 0.35))
         schoorsteen(p, c, U[i], NO[i], z, 0.95 + r.random() * 0.35, rij)
         continue
     for x, y, h in gemeten:
@@ -532,8 +560,8 @@ def opdak(q, cx, cy, w, h, naam, koz, k, dz=0.05):
     )
 
 
-def dakkapel(q, p, f, w, z0, cel, h=1.36):
-    """dakkapel op een schuin dak: voorkant rechtop, plat dakje terug tot het dakvlak"""
+def dakkapel(q, p, f, w, z0, cel, vorm=None, h=1.36):
+    """dakkapel op een schuin dak: voorkant rechtop, plat dakje terug tot het dakvlak; vorm="punt" geeft een puntdakje"""
     af = q.n[:2] / np.linalg.norm(q.n[:2])  # richting omlaag langs het dak
     g = Gevel()
     g.n, g.u, g.k, g.p = af, np.array([-af[1], af[0]]), KEYS[p.i], p
@@ -544,10 +572,13 @@ def dakkapel(q, p, f, w, z0, cel, h=1.36):
     tn = math.tan(math.radians(q.pitch))
     z0 = max(z0, float(q.o[:, 2].min()) + 0.18)
     diep = (h + 0.1) / tn
+    top = 0.42 * w if vorm == "punt" else 0.0  # zoveel steekt de nok boven de zijkant uit
     voet = q.m[:2] + g.u * (s.min() + x - q.m[:2] @ g.u) + af * (q.m[2] - z0) / tn
     kader = q.poly.buffer(0.25)
     for _ in range(5):  # smaller maken tot hij op het dakvlak past
-        hoek = [voet + g.u * (k * w / 2) - af * d for k, d in ((-1, 0), (1, 0), (1, diep), (-1, diep))]
+        hoek = [
+            voet + g.u * (k * w / 2) - af * d for k, d in ((-1, 0), (1, 0), (1, diep), (-1, diep), (0, diep + top / tn))
+        ]
         if all(kader.contains(Point(c)) for c in hoek):
             break
         w *= 0.82
@@ -575,16 +606,44 @@ def dakkapel(q, p, f, w, z0, cel, h=1.36):
             else ((onder, achter, boven), ((0, 0), (diep, h), (0, h)))
         )
         BK.quad((*c, c[2]), (*uv, uv[2]), LI[m], t, n=(*(g.u * sg), 0), k=g.k)
-    BK.doos(
-        (*(voet - g.u * (w / 2 + 0.12) - af * diep), z1),
-        g.u * (w + 0.24),
-        af * (diep + 0.18),
-        0.14,
-        LI["verf"],
-        p.st.goot,
-        faces="tnewb",
-        k=g.k,
-    )
+    if vorm == "punt":
+        BK.quad(
+            (b(0, 0, z1), b(w, 0, z1), b(w / 2, 0, z1 + top), b(w / 2, 0, z1 + top)),
+            ((0, h), (w, h), (w / 2, h + top), (w / 2, h + top)),
+            LI[m],
+            t,
+            n=(*af, 0),
+            k=g.k,
+        )
+        za = float(np.hypot(w / 2 + 0.1, top))
+        for s_, sg in ((-0.1, -1), (w + 0.1, 1)):  # de twee pannen vlakjes, met een witte rand aan de voorkant
+            zg = z1 - 0.1 * top / (w / 2)
+            q0, q1, q2, q3 = (
+                b(s_, -0.15, zg),
+                b(w / 2, -0.15, z1 + top),
+                b(w / 2, diep + top / tn, z1 + top),
+                b(s_, diep - 0.1 * top / (w / 2) / tn, zg),
+            )
+            c, uv = ((q3, q0, q1, q2), ((diep, 0), (0, 0), (0, za), (diep + top / tn, za)))
+            if sg > 0:
+                c, uv = (q0, q3, q2, q1), ((0, 0), (diep, 0), (diep + top / tn, za), (0, za))
+            nn = np.array([*(g.u * sg * top), w / 2])
+            BK.quad(c, uv, LI[p.pan], p.pt, n=tuple(nn / np.linalg.norm(nn)), k=g.k)
+            r0, r1 = b(s_, -0.16, zg - 0.13), b(w / 2, -0.16, z1 + top - 0.13)
+            r2, r3 = b(w / 2, -0.16, z1 + top + 0.02), b(s_, -0.16, zg + 0.02)
+            rand = (r0, r1, r2, r3) if sg < 0 else (r1, r0, r3, r2)
+            BK.quad(rand, ((0, 0), (za, 0), (za, 0.15), (0, 0.15)), LI["verf"], p.st.goot, n=(*af, 0), k=g.k)
+    else:
+        BK.doos(
+            (*(voet - g.u * (w / 2 + 0.12) - af * diep), z1),
+            g.u * (w + 0.24),
+            af * (diep + 0.18),
+            0.14,
+            LI["verf"],
+            p.st.goot,
+            faces="tnewb",
+            k=g.k,
+        )
     n = max(1, round(w / ((p.kraam or ("", 2.3))[1])))
     b_ = (w - 0.16) / n
     for i in range(n):
@@ -593,10 +652,24 @@ def dakkapel(q, p, f, w, z0, cel, h=1.36):
     return True
 
 
+def mansvoor(p):
+    """er zit aan de straatkant al een dakkapel in het steile deel van een mansardekap"""
+    z = p.o.get("mans")
+    voor = (
+        [h for g in p.G if g.n @ p.front > 0.75 for h in delen(g) if h.L > 2 and is_goot(h)]
+        if z and p.o.get("mk")
+        else []
+    )
+    return any(ztop(g, 0.2, g.L - 0.2) > z + 0.9 for g in voor)
+
+
 nk = 0
 for p in PN:
     lijst = (getattr(p, "o", None) or {}).get("kp")
-    if not lijst or p.s != "huis" or getattr(p, "dakkapel", False) and not p.o.get("kpf"):
+    # kp geldt voor de straatkant: staat daar volgens de open data al een dakkapel, dan komt er geen bij
+    if not lijst or p.s != "huis" or getattr(p, "voorkapel", False) and not p.o.get("kpf"):
+        continue
+    if mansvoor(p):
         continue
     c = [
         FA[i]
@@ -606,8 +679,8 @@ for p in PN:
     if not c:
         continue
     q = max(c, key=lambda q: q.a)
-    for f, w, z0, cel in lijst:
-        nk += dakkapel(q, p, f, w, z0, cel)
+    for f, w, z0, cel, *vorm in lijst:
+        nk += dakkapel(q, p, f, w, z0, cel, *vorm)
 print("dakkapellen erbij", nk)
 # elk zonnepaneel bij zijn dakvlak zoeken; op dakvlakken met een dakkapel erin past het vaak niet meer
 ZON = {}
@@ -690,7 +763,11 @@ for q in FA:
 riet.maak(KAPPEN, BK, LI, KEYS)
 platdak.maak(BK, LI, PN, FA, RAAM, DAKEN)
 for p in PN:
-    gevelvul(p)
+    if getattr(p, "eigenbouw", None):
+        p.deur = None
+        p.eigenbouw(p)
+    else:
+        gevelvul(p)
 afwerking.maak(PN, KEYS)
 print(
     "schoorstenen",
@@ -706,7 +783,18 @@ print(
 )
 if __name__ == "__main__":
     os.makedirs(B + "dorp", exist_ok=True)
-    BK.schrijf(B + "dorp")
-import d1 as DEEL1
+    if KERN:
+        import kernbouw
 
-DEEL1.huizen(globals())
+        kernbouw.maak()
+        json.dump(kernbouw.voordeur(), open(B + "dorp/linde.json", "w"))
+    info = BK.schrijf(B + "dorp")
+    if KERN:
+        json.dump(info, open(B + "dorp/blokken.json", "w"))
+        # wat er buiten 3D BAG om is bijgemaakt; kernland.py wil weten waar je tegenaan loopt
+        los = [[round(p.h, 1), np.round(p.fp.exterior.coords, 1).tolist()] for p in PN if str(p.id).startswith("kx")]
+        json.dump(los, open(B + "dorp/los.json", "w"))
+if not KERN:
+    import d1 as DEEL1
+
+    DEEL1.huizen(globals())

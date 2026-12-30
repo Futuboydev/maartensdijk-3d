@@ -160,6 +160,12 @@ try {
     await p.wacht(() => (stap(3), __md.BK.metWagen));
     assert.match(await stapNu(p), /Rijd naast een baal/);
     assert.equal(await p.evaluate(() => __md.BK.metMaaier), false);
+    await p.evaluate(() => __md.MI.menu());
+    await p.click('[data-missie=giertank] button');
+    await p.wacht(() => (stap(3), __md.BK.TK.W.trekker === __md.R.v));
+    assert.match(await stapNu(p), /Bemest 1.000 m² gras Bemest: 0% · (Mestsilo|Vul met)/);
+    assert.ok(await p.isVisible('#m_giervak'));
+    assert.equal(await p.evaluate(() => __md.BK.metWagen), false);
     // met de auto: de balk blijft vrij van de meters
     await p.evaluate(() => {
       __md.R.klaar();
@@ -223,11 +229,13 @@ try {
     await p.tap('#k_missies');
     assert.ok(await p.isVisible('#missies'));
     assert.equal(await p.evaluate(() => document.querySelector('#boven').classList.contains('open')), false);
-    assert.ok(
-      await p.evaluate(
-        () => document.querySelector('#missies').scrollWidth <= document.querySelector('#missies').clientWidth,
-      ),
-    );
+    for (const breed of [390, 320, 520]) {
+      await maat(p, breed, 844);
+      assert.ok(
+        await p.locator('#missies').evaluate((d) => d.scrollWidth <= d.clientWidth),
+        'Missies schuiven buiten beeld op ' + breed + ' pixels',
+      );
+    }
     await dicht(p);
     for (const [breed, hoog] of [
       [390, 844],

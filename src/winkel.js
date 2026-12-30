@@ -1,6 +1,7 @@
 // De winkel leest alleen het kasboek. Instappen, lopen en de machines blijven bij het spel.
 import { BAAL, MISSIES, VOERTUIGEN } from './progressie.js';
 import { t, bijTaal } from './taal.js';
+import { TREKKERNAMEN, trekkerVrij } from './trekkerkeuze.js';
 
 const $ = (s) => document.querySelector(s);
 const namen = {
@@ -11,6 +12,7 @@ const namen = {
   maaier: () => t('Maai 1.000 m² gras'),
   hark: () => t('Hark 1.000 m² gras'),
   pers: () => t('Pers 4 balen'),
+  charcuterie: () => t('Maak bij 1906 drie dozen ossenworst of paté'),
   giertank: () => t('Bemest 1.000 m² gras'),
 };
 
@@ -49,9 +51,18 @@ export class Winkel {
     this.toon(soort);
     return false;
   }
-  beloon(id, bedrag) {
+  beloon(id, bedrag, vrijgespeeld) {
     this.ververs();
-    this.melding(t('Missie voltooid! {0} · +€{1} · Saldo €{2}', namen[id](), bedrag, this.kas.geld), 5000);
+    this.melding(
+      vrijgespeeld
+        ? t(
+            'Missie voltooid! +€{0}. {1} vrijgespeeld. Koppel af, sta stil en kies een andere trekker.',
+            bedrag,
+            t(TREKKERNAMEN[vrijgespeeld]),
+          )
+        : t('Missie voltooid! {0} · +€{1} · Saldo €{2}', namen[id](), bedrag, this.kas.geld),
+      vrijgespeeld ? 8500 : 5000,
+    );
   }
   toon(soort) {
     if ($('dialog[open]')) return;
@@ -114,7 +125,19 @@ export class Winkel {
         const n = kas.stand[id],
           klaar = (id === 'lopen' || id === 'balen') && n >= doel;
         tekst.textContent = namen[id]();
-        stand.textContent = klaar ? t('Voltooid') : (n % doel) + '/' + doel + ' · +€' + loon;
+        if (id === 'balen' || id === 'gelekipper') {
+          const vorm = id === 'balen' ? 'akkerpro' : 'ultra',
+            vrij = trekkerVrij(vorm, kas);
+          tekst.textContent += ' · ' + t(vrij ? '{0} beschikbaar' : 'Beloning: {0}', t(TREKKERNAMEN[vorm]));
+          if (id === 'gelekipper' && !trekkerVrij('akkerpro', kas))
+            tekst.textContent += ' · ' + t('Voltooi ook de balenmissie');
+        }
+        stand.textContent =
+          klaar || (id === 'gelekipper' && n >= doel)
+            ? id === 'gelekipper'
+              ? t('{0} vracht(en) geleverd', n)
+              : t('Voltooid')
+            : (n % doel) + '/' + doel + ' · +€' + loon;
         regel.append(tekst, stand);
         return regel;
       }),

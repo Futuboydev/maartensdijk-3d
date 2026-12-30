@@ -2,9 +2,19 @@
 import { WEST, NOORD, MAAT } from './buiten.js';
 import { NOORD as BOVEN } from './omgeving.js';
 
+/** de zes dorpen van de gemeente De Bilt; de naam staat net onder het dorp, tussen de spelden zou je hem niet lezen */
+const DORPEN = [
+  ['Maartensdijk', -560, -1010],
+  ['Westbroek', -4250, -1420],
+  ['Groenekan', -2120, -4180],
+  ['Hollandsche Rading', -560, 2420],
+  ['Bilthoven', 1500, -3520],
+  ['De Bilt', -60, -5720],
+];
 const LETTER = 6.6, // zo breed is een letter ongeveer, in beeldpunten
   HOOG = 20,
-  RUIM = 34; // zoveel ruimte is er om een naam heen, zodat hij niet tegen een andere aan staat
+  RUIM = 34, // zoveel ruimte is er om een naam heen, zodat hij niet tegen een andere aan staat
+  DORPSNAAM = 0.5; // tot deze schaal staan de namen van de dorpen erop
 
 export class KaartLand {
   /** blad = het element waar de kaart in ligt; daarin is een beeldpunt een meter en ligt 0,0 in de hoek van het dorp */
@@ -18,28 +28,57 @@ export class KaartLand {
     this.namen = [];
     blad.querySelector('#spelden').before(this.vak);
   }
-  /** een plaatje van MAAT meter breed met zijn hoek op west, noord */
-  plaat(bestand, west, noord) {
+  /** een plaatje met zijn hoek op west, noord; maten in meters */
+  plaat(bestand, west, noord, breed = MAAT, hoog = breed) {
     const [x, , , y] = this.M.I.rand,
       b = new Image();
     b.className = 'kaartland';
     b.alt = '';
     b.draggable = false;
-    Object.assign(b.style, { left: west - x + 'px', top: y - noord + 'px', width: MAAT + 'px' });
+    Object.assign(b.style, { left: west - x + 'px', top: y - noord + 'px', width: breed + 'px', height: hoog + 'px' });
     b.onerror = () => b.remove(); // zonder plaatje blijft het daar effen groen
     b.src = this.M.L.url(bestand);
     this.blad.prepend(b);
     return b;
   }
+  /** de gemeentegrens als stippellijn, met de namen van de dorpen; P = [x, noord, x, noord, ...] in meters */
+  zetGrens(P) {
+    if (!P) return;
+    const [west, , , noord] = this.M.I.rand,
+      NS = 'http://www.w3.org/2000/svg',
+      s = document.createElementNS(NS, 'svg'),
+      d = document.createElementNS(NS, 'path');
+    let lijn = '';
+    for (let i = 0; i < P.length; i += 2) lijn += (i ? 'L' : 'M') + (P[i] - west) + ' ' + (noord - P[i + 1]);
+    d.setAttribute('d', lijn + 'Z');
+    s.id = 'gemeente';
+    s.setAttribute('aria-hidden', 'true');
+    s.append(d);
+    this.vak.before(s);
+    const namen = document.createElement('div');
+    namen.id = 'dorpsnamen';
+    namen.setAttribute('aria-hidden', 'true');
+    for (const [naam, x, y] of DORPEN) {
+      const el = document.createElement('span');
+      el.textContent = naam;
+      el.style.left = x - west + 'px';
+      el.style.top = noord - y + 'px';
+      namen.append(el);
+    }
+    this.vak.after(namen);
+    this.dorpen = namen;
+  }
   /** de straatnamen erbij, zodra het wegennet er is, en opnieuw als er land bij komt */
   zetNamen() {
-    const n = (this.M.wegennet?.wegen.length || 0) + (this.M.bilt?.net?.wegen.length || 0);
-    if (this.M.bilt?.grond && !this.zuid) {
-      this.zuid = this.plaat('bilt/kaart.webp', -2048, 2048);
-      this.zuid.style.width = '6144px';
-      this.zuid.style.height = '10240px';
+    const { wegennet, bilt, kernland, noord: boven } = this.M,
+      n = (wegennet?.wegen.length || 0) + (bilt?.net?.wegen.length || 0);
+    if (bilt?.grond) this.zuid ||= this.plaat('bilt/kaart.webp', -2048, 2048, 6144, 10240);
+    if (kernland?.klaar && !this.links) {
+      const { west, noord: top, maat, breed, hoog } = kernland.grond;
+      this.links = this.plaat('kern/kaart.webp', west, top, breed * maat, hoog * maat);
+      this.zetGrens(kernland.gemeente);
     }
-    if (this.M.noord?.klaar) this.boven ||= this.plaat('noord_kaart.webp', BOVEN[0], BOVEN[1]);
+    if (boven?.klaar) this.boven ||= this.plaat('noord_kaart.webp', BOVEN[0], BOVEN[1]);
     if (this.aantal === n) return;
     this.aantal = n;
     this.vak.replaceChildren();
@@ -74,7 +113,10 @@ export class KaartLand {
   schaal(s) {
     if (s === this.s) return;
     this.s = s;
-    const staan = [];
+    // van dichtbij zie je de straatnamen, van ver de dorpen
+    const dorpen = this.dorpen && s < DORPSNAAM;
+    if (this.dorpen) this.dorpen.hidden = !dorpen;
+    const staan = dorpen ? DORPEN.map(([naam, x, y]) => ({ x, z: -y, b: naam.length * LETTER + RUIM / 2 })) : [];
     for (const q of this.namen) {
       const b = (q.naam.length * LETTER + RUIM) / 2,
         past =

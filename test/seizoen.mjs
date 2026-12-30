@@ -72,7 +72,7 @@ await p.addInitScript((zaad) => {
 const open = async () => {
   // naar hetzelfde adres met een hekje gaan laadt niet opnieuw
   await (p.url() === s.url + '#-20,-6,262' ? p.reload() : p.goto(s.url + '#-20,-6,262'));
-  await p.waitForFunction(() => window.__md?.M.G?.P && __md.M.compleet, null, {
+  await p.waitForFunction(() => window.__md?.M.G?.P && __md.M.compleet && __md.GS.beeld, null, {
     timeout: 80000,
     polling: 100,
   });
@@ -84,7 +84,7 @@ const kijk = (naam, plek = [-20.5, -6, 262, 1.7, 0]) =>
     .evaluate(([x, y, g, h, hoek]) => {
       const { M } = __md,
         gl = M.R.getContext();
-      M.U.uTijd.value = 5;
+      M.tijd = 5; // teken() neemt hieruit de tijd over voor de wind en de vogels
       for (let i = 0; i < 6; i++) M.teken(x, h, -y, (-g * Math.PI) / 180, hoek, 0, { fov: 62 });
       // kaal: zonder het verzachten van randen, want dat verschuift elk beeld een half beeldpunt
       const BR = 320,
@@ -117,13 +117,13 @@ const kies = (naam) =>
   }, naam);
 
 assert.equal(await p.evaluate(() => document.querySelector('[name=jaar]:checked').value), 'zomer');
-const beeld = { zomer: await kijk('zomer') };
 // de bomen geven bij drukte ruimte; bij het vergelijken van beelden mag dat niet meespelen
 const max = await p.evaluate(() => {
   const { max } = __md.M.s;
   __md.M.s.max = 0;
   return max;
 });
+const beeld = { zomer: await kijk('zomer') };
 for (const naam of ['lente', 'herfst', 'winter']) {
   await kies(naam);
   assert.deepEqual(await p.evaluate(() => __md.M.U.uJaar.value.toArray()), SEIZOENEN[naam]);

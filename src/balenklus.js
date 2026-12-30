@@ -175,6 +175,8 @@ export class Balenklus {
     const klus = { maaier: MK, hark: HK, pers: PK, kipper: KK, gelekipper: GK, giertank: TK }[wat];
     if (!klus?.klaar) return false;
     if (klus.koppel(v)) {
+      // Laat de meter en het missiekaartje direct zien wat er achter de trekker hangt.
+      klus.meet();
       this.volgende = null;
       this.toon();
       this.hulp('balen');

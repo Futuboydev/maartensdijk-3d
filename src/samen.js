@@ -68,10 +68,13 @@ export class Volger {
     const laatst = this.rij.at(-1),
       gat = nu - s[T];
     // zijn klok is opnieuw begonnen: pagina ververst
-    if (laatst && s[T] < laatst[T] - 5000) this.rij.length = 0;
-    else if (laatst && s[T] <= laatst[T]) return; // te laat of dubbel
+    if (laatst && s[T] < laatst[T] - 5000) {
+      this.rij.length = 0;
+      this.klok = this.doel = null;
+    } else if (laatst && s[T] <= laatst[T]) return; // te laat of dubbel
     // de snelste berichten zeggen het meest over de klok; langzaam bijtrekken als de lijn trager wordt
-    if (this.klok === null || Math.abs(gat - this.doel) > 5000) this.klok = this.doel = gat;
+    // Een oud bericht na een laadpauze maakt de klok van de ander niet ineens trager.
+    if (this.klok === null || gat < this.doel - 5000) this.klok = this.doel = gat;
     else this.doel = Math.min(gat, this.doel + 0.4);
     // na vastlopen komt er een stapel oude berichten: loopt hij daarna ver achter, dan in een keer weer bij
     if (this.klok - this.doel > 1000) this.klok = this.doel;
@@ -97,7 +100,7 @@ export class Volger {
       f = k / (b[T] - a[T]),
       uit = a.map((n, i) => (HOEKEN.includes(i) ? n + hoekje(b[i] - n) * f : n + (b[i] - n) * f));
     uit[0] = a[0];
-    if (SOORTEN[a[0]] === 'auto') uit[12] = f < 1 ? a[12] : b[12];
+    if (SOORTEN[a[0]] === 'auto' || SOORTEN[a[0]] === 'trekker') uit[12] = f < 1 ? a[12] : b[12];
     // vooruit gokken geldt voor de beweging, niet voor knoppen en kleppen
     if (f > 1) for (let i = 9; i < AANTAL; i++) uit[i] = b[i];
     return { s: uit, sprong: false };

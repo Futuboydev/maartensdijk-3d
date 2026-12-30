@@ -241,6 +241,7 @@ const langs = await p.evaluate(async () => {
     d = await M.L.json('buiten_ding.json'),
     wijs = await M.L.json('wijzers.json'),
     boven = await M.L.json('noord_ding.json'),
+    kern = await M.L.json('kern/ding.json'),
     vast = (l, n, plek) => {
       let q = 0;
       for (let i = 0; i < l.length; i += n) {
@@ -274,7 +275,7 @@ const langs = await p.evaluate(async () => {
     }).length,
     tekst:
       M.D.mat.uniforms.uNaam.value.x * M.D.mat.uniforms.uNaam.value.y -
-      [M.I, d, boven, wijs].reduce((n, q) => n + q.namen.length, 0),
+      [M.I, d, boven, wijs, kern].reduce((n, q) => n + q.namen.length, 0),
     blad: [...M.G.hg.values()].flat().filter((h) => M.buitenRand(h[0], h[1])).length,
   };
 });
@@ -422,9 +423,15 @@ assert.ok(Math.hypot(bos.x - 1000, bos.z - 300) < 20 && !bos.vast, 'Via de kaart
 await p.keyboard.press('m');
 await p.waitForFunction(
   () => {
+    // vier plaatjes: rond het dorp, het noorden, De Bilt met Bilthoven, en Westbroek met Groenekan
     const L = [...document.querySelectorAll('.kaartland')];
     // De Bilt en Bilthoven hebben ook een vlak: tel ze niet, maar kijk of dat van het noorden erbij is
-    return __md.M.noord.klaar && L.some((i) => i.src.includes('noord_kaart')) && L.every((i) => i.naturalWidth);
+    return (
+      __md.M.noord.klaar &&
+      L.length >= 4 &&
+      L.some((i) => i.src.includes('noord_kaart')) &&
+      L.every((i) => i.naturalWidth)
+    );
   },
   null,
   { polling: 100 },
