@@ -1,0 +1,432 @@
+name: Spelproef 435 deel 2
+# Alleen op deze afzonderlijke proeftak. Deze taak gaat niet mee naar main.
+on:
+  push:
+    branches: ['codex/spelproef-435-2']
+permissions:
+  contents: read
+jobs:
+  groep1:
+    name: Kaart en licht
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/terrein.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/terrein.mjs
+      - name: node test/bilt.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/bilt.mjs
+      - name: node test/kernen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/kernen.mjs
+      - name: node test/kernen.mjs kaart
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/kernen.mjs kaart
+      - name: node test/daglicht.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/daglicht.mjs
+      - name: node test/kaart.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/kaart.mjs
+      - name: node test/driehoeken.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/driehoeken.mjs
+  groep2:
+    name: Bezoeker en weg
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/meer.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/meer.mjs
+      - name: node test/mensen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/mensen.mjs
+      - name: node test/sprong.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/sprong.mjs
+      - name: node test/fiets.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/fiets.mjs
+      - name: node test/rijden.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/rijden.mjs
+      - name: node test/tempo.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/tempo.mjs
+      - name: node test/rotonde.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/rotonde.mjs
+  groep3:
+    name: Treinen en overwegen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/trein.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/trein.mjs
+      - name: node test/overweg.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/overweg.mjs
+      - name: node test/halte.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/halte.mjs
+      - name: node test/reiziger.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/reiziger.mjs
+      - name: node test/zuidrand.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/zuidrand.mjs
+      - name: node test/machinist.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/machinist.mjs
+  groep4:
+    name: Huizen en gebouwen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/voortuin.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/voortuin.mjs
+      - name: node test/boerderij.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/boerderij.mjs
+      - name: node test/landhuizen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/landhuizen.mjs
+      - name: node test/winkelruit.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/winkelruit.mjs
+      - name: node test/toren.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/toren.mjs
+      - name: node test/torenklim.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/torenklim.mjs
+      - name: MOB=1 node test/torenklim.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: MOB=1 node test/torenklim.mjs
+      - name: node test/dorpsweg.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/dorpsweg.mjs
+      - name: node test/brandweer.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/brandweer.mjs
+  groep5:
+    name: Balen, gras en land
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/balen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/balen.mjs
+      - name: VORM=groot node test/balen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: VORM=groot node test/balen.mjs
+      - name: node test/maaien.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/maaien.mjs
+      - name: node test/harken.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/harken.mjs
+      - name: node test/persen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/persen.mjs
+      - name: node test/kiepen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/kiepen.mjs
+      - name: node test/land.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/land.mjs
+  groep6:
+    name: Stal en interieur
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/trailer.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/trailer.mjs
+      - name: node test/orgel.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/orgel.mjs
+      - name: node test/koffie.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/koffie.mjs
+      - name: node test/schuur.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/schuur.mjs
+      - name: node test/grotestal.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/grotestal.mjs
+      - name: MOB=1 node test/grotestal.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: MOB=1 node test/grotestal.mjs
+      - name: node test/koeienstal.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/koeienstal.mjs
+  groep7:
+    name: Kantine en binnen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/kantine.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/kantine.mjs
+      - name: MOB=1 node test/kantine.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: MOB=1 node test/kantine.mjs
+      - name: MOB=2 node test/kantine.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: MOB=2 node test/kantine.mjs
+      - name: node test/maartenskerk.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/maartenskerk.mjs
+      - name: node test/klas.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/klas.mjs
+      - name: node test/sporthal.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/sporthal.mjs
+      - name: node test/grapjes.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/grapjes.mjs
+      - name: node test/ringen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/ringen.mjs
+      - name: node test/parachute.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/parachute.mjs
+  groep8:
+    name: Straatbeeld en verkeer
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/leven.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/leven.mjs
+      - name: node test/drukte.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/drukte.mjs
+      - name: node test/scherp.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/scherp.mjs
+      - name: node test/rijlicht.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/rijlicht.mjs
+      - name: node test/seizoen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/seizoen.mjs
+      - name: node test/regen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/regen.mjs
+      - name: node test/lak.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/lak.mjs
+      - name: node test/a27.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/a27.mjs
+      - name: node test/noord.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/noord.mjs
+  groep9:
+    name: Geluid en races
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/autogeluid.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/autogeluid.mjs
+      - name: node test/andermotor.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/andermotor.mjs
+      - name: node test/race.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/race.mjs
+      - name: node test/soepelrace.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/soepelrace.mjs
+      - name: node test/race2.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/race2.mjs
+      - name: node test/kinderstand.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/kinderstand.mjs
+  groep10:
+    name: Werkplaats op Normaal
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node dev/driehoekgrens.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node dev/driehoekgrens.mjs
