@@ -775,6 +775,7 @@ export const EN = {
   'Alle licenties': 'All licences',
   // snelheid meten
   'Meet de snelheid': 'Measure the speed',
+  Werkplaats: 'Workshop (in Dutch)',
   'Snelheid meten': 'Speed test',
   'Even meten, {0}%': 'Measuring, {0}%',
   'Dit is de uitslag van je apparaat. Kopieer hem en stuur hem mee als iets niet soepel loopt.':

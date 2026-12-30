@@ -210,6 +210,9 @@ button {
   background: var(--wit);
   color: var(--diep);
 }
+a.kaal {
+  text-decoration: none;
+}
 .kaal svg {
   width: 26px;
   height: 26px;

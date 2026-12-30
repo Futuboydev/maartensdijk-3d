@@ -8,6 +8,7 @@ Thumbs.db
 # maakt npm start en Netlify zelf
 public/app.js
 public/app.js.map
+public/dev/
 
 # tussenbestanden en eigen vergelijkingsfoto's: nooit in de repo
 werk/

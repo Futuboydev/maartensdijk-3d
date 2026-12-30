@@ -12,8 +12,22 @@ import { SEIZOENEN } from '../src/seizoen.js';
 const vind = (s) => document.querySelector(s),
   doek = vind('canvas'),
   info = vind('output');
+// De wereld ligt naast deze map, ook als de hele site in een submap staat zoals bij GitHub Pages.
+const DATA = '../data/';
+
+/** terug naar het spel waar je vandaan kwam, dus ook naar de Sandbox */
+function terugweg() {
+  const spel = new URL('../', location.href);
+  try {
+    const van = new URL(document.referrer);
+    if (van.origin === spel.origin && van.pathname === spel.pathname) vind('#terug').href = van.href;
+  } catch {
+    // rechtstreeks geopend: dan naar het startscherm
+  }
+}
 export async function start(Motor, Rit, EigenFiets) {
-  const M = new Motor(doek, '/data/', { werkers: 2 }),
+  terugweg();
+  const M = new Motor(doek, DATA, { werkers: 2 }),
     { plekken } = await M.L.json('plekken.json');
   const plek = vind('#plek'),
     jaar = vind('#jaar'),
@@ -31,7 +45,7 @@ export async function start(Motor, Rit, EigenFiets) {
   const S = new Speler((x, z, h) => M.vast(x, z, h), doek);
   S.losseMuis = true;
   const kaart = new Image();
-  kaart.src = '/data/kaart.webp';
+  kaart.src = DATA + 'kaart.webp';
   await kaart.decode();
   const R = new Rit({ M, S, kaart, naam: (x, z) => M.naam(x, z) });
   const bank = toonbank(M);
