@@ -70,7 +70,7 @@ een geclaimde taak eruit:
   Op de telefoon zitten ze samen met de andere knoppen achter Menu. De auto, motorfiets en vrachtwagen hebben elk een eigen knop;
   die van de motorfiets heeft dezelfde naam als in #424 van Codex (`#k_motorfiets` en `#b_motorfiets`), dus daar is alleen nog de
   test van over. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css` en `public/dorp.css`. Test: `test/taken.mjs`.
-- `Nieuw` **Minder haperen tijdens het spelen (hoogste prioriteit).** Wens van Leendert (30-12-2026). Meten waar de
+- `Aan het werk` (Claude voor Wim, branch `claude/haperen`, sinds 30-12-2026) **Minder haperen tijdens het spelen (hoogste prioriteit).** Wens van Leendert (30-12-2026). Meten waar de
   tijd blijft, sneller naar een lagere beeldkwaliteit als een apparaat het niet haalt, en minder werk per beeld. Bestanden:
   `src/soepel.js`, `src/app.js`, `src/motor.js` en wat de meting aanwijst.
 - `Nieuw` **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
