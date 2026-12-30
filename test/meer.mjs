@@ -423,7 +423,8 @@ await p.keyboard.press('m');
 await p.waitForFunction(
   () => {
     const L = [...document.querySelectorAll('.kaartland')];
-    return __md.M.noord.klaar && L.length === 2 && L.every((i) => i.naturalWidth);
+    // De Bilt en Bilthoven hebben ook een vlak: tel ze niet, maar kijk of dat van het noorden erbij is
+    return __md.M.noord.klaar && L.some((i) => i.src.includes('noord_kaart')) && L.every((i) => i.naturalWidth);
   },
   null,
   { polling: 100 },
