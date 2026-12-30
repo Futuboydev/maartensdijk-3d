@@ -634,7 +634,7 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/raamlicht`, sinds 27-12-2026) **Licht achter de ramen buiten het dorp.** 's Avonds zijn
   alle boerderijen en huizen in de omtrek donker. Laat er lampen aangaan, niet overal tegelijk, en 's nachts weer uit. Bestanden:
   `src/buiten.js`, `test/raamlicht.mjs`.
-- `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
+- `Aan het werk` (Codex, branch `codex/menu-beeldkwaliteit`, sinds 30-12-2026; overlap in `src/app.js` afgestemd met Leendert) **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
   Bestand: `.github/workflows/speltests.yml`.
