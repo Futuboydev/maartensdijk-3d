@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# maakt npm start en Netlify zelf
+# maken npm start, Netlify en GitHub Pages zelf
 public/app.js
 public/app.js.map
 public/dev/

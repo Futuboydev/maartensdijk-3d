@@ -3,6 +3,10 @@
 Voer in de hoofdmap één keer `npm ci` uit. Start daarna met `node dev/start.mjs` en open
 [de werkplaats](http://127.0.0.1:8081/dev/). Stop met Ctrl+C. Er wordt niets naar public geschreven.
 
+Online staat de werkplaats naast het spel, onder `dev/`. Je komt er met **Meer → Werkplaats** en gaat terug met **Terug naar het
+spel**. `npm run build` zet hem in `public/dev/`, dus Netlify en GitHub Pages nemen hem vanzelf mee, ook als de site in een submap
+staat. Gebruik daarom in deze map geen adressen die met een `/` beginnen. `node test/werkplaats.mjs` loopt de hele weg na.
+
 Kies een startplek en klik op een voertuig. Sleep voor de kijkrichting of kies Draaien.
 Met het muiswiel zoom je in en uit. Besturen zet de camera achter het voertuig.
 Klik op het 3D-beeld om met WASD te bewegen. Op een aanraakscherm sleep je links om te bewegen, rechts om te kijken.

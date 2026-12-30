@@ -84,10 +84,12 @@ een geclaimde taak eruit:
   de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
   balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
   `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, en een regel in `dev/werktuigen.js`.
-- `Aan het werk` (Claude, branch `claude/werkplaats-online`, sinds 30-12-2026) **De werkplaats openen vanuit het spel op internet.** Wens
-  van Wim (issue #367), door Leendert gevraagd op 30-12-2026. De bouw zet de werkplaats onder `dev/`, met een knop in het menu en een
-  weg terug, ook als de site in een submap staat. Bestanden: `dev/index.html`, `dev/werkplaats.js`, `dev/punten.js`,
-  `dev/bouwopties.mjs`, `package.json` en een regel in `public/index.html`. De proeven uit #403 blijven van Wim.
+- `Afgerond` (Claude, 30-12-2026) **De werkplaats openen vanuit het spel op internet.** Wens van Wim (issue #367). Onder Meer
+  staat een knop Werkplaats, en in de werkplaats een weg terug naar het spel, ook naar de Sandbox. `npm run build` zet hem in
+  `public/dev/`, zodat Netlify en GitHub Pages hem vanzelf meenemen. De voortgang van het spel verandert er niet van. Bestanden:
+  `dev/bouw.mjs`, `dev/index.html`, `dev/werkplaats.js`, `package.json`, `public/index.html`. Getest met `test/werkplaats.mjs`
+  aan de wortel van een site en in een submap, op de computer en een nagebootste telefoon. De werkplaats zelf is alleen in het
+  Nederlands.
 - `Aan het werk` (Claude, branch `claude/werkplaats-grens`, sinds 30-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue
   #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
   veel is, vooral bij vrij vliegen. Vloeiend spelen op trage apparaten blijft bij `claude/vloeiend`.

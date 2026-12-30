@@ -375,6 +375,8 @@ Een huis aanpassen gaat zo:
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
+- `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
+  wortel van een site zoals bij Netlify, en in een submap zoals bij GitHub Pages.
 - `node test/oogstmachines.mjs` zet de maïshakselaar en de gele kipper in het land en kijkt of alles de goede kant op beweegt.
   Met `beeld` erachter komen er plaatjes in `werk/oogst_*.jpg`.
 - `node test/persen.mjs` perst een rij tot balen, en kijkt of er niets blijft liggen en de balen goed terechtkomen. Met `beeld`
@@ -474,7 +476,7 @@ Een huis aanpassen gaat zo:
   pull request. Bij een conflict: neem de versie van `main`, bouw opnieuw en commit het resultaat. Nooit met de hand
   samenvoegen.
 - Werk je alleen aan `src/`, `public/*.html` of `public/*.css`, laat `public/data` dan met rust.
-- `public/app.js` staat niet in git. Netlify en `npm start` maken hem zelf.
+- `public/app.js` en `public/dev/` (de werkplaats) staan niet in git. Netlify, GitHub Pages en `npm start` maken ze zelf.
 - Opmaak: `npx prettier --write` voor JS, CSS en HTML, `black -l 120` voor Python. Tabellen met `# fmt: off` blijven zoals
   ze zijn.
 

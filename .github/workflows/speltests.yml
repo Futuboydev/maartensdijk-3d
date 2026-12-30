@@ -35,7 +35,7 @@ jobs:
             tests: node test/mais.mjs && node test/erf.mjs
           - naam: Voertuigshop en missies
             bestand: winkel
-            tests: node test/winkel.mjs && node test/strategie.mjs && node test/dorpsleven.mjs
+            tests: node test/winkel.mjs && node test/strategie.mjs && node test/dorpsleven.mjs && node test/werkplaats.mjs
           - naam: Vliegen, rijden, foto en rondvlucht
             bestand: rijden
             tests: node test/meer.mjs && node test/orgel.mjs && MOB=1 node test/orgel.mjs && node test/ringen.mjs && MOB=1 node test/ringen.mjs && BEELD=0 node test/parachute.mjs && MOB=1 BEELD=0 node test/parachute.mjs
