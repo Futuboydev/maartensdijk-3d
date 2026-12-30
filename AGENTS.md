@@ -58,7 +58,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
 | `landhuis.js`               | De landhuizen Eyckenstein en Rustenhoven laden, en hoe hoog je staat op het bordes en de veranda                   |
-| `biltgrond.js`, `bilt.js`   | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                   |
+| `biltgrond.js`, `bilt.js`   | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                    |
 | `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
@@ -89,6 +89,14 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                                              |
 | `medespeler.js`             | Iemand anders te voet of in een voertuig in beeld, voor samen spelen en de race                                    |
 | `samenscherm.js`            | Het venster van samen spelen                                                                                       |
+| `robots.js`                 | De robots die meespelen: hoeveel, wat ze van het dorp weten en hun plek in de kamer, ook zonder internet           |
+| `robotspeler.js`            | Wat een robot doet: lopen, rijden, werken, kopen, bij je langskomen; hij stuurt dezelfde berichten als een speler  |
+| `robotweg.js`               | De route van een robot over de straten, om geparkeerde auto's heen, en te voet naar een deur; weet niets van beeld |
+| `robotrace.js`              | Robots in een race via de kamer, met het rijgedrag van `race.js` en `luchtrace.js`                                 |
+| `saldobalk.js`              | Bovenaan in beeld: ieders saldo, met een kroontje voor wie voor staat                                              |
+| `taakbalk.js`               | De knoppen onderin op de computer, en het uitklapmenu op de telefoon                                               |
+| `missies.js`                | Het venster met alle missies en het kaartje van de missie die je volgt                                             |
+| `missiewerk.js`             | Per missie: je naar het begin brengen, en wat je nu moet doen en waarheen                                          |
 | `samenrace.js`              | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld |
 | `samenlijst.js`             | De spelers in de uitslag van een race of ringenspel via internet                                                   |
 | `samenbal.js`               | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld   |
@@ -143,6 +151,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `stalvorm.js`               | De put, hekken, melkglazen, tank en het melkstel als vormen                                                        |
 | `stalbeeld.js`              | De melkstal in beeld: lampen, lopende koeien, melk in het glas (`Motor.zaal`)                                      |
 | `stalbezoek.js`             | In en uit lopen, de knop en het geluid van de melkstal                                                             |
+| `raadhuis.js`               | Het oude raadhuis: waar je loopt, en elke stap van een bruiloft; weet niets van beeld of geluid                    |
+| `raadhuisvorm.js`           | De raadzaal als vormen: ramen, balken, stoelen, tafel, haard, kroonluchters                                        |
+| `raadhuismens.js`           | Veel mensen in een keer tekenen, elk met een eigen houding en eigen kleren                                         |
+| `raadhuisbeeld.js`          | De raadzaal in beeld: zon en kaarslicht, bruidspaar, gasten, confetti (`Motor.zaal`)                               |
+| `raadhuisbezoek.js`         | In en uit lopen, de knop en het geluid van het raadhuis                                                            |
 | `klas.js`                   | Een klaslokaal in de Kingschool: waar je loopt, de rekenles en wat je er doet; weet niets van beeld of geluid      |
 | `klasvorm.js`               | Tafels, stoelen, kasten, aquarium en de rest van het lokaal als vormen                                             |
 | `klasplaat.js`              | Wat er op het digibord, de tekeningen en de wereldbol staat, getekend op een doek                                  |
@@ -223,6 +236,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                                          |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                                   |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                                              |
+| `snoei.js`                  | Slaat bij het tekenen over wat verborgen is, zodat daar geen rekenwerk in gaat zitten                              |
 | `soepel.js`                 | Rekenwerk achter de automatische beeldkwaliteit, en wat je computer de vorige keer aankon                          |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                                               |
 | `pad.js`                    | Spelcontroller                                                                                                     |
@@ -254,6 +268,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                           |
 | `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                  |
 | `zuidrand.py`                        | De vijver, de paardenbak en de longeerbak aan de zuidrand, met de hand van de luchtfoto         |
+| `steenhuis.py`                       | De gevels van het stenen huis tegenover het Maertensplein: erker, carportkant, tuinkant         |
 | `voortuin.py`                        | Tuinen die met de hand zijn ingetekend, naar luchtfoto en zicht vanaf de straat                 |
 | `nagekeken.py`                       | Gebouwen die in de open data ontbreken of de verkeerde vorm hebben: schuurtjes, aanbouwen, silo |
 | `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken               |
@@ -286,7 +301,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`                |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                |
 | `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                    |
-| `bilt.py`, `winkelstraat.py`          | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt       |
+| `bilt.py`, `winkelstraat.py`         | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt      |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`           |
 | `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`               |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                    |
@@ -389,6 +404,8 @@ Een huis aanpassen gaat zo:
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
 - `node test/koffie.mjs` belt aan bij het koffiehuisje, drinkt koffie, eet gebak en loopt weer naar buiten. Beelden in `werk/koffie_*.jpg`.
+- `node test/raadhuis.mjs` loopt het oude raadhuis in, trouwt twee bruidsparen, raapt de weggerolde ring op en loopt weer naar
+  buiten. Met `beeld` erachter komen er beelden in `werk/raadhuis_*.jpg`.
 - `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
@@ -442,6 +459,11 @@ Een huis aanpassen gaat zo:
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
   hij het uitnodigen en starten na met een slechte lijn. De bezoekers zelf staan in `test/bezoekers.mjs`.
+- `node test/robots.mjs` laat robots een half uur spelen zonder browser: ze blijven op de weg, verdienen, kopen, racen mee en
+  maken plaats voor een vriend. Daarna staan ze in het echte spel. `REKEN=1` doet alleen het rekenwerk, `MOB=1` is de telefoon.
+- `node test/taken.mjs` drukt op elke knop van de taakbalk en het menu, kijkt op tien schermmaten of er niets over elkaar valt, en
+  begint aan een paar missies. Met `BEELD=1` komen er plaatjes in `werk/taken_*.png`.
+- In een test doen geen robots mee, tenzij je erom vraagt met `newContext({ robots: 2 })`.
 - `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
@@ -450,6 +472,7 @@ Een huis aanpassen gaat zo:
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
 - `node test/sprong.mjs` springt met een trage verbinding meteen na de start ver weg en kijkt of dat stuk er eerst staat.
+- `node test/soepel.mjs` bootst snelle en trage apparaten na en kijkt of het beeld snel vloeiend is en dat ook blijft.
 - `node test/soepelrace.mjs` telt hoe vaak de raceauto hapert, met en zonder rijhulp, en kijkt of je niet wint zonder te sturen.
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.

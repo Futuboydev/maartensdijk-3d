@@ -1,6 +1,7 @@
 """Losse huizen (Dorpsweg) en bijzondere gebouwen, elk met een eigen beschrijving."""
 
 from tabel_dorpsweg import *
+import steenhuis
 import winkel
 from straatpunt import S as STRATEN
 
@@ -809,6 +810,8 @@ def recvul(p):
     for g in p.G:
         g.d = getattr(g, "d", None) or voorkant(g.m, g.n)
     p.D = [h for g in p.G for h in delen(g)]
+    if o.get("gevels"):  # een huis dat al zijn gevels zelf tekent
+        return o["gevels"](p)
     for g in sorted(p.D, key=lambda g: (-round(float(g.n @ p.front), 1), -round(min(g.zmax, 6.0) / 1.6), -g.L)):
         if g.zmax < 1.9 or g.L < 0.9:
             continue

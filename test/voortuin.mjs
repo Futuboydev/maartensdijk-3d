@@ -25,6 +25,7 @@ function tuin([x, y], [c, s]) {
 }
 const bungalow = tuin([-1278.9, 191.2], [0.364, 0.931]),
   houthuis = tuin([-571.9, -334.55], [0.95, -0.313]),
+  steenhuis = houthuis, // zelfde nulpunt, langs 14 tot 29
   u = {
     bungalow: {
       oprit: bungalow.raak([3.5, -1], [2.2, 23]),
@@ -35,6 +36,11 @@ const bungalow = tuin([-1278.9, 191.2], [0.364, 0.931]),
       oprit: houthuis.raak([11.8, -1], [11.7, 19]), // langs de auto die er staat
       pad: houthuis.raak([7, -0.8], [6.6, 6.8]),
       gaten: houthuis.gaten(-5.8, 6) + houthuis.gaten(8.2, 10.8),
+    },
+    steenhuis: {
+      oprit: steenhuis.raak([15.6, -1], [15.6, 13]), // tot achter in de carport
+      pad: steenhuis.raak([16.4, 5], [16.6, 13]),
+      gaten: steenhuis.raak([13.4, 9.6], [14.8, 9.6]) > 0 ? 0 : 1, // het muurtje langs de carport
     },
   };
 console.log(JSON.stringify(u));

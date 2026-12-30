@@ -59,6 +59,7 @@ else {
   await focus('#loop');
   const startknoppen = [
     '#b_auto',
+    '#b_motorfiets',
     '#b_trekker',
     '#b_heli',
     '#b_f35',
@@ -184,7 +185,7 @@ if (!mob) {
   await raak('touchEnd');
   assert.deepEqual(await p.evaluate(() => [__md.S.joy, __md.S.ren]), [[0, 0], false]);
   assert.equal(await rent(), 0);
-  const knop = await p.locator('#k_kaart').boundingBox(),
+  const knop = await p.locator('#mini').boundingBox(),
     duim = { id: 0, x: 80, y: 555 },
     vinger = { id: 1, x: knop.x + knop.width / 2, y: knop.y + knop.height / 2 };
   await raak('touchStart', { ...duim, y: 630 });
@@ -337,8 +338,8 @@ await c.close();
       ([ms, aantal]) => {
         const { meet, M } = __md,
           nu = performance.now() + 60000;
-        meet.t.length = 0;
-        meet.wacht = 0;
+        meet.regel.t.length = 0;
+        meet.regel.wacht = 0;
         for (let i = 0; i < aantal; i++) meet.voeg(ms, nu);
         return M.stand;
       },

@@ -17,6 +17,8 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Aan het werk` (Codex, branch `codex/pijplijn-30-december`, sinds 30-12-2026) **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
+
 - `Aan het werk` (Codex, branch `codex/motorfiets-knop`, sinds 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
 
 - `Afgerond` (Codex, 30-12-2026) **Gemeente De Bilt. Deel De Bilt en Bilthoven.** Nieuwe kaartdelen blijven voortaan binnen
@@ -26,8 +28,8 @@ een geclaimde taak eruit:
   De Leyenseweg en de Soestdijkseweg Noord lopen door bij het spoor, voorlopig op maaiveldhoogte.
   Gebouwd met `bouw/gemeentebron.py`, `bouw/bilt.py` en `bouw/winkelstraat.py`. Laden en botsen in `src/bilt.js`
   en `src/biltgrond.js`. Getest met `node test/bilt.mjs kaart`. De andere drie kernen staan hieronder.
-- `Aan het werk` (Claude, branch `claude/westbroek-groenekan`, sinds 29-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
-  Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie dorpen. Land, wegen, sloten, huizen, bomen, straatnamen en de
+- `Nieuw` **Westbroek, Groenekan en Hollandsche Rading.**
+  Deel van Gemeente De Bilt. De Bilt en Bilthoven zijn al toegevoegd. Voor deze drie dorpen volgen land, wegen, sloten, huizen, bomen, straatnamen en de
   kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
   komt in eigen bestanden, zodat De Bilt en Bilthoven er ook in passen.
 
@@ -48,54 +50,60 @@ een geclaimde taak eruit:
     `src/munda.js`, `src/progressie.js`, `src/wegmodellen.js`, `src/auto.js`, `src/groepschat.js`, `src/koffiebeeld.js`,
     `src/samenspel.js`, `src/verbinding.js`, `src/app.js` en `public/dorp.css`. Tests in `test/strategie.mjs`,
     `test/dorpsleven.mjs` en `test/samen.mjs`.
-- `Aan het werk` (Claude, branch `claude/robotspelers`, sinds 30-12-2026) **Robots als echte medespelers, en ieders saldo in beeld (hoge prioriteit).** Wens van Leendert (30-12-2026). Het
-  strategiespel met robots, de Dorpsraad, gaat eruit. In plaats daarvan lopen er robots in het dorp zelf, zoals een andere
-  speler bij samen spelen: ze wandelen, rijden, werken, kopen en racen. Bovenaan staat altijd jouw saldo met daarnaast dat van
-  de andere spelers.
-- `Aan het werk` (Claude, branch `claude/slagerij`, sinds 30-12-2026) **1906 op het juiste adres, met een productieslagerij van binnen (hoge prioriteit).** Wens van Leendert (30-12-2026).
+- `Afgerond` (Claude, 30-12-2026) **Robots als echte medespelers, en ieders saldo in beeld.** Wens van Leendert (30-12-2026). Het
+  strategiespel met robots, de Dorpsraad, is eruit. Er lopen nu robots in het dorp zelf, zoals een andere speler bij samen
+  spelen: ze wandelen, fietsen, rijden, werken, kopen met hun eigen geld, komen bij je langs en racen mee. Je kiest er nul tot
+  vijf bij Samen spelen, en ze blijven als je de kamer openzet voor vrienden. Bovenaan staat altijd jouw saldo met daarnaast
+  dat van de anderen. Bestanden: `src/robots.js`, `src/robotspeler.js`, `src/robotweg.js`, `src/robotrace.js`,
+  `src/saldobalk.js`, `src/verbinding.js`, `src/samenspel.js` en `src/samenscherm.js`. Test: `test/robots.mjs`.
+- `Nieuw` **1906 op het juiste adres, met een productieslagerij van binnen (hoge prioriteit).** Wens van Leendert (30-12-2026).
   Het bedrijf zit aan de Industrieweg 40, aan het noordeinde van de straat. Je loopt er naar binnen en maakt zelf stap voor stap
   worst en paté, zoals je in de melkstal zelf melkt.
-- `Aan het werk` (Claude, branch `claude/munda`, sinds 30-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
+- `Nieuw` **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
   Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
   huizen (30-12-2026). Namen van bewoners komen er niet in.
-- `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Missies duidelijk maken (hoge prioriteit).** Wens van Leendert (30-12-2026). Een missiescherm met alles wat je kunt
-  doen, en de missie die je volgt altijd in beeld: wat je moet doen, welke kant op en hoe ver.
-- `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Een balk met icoontjes (hoge prioriteit).** Wens van Leendert (30-12-2026). Te veel zit verstopt. Op de pc
-  staan de voertuigshop, Munda, de missies, racen, samen spelen en de rest als icoontje met naam in een vaste balk. Op de
-  telefoon zitten ze samen met de andere knoppen in een menu dat uitklapt.
-- `Aan het werk` (Claude, branch `claude/vloeiend`, sinds 30-12-2026) **Minder haperen tijdens het spelen (hoogste prioriteit).** Wens van Leendert (30-12-2026). Meten waar de
-  tijd blijft, sneller naar een lagere beeldkwaliteit als een apparaat het niet haalt, en minder werk per beeld. Bestanden:
-  `src/soepel.js`, `src/app.js`, `src/motor.js` en wat de meting aanwijst.
-- `Aan het werk` (Claude, branch `claude/besturing`, sinds 30-12-2026) **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
+- `Afgerond` (Claude, 30-12-2026) **Missies duidelijk maken.** Wens van Leendert (30-12-2026). Een venster met alles waar je geld
+  mee verdient: wat je doet, wat het oplevert en hoe ver je bent. Begin brengt je er meteen heen, en een kaartje in beeld zegt
+  steeds wat je nu moet doen, welke kant op en hoe ver. Bestanden: `src/missies.js` en `src/missiewerk.js`. Test: `test/taken.mjs`.
+- `Afgerond` (Claude, 30-12-2026) **Een balk met icoontjes.** Wens van Leendert (30-12-2026). Op de computer staan de missies, Munda,
+  de voertuigshop, werken, racen, ringen, voetbal, de trein, de gebouwen en de rondleiding met icoon en naam in een vaste balk.
+  Op de telefoon zitten ze samen met de andere knoppen achter Menu. De auto, motorfiets en vrachtwagen hebben elk een eigen knop;
+  die van de motorfiets heeft dezelfde naam als in #424 van Codex (`#k_motorfiets` en `#b_motorfiets`), dus daar is alleen nog de
+  test van over. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css` en `public/dorp.css`. Test: `test/taken.mjs`.
+- `Afgerond` **Minder haperen tijdens het spelen.** (Claude voor Wim, 30-12-2026). Gemeten: drie van de vier onderdelen in de
+  wereld waren verborgen en werden toch elk beeld doorgerekend, en de automatische kwaliteit bleef hangen op een te zware stand of
+  probeerde die steeds opnieuw. Allebei opgelost in `src/snoei.js` en `src/soepel.js`. Test: `test/soepel.mjs`. Nog niet gemeten op
+  een echte telefoon, zie Snelheid meten op een oudere laptop en een telefoon.
+- `Nieuw` **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
   (30-12-2026). Je botst nu te snel, op de computer en op de telefoon. Rustiger sturen, hulp om op de weg te blijven en afremmen
   voor wat er staat. Een botsing geeft schade aan je voertuig en aan wat je raakt: palen, borden, hekken en geparkeerde auto's.
   Bestanden: `src/auto.js`, `src/boer.js`, `src/tempo.js`, `src/rit.js`, `src/raceauto.js`, `src/voertuig.js`, `src/dingen.js` en
   eigen bestanden.
-- `Aan het werk` (Claude, branch `claude/wagenpark`, sinds 30-12-2026) **Een mooie vrachtwagen en motorfiets, en een paar extra voertuigen (hoge prioriteit).** Wens van
+- `Nieuw` **Een mooie vrachtwagen en motorfiets, en een paar extra voertuigen (hoge prioriteit).** Wens van
   Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
-  bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij `claude/slagerij`. Bestanden: `src/wegmodellen.js`,
+  bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij de taak over de productieslagerij. Bestanden: `src/wegmodellen.js`,
   `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
-- `Aan het werk` (Claude, branch `claude/branden`, sinds 30-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
+- `Nieuw` **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
   ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene en zwaailicht naar de brand en blust hem.
-- `Aan het werk` (Claude, branch `claude/wagenbouw`, sinds 30-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
+- `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
-  zandkippers. Het land en de andere huizen van Groenekan horen bij `claude/westbroek-groenekan`.
-- `Aan het werk` (Claude, branch `claude/giertank`, sinds 30-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim
+  zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
+- `Aan het werk` (Claude, branch `claude/giertank-af`, sinds 30-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim
   (issue #369), door Leendert gevraagd op 30-12-2026. Hang de tank achter de trekker, vul hem bij de mestsilo met een zuigslang en breng
   de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
   balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
   `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, en een regel in `dev/werktuigen.js`.
-- `Aan het werk` (Claude, branch `claude/werkplaats-online`, sinds 30-12-2026) **De werkplaats openen vanuit het spel op internet.** Wens
+- `Nieuw` **De werkplaats openen vanuit het spel op internet.** Wens
   van Wim (issue #367), door Leendert gevraagd op 30-12-2026. De bouw zet de werkplaats onder `dev/`, met een knop in het menu en een
   weg terug, ook als de site in een submap staat. Bestanden: `dev/index.html`, `dev/werkplaats.js`, `dev/punten.js`,
   `dev/bouwopties.mjs`, `package.json` en een regel in `public/index.html`. De proeven uit #403 blijven van Wim.
-- `Aan het werk` (Claude, branch `claude/werkplaats-grens`, sinds 30-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue
+- `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
   #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
-  veel is, vooral bij vrij vliegen. Vloeiend spelen op trage apparaten blijft bij `claude/vloeiend`.
-- `Aan het werk` (Claude, branch `claude/telefoon-vakken`, sinds 30-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
+  veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
+- `Nieuw` **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
-  Bestanden: `public/stijl.css`, `test/ui.mjs`. De balk bovenin blijft bij `claude/missies`.
+  Bestanden: `public/stijl.css`, `test/ui.mjs`. De balk bovenin valt buiten deze taak.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
@@ -142,10 +150,11 @@ een geclaimde taak eruit:
   melkstal. Je loopt de put in, maakt het uier schoon en hangt het melkstel eraan. Het melkglas loopt vol, en is een kant klaar, dan
   lopen die vier koeien weg en komen de volgende vier. Zestien koeien per ronde, met een snelste tijd. De inrichting is verzonnen.
   Alleen het geluid is nog niet door iemand beluisterd (Claude). Bestanden: `src/stal*.js`, `test/koeienstal.mjs`.
-- `Aan het werk` (Claude, branch `claude/raadhuis`, sinds 27-12-2026) **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Een
-  raadzaal waar je met de hamer slaat en een bruidspaar trouwt. De inrichting en de mensen zijn verzonnen. Bestanden:
-  `src/raadhuis*.js`, `src/app.js`, `test/raadhuis.mjs`.
-- `Aan het werk` (Claude, branch `claude/grote-stal`, sinds 29-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
+- `Afgerond` **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Loop door de groene deur aan de Tolakkerweg de raadzaal
+  in, doe de ambtsketen om en trek aan de bel. Dan trouw jij een bruidspaar: ja-woord, ringen, hamer en akte. Soms rolt er een ring
+  weg. De inrichting en de mensen zijn verzonnen; het geluid is nog niet beluisterd (Claude). Bestanden: `src/raadhuis*.js`,
+  `test/raadhuis.mjs`.
+- `Aan het werk` (Claude, branch `claude/grote-stal-af`, sinds 30-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
   van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
   koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
   andere kant uit, en balen die je er kiept blijven liggen. De inrichting is verzonnen. De missies horen bij de taak van Codex en
@@ -175,6 +184,7 @@ een geclaimde taak eruit:
   de hakselaar en los op de gemarkeerde kuilplaat. De volle lading betaalt €220; de kuil groeit in beeld en de vrachtteller
   wordt bewaard. Bestanden: `src/maisklus.js`, `src/maiskipper.js`, `src/maiswerk.js`, `src/maisbeeld.js`, `test/mais.mjs`,
   `test/erf.mjs`. De extra trekkerbeloningen en synchronisatie van de maïsmissie tussen spelers blijven open.
+
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
   om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een
@@ -383,9 +393,10 @@ een geclaimde taak eruit:
 - `Afgerond` **De tuin van het blauwe houten huis.** Tegenover het Maertensplein: grindoprit, pad met houten treden, grind om het
   huis, laag hek, haag en struiken zoals op de luchtfoto. `bouw/voortuin.py` kan nu meer dan een tuin aan. Huizen met een flauw
   pannendak (12 tot 18 graden) hebben nu ook nokpannen en hun gemeten schoorsteen (`bouw/huis.py`).
-- `Aan het werk` (Claude, branch `claude/buurhuis`, sinds 27-12-2026) **Het stenen huis naast het blauwe houten huis.** Tegenover
-  het Maertensplein: de carport, de gevel, het dak en de tuin zoals ze zijn. En bij het houten huis het gaas in het hek, het
-  rooster onder het raam en de tweede pijp op de schoorsteen.
+- `Afgerond` **Het stenen huis naast het blauwe houten huis.** Tegenover het Maertensplein: carport met witte rand, laag muurtje met
+  bloembakken, schoorsteen op het schuine dak, ronde erker met ramen, grindoprit en tuin naar de luchtfoto (`bouw/steenhuis.py` en
+  `bouw/voortuin.py`). De ramen aan de tuinkant zijn een aanname. Het houten huis heeft nu gaas in het hek, een rooster onder het
+  raam en twee pijpen op de schoorsteen.
 - `Afgerond` **De lange bungalow aan de Tolakkerweg zoals op de foto.** De voortuin is met de hand ingetekend: een oprit van rode
   klinkers naar achteren, een pad naar de deur, gazon, een donker muurtje met twee penanten, berken en een gele struik
   (`bouw/voortuin.py`). De gevel heeft donkere vakken naast de ramen en een brede grijze goot. Fietspaden die volgens de kaart
@@ -409,7 +420,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
   verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
   Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
-- `Aan het werk` (Claude, branch `claude/startverschil`, sinds 29-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
+- `Nieuw` **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
   lag er 502 ms tussen de twee berekende startmomenten nadat de tweede speler een traag eerste beeld kreeg. De grens is
   400 ms. Controleer bij herhaald spelen op de computer en de telefoon of de klokken tijdens het aftellen gelijklopen en
   of de test het verschil goed meet. Behoud de grens. Bestanden: `test/samenrace.mjs`, `src/samenrace.js`, `src/samenspel.js`.
@@ -553,6 +564,41 @@ een geclaimde taak eruit:
 - `Afgerond` **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
   Bestand: `.github/workflows/controle.yml`.
 
+## Boerderij en loonwerk
+
+Wens van Wim (30-12-2026). Doel: een hele boerderijcollectie waarin je zelf boer of loonwerker bent, van ploegen tot voeren.
+Werk van boven naar beneden en maak eerst af wat er al is. De machines moeten kloppen met echte: eerst maten en onderdelen
+opzoeken, dan bouwen.
+
+**Stap 1: de maïsklus goed maken**
+
+- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar`, sinds 30-12-2026) **De hakselaar beter, en zelf ermee rijden (hoogste prioriteit).**
+  De hakselaar blijft staan waar hij was als de kipper leeg is; nu springt hij terug naar het begin. Je stapt zelf in de hakselaar of
+  rijdt met de kipper ernaast. De andere machine rijdt dan een personeelslid van het spel. Bestanden: `src/maiswerk.js`,
+  `src/hakselaar.js`, `src/maisplek.js`, `src/maisbeeld.js` en eigen bestanden.
+- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar`, sinds 30-12-2026) **Een echte VGM-kipper (hoogste prioriteit).** De
+  gele kipper oogt nu nep. Onderzoek hoe een echte landbouwkipper in elkaar zit en bouw hem opnieuw. Bestanden:
+  `bouw/gelekipper.py`, `src/gelekipper.js`.
+- `Nieuw` **Een groot maïsland.** Een echte akker met veel rijen in plaats van de smalle strook. Wat gehakseld is blijft weg.
+- `Nieuw` **Samen hakselen.** In een kamer rijdt de een de hakselaar en de ander de kipper, met maïs en met gras. Bouwt voort op
+  het samen lossen in #427.
+- `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
+- `Nieuw` **Een serieuze kuilplaat.** Met betonnen wanden, voor maïs en voor gras. De kuil groeit met elke vracht.
+
+**Stap 2: de boerderijen**
+
+- `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
+- `Nieuw` **Balen inleveren bij elke boerderij.** Elke boerderij krijgt een herkenbare plek waar je balen aflevert.
+- `Nieuw` **Koeien voeren met een mengwagen.** Laad maïs en gras uit de kuil, meng het en rijd voer voor het voerhek.
+
+**Stap 3: het hele jaar rond**
+
+- `Nieuw` **Ploegen en zaaien.** Ploegen, zaaibed maken, maïs zaaien en zien groeien. Daarna sluit hakselen erop aan.
+- `Nieuw` **Loonwerk.** Klussen aannemen bij boeren in de buurt en betaald krijgen per klus.
+- `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
+- `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
+  kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
+
 ## Verbeteren
 
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
@@ -620,7 +666,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/gave-gevels`, sinds 29-12-2026) **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
+- `Nieuw` **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
   En op damwand, golfplaat, beton en dakpannen zie je dichtbij dunne gekleurde lijntjes waar het plaatje van het materiaal opnieuw
   begint. Bestanden: `src/seizoen.js`, `src/laad.js`, `src/motor.js`.
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
@@ -644,9 +690,8 @@ een geclaimde taak eruit:
   groen en een enkele van stro. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Afgerond` **Verre bomen geven licht in het donker.** (Claude). Een boom in de verte wordt 's avonds nu net zo donker als van
   dichtbij. Bestanden: `src/groen.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/raamlicht`, sinds 27-12-2026) **Licht achter de ramen buiten het dorp.** 's Avonds zijn
-  alle boerderijen en huizen in de omtrek donker. Laat er lampen aangaan, niet overal tegelijk, en 's nachts weer uit. Bestanden:
-  `src/buiten.js`, `test/raamlicht.mjs`.
+- `Afgerond` **Licht achter de ramen buiten het dorp.** (Claude). 's Avonds branden er lampen in de huizen in de omtrek. Elk huis
+  gaat op een eigen tijd slapen, dus in de loop van de nacht wordt het donker. Bestanden: `src/buiten.js`, `test/raamlicht.mjs`.
 - `Aan het werk` (Codex, branch `codex/menu-beeldkwaliteit`, sinds 30-12-2026; overlap in `src/app.js` afgestemd met Leendert) **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -804,6 +849,9 @@ een geclaimde taak eruit:
   `buiten_kaart.webp`, `buiten_zon.webp` en `omg_bomen.bin`.
 - `Afgerond` **De test van het verkeer buiten het dorp viel soms om door toeval.** (Claude). Hij wacht nu tot de auto bij je
   stilstaat, ook als die onderweg eerst voor ander verkeer moest wachten. Bestanden: `test/meer.mjs`.
+- `Afgerond` (Claude, branch `claude/kaarttest`, 30-12-2026) **Kaarttest bij met De Bilt en Bilthoven.** `test/meer.mjs` wachtte op precies
+  twee kaartvlakken buiten het dorp. Sinds De Bilt en Bilthoven zijn het er drie, dus de test liep vast en `npm test` stopte daar.
+  Hij kijkt nu of het vlak van het noorden er is. Aan het spel zelf is niets veranderd. Bestanden: `test/meer.mjs`.
 - `Afgerond` (Claude) **De test van de sprong valt niet meer om op een drukke computer.** Het spel wacht hooguit negen seconden
   op een stuk dorp. In de test mag dat nu langer duren, zodat alleen de volgorde telt. En elke test wacht nu tot twee minuten op
   een knop, want zonder videokaart staat de pagina bij de start zo'n twintig seconden stil. Bestanden: `test/sprong.mjs`,
