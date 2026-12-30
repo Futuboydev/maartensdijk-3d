@@ -84,8 +84,8 @@ export class Voerklus extends Maaiklus {
   }
   /** elk beeld: zodra de andere machines er zijn komt deze erbij */
   bij(BK) {
-    if (this.bezig || !BK.EK.klaar) return;
-    this.bezig = this.laad().then(
+    if (this.haalt || !BK.EK.klaar) return;
+    this.haalt = this.laad().then(
       () => this.haakAan(BK),
       (e) => console.warn('koeien voeren niet geladen', e),
     );
