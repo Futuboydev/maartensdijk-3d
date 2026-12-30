@@ -48,7 +48,7 @@ export const EN = {
   'Sta stil en tik op de bak om te kiepen.': 'Stop and tap the trailer to tip it.',
   'Sta stil en druk op E om te kiepen.': 'Stop and press E to tip it.',
   'Rijd met de volle bak naar het weiland.': 'Drive the full trailer to the meadow.',
-  'Rijd naar het weiland. Dat is het groene vlak op de kaart.': 'Drive to the meadow. It is the green area on the map.',
+  'Rijd naar het groene weiland op de kaart.': 'Drive to the green meadow on the map.',
   'Een wandeling door het dorp. Goed om mee te beginnen.': 'A walk through the village. A good way to start.',
   'Worst maken bij 1906': 'Make sausage at 1906',
   'Loop naar binnen op de Industrieweg en maak ossenworst of paté.':

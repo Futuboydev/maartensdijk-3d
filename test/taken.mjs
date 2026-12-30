@@ -139,7 +139,7 @@ try {
     await p.foto('lijst');
     await p.click('[data-missie=maaier] button');
     await p.wacht(() => (stap(3), __md.R.v?.soort === 'trekker' && __md.BK.metMaaier));
-    assert.match(await stapNu(p), /Maai 1.000 m² gras Rijd naar het weiland\. .* \d+ m/);
+    assert.match(await stapNu(p), /Maai 1.000 m² gras Rijd naar het groene weiland op de kaart\. \d+ m/);
     assert.equal(await p.locator('#missie .pijl').isVisible(), true);
     await p.foto('maaien');
     for (const breed of [1024, 1200, 1366]) {

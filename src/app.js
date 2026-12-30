@@ -68,9 +68,7 @@ import { Robots } from './robots.js';
 import { Saldobalk } from './saldobalk.js';
 import { Taakbalk } from './taakbalk.js';
 import { Missies } from './missies.js';
-import { FABRIEK } from './ingangen.js';
-import { START as ERF } from './erf.js';
-import { LOSPLEK } from './baalopslag.js';
+import { Missiewerk } from './missiewerk.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
@@ -991,109 +989,6 @@ function openMenu() {
 const kanVenster = () => staat === 'lopen' && !$('dialog[open]') && !W && !F.aan && !OS.open;
 const missies = () => kanVenster() && MI?.menu();
 const gebouwen = () => kanVenster() && dorp?.gebouwen();
-/** met de trekker op het erf, en deze machine erachter */
-async function naarErf(machine) {
-  const { EK } = BK;
-  if (R.wacht || kerkEerst()) return;
-  if (!EK.klaar) return melding(t('De machines worden nog klaargezet. Probeer het zo nog een keer.'), 3200);
-  RL.stop();
-  if (R.v && R.v.soort !== 'trekker') R.klaar();
-  if (S.fiets) fiets(false);
-  if (!R.v) {
-    S.zet(...ERF);
-    if (!(await stapIn('trekker'))) return;
-  }
-  const { v } = R,
-    had = EK.machines.find((m) => EK.machine(m).trekker === v);
-  if (had === machine) return;
-  if (had) EK.los(v);
-  v.v = 0;
-  v.neerzetten(...ERF);
-  EK.verteld = true; // je hebt al gekozen
-  EK.kies(machine);
-  R.R.begin(v);
-  waas();
-  M.belVers = true;
-}
-/** zet je neer waar een missie begint */
-async function missieBegin(id) {
-  if (EK_MISSIE.includes(id)) return naarErf(id);
-  if (id === 'race') return racen();
-  if (id === 'ringen') return ringspel();
-  if (id === 'trein') return machinist()?.kiezen();
-  if (id === 'huur') return $('#k_munda').click();
-  if (id === 'werk') return dorp?.naar(FABRIEK);
-  if (id !== 'vracht' || dorp?.rit) return;
-  dorp.naar(FABRIEK);
-  // eerst staan, dan instappen
-  await new Promise((klaar) => setTimeout(klaar, 700));
-  if (R.v?.variant !== 'vrachtwagen') await rijd('vrachtwagen');
-  if (R.v?.variant === 'vrachtwagen') dorp.loket();
-}
-const EK_MISSIE = ['balen', 'maaier', 'hark', 'pers', 'kipper', 'gelekipper'],
-  KIEPT = { kipper: 'KK', gelekipper: 'GK' },
-  DOET = {
-    maaier: () => [
-      BK.MK,
-      t('Maai het hoge gras'),
-      t(tik ? 'Tik op de schijven om te maaien' : 'Druk op E om te maaien'),
-    ],
-    hark: () => [
-      BK.HK,
-      t('Rijd over het gemaaide gras'),
-      t(tik ? 'Tik op de hark om te harken' : 'Druk op E om te harken'),
-    ],
-    pers: () => [
-      BK.PK,
-      t('Rijd over de rijen hooi'),
-      t(tik ? 'Tik op de pers om te persen' : 'Druk op E om te persen'),
-    ],
-  };
-/** wat je nu moet doen voor deze missie, en waarheen */
-function missieStap(id) {
-  const plaats = ({ x, y }) => ({ x, z: -y }),
-    fabriek = plaats(FABRIEK);
-  if (id === 'lopen') {
-    const nog = Math.ceil(100 - PR.stand.lopen);
-    return nog > 0
-      ? { zin: t(tik ? 'Sleep links over het scherm. Nog {0} meter.' : 'Loop met W A S D. Nog {0} meter.', nog) }
-      : { zin: t('Klaar! Kies je volgende missie.') };
-  }
-  if (id === 'race') return { zin: t('Kies een parcours en kom als eerste over de streep.') };
-  if (id === 'ringen') return { zin: t('Kies een level en vlieg door de ringen.') };
-  if (id === 'trein') return { zin: t('Kies een rit en vertrek op tijd.') };
-  if (id === 'huur') return { zin: t('Open Munda en koop een pand.') };
-  if (id === 'werk') return { zin: t('Ga naar 1906 op de Industrieweg.'), naar: fabriek };
-  if (id === 'vracht')
-    return dorp?.rit
-      ? { zin: t('Breng de lading naar {0}.', dorp.rit.doel.naam), naar: plaats(dorp.rit.doel) }
-      : R.v?.variant === 'vrachtwagen'
-        ? { zin: t('Rijd naar 1906 en laad de vrachtwagen.'), naar: fabriek }
-        : { zin: t('Leen de vrachtwagen bij 1906.'), naar: fabriek };
-  const { EK, trekker: v } = BK,
-    erf = { zin: t('Haal de machine op het erf.'), naar: { x: ERF[0], z: ERF[1] } };
-  if (!EK.klaar || !v || EK.machine(id)?.trekker !== v) return erf;
-  if (id === 'balen') {
-    const { B } = BK;
-    if (B.aantal) return { zin: t('Breng de balen naar de groene schuur en los ze daar.'), naar: LOSPLEK };
-    const L = B.L.filter((b) => b.waar === 'ligt' && !b.laag && !B.thuis(b)).map((b) => b.p),
-      naar = L.sort((a, b) => Math.hypot(a.x - v.x, a.z - v.z) - Math.hypot(b.x - v.x, b.z - v.z))[0];
-    return { zin: t(tik ? 'Rijd naast een baal en tik op de kraan.' : 'Rijd naast een baal en druk op E.'), naar };
-  }
-  if (id === 'gelekipper') return { zin: BK.GK.missie.textContent };
-  const land = { x: M.weiland.x, z: M.weiland.z };
-  if (KIEPT[id])
-    return BK.KK.W.vol < 0.02
-      ? { zin: t('De bak is leeg. Kies hem opnieuw op het erf.'), naar: erf.naar }
-      : BK.KK.bijLand(v)
-        ? { zin: t(tik ? 'Sta stil en tik op de bak om te kiepen.' : 'Sta stil en druk op E om te kiepen.') }
-        : { zin: t('Rijd met de volle bak naar het weiland.'), naar: land };
-  const [klus, werkt, begint] = DOET[id](),
-    [dwars, langs] = M.weiland.naar(v.x, v.z);
-  if (dwars < -5 || langs < -8 || dwars > M.weiland.breed + 5 || langs > M.weiland.lang + 8)
-    return { zin: t('Rijd naar het weiland. Dat is het groene vlak op de kaart.'), naar: land };
-  return { zin: klus.W.wil ? werkt : begint };
-}
 // ---- samen spelen ----
 function samen() {
   if (SV && !$('dialog[open]') && !W && !F.aan) SV.toon();
@@ -3074,12 +2969,33 @@ async function robotsAan() {
       },
     });
     SM.gasten.vrij = () => RC.aan || RG.aan;
+    const werk = new Missiewerk({
+      M,
+      R,
+      S,
+      BK,
+      PR,
+      tik,
+      melding,
+      waas,
+      stapIn,
+      rijd,
+      dorp: () => dorp,
+      // binnen in een gebouw moet je eerst naar buiten
+      vrij: () => !R.wacht && !kerkEerst(),
+      afstappen: () => S.fiets && fiets(false),
+      stopTocht: () => RL.stop(),
+      race: racen,
+      ringen: ringspel,
+      trein: () => machinist()?.kiezen(),
+      munda: () => MU?.toon(),
+    });
     MI = new Missies({
       kas: PR,
       open: openVenster,
       bewaar,
-      begin: (id) => missieBegin(id).catch((e) => console.error(e)),
-      stap: (id) => (staat === 'lopen' && !W && !huis() && !KB.binnen ? missieStap(id) : null),
+      begin: (id) => werk.begin(id).catch((e) => console.error(e)),
+      stap: (id) => (staat === 'lopen' && !W && !huis() && !KB.binnen ? werk.stap(id) : null),
       hier: () => ({ x: R.v?.x ?? S.x, z: R.v?.z ?? S.z, kijk: R.v ? M.kijk : S.kijk }),
     });
     TB = new Taakbalk({

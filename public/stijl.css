@@ -1990,6 +1990,9 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhul
   cursor: pointer;
 }
 #missie b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 750;
   font-size: 15.5px;
 }
