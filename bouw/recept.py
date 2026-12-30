@@ -627,7 +627,7 @@ def f_distel(h, o):
             if o.get("berging") and h.t > 2.25 and L > 2.5:  # een brede deur in elke berging, elk in een eigen kleur
                 kl = o["berging"][p.k % len(o["berging"])]
                 b = min(2.2, L - 0.7)
-                raam(g, "garage_hout", (L - b) / 2, 0.05, b, min(2.1, h.t - 0.2), V(kl), None, 0.02)
+                raam(g, "garage_wit", (L - b) / 2, 0.05, b, min(2.1, h.t - 0.2), V(kl), None, 0.02)
                 p.garage = (pt(g, L / 2, 0, 1), g.n, L)
                 return p.__dict__.setdefault("dicht", []).append(tuple(np.round(g.a, 1)))
             return p.__dict__.setdefault("dicht", []).append(tuple(np.round(g.a, 1)))  # berging zonder ramen
@@ -683,12 +683,22 @@ def f_b62(h, o):
     h.raam("klein", 2.12, 1.35, 0.46, 0.66, WIT)
 
 
-def f_plint(m, t, z=2.72, band=(0.9, 0.88, 0.82)):
+def f_plint(m, t, z=2.72, band=None):
+    """begane grond van andere steen; band = kleur van een betonnen rand erboven"""
+
     def f(h, o):
         h.vlak(0, 99, 0, z, m, t, 0.010)
-        h.kist(0, h.L / h.k, z - 0.02, z + 0.12, 0.03, "stuc", band, 0, "tnb")
+        if band:
+            h.kist(0, h.L / h.k, z - 0.02, z + 0.12, 0.03, "stuc", band, 0, "tnb")
 
     return f
+
+
+def e_deurvak(h, o):
+    """vak van rode steen om de voordeur en het kleine raam, tot aan de verdieping"""
+    x, w = h.X(0.0, 2.45)
+    if h.t > 4.4 and o.get("vak"):
+        bekleed(h.g, max(0.0, x), min(h.L, x + w), 0, 2.74, *o["vak"], 0.006)
 
 
 def e_verd(h, o):
@@ -722,7 +732,7 @@ F_patr = rijhuis(
     [("een", 2.95, 0.72, 2.5, 1.5)],
     ("deurglas", 0.75, 0.95),
     wc=[1.95],
-    extra=f_plint("steen_oud", (1.35, 1.12, 1.0)),
+    extra=e_deurvak,
 )
 
 

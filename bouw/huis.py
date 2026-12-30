@@ -394,7 +394,8 @@ for i in BD:
             continue
         hb = 0.16 if klein else 0.30
         ov = 0.05 if klein else 0.09
-        m = (LI["verf"], gc) if S_.pf < 0.7 else (LI["hout_schutting"], (0.7, 0.62, 0.55))
+        bekend = getattr(p, "o", None) or p.s == "eigen"  # van deze huizen weten we de kleur van de dakrand
+        m = (LI["verf"], gc) if S_.pf < 0.7 or bekend else (LI["hout_schutting"], (0.7, 0.62, 0.55))
         z = za
         BK.quad(
             (w3(-ov, ov, z - hb), w3(l + ov, ov, z - hb), w3(l + ov, ov, z + 0.05), w3(-ov, ov, z + 0.05)),
@@ -648,7 +649,11 @@ def dakkapel(q, p, f, w, z0, cel, vorm=None, h=1.36):
 def mansvoor(p):
     """er zit aan de straatkant al een dakkapel in het steile deel van een mansardekap"""
     z = p.o.get("mans")
-    voor = [g for g in p.G if g.n @ p.front > 0.75 and g.L > 2 and is_goot(g)] if z and p.o.get("mk") else []
+    voor = (
+        [h for g in p.G if g.n @ p.front > 0.75 for h in delen(g) if h.L > 2 and is_goot(h)]
+        if z and p.o.get("mk")
+        else []
+    )
     return any(ztop(g, 0.2, g.L - 0.2) > z + 0.9 for g in voor)
 
 

@@ -321,7 +321,7 @@ def F_ml03(h, o):
     h.raam("slaap3", 3.12, 4.24, 2.25, 1.04, WIT)
     if p.deur is None:
         h.deur("deurglas", 0.95, 0.95, o["dk"], kader=WIT)
-    h.erker(2.98, 3.05, 1.05, 2.86, 1.05, WIT, WIT, "een2", 1, ("steen_oud", (1.10, 0.94, 0.92)))
+    h.erker(2.98, 3.05, 1.05, 2.86, 1.05, WIT, WIT, "een2", 1, ("steen_oud", (0.84, 0.74, 0.74)))
     x, w = h.X(2.92, 3.17)
     kist(g, x, x + w, 3.06, 4.18, 1.14, "rabat", R("wit"), 0, "tnewb")
     z = ztop(g, max(0.0, m - 0.3), min(L, m + 0.3))
@@ -808,19 +808,20 @@ F_marg = rijhuis(  # Prinses Margrietlaan 1957: twee gelijke ramen boven, deur m
 )
 
 
-def e_deurvak(h, o):
-    """vak van rode steen om de voordeur en het kleine raam, tot aan de verdieping"""
-    x, w = h.X(0.0, 2.45)
-    if h.t > 4.4:
-        bekleed(h.g, max(0.0, x), min(h.L, x + w), 0, 2.74, *o["vak"], 0.006)
-
-
 F_val66 = rijhuis(  # Valklaan 1966
     [("slaap", 0.72, 3.42, 1.50, 1.18), ("slaap", 3.55, 3.42, 1.50, 1.18)],
     [("een", 2.85, 0.74, 2.45, 1.50)],
     ("deurglas", 0.66, 0.95),
     wc=[1.86],
     extra=e_deurvak,
+)
+
+
+F_patr67 = rijhuis(  # Patrijslaan 1967: klein vierkant raam naast een breed raam
+    [("klein", 1.40, 4.66, 0.82, 0.82), ("slaap3", 3.35, 4.14, 2.75, 1.42)],
+    [("een", 3.30, 0.82, 2.80, 1.72)],
+    ("deurglas", 1.32, 0.95),
+    ref=6.9,
 )
 
 
@@ -850,7 +851,9 @@ def F_prins00(h, o):
             for s, z in zip(g.S, g.Z)
         ]
         a, b, top = min(P), max(P), max(P, key=lambda q: q[1])[0]
-        k = 1 if b[1] < a[1] else -1  # de kant van de garage: daar is de goot het laagst
+        goot_l = max(z for x, z in P if x < a[0] + 1.6)
+        goot_r = max(z for x, z in P if x > b[0] - 1.6)
+        k = 1 if goot_r < goot_l else -1  # de kant van de garage: daar is de goot het laagst
         laag, hoog = (b[0], a[0]) if k > 0 else (a[0], b[0])
 
         def bij(x0, x1):  # van - tot vanaf de nok, met de garagekant als plus

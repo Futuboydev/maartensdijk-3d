@@ -126,8 +126,9 @@ def stadsvilla(p):
 def appart91(p):
     """Prins Bernhardlaan 1991: beige blokken met witte balkons en een glazen trappenhuis met een puntdak"""
     donker, blauw = V("antraciet"), V("blauw")
+    lang = max(muren(p), key=lambda g: g.L).n
     for g in muren(p):
-        if abs(g.n @ p.front) < 0.5:  # de kopgevels zijn dicht
+        if abs(g.n @ lang) < 0.5:  # de kopgevels zijn dicht
             continue
         t = ztop(g, 0.3, g.L - 0.3)
         m = float(g.S[int(np.argmax(g.Z))])

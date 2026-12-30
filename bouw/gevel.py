@@ -488,7 +488,14 @@ def gevelvul(p):
                     p.garage = (pt(g, g.L / 2, 0, 1), g.n, g.L)
                 elif t > 2.05:
                     s = 0.35
-                    raam(g, "deur_wit" if S_.pf < 0.5 else "schuurdeur", s, 0.05, 0.95, min(2.02, t - 0.12), WIT, None)
+                    q = np.random.default_rng(abs(int(p.c[0] * 17)) * 43 + abs(int(p.c[1] * 17))).random()
+                    if (
+                        S_.pf >= 0.5 and p.jaar < 1940 and p.opp > 20
+                    ):  # groene deuren met een wit kruis: alleen op het boerenerf
+                        raam(g, "schuurdeur", s, 0.05, 0.95, min(2.02, t - 0.12), WIT, None)
+                    else:
+                        kl = WIT if q < 0.4 else DEUREN[int((q - 0.4) / 0.6 * len(DEUREN))]
+                        raam(g, "deur_wit", s, 0.05, 0.95, min(2.02, t - 0.12), kl, None)
                     p.deur = (pt(g, s + 0.5, 0, 0.8), g.n)
                     (
                         raam(g, "klein", s + 1.5, 1.1, 0.8, 0.8, WIT, None)

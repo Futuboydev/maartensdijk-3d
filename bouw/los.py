@@ -535,7 +535,7 @@ def halbruin(p):
         if g.L < 2:
             continue
         t = ztop(g, 0.3, g.L - 0.3)
-        zb = min(t - 0.1, 3.35)
+        zb = min(t - (0.95 if hout is not HALBRUIN else 0.1), 3.35)
         bekleed(g, 0, g.L, zb, 99, "rabat", hout, 0.10)
         n = max(1, round(g.L / 5.0))
         b = g.L / n
@@ -585,7 +585,7 @@ def touten(p):
 # fmt: off
 OKER = ("steen_geel", (1.20, 1.10, 0.80))      # de gele steen van het Maertensplein
 HAL = ("steen_licht", (0.82, 0.74, 0.76))      # paarsrood
-HALDAK = ("golfplaat", (0.42, 0.52, 0.44))
+HALDAK = ("golfplaat", (0.66, 0.74, 0.64))
 # bijzondere gebouwen: functie, steen, dak (None = zoals op de luchtfoto), bekleding van muren boven lagere daken
 GROOT = {
     "679769": (maertens, OKER, None, ("verf", V("antraciet"))),

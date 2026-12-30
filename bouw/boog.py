@@ -223,11 +223,20 @@ def booghuis(p):
     for i, a in enumerate((0.10, 0.56) if not ze else ()):  # ramen achter
         h = wand(p, m.w(m.x1, m.da, 0)[:2], -u, -f, m.x1 - m.x0)
         w = min(2.6, h.L * 0.36)
-        raam(h, "schuif" if i == 0 else "een2", h.L * a, 0.12 if i == 0 else 0.85, w, 2.2 if i == 0 else 1.45, WIT, None)
+        raam(
+            h, "schuif" if i == 0 else "een2", h.L * a, 0.12 if i == 0 else 0.85, w, 2.2 if i == 0 else 1.45, WIT, None
+        )
 
 
 def muur(m, a, b, d, z0, z1, n3, k, st, tt):
-    vl((m.w(a, d, z0), m.w(b, d, z0), m.w(b, d, z1), m.w(a, d, z1)), ((a, z0), (b, z0), (b, z1), (a, z1)), st, tt, n3, k)
+    vl(
+        (m.w(a, d, z0), m.w(b, d, z0), m.w(b, d, z1), m.w(a, d, z1)),
+        ((a, z0), (b, z0), (b, z1), (a, z1)),
+        st,
+        tt,
+        n3,
+        k,
+    )
     if z0 < 0.1:  # donkere plint
         o = 0.02
         q = [np.array(m.w(x, d, z)) + np.array(n3) * o for x, z in ((a, -0.05), (b, -0.05), (b, 0.34), (a, 0.34))]
