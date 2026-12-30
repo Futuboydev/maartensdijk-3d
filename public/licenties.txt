@@ -4,10 +4,11 @@ GEGEVENS
 3D BAG (dakvormen en hoogtes), CC BY 4.0
   © 3D BAG door tudelft3d en 3DGI, https://3dbag.nl
 Basisregistraties en kaarten via PDOK, https://www.pdok.nl
-  BAG (gebouwen), Kadaster, publiek domein
+  BAG (gebouwen en woonplaatsgrenzen), Kadaster, publiek domein
   BGT (wegen, water, groen, straatmeubilair), CC0 / publiek domein
   Kadastrale Kaart BRK (perceelgrenzen), Kadaster, CC BY 4.0
-  TOP10NL (terrein en gebouwfuncties), Kadaster, CC BY 4.0
+  BRK Bestuurlijke Gebieden (gemeentegrens), Kadaster, CC BY 4.0
+  TOP10NL (wegen, water, terrein, gebouwcontouren en functies), Kadaster, CC BY 4.0
   Nationaal Wegenbestand NWB (straatnamen), Rijkswaterstaat, CC0
   Luchtfoto Beeldmateriaal Nederland (kleur van daken, straten en het land rond het dorp), CC BY 4.0
 De gegevens zijn bewerkt: vereenvoudigd, omgezet naar 3D en aangevuld.
