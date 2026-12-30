@@ -58,7 +58,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
 | `landhuis.js`               | De landhuizen Eyckenstein en Rustenhoven laden, en hoe hoog je staat op het bordes en de veranda                   |
-| `biltgrond.js`, `bilt.js`   | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                   |
+| `biltgrond.js`, `bilt.js`   | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                    |
+| `kernen.js`                 | De huizen van Westbroek, Groenekan en Hollandsche Rading laden rondom de speler                                    |
+| `kernland.js`               | Het land van Westbroek, Groenekan en Egelshoek in beeld, in vakken van een kilometer rondom de speler              |
+| `kerngrond.js`              | Waar je daar kunt lopen en wat er ligt, en de plekken voor de kaart; weet niets van beeld                          |
+| `leilinden.js`              | De leilinden voor de boerderijen daar; de vorm komt uit `dorpswegje.js`                                            |
+| `tegelrand.js`              | Haalt de gekleurde lijntjes van de randen van de materialen af                                                     |
 | `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
@@ -286,7 +291,17 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`                |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                |
 | `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                    |
-| `bilt.py`, `winkelstraat.py`          | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt       |
+| `bilt.py`, `winkelstraat.py`         | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt      |
+| `kernen.py`                          | Bouwt de drie andere dorpen: `huizen`, `land` en `plaats`, naar `public/data/kern`; zie onder   |
+| `kernbron.py`, `kernfoto.py`         | De open data en de luchtfoto van die dorpen; wat bij welk dorp hoort                            |
+| `tabel_kernen.py`                    | Per straat en per los huis hoe de gevel eruitziet, zoals gezien langs de weg                    |
+| `kernstijl.py`, `kernvorm.py`        | Welke gevel een huis krijgt dat niet in die tabel staat, en welk pand een schuur of stal is     |
+| `kernbouw.py`                        | Kerken, molens, forten, bunkers en bruggetjes daar, en waar leilinden en vlaggenmasten staan    |
+| `kernland.py`                        | Het land daar per vak: grond, sloten, bomen, hekken, borden, wegen, botsen en de kaart          |
+| `kerntuin.py`, `parkeren.py`         | Heggen, afgelezen van de luchtfoto; geparkeerde auto's op de parkeervakken                      |
+| `kernnaad.py`                        | Trekt het groen gelijk waar dat land tegen het oude aan ligt                                    |
+| `a27zuid.py`                         | De A27 langs Groenekan, na `a27.py`; `spoor.py zuid` doet dat met de spoorlijn                  |
+| `naamborden.py`                      | Het plaatje met alle straatnamen en komborden, voor alle lijsten samen                          |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`           |
 | `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`               |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                    |
@@ -318,7 +333,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 - Python: meters, `x` = oost, `y` = noord. Het nulpunt is RD 141150, 463360 en ligt op de Dorpsweg.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
-- Het dorp loopt van x -1378 tot 670 en van y -920 tot 360.
+- Het dorp loopt van x -1378 tot 670 en van y -920 tot 360. De gemeente loopt van x -6154 tot 3146 en van y -8163 tot 5117.
 - Kijkrichting in de hulpmiddelen: graden, 0 = noord, 90 = oost.
 - De oorspronkelijke lichtkaarten horen bij 16 uur (azimut 246 en hoogte 22,5 graden). Als de zon draait vervaagt het
   aandeel van die vaste schaduwen. De schaduwkaart dichtbij volgt de zon. Houd de basisplaatjes van verre bomen op 16 uur.
@@ -347,6 +362,12 @@ De tuinen en opritten leest `python bouw/erffoto.py`; zet bij een nieuwe foto da
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.
 
+De andere dorpen staan los van `wereld.py`. `python bouw/kernen.py huizen westbroek` bouwt de huizen van een dorp (een minuut), en
+`python bouw/kernen.py land` het land (acht minuten, met de luchtfoto in `werk/kernen`, zie `kernfoto.py`). Daarna altijd
+`python bouw/naamborden.py`. Verandert er iets in een paar vakken, dan doet `python bouw/kernland.py 3_5 3_6` alleen die. Bouw je
+`buiten.bin` of `noord.bin` opnieuw, draai dan ook `python bouw/kernen.py plaats`: dat haalt de eenvoudige huizen van Hollandsche
+Rading eruit, want daar staan nu betere.
+
 Een huis aanpassen gaat zo:
 
 1. `python test/wat.py -676,-609` laat zien welke panden daar staan, met hun nummer en gevelmaten.
@@ -363,6 +384,8 @@ Een huis aanpassen gaat zo:
   komt in `src/engels.js`.
 - `node test/bilt.mjs` controleert de grenzen, aansluitingen, gebouwen en rijbanen. Met `kaart` erachter springt de
   speler via de grote kaart naar de Hessenweg en de Julianalaan.
+- `node test/kernen.mjs` kijkt of het land van Westbroek en Groenekan binnen de gemeente ligt, zonder kier op het oude land aansluit en
+  of er niets op de weg of het spoor staat. Met `kaart` erachter springt een bezoeker via de grote kaart naar elke plek.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
 - `node test/voortuin.mjs` kijkt of bij de ingetekende tuinen de oprit en het pad vrij zijn en het muurtje of hek dicht is.

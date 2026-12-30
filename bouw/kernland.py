@@ -1,7 +1,7 @@
 """Het land van Westbroek, Groenekan en Egelshoek: grond, sloten, wegen, bomen, heggen, borden, straatnamen en de kaart.
 
 python bouw/kernen.py land          alles, ongeveer tien minuten
-python bouw/kernen.py land 2_5      alleen dit vak, om iets te proberen
+python bouw/kernland.py 2_5 3_5     alleen deze vakken opnieuw, de andere blijven zoals ze zijn
 
 Open data uit kernbron.py en de luchtfoto uit kernfoto.py, met dezelfde regels als het land rond Maartensdijk (buiten.py,
 wegsoort.py, erfland.py en buitendingen.py). Het land is verdeeld in vakken van 1024 meter, zodat een bezoeker alleen
@@ -22,6 +22,7 @@ import gzip
 import json
 import math
 import os
+import pickle
 import re
 import sys
 
@@ -31,8 +32,11 @@ import cv2
 import erfland
 import kernbron
 import kernfoto
+import kernnaad
+import kerntuin
 import numpy as np
 import omgeving
+import parkeren
 import shapely
 from paden import BRON, SITE, WERK
 from scipy import ndimage
@@ -85,6 +89,28 @@ def panden():
     """(plek van het midden, pand) van alles waar 3D BAG een dak van heeft"""
     P = [p for p in kernbron.lees()["pand"]]
     return np.array([kernbron.midden(p[3]) for p in P]), P
+
+
+@functools.cache
+def losse():
+    """(hoogte, omtrek) van gebouwen die niet in 3D BAG staan: bijgemaakt door gebouw.py, en de forten en bunkers van kernbouw.py"""
+    uit = []
+    for naam in ("westbroek", "groenekan"):
+        with open(f"{WERK}/{naam}_dorp/los.json") as f:  # eerst python bouw/kernen.py huizen
+            uit += [(h, np.array(P)) for h, P in json.load(f)]
+    for soort, h in (("fort", 5.5), ("bunker", 2.5)):
+        uit += [(h, np.array(v.exterior.coords)) for v in kernbron.omtrekken(soort)]
+    return uit
+
+
+@functools.cache
+def leilinden():
+    """voor de boerderijen, zie voordeur() in kernbouw.py: [x, y, richting, breedte, geknot]"""
+    uit = []
+    for naam in ("westbroek", "groenekan"):
+        with open(f"{WERK}/{naam}_dorp/linde.json") as f:
+            uit += json.load(f)
+    return uit
 
 
 @functools.cache
@@ -185,6 +211,7 @@ class Vak:
         self.i, self.j = i, j
         self.west, self.noord = WEST + i * MAAT - RUIM, NOORD - j * MAAT + RUIM
         self.om = (self.west, self.noord - B, self.west + B, self.noord)
+        self.mid = np.array([self.west + B / 2, self.noord - B / 2])
         self.rng = np.random.default_rng(1000 + 40 * j + i)
         buiten.zet(self.west, self.noord, B)
         xy, P = panden()
@@ -210,6 +237,9 @@ class Vak:
                 buiten.teken(m, "Polygon", c, f)
                 self.stof[m > 0] = nr + 1
                 self.rijbaan[m > 0] = functie.startswith("rijbaan")
+        # een smalle sloot valt weg op een grondkleur van een meter per beeldpunt: die wordt aan weerskanten een halve meter breder
+        smal = water & (1 - cv2.morphologyEx(water, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)))
+        water |= cv2.dilate(smal, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
         huis = leeg(f)
         for p in self.pand:
             for v in p[3]:
@@ -217,8 +247,11 @@ class Vak:
         for p, t, c in bij("bgt_overigbouwwerk", self.om):
             if p[1] in VAST or p[0] in ("opslagtank", "lage trafo"):
                 buiten.teken(huis, t, c, f)
+        self.los = [(h, P) for h, P in losse() if (abs(P.mean(0) - self.mid) < B / 2 + 30).all()]
+        for h, P in self.los:
+            buiten.teken(huis, "Polygon", [(P * 100).tolist()], f)
         self.weg = (self.stof > 0).astype(np.uint8)
-        water[self.weg > 0] = 0
+        water[(self.weg | huis) > 0] = 0
         self.water, self.huis = water, huis
         self.weg2, self.water2, self.huis2 = (
             k.reshape(B * 2, 2, B * 2, 2).max((1, 3)) for k in (self.weg, self.water, self.huis)
@@ -487,6 +520,22 @@ def hoort(v, L):
     ]
 
 
+def parkeer(v, D):
+    """auto's op de parkeervakken waarvan de plek in dit vak ligt, maar niet door een boom, paal of huis"""
+    P = [v.punten()] + [np.array([q[:2] for q in L]) for L in (D.lamp, D.bord, D.paaltje) if L]
+    boom = cKDTree(np.concatenate(P)) if sum(map(len, P)) else None
+
+    def bezet(x, y):
+        a, b = int((x - v.west) * 2), int((v.noord - y) * 2)
+        if not (0 <= a < 2 * B and 0 <= b < 2 * B) or v.huis2[b, a]:
+            return True
+        return boom is not None and boom.query((x, y))[0] < 1.3
+
+    L = [parkeren.omtrek(c) for p, t, c in bij("bgt_wegdeel", v.om) if p[0] == "parkeervlak" and t == "Polygon"]
+    hier = gebied()
+    return [q for q in parkeren.autos(L, bezet) if v.binnen(*q[:2]) and hier.contains(shapely.Point(q[:2]))]
+
+
 def maak_vak(i, j, bekend):
     v = Vak(i, j)
     west, noord = v.west, v.noord
@@ -494,8 +543,15 @@ def maak_vak(i, j, bekend):
     terrein = v.terrein()
     stof = v.stofkaart(terrein)
     D = dingen(v, bekend)
+    erf = leeg(2)
+    for p, t, c in bij("bgt_onbegroeidterreindeel", v.om):
+        if p[0] == "erf":
+            buiten.teken(erf, t, c, 2)
+    D.heg += kerntuin.heggen(v, erf, v.richting(), D.heg)
     lente = kernfoto.beeld("lente", west, noord, B, 1)
     zomer = kernfoto.beeld("zomer", west, noord, B, 1)
+    oud = kernnaad.oud(west, noord, B)
+    lente, zomer = kernnaad.spiegel((lente, zomer), oud)
     foto = cv2.erode((zomer.max(2) > 0).astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=1)
 
     # geen boom op of tegen een weg, dijk, spoor, huis of in het water
@@ -509,6 +565,11 @@ def maak_vak(i, j, bekend):
     for l in sporen():
         buiten.teken(los, "LineString", (l * 100).tolist(), 2, 13)
     D.teken(los)
+    autos = parkeer(v, D)
+    linden = [q for q in leilinden() if v.binnen(*q[:2])]
+    for x, y, r, breed, _ in linden:
+        a, b = math.cos(r) * breed / 2, math.sin(r) * breed / 2
+        buiten.teken(los, "LineString", [[(x - a) * 100, (y - b) * 100], [(x + a) * 100, (y + b) * 100]], 2, 4)
     dicht = los.reshape(B, 2, B, 2).max((1, 3))
     A = v.bomen(zomer, lente, dicht, terrein)
 
@@ -519,6 +580,11 @@ def maak_vak(i, j, bekend):
     for l in sporen():
         buiten.teken(spoor, "LineString", (l * 100).tolist(), 2, 4.8)
     vast[(spoor > 0) & (v.weg2 == 0)] = 1
+    for x, y, r, _ in autos:
+        a, b = math.cos(r) * 1.35, math.sin(r) * 1.35
+        buiten.teken(vast, "LineString", [[(x - a) * 100, (y - b) * 100], [(x + a) * 100, (y + b) * 100]], 2, 1.5)
+    for x, y, *_ in linden:
+        vast[int((noord - y) * 2), int((x - west) * 2)] = 1
     a, b = ((A["x"] / 4 - west) * 2).astype(int), ((noord - A["y"] / 4) * 2).astype(int)
     vast[b.clip(0, B * 2 - 1), a.clip(0, B * 2 - 1)] = 1
     soort = np.zeros((B, B), np.uint8)
@@ -539,6 +605,8 @@ def maak_vak(i, j, bekend):
         for f in p[3]:
             r = np.reshape(f[0], (-1, 3)) / 100
             cv2.fillPoly(H, [np.stack([r[:, 0] - west, noord - r[:, 1]], 1).astype(np.int32)], float(r[:, 2].mean()))
+    for h, P in v.los:
+        cv2.fillPoly(H, [np.stack([P[:, 0] - west, noord - P[:, 1]], 1).astype(np.int32)], float(h))
     grof = np.ceil(H[s].reshape(MAAT // 4, 4, MAAT // 4, 4).max((1, 3)).clip(0, 60) * 4).astype(np.uint8)
     D.teken(H, True)
     zon = np.minimum(buiten.schaduw(H), 0.22 + 0.78 * zon)
@@ -546,11 +614,13 @@ def maak_vak(i, j, bekend):
     zon *= 1 - 0.40 * np.clip(voet * 1.6, 0, 1)
 
     # de kleur; buiten de scherpe foto die van heel ver, met een zachte overgang
-    c = omgeving.veld(lente, zomer, gras())
+    licht = 0.42 + 0.58 * zon
+    dichtbij = np.maximum(v.weg, v.water).reshape(B, 4, B, 4).max((1, 3))
+    c = kernnaad.gelijk(omgeving.veld(lente, zomer, gras()), licht, oud, west, noord, dichtbij)
     f = np.clip(cv2.distanceTransform(foto, cv2.DIST_L2, 5) / 24, 0, 1)[..., None]
     f = f if (foto == 0).any() else np.ones_like(f)
     zee = van_ver(west, noord, B, 1)
-    c = zee + (c * (0.42 + 0.58 * zon[..., None]) - zee) * f
+    c = zee + (c * licht[..., None] - zee) * f
     w = 0.5 + 0.5 * (buiten.rand(v.weg, 4) - buiten.rand(v.water, 4))
     im = np.dstack([omgeving.srgb(c)[..., ::-1], w])
     im = (np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)[s]
@@ -579,7 +649,8 @@ def maak_vak(i, j, bekend):
     k = kaartplaat(v, kroon, terrein)[s]
     print(f"{i}_{j}", "stof", v.pm, "bomen", len(A), "heggen", len(heg), "hekken", len(hek), end=" ")
     print("lampen", len(D.lamp), *(os.path.getsize(n + e) // 1000 for e in (".webp", ".bin")), "kB", flush=True)
-    d = dict(lamp=D.lamp, bord=D.bord, paaltje=D.paaltje, heg=heg, naam=D.namen.naam, kom=D.namen.kom)
+    d = dict(lamp=D.lamp, bord=D.bord, paaltje=D.paaltje, heg=heg, naam=D.namen.naam, kom=D.namen.kom, auto=autos)
+    d["linde"] = [(x, y, r, round(breed * 10) + 64 * knot) for x, y, r, breed, knot in linden]
     return dict(
         ver=klein, kaart=cv2.resize(k, (MAAT // KAARTM,) * 2, interpolation=cv2.INTER_AREA), ding=d, erbij=D.namen.erbij
     )
@@ -587,6 +658,7 @@ def maak_vak(i, j, bekend):
 
 def kaartplaat(v, kroon, terrein):
     """het vak op de grote kaart, in de kleuren van buiten.plattegrond(); buiten de grens doorzichtig"""
+    buiten.zet(v.west, v.noord, B)
     im = np.full((B, B, 3), (214, 230, 192), np.float32)
 
     def verf(m, kleur, dek=1.0):
@@ -604,6 +676,8 @@ def kaartplaat(v, kroon, terrein):
     for p in v.pand:
         for f in p[3]:
             buiten.teken(huis if p[2] > 50 else schuur, "Polygon", [np.reshape(r, (-1, 3)).tolist() for r in f], 4)
+    for _, P in v.los:
+        buiten.teken(schuur, "Polygon", [(P * 100).tolist()], 4)
     snel = leeg(2)
     for q in straten():
         if q[1] == "snelweg":
@@ -734,10 +808,19 @@ def ding_schrijf(D, erbij):
         for x, y, r, k in sorted(L)
         for v in (round(x * 10), round(y * 10), round(r / 2 / math.pi * 256) % 256, int(k))
     ]
-    alles = {k: [q for d in D for q in d[k]] for k in ("lamp", "bord", "paaltje", "heg", "naam", "kom")}
+    alles = {
+        k: [q for d in D for q in d.get(k, [])]
+        for k in ("lamp", "bord", "paaltje", "heg", "naam", "kom", "auto", "linde")
+    }
     heg = [round(v * s) for h in alles["heg"] for v, s in zip(h, (10, 10, 10, 10, 100, 100))]
     d = dict(lamp=rij(alles["lamp"]), bord=rij(alles["bord"]), paaltje=rij(alles["paaltje"]), heg=heg)
-    d.update(naambord=rij(alles["naam"]), kombord=rij(alles["kom"]), namen=erbij)
+    d.update(
+        naambord=rij(alles["naam"]),
+        kombord=rij(alles["kom"]),
+        auto=rij(alles["auto"]),
+        linde=rij(alles["linde"]),
+        namen=erbij,
+    )
     t = json.dumps(d, separators=(",", ":"), ensure_ascii=False)
     with open(f"{UIT}/ding.json", "w", encoding="utf-8") as f:
         f.write(t)
@@ -761,20 +844,38 @@ def grens():
         f.write(gzip.compress(np.packbits(m, axis=1, bitorder="little").tobytes(), 9, mtime=0))
 
 
+def gemeente():
+    """de grens van de gemeente voor de kaart, in hele meters: [x, y, x, y, ...]"""
+    g = max(shapely.get_parts(kernbron.grenzen()["gemeente"].simplify(4)), key=lambda q: q.area)
+    return [int(round(v)) for p in g.exterior.coords[:-1] for v in p]
+
+
+def bewaard(i, j):
+    return os.path.join(WERK, "kernen", f"vak_{i}_{j}.pickle")
+
+
+def een_vak(i, j, bekend):
+    """een vak maken en onthouden wat er in de gezamenlijke bestanden moet"""
+    r = maak_vak(i, j, bekend)
+    with open(bewaard(i, j), "wb") as f:
+        pickle.dump(r, f)
+
+
 def maak(alleen=()):
+    """alles, of alleen de genoemde vakken (2_5 3_5); de gezamenlijke bestanden worden altijd opnieuw gemaakt"""
     from concurrent.futures import ProcessPoolExecutor
 
     os.makedirs(UIT, exist_ok=True)
     bekend = bekende_teksten()
-    lijst = [tuple(map(int, a.split("_"))) for a in alleen] or vakken()
+    lijst = vakken()
     gras()
-    if len(lijst) < 2:
-        R = [maak_vak(i, j, bekend) for i, j in lijst]
-    else:
-        with ProcessPoolExecutor(2) as T:
-            R = list(T.map(maak_vak, *zip(*lijst), [bekend] * len(lijst)))
-    if alleen:
-        return R
+    doen = [tuple(map(int, a.split("_"))) for a in alleen] or lijst
+    with ProcessPoolExecutor(2) as T:
+        list(T.map(een_vak, *zip(*doen), [bekend] * len(doen)))
+    R = []
+    for i, j in lijst:
+        with open(bewaard(i, j), "rb") as f:  # ontbreekt er een, maak dan eerst alles
+            R.append(pickle.load(f))
     for f in os.listdir(UIT):
         a = re.fullmatch(r"l_(\d+)_(\d+)\.(webp|bin)", f)
         if a and (int(a[1]), int(a[2])) not in lijst:
@@ -805,7 +906,9 @@ def maak(alleen=()):
     cv2.imwrite(f"{UIT}/ver.webp", ver, [cv2.IMWRITE_WEBP_QUALITY, 74])
     cv2.imwrite(f"{UIT}/kaart.webp", (kaart + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 80])
     grens()
-    net = dict(hoek=[WEST, NOORD, MAAT, BREED, HOOG], vakken=[list(q) for q in lijst], **wegennet())
+    net = dict(
+        hoek=[WEST, NOORD, MAAT, BREED, HOOG], vakken=[list(q) for q in lijst], gemeente=gemeente(), **wegennet()
+    )
     with open(f"{UIT}/land.json", "w", encoding="utf-8") as f:
         json.dump(net, f, separators=(",", ":"), ensure_ascii=False)
     for n in ("ver.webp", "kaart.webp", "grens.bin", "land.json", "ding.json"):

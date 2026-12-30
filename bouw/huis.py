@@ -708,6 +708,7 @@ if __name__ == "__main__":
         import kernbouw
 
         kernbouw.maak()
+        json.dump(kernbouw.voordeur(), open(B + "dorp/linde.json", "w"))
     info = BK.schrijf(B + "dorp")
     if KERN:
         json.dump(info, open(B + "dorp/blokken.json", "w"))

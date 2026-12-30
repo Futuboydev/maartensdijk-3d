@@ -10,7 +10,7 @@ import { Wereld } from './wereld.js';
 import { Groen } from './groen.js';
 import { Bakens } from './bakens.js';
 import { Torenklok } from './torenklok.js';
-import { Dingen, lucht, water } from './dingen.js';
+import { AUTO_MAAT, Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
 import { verhard } from './erfvloer.js';
 import { padVerhard } from './klasdeur.js';
@@ -22,6 +22,7 @@ import { Kernland } from './kernland.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
+import { zuiver } from './tegelrand.js';
 // uit: beeldpunten op het scherm (miljoen), in: aandeel dat echt berekend wordt
 // kub: zijden van de spiegeling op het eigen voertuig die elk beeld worden ververst
 // fijn, grof: tot hoeveel meter een blok alle details en de gewone vorm houdt; omg: aandeel van de bomen buiten het dorp
@@ -276,6 +277,7 @@ export class Motor {
       for (let i = 0; i < N; i++) {
         const d = tegel(k, i),
           e = tegel(h, i);
+        if (i < 32) zuiver(d, S, S >> 7);
         for (let j = 3; j < d.length; j += 4) d[j] = e[j - 3];
         gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer));
       }
@@ -475,6 +477,16 @@ export class Motor {
     this.hier = [x, z];
     return new Promise((klaar) => this.wachters.push({ x, z, klaar }));
   }
+  /** land en huizen rond een plek buiten het dorp ophalen; klaar als alles er staat, false als er iets niet kwam */
+  async rondom(x, z) {
+    await this.eerst(x, z);
+    const { bilt, kernen, kernland, noord } = this,
+      stukken = [kernen?.rondom(x, z)];
+    if (kernland?.bij(x, z)) stukken.push(kernland.rondom(x, z));
+    if (z > 1600 || (x > 1120 && z > -1730)) stukken.push(bilt?.rondom(x, z));
+    if (z < -1400) stukken.push(noord?.laad().then(() => noord.klaar));
+    return (await Promise.all(stukken)).every(Boolean);
+  }
   seinKlaar(alles) {
     this.wachters = this.wachters.filter((w) => {
       if (!alles && !this.staatEr(w.x, w.z)) return true;
@@ -553,6 +565,12 @@ export class Motor {
       this.D.erbij(
         n,
         per(d[n] || [], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),
+      );
+    // hier zit de kleur in hetzelfde getal als de soort, zie bouw/parkeren.py
+    if (d.auto)
+      this.D.erbij(
+        'auto',
+        per(d.auto, 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, AUTO_MAAT, k & 7, k >> 3]),
       );
     for (const h of per(d.heg || [], 6)) this.G.heg(...h.map((v, i) => v / (i < 4 ? 10 : 100)), [0.95, 1, 0.9]);
   }

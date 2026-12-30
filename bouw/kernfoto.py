@@ -5,7 +5,7 @@ https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0) en staat in werk/kernen, in v
   lente*.bak   laag Actueel_orthoHR, voorjaar 2026, een halve meter per beeldpunt
   zomer*.bak   laag Actueel_ortho25, een meter per beeldpunt
   soort.bak    wat er op elke halve meter ligt, zie kernland.py
-Een .bak begint met de lengte van een lijst (4 bytes), dan de lijst [naam, aantal bytes] als JSON en dan alle vakken achter
+Staan ze er niet, dan haalt `python bouw/kernfoto.py` ze op. Een .bak begint met de lengte van een lijst (4 bytes), dan de lijst [naam, aantal bytes] als JSON en dan alle vakken achter
 elkaar. De naam is west_zuid van het vak, in meters vanaf het nulpunt van het dorp.
 """
 
@@ -106,3 +106,39 @@ def soort(west, noord, maat):
             if a < d and c < e:
                 uit[c:e, a:d] = b[c - j : e - j, a - i : d - i]
     return uit
+
+
+def haal():
+    """de foto's ophalen bij PDOK en er met de regels van erfland.py uit lezen wat er op de erven ligt; ongeveer een kwartier"""
+    import erfland
+    import kernbron
+    import shapely
+
+    waar = shapely.union_all([kernbron.land(), kernbron.rading()]).buffer(140)
+    west, noord = -6420, 3306  # hoek van het eerste vak
+    erfland.FOTO.setdefault("jaar", ("luchtfotorgb", "Actueel_ortho25"))
+    uit = {"lente": {}, "zomer": {}, "soort": {}}
+    for j in range(20):
+        for i in range(16):
+            x, y = west + i * VAK, noord - (j + 1) * VAK
+            if not waar.intersects(shapely.box(x, y, x + VAK, y + VAK)):
+                continue
+            kleur_, voor, blad, zomer = (
+                erfland.tegel(n, "kernen/tegels", west, noord, i, j) for n in ("kleur", "voor", "zomer", "jaar")
+            )
+            for naam, im, fijn in (("lente", kleur_, 2), ("zomer", zomer, 1)):
+                b = cv2.resize(im[..., ::-1] * 255, (VAK * fijn,) * 2, interpolation=cv2.INTER_AREA)
+                b = np.clip(b, 0, 255).astype(np.uint8)
+                uit[naam][x, y] = cv2.imencode(".jpg", b, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
+            # van elk blokje van twee bij twee punten een, met de buren meegeteld
+            K = cv2.medianBlur(erfland.lees(kleur_, voor, blad), 3)[::2, ::2].ravel()
+            uit["soort"][x, y] = gzip.compress((K[::2] | K[1::2] << 4).astype(np.uint8).tobytes(), 9, mtime=0)
+        print("rij", j, "vakken", len(uit["soort"]), flush=True)
+    for naam, V in uit.items():
+        kop = json.dumps([[f"{x}_{y}", len(b)] for (x, y), b in V.items()]).encode()
+        with open(os.path.join(MAP, naam + ".bak"), "wb") as f:
+            f.write(struct.pack("<I", len(kop)) + kop + b"".join(V.values()))
+
+
+if __name__ == "__main__":
+    haal()

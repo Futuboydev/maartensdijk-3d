@@ -2026,6 +2026,39 @@ h3 {
     0 0 3px #fff,
     0 0 5px #fff;
 }
+/* de namen van de dorpen en de gemeentegrens, zie kaartland.js; --p is het aantal meters per beeldpunt */
+#dorpsnamen span {
+  position: absolute;
+  translate: -50% -50%;
+  transform: scale(var(--p, 1));
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0b2f4a;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 6px #fff,
+    0 0 6px #fff;
+}
+#gemeente {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+#gemeente path {
+  fill: none;
+  stroke: #7a2f8f;
+  stroke-width: calc(2.5px * var(--p, 1));
+  stroke-dasharray: calc(9px * var(--p, 1)) calc(5px * var(--p, 1));
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
 #kaartbeeld {
   position: relative;
   display: block;

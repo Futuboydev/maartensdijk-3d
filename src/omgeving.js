@@ -6,7 +6,8 @@ import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/omgeving.py: west, noord, breedte in meters
 export const NOORD = [-1250, 5826, 4096]; // langs de A27 tot in Hilversum, zie bouw/noord.py
-const BINNEN = [-2324, 1770, 4096],
+const HOOGTE = -0.02, // van de grond, in meters
+  BINNEN = [-2324, 1770, 4096],
   VER = [-11027, 10472, 21504];
 export const FOTO = `
   uniform sampler2D tFotoB,tFotoV;
@@ -328,7 +329,8 @@ export class Omgeving {
     this.U.uFoto.value = 1;
     this.klaar = true;
   }
-  grond() {
+  /** het grote grondvlak; gaten = [x0, z0, x1, z1] waar iets anders de grond tekent, zie kernland.js */
+  grond(gaten = []) {
     // een raam om het dorp heen, fijner naarmate het dichterbij is
     const [x0, y0, x1, y1] = this.rand,
       as = (a, b, uit) => {
@@ -347,13 +349,22 @@ export class Omgeving {
     X[X.length - 1] = VER[0] + VER[2];
     Z[0] = -VER[1];
     Z[Z.length - 1] = VER[2] - VER[1];
-    for (const z of Z) for (const x of X) P.push(x, -0.02, z);
+    for (const [a, b, c, d] of gaten) {
+      X.push(a, c);
+      Z.push(b, d);
+    }
+    for (const L of gaten.length ? [X, Z] : []) {
+      const s = [...new Set(L)].sort((a, b) => a - b);
+      L.splice(0, L.length, ...s);
+    }
+    for (const z of Z) for (const x of X) P.push(x, HOOGTE, z);
     const n = X.length;
     for (let j = 0; j < Z.length - 1; j++)
       for (let i = 0; i < n - 1; i++) {
         const mx = (X[i] + X[i + 1]) / 2,
           mz = (Z[j] + Z[j + 1]) / 2;
         if (mx > x0 && mx < x1 && mz > -y1 && mz < -y0) continue;
+        if (gaten.some(([a, b, c, d]) => mx > a && mx < c && mz > b && mz < d)) continue;
         const a = j * n + i;
         I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
       }
@@ -361,6 +372,11 @@ export class Omgeving {
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
     g.setIndex(I);
     g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
+    if (this.o) {
+      this.o.geometry.dispose();
+      this.o.geometry = g;
+      return;
+    }
     const o = new T.Mesh(
       g,
       new T.RawShaderMaterial({
@@ -368,10 +384,10 @@ export class Omgeving {
         vertexShader: vert,
         fragmentShader: frag,
         uniforms: this.U,
-        // een lap ligt op dezelfde hoogte en gaat voor
+        // de rand van een gat steekt een stukje onder de grond ernaast
         polygonOffset: true,
         polygonOffsetFactor: 1,
-        polygonOffsetUnits: 24,
+        polygonOffsetUnits: 2,
       }),
     );
     o.frustumCulled = false;
@@ -380,22 +396,22 @@ export class Omgeving {
     this.sc.add(o);
     this.o = o;
   }
-  /**
-   * een eigen stuk grond bovenop de grote foto, zie kernland.js
-   * vlak = [x0, z0, x1, z1]; hoek = [west, noord, breed, hoog] van de plaatjes; foto en stof zijn texturen
-   * laag 0 ligt boven, laag 1 daaronder
-   */
-  lap([x0, z0, x1, z1], [west, noord, breed, hoog], foto, stof, laag = 0) {
+  /** platte rechthoeken [x0, z0, x1, z1] op de hoogte van de grond */
+  platen(vlakken) {
     const g = new T.BufferGeometry(),
-      y = -0.02;
-    g.setAttribute(
-      'position',
-      new T.BufferAttribute(new Float32Array([x0, y, z0, x0, y, z1, x1, y, z0, x1, y, z1]), 3),
-    );
-    g.setIndex([0, 1, 2, 2, 1, 3]);
+      P = vlakken.flatMap(([x0, z0, x1, z1]) => [x0, HOOGTE, z0, x0, HOOGTE, z1, x1, HOOGTE, z0, x1, HOOGTE, z1]);
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
+    g.setIndex(vlakken.flatMap((_, i) => [0, 1, 2, 2, 1, 3].map((k) => k + i * 4)));
     g.computeBoundingSphere();
+    return g;
+  }
+  /**
+   * eigen stukken grond in een gat van het grote vlak, zie kernland.js
+   * vlakken: zie platen; hoek = [west, noord, breed, hoog] van de plaatjes; foto en stof zijn texturen
+   */
+  lap(vlakken, [west, noord, breed, hoog], foto, stof) {
     const o = new T.Mesh(
-      g,
+      this.platen(vlakken),
       new T.RawShaderMaterial({
         glslVersion: T.GLSL3,
         vertexShader: vert,
@@ -408,13 +424,10 @@ export class Omgeving {
           uNoord: { value: 1 },
           uStof: { value: stof ? 1 : 0 },
         },
-        polygonOffset: laag > 0,
-        polygonOffsetFactor: laag * 0.5,
-        polygonOffsetUnits: laag * 12,
       }),
     );
     o.matrixAutoUpdate = false;
-    o.renderOrder = 4.8 + laag * 0.1;
+    o.renderOrder = 5;
     this.sc.add(o);
     return o;
   }

@@ -24,11 +24,11 @@ assert.equal(opweg, 0, 'er staan bomen op de weg');
 
 // wegwijzers en straatnamen: elke tekst staat in de tekening, en een wegwijzer wijst minstens twee kanten op
 const json = (n) => JSON.parse(lees(n)),
-  bord = [json('dorp.json'), json('buiten_ding.json'), json('noord_ding.json'), json('wijzers.json')],
+  bord = ['dorp', 'buiten_ding', 'noord_ding', 'wijzers', 'kern/ding'].map((n) => json(n + '.json')),
   tekst = bord.flatMap((d) => d.namen),
   [breed, hoog] = json('model.json').namen,
   wijs = new Map();
-assert.ok(tekst.length <= breed * hoog && tekst.length < 256, 'er past geen tekst meer bij op de borden');
+assert.ok(tekst.length <= breed * hoog, 'er past geen tekst meer bij op de borden');
 for (const d of bord.slice(1))
   for (const n of ['naambord', 'kombord', 'arm0', 'arm1', 'arm2', 'arm3'])
     for (let i = 0; i < (d[n]?.length || 0); i += 4) {

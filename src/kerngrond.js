@@ -5,6 +5,16 @@ import { GRAS, HUIS } from './buiten.js';
 const GROF = 4, // meter per vakje van de grens en de hoogte
   KOP = 20; // bytes
 
+/** waar je op de kaart heen kunt; Hollandsche Rading ligt al in het land van buiten.js en noord.js */
+export const PLAATSEN = [
+  { naam: 'Westbroek · Kerkdijk', x: -4100.8, y: -762.5, k: 95 },
+  { naam: 'Westbroek · Molen De Kraai', x: -4062.3, y: -1110.6, k: 219 },
+  { naam: 'Groenekan · Groenekanseweg', x: -2258.8, y: -3876.4, k: 130 },
+  { naam: 'Groenekan · Fort Ruigenhoek', x: -3846, y: -3318.7, k: 40 },
+  { naam: 'Groenekan · Molen Geesina', x: -3079.2, y: -3522.2, k: 92 },
+  { naam: 'Hollandsche Rading · Oosterspoorlaan', x: -301.5, y: 2041.5, k: 112 },
+];
+
 /** een vak uit elkaar halen; de stukken delen het geheugen van buf */
 export function leesVak(buf, maat) {
   const [pm, net, bomen] = new Uint32Array(buf, 0, 3);

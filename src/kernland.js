@@ -5,12 +5,14 @@ import * as T from 'three';
 import { KOP } from './glsl.js';
 import { dichtbij, panden, MAAT as BLAD, WEG } from './buiten.js';
 import { KernGrond, leesVak } from './kerngrond.js';
+import { Leilinden } from './leilinden.js';
 
 const HOOG = 90, // vanaf deze hoogte zie je het ook uit het dorp
   ZICHT = 900, // zo dichtbij wordt een vak opgehaald, in meters; hoger in de lucht verder
   WEG_ = 1300, // en zoveel verder dan dat gaat het weer weg
   VENSTER = 192, // meter
-  VPM = 2; // beeldpunten per meter in het venster
+  VPM = 2, // beeldpunten per meter in het venster
+  RAND = 0.25; // zo ver loopt het grote grondvlak door onder dit land, dan zit er geen kier tussen
 
 const OUD = [-2324, -1770, 1772, 2326]; // het land van buiten.js: x0, z0, x1, z1
 const NOORD = [-1250, -5826, 2846, -1730];
@@ -54,36 +56,66 @@ export class Kernland {
         M.L.beeld('kern/ver.webp', M.klein),
         M.L.json('kern/ding.json').catch(() => null),
       ]);
-    const G = (this.grond = new KernGrond(land.hoek, land.vakken, new Uint8Array(grens)));
-    const [west, noord, maat, breed, hoog] = land.hoek,
-      foto = M.O.tex(ver, M.ad),
-      hoek = [west, noord, breed * maat, hoog * maat];
-    // hoe het er van ver uitziet, om het oude land heen
-    for (const v of [
-      [west, -noord, OUD[0], hoog * maat - noord],
-      [OUD[0], OUD[3], west + breed * maat, hoog * maat - noord],
-      [OUD[0], -noord, NOORD[0], OUD[1]],
-    ])
-      M.O.lap(v, hoek, foto, null, 1);
+    const G = (this.grond = new KernGrond(land.hoek, land.vakken, new Uint8Array(grens))),
+      [west, noord, maat, breed, hoog] = land.hoek;
+    // het grote grondvlak krijgt een gat om het oude land heen, daar tekent dit land de grond
+    M.O.grond(
+      [
+        [west, -noord, OUD[0], hoog * maat - noord],
+        [OUD[0], OUD[3], west + breed * maat, hoog * maat - noord],
+        [OUD[0], -noord, NOORD[0], OUD[1]],
+      ].map(([x0, z0, x1, z1]) => [x0 + RAND, z0 + RAND, x1 - RAND, z1 - RAND]),
+    );
+    this.ver = M.O.lap(this.grof(), [west, noord, breed * maat, hoog * maat], M.O.tex(ver, M.ad), null);
     U.uKern.value = 1;
     // het oude land hield een eind voor de rand op; nu ligt er wat naast
     const oud = M.buiten.vlakten[0];
-    oud.rand = [oud.west, oud.noord - BLAD, oud.rand[2], oud.rand[3]];
+    oud.rand = [oud.west, oud.noord - BLAD, oud.rand[2], oud.noord];
     G.kaart = (...a) => this.kaart(...a);
     M.buiten.vlakten.push(G);
-    if (ding) M.zetBuiten(ding);
+    if (ding) {
+      M.zetBuiten(ding);
+      this.linden(ding.linde || []);
+    }
     this.net = { ...land, los: true };
     this.verder = land.opennoord;
+    /** de gemeentegrens, voor de grote kaart */
+    this.gemeente = land.gemeente;
     this.klaar = true;
+    this.wegen();
     return true;
+  }
+  /** l = [x, y in dm, richting in 256sten, breedte in dm en 64 erbij als hij geknot is, ...] */
+  linden(l) {
+    const uit = [];
+    for (let i = 0; i < l.length; i += 4)
+      uit.push([l[i] / 10, -l[i + 1] / 10, (l[i + 2] / 256) * 2 * Math.PI, (l[i + 3] & 63) / 10, l[i + 3] >> 6]);
+    if (uit.length) new Leilinden(this.M, uit);
+  }
+  /** de grond van een vak, zonder het deel dat bij het oude land hoort */
+  platen(i, j) {
+    const { west, noord, maat } = this.grond,
+      x = west + i * maat,
+      z = j * maat - noord;
+    return buitenom([x, z, x + maat, z + maat], OUD).flatMap((v) => buitenom(v, NOORD));
+  }
+  /** waar de grove foto ligt: overal waar geen vak geladen is */
+  grof() {
+    const { breed, hoog, rooster } = this.grond;
+    return Array.from({ length: breed * hoog }, (_, n) =>
+      rooster[n]?.lap ? [] : this.platen(n % breed, Math.floor(n / breed)),
+    ).flat();
+  }
+  verdeel() {
+    this.ver.geometry.dispose();
+    this.ver.geometry = this.M.O.platen(this.grof());
+    this.verouderd = true;
   }
   /** elk beeld: oog = waar de camera is, ver = hoe ver huizen getekend worden */
   tik(oog, ver) {
     if (!this.klaar) {
       this.gewoon();
-      const { x, y, z } = oog;
-      if (!this.bezig && !(performance.now() < this.opnieuw))
-        if (x < -1500 || z > 1500 || (z < -1000 && x < -600) || y > HOOG) this.laad();
+      if (!this.bezig && !(performance.now() < this.opnieuw) && (oog.y > HOOG || this.bij(oog.x, oog.z))) this.laad();
       return;
     }
     this.wegen();
@@ -96,6 +128,10 @@ export class Kernland {
     }
     dichtbij(this.g, oog, Math.min(ver, 700));
     this.venster(oog);
+  }
+  /** ligt deze plek zo dichtbij dat je er iets van ziet */
+  bij(x, z) {
+    return x < -1500 || z > 1500 || (z < -1000 && x < -600);
   }
   /** alles rond deze plek ophalen; klaar als het er staat */
   async rondom(x, z) {
@@ -129,10 +165,8 @@ export class Kernland {
       q.foto = M.O.tex(foto, M.ad);
       q.stof = stof;
       q.hoek = [q.links, -q.boven, G.maat, G.maat];
-      q.lap = buitenom([q.links, q.boven, q.links + G.maat, q.boven + G.maat], OUD)
-        .flatMap((v) => buitenom(v, NOORD))
-        .map((v) => M.O.lap(v, q.hoek, q.foto, stof));
-      this.verouderd = true;
+      q.lap = M.O.lap(this.platen(q.i, q.j), q.hoek, q.foto, stof);
+      this.verdeel();
       if (!q.geplant) {
         q.geplant = true;
         const mx = q.links + G.maat / 2,
@@ -152,15 +186,13 @@ export class Kernland {
   }
   /** de grond van een vak ver weg weer weg; bomen en heggen blijven staan */
   leeg(q) {
-    for (const o of q.lap) {
-      this.M.sc.remove(o);
-      o.geometry.dispose();
-      o.material.dispose();
-    }
+    this.M.sc.remove(q.lap);
+    q.lap.geometry.dispose();
+    q.lap.material.dispose();
     q.foto.dispose();
     q.stof.dispose();
     q.d = q.foto = q.stof = q.lap = q.bezig = null;
-    this.verouderd = true;
+    this.verdeel();
   }
   /** straatnamen en verkeer; het wegennet kan later komen dan dit land */
   wegen() {
@@ -181,6 +213,10 @@ export class Kernland {
       for (const [i, richting] of this.verder) W.wegen[M.noord.begin + i].richting = richting;
       W.vergeet();
       this.verder = null;
+      // dat land hield een eind voor de rand op: de strook langs dit land doet nu ook mee
+      const v = M.buiten.vlakten.find((q) => q.west === NOORD[0] && q.noord === -NOORD[1]),
+        rand = [v.west, v.rand[1], v.rand[0] + 1, this.grond.noord];
+      M.buiten.vlakten.push(Object.assign(Object.create(Object.getPrototypeOf(v)), v, { rand, kaart() {} }));
     }
   }
   strepen(q) {

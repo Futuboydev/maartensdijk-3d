@@ -116,6 +116,15 @@ def rading():
     return grenzen()["Hollandsche Rading"].intersection(box(*KERNEN["rading"]))
 
 
+@functools.cache
+def rading_huizen():
+    """de vlakken van alle huizen van Hollandsche Rading, een meter ruimer vanwege de dakrand"""
+    V = [Polygon(np.reshape(f[0], (-1, 3))[:, :2] / 100) for p in dorp("rading")["pand"] for f in p[5]]
+    v = shapely.union_all([shapely.make_valid(q) for q in V]).buffer(1.1)
+    shapely.prepare(v)
+    return v
+
+
 def midden(F):
     return np.concatenate([np.reshape(r, (-1, 3)) for f in F for r in f]).mean(0)[:2] / 100
 
@@ -140,6 +149,15 @@ def staat_er(vlak):
     return vlak.intersection(gebouwen()).area > 0.3 * vlak.area
 
 
+def omtrekken(soort):
+    """omtrekken in meters van een soort gebouw in TOP10NL"""
+    for f in lees()["kaart"]["top_gebouw_vlak"]:
+        if f[0] == soort:
+            t, c = vorm(f[-2], f[-1])
+            for r in [c] if t == "Polygon" else c:
+                yield shapely.geometry.polygon.orient(Polygon(np.array(r[0]) / 100).simplify(0.4))
+
+
 def eigen(f):
     """dakvlak f maakt plaats voor een gebouw uit kernbouw.py"""
     p = np.reshape(f[0], (-1, 3)) / 100
@@ -151,11 +169,7 @@ def eigen(f):
 def eigen_plek():
     """waar kernbouw.py zelf iets neerzet"""
     L = [shapely.Point(a, b).buffer(r) for a, b, r, z in EIGEN if not z]
-    for f in lees()["kaart"]["top_gebouw_vlak"]:
-        if f[0] in ("fort", "bunker"):
-            t, c = vorm(f[-2], f[-1])
-            L += [shapely.make_valid(Polygon(np.array(p[0]) / 100)) for p in ([c] if t == "Polygon" else c)]
-    return shapely.union_all(L)
+    return shapely.union_all(L + [*omtrekken("fort"), *omtrekken("bunker")])
 
 
 def raakt(vak, l):

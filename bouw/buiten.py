@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import buitendingen
 import cv2
+import kernbron
 import landgoed
 import numpy as np
 import shapely
@@ -271,6 +272,8 @@ def huizen(P, foto, heggen, hekken):
             continue
         c = np.concatenate([r for f in V for r in f]).mean(0)
         if abs(c[0] - MIDDEN[0]) > MAAT / 2 - 20 or abs(c[1] - MIDDEN[1]) > MAAT / 2 - 20:
+            continue
+        if kernbron.rading_huizen().contains(shapely.Point(c[:2])):  # die maakt kernen.py, met een echte gevel
             continue
         schuur = opp > 260 or opp < 45 or top < 3.6
         hout = schuur and rng.random() < 0.7

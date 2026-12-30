@@ -511,16 +511,6 @@ def beltmolen():
 
 
 # --- forten en bunkers ---
-def omtrekken(wat):
-    """omtrekken in meters van een soort gebouw in TOP10NL"""
-    for f in kernbron.lees()["kaart"]["top_gebouw_vlak"]:
-        if f[0] == wat:
-            t, c = kernbron.vorm(f[-2], f[-1])
-            for r in [c] if t == "Polygon" else c:
-                v = Polygon(np.array(r[0]) / 100)
-                yield shapely.geometry.polygon.orient(v.simplify(0.4))
-
-
 def kazerne(v, kleur, ramen):
     """een lage bakstenen kazerne met boograampjes, onder een dak van aarde en gras"""
     P = np.array(v.exterior.coords)[:-1]
@@ -658,6 +648,34 @@ def leuning(g, kl, h=0.95):
         kist(g, 0, g.L, z, z + d, -0.09, "verf", kl, o0=-0.15, f="tnswb")
 
 
+def voordeur():
+    """leilinden en een vlaggenmast voor het huis, zie linde en mast in tabel_kernen.py
+
+    De bomen zelf tekent leilinden.js. Hier komt uit waar ze staan: [x, y, richting van het scherm, breedte, geknot]"""
+    L = []
+    for p in PN:
+        o = getattr(p, "o", None) or {}
+        if p.s != "huis" or not (o.get("linde") or o.get("mast")):
+            continue
+        g = max((g for g in p.G if g.n @ p.front > 0.9 and g.L > 3), key=lambda g: g.m @ p.front, default=None)
+        if g is None:
+            continue
+        u, ruim = np.array([-g.n[1], g.n[0]]), getattr(p, "fd", 99)
+        n = min(o.get("linde") or 0, int(g.L / 1.7))
+        d = min(4.6, g.L / max(n, 1))
+        for i in range(n):
+            x, y = g.m + u * (i - (n - 1) / 2) * d + g.n * (2.3 if ruim > 5 else 1.3)
+            L.append(
+                [round(x, 2), round(y, 2), round(math.atan2(u[1], u[0]), 3), round(min(d * 0.92, 4.2), 2), int(d > 3)]
+            )
+        if o.get("mast") and ruim > 8:
+            x, y = g.m + u * (g.L / 2 + 1.2) + g.n * 4.5
+            k = BK.key(x, y)
+            buis((x, y, 0), (x, y, 7.4), 0.045, "verf", HOUTWIT, k)
+            bol((x, y, 7.46), 0.09, "verf", GOUD, k)
+    return L
+
+
 def maak():
     vak = box(*kernbron.KERNEN[KERN])
     if KERN == "westbroek":
@@ -672,13 +690,13 @@ def maak():
         and kernbron.land().buffer(5).contains(v.centroid)
     )
     n = [0, 0]
-    for v in omtrekken("fort"):
+    for v in kernbron.omtrekken("fort"):
         if hier(v):
             rood_ = v.centroid.y < -5000
             kazerne(v, (0.62, 0.07, 0.05) if rood_ else (0.16, 0.24, 0.17), rood_)
             n[0] += 1
     al = STRtree([p.fp for p in PN])
-    for v in omtrekken("bunker"):
+    for v in kernbron.omtrekken("bunker"):
         if hier(v) and not len(al.query(v.centroid, "dwithin", 1)) and 4 < v.area < 400:
             bunker(v)
             n[1] += 1

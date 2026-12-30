@@ -26,10 +26,16 @@ een geclaimde taak eruit:
   De Leyenseweg en de Soestdijkseweg Noord lopen door bij het spoor, voorlopig op maaiveldhoogte.
   Gebouwd met `bouw/gemeentebron.py`, `bouw/bilt.py` en `bouw/winkelstraat.py`. Laden en botsen in `src/bilt.js`
   en `src/biltgrond.js`. Getest met `node test/bilt.mjs kaart`. De andere drie kernen staan hieronder.
-- `Aan het werk` (Claude, branch `claude/westbroek-groenekan`, sinds 29-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
-  Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie dorpen. Land, wegen, sloten, huizen, bomen, straatnamen en de
-  kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
-  komt in eigen bestanden, zodat De Bilt en Bilthoven er ook in passen.
+- `Afgerond` (Claude, 30-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
+  Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie
+  dorpen. Bekeken in Street View en in woorden opgeschreven in `docs/waarnemingen.md`. Land tot aan de gemeentegrens met sloten, heggen,
+  bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, twee kerken, twee molens, twee forten en
+  de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
+  `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
+- `Nieuw` **Gemeente De Bilt: wat nog ontbreekt.** De spoorlijn van Utrecht over Bilthoven naar Den Dolder ligt er nog niet, je ziet er
+  alleen de luchtfoto. De tweede kerk van Westbroek, de kerk van Groenekan en de twee brandweerkazernes hebben een gewone gevel. In
+  de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto gelezen. Langs de straten
+  van de nieuwe dorpen staan alleen auto's op parkeervakken.
 
 - `Aan het werk` (Codex, branch `codex/koffievisite`, sinds 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Houd voor iedere medespeler een eigen plek aan tafel als anderen komen of gaan. Laat kopje, gebak en vork meebewegen bij een slok of hap. Alleen het koffiehuis en de koffieproef.
 
@@ -174,6 +180,7 @@ een geclaimde taak eruit:
   de hakselaar en los op de gemarkeerde kuilplaat. De volle lading betaalt €220; de kuil groeit in beeld en de vrachtteller
   wordt bewaard. Bestanden: `src/maisklus.js`, `src/maiskipper.js`, `src/maiswerk.js`, `src/maisbeeld.js`, `test/mais.mjs`,
   `test/erf.mjs`. De extra trekkerbeloningen en synchronisatie van de maïsmissie tussen spelers blijven open.
+
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
   om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een

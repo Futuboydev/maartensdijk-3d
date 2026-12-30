@@ -256,10 +256,16 @@ function spring(p, vlot) {
         setTimeout(() => w.classList.remove('snel'), 300);
         if (p.naam) melding(p.naam, 1800);
       };
-      const { x, z } = R?.v || S;
-      if (M.compleet || M.staatEr(x, z)) return toon();
-      // vlak na de start is dit stuk er soms nog niet; duurt het te lang, dan toch maar kijken
-      M.eerst(x, z).then(toon);
+      const { x, z } = R?.v || S,
+        ver = M.buitenRand(x, z);
+      if (!ver && (M.compleet || M.staatEr(x, z))) return toon();
+      // vlak na de start is dit stuk er soms nog niet, en het land van de andere dorpen komt pas als je erheen gaat; duurt het
+      // te lang, dan toch maar kijken
+      (ver ? M.rondom(x, z) : M.eerst(x, z)).then(() => {
+        // toen je hier neerkwam wisten we nog niet of er een muur stond
+        if (nr === sprong && !R?.v && M.vast(S.x, S.z)) S.zet(S.x, S.z, S.kijk);
+        toon();
+      });
       setTimeout(toon, WACHT);
     },
     vlot ? 0 : 190,

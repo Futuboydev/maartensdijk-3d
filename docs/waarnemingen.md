@@ -129,3 +129,43 @@ Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto
   Goothoogte (5,55 m), nokhoogte (8,75 m), hoogte van de aanbouw (2,95 m), paneelindeling en gevels zijn schattingen.
 - Bij een volgende import controleert `bouw/bantamlaan.py` eerst het pandnummer en het overlappende grondvlak.
   Controleer na de wereldbouw met `python test/bantamlaan.py` de dakvlakken, panelen, hoogte en botsingen.
+
+## Westbroek (29 en 30 dec 2026, vanaf de weg gezien)
+
+Per huis staat het in `bouw/tabel_kernen.py`, hier het algemene beeld.
+
+- **Kerkdijk en Dr. Welfferweg**: lintdorp. Tussen de weg en het erf ligt een sloot met houten beschoeiing, met per huis een dam of een
+  bruggetje met witte of groene leuning. Hoog gras, knotwilgen, essen en eiken in de berm. Lantaarns op een grijze mast.
+- **Boerderijen**: langhuis met de kopgevel naar de weg, roodbruine of bruine steen, een op de vijf wit gepleisterd. Riet, zwart
+  geglazuurde of oranjerode pannen. Witte ramen met roeden, donkergroene luiken, leilinden voor de voorgevel, soms een vlaggenmast.
+- **Rijtjes in het dorp**: 1952 wit met blauwzwarte pannen; 1955 donkerbruine steen met oranje pannen; 1971 gele steen met witte vakken;
+  1980 rozebruin met een gele en een rode band; 1986 rozerood met groene kozijnen; 1995 gele steen met een rode band en vergrijsd hout;
+  1996 rood onder, wit pleister boven, oranje kozijnen; 2021 rood onder, witte steen boven.
+- **Hervormde kerk**: gotisch, bruinrode steen, steunberen en spitsboogramen, driezijdig koor, vierkante toren van 32 m met een kleine
+  leien spits en een haan. Hoge eiken eromheen.
+- **Molen De Kraai**: stellingmolen. Witte ronde onderbouw met zwarte voet en groene boogdeur, donker rieten achtkant, zwarte kap.
+- **Straten**: Kerkdijk asfalt, in het dorp rode en grijze klinkers. Wolkammerweg en Kleppermanweg paarsrode klinkers.
+
+## Groenekan (29 en 30 dec 2026, vanaf de weg gezien)
+
+- **Oude dorp**: villa's in het groen. Brede bermen met grind of klinkers, oude eiken en platanen, gladgeschoren hagen tot 1,8 m hoog
+  langs de weg. Veel huizen wit of lichtgrijs geschilderd, met rode of zwarte pannen.
+- **Koningin Wilhelminaweg**: asfalt met rode fietsstroken, groene lantaarnpalen. Rij van 1958 oranjerood met oranje pannen, rij van
+  1923 rood met bruingrijze pannen, twee onder een kap van 1934 met twee puntgevels, daarachter bedrijven met platte daken.
+- **Vijverlaan**: 1924 laag en roodbruin met zwart geglazuurde mansardekap en zwarte luiken; 1926 onder wit en boven bruin met een laag
+  schilddak met groot overstek.
+- **Veldlaan**: 1923 wit pleister met rode mansardekap, 1960 bruinrood met zwarte pannen. Rij van 1961 geelbruine steen, oranjebruine
+  pannen, breed raam boven.
+- **Kerk aan de Versteeglaan**: rozebruine steen, grijze pannen, vierkante toren van 15 m met een open klokkenverdieping.
+- **Molen Geesina**: beltmolen, witte romp, roodbruine kap.
+- **Fort Ruigenhoek**: lage kazerne van grijsbruine steen met boograampjes, gras op het dak, gracht eromheen. **Fort Voordorp**: langer,
+  met rode deuren en luiken. In de weilanden ertussen liggen betonnen schuilplaatsen.
+
+## Hollandsche Rading (30 dec 2026, vanaf de weg gezien)
+
+- **Bosdorp**: grijs asfalt met brede bermen van bruingrijs grind waar auto's staan, hoge eiken en beuken, dichte hagen van beuk en
+  laurier. Veel huizen uit de jaren dertig met donkere of creme kozijnen.
+- **Oosterspoorlaan 1930**: twee onder een kap, roodbruin, oranjerode mansardekap met schild, brede witte dakkapel.
+- **Spoorlaan 1935**: dak tot de begane grond, roodbruine steen, grijsbruine pannen, witte dakkapel met roeden.
+- **Jaren vijftig**: 1953 bruin met oranje pannen, 1955 oranjerood met oranje pannen, 1958 geelbruin met oranje pannen.
+- **Tolakkerweg**: rood fietspad aan beide kanten. Een rood houten huis met witte kozijnen valt op.
