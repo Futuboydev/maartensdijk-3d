@@ -773,6 +773,10 @@ for i, g, p, groot, opr, hard in ERVEN:
                     hg = r.uniform(0.8, 1.2) if p is not None and p.s in OPENBAAR else r.uniform(1.6, 2.05)
                     if wat == 2:
                         hg = min(max(hm, 1.5), 2.4)
+                    if (
+                        t in (1, 3) and p is not None and not groot
+                    ):  # voortuin: wat hoger is gemeten, is een struik of een boom
+                        hg = min(hg, 1.35)
                     haag(A - sh, B_ - sh, max(hoogte, 0.45) if laag_ else hg, d_, hk)
                 elif w == "schutting":
                     schutting(A - n * 0.05, B_ - n * 0.05, 1.78, sk, t == 2)

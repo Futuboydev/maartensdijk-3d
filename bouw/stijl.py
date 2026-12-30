@@ -13,11 +13,13 @@ def kies(p):
 
 
 def diep(m):
-    """donkere steen nog iets donkerder: de kleurafwerking van de site haalt donkere kleuren op, en dan valt bruine steen
-    in de zon te licht uit vergeleken met de foto's"""
+    """steen zoals hij op de foto's uitvalt. De kleurafwerking van de site haalt donkere kleuren op en maakt rood en geel
+    feller, dus donkere steen wordt hier nog iets donkerder en alle steen iets grijzer"""
     naam, t = m
-    y = float(np.dot(TM[naam] * np.array(t), (0.2126, 0.7152, 0.0722)))
-    return naam, tuple(float(v) for v in np.array(t) * np.clip((y / 0.17) ** 0.5, 0.62, 1.0))
+    c = TM[naam] * np.array(t)
+    y = float(np.dot(c, (0.2126, 0.7152, 0.0722)))
+    c = (y + (c - y) * 0.86) * np.clip((y / 0.17) ** 0.5, 0.62, 1.0)
+    return naam, tuple(float(v) for v in np.minimum(c / TM[naam], 2.0))
 
 
 def zetstijl(p, o, gr):

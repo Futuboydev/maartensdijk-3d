@@ -620,8 +620,8 @@ def f_distel(h, o):
     g, L, p = h.g, h.L, h.p
     kz = o["koz"]
     if h.t < 3.7 and g.zmax < 4.8:
-        if p.gn > 1 and L > 4.4 and any(q.zmax > 4.8 and q.n @ p.front > 0.75 for q in p.D):
-            return garages(h) if p.g % 3 else None  # twee garages of bergingen naast elkaar
+        if p.gn > 1 and any(q.zmax > 4.8 and q.n @ p.front > 0.75 for q in p.D):
+            return garages(h) if L > 4.4 and p.g % 3 else None  # een garage, of een berging zonder ramen
         return laag_deel(h, o["dk"], kz, 0.3)
     if L < 2.0:
         return
@@ -666,7 +666,7 @@ def f_b62(h, o):
     h.k = L / 6.3
     t1 = h.t - 0.14
     h.vlak(3.62, 2.0, 0.55, min(4.72, t1), "verf", WIT, 0.012)
-    h.vlak(3.68, 1.88, 2.16, 3.32, "rabat", R("zwart"), 0.03)
+    h.vlak(3.68, 1.88, 2.16, 3.32, "rabat", R(o.get("paneel", "zwart")), 0.03)
     h.raam("smalr", 3.66, 0.62, 1.92, 1.5, WIT, None, 0.02)
     h.raam("smalr", 3.66, 3.36, 1.92, min(1.32, t1 - 3.4), WIT, None, 0.02)
     h.raam("strook", 0.75, 4.12, 1.65, 0.44, WIT)
@@ -983,16 +983,19 @@ def F_vogel(h, o):
     h.sp, h.k = False, 1.0
     m = float(g.S[int(np.argmax(g.Z))])
     kl = R(o["hout_n"]) if o.get("hout_n") else R("zwart")
-    a, b = (m - 0.05, min(L - 0.12, m + 2.75)) if h.p.k % 2 == 0 else (max(0.12, m - 2.75), m + 0.05)
+    a, b = (
+        (m - 0.05, min(L - 0.12, m + 2.75)) if (h.p.k + o.get("keer", 0)) % 2 == 0 else (max(0.12, m - 2.75), m + 0.05)
+    )
     bekleed(g, a, b, 2.95, 99, "rabat", kl, 0.03)
     w = min(2.1, b - a - 0.4)
     x = (a + b) / 2 - w / 2
     raam(g, "pui3", x, 3.0, w, min(2.05, ztop(g, x, x + w) - 3.15), WIT, None, 0.045)
     if b - a > 1.6:
         kist(g, a, b, 2.78, 2.92, 1.0, "beton", (1.0, 1.0, 1.0), 0, "tnewb")
-        kist(g, a, b, 2.95, 3.88, 1.0, "rabat", kl, 0.94, "tnsewb")
+        bk = R(o["balk"]) if o.get("balk") else kl
+        kist(g, a, b, 2.95, 3.88, 1.0, "rabat", bk, 0.94, "tnsewb")
         for q in (a, b - 0.05):
-            kist(g, q, q + 0.05, 2.95, 3.88, 0.95, "rabat", kl, 0, "tew")
+            kist(g, q, q + 0.05, 2.95, 3.88, 0.95, "rabat", bk, 0, "tew")
     h.raam("een", a + 0.1, 0.72, b - a - 0.2, 1.52, WIT)
     s = 0.55 if m < (a + b) / 2 else L - 1.5
     h.deur("deurglas", s, 0.95, o["dk"], kader=WIT)

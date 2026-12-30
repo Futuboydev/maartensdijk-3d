@@ -688,6 +688,8 @@ def aanvullen(p):
     sv = "slaap" if sv in ("strook", "klein", "pui3") else sv
     koz = glas[0][7] if glas else p.st.koz
     voor = [h for g in p.G for h in delen(g) if h.n @ p.front > 0.75 and h.L > 1.5 and h.zmax > 2.0]
+    if o.get("kopdicht"):  # een dichte topgevel blijft dicht
+        voor = [h for h in voor if h.L < 5 or h.zmax - ztop(h, 0.2, h.L - 0.2) < 1.6]
 
     def vrij(g, z0, z1):  # lege stukken van een muur tussen twee hoogtes
         v = []
