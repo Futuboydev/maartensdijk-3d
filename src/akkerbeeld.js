@@ -10,7 +10,7 @@ const TOP = 0.24, // tot zo hoog kan de grond komen
   LAAG = 0.06, // en zo hoog ligt hij minstens: net boven het weiland eronder
   POL = 1, // meter rij per plaatje
   PLANTEN = 5, // zoveel planten in een meter
-  BIJ = 5.5, // tot zo ver staan er losse planten
+  BIJ = 4.3, // tot zo ver staan er losse planten
   HOOG = 2.55, // meter, een rijpe plant met pluim
   VER = 520;
 
@@ -357,7 +357,7 @@ export function plant() {
     };
   staaf(0, 2.15, 0.017, 0.007, 1);
   const n = 10,
-    deel = 5;
+    deel = 4;
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1),
       y0 = 0.16 + 1.8 * t,
