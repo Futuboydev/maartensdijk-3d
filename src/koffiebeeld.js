@@ -5,9 +5,9 @@ import { KOP, LICHT } from './glsl.js';
 import { Voertuig, stofNr } from './voertuig.js';
 import { DEUR } from './koffieplek.js';
 import { KLEUREN } from './samen.js';
-import { bijstoel } from './koffiekamer.js';
+import { dekTafel, geniet, reik, schik } from './koffievisite.js';
 import { KAMER, MEUBELS, STOEL, TAFEL } from './koffie.js';
-import { dingen, HANGLAMP, K, kamer, RAMEN } from './koffiekamer.js';
+import { bijstoel, dingen, HANGLAMP, K, kamer, RAMEN } from './koffiekamer.js';
 
 const f = (q) => q.toFixed(3),
   klem = (q, a, b) => Math.max(a, Math.min(b, q)),
@@ -270,7 +270,6 @@ const RECHT = new T.Vector3(0, -1, 0),
   B = new T.Vector3(),
   C = new T.Vector3(),
   Q = new T.Quaternion(),
-  Q2 = new T.Quaternion(),
   E = new T.Euler(0, 0, 0, 'YXZ');
 
 export class Koffiebeeld {
@@ -338,31 +337,15 @@ export class Koffiebeeld {
         q.n.rotation.x = 1.55;
       }
       gast.stoel = new T.Mesh((this.extraStoel ??= bijstoel()), los);
-      gast.kop = this.d.kop.clone();
-      g.add(gast.stoel, gast.kop);
+      g.add(gast.stoel);
+      dekTafel(gast, this.d);
       this.bezoek.set(id, gast);
       return gast;
     };
     this.maakDamp(M);
   }
   visite(lijst) {
-    const plekken = [
-      [3.32, -0.32, 0],
-      [4.42, -0.34, 0],
-      [2.67, -1.17, -Math.PI / 2],
-      [5.03, -1.17, Math.PI / 2],
-      [3.25, -2, Math.PI],
-    ];
-    for (const p of this.bezoek.values()) p.g.visible = false;
-    lijst.forEach(({ id, saldo }, i) => {
-      const p = this.bezoek.get(id) || this.maakGast(id),
-        [x, z, hoek] = plekken[i];
-      p.g.visible = true;
-      p.stoel.visible = i !== 0;
-      p.g.position.set(x, 0, z);
-      p.g.rotation.y = hoek;
-      p.doe = saldo.stoel;
-    });
+    schik(this.bezoek, lijst, this.maakGast);
   }
   maakMens(M, model, mat, kleur) {
     const bron = new Voertuig(M, model, 0).U.uMa.value,
@@ -518,24 +501,7 @@ export class Koffiebeeld {
       this.eigen.quaternion.setFromUnitVectors(RECHT, C.negate());
     }
     this.gastheer(dt, t, blik, man);
-    for (const [id, p] of this.bezoek) {
-      if (!p.g.visible) continue;
-      const a = p.arm[1],
-        slok = p.doe === 2,
-        hap = p.doe === 3;
-      p.romp.rotation.x = -0.07 + 0.013 * Math.sin(t * 2 + id);
-      p.hoofd.rotation.y = 0.1 * Math.sin(t + id);
-      p.hoofd.rotation.x = slok ? -0.14 : hap ? 0.12 : 0;
-      a.h.rotation.x += ((slok || hap ? 0.62 : 0.15) - a.h.rotation.x) * (1 - Math.exp(-dt * 9));
-      const hoog = (a.h.rotation.x - 0.15) / 0.47;
-      a.n.rotation.x = 1.55 + 0.58 * hoog;
-      p.kop.position.set(0.16 - 0.11 * hoog, TAFEL.hoog + 0.01 + 0.48 * hoog, -0.49 + 0.32 * hoog);
-      p.kop.rotation.x = 0.4 * hoog;
-      if (hap) {
-        p.kop.position.set(0.16, TAFEL.hoog + 0.01, -0.49);
-        p.kop.rotation.x = 0;
-      }
-    }
+    for (const [id, p] of this.bezoek) if (p.g.visible) geniet(p, id, dt, t);
     this.damp.position.copy(d.koffie.position);
     this.damp.rotation.y = Math.atan2(this.oog.x - kop.x, this.oog.z - kop.z);
     this.damp.material.uniforms.uDicht.value = S.kop * (1 - 0.6 * heft);
@@ -622,6 +588,7 @@ export class Koffiebeeld {
       this.d.koffie2.position.copy(this.d.kop2.position).y += 0.05;
     }
     arm.forEach((q, i) => {
+      if (doel[i]) return reik(this, q, doel[i], na);
       const zw = Math.sin(this.stapFase + (q.k > 0 ? 0 : Math.PI)) * this.gaat;
       // hangende arm, of zwaaien met de rechterhand
       E.set(zw * 0.45 + 0.05, 0, -q.k * 0.09);
@@ -631,17 +598,6 @@ export class Koffiebeeld {
         buig = 0.25 + (0.75 + 0.35 * Math.sin(t * 8)) * zwaai;
       }
       Q.setFromEuler(E);
-      if (doel[i]) {
-        // twee stukken arm naar een punt: de elleboog buigt zoveel als nodig is
-        A.copy(doel[i]).applyMatrix4(this.mw).sub(q.h.position);
-        const { L1, L2 } = this,
-          l = klem(A.length(), 0.14, L1 + L2 - 0.004);
-        buig = Math.PI - Math.acos(klem((L1 * L1 + L2 * L2 - l * l) / (2 * L1 * L2), -1, 1));
-        B.set(0, -L1 - L2 * Math.cos(buig), -L2 * Math.sin(buig)).normalize();
-        Q.setFromUnitVectors(B, A.normalize());
-        // ellebogen iets naar buiten
-        Q.premultiply(Q2.setFromAxisAngle(A, -q.k * 0.35));
-      }
       q.h.quaternion.slerp(Q, na);
       q.n.rotation.x += (buig - q.n.rotation.x) * na;
     });
