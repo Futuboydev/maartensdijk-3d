@@ -597,7 +597,10 @@ opzoeken, dan bouwen.
 
 **Stap 3: het hele jaar rond**
 
-- `Nieuw` **Ploegen en zaaien.** Ploegen, zaaibed maken, maïs zaaien en zien groeien. Daarna sluit hakselen erop aan.
+- `Aan het werk` (Claude voor Wim, branch `claude/ploegen`, sinds 30-12-2026) **Ploegen en zaaien.** Ploegen, zaaibed maken, maïs
+  zaaien en zien groeien. Daarna sluit hakselen erop aan. Op een eigen akker, los van de maïsstrook van de hakselaar.
+  Bestanden: `bouw/ploeg.py`, `src/akker*.js`, `src/ploeg*.js`, `src/zaaier.js`, `test/ploegen.mjs`, en een paar regels in
+  `src/app.js` en `src/progressie.js`.
 - `Nieuw` **Loonwerk.** Klussen aannemen bij boeren in de buurt en betaald krijgen per klus.
 - `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
