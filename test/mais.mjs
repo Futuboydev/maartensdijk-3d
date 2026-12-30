@@ -5,6 +5,8 @@ import { Maiskipper } from '../src/maiskipper.js';
 import { Maiswerk } from '../src/maiswerk.js';
 import { Hakselaar } from '../src/hakselaar.js';
 import { Land } from '../src/land.js';
+import { Gastwerktuigen, werktuigStand } from '../src/gastwerktuig.js';
+import { keurLand } from '../src/samenland.js';
 import { Rit } from '../src/rit.js';
 import { laadModel } from '../src/voertuig.js';
 import { AKKER, KUIL, LAADPLEK } from '../src/maisplek.js';
@@ -89,5 +91,26 @@ for (const vorm of ['klein', 'groot']) {
   assert.equal(W.hoop, undefined);
   W.samenOpslag(null);
   assert.ok(W.hoop && W.H.g.visible, 'na verlaten van de kamer keert de eigen kuil terug');
+  // Netwerkstand van het echte gele model, zonder browser: de andere speler heeft geen eigen maïshoop.
+  const G = new Gastwerktuigen(M, {
+    maak: () => new Maiskipper(M, k, tr, land, {}),
+    gast: () => null,
+    vrij: () => [19],
+  });
+  W.vol = 0.6;
+  W.kiep = 0.7;
+  W.gelost = 0.3;
+  const d = keurLand({ t: 1000, w: werktuigStand(W, 1000) });
+  assert.ok(d);
+  G.stand(1, d.w, 1000);
+  G.tik(0.05, 1200, false);
+  const g = G.werktuig(1);
+  assert.equal(g.soort, 'gelekipper');
+  assert.equal(g.vol, 0.6);
+  assert.equal(g.kiep, 0.7);
+  assert.equal(g.hoop, undefined);
+  G.bij({ x: g.x, y: 0, z: g.z }, 1);
+  G.weg(1);
+  assert.equal(G.werktuig(1), null);
   console.log(vorm, 'VGM-kipper gevuld, gereden en gelost');
 }
