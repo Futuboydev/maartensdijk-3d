@@ -264,6 +264,7 @@ export const wereldFrag =
           nm.x*=sp;
           alb=t.rgb*mix(1.,mix(.55,1.7,fract(rw*7.3)),t.a);
           glas=t.a;
+          if(rt)binnen=step(6.3,vM.x); // bouw/bouwstenen.py zegt per ruit of er licht brandt
           float wit=smoothstep(.30,.55,min(alb.r,min(alb.g,alb.b)))*(1.-glas);
           alb*=mix(vec3(1.),vK,wit);
           nm*=1.-glas;

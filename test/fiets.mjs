@@ -99,7 +99,7 @@ await p.waitForFunction(() => __md.fiets(), null, { timeout: 60000, polling: 100
 await stap(30);
 let q = await lees();
 assert.ok(q.staat && q.eigen, 'de fiets is niet te zien');
-assert.ok(await p.isVisible('#k_camera'), 'geen cameraknop op de fiets');
+assert.ok(await p.$eval('#k_camera', (k) => !k.hidden), 'geen cameraknop op de fiets');
 await beeld('stil');
 
 await toets('v', 1);

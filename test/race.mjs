@@ -247,7 +247,7 @@ if (MOB) {
   await p.locator('#ck_stop').tap();
   await stap(2);
   assert.equal(await p.evaluate(() => __md.RC.aan), false);
-  assert.ok(await p.isVisible('#k_race'));
+  assert.ok(await p.isVisible('#k_alles'), 'het menu komt niet terug na de race');
   await foto('knoppen');
 } else {
   // andere toetsen halen je niet uit de race

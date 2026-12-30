@@ -423,7 +423,8 @@ await p.keyboard.press('m');
 await p.waitForFunction(
   () => {
     const L = [...document.querySelectorAll('.kaartland')];
-    return __md.M.noord.klaar && L.length === 2 && L.every((i) => i.naturalWidth);
+    // De Bilt en Bilthoven hebben ook een vlak: tel ze niet, maar kijk of dat van het noorden erbij is
+    return __md.M.noord.klaar && L.some((i) => i.src.includes('noord_kaart')) && L.every((i) => i.naturalWidth);
   },
   null,
   { polling: 100 },
@@ -689,7 +690,10 @@ await p.keyboard.press('v');
 await stap(2);
 assert.equal(await p.evaluate(() => __md.wedstrijd()[0]), null);
 assert.equal(await p.isVisible('#stand'), false);
-assert.ok(await p.isVisible('#boven'), 'De knoppen komen niet terug na de wedstrijd');
+assert.ok(
+  (await p.isVisible('#taken')) || (await p.isVisible('#k_alles')),
+  'De knoppen komen niet terug na de wedstrijd',
+);
 
 // ---- trekker: instappen, wegrijden, alle camera's, uitstappen ----
 // op een leeg stuk weg, anders staat de auto van net ervoor

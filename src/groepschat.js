@@ -10,7 +10,7 @@ export class Groepschat extends Dorpsvenster {
     this.knop.onclick = () => {
       if (!this.spel()?.aan || this.d.open) return;
       const d = this.toon(t('Groepschat'));
-      this.knop.textContent = t('Chat');
+      this.nieuw(false);
       this.scores = tekst(d, 'p', null, 'saldi');
       d.append(this.log);
       const f = tekst(d, 'form'),
@@ -41,12 +41,13 @@ export class Groepschat extends Dorpsvenster {
   }
   bij() {
     const s = this.spel(),
-      code = s?.aan ? s.code : null;
+      // met alleen robots heeft de kamer geen code
+      code = s?.aan ? s.code || 'dorp' : null;
     if (code !== this.code) {
       this.code = code;
       this.log.replaceChildren();
       if (this.invoer) this.invoer.value = '';
-      this.knop.textContent = t('Chat');
+      this.nieuw(false);
       if (this.d.open) this.d.close();
     }
     this.knop.hidden = !code;
@@ -63,6 +64,11 @@ export class Groepschat extends Dorpsvenster {
     p.append(zin);
     while (this.log.children.length > 100) this.log.firstChild.remove();
     this.log.scrollTop = this.log.scrollHeight;
-    if (!this.d.open) this.knop.textContent = t('Chat · nieuw');
+    if (!this.d.open) this.nieuw(true);
+  }
+  /** een stip op de knop als er iets gezegd is dat je nog niet las */
+  nieuw(is) {
+    this.knop.classList.toggle('nieuw', is);
+    this.knop.setAttribute('aria-label', t(is ? 'Groepschat, nieuw bericht' : 'Groepschat'));
   }
 }

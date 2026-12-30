@@ -1,6 +1,7 @@
 // Huizen en schuren rond het dorp, met hun echte vorm, en de kaarten met wegen, sloten en schaduwen voor omgeving.js.
 import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
+import { WINKEL } from './winkelruit.js';
 import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/buiten.py: west, noord, breedte en vak in meters
@@ -44,10 +45,11 @@ const vert =
       gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
     }
   `;
-const frag =
+const frag = (puien) =>
   KOP +
   LICHT +
   JAAR +
+  (puien ? '#define PUIEN\n' + WINKEL : '') +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -105,8 +107,16 @@ const frag =
         a=hek(w);
         if(dot(N,V)<0.)N=-N;
       }
-      float ao=1.,glas=0.,gordijn=0.,diep=1.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
-      if(glad)ao=N.y<-.5?.5:.9;
+      float ao=1.,glas=0.,gordijn=0.,diep=1.,lamp=0.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
+      // De puien en het doorlopende straatprofiel uit winkelstraat.py.
+      if(vS>10.5){
+        float laag=vS<11.5?20.:vS<12.5?18.:16.;
+        a=texture(tLaag,vec3(vP.xz*vec2(.45,-.45),laag),LB).rgb;
+        if(laag==18.)a*=vec3(1.08,.90,.86);
+        a=mix(a,SNEEUW,sneeuwdek(vP,N,1.));
+      }
+      else if(vS>9.5)glas=.77;
+      else if(glad)ao=N.y<-.5?.5:.9;
       else if(vS<.5){
         // pannen, met een rij vorsten op de nok; een schuur heeft golfplaten
         bool pan=vM.x>0.;
@@ -166,6 +176,11 @@ const frag =
               float g=fract(h*13.7);
               gordijn=g<.45?smoothstep(m.x*.52,m.x*.60,abs(q.x))*(.75+.25*sin(q.x*46.)):g<.62?smoothstep(.12,.16,q.y)*.9:0.;
               doek=fract(h*31.)>.5?vec3(.30,.28,.24):vec3(.17,.16,.16);
+              // de helft van de kamers heeft 's avonds licht. Elk huis gaat op een eigen tijd slapen, een enkeling pas na
+              // middernacht, en een paar staan voor zonsopkomst op. De zon staat 's avonds in het westen en 's ochtends in het oosten
+              float bed=mix(-.12,.72,fract(vZ*17.3+vM.x*.031))+.12*fract(h*53.);
+              float op=step(bed,-uSchijf.x)+step(.72,fract(vZ*29.7))*step(.8,uSchijf.x);
+              lamp=step(fract(h*87.),.5)*(.6+.6*fract(h*23.))*min(op,1.)*step(.15+.7*fract(h*41.),uDaglicht.z);
             }
           }
           // boeideel en goot
@@ -185,6 +200,17 @@ const frag =
         vec3 R=reflect(-V,N);
         float f=.06+.94*pow(1.-max(dot(N,V),0.),5.);
         vec3 kamer=mix(vec3(.018,.02,.022),doek*(EZ*max(dot(N,uZon),0.)*.35+omgeving(N)*.5)*PI1,gordijn)*(.35+.65*diep);
+        #ifdef PUIEN
+        if(vS>9.5){
+          vec3 langs=vec3(N.z,0.,-N.x);
+          float ds=max(.1,distance(vP,uOog)),zaad=mod(floor(dot(N,vP)*.5),97.);
+          vec2 opening=vec2(dot(langs,vP),vP.y);
+          vec3 blik=vec3(-dot(V,langs),-V.y,max(dot(V,N),.03));
+          kamer=winkel(1+int(mod(zaad,9.)),opening,blik,16.,zaad,.0015,ds,omgeving(N)*PI1,false);
+        }
+        #endif
+        // het licht komt van een lamp in de kamer: door een gordijn heen is het zachter
+        if(lamp>0.)kamer+=lamp*vec3(1.,.52,.19)*mix(vec3(1.),doek*3.4,gordijn)*mix(.62,.30,gordijn);
         c=mix(c,kamer+lin(lucht(vec3(R.x,max(R.y,.04),R.z),3.))*f*(R.y<0.?.35:1.),glas);
       }
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
@@ -195,13 +221,13 @@ const frag =
  * Zet alle huizen uit een bestand van bouw/buiten.py in groep g, per vak een ding. west en noord zijn de hoek van het land,
  * hoog = zoveel bytes zitten er tussen de hoekpunten en de hoeken. Geeft de plek van die bytes.
  */
-export function panden(buf, U, g0, west, noord, hoog = 0) {
+export function panden(buf, U, g0, west, noord, hoog = 0, puien = false) {
   const [n] = new Uint32Array(buf, 0, 1),
     kop = new Uint32Array(buf, 4, n * 4),
     mat = new T.RawShaderMaterial({
       glslVersion: T.GLSL3,
       vertexShader: vert,
-      fragmentShader: frag,
+      fragmentShader: frag(puien),
       uniforms: { ...U, uMidden: { value: new T.Vector2(west + MAAT / 2, noord - MAAT / 2) } },
     }),
     alle = (i) => Array.from({ length: n }, (_, j) => kop[j * 4 + i]).reduce((a, b) => a + b, 0);
@@ -401,9 +427,13 @@ export class Buiten {
     if (this.heeft(x, z, ruim)) return [x, z];
     let beste = null,
       d = 1e9;
-    for (const { rand: r } of this.vlakten) {
-      const p = [Math.max(r[0] + ruim, Math.min(r[2] - ruim, x)), Math.max(ruim - r[3], Math.min(-ruim - r[1], z))],
-        e = Math.hypot(p[0] - x, p[1] - z);
+    for (const v of this.vlakten) {
+      const r = v.rand,
+        p = v.klem
+          ? v.klem(x, z, ruim)
+          : [Math.max(r[0] + ruim, Math.min(r[2] - ruim, x)), Math.max(ruim - r[3], Math.min(-ruim - r[1], z))];
+      if (!p) continue;
+      const e = Math.hypot(p[0] - x, p[1] - z);
       if (e < d) [beste, d] = [p, e];
     }
     return beste;

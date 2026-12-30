@@ -712,6 +712,34 @@ export class Geluid {
       this.tikje(190, 0.13 + 0.08 * Math.sin(w * 4.2), 0.03, 1.4, this.uit, w);
     }
   }
+  /** in het raadhuis: keten, bel, stil, hamer, ja, valt, raap, akte, klap of feest */
+  raadhuis(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel')
+      for (let i = 0; i < 3; i++)
+        for (const [f, v] of [
+          [880, 0.13],
+          [1765, 0.06],
+          [2650, 0.035],
+        ])
+          this.toon(f, v, 1.5, 'sine', this.uit, i * 0.55);
+    else if (wat === 'stil' || wat === 'hamer') {
+      this.tikje(420, 0.7, 0.07, 1.2, this.uit, 0.33);
+      this.tikje(1250, 0.35, 0.03, 1.5, this.uit, 0.33);
+    } else if (wat === 'klap')
+      for (let i = 0; i < 3; i++)
+        this.tikje(1100 + Math.random() * 1100, 0.05 + 0.05 * Math.random(), 0.03, 0.9, this.uit, Math.random() * 0.09);
+    else if (wat === 'ja') [392, 523].forEach((f, i) => this.toon(f, 0.1, 0.3, 'triangle', this.uit, i * 0.14));
+    else if (wat === 'valt')
+      for (let i = 0; i < 7; i++)
+        this.toon(3300 + 90 * i, 0.07 * 0.8 ** i, 0.12, 'sine', this.uit, 0.5 + 0.45 * (1 - 0.72 ** i));
+    else if (wat === 'raap' || wat === 'keten')
+      [1319, 1760].forEach((f, i) => this.toon(f, 0.07, 0.25, 'sine', this.uit, i * 0.09));
+    else if (wat === 'akte')
+      for (let i = 0; i < 14; i++) this.tikje(3400 + (i % 3) * 500, 0.05, 0.07, 1.2, this.uit, 0.4 + i * 0.17);
+    else if (wat === 'feest')
+      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.toon(f, 0.09, 0.4, 'triangle', this.uit, i * 0.15));
+  }
   /** in de melkstal: was, melk, tik, tak, trap, leeg, hek, tap, opnieuw of klaar */
   stal(wat) {
     if (!this.c || !this.aan) return;

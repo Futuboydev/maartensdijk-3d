@@ -1,5 +1,6 @@
 """Kavels, tuinen, heggen, schuttingen en opritten zoals erffoto.py ze zag; verzamelt ook struiken en auto's op de oprit."""
 
+import landgoed
 import sportpark
 import volkstuin
 import voortuin
@@ -451,6 +452,7 @@ def recht(q, rot):
 
 def leg_tuin(g, rot):
     """gras, borders en bestrating zoals de foto ze laat zien; geeft de stukken bestrating"""
+    g = landgoed.leg(g, lambda q, laag, tint: q.is_empty or leg(q, ERFZ, laag, tint))
     G_ = vlak(g, EG)
     rest = g.difference(G_) if not G_.is_empty else g
     B_ = bosgrond(rest) if rest.area > 90 and not rest.intersects(voortuin.KAAL) else Polygon()
@@ -703,6 +705,8 @@ for i, g, p, groot, opr, hard in ERVEN:
             # aan beide kanten bestraat: hier rijd je door. De hoogtekaart is ouder dan de foto, dus ook iets wat daar dwars
             # over de oprit stond telt niet; een schutting langs de oprit blijft
             door = (erf(EK, *(S_ + n * 0.9).T) == 1) & (erf(EK, *(S_ - n * 0.9).T) == 1)
+            # met de hand ingetekend en aan beide kanten bestraat: een gedeelde oprit, daar staat niets tussen
+            ty = np.where(door & voortuin.binnen(*(S_ + n * 0.9).T) & voortuin.binnen(*(S_ - n * 0.9).T), 0, ty)
             if door.any():
                 over = [OPRIT[k_] for k_ in OPT.query(LineString([a, b]).buffer(1.2), predicate="intersects")]
                 dwars = any(abs(math.cos(lengte(w_) - math.atan2(u_[1], u_[0]))) < 0.6 for w_ in over)
@@ -836,7 +840,7 @@ def struiken():
     kroon = np.zeros(EK.shape, np.uint8)  # wat bij een boom hoort die er al staat
     for x_, y_, h_, r_ in json.load(open(BRON + "/bomen.json"))["los"]:
         cv2.circle(kroon, (int((x_ - EX) / FIJN), int((y_ - EY) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
-    eigen = voortuin.binnen(x, y)
+    eigen = voortuin.binnen(x, y) | landgoed.binnen(x, y)
     k = (
         ~eigen
         & ((kroon[J, I] == 0) | (EP[J, I] < 1.5))

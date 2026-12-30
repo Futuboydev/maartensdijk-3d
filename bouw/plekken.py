@@ -60,6 +60,8 @@ P = [
     ("Oprit A27", "Bilthoven", [-1705.6, -1622.7, 13]),
     ("Hooiland", "balen", [-64.5, -159, 18]),
     ("Het erf", "machines", [-23.2, 145.2, 77]),
+    ("Eyckenstein", "landhuis", [905.8, 201.6, 9]),
+    ("Rustenhoven", "landhuis", [730.2, 193.4, 14]),
 ]
 r = [bij("Dorpsweg", x, 0)[:2] for x in np.arange(96, -168, -8.0)]
 json.dump(

@@ -1,7 +1,68 @@
-// Speel vanaf het beginscherm zonder verbinding met een andere speler.
+// Het dorpsleven: eerst het rekenwerk van spelgeld, deuren, wegvoertuigen en vrachtritten zonder browser, dan alles vanaf
+// het beginscherm als bezoeker.
 import assert from 'node:assert/strict';
 import { browser, server } from './gereedschap.mjs';
-import { ingangen } from '../src/ingangen.js';
+import { dorp } from './dorp.mjs';
+import { Progressie } from '../src/progressie.js';
+import { FABRIEK, ingangen } from '../src/ingangen.js';
+import { maakToestel } from '../src/rit.js';
+import { Dorp } from '../src/dorp.js';
+
+const kas = new Progressie({ sandbox: true });
+assert.ok(kas.koopVastgoed('studio'));
+assert.equal(kas.huur, 0);
+assert.ok(kas.verkoopVastgoed('studio'));
+assert.equal(kas.geld, 0);
+assert.ok(!kas.verkoopVastgoed('studio'));
+const M = dorp();
+for (const p of [...ingangen(), FABRIEK]) assert.ok(!M.vast(p.x, -p.y), p.naam);
+const v = await maakToestel(M, 'auto', 0);
+for (const soort of ['motorfiets', 'vrachtwagen', 'auto']) {
+  v.wisselAuto(soort);
+  v.neerzetten(-1282.58, -154.92, -1.9693);
+  v.motor = true;
+  v.in.gas = 1;
+  for (let i = 0; i < 100; i++) v.tik(1 / 60);
+  assert.ok(v.v > 4, soort);
+}
+// Een echte rit telt alleen doorlopende stukken en keert één keer loon uit.
+const wagen = { x: 0, z: 0, v: 0, kijk: 0, variant: 'vrachtwagen' };
+const rit = () => ({
+  wagen,
+  doel: { x: 100, y: 0, naam: 'Tolakkerweg' },
+  loon: 55,
+  x: 0,
+  z: 0,
+  nodig: 60,
+  afgelegd: 0,
+});
+const dorpeling = Object.assign(Object.create(Dorp.prototype), {
+  R: { v: wagen },
+  PR: new Progressie(),
+  SM: { aan: false },
+  M: {},
+  deuren: [],
+  hoofd: {},
+  vracht: {},
+  d: { close() {} },
+  melding() {},
+  ververs() {},
+  rit: rit(),
+});
+wagen.x = 100;
+dorpeling.tik(1 / 60, false);
+assert.equal(dorpeling.rit, null);
+assert.equal(dorpeling.PR.geld, 0);
+dorpeling.rit = rit();
+for (let x = 0; x <= 100; x++) {
+  wagen.x = x;
+  dorpeling.tik(1 / 20, false);
+}
+dorpeling.loket();
+assert.equal(dorpeling.rit, null);
+assert.equal(dorpeling.PR.geld, 55);
+console.log('Spelgeld, ingangen, wegvoertuigen en vrachtrit goed');
+
 const s = await server(),
   b = await browser();
 try {
@@ -33,42 +94,26 @@ try {
   });
   const wacht = (f) => p.waitForFunction(f, null, { polling: 100, timeout: 120000 });
   const klik = async (sel) => {
-    await p.locator(sel).click({ timeout: 60000 });
+    await p.click(sel, { timeout: 60000 });
   };
   const stap = () => p.evaluate(() => stap(3));
   const geld = () => p.evaluate(() => __md.PR.geld);
   await p.goto(s.url);
   await wacht(() => window.__md);
-  await klik('#b_samen');
-  await klik('#sm_robot');
-  await klik('#dorpsraad .aantallen button:nth-child(3)');
-  await klik('#raad_start');
-  assert.equal(await p.locator('.raadkaart button').count(), 12);
-  assert.equal(await p.locator('.raadspelers section').count(), 4);
-  await klik('[data-zet=akker]');
-  assert.equal(await p.evaluate(() => __md.dorp.raad.g.zetten.length), 4);
-  if (process.env.BEELD === '1') await p.screenshot({ path: 'werk/raad.png' });
-  await p.setViewportSize({ width: 375, height: 667 });
-  assert.ok(
-    await p.evaluate(() => {
-      const d = document.querySelector('#dorpsraad');
-      return d.scrollWidth <= d.clientWidth + 1;
-    }),
-  );
-  if (process.env.BEELD === '1') await p.screenshot({ path: 'werk/raadmobiel.png' });
-  for (let i = 1; i < 14; i++) await klik('[data-zet=werk]');
-  assert.match(await p.textContent('#dorpsraad h2'), /Winnaar/);
-  await klik('#dorpsraad .dicht');
-  assert.equal(await geld(), 0);
-  console.log('Robotpartij goed');
+  await p.press('#loop', 'Enter');
   await p.setViewportSize({ width: 980, height: 720 });
   await p.waitForTimeout(500);
   await stap();
-  await klik('#k_dorp');
-  await klik('#naar_werk');
+  await klik('#k_werk');
   await klik('#naar_fabriek');
   await wacht(() => Math.abs(__md.S.x + 1282) < 1);
   await stap();
+  // je staat nergens in een muur als je naar een deur of naar je werk springt
+  assert.deepEqual(
+    await p.evaluate(() => __md.dorp.deuren.filter((q) => __md.M.vast(q.x, -q.y)).map((q) => q.naam)),
+    [],
+  );
+  assert.equal(await p.evaluate(() => __md.M.vast(__md.S.x, __md.S.z)), false);
   for (const [i, lijn] of [
     ['Mengen', 'Vullen', 'Verpakken'],
     ['Mengen', 'Malen', 'Portioneren', 'Verpakken'],
@@ -80,8 +125,7 @@ try {
   }
   assert.equal(await geld(), 145);
   await p.evaluate(() => __md.PR.verdien(55));
-  await klik('#k_dorp');
-  await klik('#naar_panden');
+  await klik('#k_munda');
   await klik('[data-vastgoed=studio]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
   assert.equal(await geld(), 0);
@@ -111,13 +155,11 @@ try {
     __md.R.klaar();
     stap(3);
   });
-  await klik('#k_dorp');
-  await klik('#naar_motor');
+  await klik('#k_motorfiets');
   await klik('[data-voertuig=motorfiets]');
   await klik('#shopja');
   await klik('#shop .dicht');
-  await klik('#k_dorp');
-  await klik('#naar_motor');
+  await klik('#k_motorfiets');
   await wacht(() => __md.R.v?.variant === 'motorfiets');
   await stap();
   await p.evaluate(() => {
@@ -131,8 +173,7 @@ try {
     __md.R.klaar();
     stap(3);
   });
-  await klik('#k_dorp');
-  await klik('#naar_deuren');
+  await klik('#k_gebouwen');
   assert.equal(await p.locator('#dorpsmenu .keuzes button').count(), ingangen().length);
   await klik('#dorpsmenu .keuzes button:first-child');
   await wacht(() => __md.KH && Math.abs(__md.S.x + 1265) < 1);
@@ -159,8 +200,7 @@ try {
   await p.waitForTimeout(500);
   await stap();
   assert.ok(await p.evaluate(() => __md.PR.mag('f35') && __md.PR.mag('motorfiets') && __md.PR.sandbox));
-  await klik('#k_dorp');
-  await klik('#naar_panden');
+  await klik('#k_munda');
   await klik('[data-vastgoed=landhuis]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
   assert.equal(await geld(), 0);

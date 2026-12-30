@@ -1,0 +1,243 @@
+// Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
+// welke kant op en hoe ver. Het geld zelf telt progressie.js.
+import { BAAL, EERSTE, MISSIES, RACE, STER } from './progressie.js';
+import { bedrag } from './saldobalk.js';
+import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
+import { t, bijTaal } from './taal.js';
+
+const teken = {
+  lopen: '<circle cx="13" cy="4" r="2"/><path d="M8 21l3-7-1-5 4 1 3 3M10 9l-3 3M11 14l4 3v4"/>',
+  balen: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01"/>',
+  kipper: '<path d="M4 16L17 4l3 3.500-9 9zM3 20h18"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>',
+  gelekipper:
+    '<path d="M12 21V8M12 8c0-3 1-5 3-6 1 3 0 5-3 6zM12 13c-3 0-5-1-6-4 3 0 5 1 6 4zM12 17c3 0 5-1 6-4-3 0-5 1-6 4z"/>',
+  maaier: '<path d="M3 20h18M5 20c0-5 0-8-2-11M9 20c0-6 1-10 0-14M14 20c0-6-1-9 1-13M19 20c0-4 0-7 2-10"/>',
+  hark: '<path d="M12 21V8M5 8h14M5 8V4M8.500 8V4M12 8V4M15.500 8V4M19 8V4"/>',
+  pers: '<rect x="3" y="7" width="12" height="9" rx="1.500"/><circle cx="19" cy="17" r="3"/><circle cx="7" cy="18.500" r="2"/>',
+  werk: '<path d="M4 15c3 3 9 3 12-1s4-6 4-9M4 15c-1-1-1-3 1-3 6 0 8-3 9-6 1-2 4-3 6-1"/>',
+  vracht:
+    '<circle cx="7" cy="18" r="2.200"/><circle cx="17.500" cy="18" r="2.200"/><path d="M4.800 18H2V5h12.500v13H9.200M14.500 9H18l3.500 4v5h-1.800"/>',
+  race: '<path d="M5 21V3.500M5 4.500h14v9H5M9.700 4.500v9M14.300 4.500v9M5 9h14"/>',
+  ringen: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.500"/>',
+  trein:
+    '<path d="M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M12 3v8M9 18l-2.500 3.500M15 18l2.500 3.500"/>',
+  huur: '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500"/>',
+};
+const svg = (naam) => `<svg viewBox="0 0 24 24" aria-hidden="true">${teken[naam]}</svg>`;
+
+/** groep, naam, wat het oplevert en in een zin wat je doet; de volgorde is die van makkelijk naar moeilijk */
+const LIJST = [
+  {
+    id: 'lopen',
+    groep: 0,
+    naam: () => t('Loop 100 meter'),
+    uitleg: () => t('Een wandeling door het dorp. Goed om mee te beginnen.'),
+  },
+  {
+    id: 'werk',
+    groep: 0,
+    naam: () => t('Worst maken bij 1906'),
+    loon: () => '€65 – €80',
+    uitleg: () => t('Loop naar binnen op de Industrieweg en maak ossenworst of paté.'),
+  },
+  {
+    id: 'vracht',
+    groep: 0,
+    naam: () => t('Een vracht bezorgen'),
+    loon: () => '€55 – €200',
+    uitleg: () => t('Leen de vrachtwagen bij 1906 en breng de lading naar het dorp.'),
+  },
+  {
+    id: 'balen',
+    groep: 1,
+    naam: () => t('Breng 8 balen naar de schuur'),
+    uitleg: () =>
+      t(
+        'Laad balen in het hooiland en los ze in de groene schuur. Daarna krijg je {0} per baal.',
+        bedrag(BAAL.geleend),
+      ),
+  },
+  {
+    id: 'maaier',
+    groep: 1,
+    naam: () => t('Maai 1.000 m² gras'),
+    uitleg: () => t('Rijd met de maaier door het hoge gras van het weiland.'),
+  },
+  {
+    id: 'hark',
+    groep: 1,
+    naam: () => t('Hark 1.000 m² gras'),
+    uitleg: () => t('Veeg gemaaid gras op rijen. Eerst maaien dus.'),
+  },
+  {
+    id: 'pers',
+    groep: 1,
+    naam: () => t('Pers 4 balen'),
+    uitleg: () => t('Rijd over de geharkte rijen. De pers rolt er balen van.'),
+  },
+  {
+    id: 'kipper',
+    groep: 1,
+    naam: () => t('Kiep een vracht gras'),
+    uitleg: () => t('Breng een volle kipper naar het weiland en kiep hem leeg.'),
+  },
+  {
+    id: 'gelekipper',
+    groep: 1,
+    naam: () => t('Breng een vracht maïs naar de kuilplaat'),
+    uitleg: () => t('Rijd naast de hakselaar tot de bak vol is en los bij het erf.'),
+  },
+  {
+    id: 'race',
+    groep: 2,
+    naam: () => t('Win een race'),
+    loon: () => bedrag(RACE.at(-1)) + ' – ' + bedrag(RACE[0]),
+    uitleg: () =>
+      t('Tegen de robots of de computer. De eerste keer winnen op een parcours geeft {0} extra.', bedrag(EERSTE)),
+  },
+  {
+    id: 'ringen',
+    groep: 2,
+    naam: () => t('Vlieg door de ringen'),
+    loon: () => t('{0} per ster', bedrag(STER)),
+    uitleg: () => t('Met de F-35, die je hiervoor leent. Elk nieuw level geeft {0} extra.', bedrag(EERSTE)),
+  },
+  {
+    id: 'trein',
+    groep: 2,
+    naam: () => t('Rijd de trein op tijd'),
+    loon: () => t('{0} per ster', bedrag(STER)),
+    uitleg: () => t('Vertrek op tijd en stop precies bij het bord op het perron.'),
+  },
+  {
+    id: 'huur',
+    groep: 3,
+    naam: () => t('Koop een huis op Munda'),
+    loon: () => t('elke dag huur'),
+    uitleg: () => t('Wat je koopt levert elke dag geld op.'),
+  },
+];
+const GROEP = [
+  () => t('Begin hier'),
+  () => t('Op de boerderij'),
+  () => t('Racen, vliegen en rijden'),
+  () => t('Geld laten werken'),
+];
+
+export class Missies extends Dorpsvenster {
+  /**
+   * kas = Progressie, begin(id) = brengt je naar het begin, stap(id) = { zin, naar: { x, z }, klaar } voor wat je nu moet doen,
+   * hier() = { x, z, kijk }
+   */
+  constructor({ kas, open, begin, stap, hier, bewaar }) {
+    super(open);
+    Object.assign(this, { kas, begin, stap, hier, bewaar });
+    this.d.id = 'missies';
+    this.volgt = null;
+    const el = (this.el = zoek('#missie'));
+    el.innerHTML =
+      '<i class="pijl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.500l7 17-7-4-7 4z"/></svg></i>' +
+      '<div><b></b><span aria-live="polite"></span><i class="ver"></i><u><u></u></u></div>' +
+      '<button class="stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    [this.pijl, this.vak] = el.children;
+    [this.naam, this.zin, this.ver, this.streep] = this.vak.children;
+    el.querySelector('.stop').onclick = () => this.volg(null);
+    this.vak.onclick = () => this.menu();
+    bijTaal(() => {
+      el.querySelector('.stop').setAttribute('aria-label', t('Missie niet meer volgen'));
+      this.vorig = null;
+      this.tik();
+    });
+    const oud = bewaar.lees('missie', undefined);
+    // wie voor het eerst speelt krijgt meteen iets te doen
+    this.volg(oud === undefined ? (kas.sandbox || this.klaar('lopen') ? null : 'lopen') : oud, true);
+  }
+  loon(m) {
+    return m.loon ? m.loon() : bedrag(MISSIES[m.id].loon);
+  }
+  /** hoe ver ben je: [nu, doel], of niets als dat niet te tellen is */
+  stand(id) {
+    const m = MISSIES[id];
+    if (!m) return null;
+    const n = this.kas.stand[id];
+    return id === 'lopen' || id === 'balen' ? [Math.min(n, m.doel), m.doel] : [n % m.doel, m.doel];
+  }
+  klaar(id) {
+    return id === 'lopen' && this.kas.stand.lopen >= MISSIES.lopen.doel;
+  }
+  menu() {
+    const d = this.toon(t('Missies'));
+    tekst(d, 'p', t('Kies een missie. Je begint meteen op de goede plek, en in beeld staat wat je moet doen.'));
+    GROEP.forEach((groep, g) => {
+      const L = LIJST.filter((m) => m.groep === g);
+      tekst(d, 'h3', groep());
+      const ul = tekst(d, 'ul', null, 'missielijst');
+      for (const m of L) {
+        const li = tekst(ul, 'li'),
+          stand = this.stand(m.id),
+          klaar = this.klaar(m.id),
+          vaker = !klaar && !!MISSIES[m.id] && this.gedaan(m.id);
+        li.dataset.missie = m.id;
+        li.classList.toggle('klaar', klaar);
+        li.classList.toggle('volgt', this.volgt === m.id);
+        li.insertAdjacentHTML('beforeend', '<i class="beeld">' + svg(m.id) + '</i>');
+        const v = tekst(li, 'div');
+        tekst(v, 'b', m.naam());
+        tekst(v, 'small', m.uitleg());
+        if (stand && !klaar && stand[0]) {
+          const b = tekst(v, 'u');
+          tekst(b, 'u').style.width = (stand[0] / stand[1]) * 100 + '%';
+          tekst(v, 'small', Math.floor(stand[0]) + ' / ' + stand[1], 'stand');
+        }
+        const r = tekst(li, 'div', null, 'rechts');
+        if (!this.kas.sandbox) tekst(r, 'strong', this.loon(m));
+        const k = tekst(r, 'button', klaar ? t('Gedaan') : t(vaker ? 'Nog een keer' : 'Begin'));
+        k.disabled = klaar;
+        k.onclick = () => {
+          this.d.close();
+          this.volg(m.id);
+          this.begin(m.id);
+        };
+      }
+    });
+  }
+  gedaan(id) {
+    return id === 'balen' ? this.kas.voltooid('balen') : this.kas.stand[id] >= MISSIES[id].doel;
+  }
+  /** deze missie in beeld houden, of geen */
+  volg(id, stil) {
+    this.volgt = LIJST.some((m) => m.id === id) ? id : null;
+    if (!stil) this.bewaar.zet('missie', this.volgt);
+    this.vorig = null;
+    this.tik();
+  }
+  /** het kaartje in beeld bijwerken; tien keer per seconde is genoeg */
+  tik() {
+    const { volgt, el } = this,
+      m = LIJST.find((q) => q.id === volgt),
+      s = m && this.stap(m.id);
+    if (el.hidden !== !s) el.hidden = !s;
+    if (!s) return;
+    const { x, z, kijk } = this.hier(),
+      ver = s.naar ? Math.hypot(s.naar.x - x, s.naar.z - z) : 0,
+      toon = !!s.naar && ver > 9,
+      stand = this.stand(m.id),
+      nu = [
+        m.naam(),
+        s.zin,
+        toon ? (ver < 995 ? Math.round(ver / 5) * 5 + ' m' : (ver / 1000).toFixed(1) + ' km') : '',
+      ];
+    if (toon) {
+      // de pijl wijst zoals jij kijkt: recht omhoog is rechtdoor
+      const hoek = Math.atan2(-(s.naar.x - x), -(s.naar.z - z)) - kijk;
+      this.pijl.style.rotate = -hoek.toFixed(3) + 'rad';
+    }
+    this.pijl.hidden = !toon;
+    const zelfde = JSON.stringify([nu, stand]);
+    if (zelfde === this.vorig) return;
+    this.vorig = zelfde;
+    [this.naam.textContent, this.zin.textContent, this.ver.textContent] = nu;
+    this.streep.hidden = !stand;
+    if (stand) this.streep.firstChild.style.width = (stand[0] / stand[1]) * 100 + '%';
+  }
+}

@@ -12,6 +12,9 @@ export const STROOK = [
 const RECHTS = STROOK[2][0] - 7.25, // midden van de rechter strook, vanuit het midden van de rijbaan
   WISSEL = 3, // zo lang duurt van strook wisselen, in seconden
   KRUISING = 9, // zo hard rijdt wie bij een afslag de kruising over gaat
+  LUS_STRAAL = 8.5, // straal van de bochten als hij op de kruising moet keren
+  LUS_EERDER = 20, // zo ver voor het eind van de afrit begint die lus
+  LUS_VAART = 4.5, // en zo hard rijdt hij daar
   KANS = 0.2, // welk deel van de auto's een afslag neemt die hij tegenkomt
   glad = (t) => t * t * (3 - 2 * t),
   neus = (a) => (a.vracht ? 3.2 : 2.2),
@@ -90,7 +93,7 @@ export class Snelwegverkeer {
       });
     this.opBaan = [0, 1].map((b) => this.A.filter((a) => a.b === b));
   }
-  /** afritten waar je bovenaan rechtdoor de oprit weer op kunt */
+  /** afritten waar je bovenaan de oprit weer op kunt: rechtdoor, of met een lus over de kruising */
   afslagen() {
     const uit = [];
     for (const af of this.dek.S) {
@@ -98,21 +101,62 @@ export class Snelwegverkeer {
       const op = this.dek.S.find((q) => q.s === RIT && q.n === af.n && q.baan === af.baan && q.op === 1);
       if (!op) continue;
       const hoek = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]),
-        n = af.P.length;
-      // een scherpe knik boven aan de afrit rijdt niemand vloeiend: die slaan we over
-      if (Math.cos(hoek(af.P[n - 4], af.P[n - 1]) - hoek(op.P[0], op.P[3])) < 0.5) continue;
+        n = af.P.length,
+        // een scherpe knik boven aan de afrit rijdt niemand vloeiend
+        knik = Math.cos(hoek(af.P[n - 4], af.P[n - 1]) - hoek(op.P[0], op.P[3])) < 0.5,
+        // weg = de lijn die hij volgt; van en tot = waar hij langzaam moet, met de snelheid daar
+        route = knik
+          ? this.keerlus(af, op)
+          : { weg: new Lijn([...af.P, ...op.P], 4, 4), van: af.lang, tot: af.lang, traag: KRUISING };
+      if (!route) continue;
       const l = this.lijn[af.baan];
       uit.push({
         naam: `${af.n}/${af.baan}`,
         b: af.baan,
-        weg: new Lijn([...af.P, ...op.P], 4, 4),
-        knik: af.lang, // hier ligt de kruising
+        ...route,
         begin: l.bij(af.P[0][0], af.P[0][1])[0],
         eind: l.bij(op.P[op.P.length - 1][0], op.P[op.P.length - 1][1])[0],
         auto: [],
       });
     }
     return uit;
+  }
+  /**
+   * Begint de oprit niet in het verlengde van de afrit, dan rijdt hij zo: met een bocht naar links de kruising op, een
+   * stuk recht en dan rechts de oprit in. Past dat niet, dan neemt niemand die afslag.
+   */
+  keerlus(af, op) {
+    const a = new Lijn(af.P, 4, 4),
+      b = new Lijn(op.P, 4, 4),
+      eraf = a.lang - LUS_EERDER,
+      s = a.op(eraf),
+      e = b.op(0),
+      R = LUS_STRAAL,
+      // het midden van de eerste bocht ligt links van waar hij aankomt, dat van de tweede rechts van waar hij verder gaat
+      cx = s.x + s.dz * R,
+      cz = s.z - s.dx * R,
+      mx = e.x - e.dz * R,
+      mz = e.z + e.dx * R,
+      ver = Math.hypot(mx - cx, mz - cz);
+    if (ver < 2 * R) return null;
+    const heen = Math.atan2(s.dz, s.dx),
+      recht = Math.atan2(mz - cz, mx - cx) - Math.asin((2 * R) / ver), // richting van het rechte stuk
+      rond = (h) => (h + 4 * Math.PI) % (2 * Math.PI),
+      links = rond(heen - recht),
+      rechts = rond(Math.atan2(e.dz, e.dx) - recht),
+      bocht = [];
+    let y = s.y;
+    const zet = (x, z) => bocht.push([x, z, (y = this.dek.hoogte(x, z, y) ?? y), s.b]);
+    for (let i = 0, n = Math.ceil(links * R); i <= n; i++) {
+      const h = heen - (links * i) / n;
+      zet(cx - R * Math.sin(h), cz + R * Math.cos(h));
+    }
+    for (let i = 0, n = Math.ceil(rechts * R); i <= n; i++) {
+      const h = recht + (rechts * i) / n;
+      zet(mx + R * Math.sin(h), mz - R * Math.cos(h));
+    }
+    const weg = new Lijn([...a.Q.filter((_, i) => i * a.d < eraf), ...bocht, ...b.Q.slice(1)], 1, 0);
+    return { weg, van: weg.bij(s.x, s.z)[0], tot: weg.bij(e.x, e.z)[0], traag: LUS_VAART };
   }
   /** jij = {x, z, vx, vz, maat, h}: wie achter je rijdt, remt. oog = waar de camera is */
   tik(dt, jij, oog) {
@@ -341,10 +385,9 @@ export class Snelwegverkeer {
       const a = u.auto[i],
         r = a.rit,
         rest = u.weg.lang - r.d;
-      let wens = Math.min(
-          a.wens,
-          Math.sqrt(KRUISING ** 2 + (r.d < u.knik ? 1.6 * (u.knik - r.d) : 2.4 * (r.d - u.knik))),
-        ),
+      // afremmen tot aan de kruising, er langzaam overheen en weer optrekken
+      const erbij = r.d < u.van ? 1.6 * (u.van - r.d) : r.d > u.tot ? 2.4 * (r.d - u.tot) : 0;
+      let wens = Math.min(a.wens, Math.sqrt(u.traag ** 2 + erbij)),
         er = false;
       const neem = (gat, v) => {
         if (gat >= 160 || (er && gat >= kop.gat)) return;

@@ -93,7 +93,7 @@ export const bol = (v, [x, y, z], [a, b, c], k, n = 12) => {
     }
 };
 /** kussen: een blok met bolle kanten */
-function kussen(v, x0, x1, y0, y1, z0, z1, k, bolling = 0.35) {
+export function kussen(v, x0, x1, y0, y1, z0, z1, k, bolling = 0.35) {
   const c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2],
     h = [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2],
     n = 12,
@@ -390,7 +390,7 @@ function eettafel(v) {
   // melk, suiker en een vaas met tulpen
   draai(
     v,
-    [3.32, y, -1.02],
+    [3.6, y, -1.11],
     [
       [0, 0],
       [0.03, 0],
@@ -402,7 +402,7 @@ function eettafel(v) {
   );
   draai(
     v,
-    [3.24, y, -1.14],
+    [3.72, y, -1.135],
     [
       [0, 0],
       [0.035, 0],
@@ -414,8 +414,8 @@ function eettafel(v) {
     ],
     K.PORSELEIN,
   );
-  const vx = 3.22,
-    vz = -0.86;
+  const vx = 3.08,
+    vz = -1.15;
   draai(
     v,
     [vx, y, vz],

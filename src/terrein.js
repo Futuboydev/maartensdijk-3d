@@ -72,13 +72,13 @@ export class Terrein {
     if (i < 0 || j < 0 || i >= w || j >= h) return !buiten;
     return !!((this.bots[j * Math.ceil(w / 8) + (i >> 3)] >> (i & 7)) & 1);
   }
-  /** hoeveel de grond hier onder de straat ligt: het verdiepte schoolplein, langs de rand loopt het af */
+  /** hoeveel de grond hier onder de straat ligt: het verdiepte schoolplein, langs de rand loopt het af. Een bordes ligt er juist boven */
   diepte(x, z) {
     const { rand, diep, trap } = this.I.kuil,
       y = -z;
     this.kuilDoos ||= [0, 1].flatMap((i) => [Math.min(...rand.map((p) => p[i])), Math.max(...rand.map((p) => p[i]))]);
     const [x0, x1, y0, y1] = this.kuilDoos;
-    if (x < x0 || x > x1 || y < y0 || y > y1) return 0;
+    if (x < x0 || x > x1 || y < y0 || y > y1) return this.bronnen.opstap?.(x, z) || 0;
     let binnen = false,
       d = 1e9;
     for (let i = 0, j = rand.length - 1; i < rand.length; j = i++) {

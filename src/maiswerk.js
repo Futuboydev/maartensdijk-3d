@@ -24,7 +24,7 @@ export class Maiswerk {
       [a, b] = H.uit(H.model.voet[0], 0);
     const afstand = Math.hypot(x - a, z - b);
     // De uitwerppijp komt boven de bak. De kipper staat ernaast, niet achter de hakselaar.
-    const naast = Math.abs(z - H.z) >= 4.7 && Math.abs(z - H.z) <= 8.5;
+    const naast = Math.abs(z - H.z) >= 3.5 && Math.abs(z - H.z) <= 11;
     const kan =
       W.trekker?.motor &&
       W.vol < 1 &&
@@ -32,16 +32,16 @@ export class Maiswerk {
       !W.wil &&
       W.kiep < 0.05 &&
       naast &&
-      afstand >= 5.2 &&
-      afstand <= 9 &&
-      Math.abs(hoek(W.kijk - H.kijk)) < 0.6 &&
-      Math.abs(W.v) < 4 &&
+      afstand >= 3.5 &&
+      afstand <= 12 &&
+      Math.abs(hoek(W.kijk - H.kijk)) < 1.0 &&
+      Math.abs(W.v) < 6 &&
       H.richt(x, z);
     H.wil.laag = +!!kan;
     H.wil.toeren = +!!kan;
     H.wil.klep = 0.35;
     H.tik(dt);
-    this.stroom = !!kan && H.haalt && Math.abs(hoek(H.pijp - H.wil.pijp)) < 0.15;
+    this.stroom = !!kan && H.haalt && Math.abs(hoek(H.pijp - H.wil.pijp)) < 0.35;
     if (this.stroom) {
       const deel = Math.min(1 - W.vol, dt / 12);
       W.vol += deel;
