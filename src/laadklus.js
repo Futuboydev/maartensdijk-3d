@@ -60,10 +60,14 @@ export class Laadklus extends Maaiklus {
       zin: ZIN,
       hulp: HULP,
       teken: TEKEN,
-      neer: NEER,
+      wissel: 'Baal neerleggen',
       knop: 'Armen omhoog of omlaag',
       eenheid: 'balen verplaatst',
     });
+  }
+  /** het teken op de tweede knop, zie wisselknop in balenklus.js */
+  get wissels() {
+    return NEER;
   }
   async laad() {
     await super.laad();

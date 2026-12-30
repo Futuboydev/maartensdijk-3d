@@ -3,6 +3,8 @@
 import { rondom } from './kar.js';
 import { Kipper } from './kipper.js';
 
+const OPEN = 2.25; // zo ver gaat de klep open, in radialen
+
 export class GeleKipper extends Kipper {
   /** model uit gelekipper.bin, met eigen wielen */
   constructor(M, model, land, op) {
@@ -31,8 +33,13 @@ export class GeleKipper extends Kipper {
   }
   bouw(model) {
     super.bouw(model);
-    this.W.U.uLak.value.set(0.6, 0.31, 0.006);
-    this.W.U.uLak2.value.set(0.4, 0.022, 0.014);
+    this.W.U.uLak.value.set(0.74, 0.25, 0.001);
+    this.W.U.uLak2.value.set(0.56, 0.012, 0.012);
+  }
+  /** de klep zwaait hydraulisch omhoog zodra de bak omhoog gaat, in plaats van los te hangen */
+  plaats() {
+    super.plaats();
+    this.klep.rotation.x = -OPEN * Math.min(1, this.kiep / 0.3);
   }
   /** hier moet de straal van de hakselaar in vallen: het midden van de bak, op de hoogte van de rand */
   get mond() {
@@ -40,7 +47,7 @@ export class GeleKipper extends Kipper {
   }
   get vlek() {
     const [x, z] = this.uit(this.midden[0], 0);
-    return [x, this.M.ophoging?.(x, z, this.h) || 0, z, this.kijk, 1.2, 2.8, 0.65, 0.7];
+    return [x, this.M.ophoging?.(x, z, this.h) || 0, z, this.kijk, 1.25, 3.7, 0.65, 0.7];
   }
   raak(x, z, h, zelf) {
     if (!this.zichtbaar || Math.abs((h || 0) - this.h) > 2 || zelf === this || (zelf && zelf === this.trekker))
@@ -56,8 +63,8 @@ export class GeleKipper extends Kipper {
   }
   hindernis() {
     if (!this.zichtbaar) return [];
-    const [x, z] = this.uit(1, 0),
+    const [x, z] = this.uit(1.7, 0),
       v = this.v || 0;
-    return [{ x, z, vx: -Math.sin(this.kijk) * v, vz: -Math.cos(this.kijk) * v, maat: [7.2, 2.7, 3.1] }];
+    return [{ x, z, vx: -Math.sin(this.kijk) * v, vz: -Math.cos(this.kijk) * v, maat: [9, 2.7, 4] }];
   }
 }

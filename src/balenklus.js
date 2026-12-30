@@ -80,6 +80,13 @@ export class Balenklus {
     this.PK = new Persklus({ ...app, B: this.B });
     this.KK = new Kipklus(app);
     this.GK = new Maisklus(app);
+    Object.assign(this.GK, {
+      samen: () => !!this.lijn?.SM.aan,
+      anders: () => {
+        this.toon();
+        if (this.GK.zelf) this.hulp('balen');
+      },
+    });
     this.TK = new Gierklus(app);
     this.VK = new Laadklus({ ...app, B: this.B });
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
@@ -110,6 +117,8 @@ export class Balenklus {
   /** de trekker waar je in zit, of niets */
   get trekker() {
     const v = this.R.v;
+    // op de hakselaar rijdt je collega de trekker; de knoppen blijven die van de maïsklus
+    if (this.GK.zelf) return this.GK.W.trekker;
     return this.klaar && v?.soort === 'trekker' ? v : null;
   }
   /** hangt er iets achter? */
@@ -257,6 +266,7 @@ export class Balenklus {
     return true;
   }
   lossen() {
+    if (this.werktuig === this.GK && this.GK.klaar) return this.GK.wissel();
     const { werktuig } = this;
     if (!this.trekker || (werktuig && !werktuig.leg)) return false;
     if (werktuig) werktuig.leg();
@@ -265,6 +275,7 @@ export class Balenklus {
   }
   /** toets ingedrukt; geeft of die hier iets betekent */
   toets(code) {
+    if (code === 'KeyE' && this.GK.dichtbij) return this.GK.wissel();
     if (code === 'KeyB') return this.wagen();
     if (this.EK.toets(code)) return true;
     if (!this.hangt) return false;
@@ -289,7 +300,13 @@ export class Balenklus {
   ingestapt() {
     this.toon();
     if (!this.trekker) return;
-    if (this.hangt) return this.hulp('balen');
+    if (this.hangt) {
+      if (this.werktuig === this.GK && !this.gewisseld) {
+        this.gewisseld = true;
+        this.melding(t('Zelf hakselen? Wissel met Q / LB of de knop met de pijlen.'), 5000);
+      }
+      return this.hulp('balen');
+    }
     if (this.verteld) return;
     this.verteld = true;
     this.melding(
@@ -313,7 +330,7 @@ export class Balenklus {
     $('#d_kar').setAttribute('aria-pressed', hangt);
     knop.hidden = !hangt;
     $('#m_baalvak').hidden = !metWagen;
-    this.losknop(wat?.neer, metWagen);
+    this.wisselknop(metWagen, werktuig?.wissels && werktuig);
     $('#m_kan').hidden = true;
     knop.classList.remove('kan', 'in');
     // dezelfde grote knop doet het werk van wat er achter hangt
@@ -327,15 +344,16 @@ export class Balenklus {
     document.body.classList.toggle('balen', hangt);
     this.stand = '';
   }
-  /** de tweede knop: kiepen met de balenwagen, een baal neerleggen met de voorlader */
-  losknop(neer, metWagen) {
-    const knop = $('#d_los');
-    knop.hidden = !metWagen && !neer;
-    knop.classList.remove('kan', 'in');
-    this.kiepteken ||= knop.firstElementChild.innerHTML;
-    knop.firstElementChild.innerHTML = neer || this.kiepteken;
-    knop.dataset.nlarialabel = neer ? 'Baal neerleggen' : 'Kiepen en lossen';
+  /** de tweede knop: de balenwagen lossen, bij de maïs van machine wisselen, of een baal neerleggen met de voorlader */
+  wisselknop(metWagen, klus) {
+    const knop = $('#d_los'),
+      teken = knop.firstElementChild;
+    this.lostTeken ||= [teken.innerHTML, knop.dataset.nlarialabel || knop.getAttribute('aria-label')];
+    knop.hidden = !metWagen && !klus;
+    teken.innerHTML = klus ? klus.wissels : this.lostTeken[0];
+    knop.dataset.nlarialabel = klus ? klus.wat.wissel : this.lostTeken[1];
     knop.setAttribute('aria-label', t(knop.dataset.nlarialabel));
+    if (klus) knop.classList.remove('in', 'kan');
   }
   /** elk beeld, nadat de trekker heeft gereden */
   beweeg(dt) {

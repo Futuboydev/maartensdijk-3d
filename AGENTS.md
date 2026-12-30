@@ -226,8 +226,15 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gierbeeld.js`              | De sleuven in het gras, de standpijp en de zuigslang in beeld                                                      |
 | `voorlader.js`              | De voorlader op je trekker: armen, een baal aanprikken, neerleggen en stapelen                                     |
 | `laadklus.js`               | De voorlader op het scherm, op dezelfde manier als `maaiklus.js`                                                   |
-| `gelekipper.js`             | De hoge gele kipper op twee assen, voor boerderijmissie 2; staat nog niet in het dorp                              |
-| `hakselaar.js`              | De maïshakselaar met alles wat eraan beweegt, voor boerderijmissie 2; staat nog niet in het dorp                   |
+| `gelekipper.js`             | De grote gele silagekipper op twee assen, met een klep die omhoog zwaait; de maïsmissie gebruikt hem               |
+| `hakselaar.js`              | De maïshakselaar met alles wat eraan beweegt; maiswerk.js rijdt hem over de akker                                  |
+| `oogster.js`                | Zelf rijden met de hakselaar: rijgedrag, botsen en sturen met de achterwielen                                      |
+| `bijrijder.js`              | Het personeelslid op de trekker als jij hakselt: naast je rijden, naar de kuilplaat, lossen en terug               |
+| `dubins.js`                 | De kortste weg vooruit tussen twee plekken voor iets met een draaicirkel; zonder beeld                             |
+| `maisbeeld.js`              | De maïsakker in beeld: planten, stoppels, aarde, de kuilplaat en het haksel dat overvliegt                         |
+| `maisplek.js`               | Waar de maïsakker, de laadplek en de kuilplaat liggen                                                              |
+| `maisveld.js`               | Welke maïs er nog staat en de weg van de hakselaar over het land, baan na baan; zonder beeld                       |
+| `maiswerk.js`               | De hakselaar aan het werk: hakselen naast de kipper, blijven staan en keren op de kopakker                         |
 | `erf.js`, `erfklus.js`      | Het erf: de vaste plek van elke machine, kiezen welke erachter komt, en de tellers                                 |
 | `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
@@ -357,7 +364,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                     |
 | `giertank.py`                        | De giertank met zodenbemester en het vulpunt                                                    |
 | `voorlader.py`                       | De voorlader met balenklem, voor beide trekkers                                                 |
-| `gelekipper.py`                      | De hoge gele kipper op twee assen                                                               |
+| `gelekipper.py`                      | De grote gele silagekipper op twee assen                                                        |
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                   |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                            |
 | `grotestal.py`                       | De grote stal waar je doorheen rijdt: gevels, spanten, boxen, hooi en het licht binnen          |
@@ -447,6 +454,8 @@ Een huis aanpassen gaat zo:
 - `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
   Met `beeld` erachter komen er beelden in `werk/voorlader_*.jpg`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
+- `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
+- `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
   wortel van een site zoals bij Netlify, en in een submap zoals bij GitHub Pages.
 - `node test/oogstmachines.mjs` zet de maïshakselaar en de gele kipper in het land en kijkt of alles de goede kant op beweegt.
