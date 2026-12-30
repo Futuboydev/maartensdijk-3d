@@ -1597,7 +1597,8 @@ addEventListener('keydown', (e) => {
   }
   if (e.shiftKey && e.code === 'KeyM') return gebouwen();
   if (e.code === 'KeyG' && e.shiftKey) return sandbox || winkel?.toon();
-  if (e.code === 'KeyQ') return missies();
+  // aan de voetbaltafel of in de trein is Q al iets anders: stoppen
+  if (e.code === 'KeyQ') return huis()?.zit || missies();
   if (e.code === 'KeyZ') return racen();
   if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
