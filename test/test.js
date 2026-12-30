@@ -7,6 +7,7 @@ import { Wedstrijd } from '../src/wedstrijd.js';
 import { Spelers } from '../src/spelers.js';
 import { Balen } from '../src/balen.js';
 import { Dorpswegje } from '../src/dorpswegje.js';
+import { Grotestalbezoek } from '../src/grotestalbezoek.js';
 const q = new URLSearchParams(location.search),
   d = document.getElementById('doek');
 const M = new Motor(d, 'data/', { bewaar: true, aa: q.get('aa') !== '0', werkers: 2 });
@@ -30,8 +31,14 @@ window.klaar = (async () => {
   }
   // en de balen in het land ook
   if (q.get('balen') !== '0') window.BL = await new Balen(M, { zeg: (...a) => (window.gezegd ||= []).push(a) }).laad();
+  // en de grote stal, als het dorp daar geladen is
+  if (q.get('stal') !== '0') {
+    window.GS = new Grotestalbezoek(M, { melding() {}, loei() {}, jij: () => window.R?.v || hier, anderen: () => [] });
+    await GS.laad().catch(() => {});
+  }
   return performance.now() - t;
 })();
+const hier = { x: 0, z: 0 }; // waar je staat zonder voertuig, voor de poort van de grote stal
 /** een wedstrijd waarin de computer ook voor jou speelt; daarna een beeld ervan */
 window.potje = async (niveau) => {
   window.SP ||= await Spelers.laad(M, VB);
@@ -113,6 +120,7 @@ window.speel = (tijd, toetsen = {}, dt = 1 / 60) => {
     R.stil(dt);
     window.oog = R.tik(dt);
     window.BL?.tik(dt);
+    window.GS?.tik(dt);
   }
   const v = window.R?.v;
   return v
@@ -139,6 +147,7 @@ window.ritbeeld = (n = 24, dt = 1 / 60) => {
     R.stil(i ? dt : 0);
     const p = R.tik(i ? dt : 0);
     window.BL?.tik(i ? dt : 0);
+    window.GS?.tik(i ? dt : 0);
     M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, i ? dt : 1.3, p.o);
     if (i === 2 || i === 4) belicht();
   }
@@ -151,6 +160,8 @@ const belicht = () => {
 };
 window.beeld = (x, z, kijk, hoogte = 0, y = 1.68, n = 26) => {
   M.B.leeg = true;
+  Object.assign(hier, { x, z });
+  window.GS?.tik(9);
   for (let i = 0; i < n; i++) {
     M.teken(x, y, z, kijk, hoogte, i ? 0.016 : 1.3);
     if (i === 2 || i === 4) belicht();

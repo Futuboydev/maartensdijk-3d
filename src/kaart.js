@@ -1,7 +1,9 @@
 // De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan.
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
-import { PLAATSEN } from './biltgrond.js';
+import { PLAATSEN as OOST } from './biltgrond.js';
 import { KaartLand } from './kaartland.js';
+import { PLAATSEN as WEST } from './kerngrond.js';
+import { BAAN, VULPLEK } from './gierland.js';
 import { LAADPLEK, KUILWEG } from './maisplek.js';
 import { VOERPLEK } from './voerplek.js';
 import { start } from './akkerplek.js';
@@ -9,7 +11,9 @@ import { getal, t } from './taal.js';
 import { ingangen, FABRIEK } from './ingangen.js';
 
 const $ = (s) => document.querySelector(s),
-  graad = Math.PI / 180;
+  graad = Math.PI / 180,
+  /** in de andere dorpen van de gemeente; hun land komt pas als de kaart opengaat */
+  PLAATSEN = [...WEST, ...OOST];
 
 export class GroteKaart {
   /**
@@ -125,15 +129,16 @@ export class GroteKaart {
     if (!M.opLand(west + a, b - noord, 15)) return;
     this.reis({ x: west + a, y: noord - b, k: -this.speler().kijk / graad }, metMuis);
   }
-  // Bij de twee nieuwe kernen eerst het land en de panden ophalen.
+  // In de andere dorpen eerst het land en de panden ophalen.
   // Een tweede keus of sluiten maakt de vorige belofte ongeldig.
   async reis(p, metMuis) {
     const keuze = (this.keuze = {}),
       M = this.wereld();
-    if (PLAATSEN.includes(p) || M.bilt?.grond?.heeft(p.x, -p.y)) {
+    if (PLAATSEN.includes(p) || [M.bilt, M.kernland].some((d) => d?.grond?.heeft(p.x, -p.y))) {
       const regel = $('#kaartplek');
       regel.textContent = t('Laden');
-      const klaar = (await this.zuid) && (await M.bilt.rondom(p.x, -p.y));
+      await this.nieuw;
+      const klaar = await M.rondom(p.x, -p.y);
       if (!this.isOpen || this.keuze !== keuze) return;
       if (!klaar || !M.opLand(p.x, -p.y, 15)) {
         regel.textContent = t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.');
@@ -142,16 +147,19 @@ export class GroteKaart {
     }
     this.ga(p, metMuis);
   }
-  async laadZuid() {
+  /** het land van de andere dorpen op de kaart, elk zodra het er is */
+  async laadNieuw() {
     const M = this.wereld();
     if (!M.bilt) await M.eerst(PLAATSEN[0].x, -PLAATSEN[0].y);
-    if (!M.bilt || !(await M.bilt.laad())) return false;
-    if (this.isOpen) {
-      (this.land ||= new KaartLand($('#blad'), M)).zetNamen();
-      this.ruimte();
-      this.zet();
-    }
-    return true;
+    await Promise.all(
+      [M.bilt, M.kernland].map(async (d) => {
+        if (!d || !(await d.laad()) || !this.isOpen) return;
+        (this.land ||= new KaartLand($('#blad'), M)).zetNamen();
+        this.ruimte();
+        this.zet();
+        this.land.schaal(this.s);
+      }),
+    );
   }
   sluit() {
     this.venster.close();
@@ -175,17 +183,20 @@ export class GroteKaart {
     $('#spelden').innerHTML = '';
     for (const p of this.plekken())
       this.speld(p.naam === 'Het erf' ? { ...p, naam: t('Het erf – VGM-kipper en machines') } : p);
-    for (const [p, naam] of [
+    // recht = met een trekker kom je er ook in deze richting te staan
+    for (const [p, naam, recht] of [
       [LAADPLEK, 'Maïsakker – hakselaar'],
       [KUILWEG, 'Kuilplaat – maïs lossen'],
-      [VOERPLEK, 'Koeien voeren – mengwagen'],
-      [start(), 'Akker – ploegen en zaaien'],
+      [start(), 'Akker – ploegen en zaaien', true],
+      [VOERPLEK, 'Koeien voeren – mengwagen', true],
+      [VULPLEK, 'Mestsilo – giertank vullen', true],
+      [BAAN, 'Perceel – mest uitrijden', true],
     ])
-      this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true });
+      this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true, recht });
     for (const p of ingangen()) this.speld(p);
     this.speld(FABRIEK);
     this.keuze = null;
-    this.zuid = this.laadZuid();
+    this.nieuw = this.laadNieuw();
     for (const p of PLAATSEN) this.speld(p);
     $('#spelden').append(
       ...this.stippen().map((p) => {
@@ -233,8 +244,8 @@ export class GroteKaart {
     // wat buiten de kaart ligt, staat alleen in de lijst
     s.hidden = this.wereld().buitenRand(p.x, -p.y);
     if (PLAATSEN.includes(p))
-      this.zuid.then((klaar) => {
-        s.hidden = !klaar;
+      this.nieuw.then(() => {
+        s.hidden = !this.wereld().opLand(p.x, -p.y);
       });
     s.onclick = (e) => {
       e.stopPropagation();

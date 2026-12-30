@@ -194,52 +194,10 @@ def raadhuis_bij(p):
     raadhuis(p, False)
 
 
-def appartement(p):
-    """woongebouw van na 2010: hoge ramen, donkere kozijnen, lichte banden per laag en balkons met een hekje"""
-    kz = (0.13, 0.14, 0.15)
-    p.deur = None
-    for g in p.G:
-        t = ztop(g, 0.2, g.L - 0.2)
-        nv = int((t + 0.2) // 3.05)
-        if g.L < 1.5 or nv < 1:
-            continue
-        for f in range(1, nv + 1):
-            bekleed(g, 0, g.L, 3.05 * f - 0.12, 3.05 * f + 0.10, "stuc", (0.92, 0.90, 0.86), 0.015)
-        if g.L < 2.4:
-            continue
-        n = max(1, round(g.L / 3.7))
-        b = g.L / n
-        voor = g.n @ p.front > 0.75 and g.L > 4
-        for i in range(n):
-            m = (i + 0.5) * b
-            for f in range(nv):
-                z = 3.05 * f
-                if f == 0 and voor and p.deur is None and i == n // 2:
-                    raam(g, "pui3", m - 1.1, 0.06, 2.2, 2.5, kz, None, 0.03)
-                    kist(g, m - 1.7, m + 1.7, 2.68, 2.84, 1.6, "verf", kz, f="tnewb")
-                    p.deur = (pt(g, m, 0, 1.2), g.n)
-                    continue
-                balkon_ = b > 3.2 and f > 0 and g.L > 4 and (i + p.k) % 2 == 0
-                w = min(b - 0.9, 2.4 if balkon_ else 1.7)
-                if balkon_:
-                    raam(g, "pui3", m - w / 2, z + 0.16, w, 2.35, kz, None, 0.02)
-                    BR = min(b - 0.3, 3.2)
-                    kist(g, m - BR / 2, m + BR / 2, z - 0.10, z + 0.10, 1.35, "beton", (1.05, 1.05, 1.03), f="tnewb")
-                    kist(g, m - BR / 2, m + BR / 2, z + 1.08, z + 1.13, 1.33, "verf", kz, 1.27, "tnewsb")
-                    for x in np.arange(m - BR / 2, m + BR / 2 + 0.01, 0.2):  # spijlen
-                        kist(g, x - 0.012, x + 0.012, z + 0.10, z + 1.08, 1.31, "verf", kz, 1.285, "nsew")
-                    for x in (m - BR / 2, m + BR / 2 - 0.04):
-                        kist(g, x, x + 0.04, z + 0.10, z + 1.13, 1.33, "verf", kz, 0.0, "ewt")
-                else:
-                    raam(g, "een2" if w > 1.3 else "een", m - w / 2, z + 0.55, w, 1.95, kz, "stuc", 0.02)
-
-
 MW = {
     "659459": raadhuis,
     "659461": raadhuis,
     "659462": raadhuis_bij,
-    "728036": appartement,
-    "728037": appartement,
     "682229": boer115,
     "659528": boer117,
     "660351": kerk.dorpskerk,
@@ -248,8 +206,6 @@ MAT = {
     "659459": ("steen_oud", (1.22, 1.02, 0.95)),
     "659461": ("steen_oud", (1.22, 1.02, 0.95)),
     "659462": ("steen_rood", (0.98, 0.92, 0.90)),
-    "728036": ("steen_licht", (0.98, 0.90, 0.84)),
-    "728037": ("steen_licht", (0.98, 0.90, 0.84)),
     "682229": ("steen_oud", (1.32, 1.16, 1.06)),
     "659528": ("stuc", (1.02, 1.01, 0.98)),
     "660351": kerk.ROOD,
@@ -274,7 +230,12 @@ for p in PN:
     if s in ("659459", "659461", "659462"):
         p.pan, p.pt = "pan_oranje", (1.12, 0.98, 0.95) if s != "659462" else (0.72, 0.66, 0.72)
         p.st.goot = (0.30, 0.13, 0.09)  # geen witte lijst door de trapgevel
-boerderij.kleed(PN)
+if KERN:
+    import kernstijl
+
+    kernstijl.kleed(PN)
+else:
+    boerderij.kleed(PN)
 _gv = gevel.gevelvul
 
 

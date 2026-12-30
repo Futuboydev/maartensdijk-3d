@@ -158,7 +158,7 @@ const anders = await p.evaluate(() => {
   return [stukjes, n / heel.length];
 });
 console.log('schaduw in stukjes:', anders);
-assert.equal(anders[0], 5);
+assert.equal(anders[0], 6);
 assert.ok(anders[1] < 0.002, 'De schaduw in stukjes is anders: ' + anders[1]);
 // na de spiegeling en de schaduw staan de huizen weer op hun eigen model
 assert.ok(

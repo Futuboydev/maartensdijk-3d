@@ -4,6 +4,7 @@ import * as T from 'three';
 import { laadModel } from './voertuig.js';
 import { Balenwagen, NR } from './balenwagen.js';
 import { Baalbeeld } from './baalbeeld.js';
+import { hooi } from './hooi.js';
 import { inStappen, LANGSTE } from './stappen.js';
 import { losKlaar, opslagplek, opslagvak, OPSLAG } from './baalopslag.js';
 import { naarDorp, naarSchuur, KIJK } from './schuur.js';
@@ -106,18 +107,8 @@ export class Balen {
   }
   async laad() {
     const { M } = this,
-      o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' },
-      [m, trekker, beeld] = await Promise.all([
-        laadModel(M.L, 'balen'),
-        laadModel(M.L, 'trekker'),
-        M.L.beeld('balen.webp', M.klein),
-      ]),
-      h = beeld.height,
-      delen = await Promise.all([
-        createImageBitmap(beeld, 0, 0, h * 2, h, o),
-        createImageBitmap(beeld, h * 2, 0, h, h, o),
-      ]);
-    return this.begin(m, trekker, new Baalbeeld(M, m.baal, delen, m.plekken.length + ERBIJ));
+      [m, trekker, halm] = await Promise.all([laadModel(M.L, 'balen'), laadModel(M.L, 'trekker'), hooi(M)]);
+    return this.begin(m, trekker, new Baalbeeld(M, m.baal, halm, m.plekken.length + ERBIJ));
   }
   /** alles klaarzetten; beeld tekent de balen. Rekenen gaat ook zonder beeld, zie test/balen.mjs */
   begin(m, trekker, beeld) {

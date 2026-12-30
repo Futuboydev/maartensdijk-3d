@@ -89,6 +89,28 @@ export const VORMEN = {
   },
 };
 
+// De twee missie-uitvoeringen gebruiken de gedetailleerde grote carrosserie. De maten en trekhaak blijven gelijk,
+// maar herkenbare lak en velgen, sterkere lagere versnellingen en eigen rijgedrag maken ze ook functioneel anders.
+VORMEN.akkerpro = {
+  ...VORMEN.groot,
+  lak: [0.23, 0.42, 0.017],
+  velg: [0.48, 0.025, 0.014],
+  wat: { ...GROOT, trek: [4.6, 4.0, 3.2, 2.4], greep: { weg: 9, los: 8.3, gras: 8.5 } },
+};
+VORMEN.ultra = {
+  ...VORMEN.groot,
+  lak: [0.025, 0.08, 0.36],
+  velg: [0.65, 0.4, 0.08],
+  wat: {
+    ...GROOT,
+    top: 18.5,
+    klok: { kmu: [80, 10, 60], toeren: GROOT.klok.toeren },
+    versn: [4, 8, 13, 19],
+    trek: [5.4, 4.7, 3.8, 2.9],
+    greep: { weg: 9.5, los: 9, gras: 9.3 },
+  },
+};
+
 // met een kar erachter: iets minder hard, rustig achteruit, en de camera verder weg zodat alles in beeld past
 const MET_KAR = { top: 11.5, achteruit: 2.6, breedte: 7.6, ver: 13.5, op: 2.1, kijk: -0.5 };
 
@@ -262,7 +284,7 @@ export class Boer extends Auto {
       v: this.snelheid,
       toeren: this.toeren,
       gas: this.in.gas,
-      groot: this.vorm === 'groot',
+      groot: this.vorm !== 'klein',
     };
   }
   plaats(dt) {

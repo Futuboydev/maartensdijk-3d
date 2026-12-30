@@ -225,7 +225,7 @@ export class Rit {
     return v;
   }
   /** verplaatsen via de kaart, zonder uit te stappen */
-  breng(x, z) {
+  breng(x, z, kijk = this.v.kijk) {
     const { v } = this;
     if (v.lucht) {
       const y = Math.max(v.pos.y, this.M.hoogte(x, z) + 45);
@@ -236,7 +236,7 @@ export class Rit {
       v.toeren = 1;
       v.sprong = true;
     } else {
-      const p = this.wegplek(x, z, v.kijk, v);
+      const p = this.wegplek(x, z, kijk, v);
       if (p) v.neerzetten(...p);
     }
     this.R.begin(v);
@@ -323,7 +323,10 @@ export class Rit {
     const { v, S } = this,
       s = Math.sin(v.kijk),
       c = Math.cos(v.kijk),
-      o = v.lucht ? v.voet[0] + 1.15 : v.voet[0] + 0.84;
+      o = v.lucht ? v.voet[0] + 1.15 : v.voet[0] + 0.84,
+      // sta je op het dak van een gebouw waar je ook in kunt, dan kom je ernaast terecht
+      { hal } = this.M.terrein,
+      eraf = (x, z) => (hal && v.pos?.y > 2 ? hal.naast(x, z) : [x, z]);
     v.motor = false;
     v.landt = null;
     this.uit = false;
@@ -333,14 +336,14 @@ export class Rit {
     if (v.soort === 'parachute') {
       const c = this.vloot.chinook;
       v.toon(false);
-      S.zet(...this.loopplek(...this.M.naarLand(v.x, v.z, 24)), v.kijk);
+      S.zet(...this.loopplek(...eraf(...this.M.naarLand(v.x, v.z, 24))), v.kijk);
       c.doel = null;
       if (!c.staat) c.land(S.x, S.z);
       this.opUit?.(v);
       return 'uit';
     }
     // links ernaast, en er schuin naar kijken
-    S.zet(v.x - c * o - s * 0.4, v.z + s * o - c * 0.4, v.kijk - 0.5, v.h);
+    S.zet(...eraf(v.x - c * o - s * 0.4, v.z + s * o - c * 0.4), v.kijk - 0.5, v.h);
     this.opUit?.(v);
     return 'uit';
   }

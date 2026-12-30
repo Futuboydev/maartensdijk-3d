@@ -2,6 +2,11 @@
 <html lang="nl">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <script>
+    // Alles hieronder ligt naast deze map. Zonder streep aan het eind van het adres zou de browser een map te hoog zoeken.
+    if (/\/dev$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search);
+  </script>
   <title>Werkplaats · Maartensdijk 3D</title>
   <style>
     * {
@@ -198,6 +203,11 @@
     #status {
       font-size: 13px;
     }
+    #terug {
+      display: block;
+      margin: -14px 0 18px;
+      color: #8edfc3;
+    }
     #openkaart {
       width: 100%;
       margin-bottom: 8px;
@@ -269,6 +279,7 @@
   <aside>
     <small>Maartensdijk 3D / dev</small>
     <h1>Werkplaats</h1>
+    <a id="terug" href="../">Terug naar het spel</a>
     <fieldset disabled>
       <button id="openkaart">Dorpskaart openen</button><label for="plek">Startplek</label>
       <select id="plek"></select>
@@ -325,7 +336,7 @@
     <header>
       <strong id="kaartkop">Maartensdijk · verbeterpunten</strong><button id="sluitkaart">Sluiten</button>
     </header>
-    <div id="dorp"><img alt="Dorpskaart van Maartensdijk" src="/data/kaart.webp" /><span id="hier"></span></div>
+    <div id="dorp"><img alt="Dorpskaart van Maartensdijk" src="../data/kaart.webp" /><span id="hier"></span></div>
     <p id="uitleg"></p>
     <div id="vindplek"></div>
   </dialog>

@@ -94,14 +94,20 @@ def haal(laag, stuk, punten, vak=BIN, map_="lente"):
     return np.vstack([np.hstack(t[j * k : j * k + k]) for j in range(k)])
 
 
-def land(lente, zomer, paden=None):
-    """Grondkleur rond het dorp: weilanden en erven van de voorjaarsfoto, bos van de zomerfoto."""
+def groen_licht(lente):
+    """de voorjaarsfoto (BGR, bytes) als lineaire kleur, en waar daar gras staat"""
     c = np.maximum(lin(lente[..., ::-1].astype(np.float32) / 255).astype(np.float32), 0.001)
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
-    groen = cv2.GaussianBlur(np.clip((g / np.maximum(r, b) - 1.02) * 7, 0, 1), (0, 0), 0.8)
-    m = groen > 0.95
+    return c, cv2.GaussianBlur(np.clip((g / np.maximum(r, b) - 1.02) * 7, 0, 1), (0, 0), 0.8)
+
+
+def veld(lente, zomer, gewoon=None):
+    """Grondkleur: weilanden en erven van de voorjaarsfoto, bos van de zomerfoto; gewoon = de kleur van een gewoon weiland op die foto"""
+    c, groen = groen_licht(lente)
+    if gewoon is None:
+        gewoon = np.median(c[groen > 0.95], 0)
     # verschil tussen weilanden, maaibanen en sporen blijven, maar minder hard dan op de foto
-    gras = GRAS * (c / np.median(c[m], 0)) ** np.float32(0.95)
+    gras = GRAS * (c / gewoon) ** np.float32(0.95)
     # de rest krijgt de ijking van de straten in het dorp, zie wegfoto.py; dor gras en aarde iets warmer
     kaal = np.maximum(c - np.float32([0, 0, 0.03]), 0.004) * np.float32([0.42, 0.44, 0.40])
     o = kaal + (gras - kaal) * groen[..., None]
@@ -112,7 +118,12 @@ def land(lente, zomer, paden=None):
     dor *= np.clip((0.15 - licht) * 25, 0, 1)[..., None]  # lichter dan dat is het zand, beton of steenslag
     o += (licht[..., None] * np.float32([0.92, 1.10, 0.42]) - o) * dor * 0.7
     bos = cv2.GaussianBlur(cv2.dilate(bomen(zomer)[0], np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5)
-    o += (kleur(zomer) - o) * bos[..., None]
+    return o + (kleur(zomer) - o) * bos[..., None]
+
+
+def land(lente, zomer, paden=None):
+    """Grondkleur rond het dorp, met de onverharde paden en greppels erop"""
+    o = veld(lente, zomer)
     # onverharde paden en greppels uit TOP10NL: op een meter per punt zijn die op de foto te vaag
     import buiten
     import wegsoort

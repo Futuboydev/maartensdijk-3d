@@ -477,6 +477,7 @@ from koe import koeien
 UIT.update(koeien())
 # bordenatlas
 import cairocffi as cairo
+import naamborden
 
 P = 256
 sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, P * 4, P * 4)
@@ -599,50 +600,7 @@ vlk([(50, 1), (99, 50), (50, 99), (1, 50)], zw)
 vlk([(50, 3), (97, 50), (50, 97), (3, 50)], w)
 vlk([(50, 17), (83, 50), (50, 83), (17, 50)], (0.95, 0.66, 0.02))
 sf.write_to_png(WERK + "/bord.png")
-# straatnaamborden
-D = json.load(open(OUT + "dorp.json"))
-nm = D["namen"][:]
-for f in ("buiten_ding", "noord_ding", "wijzers"):  # eerst buiten.py, noord.py en wegwijzers.py
-    nm += json.load(open(f"{SITE}/{f}.json"))["namen"]
-K = 8
-RI = math.ceil(len(nm) / K)
-W_, H_ = 512, 128
-sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W_ * K, H_ * RI)
-c = cairo.Context(sf)
-c.set_source_rgb(0.02, 0.16, 0.50)
-c.paint()
-for i, tk in enumerate(nm):
-    n = tk.lstrip("/~")
-    c.identity_matrix()
-    c.translate((i % K) * W_, (i // K) * H_)
-    if tk[0] == "~":  # voor fietsers
-        c.set_source_rgb(0.86, 0.86, 0.84)
-        c.rectangle(0, 0, W_, H_)
-        c.fill()
-        c.set_source_rgb(0.66, 0.03, 0.04)
-    else:
-        c.set_source_rgb(1, 1, 1)
-    c.set_line_width(5)
-    c.rectangle(8, 8, W_ - 16, H_ - 16)
-    c.stroke()
-    s = 62
-    while True:
-        c.select_font_face("DejaVu Sans Condensed", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        c.set_font_size(s)
-        e = c.text_extents(n)
-        if e[2] < W_ - 56:
-            break
-        s -= 2
-    c.move_to((W_ - e[2]) / 2 - e[0], H_ / 2 - e[3] / 2 - e[1])
-    c.show_text(n)
-    if tk[0] == "/":  # einde van de bebouwde kom
-        c.set_source_rgb(0.80, 0.05, 0.06)
-        c.set_line_width(13)
-        c.move_to(14, H_ - 14)
-        c.line_to(W_ - 14, 14)
-        c.stroke()
-sf.write_to_png(WERK + "/namen.png")
-print("\nnaamborden", len(nm), W_ * K, H_ * RI)
+K, RI = naamborden.teken()
 
 
 def grof(bron, doel, c):  # lichter model voor veraf: punten samenvoegen per vakje van c meter

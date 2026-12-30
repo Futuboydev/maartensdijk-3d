@@ -130,12 +130,18 @@ for (f, pl), t, c in bgt["onbegroeidterreindeel"]:
     T.append(("plein", g, l, ti, 0.02))
 for (f, h), t, c in bgt["overbruggingsdeel"]:
     DEK.append((h, geo(t, c)))
-import d1 as DEEL1
-import zuidrand
+if KERN:
 
-zuidrand.verf(ERF, T)
+    class DEEL1:
+        D1 = Polygon()
 
-DEEL1.grond(globals())
+else:
+    import d1 as DEEL1
+    import zuidrand
+
+    zuidrand.verf(ERF, T)
+
+    DEEL1.grond(globals())
 print("hoogtes", lv)
 print("dekken", [(h, round(g.area), [round(v) for v in g.centroid.coords[0]]) for h, g in DEK if g.area > 60])
 
@@ -150,6 +156,8 @@ PN = []
 
 def pandgegevens():
     yield from D["pand"]
+    if KERN:
+        return
     yield from bantamlaan.aanvulling(PN)
     yield from nagekeken.aanvulling(PN, anders.GESLOOPT)
 

@@ -2,6 +2,7 @@
 
 from paden import *
 import cv2, json, os, shutil
+import naamborden
 
 B = WERK + "/"
 P = SITE + "/"
@@ -11,11 +12,7 @@ cv2.imwrite(
     cv2.resize(cv2.imread(B + "bord.png", -1), (512, 512), interpolation=cv2.INTER_AREA),
     [cv2.IMWRITE_WEBP_QUALITY, 88],
 )
-cv2.imwrite(
-    P + "namen.webp",
-    cv2.resize(cv2.imread(B + "namen.png"), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA),
-    [cv2.IMWRITE_WEBP_QUALITY, 88],
-)
+naamborden.schrijf()
 J = json.load(open(B + "dorp/dorp.json"))
 for f in os.listdir(P):
     if f[0] in "bd" and f[1:3].isdigit() and f.endswith(".bin"):

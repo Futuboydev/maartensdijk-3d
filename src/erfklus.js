@@ -12,6 +12,7 @@ const $ = (s) => document.querySelector(s),
     hark: 'Hark',
     pers: 'Balenpers',
     gelekipper: 'VGM-kipper',
+    giertank: 'Giertank',
   },
   /** hoeveel ermee gedaan is */
   TELLER = {
@@ -21,6 +22,7 @@ const $ = (s) => document.querySelector(s),
     maaier: (n) => t('{0} ha', getal(n / 1e4, 1)),
     hark: (n) => t('{0} ha', getal(n / 1e4, 1)),
     pers: (n) => (n === 1 ? t('1 baal') : t('{0} balen', n)),
+    giertank: (n) => t('{0} ha', getal(n / 1e4, 1)),
   };
 
 export class Erfklus {
@@ -33,17 +35,23 @@ export class Erfklus {
     this.vak = $('#erfvak');
   }
   machine(naam) {
-    const { MK, HK, PK, KK, GK, B } = this.BK;
-    return { balen: B.wagen, kipper: KK.W, maaier: MK.W, hark: HK.W, pers: PK.W, gelekipper: GK?.klaar ? GK.W : null }[
-      naam
-    ];
+    const { MK, HK, PK, KK, GK, TK, B } = this.BK;
+    return {
+      balen: B.wagen,
+      kipper: KK.W,
+      maaier: MK.W,
+      hark: HK.W,
+      pers: PK.W,
+      gelekipper: GK?.klaar ? GK.W : null,
+      giertank: TK?.klaar ? TK.W : null,
+    }[naam];
   }
   /** alle machines zijn er: zet ze klaar en maak de knoppen */
   begin() {
     const { BK, E } = this,
       teken = $('#d_kar svg').innerHTML,
-      { MK, HK, PK, KK, GK } = BK,
-      lijst = { kipper: KK, maaier: MK, hark: HK, pers: PK, gelekipper: GK };
+      { MK, HK, PK, KK, GK, TK } = BK,
+      lijst = { kipper: KK, maaier: MK, hark: HK, pers: PK, gelekipper: GK, giertank: TK };
     this.machines = MACHINES.filter((m) => this.machine(m));
     for (const m of this.machines) if (!this.machine(m).zichtbaar) E.zet(m, this.machine(m));
     this.knoppen = this.machines.map((m, i) => {
@@ -64,7 +72,7 @@ export class Erfklus {
   }
   /** wat elke machine dit bezoek deed */
   stand() {
-    const { B, MK, HK, PK, KK, GK } = this.BK;
+    const { B, MK, HK, PK, KK, GK, TK } = this.BK;
     return {
       balen: B.gebracht,
       kipper: KK.W.vrachten,
@@ -72,6 +80,7 @@ export class Erfklus {
       maaier: MK.W.gemaaid,
       hark: HK.W.geharkt,
       pers: PK.W.gemaakt,
+      giertank: TK?.W?.bemest ?? 0,
     };
   }
   /** deze machine erachter; hangt hij er al, dan gaat hij terug naar zijn plek. Geeft of er iets veranderde */
@@ -118,7 +127,7 @@ export class Erfklus {
   }
   /** toets ingedrukt; geeft of die hier iets betekent */
   toets(code) {
-    const n = /^Digit([1-6])$/.exec(code)?.[1];
+    const n = /^Digit([1-7])$/.exec(code)?.[1];
     if (!n || !this.zicht || !this.machines[n - 1]) return false;
     this.kies(this.machines[n - 1]);
     return true;

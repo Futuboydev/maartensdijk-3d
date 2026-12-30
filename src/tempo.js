@@ -132,13 +132,16 @@ export class Tempo {
     if (!kant) return 99;
     const { af } = this.wat,
       ver = auto.v ** 2 / (1.3 * af) + 2,
+      // Op snelheid alvast remmen voor een obstakel dat vlak langs de zijkant komt.
+      marge = klem((Math.abs(auto.v) - 2) * 0.02, 0, 0.1),
       draai = (Math.tan(auto.stuur) / auto.wat.basis) * KIJK * kant;
     let { x, z, kijk } = auto;
     for (let d = KIJK; d < ver; d += KIJK) {
       kijk += draai;
       x -= Math.sin(kijk) * KIJK * kant;
       z -= Math.cos(kijk) * KIJK * kant;
-      if (auto.vast(x, z, kijk).length) return Math.max(KRUIP, Math.sqrt(1.3 * af * Math.max(0, d - KIJK - 0.3)));
+      if (auto.vast(x, z, kijk, marge).length)
+        return Math.max(KRUIP, Math.sqrt(1.3 * af * Math.max(0, d - KIJK - 0.3)));
     }
     return 99;
   }

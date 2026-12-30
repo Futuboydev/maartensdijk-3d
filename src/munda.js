@@ -39,6 +39,12 @@ export class Munda {
     }
     this.bezit = maak('p', venster);
     this.verkoop = maak('div', venster);
+    this.huurvak = maak('section', venster);
+    this.huurstand = maak('p', this.huurvak);
+    this.innen = maak('button', this.huurvak);
+    this.innen.id = 'mundahuur';
+    this.innen.className = 'kaal';
+    this.innen.onclick = () => this.inHuur();
     this.vraag = maak('section', venster);
     this.vraag.hidden = true;
     this.vraagtekst = maak('p', this.vraag);
@@ -48,13 +54,6 @@ export class Munda {
     this.ja = maak('button', rij);
     this.nee.onclick = () => this.annuleer();
     this.ja.onclick = () => this.koop();
-    this.innen = maak('button', venster);
-    this.innen.onclick = () => {
-      const huur = this.kas.huurinkomsten();
-      this.ververs();
-      this.bericht.textContent = huur ? t('Huur ontvangen: €{0}', this.bedrag(huur)) : t('Vandaag al geïnd');
-      if (huur) this.gekocht();
-    };
     this.bericht = maak('p', venster);
     this.bericht.setAttribute('role', 'status');
     venster.addEventListener('cancel', (e) => {
@@ -92,7 +91,11 @@ export class Munda {
           '€' + this.bedrag(this.kas.huur),
         );
     this.uitleg.textContent =
-      t('Fictieve woningen en spelprijzen.') + (this.kas.sandbox ? ' ' + t('Sandbox: woningen zijn gratis.') : '');
+      t('Fictieve woningen en spelprijzen.') +
+      ' ' +
+      (this.kas.sandbox
+        ? t('Sandbox: woningen zijn gratis, zonder huurinkomsten.')
+        : t('Huur is eenmaal per kalenderdag (UTC) te innen. Gemiste dagen tellen niet mee.'));
     this.verkoop.replaceChildren();
     this.verkoop.hidden = !!this.keuze;
     let bezit = 0;
@@ -121,8 +124,10 @@ export class Munda {
         (eigen ? t('In bezit') : tekort ? t('Nog €{0} nodig', this.bedrag(tekort)) : t('Beschikbaar'));
     }
     this.innen.textContent = t('Huur innen');
-    this.innen.hidden = this.kas.sandbox;
-    this.innen.disabled = !bezit || !!this.keuze;
+    const huur = this.kas.huurBeschikbaar();
+    this.huurvak.hidden = this.kas.sandbox || !!this.keuze;
+    this.huurstand.textContent = t('Nu te innen: €{0}', this.bedrag(huur));
+    this.innen.disabled = huur === 0;
     this.bezit.textContent = t('Mijn vastgoed: {0} van {1} panden', bezit, Object.keys(VASTGOED).length);
     this.vraag.hidden = !this.keuze;
     this.lijst.hidden = !!this.keuze;
@@ -138,6 +143,16 @@ export class Munda {
             this.bedrag(this.kas.geld - prijs),
           );
     }
+  }
+  inHuur() {
+    if (this.keuze) return;
+    const bedrag = this.kas.huurinkomsten();
+    this.ververs();
+    this.bericht.textContent = bedrag
+      ? t('Je ontvangt €{0} huurinkomsten.', this.bedrag(bedrag))
+      : t('Geen huur beschikbaar.');
+    if (bedrag) this.gekocht();
+    this.dicht.focus();
   }
   bevestig(id) {
     if (this.keuze || (this.knoppen[id].disabled && !this.kas.bezitVastgoed(id))) return;

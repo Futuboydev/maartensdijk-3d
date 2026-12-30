@@ -36,7 +36,11 @@ const frag =
       bool n=noord(vP.xz)>.5;
       // alleen op asfalt, en hier en daar versleten
       float ver=distance(vP,uOog),slijt=texture(tRuis,vP.xz*.9).r*.6+texture(tRuis,vP.xz*.13).g*.4;
-      float k=smoothstep(.24,.40,slijt)*smoothstep(${VER}.,${VER * 0.6}.,ver)*smoothstep(.74,.80,n?textureLod(tFotoN,foton(vP.xz),0.).a:textureLod(tVlak,b,0.).r);
+      float k=smoothstep(.24,.40,slijt)*smoothstep(${VER}.,${VER * 0.6}.,ver);
+      // in een vak van kernland.js is vooraf gekeken of er een weg ligt
+      #ifndef LAP
+        k*=smoothstep(.74,.80,n?textureLod(tFotoN,foton(vP.xz),0.).a:textureLod(tVlak,b,0.).r);
+      #endif
       float bz=n?1.:textureLod(tZonB,b,0.).r,open=.62+.38*bz;
       // de schaduw van een boom valt ook over de streep, net als op de weg zelf
       bz=nabijschaduw(vP,vec3(0.,1.,0.),bz);
@@ -77,29 +81,34 @@ export class Strepen {
   constructor(M, net) {
     this.g = new T.Group();
     this.stof = (x, z) => M.buiten?.stof(x, z) || 0;
-    this.mat = new T.RawShaderMaterial({
-      glslVersion: T.GLSL3,
-      vertexShader: vert,
-      fragmentShader: frag,
-      uniforms: M.U,
-      transparent: true,
-      depthWrite: false,
-      side: T.DoubleSide,
-      // de alfa van de grond eronder blijft staan, die leest beeld.js
-      blending: T.CustomBlending,
-      blendSrc: T.SrcAlphaFactor,
-      blendDst: T.OneMinusSrcAlphaFactor,
-      blendSrcAlpha: T.ZeroFactor,
-      blendDstAlpha: T.OneFactor,
-    });
+    const mat = (kop) =>
+      new T.RawShaderMaterial({
+        glslVersion: T.GLSL3,
+        vertexShader: vert,
+        fragmentShader: kop + frag,
+        uniforms: M.U,
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        // de alfa van de grond eronder blijft staan, die leest beeld.js
+        blending: T.CustomBlending,
+        blendSrc: T.SrcAlphaFactor,
+        blendDst: T.OneMinusSrcAlphaFactor,
+        blendSrcAlpha: T.ZeroFactor,
+        blendDstAlpha: T.OneFactor,
+      });
+    this.mat = mat('');
+    this.lap = mat('#define LAP\n');
     this.erbij(net, net.wegen);
     M.sc.add(this.g);
   }
-  /** de strepen van deze wegen */
-  erbij(net, wegen) {
+  /** de strepen van deze wegen; mag(x, z) = alleen waar begin en eind op zo'n plek liggen, zie kernland.js */
+  erbij(net, wegen, mag) {
     const vakken = new Map();
     for (const q of wegen)
       for (const s of strepen(net, q, this.stof)) {
+        const [x, z, dx, dz, a] = s;
+        if (mag && !(mag(x + dx * a, z + dz * a) && mag(x - dx * a, z - dz * a))) continue;
         const k = Math.floor(s[0] / VAK) + ',' + Math.floor(s[1] / VAK);
         (vakken.has(k) || vakken.set(k, []), vakken.get(k).push(s));
       }
@@ -119,7 +128,7 @@ export class Strepen {
       }
       const g = new T.BufferGeometry(),
         [i, j] = k.split(',').map(Number),
-        o = new T.Mesh(g, this.mat);
+        o = new T.Mesh(g, mag ? this.lap : this.mat);
       g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 2));
       g.setIndex(I);
       g.boundingSphere = new T.Sphere(new T.Vector3((i + 0.5) * VAK, 0, (j + 0.5) * VAK), VAK * 0.75);
