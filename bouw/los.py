@@ -2,6 +2,7 @@
 
 from blokken import *
 import winkel
+from scipy.spatial import cKDTree
 from straatpunt import S as STRATEN
 
 
@@ -525,20 +526,22 @@ def vierstee(p):
 
 
 HALBRUIN = RB(0.075, 0.050, 0.037)
+HALOKER = {"680065": RB(0.30, 0.205, 0.10)}  # deze hal heeft okergele planken
 
 
 def halbruin(p):
+    hout = HALOKER.get(str(p.id)[-6:], HALBRUIN)
     for g in p.G:
         if g.L < 2:
             continue
         t = ztop(g, 0.3, g.L - 0.3)
         zb = min(t - 0.1, 3.35)
-        bekleed(g, 0, g.L, zb, 99, "rabat", HALBRUIN, 0.10)
+        bekleed(g, 0, g.L, zb, 99, "rabat", hout, 0.10)
         n = max(1, round(g.L / 5.0))
         b = g.L / n
         for i in range(n + 1):
             x = float(np.clip(i * b - 0.09, 0, g.L - 0.18))
-            kist(g, x, x + 0.18, 0.35, zb, 0.14, "verf", V("donkerrood"), 0, "new")
+            kist(g, x, x + 0.18, 0.35, zb, 0.14, "verf", VF(0.075, 0.026, 0.026), 0, "new")
             kist(g, x - 0.06, x + 0.24, 0, 0.35, 0.22, "stuc", (1.1, 1.1, 1.1), 0, "tnew")
         if abs(g.n @ p.front) > 0.6:
             for i in range(n):
@@ -581,7 +584,7 @@ def touten(p):
 
 # fmt: off
 OKER = ("steen_geel", (1.20, 1.10, 0.80))      # de gele steen van het Maertensplein
-HAL = ("steen_oud", (1.15, 0.92, 1.05))        # paarsrood
+HAL = ("steen_licht", (0.82, 0.74, 0.76))      # paarsrood
 HALDAK = ("golfplaat", (0.42, 0.52, 0.44))
 # bijzondere gebouwen: functie, steen, dak (None = zoals op de luchtfoto), bekleding van muren boven lagere daken
 GROOT = {
@@ -671,6 +674,20 @@ for p in PN:
             p.pan, p.pt = pan
 print("losse gebouwen", nl, "bijzonder", sum(p.s == "eigen" for p in PN))
 
+# een stenen schuurtje is van dezelfde steen als de huizen waar het bij hoort
+_huis = [p for p in PN if p.s == "huis" and str(p.m).startswith("steen")]
+_boom = cKDTree([p.c for p in _huis])
+ns = 0
+for p in PN:
+    if p.s == "schuur" and str(p.m).startswith("steen"):
+        for d_, j_ in zip(*_boom.query(p.c, k=8)):
+            q = _huis[j_]
+            if d_ < 34 and q.straat == p.straat and abs(q.jaar - p.jaar) < 12:
+                p.m, p.mt = q.m, tuple(0.95 * float(v) for v in q.mt)
+                ns += 1
+                break
+print("schuurtjes met de steen van het huis", ns)
+
 
 def aanvullen(p):
     """vangnet: geen grote kale stukken aan de voorkant, en altijd een raam beneden"""
@@ -688,6 +705,7 @@ def aanvullen(p):
     sv = "slaap" if sv in ("strook", "klein", "pui3") else sv
     koz = glas[0][7] if glas else p.st.koz
     voor = [h for g in p.G for h in delen(g) if h.n @ p.front > 0.75 and h.L > 1.5 and h.zmax > 2.0]
+    voor = [h for h in voor if tuple(np.round(h.a, 1)) not in getattr(p, "dicht", ())]
     if o.get("kopdicht"):  # een dichte topgevel blijft dicht
         voor = [h for h in voor if h.L < 5 or h.zmax - ztop(h, 0.2, h.L - 0.2) < 1.6]
 
@@ -734,9 +752,11 @@ def aanvullen(p):
                 zet(g, sv, a, b, 3.38, 1.2, 1.6)
     # een muur te smal voor het vorige, maar hoog en boven helemaal dicht: toch een raam, zover mogelijk onder de top
     for g in voor:
-        if len(vrij(g, 2.6, 6.0)) != 1 or g.L < 2.1:
+        if g.L < 2.1:
             continue
         for a, b in vrij(g, 2.6, 6.0):
+            if b - a < g.L - 0.7:  # er zit al een raam in, dit is de muur ernaast
+                continue
             w = min(1.3, b - a)
             s = max(
                 np.arange(a, b - w + 0.01, 0.1), key=lambda s: (round(ztop(g, s, s + w), 1), -abs(s + w / 2 - g.L / 2))

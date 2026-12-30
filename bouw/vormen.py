@@ -24,6 +24,10 @@ from shapely.ops import unary_union
 
 # fmt: off
 VORM = {
+    # ---- Molenweg 2003: topgevel naar de straat, met opzij een lager dak en op de kap een witte dakkapel ----
+    "677710": dict(voor=290, kap=[dict(x=(-4.35, 2.2), d=(-7.7, 3.1), goot=(5.7, 5.6), nok=(8.6, -1.2)), dict(x=(-0.4, 5.1), d=(-0.7, 7.5), goot=(3.0, 3.0), nok=(5.4, 2.4))], bij=[(-4.4, -0.4, 3.1, 5.5, 3.0)]),
+    "677709": dict(voor=290, kap=[dict(x=(-2.5, 4.4), d=(-7.7, 3.0), goot=(5.6, 5.7), nok=(8.6, 0.95), kapel=[(-6.5, 2.2, 6.3, 8.1)]), dict(x=(-5.3, 0.0), d=(-0.7, 7.5), goot=(3.1, 3.0), nok=(5.4, -2.7))], bij=[(0.0, 4.4, 3.0, 6.4, 3.0)]),
+    "677708": dict(voor=290, kap=[dict(x=(-4.3, 2.2), d=(-7.8, 2.9), goot=(5.9, 5.6), nok=(8.7, -1.2)), dict(x=(-0.5, 5.2), d=(-0.7, 7.5), goot=(3.0, 3.1), nok=(5.4, 2.2))], bij=[(-4.4, -0.5, 2.9, 5.6, 3.1)]),
     "662326": dict(voor=289, kap=[dict(x=(-4.5, 4.0), d=(-5.5, 1.7), goot=4.9, nok=7.8, langs=1)], bij=[(-4.5, 5.0, 1.7, 5.5, 3.0)]),
     "660161": dict(voor=8, bij=[(-8.9, 9.6, -16.0, -4.5, 6.2), (-8.9, 9.6, -4.5, 3.5, 3.6), (-8.9, 8.8, 3.5, 17.0, 7.3)]),
     # ---- Tuinlaan: smalle huizen met een mansardekap, en twee dubbele huizen met een breed dak ----

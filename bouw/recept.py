@@ -17,6 +17,7 @@ KL = dict(
     donkerrood=(0.13, 0.018, 0.015),
     grijs=(0.30, 0.31, 0.32),
     lood=(0.048, 0.051, 0.059),
+    staal=(0.022, 0.026, 0.034),
     zink=(0.26, 0.28, 0.30),
     helblauw=(0.035, 0.075, 0.42),
     paars=(0.125, 0.145, 0.30),
@@ -621,7 +622,15 @@ def f_distel(h, o):
     kz = o["koz"]
     if h.t < 3.7 and g.zmax < 4.8:
         if p.gn > 1 and any(q.zmax > 4.8 and q.n @ p.front > 0.75 for q in p.D):
-            return garages(h) if L > 4.4 and p.g % 3 else None  # een garage, of een berging zonder ramen
+            if L > 4.4 and p.g % 3:
+                return garages(h)
+            if o.get("berging") and h.t > 2.25 and L > 2.5:  # een brede deur in elke berging, elk in een eigen kleur
+                kl = o["berging"][p.k % len(o["berging"])]
+                b = min(2.2, L - 0.7)
+                raam(g, "garage_hout", (L - b) / 2, 0.05, b, min(2.1, h.t - 0.2), V(kl), None, 0.02)
+                p.garage = (pt(g, L / 2, 0, 1), g.n, L)
+                return p.__dict__.setdefault("dicht", []).append(tuple(np.round(g.a, 1)))
+            return p.__dict__.setdefault("dicht", []).append(tuple(np.round(g.a, 1)))  # berging zonder ramen
         return laag_deel(h, o["dk"], kz, 0.3)
     if L < 2.0:
         return

@@ -25,7 +25,7 @@ def diep(m):
 def zetstijl(p, o, gr):
     """kleuren kiezen: per blok of per huis"""
     q = dict(o)
-    for k in ("m", "onder", "boven", "dam", "band", "laag"):
+    for k in ("m", "onder", "boven", "dam", "band", "laag", "vak"):
         if isinstance(q.get(k), tuple) and isinstance(q[k][0], str) and q[k][0].startswith("steen"):
             q[k] = diep(q[k])
     rr = p.rr if o.get("per_huis") else gr

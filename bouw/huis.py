@@ -154,6 +154,8 @@ for i in np.where(isw)[0]:
         )
     if kapel:  # dakkapel-voorkant
         p.dakkapel = True
+        if np.array(n[:2]) @ p.front > 0.3:
+            p.voorkapel = True
         h = min(t0, t1) - max(z0, z1) - 0.28
         if h > 0.45:
             nk, bk = p.kraam or (("r2x2", 9) if fa.riet else ("slaap3" if l < 3 else "smalr", 2.3))
@@ -643,10 +645,20 @@ def dakkapel(q, p, f, w, z0, cel, vorm=None, h=1.36):
     return True
 
 
+def mansvoor(p):
+    """er zit aan de straatkant al een dakkapel in het steile deel van een mansardekap"""
+    z = p.o.get("mans")
+    voor = [g for g in p.G if g.n @ p.front > 0.75 and g.L > 2 and is_goot(g)] if z and p.o.get("mk") else []
+    return any(ztop(g, 0.2, g.L - 0.2) > z + 0.9 for g in voor)
+
+
 nk = 0
 for p in PN:
     lijst = (getattr(p, "o", None) or {}).get("kp")
-    if not lijst or p.s != "huis" or getattr(p, "dakkapel", False) and not p.o.get("kpf"):
+    # kp geldt voor de straatkant: staat daar volgens de open data al een dakkapel, dan komt er geen bij
+    if not lijst or p.s != "huis" or getattr(p, "voorkapel", False) and not p.o.get("kpf"):
+        continue
+    if mansvoor(p):
         continue
     c = [
         FA[i]
