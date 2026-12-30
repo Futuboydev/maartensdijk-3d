@@ -1,5 +1,6 @@
 // De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan.
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
+import { PLAATSEN } from './biltgrond.js';
 import { KaartLand } from './kaartland.js';
 import { LAADPLEK, KUILWEG } from './maisplek.js';
 import { getal, t } from './taal.js';
@@ -120,7 +121,35 @@ export class GroteKaart {
     const M = this.wereld(),
       [west, , , noord] = M.I.rand;
     if (!M.opLand(west + a, b - noord, 15)) return;
-    this.ga({ x: west + a, y: noord - b, k: -this.speler().kijk / graad }, metMuis);
+    this.reis({ x: west + a, y: noord - b, k: -this.speler().kijk / graad }, metMuis);
+  }
+  // Bij de twee nieuwe kernen eerst het land en de panden ophalen.
+  // Een tweede keus of sluiten maakt de vorige belofte ongeldig.
+  async reis(p, metMuis) {
+    const keuze = (this.keuze = {}),
+      M = this.wereld();
+    if (PLAATSEN.includes(p) || M.bilt?.grond?.heeft(p.x, -p.y)) {
+      const regel = $('#kaartplek');
+      regel.textContent = t('Laden');
+      const klaar = (await this.zuid) && (await M.bilt.rondom(p.x, -p.y));
+      if (!this.isOpen || this.keuze !== keuze) return;
+      if (!klaar || !M.opLand(p.x, -p.y, 15)) {
+        regel.textContent = t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.');
+        return;
+      }
+    }
+    this.ga(p, metMuis);
+  }
+  async laadZuid() {
+    const M = this.wereld();
+    if (!M.bilt) await M.eerst(PLAATSEN[0].x, -PLAATSEN[0].y);
+    if (!M.bilt || !(await M.bilt.laad())) return false;
+    if (this.isOpen) {
+      (this.land ||= new KaartLand($('#blad'), M)).zetNamen();
+      this.ruimte();
+      this.zet();
+    }
+    return true;
   }
   sluit() {
     this.venster.close();
@@ -151,6 +180,9 @@ export class GroteKaart {
       this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true });
     for (const p of ingangen()) this.speld(p);
     this.speld(FABRIEK);
+    this.keuze = null;
+    this.zuid = this.laadZuid();
+    for (const p of PLAATSEN) this.speld(p);
     $('#spelden').append(
       ...this.stippen().map((p) => {
         const i = document.createElement('i'),
@@ -178,7 +210,7 @@ export class GroteKaart {
     b.className = 'wijzer';
     b.innerHTML = `<span></span><span>${this.afstand(p)}</span>`;
     b.firstChild.textContent = p.naam;
-    b.onclick = (e) => this.ga(p, e.detail > 0);
+    b.onclick = (e) => this.reis(p, e.detail > 0);
     li.append(b);
     $('#plekken').append(li);
     const s = document.createElement('button'),
@@ -196,9 +228,13 @@ export class GroteKaart {
     s.setAttribute('aria-label', p.naam);
     // wat buiten de kaart ligt, staat alleen in de lijst
     s.hidden = this.wereld().buitenRand(p.x, -p.y);
+    if (PLAATSEN.includes(p))
+      this.zuid.then((klaar) => {
+        s.hidden = !klaar;
+      });
     s.onclick = (e) => {
       e.stopPropagation();
-      this.ga(p, e.detail > 0);
+      this.reis(p, e.detail > 0);
     };
     $('#spelden').append(s);
     const op = (a) => {
