@@ -113,6 +113,18 @@ async function proef(vorm) {
     { width } = p.viewportSize();
   assert.ok(vak.x >= 0 && vak.x + vak.width <= width, 'de knoppen passen niet op het scherm');
   assert.equal(await p.textContent('#erfvak button:nth-child(6) b'), 'VGM-kipper');
+  const kaartje = await p.locator('#missie').boundingBox();
+  if (kaartje)
+    assert.ok(
+      vak.y >= kaartje.y + kaartje.height || vak.x >= kaartje.x + kaartje.width || vak.y + vak.height <= kaartje.y,
+      'de knoppen op het erf vallen over het missiekaartje',
+    );
+  assert.ok(
+    await p.evaluate(() =>
+      [...document.querySelectorAll('#erfvak button')].every((k) => k.scrollWidth <= k.clientWidth),
+    ),
+    'er valt een naam van een knop af',
+  );
   assert.ok(await p.evaluate(() => __md.BK.GK.W.zichtbaar && __md.BK.GK.W.vol === 0));
   await foto('begin');
   // elke machine erachter, meteen na elkaar, en er een stuk mee rijden
