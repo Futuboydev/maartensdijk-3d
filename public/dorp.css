@@ -350,3 +350,7 @@
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px);
   }
 }
+/* het uitklapmenu op de telefoon gaat voor de vraag om je telefoon te draaien */
+body:has(#boven.open) #draai {
+  display: none;
+}

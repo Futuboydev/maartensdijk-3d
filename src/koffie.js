@@ -17,7 +17,7 @@ export const MEUBELS = {
 /** jouw stoel en die van de gastheer: diepte en naar rechts */
 export const STOEL = { jij: [3.85, -2.0], gast: [3.85, -0.34] };
 /** plekken op tafel */
-export const TAFEL = { hoog: 0.76, kop: [4.02, -1.3], bord: [3.66, -1.32], kan: [4.38, -1.0] };
+export const TAFEL = { hoog: 0.76, kop: [4.02, -1.3], bord: [3.66, -1.32], kan: [4.55, -1.205] };
 const SCHENK = [4.95, -1.15],
   AANRECHT = [5.45, 0.5],
   DEURMAT = [2.3, 0.75];
@@ -40,12 +40,24 @@ const ROUTE = [
   [0.7, SCHENK, Math.PI, 'bord'],
   [3.4, SCHENK, Math.PI, 'schenkt'],
   [0.7, SCHENK, Math.PI, 'zet'],
-  [1.3, [4.75, -0.34], hoek(-1, 0), 'loop'],
+  // Achter de stoelen langs, ook als er rechts van de gastheer iemand zit.
+  [0.85, [5.01, 0.26], hoek(-1, 0), 'loop'],
+  [0.8, [3.85, 0.26], hoek(0, -1), 'loop'],
   [0.9, STOEL.gast, hoek(0, -1), 'zit'],
 ];
-const HAP = 1.9,
-  zacht = (k) => k * k * (3 - 2 * k),
+export const HAP = 1.9;
+const zacht = (k) => k * k * (3 - 2 * k),
   meng = (a, b, k) => a + (b - a) * k;
+
+// Zowel de eigen speler als de visite gebruikt dezelfde beweging, in seconden.
+export function naarMond(t) {
+  const k = t / HAP;
+  return zacht(Math.max(0, Math.min(1, k < 0.5 ? (k - 0.14) / 0.26 : (0.88 - k) / 0.26)));
+}
+export function pakken(t) {
+  const k = t / HAP;
+  return zacht(Math.max(0, Math.min(1, k / 0.13, (1 - k) / 0.12)));
+}
 
 export class Koffie {
   constructor() {
@@ -166,14 +178,12 @@ export class Koffie {
   /** hoe dicht is het kopje of het vorkje bij je mond, 0 tot 1 */
   get bijMond() {
     if (this.fase !== 'slok' && this.fase !== 'hap') return 0;
-    const k = this.t / HAP;
-    return zacht(Math.max(0, Math.min(1, k < 0.5 ? (k - 0.14) / 0.26 : (0.88 - k) / 0.26)));
+    return naarMond(this.t);
   }
   /** hoe ver is je hand al bij je kopje of vork, 0 tot 1 */
   get hand() {
     if (this.fase !== 'slok' && this.fase !== 'hap') return 0;
-    const k = this.t / HAP;
-    return zacht(Math.max(0, Math.min(1, k / 0.13, (1 - k) / 0.12)));
+    return pakken(this.t);
   }
   /** plek en kijkrichting vlak achter of voor de deur */
   bijDeur(binnen) {
