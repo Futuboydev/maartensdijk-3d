@@ -205,6 +205,7 @@ een geclaimde taak eruit:
   de wisselknop of de controller; in Sandbox zijn alle uitvoeringen vrij. Bestaande missietellers tellen mee. De
   voertuigvariant is ook bij andere spelers zichtbaar.
   Vervolg in `codex/samen-maiskuil-20261230`: zichtbare VGM-kippers van andere spelers, gezamenlijke kuil en vrachtteller in de kamer (`src/samenmais.js`, `src/hooiploeg.js`, `test/samenland.mjs`). De extra trekkerbeloningen en synchronisatie van de hakselaar zelf blijven open.
+
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
   om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een
@@ -482,8 +483,7 @@ een geclaimde taak eruit:
   steen, dakkapellen, ronde kappen, dakvormen, brandweerkazerne, appartementen en hallen. Ook weg: een verzonnen extra raam bij
   377 huizen, de witte band tussen twee kleuren steen en losse bomen die bij de kroon van een straatboom horen. Wat er per
   straat te zien is, staat in [waarnemingen.md](waarnemingen.md). De plekken staan in `test/straatplekken.json`.
-  Wat nog moet: 1. de huizen uit commit `5ddda69` nakijken, die zijn na het bouwen nog niet met het straatbeeld vergeleken;
-  2. `npm test`, `MOB=1 node test/ui.mjs`, `python test/gevels.py`, `node test/driehoeken.mjs`, `voortuin`, `boerderij`,
+  Wat nog moet: 1. de huizen uit commit `5ddda69` nakijken, die zijn na het bouwen nog niet met het straatbeeld vergeleken; 2. `npm test`, `MOB=1 node test/ui.mjs`, `python test/gevels.py`, `node test/driehoeken.mjs`, `voortuin`, `boerderij`,
   `brandweer` en `winkelruit` draaien, dat is sinds deze wijzigingen nog niet gebeurd; 3. de vier plekken van de maatlat
   vergelijken en de driehoeken voor en na in de pull request zetten; 4. de nieuwste `main` ophalen en het dorp opnieuw bouwen.
   Nog niet goed: de smalle dakkapellen op het rieten huis aan de Dorpsweg bij de Bantamlaan. Winkels en het blauwe houten huis
