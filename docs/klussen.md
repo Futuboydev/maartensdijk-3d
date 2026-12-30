@@ -149,9 +149,10 @@ een geclaimde taak eruit:
   melkstal. Je loopt de put in, maakt het uier schoon en hangt het melkstel eraan. Het melkglas loopt vol, en is een kant klaar, dan
   lopen die vier koeien weg en komen de volgende vier. Zestien koeien per ronde, met een snelste tijd. De inrichting is verzonnen.
   Alleen het geluid is nog niet door iemand beluisterd (Claude). Bestanden: `src/stal*.js`, `test/koeienstal.mjs`.
-- `Aan het werk` (Claude, branch `claude/raadhuis`, sinds 27-12-2026) **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Een
-  raadzaal waar je met de hamer slaat en een bruidspaar trouwt. De inrichting en de mensen zijn verzonnen. Bestanden:
-  `src/raadhuis*.js`, `src/app.js`, `test/raadhuis.mjs`.
+- `Afgerond` **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Loop door de groene deur aan de Tolakkerweg de raadzaal
+  in, doe de ambtsketen om en trek aan de bel. Dan trouw jij een bruidspaar: ja-woord, ringen, hamer en akte. Soms rolt er een ring
+  weg. De inrichting en de mensen zijn verzonnen; het geluid is nog niet beluisterd (Claude). Bestanden: `src/raadhuis*.js`,
+  `test/raadhuis.mjs`.
 - `Nieuw` **De grote stal waar je met de trekker doorheen rijdt.** Deel
   van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
   koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
