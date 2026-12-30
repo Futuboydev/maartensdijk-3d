@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
+- `Aan het werk` (Codex, branch `codex/pijplijn-30-december`, sinds 30-12-2026) **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
 
 - `Aan het werk` (Codex, branch `codex/motorfiets-knop`, sinds 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
 
