@@ -4,7 +4,7 @@
 import { CEL } from './land.js';
 import { SOORTEN, keurStand } from './samen.js';
 
-export const WERKTUIGEN = ['maaier', 'hark', 'pers', 'kipper'];
+export const WERKTUIGEN = ['maaier', 'hark', 'pers', 'kipper', 'giertank'];
 const MAAI = 0,
   RAAP = 1,
   VEEG = 2,

@@ -219,6 +219,13 @@ export const LAND = `
     vec2 d=p-uLand.xy;
     return vec2(d.x*uLand.z+d.y*uLand.w,d.x*uLand.w-d.y*uLand.z)*uLandM.xy+.5;
   }
+  uniform vec4 uGier; // het perceel van de giertank ernaast: midden en richting
+  uniform vec2 uGierM; // en zijn halve maten, 0 = uit
+  /** zoveel meter binnen de rand van dat perceel; onder nul ligt het erbuiten */
+  float inperceel(vec2 p){
+    vec2 d=p-uGier.xy,q=uGierM-abs(vec2(d.x*uGier.z+d.y*uGier.w,d.x*uGier.w-d.y*uGier.z));
+    return min(q.x,q.y);
+  }
 `;
 /** beton: de onderkant van een viaduct uit liggers naast elkaar, en vochtstrepen op een muur. Heeft tRuis nodig */
 export const BETON = `

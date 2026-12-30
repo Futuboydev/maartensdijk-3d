@@ -2,6 +2,7 @@
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
 import { PLAATSEN } from './biltgrond.js';
 import { KaartLand } from './kaartland.js';
+import { BAAN, VULPLEK } from './gierland.js';
 import { LAADPLEK, KUILWEG } from './maisplek.js';
 import { getal, t } from './taal.js';
 import { ingangen, FABRIEK } from './ingangen.js';
@@ -173,11 +174,14 @@ export class GroteKaart {
     $('#spelden').innerHTML = '';
     for (const p of this.plekken())
       this.speld(p.naam === 'Het erf' ? { ...p, naam: t('Het erf – VGM-kipper en machines') } : p);
-    for (const [p, naam] of [
+    // recht = met een trekker kom je er ook in deze richting te staan
+    for (const [p, naam, recht] of [
       [LAADPLEK, 'Maïsakker – hakselaar'],
       [KUILWEG, 'Kuilplaat – maïs lossen'],
+      [VULPLEK, 'Mestsilo – giertank vullen', true],
+      [BAAN, 'Perceel – mest uitrijden', true],
     ])
-      this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true });
+      this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true, recht });
     for (const p of ingangen()) this.speld(p);
     this.speld(FABRIEK);
     this.keuze = null;

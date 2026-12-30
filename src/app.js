@@ -240,7 +240,7 @@ function spring(p, vlot) {
   setTimeout(
     () => {
       kerkUit();
-      if (R?.v) R.breng(p.x, -p.y);
+      if (R?.v) R.breng(p.x, -p.y, p.recht ? -p.k * graad : undefined);
       else {
         const w = M.dek?.wegplek(p.x, -p.y, undefined, -p.k * graad);
         if (w && M.buitenRand(p.x, -p.y)) S.zet(...w);

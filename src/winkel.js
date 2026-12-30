@@ -11,6 +11,7 @@ const namen = {
   maaier: () => t('Maai 1.000 m² gras'),
   hark: () => t('Hark 1.000 m² gras'),
   pers: () => t('Pers 4 balen'),
+  giertank: () => t('Bemest 1.000 m² gras'),
 };
 
 export class Winkel {

@@ -488,6 +488,14 @@ const grasVert =
           }
         }
       }
+      // het perceel van de giertank is pas gemaaid: tussen kort gras zie je de sleuven
+      if(g==4.&&inperceel(b)>.5*r){
+        op=.05;
+        cel=0.;
+        w0=.8;
+        h0=.07;
+        tint=vec3(1.75,1.42,1.05);
+      }
       // bloemen zijn er in de lente en de zomer
       if(uJaar.y+uJaar.z>.5)cel=cel==3.?1.:cel==2.||cel>9.5?0.:cel;
       h0*=1.-.6*uJaar.z;

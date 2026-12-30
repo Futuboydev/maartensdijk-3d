@@ -159,6 +159,60 @@ export const EN = {
   'Rijd naast de hakselaar, in dezelfde richting': 'Drive alongside the harvester in the same direction',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
   'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
+  // giertank
+  Giertank: 'Slurry tanker',
+  Tank: 'Tank',
+  'Mestsilo – giertank vullen': 'Slurry store – fill the tanker',
+  'Perceel – mest uitrijden': 'Field – spread slurry',
+  'Bemest 1.000 m² gras': 'Inject slurry into 1,000 m² of grass',
+  'Vullen of bemesten': 'Fill or inject',
+  'vullen of bemesten': 'fill or inject slurry',
+  'giertank afkoppelen': 'unhitch the slurry tanker',
+  'De giertank staat los. Nog een keer koppelt hij aan.':
+    'The slurry tanker is unhitched. Press again to hitch it back on.',
+  'De bemester kan hier niet uitklappen. Rijd een stukje verder het gras op.':
+    'The injector cannot fold out here. Drive a little further onto the grass.',
+  'De bemester klapt in. Druk daarna nog een keer.': 'The injector is folding up. Then press again.',
+  'De zuigslang zit nog aan de tank. Wacht even.': 'The suction hose is still on the tank. Wait a moment.',
+  'De tank is leeg. Vul hem bij de mestsilo op de kaart.': 'The tank is empty. Fill it at the slurry store on the map.',
+  'De tank is leeg. Haal een nieuwe lading bij de mestsilo.':
+    'The tank is empty. Fetch a new load from the slurry store.',
+  'De tank is vol. Rijd naar het bruine perceel op de kaart.': 'The tank is full. Drive to the brown field on the map.',
+  'Het vullen is gestopt. Blijf stilstaan bij de standpijp.': 'Filling has stopped. Stay still next to the standpipe.',
+  'Rijd iets dichter naar de standpijp bij de mestsilo.': 'Drive a little closer to the standpipe at the slurry store.',
+  'De bemester moet eerst omhoog.': 'Raise the injector first.',
+  'Hier mag geen mest in de grond. Het perceel staat bruin op de kaart.':
+    'No slurry is allowed here. The field is brown on the map.',
+  'Einde van het perceel: de bemester gaat omhoog. Keer om en laat hem weer zakken.':
+    'End of the field: the injector goes up. Turn around and lower it again.',
+  'Mest uitrijden mag alleen in de lente en de zomer. Kies een ander seizoen bij Instellingen.':
+    'Slurry may only be spread in spring and summer. Choose another season under Settings.',
+  'De grond is te nat om te bemesten. Wacht tot het droog is.':
+    'The ground is too wet for slurry. Wait until it is dry.',
+  'Hier is geen plek voor de giertank. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the slurry tanker here. Drive to a straight piece of road or into the field.',
+  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en tik op de knop met de tank.':
+    'Fill the tank at the slurry store, the brown dot on the map. Stop and tap the tank button.',
+  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op RB.':
+    'Fill the tank at the slurry store, the brown dot on the map. Stop and press RB.',
+  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op E.':
+    'Fill the tank at the slurry store, the brown dot on the map. Stop and press E.',
+  'Er zit nog mest in de tank. Rijd naar het bruine perceel op de kaart.':
+    'There is still slurry in the tank. Drive to the brown field on the map.',
+  'Het hele perceel is bemest. Goed gewerkt!': 'The whole field has been done. Well done!',
+  'Bemest: {0}% · {1}': 'Done: {0}% · {1}',
+  'Slang aankoppelen…': 'Connecting the hose…',
+  'Tank vullen…': 'Filling the tank…',
+  'De bemester zakt…': 'The injector is lowering…',
+  'Mest gaat de grond in': 'Slurry is going into the ground',
+  'Rijd rustig vooruit': 'Drive forward slowly',
+  'Zet de trekker stil': 'Stop the tractor',
+  'Vul met E / RB of de knop': 'Fill with E / RB or the button',
+  'Mestsilo: {0} m · volg de kaart': 'Slurry store: {0} m · follow the map',
+  'Wacht tot het droog is': 'Wait until it is dry',
+  'Wacht op de lente of de zomer': 'Wait for spring or summer',
+  'Laat zakken met E / RB of de knop': 'Lower with E / RB or the button',
+  'Perceel: {0} m · volg de kaart': 'Field: {0} m · follow the map',
 
   'Tijd van de dag': 'Time of day',
   Ochtend: 'Morning',
