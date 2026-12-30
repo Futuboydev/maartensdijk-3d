@@ -1,6 +1,7 @@
 """Kiest per huis materialen en ramen, en zet alles om in vlakken."""
 
 from gebouw import *
+import kernvorm
 from tabel_groot import SOORT
 
 BK = Bak()
@@ -22,6 +23,8 @@ IND = unie([geo(x[1], x[2]) for x in D["top"]["functioneel_gebied_vlak"] if x[0]
 
 
 def soort(p):
+    if KERN:
+        return kernvorm.soort(p, top)
     if p.id in nagekeken.SOORT:
         return nagekeken.SOORT[p.id]
     if str(p.id)[-6:] in SOORT:

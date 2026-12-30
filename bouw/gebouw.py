@@ -37,6 +37,8 @@ def extra():
         .buffer(-0.45, join_style=2)
         .buffer(0.45, join_style=2)
     )
+    if KERN:
+        g = g.intersection(kernbron.land().buffer(-3)) if KERN != "rading" else Polygon()
     n = 0
     for q in parts(g, 11):
         r = q.minimum_rotated_rectangle
@@ -65,7 +67,7 @@ def extra():
             BAD.append((Polygon(c), anders.BADEN[bad]))
             continue
         p = Pand()
-        p.id = "x%d" % (n - 1)
+        p.id = ("kx%d" if KERN else "x%d") % (n - 1)
         p.jaar = 1975 if q.area < 60 else 2005
         p.dak = "slanted"
         A, B_, C, D_ = c

@@ -6,8 +6,13 @@ from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box
 from shapely.ops import unary_union
 from shapely import make_valid, STRtree
 
-B = WERK + "/"
-D = json.load(gzip.open(BRON + "/open_data.json.gz", "rt"))
+# een van de andere dorpen (zie kernen.py) in plaats van Maartensdijk
+KERN = os.environ.get("KERN", "")
+if KERN:
+    import kernbron
+    import kernfoto
+B = WERK + "/" + (KERN + "_" if KERN else "")
+D = kernbron.dorp(KERN) if KERN else json.load(gzip.open(BRON + "/open_data.json.gz", "rt"))
 LAG = json.load(open(BRON + "/lagen.json"))
 LI = {l["naam"]: i for i, l in enumerate(LAG)}
 LAAGPLEK = {i: l["plek"] for i, l in enumerate(LAG) if "plek" in l}
@@ -23,7 +28,7 @@ RAAM.update(
 )
 RAAM.update(tee=(RUIT + 29, 0), dtee=(RUIT + 61, 0))  # boven twee ruiten, onder een
 # 2048 m breed: de lichtkaart is dan precies 4096 punten, meer kan niet op elke telefoon
-X0, Y0, X1, Y1 = -1378.0, -920.0, 670.0, 360.0
+X0, Y0, X1, Y1 = kernbron.KERNEN[KERN] if KERN else (-1378.0, -920.0, 670.0, 360.0)
 RUIM = 150  # meter: zo ver loopt een erf op de rand nog door; zover leest erffoto.py en rekent bodem.py
 
 
@@ -94,15 +99,17 @@ def dist(m, res=RES):
 
 # luchtfoto: uitsneden van 660x495 m, de westelijke rij (w) komt van uitbreiden.py
 _L = {}
-for j, y in enumerate((462440, 462870, 463300)):
+for j, y in enumerate((462440, 462870, 463300) if not KERN else ()):
     _L[("w", j)] = (139280 - 141150.0, y - 463360.0, cv2.imread(BRON + "/lucht" + f"/w_{j}.jpg")[..., ::-1])
-for i, x in enumerate((139930, 140560, 141190)):
+for i, x in enumerate((139930, 140560, 141190) if not KERN else ()):
     for j, y in enumerate((462440, 462870, 463300)):
         _L[(i, j)] = (x - 141150.0, y - 463360.0, cv2.imread(BRON + "/lucht" + f"/{i}_{j}.jpg")[..., ::-1])
 
 
 def lucht(x, y):
     """kleur (0..1) uit de luchtfoto op punten"""
+    if KERN:
+        return kernfoto.kleur(x, y)
     x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))
     out = np.full((len(x), 3), 0.4)
     for a, b, im in _L.values():

@@ -274,7 +274,12 @@ for p in PN:
     if s in ("659459", "659461", "659462"):
         p.pan, p.pt = "pan_oranje", (1.12, 0.98, 0.95) if s != "659462" else (0.72, 0.66, 0.72)
         p.st.goot = (0.30, 0.13, 0.09)  # geen witte lijst door de trapgevel
-boerderij.kleed(PN)
+if KERN:
+    import kernstijl
+
+    kernstijl.kleed(PN)
+else:
+    boerderij.kleed(PN)
 _gv = gevel.gevelvul
 
 

@@ -36,6 +36,8 @@ with open(os.path.join(BRON, "zonnepanelen.json"), encoding="utf-8") as f:
     for k_, z_ in json.load(f).items():
         d_ = DAKEN.setdefault(k_, {})
         d_["zon"] = d_.get("zon", []) + z_
+if KERN:  # daar kiest kernstijl.py de kleur van het dak
+    DAKEN = {}
 anders = 0
 ROOD = {}  # een rij heeft meestal een soort pannen: de middelste waarde van de rij telt, dat vangt schaduw en bomen op
 for ps in gp.values():
@@ -702,7 +704,10 @@ print(
 )
 if __name__ == "__main__":
     os.makedirs(B + "dorp", exist_ok=True)
-    BK.schrijf(B + "dorp")
-import d1 as DEEL1
+    info = BK.schrijf(B + "dorp")
+    if KERN:
+        json.dump(info, open(B + "dorp/blokken.json", "w"))
+if not KERN:
+    import d1 as DEEL1
 
-DEEL1.huizen(globals())
+    DEEL1.huizen(globals())
