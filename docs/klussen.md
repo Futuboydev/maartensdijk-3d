@@ -624,7 +624,10 @@ opzoeken, dan bouwen.
   Bestanden: `src/samenhaksel.js`, `src/mais*.js`, `src/oogster.js`, `test/samenhaksel.mjs`, en een paar regels in
   `src/samen.js`, `src/samenspel.js`, `src/gasten.js` en `src/hooiploeg.js`.
 - `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
-- `Nieuw` **Een serieuze kuilplaat.** Met betonnen wanden, voor maïs en voor gras. De kuil groeit met elke vracht.
+- `Aan het werk` (Claude voor Wim, branch `claude/kuilplaat`, sinds 31-12-2026) **Een serieuze kuilplaat.** Met betonnen wanden,
+  voor maïs en voor gras. De kuil groeit met elke vracht en je rijdt eroverheen. De maïsklus, de hakselaar en de gedeelde kuil in
+  een kamer blijven werken zoals ze doen. Bestanden: `src/kuil*.js`, `test/kuil.mjs`, en een paar regels in `src/maisplek.js`,
+  `src/maisbeeld.js`, `src/maiskipper.js`, `src/kipper.js` en `src/bijrijder.js`.
 
 **Stap 2: de boerderijen**
 
