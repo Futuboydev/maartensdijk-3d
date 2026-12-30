@@ -17,10 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Afgerond` (Claude, 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Naast Auto staat een
-  aparte knop voor de motorfiets, op het startscherm, in de voertuigbalk en in het menu op de telefoon. Ook de vrachtwagen heeft
-  er nu een. Het rijgedrag en de regels van de Sandbox en de winkel zijn hetzelfde gebleven. Bestanden: `public/index.html` en
-  `src/app.js`. Test: `test/ui.mjs` en `test/dorpsleven.mjs`.
+- `Aan het werk` (Codex, branch `codex/motorfiets-knop`, sinds 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
 
 - `Afgerond` (Codex, 30-12-2026) **Gemeente De Bilt. Deel De Bilt en Bilthoven.** Nieuwe kaartdelen blijven voortaan binnen
   GM0310. Geen uitbreiding richting Hilversum. De twee zuidelijke woonplaatsen hebben terrein, straten, water, bos en
@@ -34,7 +31,8 @@ een geclaimde taak eruit:
   kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
   komt in eigen bestanden, zodat De Bilt en Bilthoven er ook in passen.
 
-- `Aan het werk` (Codex, branch `codex/koffievisite`, sinds 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Houd voor iedere medespeler een eigen plek aan tafel als anderen komen of gaan. Laat kopje, gebak en vork meebewegen bij een slok of hap. Alleen het koffiehuis en de koffieproef.
+- `Afgerond` (Codex, 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Wie blijft zitten, houdt zijn plek als iemand anders opstaat. Iedere gast heeft een eigen kopje, schoteltje, vork en drie stukjes gebak. De gastheer loopt achter de stoelen langs.
+  Bestanden: `src/koffievisite.js`, `src/koffiebeeld.js`, `src/koffie.js`, `src/koffiekamer.js` en `src/koffiehuis.js`. De browserproef in `test/koffie.mjs` controleert vijf gasten, wisseling van spelers en de beweging van de handen op computer en telefoon.
 
 - `Afgerond` (Codex, 29-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
   scores in het gewone spel. Dit vervangt het eerdere verzoek om het geldsysteem te verwijderen. Kies op het startscherm
@@ -67,8 +65,9 @@ een geclaimde taak eruit:
   steeds wat je nu moet doen, welke kant op en hoe ver. Bestanden: `src/missies.js` en `src/missiewerk.js`. Test: `test/taken.mjs`.
 - `Afgerond` (Claude, 30-12-2026) **Een balk met icoontjes.** Wens van Leendert (30-12-2026). Op de computer staan de missies, Munda,
   de voertuigshop, werken, racen, ringen, voetbal, de trein, de gebouwen en de rondleiding met icoon en naam in een vaste balk.
-  Op de telefoon zitten ze samen met de andere knoppen achter Menu. Bestanden: `src/taakbalk.js`, `public/index.html`,
-  `public/stijl.css` en `public/dorp.css`. Test: `test/taken.mjs`.
+  Op de telefoon zitten ze samen met de andere knoppen achter Menu. De auto, motorfiets en vrachtwagen hebben elk een eigen knop;
+  die van de motorfiets heeft dezelfde naam als in #424 van Codex (`#k_motorfiets` en `#b_motorfiets`), dus daar is alleen nog de
+  test van over. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css` en `public/dorp.css`. Test: `test/taken.mjs`.
 - `Aan het werk` (Claude, branch `claude/vloeiend`, sinds 30-12-2026) **Minder haperen tijdens het spelen (hoogste prioriteit).** Wens van Leendert (30-12-2026). Meten waar de
   tijd blijft, sneller naar een lagere beeldkwaliteit als een apparaat het niet haalt, en minder werk per beeld. Bestanden:
   `src/soepel.js`, `src/app.js`, `src/motor.js` en wat de meting aanwijst.
