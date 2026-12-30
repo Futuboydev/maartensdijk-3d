@@ -649,7 +649,10 @@ opzoeken, dan bouwen.
   buurt en betaald krijgen per klus: maaien, harken, persen, ploegen, zaaien, bemesten en voeren. De machines en hun klussen
   zelf veranderen niet. Bestanden: `src/loonwerk.js`, `src/loonklus.js`, `test/loonwerk.mjs`, en een paar regels in
   `src/app.js`, `src/progressie.js` en `public/stijl.css`.
-- `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
+- `Aan het werk` (Claude voor Wim, branch `claude/vierwieler`, sinds 31-12-2026) **Rijden met een Claas Xerion.** Een grote trekker
+  met vier even grote wielen en vierwielbesturing. Zonder merk en logo, zoals AGENTS.md vraagt. Je speelt hem vrij met loonwerk.
+  Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`, en een paar regels in `src/boer.js`,
+  `src/auto.js`, `src/trekkerkeuze.js` en `src/progressie.js`.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
