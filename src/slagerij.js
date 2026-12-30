@@ -3,7 +3,7 @@
 
 const n = Math.hypot(0.36119, 0.93254);
 /** midden van de voordeur, en de richting recht naar binnen (X en Z van three.js) */
-export const DEUR = { x: -1129.672, z: -428.171, u: [0.36119 / n, -0.93254 / n] };
+export const DEUR = { x: -1129.73, z: -428.022, u: [0.36119 / n, -0.93254 / n] };
 /** kijkrichting recht naar binnen */
 export const KIJK = Math.atan2(-DEUR.u[0], -DEUR.u[1]);
 
@@ -516,12 +516,12 @@ export class Slagerij {
 const STOEP = [
   [-1.55, 0.55, 0.4, 0.4],
   [1.55, 0.55, 0.4, 0.4],
-  [3.98, 0.55, 0.12, 0.12],
-  [9.6, 0.55, 0.12, 0.12],
-  [11.2, 0.76, 0.62, 0.42],
-  [12.8, 0.76, 0.62, 0.42],
-  [17.95, 1, 1.1, 0.4],
-  [27.72, 0.55, 1.2, 0.24],
+  [4.08, 0.83, 0.12, 0.12],
+  [9.6, 0.83, 0.12, 0.12],
+  [11.2, 0.84, 0.62, 0.42],
+  [12.8, 0.84, 0.62, 0.42],
+  [17.95, 1.04, 1.1, 0.4],
+  [27.72, 0.54, 1.2, 0.24],
 ];
 /** loop je buiten ergens tegenaan */
 export function stoepVast(x, z, hoog = 0) {
