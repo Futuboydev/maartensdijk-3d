@@ -810,6 +810,9 @@ een geclaimde taak eruit:
   `buiten_kaart.webp`, `buiten_zon.webp` en `omg_bomen.bin`.
 - `Afgerond` **De test van het verkeer buiten het dorp viel soms om door toeval.** (Claude). Hij wacht nu tot de auto bij je
   stilstaat, ook als die onderweg eerst voor ander verkeer moest wachten. Bestanden: `test/meer.mjs`.
+- `Afgerond` (Claude, branch `claude/kaarttest`, 30-12-2026) **Kaarttest bij met De Bilt en Bilthoven.** `test/meer.mjs` wachtte op precies
+  twee kaartvlakken buiten het dorp. Sinds De Bilt en Bilthoven zijn het er drie, dus de test liep vast en `npm test` stopte daar.
+  Hij kijkt nu of het vlak van het noorden er is. Aan het spel zelf is niets veranderd. Bestanden: `test/meer.mjs`.
 - `Afgerond` (Claude) **De test van de sprong valt niet meer om op een drukke computer.** Het spel wacht hooguit negen seconden
   op een stuk dorp. In de test mag dat nu langer duren, zodat alleen de volgorde telt. En elke test wacht nu tot twee minuten op
   een knop, want zonder videokaart staat de pagina bij de start zo'n twintig seconden stil. Bestanden: `test/sprong.mjs`,
