@@ -213,6 +213,10 @@ export class Progressie {
   voer(sterren) {
     return this.beloon(sterren * STER, 'voeren');
   }
+  /** een klus voor een andere boer, zie loonwerk.js */
+  loonwerk(geld) {
+    return this.beloon(geld, 'loonwerk');
+  }
   beloon(geld, eerste) {
     if (eerste && !this.voltooid(eerste)) {
       this.staat.missies[eerste] = { beloning: EERSTE, op: Date.now() };

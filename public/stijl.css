@@ -628,6 +628,12 @@ a.kaal {
   box-shadow: 0 5px 16px #0c1f2e40;
   max-width: calc(100vw - 20px);
 }
+/* het kaartje van een missie staat links bovenaan: op een laptop komen de machines daar dan onder */
+@media (min-width: 561px) and (max-width: 1420px) and (min-height: 561px) {
+  body:has(#missie:not([hidden])) #erfvak {
+    top: calc(max(16px, env(safe-area-inset-top)) + 202px);
+  }
+}
 #erfvak[hidden] {
   display: none;
 }
@@ -2089,11 +2095,12 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
     padding: 7px 2px 5px 9px;
   }
 }
-/* het venster met alle missies */
-#missies {
+/* het venster met alle missies, en dat met loonwerk */
+:is(#missies, #loonwerk) {
   width: min(720px, calc(100vw - 20px));
 }
 #missies .inhoud,
+#loonwerk .inhoud,
 .missielijst {
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
@@ -2168,6 +2175,11 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
   background: #075940;
   color: var(--wit);
   font-weight: 700;
+}
+.missielijst button.licht {
+  background: none;
+  color: #075940;
+  box-shadow: inset 0 0 0 1px #9db9b2;
 }
 .missielijst button:disabled {
   background: none;

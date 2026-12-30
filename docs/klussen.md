@@ -642,7 +642,12 @@ opzoeken, dan bouwen.
   aan, til hem op en leg hem op een andere plek of op een stapel. Hij werkt met de losse balen die er al liggen. De balenmissies van Codex,
   het voeren en het ploegen veranderen niet. Bestanden: `bouw/voorlader.py`, `src/voorlader.js`, `src/laadklus.js`,
   `test/voorlader.mjs`, en een paar regels in `src/boer.js`, `src/balen.js`, `src/balenklus.js`, `src/erf.js` en `src/erfklus.js`.
-- `Nieuw` **Loonwerk.** Klussen aannemen bij boeren in de buurt en betaald krijgen per klus.
+- `Afgerond` **Loonwerk.** Bij Missies kies je Loonwerk: drie boeren vragen om hulp met maaien, harken, persen, balen halen, gras
+  kiepen, maïs rijden, bemesten, voeren, ploegen, eggen of zaaien. Je wordt met de goede machine naar het werk gebracht en krijgt
+  één tot drie sterren en geld. Met meer sterren gaat je tarief omhoog. Er staat alleen werk op de lijst dat er nu ook ligt
+  (Claude voor Wim). De boeren zijn verzonnen en hebben geen naam. Het werk is op de landen die er al zijn; eigen land per boer is
+  een vervolg. Koeien voeren en ploegen staan nu ook tussen de missies. Bestanden: `src/loonwerk.js`, `src/loonklus.js`,
+  `src/missies.js`, `src/missiewerk.js`, `test/loonwerk.mjs`.
 - `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.

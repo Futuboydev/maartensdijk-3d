@@ -51,7 +51,7 @@ const ZIN = {
   rijp: ['De maïs op de akker is rijp.', 5000],
   oogst: ['De loonwerker heeft je maïs gehakseld. De akker kan weer geploegd worden.', 7000],
 };
-const NODIG = ['ploeg', 'kopeg', 'zaaier'];
+export const NODIG = ['ploeg', 'kopeg', 'zaaier'];
 const TEKEN =
   '<path d="M3 6h13M16 6l3 3M6 6v5c0 3 2 4 5 5M12 6v4c0 3 2 4 5 5M3 20c2-1.500 4-1.500 6 0s4 1.500 6 0 4-1.500 6 0"/>';
 

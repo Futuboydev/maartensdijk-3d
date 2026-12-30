@@ -229,6 +229,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `akker*.js`                 | De akker: ploegen, eggen, zaaien, groeien en bewaren, het beeld, de plek en de klus                                |
 | `ploegtuig.js`              | Ploeg, rotorkopeg en zaaier in de hef van de trekker                                                               |
 | `aanhaak.js`                | Een klus met een eigen machine laten meedoen met de toetsen van balenklus.js                                       |
+| `loon*.js`                  | Loonwerk: klussen van andere boeren, met sterren en een tarief                                                     |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |

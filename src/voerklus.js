@@ -68,6 +68,7 @@ export class Voerklus extends Maaiklus {
     this.missie.setAttribute('aria-live', 'polite');
     this.vak.append(this.missie);
     this.voer = new Voerwerk();
+    this.rondes = 0; // zo vaak gevoerd, sinds je binnenkwam
   }
   async laad() {
     const { M } = this,
@@ -147,6 +148,7 @@ export class Voerklus extends Maaiklus {
       gelegd = w.gelegd,
       uitslag = w.klaar();
     if (!uitslag) return this.zeg(gelegd ? 'weinig' : 'leeg');
+    this.rondes++;
     const [sterren, klopt, gemengd, verdeeld] = uitslag,
       geld = this.verdien?.(sterren) || 0,
       tip = !klopt

@@ -72,7 +72,8 @@ import { SamenScherm } from './samenscherm.js';
 import { Robots } from './robots.js';
 import { Saldobalk } from './saldobalk.js';
 import { Taakbalk } from './taakbalk.js';
-import { Missies } from './missies.js';
+import { Loonklus } from './loonklus.js';
+import { Missies, svg as missieTeken } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
 import { geheugen, Regelaar } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
@@ -109,6 +110,7 @@ let M,
   BK, // balen halen met de trekker
   VK, // koeien voeren met de mengwagen
   AK, // ploegen, eggen en zaaien
+  LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
   winkel, // geld, missies en eigen voertuigen
@@ -2527,6 +2529,7 @@ function lus(nu) {
   BK.beweeg(dt);
   VK.bij(BK);
   AK.bij(BK);
+  LK?.tik(dt);
   GS.tik(dt);
   balenGeld();
   if (!sandbox && nu > mt && BK.EK.klaar) PR?.erf(BK.EK.E.gedaan);
@@ -3019,6 +3022,10 @@ async function robotsAan() {
       ringen: ringspel,
       trein: () => machinist()?.kiezen(),
       munda: () => MU?.toon(),
+      VK,
+      AK,
+      loonwerk: () => LK.menu(),
+      LK: () => LK,
     });
     MI = new Missies({
       kas: PR,
@@ -3032,6 +3039,20 @@ async function robotsAan() {
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },
       hier: () => ({ x: R.v?.x ?? S.x, z: R.v?.z ?? S.z, kijk: R.v ? M.kijk : S.kijk }),
+    });
+    LK = new Loonklus({
+      M,
+      BK,
+      VK,
+      AK,
+      PR,
+      bewaar,
+      melding,
+      open: openVenster,
+      beeld: (soort) => missieTeken(['ploeg', 'kopeg', 'zaaier'].includes(soort) ? 'akker' : soort),
+      volg: () => MI.volg('loonwerk'),
+      begin: (soort) => werk.begin(soort).catch((e) => console.error(e)),
+      stap: (soort) => werk.stap(soort),
     });
     TB = new Taakbalk({
       doe: {
@@ -3268,6 +3289,9 @@ async function robotsAan() {
       },
       get AK() {
         return AK;
+      },
+      get LK() {
+        return LK;
       },
       GS,
       TS,
