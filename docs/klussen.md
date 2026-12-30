@@ -624,19 +624,26 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Een groot maïsland.** 18 bij 75 meter achter het hooiland, goed voor vijf volle kippers.
   Wat gehakseld is blijft weg tot de hele akker klaar is. In het echt is dit stuk grasland. Bestanden: `src/maisplek.js`,
   `src/maisveld.js`, `src/maisbeeld.js`.
-- `Nieuw` **Samen hakselen.** In een kamer rijdt de een de hakselaar en de ander de kipper, met maïs en met gras. Bouwt voort op
-  het samen lossen in #427.
+- `Aan het werk` (Claude voor Wim, branch `claude/samen-hakselen`, sinds 31-12-2026) **Samen hakselen.** In een kamer rijdt de een
+  de hakselaar en de ander de kipper, eerst met maïs. Gras volgt bij de grasbek. Bouwt voort op het samen lossen in #427.
+  Bestanden: `src/samenhaksel.js`, `src/mais*.js`, `src/oogster.js`, `test/samenhaksel.mjs`, en een paar regels in
+  `src/samen.js`, `src/samenspel.js`, `src/gasten.js` en `src/hooiploeg.js`.
 - `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
-- `Nieuw` **Een serieuze kuilplaat.** Met betonnen wanden, voor maïs en voor gras. De kuil groeit met elke vracht.
+- `Aan het werk` (Claude voor Wim, branch `claude/kuilplaat`, sinds 31-12-2026) **Een serieuze kuilplaat.** Met betonnen wanden,
+  voor maïs en voor gras. De kuil groeit met elke vracht en je rijdt eroverheen. De maïsklus, de hakselaar en de gedeelde kuil in
+  een kamer blijven werken zoals ze doen. Bestanden: `src/kuil*.js`, `test/kuil.mjs`, en een paar regels in `src/maisplek.js`,
+  `src/maisbeeld.js`, `src/maiskipper.js`, `src/kipper.js` en `src/bijrijder.js`.
 
 **Stap 2: de boerderijen**
 
 - `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
   Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
-- `Aan het werk` (Claude voor Wim, branch `claude/balen-boerderijen`, sinds 31-12-2026) **Balen inleveren bij elke boerderij.** Elke
-  boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
-  schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
-  `test/baalplek.mjs`, en een paar regels in `src/balen.js`, `src/balenklus.js` en `src/progressie.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Balen inleveren bij elke boerderij.** Twaalf boerderijen hebben nu een betonnen
+  vloer met stapelblokken en een groen bord met een baal. Rijd er met de balenwagen achteruit op en kiep, of leg de baal neer met
+  de voorlader. Je krijgt per baal betaald, verder weg is meer, en de eerste keer bij een boerderij krijg je € 150 extra. De
+  boerderijen staan als huisje op de minikaart. De balenmissie van de groene schuur is gebleven. Niet op een echte telefoon
+  geprobeerd. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`, `src/balen.js`, `src/balenklus.js`, `src/erfvloer.js`,
+  `test/baalplek.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/voeren`, sinds 30-12-2026) **Koeien voeren met een mengwagen.** Laad maïs en gras
   uit de kuil, meng het en rijd voer voor het voerhek. Komt op het vrije oostelijke deel van het erf, met eigen kuilen en een
   voerhek buiten; de maïskuil van de hakselaar, de giertank en de grote stal blijven ongemoeid. Bestanden: `bouw/mengwagen.py`,

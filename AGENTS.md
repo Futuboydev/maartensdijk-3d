@@ -244,6 +244,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                                            |
 | `hooi.js`                   | Het beeld en de kleur van hooi en stro, voor de balen en de grote stal                                             |
 | `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart                                 |
+| `baalplek.js`               | De twaalf boerderijen waar je balen inlevert, wat ligt er op de vloer en wat levert het op; weet niets van beeld   |
+| `baalplekbeeld.js`          | De betonvloer, de stapelblokken en het bord bij die boerderijen                                                    |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp                                    |
 | `snelweg.js`                | Verkeer op de A27, dat remt voor wie er rijdt, en het geluidsscherm                                                |
 | `snelwegverkeer.js`         | Rijgedrag op de A27: afstand houden, inhalen en afslaan; weet niets van beeld                                      |
@@ -453,6 +455,8 @@ Een huis aanpassen gaat zo:
   alleen het rekenwerk. Met `beeld` erachter komen er beelden in `werk/gier_*.jpg`.
 - `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
   Met `beeld` erachter komen er beelden in `werk/voorlader_*.jpg`.
+- `node test/baalplek.mjs` kiept bij elke boerderij een volle wagen balen en kijkt of je precies een keer geld krijgt. `REKEN=1`
+  doet alleen het rekenwerk, `MOB=1` alleen de telefoon. Met `beeld` erachter komen er beelden in `werk/baalplek_*.jpg`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.

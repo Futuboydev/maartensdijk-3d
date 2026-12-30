@@ -5,6 +5,7 @@ import { Leven } from '../src/leven.js';
 import { Voetbal } from '../src/voetbal.js';
 import { Wedstrijd } from '../src/wedstrijd.js';
 import { Spelers } from '../src/spelers.js';
+import { Baalplekbeeld } from '../src/baalplekbeeld.js';
 import { Balen } from '../src/balen.js';
 import { Dorpswegje } from '../src/dorpswegje.js';
 import { Grotestalbezoek } from '../src/grotestalbezoek.js';
@@ -104,6 +105,7 @@ window.instap = async (soort, x, z, kijk) => {
 window.haalLeven = async () => {
   window.V = await new Leven(M).laad();
   V.tik(0.01);
+  new Baalplekbeeld(M);
 };
 const jij = () => {
   const v = window.R?.v;

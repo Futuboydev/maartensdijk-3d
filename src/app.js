@@ -163,6 +163,7 @@ function maat() {
 }
 /** telt de balen die je thuisbracht, en betaalt */
 function balenGeld() {
+  BK?.betaal(sandbox ? null : PR);
   if (sandbox) return;
   const u = PR?.balen(BK?.B?.gebracht || 0);
   if (!u) return;
