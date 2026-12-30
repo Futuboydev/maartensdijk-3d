@@ -62,7 +62,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('HULP.samen = [', '\n];');
     lijst('const TOETSEN = [', '\n];');
   }
-  if (f === 'balenklus.js' || f === 'maaiklus.js' || f === 'harkklus.js' || f === 'persklus.js') {
+  if (['balenklus.js', 'maaiklus.js', 'harkklus.js', 'persklus.js', 'gierklus.js'].includes(f)) {
     lijst('const HULP = {', '\n};');
     lijst('const ZIN = {', '\n};');
     for (const m of s.matchAll(/(?:knop|eenheid): '([^']+)'/g)) bij(m[1], f);
@@ -79,6 +79,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
   if (f === 'racebaan.js' || f === 'luchtrace.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'orgel.js') for (const m of s.slice(s.indexOf('WIJSJES')).matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'trailer.js') for (const m of s.matchAll(/onder: '([^']+)'/g)) bij(m[1], f);
+  if (f === 'trekkerkeuze.js') lijst('export const TREKKERNAMEN = {', '\n};');
   if (f === 'rit.js') lijst('export const CAMERA = {', '\n};');
   if (f === 'meting.js') {
     lijst('const PLEKKEN = [', '\n];');

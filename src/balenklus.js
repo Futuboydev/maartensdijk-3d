@@ -1,9 +1,10 @@
 // Werken met de trekker op het scherm: knoppen, toetsen, uitleg, de teller en de stippen op de kaart. Balen halen zelf doet
-// balen.js, maaien, harken, persen en kiepen doen maaiklus.js, harkklus.js, persklus.js en kipklus.js.
+// balen.js, maaien, harken, persen, kiepen en bemesten doen maaiklus.js, harkklus.js, persklus.js, kipklus.js en gierklus.js.
 import { Balen } from './balen.js';
 import { Balenploeg } from './balenploeg.js';
 import { Hooiploeg } from './hooiploeg.js';
 import { Erfklus } from './erfklus.js';
+import { Gierklus } from './gierklus.js';
 import { Harkklus } from './harkklus.js';
 import { Kipklus } from './kipklus.js';
 import { Maisklus } from './maisklus.js';
@@ -77,11 +78,12 @@ export class Balenklus {
     this.PK = new Persklus({ ...app, B: this.B });
     this.KK = new Kipklus(app);
     this.GK = new Maisklus(app);
+    this.TK = new Gierklus(app);
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
     this.EK = new Erfklus(app, this); // kiezen op het erf
     this.lijn = null; // { SM, verstopt, melding } voor samen spelen, zie balenploeg.js
     this.ploeg = null;
-    this.volgende = null; // wat B hierna aankoppelt: 'balen', 'kipper', 'maaier', 'hark' of 'pers'
+    this.volgende = null; // wat B hierna aankoppelt, een naam uit MACHINES in erf.js
     this.klaar = false;
     this.verteld = false; // de uitleg bij de eerste keer
     this.missie = document.createElement('small');
@@ -154,6 +156,8 @@ export class Balenklus {
       else if (werktuig === HK) this.losgemaakt(t('De hark staat los. Nog een keer koppelt de balenpers aan.'), 'pers');
       else if (werktuig === this.GK)
         this.losgemaakt(t('De VGM-kipper staat los. Nog een keer koppelt hij aan.'), 'gelekipper');
+      else if (werktuig === this.TK)
+        this.losgemaakt(t('De giertank staat los. Nog een keer koppelt hij aan.'), 'giertank');
       else if (werktuig === this.KK)
         this.losgemaakt(t('De kipper staat los. Nog een keer koppelt de maaier aan.'), 'maaier');
       else this.losgemaakt(t('De balenpers staat los. Nog een keer koppelt de balenwagen aan.'), 'balen');
@@ -162,15 +166,17 @@ export class Balenklus {
     if (alleenLos && !this.metWagen) return false;
     return this.hangAan(this.metWagen || !this.allemaal ? 'balen' : (this.volgende ?? this.eerst));
   }
-  /** een machine achter de trekker: 'balen', 'kipper', 'maaier', 'hark' of 'pers' */
+  /** een machine achter de trekker, met een naam uit MACHINES in erf.js */
   hangAan(wat) {
     const v = this.trekker,
-      { MK, HK, PK, KK, GK } = this;
+      { MK, HK, PK, KK, GK, TK } = this;
     if (wat === 'balen') return this.balenwagen();
     if (v.snelheid > 1.5) return this.zeg('stilstaan') || true;
-    const klus = { maaier: MK, hark: HK, pers: PK, kipper: KK, gelekipper: GK }[wat];
+    const klus = { maaier: MK, hark: HK, pers: PK, kipper: KK, gelekipper: GK, giertank: TK }[wat];
     if (!klus?.klaar) return false;
     if (klus.koppel(v)) {
+      // Laat de meter en het missiekaartje direct zien wat er achter de trekker hangt.
+      klus.meet();
       this.volgende = null;
       this.toon();
       this.hulp('balen');
@@ -325,9 +331,10 @@ export class Balenklus {
       this.maaiT = Promise.all([
         ...this.klussen.map((k) => k.laad()),
         this.GK.laad().catch((e) => console.warn('maïsmissie niet geladen', e)),
+        this.TK.laad().catch((e) => console.warn('giertank niet geladen', e)),
       ]).then(
         () => {
-          if (this.GK.klaar) this.klussen.push(this.GK);
+          for (const k of [this.GK, this.TK]) if (k.klaar) this.klussen.push(k);
           B.werktuigen = this.klussen.map((k) => k.W);
           if (this.GK.klaar) B.werktuigen.push(this.GK.H);
           this.EK.begin();

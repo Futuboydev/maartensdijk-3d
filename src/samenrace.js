@@ -201,8 +201,10 @@ export class SamenRace {
       if (nu > begint) this.af('telaat');
       return;
     }
-    // een klok die niet klopt mag de start niet verpesten
-    this.begint = Math.max(nu, Math.min(nu + AFTEL, begint));
+    // Een klaarstaande speler kan het startsein pas na een traag beeld verwerken.
+    // Laat ook dan de wedstrijdklok op het gezamenlijke tijdstip beginnen.
+    if (nu - begint > AFTEL) return this.af('telaat');
+    this.begint = Math.min(nu + AFTEL, begint);
     this.zet(FASE.rijdt);
     this.op.start?.();
   }

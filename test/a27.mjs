@@ -150,8 +150,8 @@ const uitslag = await p.evaluate(
     const e = rit('32', 0, 0),
       s1 = op(zuid, e, false);
     rijd('langs het dorp', [...stuk(zuid, s1 - 1500, s1 + 10, 2.5), ...stuk(e, 60, e.lang - 6)], 24, true);
-    // verkeer remt voor wie stilstaat
-    const [x, z, k, h] = D.plek(noord, 5000, 2.5);
+    // verkeer remt voor wie stilstaat, ten noorden van het dorp
+    const [x, z, k, h] = D.plek(noord, bij(noord, -625.3, -1368.4), 2.5);
     v.neerzetten(x, z, k, h);
     v.in.gas = v.in.rem = 0;
     V.snelweg.toon(true);

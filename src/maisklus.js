@@ -61,6 +61,8 @@ export class Maisklus extends Kipklus {
             : afstand < 15
               ? t('Rijd naast de hakselaar, in dezelfde richting')
               : t('Maïsakker: {0} m · volg de kaart', afstand);
+    if (W.kamerOpslag != null)
+      this.missie.textContent += ' · ' + t('Samen gelost: {0} vrachten', W.kamerOpslag.toFixed(1));
   }
   mini(x, punt) {
     const { W, H } = this,

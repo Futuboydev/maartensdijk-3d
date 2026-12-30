@@ -36,8 +36,57 @@ function oppervlak(net, gebied, stof) {
   return { totaal, metStof };
 }
 
+// Lees per rib de twee buitenste hoekpunten aan boven- en onderkant.
+// De hoeken van de bak zelf tellen niet mee. De middelste rib staat recht.
+export function controleerRibben(model) {
+  const pos = model.delen.bak.getAttribute('a_p'),
+    mat = model.delen.bak.getAttribute('a_m'),
+    lak = stofNr('lak'),
+    [achter, voor, halfbreedte, hoogte] = model.bak,
+    midden = -(achter + voor) / 2;
+  function rij(kant, y, aantal) {
+    const z = new Set();
+    for (let i = 0; i < pos.count; i++) {
+      const lengte = pos.getZ(i) * 0.00025;
+      if (
+        mat.getX(i) === lak &&
+        Math.abs(kant * pos.getX(i) * 0.00025 - halfbreedte - 0.07) < 0.003 &&
+        Math.abs(pos.getY(i) * 0.00025 - y) < 0.001 &&
+        lengte > -voor + 0.15 &&
+        lengte < -achter - 0.15
+      )
+        z.add(lengte);
+    }
+    const punten = [...z].sort((a, b) => a - b);
+    assert.equal(punten.length, 2 * aantal, 'ribben: twee hoekpunten per rib');
+    return Array.from({ length: aantal }, (_, i) => {
+      const [a, b] = punten.slice(i * 2, i * 2 + 2);
+      assert.ok(b - a > 0.05 && b - a < 0.1, 'ribben: breedte');
+      return (a + b) / 2;
+    });
+  }
+  for (const kant of [-1, 1])
+    for (const [laag, hoog, aantal] of [
+      [model.vloer + 0.1, 2.24, 9],
+      [2.452, hoogte - 0.1, 7],
+    ]) {
+      const onder = rij(kant, laag, aantal),
+        boven = rij(kant, hoog, aantal);
+      for (let i = 0; i < aantal; i++) {
+        const verzet = boven[i] - onder[i];
+        if (i === (aantal - 1) / 2) assert.ok(Math.abs(verzet) < 0.02, 'middelste rib staat recht');
+        else
+          assert.ok(
+            (Math.sign(midden - onder[i]) * verzet) / (hoog - laag) > 0.25,
+            'rib moet schuin naar het midden lopen',
+          );
+      }
+    }
+}
+
 export function controleerKippervorm(w) {
   const { model, W } = w;
+  controleerRibben(model);
   const geel = W.U.uLak.value,
     rood = W.U.uLak2.value;
   assert.ok(geel.x > geel.y && geel.y > 0.25 && geel.z < 0.05, 'gele baklak');

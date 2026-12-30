@@ -84,7 +84,9 @@ const frag =
       } else if(vM>5.5&&vM<6.5){
         if(texture(tBord,vec2(vU.x,1.-vU.y)).a<.4)discard;
       } else if(vM>6.5&&vM<7.5){
-        vec2 c=vec2(mod(vS,uNaam.x),floor(vS/uNaam.x));
+        // er zijn meer dan 256 teksten: de rest van het nummer zit in het eerste kleurgetal
+        float nr=vS+floor(vT.r*255.+.5)*256.;
+        vec2 c=vec2(mod(nr,uNaam.x),floor(nr/uNaam.x));
         a=pow(texture(tNaam,(c+vec2(vU.x,1.-vU.y))/uNaam).rgb,vec3(2.2));
         gl=.12;
       }
@@ -133,7 +135,7 @@ const frag =
       float ao=(.35+.65*smoothstep(0.,.55,vP.y+max(N.y,0.)*.6));
       if(vM>14.5)ao*=vK.g;
       // op wat stilstaat blijft sneeuw liggen; wat rijdt heeft een eigen nummer
-      else if(uJaar.z>0.&&uNr<.5){
+      else if(uJaar.z>0.&&uNr<.5&&overdekt(vP,4.9)<.5){
         float s=sneeuwdek(vP,N,.95);
         a=mix(a,SNEEUW,s);
         gl*=1.-s;
@@ -434,6 +436,7 @@ export class Dingen {
           meer = !!geo[`${n}${k}_${lod + 1}`];
         this.L.push({
           naam: n,
+          tekst: TEKST.test(n),
           l,
           o,
           g,
@@ -571,10 +574,13 @@ export class Dingen {
         q.A[j + 1] = i[1];
         q.A[j + 2] = i[2];
         q.A[j + 3] = i[3];
-        const c = LAK[i[5] % 12];
-        q.B[j] = c[0] * 255;
-        q.B[j + 1] = c[1] * 255;
-        q.B[j + 2] = c[2] * 255;
+        if (q.tekst) q.B[j] = i[4] >> 8;
+        else {
+          const c = LAK[i[5] % 12];
+          q.B[j] = c[0] * 255;
+          q.B[j + 1] = c[1] * 255;
+          q.B[j + 2] = c[2] * 255;
+        }
         q.B[j + 3] = i[4];
         n++;
       }

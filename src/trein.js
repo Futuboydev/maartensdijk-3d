@@ -16,7 +16,11 @@ export const SPOOR = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
 const STEL = 8.6, // draaistel, meters uit het midden
   AAN = 24 * TOP, // zo ver voor de overweg gaan de lampen aan
   NR = 20, // nummers voor de bewegingsvector: 20 en 21
-  STATION = [-366, -2217], // de weg over het spoor bij station Hollandsche Rading
+  // andere wegen over het spoor: bij station Hollandsche Rading, en de Groenekanseweg in Groenekan
+  KRUISEN = [
+    [-366, -2217],
+    [-2690.5, 3691.3],
+  ],
   /** zo ver ligt een weg uit het wegennet van een punt */
   bijWeg = (w, x, z) =>
     w.P.slice(1).reduce((n, [bx, bz], i) => {
@@ -369,16 +373,22 @@ export class Trein {
     this.g.add(this.schaduw.o);
     this.tik(0);
   }
-  /** de weg bij station Hollandsche Rading krijgt ook slagbomen; net = wegennet.js, dat er pas later is */
-  bijStation(net) {
-    const [x, z] = STATION,
-      q = net.wegen.filter((w) => w.s === 0).sort((a, b) => bijWeg(a, x, z) - bijWeg(b, x, z))[0];
-    if (!q || bijWeg(q, x, z) > 6) return;
-    const w = new Overweg(this.M, this.lijn, new Lijn(q.P, 2, 1), { half: q.h, rood: 0, x, z });
-    this.g.add(w.g);
-    this.overwegen.push(w);
-    // zonder slagbomen was hij dicht voor verkeer, zie `dicht` in bouw/buiten.py
-    net.open(q);
+  /**
+   * ook de andere wegen over het spoor krijgen slagbomen; net = wegennet.js, dat er pas later is
+   * Komt er land bij, dan kan er weer een weg bij zijn: vraag het dan nog een keer.
+   */
+  slagbomen(net) {
+    for (const k of KRUISEN) {
+      const [x, z] = k,
+        q = net.wegen.filter((w) => w.s === 0).sort((a, b) => bijWeg(a, x, z) - bijWeg(b, x, z))[0];
+      if (this.overwegen.some((w) => w.k === k) || !q || bijWeg(q, x, z) > 6) continue;
+      const w = new Overweg(this.M, this.lijn, new Lijn(q.P, 2, 1), { half: q.h, rood: 0, x, z });
+      w.k = k;
+      this.g.add(w.g);
+      this.overwegen.push(w);
+      // zonder slagbomen was hij dicht voor verkeer, zie `dicht` in bouw/buiten.py
+      net.open(q);
+    }
   }
   begin(t) {
     t.soort = t.vorige = 1 - t.vorige;
@@ -540,8 +550,8 @@ export class Trein {
     if (!this.aan) return;
     this.tijd += dt;
     const W = this.overweg,
-      // auto's en fietsers die nu op de overweg bij het station staan
-      daar = (buiten?.stukken || []).filter((a) => this.overwegen[1]?.op(a)),
+      // auto's en fietsers die nu op een van de andere overwegen staan
+      daar = (buiten?.stukken || []).filter((a) => this.overwegen.some((w, i) => i && w.op(a))),
       u = {},
       w = {};
     this.stellen.forEach((t, b) => {
@@ -678,6 +688,11 @@ export class Trein {
     const d = (w) => Math.hypot(w.m.x - x, w.m.z - z);
     return this.overwegen.filter((w) => w.rood).sort((a, b) => d(a) - d(b))[0]?.m;
   }
+  /** van de overwegen buiten het dorp de dichtstbijzijnde: daar rijdt het verkeer dat nu in beeld is */
+  naaste({ x, z }) {
+    const d = (w) => Math.hypot(w.m.x - x, w.m.z - z);
+    return this.overwegen.slice(1).sort((a, b) => d(a) - d(b))[0];
+  }
   /** het dichtstbijzijnde stuk trein, voor het geluid */
   dichtbij(x, z) {
     let b = null;
@@ -692,7 +707,7 @@ export class Trein {
   }
 }
 
-// ---- een overweg: in de Dorpsweg, en bij station Hollandsche Rading ----
+// ---- een overweg: in de Dorpsweg, bij station Hollandsche Rading en in Groenekan ----
 class Overweg {
   /** half = halve breedte van de weg, rood = hier begint de rode strook (0 = geen), x en z = ongeveer hier; zonder is het de Dorpsweg */
   constructor(M, lijnen, weg, { half, rood, x, z }) {

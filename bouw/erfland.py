@@ -138,16 +138,20 @@ def richting(naam):
     return np.array(H, np.float32)[cKDTree(P).query(np.stack([x, y], -1))[1]]
 
 
-def leg_recht(K, hoek):
-    """bestrating is met rechte banden gelegd: in vakken evenwijdig aan het huis, met een soort steen per terras"""
+def leg_recht(K, hoek, PM=PM, west=0, zuid=0):
+    """bestrating is met rechte banden gelegd: in vakken evenwijdig aan het huis, met een soort steen per terras
+
+    PM = beeldpunten per meter; met west en zuid erbij lopen de banden door in het stuk ernaast"""
     n = len(K)
     y, x = np.mgrid[0:n, 0:n].astype(np.float32) / PM
+    x, y = x + west, y + zuid
     h = np.repeat(np.repeat(np.round(hoek / HOEK).astype(np.int64), 4 * PM, 0), 4 * PM, 1)
     c, s = np.cos(h * HOEK), np.sin(h * HOEK)
-    u, v = x * c - y * s + 1000, x * s + y * c + 1000
+    # nooit onder nul, ook niet ver naar het westen
+    u, v = x * c - y * s + (1000 if not west else 16000), x * s + y * c + (1000 if not west else 16000)
 
     def tel(maat, m):
-        cel = (np.floor(u / maat) * 2000 + np.floor(v / maat)).astype(np.int64) * 20 + h
+        cel = (np.floor(u / maat) * 20000 + np.floor(v / maat)).astype(np.int64) * 20 + h
         _, nr = np.unique(cel, return_inverse=True)
         nr = nr.ravel()
         return nr, np.bincount(nr, m.ravel().astype(np.float32))

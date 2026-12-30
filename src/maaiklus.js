@@ -7,7 +7,7 @@ import { laadModel } from './voertuig.js';
 
 const $ = (s) => document.querySelector(s),
   STAAT = (HOOG + STOPPEL) / 2,
-  VAK = 5, // meter, op de kaart
+  VAK = 5, // meter op de kaart, ongeveer
   KLAAR = 0.97, // de hoek langs de schuine sloot is lastig, dus een randje mag blijven staan
   GROEI = 1 / 60; // dagen per seconde: in tien minuten staat het gras weer hoog
 
@@ -145,7 +145,11 @@ export class Maaiklus {
   }
   toon(aan) {
     this.vak.hidden = !aan;
-    $('#d_laad').classList.toggle('in', aan && this.W.wil);
+    $('#d_laad').classList.toggle('in', aan && this.bezig);
+  }
+  /** staat de grote knop ingedrukt? */
+  get bezig() {
+    return this.W.wil;
   }
   meet() {
     const { vak } = this.land;
@@ -162,7 +166,7 @@ export class Maaiklus {
     if ((this.wacht -= dt) > 0) return;
     this.wacht = 0.4;
     if (W.trekker || this.af || this.land.hulp) this.meet();
-    if (W.trekker) $('#d_laad').classList.toggle('in', W.wil);
+    if (W.trekker) $('#d_laad').classList.toggle('in', this.bezig);
   }
   /** is alles gemaaid, dan groeit het gras terug */
   verder(dt) {
@@ -193,6 +197,8 @@ export class Maaiklus {
     const { land } = this,
       n = Math.round(land.breed / VAK),
       m = Math.round(land.lang / VAK),
+      // een land van 16 meter breed heeft vakken die net iets breder zijn
+      [vp, vq] = [land.breed / n, land.lang / m],
       vorm = (p0, q0, p1, q1) => {
         x.beginPath();
         for (const [p, q] of [
@@ -207,9 +213,9 @@ export class Maaiklus {
     x.fillStyle = this.wat.kleur;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < m; j++) {
-        const [a, b] = land.uit((i + 0.5) * VAK, (j + 0.5) * VAK);
+        const [a, b] = land.uit((i + 0.5) * vp, (j + 0.5) * vq);
         if (!this.teDoen(land.bij(a, b))) continue;
-        vorm(i * VAK, j * VAK, (i + 1) * VAK + 0.3, (j + 1) * VAK + 0.3);
+        vorm(i * vp, j * vq, (i + 1) * vp + 0.3, (j + 1) * vq + 0.3);
         x.fill();
       }
     vorm(0, 0, land.breed, land.lang);
