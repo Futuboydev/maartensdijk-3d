@@ -7,18 +7,19 @@ niet per pand: van de meeste is geen vrije foto.
 import random
 
 from recept import *
+from bedrijf import HALLEN, bedrijf
 from tabel_groot import NIEUW
 
 ABS = lambda laag, *kl: tuple(float(x) for x in np.clip(np.array(kl) / TM[laag], 0, 2))  # echte kleur -> tint
 WIT_ = V("wit")
 # hal: plaatwerk, kleur van de randen, steen van plint en kantoor
 HAL = (
-    (("damwand", ABS("damwand", 0.42, 0.43, 0.43)), VF(0.04, 0.07, 0.15), ("steen_bruin", (1.0, 0.95, 0.92))),
-    (("damwand", ABS("damwand", 0.17, 0.18, 0.19)), VF(0.40, 0.41, 0.41), ("steen_oud", (0.85, 0.85, 0.86))),
+    (("golfplaat", ABS("golfplaat", 0.30, 0.305, 0.30)), VF(0.04, 0.07, 0.15), ("steen_bruin", (1.0, 0.95, 0.92))),
+    (("golfplaat", ABS("golfplaat", 0.16, 0.17, 0.18)), VF(0.40, 0.41, 0.41), ("steen_oud", (0.85, 0.85, 0.86))),
     (("golfplaat", ABS("golfplaat", 0.50, 0.47, 0.38)), VF(0.11, 0.05, 0.03), ("steen_rood", (0.95, 0.9, 0.88))),
     (("steen_geel", (0.92, 0.88, 0.82)), VF(0.30, 0.31, 0.31), ("steen_geel", (0.70, 0.66, 0.62))),
     (("steen_oud", (1.0, 0.94, 0.9)), VF(0.55, 0.54, 0.50), ("steen_oud", (0.72, 0.68, 0.66))),
-    (("damwand", ABS("damwand", 0.09, 0.13, 0.11)), VF(0.48, 0.48, 0.45), ("steen_rood", (0.9, 0.86, 0.84))),
+    (("damwand", ABS("damwand", 0.030, 0.048, 0.038)), VF(0.48, 0.48, 0.45), ("steen_rood", (0.9, 0.86, 0.84))),
 )
 NET = ABS("damwand", 0.13, 0.16, 0.14)  # windbreekgaas in een open stalwand
 PLANK = (
@@ -37,7 +38,9 @@ def lot(p):
 def stof(p):
     """muur van hallen en stallen; huis.py bouwt de muren hiermee"""
     r = lot(p)
-    if p.s == "hal":
+    if str(p.id)[-6:] in HALLEN:
+        p.m, p.mt = HALLEN[str(p.id)[-6:]]["m"]
+    elif p.s == "hal":
         p.kleed = HAL[r.randrange(len(HAL))]
         p.m, p.mt = p.kleed[0]
     elif p.s == "stal":
@@ -64,6 +67,8 @@ def deurgat(g, p, naam, s, w, h, kl, z0=0.03):
 
 
 def hal(p, g, c, t):
+    if str(p.id)[-6:] in HALLEN:
+        return bedrijf(p, g, c, t)
     _, rand, steen = p.kleed
     bekleed(g, 0, g.L, -0.05, 0.9 if p.m != steen[0] else 0.45, *steen, 0.02)
     lijst(g, rand)

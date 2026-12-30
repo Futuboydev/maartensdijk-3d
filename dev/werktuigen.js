@@ -1,6 +1,7 @@
 import { Hakselaar } from '../src/hakselaar.js';
 import { GeleKipper } from '../src/gelekipper.js';
 import { Maaier } from '../src/maaier.js';
+import { Giertank } from '../src/giertank.js';
 import { Hark } from '../src/hark.js';
 import { Pers } from '../src/pers.js';
 import { Kipper } from '../src/kipper.js';
@@ -14,6 +15,7 @@ export const werktuigen = [
   ['Kipper', 'trekker', Kipper],
   ['Maïshakselaar', 'hakselaar', Hakselaar, 16, 2],
   ['Gele kipper', 'gelekipper', GeleKipper, 12, 1.8],
+  ['Giertank', 'giertank', Giertank, 13, 1.7],
 ].map(([naam, model, Soort, afstand = 8, doel = 1]) => ({ naam, model, Soort, afstand, doel, soort: 'werktuig' }));
 
 export function toonbank(M) {
@@ -92,6 +94,11 @@ export function toonbank(M) {
       } else {
         w.draai = tijd * 6;
         if (w.soort === 'pers') w.klep = stand;
+        if (w instanceof Giertank) {
+          w.vol = stand;
+          w.opzij = Math.min(1, stand * 1.5);
+          w.laag = Math.max(0, stand * 3 - 2);
+        }
         if (w instanceof Kipper) w.kiep = 0.84 * stand;
         if (w.soort === 'maaier' || w.soort === 'hark') {
           w.zetOpzij(stand);

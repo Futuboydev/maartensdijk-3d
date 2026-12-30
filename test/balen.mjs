@@ -2,7 +2,7 @@
 //   node test/balen.mjs
 //   VORM=groot                   met de grote trekker
 import assert from 'node:assert/strict';
-import { dorp, json } from './dorp.mjs';
+import { dorp, json, langs as rijdLangs } from './dorp.mjs';
 import { Balen } from '../src/balen.js';
 import { naarDorp, KIJK } from '../src/schuur.js';
 import { opslagvak } from '../src/baalopslag.js';
@@ -10,7 +10,6 @@ import { KNIK } from '../src/kar.js';
 import { Kraan, knik } from '../src/kraan.js';
 import { Rit } from '../src/rit.js';
 import { laadModel } from '../src/voertuig.js';
-import { Lijn } from '../src/weg.js';
 
 const DT = 1 / 60,
   graad = (a) => (a * 180) / Math.PI,
@@ -125,46 +124,7 @@ for (const b of BL.L) {
 }
 
 // ---- een hele rit: laden in het weiland, over de Dorpsweg naar de groene schuur, en daar kiepen ----
-/** rijdt langs punten [x, noord]; op(t) mag onderweg stoppen. Geeft hoe vaak hij iets raakte, of niets als hij vastzit */
-function langs(P, snelheid, onderweg = () => {}) {
-  const L = new Lijn(
-    P.map(([x, y]) => [x, -y]),
-    0.5,
-    30,
-  );
-  let s = 0,
-    stil = 0,
-    geraakt = 0,
-    was = false;
-  for (let n = 0; n < 400 / DT; n++) {
-    let beste = [1e9, s];
-    for (let q = s; q < Math.min(L.lang, s + 4); q += 0.25) {
-      const p = L.op(q),
-        d = Math.hypot(p.x - t.x, p.z - t.z);
-      if (d < beste[0]) beste = [d, q];
-    }
-    s = beste[1];
-    if (s > L.lang - 1.2) return geraakt;
-    // naar een punt een stukje verderop sturen
-    const p = L.op(Math.min(L.lang, s + 3.6)),
-      dx = p.x - t.x,
-      dz = p.z - t.z,
-      naast = hoekje(Math.atan2(-dx, -dz) - t.kijk),
-      hoek = Math.atan((2 * 2.45 * Math.sin(naast)) / Math.max(Math.hypot(dx, dz), 2)),
-      vol = 0.72 / (1 + (Math.abs(t.v) / 11) ** 1.35),
-      wil = onderweg() ? 0 : snelheid;
-    t.in.stuur += klem(klem(-hoek / vol, -1, 1) - t.in.stuur, -5 * DT, 5 * DT);
-    t.in.gas = t.v < wil ? 0.7 : 0;
-    t.in.rem = t.v > wil + 0.4 ? 0.5 : 0;
-    const { x, z } = t;
-    stap();
-    stil = wil && Math.hypot(t.x - x, t.z - z) < 0.002 ? stil + DT : 0;
-    if (stil > 3) return null;
-    if (t.schok > 0.02 && !was) geraakt++;
-    was = t.schok > 0.02;
-  }
-  return null;
-}
+const langs = (P, snelheid, onderweg) => rijdLangs(t, stap, P, snelheid, onderweg);
 begin(-34, -64, 198);
 {
   const LAND = [

@@ -45,8 +45,13 @@ export class Terrein {
     const [x0, y0, x1, y1] = this.I.rand;
     return [Math.max(x0 + ruim, Math.min(x1 - ruim, x)), Math.max(ruim - y1, Math.min(-ruim - y0, z))];
   }
-  /** hoogste muur, dak of heg op een plek (dak.webp, per vierkante meter) */
-  dakhoogte(x, z) {
+  /**
+   * hoogste muur, dak of heg op een plek (dak.webp, per vierkante meter). Met y, de hoogte van wie het vraagt, is het onder het
+   * dak van een gebouw waar je doorheen rijdt vrij; hal = dat gebouw, zie grotestal.js
+   */
+  dakhoogte(x, z, y) {
+    const hal = y === undefined ? undefined : this.hal?.dak(x, z, y);
+    if (hal !== undefined) return hal;
     const d = this.dak;
     if (!d) return 0;
     if (this.buitenRand(x, z)) return Math.max(this.buiten?.hoogte(x, z) || 0, this.dek?.dijk(x, z) || 0);

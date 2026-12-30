@@ -202,7 +202,23 @@ def naast_pad(x, y, ruim):
     return x, y
 
 
-nt = 0
+TPB = cKDTree(TP)
+OPENBAAR_ = (1, 2, 3, 4, 5, 7, 10, 11, 13)  # straat, stoep, plein, berm en plantsoen: hier staan alle bomen op de lijst
+
+
+def dubbel(x, y, h):
+    """hoort deze kroontop bij een boom van de gemeente? Een brede kroon heeft op de hoogtekaart meer dan een top. Die kwamen
+    er als losse bomen omheen te staan, zodat je de huizen erachter bijna niet meer zag"""
+    d_, j = TPB.query((x, y))
+    gemeten = ECHT["straat"][j]
+    soort = int(hs(SO, x, y))
+    if gemeten < 4 or h > 1.25 * gemeten + 1 or soort == 14:
+        return False
+    kroon = float(np.clip(0.42 * gemeten, 2.5, 8.0))
+    return d_ < (max(kroon, 5.0) + 1.5 if soort in OPENBAAR_ else kroon)
+
+
+nt = weg_ = 0
 RIJBAAN = unie(SNEL).buffer(12).buffer(-10)
 NAALD = set(json.load(open(BRON + "/naaldbomen.json")))  # altijd groene bomen, zie boomfoto.py
 for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
@@ -210,6 +226,9 @@ for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
     if RIJBAAN.contains(Point(x, y)):  # lichtmasten en het portaal, die maakt snelweg.py
         continue
     if voortuin.binnen(x, y):
+        continue
+    if h >= 3.1 and nummer not in bloesem.SOORT and nummer not in NAALD and dubbel(x, y, h):
+        weg_ += 1
         continue
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
@@ -237,7 +256,7 @@ for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
     nt += 1
 for q in voortuin.losse():
     zet(*q)
-print("losse bomen", nt, "bomen", len(OBJ["boom"]), "struiken", len(OBJ["struik"]))
+print("losse bomen", nt, "dubbel", weg_, "bomen", len(OBJ["boom"]), "struiken", len(OBJ["struik"]))
 # ---- palen ----
 for (pl,), t, c in bgt["paal"]:
     x, y = c[0] / 100, c[1] / 100

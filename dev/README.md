@@ -3,6 +3,10 @@
 Voer in de hoofdmap één keer `npm ci` uit. Start daarna met `node dev/start.mjs` en open
 [de werkplaats](http://127.0.0.1:8081/dev/). Stop met Ctrl+C. Er wordt niets naar public geschreven.
 
+Online staat de werkplaats naast het spel, onder `dev/`. Je komt er met **Meer → Werkplaats** en gaat terug met **Terug naar het
+spel**. `npm run build` zet hem in `public/dev/`, dus Netlify en GitHub Pages nemen hem vanzelf mee, ook als de site in een submap
+staat. Gebruik daarom in deze map geen adressen die met een `/` beginnen. `node test/werkplaats.mjs` loopt de hele weg na.
+
 Kies een startplek en klik op een voertuig. Sleep voor de kijkrichting of kies Draaien.
 Met het muiswiel zoom je in en uit. Besturen zet de camera achter het voertuig.
 Klik op het 3D-beeld om met WASD te bewegen. Op een aanraakscherm sleep je links om te bewegen, rechts om te kijken.
@@ -44,10 +48,12 @@ De controle stopt bij de eerste fout en schrijft niets naar public.
 Met `node dev/tabbladen.mjs` controleer je gelijktijdig opslaan en verwijderen in twee tabbladen.
 De opdracht `node dev/test.mjs` test de bediening met vervangers voor motor, rit en fiets.
 Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden. De proef voor de gele kipper
-controleert ook de gele onderwanden en opzetstukken, de ribben, het rode onderstel, de steunpoot en de vier brede banden.
-Dit is een controle van vorm en materiaal, geen vergelijking van foto’s.
+controleert ook de gele onderwanden en opzetstukken, de schuine ribben aan beide kanten, het rode onderstel, de steunpoot en de vier brede banden.
+De hakselaarproef meet de echte grote voorbanden, hoge cabine, zeven maïspunten, vier vrijstaande trommels en de aansluiting
+van de uitwerppijp op voet en klep. Dit zijn vorm- en materiaalcontroles, geen vergelijking van foto’s.
 Start voor de echte 3D-proef eerst de werkplaats en voer in een tweede terminal `node dev/dorp.mjs` uit.
-Met `DEV_KWALITEIT=midden node dev/dorp.mjs` doorloop je dezelfde keuzes op stand Normaal. De test meldt per keuze het aantal driehoeken.
+Met `DEV_KWALITEIT=midden node dev/dorp.mjs` doorloop je dezelfde keuzes op stand Normaal. De test meldt per keuze het aantal driehoeken. Op een trage testmachine kan bijvoorbeeld `DEV_WACHT=240000` de wachttijd per browserstap verlengen.
+Met `node dev/driehoekmeting.mjs` meet je op dezelfde startplek in Normaal, zomer om 16:00, per voertuig 30 aanloopbeelden en 30 meetbeelden. De proef meldt minimum, mediaan, maximum en het aantal beelden boven 450.000. Bijvoorbeeld `node dev/driehoekmeting.mjs Maïshakselaar "Gele kipper"` voor alleen deze twee. De teller is die van de werkplaats, inclusief de tekenstappen van het dorpsbeeld; het is geen FPS-meting of harde prestatiecheck.
 Voer met dezelfde server ook `node dev/oogstbediening.mjs` uit: dit controleert alle oogstschuiven met aanraking,
 terugkeren naar beide machines en behoud van een bestaande spelstand op een nagebootste telefoon.
 Controleer ook zelf dat de wielen of rotors bewegen, de camera om het model draait en de seizoenen zichtbaar wisselen.

@@ -26,6 +26,7 @@ console.log('geladen in', Math.round(ms), 'ms');
 const stam = uit.replace(/\.(jpg|png)$/, '');
 fs.mkdirSync(path.dirname(path.resolve(uit)), { recursive: true });
 for (const [i, [x, y, g, h = 0, z = 1.68, fov = 0]] of P.entries()) {
+  if (process.env.ALLES) await p.evaluate(([x, y]) => M.rondom(x, -y), [x, y]);
   const r = await p.evaluate(
     ([x, y, g, h, z, fov, n]) => {
       if (fov) {

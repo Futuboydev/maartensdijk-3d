@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import buitendingen
 import cv2
+import kernbron
 import landgoed
 import numpy as np
 import shapely
@@ -52,10 +53,10 @@ BLAD = (0.056, 0.112, 0.012)  # van een heg, zoals in lagen.json
 HOUT = ((0.050, 0.062, 0.046), (0.075, 0.058, 0.044), (0.040, 0.042, 0.044), (0.16, 0.17, 0.155))
 
 
-def zet(west, noord):
-    """een ander vak van dezelfde maat, voor noord.py"""
-    global WEST, NOORD, MIDDEN
-    WEST, NOORD, MIDDEN = west, noord, (west + MAAT // 2, noord - MAAT // 2)
+def zet(west, noord, maat=BIN[2]):
+    """een ander vak, voor noord.py en kernland.py"""
+    global WEST, NOORD, MAAT, MIDDEN
+    WEST, NOORD, MAAT, MIDDEN = west, noord, maat, (west + maat // 2, noord - maat // 2)
 
 
 def haal():
@@ -271,6 +272,8 @@ def huizen(P, foto, heggen, hekken):
             continue
         c = np.concatenate([r for f in V for r in f]).mean(0)
         if abs(c[0] - MIDDEN[0]) > MAAT / 2 - 20 or abs(c[1] - MIDDEN[1]) > MAAT / 2 - 20:
+            continue
+        if kernbron.rading_huizen().contains(shapely.Point(c[:2])):  # die maakt kernen.py, met een echte gevel
             continue
         schuur = opp > 260 or opp < 45 or top < 3.6
         hout = schuur and rng.random() < 0.7

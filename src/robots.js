@@ -16,6 +16,7 @@ const GEWOON = 2, // zoveel robots doen er mee als je niets kiest
   GROND = ['loop', 'fiets', 'auto', 'trekker'].map((s) => SOORTEN.indexOf(s)),
   STAP = 0.1, // langer dan dit is een beeld nooit in een keer
   UITDAGEN = 540000, // hooguit eens in de zoveel ms daagt een robot je uit
+  RONDOM = [-1500, 780, -640, 960], // buiten het dorp komen ze niet verder dan dit: van en tot x, van en tot z
   VANDAAR = 60; // meters vanaf de weg: verder weg komen robots niet bij je langs
 
 /** de lijn van een robot naar de spil van de kamer; doet zich voor als die van een ander via internet */
@@ -58,7 +59,6 @@ export class Robots {
       W = (this.W = {
         sandbox,
         vast,
-        wegen: new Robotwegen(wegen, vast),
         hoogte: (x, z) => M.ophoging?.(x, z, 0) || 0,
         werk: { naam: FABRIEK.naam, x: FABRIEK.x, z: -FABRIEK.y },
         streep: (x, z, kijk) => this.streep(x, z, kijk),
@@ -72,12 +72,20 @@ export class Robots {
         magLangs: (r) => !this.R.some((q) => q !== r && q.bijJou) && op.vrij(),
         groet: (r, p) => this.groet(r, p),
         gehoord: (r, n, tekst) => this.gehoord(r, n, tekst),
-        // waar robots zoal komen: plekken aan een straat, en de deuren van het dorp
-        plekken: [],
       });
-    W.plekken = [...plekken, ...ingangen()]
-      .map((p) => ({ naam: p.naam, x: p.x, z: -p.y }))
-      .filter((p) => W.wegen.bij(p.x, p.z).d < 45);
+    this.kaart = () => {
+      const buiten = !!M.buiten && M.wegennet,
+        rondom = (w) => w.P.every(([x, z]) => x > RONDOM[0] && x < RONDOM[1] && z > RONDOM[2] && z < RONDOM[3]);
+      this.buiten = !!buiten;
+      W.wegen = new Robotwegen([...wegen, ...(buiten ? buiten.wegen.filter(rondom) : [])], vast);
+      // waar robots zoal komen: plekken aan een straat, en de deuren van het dorp
+      W.plekken = [...plekken, ...ingangen()]
+        .map((p) => ({ naam: p.naam, x: p.x, z: -p.y }))
+        .filter((p) => W.wegen.bij(p.x, p.z).d < 45);
+      // 1906 staat net buiten het dorp: daar kan een robot pas heen als dat land geladen is
+      W.kanWerken = this.buiten;
+    };
+    this.kaart();
   }
   is(id) {
     return this.R.some((r) => r.id === id);
@@ -269,8 +277,9 @@ export class Robots {
     const nu = this.klok();
     this.laatst = nu;
     this.schik();
-    const { R } = this;
+    const { R, M } = this;
     if (!R.length) return;
+    if (!this.buiten && M.buiten && M.wegennet) this.kaart();
     if (this.vraag && nu > this.vraag.nu) {
       const v = this.vraag;
       this.vraag = null;

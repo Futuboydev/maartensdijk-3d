@@ -1,4 +1,4 @@
-// De maaier, de hark, de balenpers en de kipper van de andere spelers in beeld. Ze doen na wat hun eigenaar doet en staan net
+// De maaier, de hark, de balenpers, de kipper en de giertank van de andere spelers in beeld. Ze doen na wat hun eigenaar doet en staan net
 // als de spelers zelf niet in de weg. Wat er met het gras gebeurt staat in samenland.js.
 import { PLEK, Volger, maakStand } from './samen.js';
 import { WERKTUIGEN } from './samenland.js';
@@ -8,7 +8,14 @@ const VER = 160,
   LOS = 19, // nummer voor wat geen eigen bewegingsnummer heeft, zie beeld.js
   WERKT = 300, // zo lang na een streek vliegt er nog gras op, in ms
   // lengte, breedte en hoogte van de schaduw, en waar het midden zit
-  MAAT = { maaier: [2.2, 2.9, 1], hark: [3.4, 2.6, 1.2], pers: [2.6, 2.4, 2.2], kipper: [4.7, 2.4, 1.9] };
+  MAAT = {
+    maaier: [2.2, 2.9, 1],
+    hark: [3.4, 2.6, 1.2],
+    pers: [2.6, 2.4, 2.2],
+    kipper: [4.7, 2.4, 1.9],
+    gelekipper: [7.2, 2.7, 3.1],
+    giertank: [6.8, 2.6, 2.7],
+  };
 
 /** een werktuig als [soort, stand], zie samen.js */
 export function werktuigStand(w, tijd) {
@@ -49,9 +56,10 @@ class Gastwerktuig {
     Object.assign(W, { laag, toeren, poot });
     W.draai = (W.draai + toeren * dt * (W.soort === 'pers' ? 13 : 47)) % (Math.PI * 2);
     if (W.soort === 'pers') W.klep = a;
-    if (W.soort === 'kipper') {
+    if (W.soort === 'giertank') W.vol = a;
+    if (W.soort === 'kipper' || W.soort === 'gelekipper') {
       // loopt hij leeg, dan komt er een hoop achter
-      if (gelost > 0 && a < W.vol && (!W.hoop || !W.vlakbij())) W.leg();
+      if (W.soort === 'kipper' && gelost > 0 && a < W.vol && (!W.hoop || !W.vlakbij())) W.leg();
       Object.assign(W, { kiep, vol: a, gelost });
       W.glijdt = kiep > 0 && a < (this.vol ?? a);
       this.vol = a;

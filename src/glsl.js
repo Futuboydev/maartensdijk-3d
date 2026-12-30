@@ -29,6 +29,37 @@ export const LICHT = `
   vec3 echtgroen(vec3 c){
     return mix(vec3(dot(c,vec3(.30,.60,.10))),c,vec3(.72,.72,.80))*vec3(.98,1.,1.02);
   }
+  // ---- het gebouw waar je doorheen rijdt, zie grotestalbeeld.js ----
+  // tBin: vier plakken boven elkaar. Eerst daglicht: uit de vier windrichtingen, en dan van boven, van onder, hoe warm het is en of
+  // dit punt binnen is. Daarna de lampen, op dezelfde manier. uBin = hoek (x, z) en richting, uBinM = 1 / maten met w = 1 als hij
+  // meedoet en 2 als de poorten open zijn, uBinB = de muren in die maten, uBinP = midden, halve breedte en plek van de poorten
+  uniform sampler3D tBin;
+  uniform vec4 uBin,uBinM,uBinB,uBinP;
+  const vec3 LAMPLICHT=vec3(1.,.80,.56);
+  vec4 lampZij=vec4(0.),lampOp=vec4(0.); // lamplicht op deze plek, ingevuld door plek()
+  vec3 binnenplek(vec3 p){
+    vec2 d=p.xz-uBin.xy;
+    return vec3(d.x*uBin.z+d.y*uBin.w,p.y,d.x*uBin.w-d.y*uBin.z)*uBinM.xyz;
+  }
+  /** 1 tussen de muren en niet hoger dan h, anders 0 */
+  float overdekt(vec3 p,float h){
+    if(uBinM.w<.5||p.y>h)return 0.;
+    vec3 r=binnenplek(p);
+    return step(uBinB.x,r.x)*step(r.x,uBinB.y)*step(uBinB.z,r.z)*step(r.z,uBinB.w);
+  }
+  void binnenlicht(vec3 p,inout vec4 a,inout vec4 b){
+    vec3 r=binnenplek(p),op=vec3(0.,.25,0.);
+    if(any(lessThan(r,vec3(0.)))||any(greaterThan(r,vec3(1.))))return;
+    r.y=clamp(r.y,.03,.97)*.25;
+    vec4 t=textureLod(tBin,r+op,0.);
+    a=mix(a,textureLod(tBin,r,0.)*2.,t.a);
+    b=mix(b,vec4(t.xyz,1.-t.z)*2.,t.a);
+    if(uDaglicht.z>0.){
+      float sterk=4.*t.a*uDaglicht.z;
+      lampZij=textureLod(tBin,r+op*2.,0.)*sterk;
+      lampOp=textureLod(tBin,r+op*3.,0.)*sterk;
+    }
+  }
   const float PI1=.31831;
   vec2 kuv(vec2 xz){
     return vec2((xz.x-uKaart.x)*uKaart.z,(-xz.y-uKaart.y)*uKaart.w);
@@ -54,10 +85,11 @@ export const LICHT = `
     float v=smoothstep(11.,24.,p.y);
     a=mix(a,vec4(1.),v);
     b=mix(b,vec4(1.),v);
+    if(uBinM.w>.5)binnenlicht(p,a,b);
   }
   vec3 omgevingp(vec3 n,vec4 a,vec4 b){
-    vec3 q=n*n;
-    return uStrooi*grauw((q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65)));
+    vec3 q=n*n,lamp=LAMPLICHT*(q.x*(n.x>0.?lampZij.x:lampZij.z)+q.y*(n.y>0.?lampOp.x:lampOp.y)+q.z*(n.z>0.?lampZij.w:lampZij.y));
+    return lamp+uStrooi*grauw((q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65)));
   }
   float gebouwschaduw(vec3 p,vec3 n){
     vec3 q=p+n*.5;
@@ -109,7 +141,8 @@ export const LICHT = `
   vec3 nevel(vec3 c,vec3 p){
     float d=distance(p,uOog);
     float f=(1.-exp(-max(d-uNevel.z,0.)/uNevel.x))*uNevel.y*(12./max(uOog.y,12.));
-    if(uRegen>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y)),uRegen);
+    // sta je binnen, dan hangt de regen buiten
+    if(uRegen>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y))*(1.-overdekt(uOog,8.6)*overdekt(p,8.6)),uRegen);
     return mix(c,uStrooi*mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uRegen),f);
   }
   vec3 horizon(vec3 k,vec3 p){
@@ -167,6 +200,13 @@ export const LICHT = `
       float h=1.-smoothstep(.3,1.9,abs(p.y-uKoplamp.y));
       c+=vec3(4.1,3.86,3.25)*v*bundel*h*max(.0,n.y+.8*dot(n.xz,uVoetR.yx));
     }
+    if(uBinM.w>1.){
+      // door een open poort valt er licht op het erf; in de poort neemt binnenlicht() het over
+      vec3 r=binnenplek(p)/uBinM.xyz;
+      float zuid=uBinP.z-r.z,noord=r.z-uBinP.w,ver=max(zuid,noord),breed=uBinP.y+max(ver,0.)*.75;
+      if(ver>-1.4&&ver<18.)c+=LAMPLICHT*(uBinM.w-1.)*exp(-max(ver,0.)*.21)*smoothstep(-1.4,.6,ver)*(1.-smoothstep(uBinP.y*.8,breed+.4,abs(r.x-uBinP.x)))*(1.-smoothstep(4.,7.,p.y))
+        *max(n.y,dot(n.xz,vec2(uBin.w,-uBin.z)*(zuid>noord?1.:-1.)));
+    }
     return c*uDaglicht.z;
   }
   float voerao(vec3 p){
@@ -206,7 +246,7 @@ export const LICHT = `
   }
 `;
 export const VLAKTE = `
-float zonvrij(vec3 p,vec3 n){float a=gebouwschaduw(p,n);float b=boomschaduw(p);vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);float r=texture(tRuis,g*.115).g*.65+texture(tRuis,g*.31).g*.35;b=clamp(b+(r-.42)*1.5*b*(1.-b)*2.2,0.,1.);b=smoothstep(.02,.85,b);return nabijschaduw(p,n,a*b);}
+float zonvrij(vec3 p,vec3 n){float a=gebouwschaduw(p,n);float b=boomschaduw(p);vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);float r=texture(tRuis,g*.115).g*.65+texture(tRuis,g*.31).g*.35;b=clamp(b+(r-.42)*1.5*b*(1.-b)*2.2,0.,1.);b=smoothstep(.02,.85,b);return nabijschaduw(p,n,a*b*(1.-overdekt(p,4.9)));}
 float zonlicht(vec3 p,vec3 n){return zonvrij(p,n)*voerschaduw(p,0.);}
 `;
 // het land van de boerderij: r = gras dat staat, g = gras dat ligt; uLand = midden en richting, uLandM = 1 / breedte (0 = uit),
@@ -218,6 +258,13 @@ export const LAND = `
   vec2 landuv(vec2 p){
     vec2 d=p-uLand.xy;
     return vec2(d.x*uLand.z+d.y*uLand.w,d.x*uLand.w-d.y*uLand.z)*uLandM.xy+.5;
+  }
+  uniform vec4 uGier; // het perceel van de giertank ernaast: midden en richting
+  uniform vec2 uGierM; // en zijn halve maten, 0 = uit
+  /** zoveel meter binnen de rand van dat perceel; onder nul ligt het erbuiten */
+  float inperceel(vec2 p){
+    vec2 d=p-uGier.xy,q=uGierM-abs(vec2(d.x*uGier.z+d.y*uGier.w,d.x*uGier.w-d.y*uGier.z));
+    return min(q.x,q.y);
   }
 `;
 /** beton: de onderkant van een viaduct uit liggers naast elkaar, en vochtstrepen op een muur. Heeft tRuis nodig */

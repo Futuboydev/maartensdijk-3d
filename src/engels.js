@@ -1,6 +1,14 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  'Akkerpro-trekker': 'Field Pro tractor',
+  'Ultra-trekker': 'Ultra tractor',
+  'Missie voltooid! +€{0}. {1} vrijgespeeld. Koppel af, sta stil en kies een andere trekker.':
+    'Mission complete! +€{0}. {1} unlocked. Detach, stop and switch tractors.',
+  '{0} beschikbaar': '{0} available',
+  'Beloning: {0}': 'Reward: {0}',
+  'Voltooi ook de balenmissie': 'Complete the bale mission too',
+  '{0} vracht(en) geleverd': '{0} load(s) delivered',
   // De taakbalk, missies volgen, robots en ieders saldo
   Menu: 'Menu',
   Motor: 'Motorbike',
@@ -36,7 +44,6 @@ export const EN = {
   'Kies een level en vlieg door de ringen.': 'Choose a level and fly through the rings.',
   'Kies een rit en vertrek op tijd.': 'Choose a trip and leave on time.',
   'Open Munda en koop een pand.': 'Open Munda and buy a property.',
-  'Ga naar 1906 op de Industrieweg.': 'Go to 1906 on Industrieweg.',
   'Breng de lading naar {0}.': 'Take the cargo to {0}.',
   'Rijd naar 1906 en laad de vrachtwagen.': 'Drive to 1906 and load the truck.',
   'Leen de vrachtwagen bij 1906.': 'Borrow the truck at 1906.',
@@ -51,8 +58,6 @@ export const EN = {
   'Rijd naar het groene weiland op de kaart.': 'Drive to the green meadow on the map.',
   'Een wandeling door het dorp. Goed om mee te beginnen.': 'A walk through the village. A good way to start.',
   'Worst maken bij 1906': 'Make sausage at 1906',
-  'Loop naar binnen op de Industrieweg en maak ossenworst of paté.':
-    'Walk in on Industrieweg and make beef sausage or pâté.',
   'Een vracht bezorgen': 'Deliver a load',
   'Leen de vrachtwagen bij 1906 en breng de lading naar het dorp.':
     'Borrow the truck at 1906 and take the cargo to the village.',
@@ -141,23 +146,16 @@ export const EN = {
   'Rijd naar {0} en stop binnen 32 meter. Bij verplaatsen via de kaart vervalt de rit.':
     'Drive to {0} and stop within 32 metres. Jumping with the map cancels the delivery.',
   'Rit afbreken': 'Cancel delivery',
-  'Werk aan de productielijn of haal een vracht op bij het laadperron.':
-    'Work on the production line or collect cargo from the loading dock.',
   'Ga naar de Industrieweg': 'Go to Industrieweg',
   'Stop met de vrachtwagen of stap uit om te werken.': 'Stop the truck or get out to work.',
   'Kies een rit. Volg de pijl en stop bij de bestemming. Gebruik tijdens de rit geen kaartsprong.':
     'Choose a delivery. Follow the arrow and stop at your destination. Avoid map jumps during the trip.',
-  'Kies je werk bij 1906': 'Choose a job at 1906',
   'Vrachtwagen lenen': 'Borrow a truck',
-  'Volgende stap: {0}': 'Next step: {0}',
-  'Probeer eerst {0}': 'Try this step first: {0}',
-  '{0} is klaar!': '{0} is ready!',
   'Vrachtrit afgebroken': 'Delivery cancelled',
   'Huur ontvangen': 'Rent received',
-  'Lossen · E': 'Unload · E',
+  Lossen: 'Unload',
   'Rem af om te lossen': 'Brake to unload',
-  '1906 · Laden · E': '1906 · Load · E',
-  '1906 · Werken · E': '1906 · Work · E',
+  '1906 · Laden': '1906 · Load',
   'Tegen elkaar': 'Compete',
   ' (jij)': ' (you)',
   'Typ een bericht': 'Type a message',
@@ -170,11 +168,6 @@ export const EN = {
   Voetbalkantine: 'Football clubhouse',
   Ossenworst: 'Beef sausage',
   Paté: 'Pâté',
-  Mengen: 'Mix',
-  Vullen: 'Fill',
-  Verpakken: 'Pack',
-  Malen: 'Grind',
-  Portioneren: 'Portion',
   Studio: 'Studio',
   Bedrijfsloods: 'Warehouse',
   Winkelpand: 'Retail space',
@@ -189,6 +182,7 @@ export const EN = {
   'Maïs afgeleverd! Haal een nieuwe vracht op.': 'Maize delivered! Collect another load.',
   'Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.':
     'Go to the maize field on the map. Drive slowly alongside the harvester.',
+  'Samen gelost: {0} vrachten': 'Unloaded together: {0} loads',
   'Maïs lossen…': 'Unloading maize…',
   'Sta stil en los met E / RB of de bakknop': 'Stop and unload with E / RB or the tipping button',
   'Zet de achterkant van de kipper op de gele kuilplaat': 'Position the rear of the trailer over the yellow silage pad',
@@ -197,6 +191,62 @@ export const EN = {
   'Rijd naast de hakselaar, in dezelfde richting': 'Drive alongside the harvester in the same direction',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
   'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
+  // giertank
+  Giertank: 'Slurry tanker',
+  Tank: 'Tank',
+  'Mestsilo – giertank vullen': 'Slurry store – fill the tanker',
+  'Perceel – mest uitrijden': 'Field – spread slurry',
+  'Bemest 1.000 m² gras': 'Inject slurry into 1,000 m² of grass',
+  'Vul de tank bij de mestsilo en bemest het bruine perceel in de lente of zomer.':
+    'Fill up at the slurry store and inject the slurry into the brown field in spring or summer.',
+  'Vullen of bemesten': 'Fill or inject',
+  'vullen of bemesten': 'fill or inject slurry',
+  'giertank afkoppelen': 'unhitch the slurry tanker',
+  'De giertank staat los. Nog een keer koppelt hij aan.':
+    'The slurry tanker is unhitched. Press again to hitch it back on.',
+  'De bemester kan hier niet uitklappen. Rijd een stukje verder het gras op.':
+    'The injector cannot fold out here. Drive a little further onto the grass.',
+  'De bemester klapt in. Druk daarna nog een keer.': 'The injector is folding up. Then press again.',
+  'De zuigslang zit nog aan de tank. Wacht even.': 'The suction hose is still on the tank. Wait a moment.',
+  'De tank is leeg. Vul hem bij de mestsilo op de kaart.': 'The tank is empty. Fill it at the slurry store on the map.',
+  'De tank is leeg. Haal een nieuwe lading bij de mestsilo.':
+    'The tank is empty. Fetch a new load from the slurry store.',
+  'De tank is vol. Rijd naar het bruine perceel op de kaart.': 'The tank is full. Drive to the brown field on the map.',
+  'Het vullen is gestopt. Blijf stilstaan bij de standpijp.': 'Filling has stopped. Stay still next to the standpipe.',
+  'Rijd iets dichter naar de standpijp bij de mestsilo.': 'Drive a little closer to the standpipe at the slurry store.',
+  'De bemester moet eerst omhoog.': 'Raise the injector first.',
+  'Hier mag geen mest in de grond. Het perceel staat bruin op de kaart.':
+    'No slurry is allowed here. The field is brown on the map.',
+  'Einde van het perceel: de bemester gaat omhoog. Keer om en laat hem weer zakken.':
+    'End of the field: the injector goes up. Turn around and lower it again.',
+  'Mest uitrijden mag alleen in de lente en de zomer. Kies een ander seizoen bij Instellingen.':
+    'Slurry may only be spread in spring and summer. Choose another season under Settings.',
+  'De grond is te nat om te bemesten. Wacht tot het droog is.':
+    'The ground is too wet for slurry. Wait until it is dry.',
+  'Hier is geen plek voor de giertank. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the slurry tanker here. Drive to a straight piece of road or into the field.',
+  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en tik op de knop met de tank.':
+    'Fill the tank at the slurry store, the brown dot on the map. Stop and tap the tank button.',
+  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op RB.':
+    'Fill the tank at the slurry store, the brown dot on the map. Stop and press RB.',
+  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op E.':
+    'Fill the tank at the slurry store, the brown dot on the map. Stop and press E.',
+  'Er zit nog mest in de tank. Rijd naar het bruine perceel op de kaart.':
+    'There is still slurry in the tank. Drive to the brown field on the map.',
+  'Het hele perceel is bemest. Goed gewerkt!': 'The whole field has been done. Well done!',
+  'Bemest: {0}% · {1}': 'Done: {0}% · {1}',
+  'Slang aankoppelen…': 'Connecting the hose…',
+  'Tank vullen…': 'Filling the tank…',
+  'De bemester zakt…': 'The injector is lowering…',
+  'Mest gaat de grond in': 'Slurry is going into the ground',
+  'Rijd rustig vooruit': 'Drive forward slowly',
+  'Zet de trekker stil': 'Stop the tractor',
+  'Vul met E / RB of de knop': 'Fill with E / RB or the button',
+  'Mestsilo: {0} m · volg de kaart': 'Slurry store: {0} m · follow the map',
+  'Wacht tot het droog is': 'Wait until it is dry',
+  'Wacht op de lente of de zomer': 'Wait for spring or summer',
+  'Laat zakken met E / RB of de knop': 'Lower with E / RB or the button',
+  'Perceel: {0} m · volg de kaart': 'Field: {0} m · follow the map',
 
   'Tijd van de dag': 'Time of day',
   Ochtend: 'Morning',
@@ -205,12 +255,15 @@ export const EN = {
   Nacht: 'Night',
   // Munda
 
-  'Huur innen': 'Collect rent',
-  'Vandaag al geïnd': 'Already collected today',
-  'Huur ontvangen: €{0}': 'Rent received: €{0}',
   '€{0} huur per dag': '€{0} rent per day',
+  'Sandbox: woningen zijn gratis, zonder huurinkomsten.': 'Sandbox: homes are free, without rental income.',
+  'Huur is eenmaal per kalenderdag (UTC) te innen. Gemiste dagen tellen niet mee.':
+    'Rent can be collected once per calendar day (UTC). Missed days do not count.',
+  'Nu te innen: €{0}': 'Available to collect: €{0}',
+  'Huur innen': 'Collect rent',
+  'Je ontvangt €{0} huurinkomsten.': 'You receive €{0} in rental income.',
+  'Geen huur beschikbaar.': 'No rent available.',
   'Fictieve woningen en spelprijzen.': 'Fictional homes and game prices.',
-  'Sandbox: woningen zijn gratis.': 'Sandbox: homes are free.',
   Gratis: 'Free',
   Beschikbaar: 'Available',
   'Nog €{0} nodig': 'Need €{0} more',
@@ -439,8 +492,8 @@ export const EN = {
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
-  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
-    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ring game, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
+  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>Shift+R</kbd> motorfiets, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
+    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>Shift+R</kbd> motorcycle, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ring game, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
   // film
@@ -595,6 +648,10 @@ export const EN = {
   'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  // de grote stal waar je doorheen rijdt
+  'Grote stal': 'Big barn',
+  'De grote stal. De poort gaat vanzelf open: je kunt erdoorheen rijden.':
+    'The big barn. The gate opens by itself: you can drive right through.',
   // het oude raadhuis
   'Doe de ambtsketen om': 'Put on the chain of office',
   'Sla met de hamer': 'Bang the gavel',
@@ -752,6 +809,7 @@ export const EN = {
   'Fiets (F)': 'Bike (F)',
   Fiets: 'Bike',
   'Auto (R)': 'Car (R)',
+  'Motorfiets (Shift+R)': 'Motorcycle (Shift+R)',
   'Trekker (X)': 'Tractor (X)',
   'Helikopter (H)': 'Helicopter (H)',
   'Kaart openen': 'Open the map',
@@ -789,8 +847,8 @@ export const EN = {
   'Zelf een plek kiezen': 'Pick your own spot',
   'Waar wil je heen?': 'Where to?',
   'Rondleiding te voet': 'Walking tour',
-  'Kies een bord of tik op de kaart. Zoom uit voor het land eromheen.':
-    'Pick a sign or tap the map. Zoom out to see the land around the village.',
+  'Kies een bord of tik op de kaart. Zoom uit voor de andere dorpen van de gemeente.':
+    'Pick a sign or tap the map. Zoom out for the other villages of the municipality.',
   'Verplaats de stip met de pijltjes. Houd Shift vast voor stappen van één meter. Zoom met + en −. Kies met Enter of ga met Tab naar de borden.':
     'Move the dot with the arrow keys. Hold Shift for steps of one metre. Zoom with + and −. Choose with Enter, or press Tab to reach the signs.',
   'Geen straatnaam': 'No street name',
@@ -841,6 +899,7 @@ export const EN = {
   'Alle licenties': 'All licences',
   // snelheid meten
   'Meet de snelheid': 'Measure the speed',
+  Werkplaats: 'Workshop (in Dutch)',
   'Snelheid meten': 'Speed test',
   'Even meten, {0}%': 'Measuring, {0}%',
   'Dit is de uitslag van je apparaat. Kopieer hem en stuur hem mee als iets niet soepel loopt.':
@@ -869,6 +928,8 @@ export const EN = {
   'Achter de fiets': 'Behind the bike',
   'Door je eigen ogen': 'Through your own eyes',
   'instappen en uitstappen': 'get in and out',
+  'Shift+R': 'Shift+R',
+  'op en van de motorfiets': 'get on and off the motorcycle',
   'gas en rem, sturen': 'throttle and brake, steer',
   'gas en rem': 'throttle and brake',
   'gas, rem en sturen': 'throttle, brake and steer',
@@ -1006,6 +1067,7 @@ export const EN = {
     'Move the mouse to look around. Press Esc to get the mouse back.',
   'De helikopter komt eraan': 'The helicopter is on its way',
   'De auto komt eraan': 'The car is on its way',
+  'De motorfiets komt eraan': 'The motorcycle is on its way',
   'De F-35 komt eraan': 'The F-35 is on its way',
   Chinook: 'Chinook',
   'Chinook (K)': 'Chinook (K)',
@@ -1316,4 +1378,112 @@ export const EN = {
   'Het Maertensplein': 'Maertensplein square',
   'Hier lag een kwekerij, midden in het dorp. In de jaren negentig maakte die plaats voor winkels en woningen. Maartensdijk was tot 2001 een eigen gemeente en hoort sindsdien bij De Bilt.':
     'A plant nursery used to lie here, in the middle of the village. In the nineties it made way for shops and homes. Maartensdijk was its own municipality until 2001 and has been part of De Bilt since then.',
+  // de slagerij van 1906
+  '€300 extra per drie dozen': '€300 bonus per three boxes',
+  'Maak bij 1906 drie dozen ossenworst of paté': 'Make three boxes of sausage or pâté at 1906',
+  'Trek de jas aan': 'Put on the coat',
+  'Maak zelf worst en paté in de slagerij, of haal een vracht op bij het laadperron.':
+    'Make sausage and pâté yourself in the butchery, or pick up a load at the loading dock.',
+  'Maak binnen zelf ossenworst of paté, of leen de vrachtwagen en bezorg een vracht.':
+    'Make beef sausage or pâté yourself inside, or borrow the lorry and deliver a load.',
+  'Naar binnen': 'Go inside',
+  '1906 · Werken of rijden': '1906 · Work or drive',
+  'Ga naar binnen op de Industrieweg 40 en maak zelf ossenworst of paté, van koelcel tot pallet.':
+    'Go inside at Industrieweg 40 and make beef sausage or pâté yourself, from cold store to pallet.',
+  'Loop bij nummer 40 door de glazen deur naar binnen.': 'Walk in through the glass door at number 40.',
+  'Trek een schone jas en een haarnet aan.': 'Put on a clean coat and a hairnet.',
+  'Was je handen bij de wasbak.': 'Wash your hands at the sink.',
+  'Goed inzepen.': 'Use plenty of soap.',
+  'Kies op het scherm wat je maakt.': 'Choose what to make on the screen.',
+  'Haal een blauw krat met varkensvlees uit de koelcel.': 'Get a blue crate of pork from the cold store.',
+  'Haal een rood krat met rundvlees uit de koelcel.': 'Get a red crate of beef from the cold store.',
+  'Leg het vlees in de gehaktmolen.': 'Put the meat in the mincer.',
+  'De molen maalt het vlees.': 'The mincer is grinding the meat.',
+  'Pak de bak met gehakt.': 'Take the tub of minced meat.',
+  'Rijd de bak naar de cutter.': 'Push the tub to the bowl cutter.',
+  'Pak de kruiden van het recept. Nog {0}.': 'Take the spices from the recipe. {0} to go.',
+  'Zet de cutter aan.': 'Switch on the bowl cutter.',
+  'Stop als de wijzer in het groen staat.': 'Stop when the pointer is in the green.',
+  'De cutter loopt leeg.': 'The bowl cutter is emptying.',
+  'Pak de bak weer.': 'Take the tub again.',
+  'Rijd de bak naar de vulmachine.': 'Push the tub to the filling machine.',
+  'Vul bakje {0} van de {1}.': 'Fill dish {0} of {1}.',
+  'Vul worst {0} van de {1}.': 'Fill sausage {0} of {1}.',
+  'Pak het blad met bakjes.': 'Take the tray of dishes.',
+  'Pak de stok met worsten.': 'Take the rod of sausages.',
+  'Zet de paté in de oven.': 'Put the pâté in the oven.',
+  'Hang de worsten in de rookkast.': 'Hang the sausages in the smoker.',
+  'Haal ze eruit als de wijzer in het groen staat.': 'Take them out when the pointer is in the green.',
+  'Breng ze naar de snijmachine.': 'Take them to the slicer.',
+  'De machine snijdt plakken.': 'The machine is slicing.',
+  'Sluit het deksel van de vacuümmachine.': 'Close the lid of the vacuum packer.',
+  'De lucht gaat eruit.': 'The air is coming out.',
+  'Pak de doos.': 'Take the box.',
+  'Zet de doos op de pallet bij de grote deur.': 'Put the box on the pallet by the big door.',
+  'Was je handen': 'Wash your hands',
+  'Maak {0}': 'Make {0}',
+  'Pak rundvlees': 'Take beef',
+  'Pak varkensvlees': 'Take pork',
+  'Leg het vlees erin': 'Put the meat in',
+  'Pak de bak': 'Take the tub',
+  'Kiep de bak leeg': 'Tip out the tub',
+  'Pak {0}': 'Take {0}',
+  'Zet hem aan': 'Switch it on',
+  'Stop!': 'Stop!',
+  'Vul de machine': 'Fill the machine',
+  'Begin met vullen': 'Start filling',
+  'Pak de bakjes': 'Take the dishes',
+  'Pak de worsten': 'Take the sausages',
+  'Zet ze erin': 'Put them in',
+  'Hang ze erin': 'Hang them in',
+  'Haal ze eruit!': 'Take them out!',
+  'Snijd ze': 'Slice them',
+  'Sluit het deksel': 'Close the lid',
+  'Pak de doos': 'Take the box',
+  'Zet de doos neer': 'Put the box down',
+  Temperatuur: 'Temperature',
+  Lengte: 'Length',
+  Vulling: 'Filling',
+  Rook: 'Smoke',
+  'In het midden': 'In the centre',
+  'Dat is rundvlees. Voor paté heb je varkensvlees nodig, in het blauwe krat.':
+    'That is beef. For pâté you need pork, in the blue crate.',
+  'Dat is varkensvlees. Voor ossenworst heb je rundvlees nodig, in het rode krat.':
+    'That is pork. For beef sausage you need beef, in the red crate.',
+  '{0} hoort er niet in. Kijk op het scherm wat er wel in moet.':
+    '{0} does not belong in it. The screen shows what does.',
+  'Precies goed!': 'Just right!',
+  'Te vroeg: het is nog niet goed gemengd.': 'Too early: it is not mixed well yet.',
+  'Te laat: het vet wordt zacht.': 'Too late: the fat is getting soft.',
+  'Dat bakje is niet vol.': 'That dish is not full.',
+  'Dat bakje loopt over.': 'That dish is overflowing.',
+  'Die worst is te kort.': 'That sausage is too short.',
+  'Die worst is te lang.': 'That sausage is too long.',
+  'Nog niet helemaal gaar.': 'Not quite cooked yet.',
+  'Iets te lang in de oven.': 'A little too long in the oven.',
+  'Nog wat bleek.': 'Still a bit pale.',
+  'Iets te lang gerookt.': 'Smoked a little too long.',
+  'Bijna goed. {0}': 'Almost right. {0}',
+  'Welkom bij 1906. Trek eerst een schone jas aan. De groene ring op de vloer wijst je de weg.':
+    'Welcome to 1906. Put on a clean coat first. The green ring on the floor shows you the way.',
+  'Je bent weggelopen. De volgende keer begin je opnieuw.': 'You walked away. Next time you start again.',
+  'Nummer 40, de slagerij van 1906. Loop door de glazen deur naar binnen.':
+    'Number 40, the 1906 butchery. Walk in through the glass door.',
+  '{0} met {1} van de 5 sterren': '{0} with {1} out of 5 stars',
+  Zout: 'Salt',
+  Peper: 'Pepper',
+  Foelie: 'Mace',
+  Kruidnagel: 'Cloves',
+  Tijm: 'Thyme',
+  Nootmuskaat: 'Nutmeg',
+  'Eerst schoon': 'Clean first',
+  'Jas en haarnet': 'Coat and hairnet',
+  'Handen wassen': 'Wash hands',
+  'Wat maak je?': 'What will you make?',
+  'Stap {0} van {1}': 'Step {0} of {1}',
+  'nog niet gemaakt': 'not made yet',
+  Productie: 'Production',
+  'Vandaag klaar: {0}': 'Finished today: {0}',
+  'Kruiden in dit recept': 'Spices in this recipe',
+  Nu: 'Now',
 };
