@@ -648,6 +648,9 @@ opzoeken, dan bouwen.
 
 ## Verbeteren
 
+- `Nieuw` **Het muurtje langs de carport houdt je niet meer tegen.** `node test/voortuin.mjs` meldt sinds 30 december een gat bij het
+  stenen huis tegenover het Maertensplein. `bouw/voortuin.py` tekent het muurtje nog wel. Kijk of `public/data` met de laatste
+  bronnen is gebouwd.
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
 - `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is
