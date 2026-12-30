@@ -19,10 +19,11 @@ een geclaimde taak eruit:
 
 - `Nieuw` **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
 
-- `Afgerond` (Codex, 29-12-2026) **Gemeente De Bilt. Deel De Bilt en Bilthoven.** Nieuwe kaartdelen blijven voortaan binnen
+- `Afgerond` (Codex, 30-12-2026) **Gemeente De Bilt. Deel De Bilt en Bilthoven.** Nieuwe kaartdelen blijven voortaan binnen
   GM0310. Geen uitbreiding richting Hilversum. De twee zuidelijke woonplaatsen hebben terrein, straten, water, bos en
   gebouwen tot aan de gemeentegrens. Via de kaart kom je op de Hessenweg en de Julianalaan. Deze straten hebben
   gedetailleerde daken, puien en parkeerplaatsen. Buiten de winkelstraten zijn dakvormen en hoogtes geschat.
+  De Leyenseweg en de Soestdijkseweg Noord lopen door bij het spoor, voorlopig op maaiveldhoogte.
   Gebouwd met `bouw/gemeentebron.py`, `bouw/bilt.py` en `bouw/winkelstraat.py`. Laden en botsen in `src/bilt.js`
   en `src/biltgrond.js`. Getest met `node test/bilt.mjs kaart`. De andere drie kernen staan hieronder.
 - `Aan het werk` (Claude, branch `claude/westbroek-groenekan`, sinds 29-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**

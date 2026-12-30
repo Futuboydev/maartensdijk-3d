@@ -51,6 +51,22 @@ for (const [x, z] of [
 }
 for (const x of [1526, 2047.9, 2048])
   for (const z of [2286, 3214, 4095.9, 4096]) assert.ok(grond.heeft(x, z), 'naad bij ' + x + ',' + z);
+// TOP10NL laat bij beide spoortunnels de weg op maaiveldhoogte even weg.
+for (const [x, z, naam] of [
+  [551, 3472, 'Leyenseweg'],
+  [1242, 3172, 'Soestdijkseweg Noord'],
+]) {
+  assert.equal(net.naam(x, z), naam);
+  const weg = net.wegen.find(
+    (w) => net.namen[w.naam - 1] === naam && w.P.some(([u, v]) => Math.hypot(u - x, v - z) < 22),
+  );
+  assert.ok(weg);
+  for (let d = 0; d < weg.lang; d += 0.5) {
+    const [u, v] = net.op(weg, d, 0, false);
+    if (Math.hypot(u - x, v - z) < 21)
+      assert.equal(grond.soort(u, v), 1, naam + ' moet over de hele breedte van het spoor doorlopen');
+  }
+}
 let aantal = 0;
 for (const q of grond.vakken) {
   assert.equal(q.bomen.byteLength % 8, 0);

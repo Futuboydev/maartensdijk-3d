@@ -131,10 +131,15 @@ def vak(x, y, land, lijst, wegen):
             lijn(g, WATER, 3 if b and b.startswith("3") else 1)
     for _, g in lokaal(x, y, "waterdeel_vlak"):
         verf(g, WATER)
+    # Onder het spoor ontbreekt het wegdek op maaiveldniveau. Laat de weg in
+    # de vlakke spelwereld over dezelfde as doorlopen als in het NWB.
+    onder_spoor = {"Leyenseweg": (551, -3472), "Soestdijkseweg Noord": (1242, -3172)}
     straten = []
     for (naam, soort, _), g in lokaal(x, y, "wegvakken"):
         if soort != "RB":
             continue
+        if naam in onder_spoor:
+            lijn(g.intersection(shapely.Point(*onder_spoor[naam]).buffer(24)), ASFALT, 6)
         if naam in ("Hessenweg", "Julianalaan"):
             lijn(g, STOEP, 16)
             straten.append((naam, g))
