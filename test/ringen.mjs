@@ -203,6 +203,11 @@ if (MOB) {
   await p.locator('#rg_stop').tap();
   await stap(2);
   assert.equal(await p.evaluate(() => __md.RG.aan), false);
+  // op een telefoon zit de knop achter het menu
+  if (!(await p.isVisible('#k_ringen'))) {
+    await p.evaluate(() => document.querySelector('#k_alles').click());
+    await stap(2);
+  }
   assert.ok(await p.isVisible('#k_ringen'), 'De knop voor het ringenspel is weg in de F-35');
   await foto('knoppen');
 } else {

@@ -590,10 +590,11 @@ opzoeken, dan bouwen.
 - `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
   Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
 - `Nieuw` **Balen inleveren bij elke boerderij.** Elke boerderij krijgt een herkenbare plek waar je balen aflevert.
-- `Aan het werk` (Claude voor Wim, branch `claude/voeren`, sinds 30-12-2026) **Koeien voeren met een mengwagen.** Laad maïs en gras
-  uit de kuil, meng het en rijd voer voor het voerhek. Komt op het vrije oostelijke deel van het erf, met eigen kuilen en een
-  voerhek buiten; de maïskuil van de hakselaar, de giertank en de grote stal blijven ongemoeid. Bestanden: `bouw/mengwagen.py`,
-  `src/voer*.js`, `src/mengwagen.js`, `test/voeren.mjs`, en een paar regels in `src/app.js` en `src/progressie.js`.
+- `Afgerond` **Koeien voeren met een mengwagen.** Oostelijk op het erf liggen een maïskuil en een graskuil, met een open stal en
+  een voerhek met achttien koeien. Snij happen uit de kuil, laat de vijzel mengen en rijd langs het hek: hoe beter het klopt,
+  hoe meer sterren en geld. De betonvloer van het erf verdwijnt vlak voor je voeten niet meer onder het gras (Claude voor
+  Wim). De plek van de stal en de kuilen is verzonnen. Bestanden: `bouw/mengwagen.py`, `src/voer*.js`, `src/mengwagen.js`,
+  `src/erfvloer.js`, `test/voeren.mjs`.
 
 **Stap 3: het hele jaar rond**
 

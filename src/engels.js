@@ -1316,4 +1316,41 @@ export const EN = {
   'Het Maertensplein': 'Maertensplein square',
   'Hier lag een kwekerij, midden in het dorp. In de jaren negentig maakte die plaats voor winkels en woningen. Maartensdijk was tot 2001 een eigen gemeente en hoort sindsdien bij De Bilt.':
     'A plant nursery used to lie here, in the middle of the village. In the nineties it made way for shops and homes. Maartensdijk was its own municipality until 2001 and has been part of De Bilt since then.',
+  'De mengwagen staat los.': 'The feed mixer is detached.',
+  'Neem drie happen maïs op twee happen gras.': 'Take three bites of maize to two bites of grass.',
+  'Laat de vijzel langer draaien voor je lost.': 'Let the auger run longer before you unload.',
+  'Rijd langs het hele hek, dan krijgt elke koe wat.': 'Drive along the whole fence so every cow gets some.',
+  'Precies goed: elke koe eet.': 'Just right: every cow is eating.',
+  'Het snijbord pakt een hap…': 'The cutter is taking a bite…',
+  'Lossen, rijd rustig door': 'Unloading, keep driving slowly',
+  'Rijd langs het voerhek': 'Drive along the feed fence',
+  'Nog {0} m achteruit': 'Reverse another {0} m',
+  'Druk op de knop voor een hap': 'Press the button for a bite',
+  'Maïskuil: nog {0} happen': 'Maize clamp: {0} more bites',
+  'Graskuil: nog {0} happen': 'Grass clamp: {0} more bites',
+  'Mengen: {0}%': 'Mixing: {0}%',
+  'Druk op de knop om te lossen': 'Press the button to unload',
+  'hap uit de kuil, of lossen bij het hek': 'take a bite of silage, or unload at the fence',
+  'mengwagen afkoppelen': 'detach the feed mixer',
+  'De mengwagen is nog bezig. Druk daarna nog een keer.': 'The feed mixer is still busy. Press again afterwards.',
+  'Hier is geen plek voor de mengwagen. Rijd een stukje het erf op.':
+    'There is no room for the feed mixer here. Drive further into the yard.',
+  'Rijd met de achterkant de kuil in om te laden, of langs het voerhek om te lossen.':
+    'Reverse up to a clamp to load, or drive along the feed fence to unload.',
+  'Nog iets verder achteruit, tot vlak voor de kuil.': 'Reverse a little further, right up to the clamp.',
+  'Er kan niets meer bij. Rijd langs het voerhek.': 'The mixer is full. Drive along the feed fence.',
+  'De wagen is leeg.': 'The wagon is empty.',
+  'Er zit nog niets in. Rijd eerst achteruit naar een kuil.':
+    'There is nothing in it yet. Reverse up to a clamp first.',
+  'Er kwam te weinig uit voor alle koeien. Laad nog wat bij.': 'That was not enough for all the cows. Load some more.',
+  'Het voer is op. De koeien lusten nog wel een ronde.': 'The feed is gone. The cows would like another round.',
+  'Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en tik op de koe.':
+    'Three bites of maize, two of grass. Reverse up to a clamp and tap the cow.',
+  'Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en druk op RB.':
+    'Three bites of maize, two of grass. Reverse up to a clamp and press RB.',
+  'Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en druk op E.':
+    'Three bites of maize, two of grass. Reverse up to a clamp and press E.',
+  'Laden of lossen': 'Load or unload',
+  Koe: 'Cow',
+  'Koeien voeren – mengwagen': 'Feed the cows – feed mixer',
 };

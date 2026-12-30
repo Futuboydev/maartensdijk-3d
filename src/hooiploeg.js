@@ -49,7 +49,7 @@ export class Hooiploeg {
   get eigen() {
     const { BK } = this,
       nu = BK.klussen.find((k) => k.W.trekker);
-    if (nu?.W.soort === 'gelekipper') {
+    if (['gelekipper', 'mengwagen'].includes(nu?.W.soort)) {
       this.laatste = null;
       return 0;
     }

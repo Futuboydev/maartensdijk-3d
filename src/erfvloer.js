@@ -4,10 +4,11 @@ import * as T from 'three';
 import { naar, uit } from './erf.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 
-const WEST = -24,
-  OOST = 26,
-  NOORD = -5.2,
-  ZUID = 21,
+/** [west, oost, noord, zuid]: het erf met de machines, en het deel waar je de koeien voert (voerplek.js) */
+const VLAKKEN = [
+    [-24, 26, -5.2, 21],
+    [24, 65, 1, 33.5],
+  ],
   VERHARD = 1, // grondsoort, zie grond.bin
   GROEN = [2, 3, 5, 6, 7], // tuin, gazon en struiken; sloot en weiland blijven zoals ze zijn
   VER = 700;
@@ -15,11 +16,11 @@ const WEST = -24,
 /** ligt hier beton? */
 export function beton(x, z) {
   const [a, b] = naar(x, z);
-  return a > WEST && a < OOST && b > NOORD && b < ZUID;
+  return VLAKKEN.some(([w, o, n, zuid]) => a > w && a < o && b > n && b < zuid);
 }
 /** maak van de tuingrond op het erf verharding: geen gras, geen zachte grond. G = grond.bin, twee vakjes per meter */
 export function verhard(G, [x0, y0], breed) {
-  const H = [uit(WEST, NOORD), uit(OOST, NOORD), uit(OOST, ZUID), uit(WEST, ZUID)],
+  const H = VLAKKEN.flatMap(([w, o, n, z]) => [uit(w, n), uit(o, n), uit(o, z), uit(w, z)]),
     X = H.map((h) => h[0]),
     Z = H.map((h) => h[1]);
   for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.5)
@@ -44,7 +45,6 @@ const vert =
       gl_Position.z-=.00004*gl_Position.w;
     }
   `;
-const f = (n) => n.toFixed(2);
 const frag =
   KOP +
   LICHT +
@@ -52,13 +52,14 @@ const frag =
   `
     in vec3 vP;
     in vec2 vE;
+    uniform vec4 uVlak;
     out vec4 o;
     // donkere banen van banden: s = plek dwars op de baan
     float spoor(float s){ return smoothstep(.34,.12,abs(abs(s)-.85)); }
     void main(){
       vec4 r1=texture(tRuis,vP.xz*.045),r2=texture(tRuis,vP.xz*.31),r3=texture(tRuis,vP.xz*1.7);
       // rafelige rand: daar groeit het gras over de platen
-      vec2 e=min(vE-vec2(${f(WEST)},${f(NOORD)}),vec2(${f(OOST)},${f(ZUID)})-vE);
+      vec2 e=min(vE-uVlak.xz,uVlak.yw-vE);
       if(min(e.x,e.y)<.15+r2.r*1.1+r1.g*.5)discard;
       float ver=distance(vP,uOog);
       // platen van drie bij vijf meter, half verspringend; elke plaat is een beetje anders
@@ -85,6 +86,11 @@ const frag =
 
 export class Erfvloer {
   constructor(M) {
+    // de tuingrond eronder ligt op 4 cm, zie bouw/grond.py: lager verdwijnt het beton vlak voor je voeten
+    this.L = VLAKKEN.map((vlak, i) => this.vloer(M, vlak, 0.047 + i * 0.004));
+    M.leven.push(this);
+  }
+  vloer(M, [WEST, OOST, NOORD, ZUID], hoog) {
     const g = new T.BufferGeometry(),
       P = [],
       E = [];
@@ -95,22 +101,27 @@ export class Erfvloer {
       [OOST, NOORD],
     ]) {
       const [x, z] = uit(a, b);
-      P.push(x, 0.035, z);
+      P.push(x, hoog, z);
       E.push(a, b);
     }
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
     g.setAttribute('plek2', new T.BufferAttribute(new Float32Array(E), 2));
     g.setIndex([0, 1, 2, 0, 2, 3]);
-    this.o = new T.Mesh(
+    const o = new T.Mesh(
       g,
-      new T.RawShaderMaterial({ glslVersion: T.GLSL3, uniforms: M.U, vertexShader: vert, fragmentShader: frag }),
+      new T.RawShaderMaterial({
+        glslVersion: T.GLSL3,
+        uniforms: { ...M.U, uVlak: { value: new T.Vector4(WEST, OOST, NOORD, ZUID) } },
+        vertexShader: vert,
+        fragmentShader: frag,
+      }),
     );
-    this.o.matrixAutoUpdate = false;
-    M.sc.add(this.o);
-    M.leven.push(this);
+    o.matrixAutoUpdate = false;
+    M.sc.add(o);
+    return o;
   }
   bij(oog) {
     const [x, z] = uit(0, 8);
-    this.o.visible = Math.hypot(oog.x - x, oog.z - z) < VER;
+    for (const o of this.L) o.visible = Math.hypot(oog.x - x, oog.z - z) < VER;
   }
 }

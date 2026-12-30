@@ -7,6 +7,7 @@ import { LAAGSTE } from './parachute.js';
 import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
 import { Balenklus, HULP as BALENHULP } from './balenklus.js';
+import { Voerklus } from './voerklus.js';
 import { TempoScherm, HULP as TEMPOHULP } from './temposcherm.js';
 import { GroteKaart } from './kaart.js';
 import { Leven } from './leven.js';
@@ -103,6 +104,7 @@ let M,
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   BK, // balen halen met de trekker
+  VK, // koeien voeren met de mengwagen
   PR,
   winkel, // geld, missies en eigen voertuigen
   TS, // snelheidsregeling van de auto
@@ -2501,6 +2503,7 @@ function lus(nu) {
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
+  VK.bij(BK);
   balenGeld();
   if (!sandbox && nu > mt && BK.EK.klaar) PR?.erf(BK.EK.E.gedaan);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
@@ -2689,6 +2692,17 @@ async function robotsAan() {
     }
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
+    VK = new Voerklus({
+      M,
+      R,
+      S,
+      G,
+      tik,
+      melding,
+      hulp: rijhulp,
+      pad: () => pad,
+      verdien: (sterren) => (sandbox ? 0 : PR?.voer(sterren)),
+    });
     TS = new TempoScherm({
       M,
       R,
@@ -3196,6 +3210,9 @@ async function robotsAan() {
       V,
       VB,
       BK,
+      get VK() {
+        return VK;
+      },
       TS,
       wedstrijd: () => [W, SP],
       F,

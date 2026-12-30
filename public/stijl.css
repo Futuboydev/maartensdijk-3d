@@ -531,16 +531,16 @@ button {
   font-weight: 600;
 }
 /* laadstand en de volgende stap van de baalmissie blijven samen, ook op een kleine telefoon */
-#meter :is(#m_baalvak, #m_maisvak) {
+#meter :is(#m_baalvak, #m_maisvak, #m_voervak) {
   display: grid;
   grid-template-columns: auto auto;
   column-gap: 6px;
   row-gap: 3px;
 }
-#meter :is(#m_baalvak, #m_maisvak)[hidden] {
+#meter :is(#m_baalvak, #m_maisvak, #m_voervak)[hidden] {
   display: none;
 }
-#meter :is(#m_baalvak, #m_maisvak) .baalmissie {
+#meter :is(#m_baalvak, #m_maisvak, #m_voervak) .baalmissie {
   grid-column: 1 / -1;
   max-width: 22ch;
   font-size: 12px;
@@ -1484,21 +1484,21 @@ button {
   }
 }
 /* met de stand van een klus erbij is de teller hoger: het besturingsvak schuift mee omhoog */
-body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhulp {
+body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_voervak):not([hidden])) #rijhulp {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px);
 }
 /* staand op een telefoon staat de teller van een klus onder de snelheid: naast elkaar past het niet bij het kaartje */
 @media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
-  #meter:has(:is(#m_baalvak, #m_maisvak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) {
+  #meter:has(:is(#m_baalvak, #m_maisvak, #m_voervak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) {
     flex-direction: column;
   }
   body:has(#meter:not([hidden]) :is(#m_maaivak, #m_harkvak, #m_persvak, #m_kipvak):not([hidden])) #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 100px);
   }
-  #meter :is(#m_baalvak, #m_maisvak) .baalmissie {
+  #meter :is(#m_baalvak, #m_maisvak, #m_voervak) .baalmissie {
     max-width: min(30ch, 100vw - 178px);
   }
-  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak):not([hidden])) #rijhulp {
+  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_voervak):not([hidden])) #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 140px);
   }
 }
