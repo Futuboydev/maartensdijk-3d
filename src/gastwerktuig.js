@@ -1,5 +1,5 @@
-// De maaier, de hark, de balenpers, de kipper en de giertank van de andere spelers in beeld. Ze doen na wat hun eigenaar doet en staan net
-// als de spelers zelf niet in de weg. Wat er met het gras gebeurt staat in samenland.js.
+// De maaier, de hark, de balenpers, de kippers, de giertank en de voorlader van de andere spelers in beeld. Ze doen na wat hun
+// eigenaar doet en staan net als de spelers zelf niet in de weg. Wat er met het gras gebeurt staat in samenland.js.
 import { PLEK, Volger, maakStand } from './samen.js';
 import { WERKTUIGEN } from './samenland.js';
 import { Schaduwen } from './verkeer.js';
@@ -15,6 +15,7 @@ const VER = 160,
     kipper: [4.7, 2.4, 1.9],
     gelekipper: [7.2, 2.7, 3.1],
     giertank: [6.8, 2.6, 2.7],
+    voorlader: [2.4, 1.9, 1.6],
   };
 
 /** een werktuig als [soort, stand], zie samen.js */
@@ -57,6 +58,7 @@ class Gastwerktuig {
     W.draai = (W.draai + toeren * dt * (W.soort === 'pers' ? 13 : 47)) % (Math.PI * 2);
     if (W.soort === 'pers') W.klep = a;
     if (W.soort === 'giertank') W.vol = a;
+    if (W.soort === 'voorlader') W.hoog = kiep * 2;
     if (W.soort === 'kipper' || W.soort === 'gelekipper') {
       // loopt hij leeg, dan komt er een hoop achter
       if (W.soort === 'kipper' && gelost > 0 && a < W.vol && (!W.hoop || !W.vlakbij())) W.leg();

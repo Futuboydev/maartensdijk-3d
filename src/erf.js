@@ -22,9 +22,9 @@ const richting = (a, b) => Math.atan2(-(c * a + s * b), -(c * b - s * a)),
 /** hier staat de trekker als er op zijn eigen plek geen ruimte is: [x, z, kijk], met de neus naar de brug over de sloot */
 export const START = [...uit(4, 13), richting(1, 0)];
 /** de machines, in de volgorde van de knoppen */
-export const MACHINES = ['balen', 'kipper', 'maaier', 'hark', 'pers', 'gelekipper', 'giertank'];
-/** en hun plaats in de rij, van west naar oost: de giertank kwam er later bij, links van de balenwagen */
-const PLAATS = [0, 1, 2, 3, 4, 5, -1];
+export const MACHINES = ['balen', 'kipper', 'maaier', 'hark', 'pers', 'gelekipper', 'giertank', 'voorlader'];
+/** en hun plaats in de rij, van west naar oost: de giertank kwam er later bij, links van de balenwagen, de voorlader rechts */
+const PLAATS = [0, 1, 2, 3, 4, 5, -1, 5.6];
 
 /** sta je op het erf? ruim = zoveel meter erbij */
 export function opErf(x, z, ruim = 0) {
