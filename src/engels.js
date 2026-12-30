@@ -197,6 +197,8 @@ export const EN = {
   'Mestsilo – giertank vullen': 'Slurry store – fill the tanker',
   'Perceel – mest uitrijden': 'Field – spread slurry',
   'Bemest 1.000 m² gras': 'Inject slurry into 1,000 m² of grass',
+  'Vul de tank bij de mestsilo en bemest het bruine perceel in de lente of zomer.':
+    'Fill up at the slurry store and inject the slurry into the brown field in spring or summer.',
   'Vullen of bemesten': 'Fill or inject',
   'vullen of bemesten': 'fill or inject slurry',
   'giertank afkoppelen': 'unhitch the slurry tanker',

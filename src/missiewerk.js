@@ -1,7 +1,7 @@
 // Wat er bij een missie hoort: je naar het begin brengen, en zeggen wat je nu moet doen en waarheen. Het venster en het kaartje
 // in beeld staan in missies.js.
 import { LOSPLEK } from './baalopslag.js';
-import { START as ERF } from './erf.js';
+import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK } from './ingangen.js';
 import { DEUR } from './slagerij.js';
 import { t } from './taal.js';
@@ -9,7 +9,6 @@ import { t } from './taal.js';
 const plaats = ({ x, y }) => ({ x, z: -y }),
   FABRIEKSDEUR = plaats(FABRIEK),
   OP_HET_ERF = { x: ERF[0], z: ERF[1] },
-  MACHINE = ['balen', 'maaier', 'hark', 'pers', 'kipper', 'gelekipper'],
   RUIM = 6; // meters naast het weiland tellen nog mee
 
 export class Missiewerk {
@@ -24,7 +23,7 @@ export class Missiewerk {
   async begin(id) {
     const { app } = this,
       dorp = app.dorp();
-    if (MACHINE.includes(id)) return this.naarErf(id);
+    if (MACHINES.includes(id)) return this.naarErf(id);
     if (['race', 'ringen', 'trein'].includes(id)) return app[id]();
     if (id === 'huur') return app.munda();
     if (id === 'werk') return dorp?.naar(FABRIEK);
@@ -41,7 +40,8 @@ export class Missiewerk {
     const { M, R, S, BK, melding, waas, stapIn, vrij, afstappen, stopTocht } = this.app,
       { EK } = BK;
     if (!vrij()) return;
-    if (!EK.klaar) return melding(t('De machines worden nog klaargezet. Probeer het zo nog een keer.'), 3200);
+    if (!EK.klaar || !EK.machine(machine))
+      return melding(t('De machines worden nog klaargezet. Probeer het zo nog een keer.'), 3200);
     stopTocht();
     if (R.v && R.v.soort !== 'trekker') R.klaar();
     afstappen();
@@ -102,6 +102,7 @@ export class Missiewerk {
       { EK, trekker: v, B } = BK;
     if (!EK.klaar || !v || EK.machine(id)?.trekker !== v)
       return { zin: t('Haal de machine op het erf.'), naar: OP_HET_ERF };
+    if (id === 'giertank') return { zin: BK.TK.missie.textContent };
     if (id === 'gelekipper') return { zin: BK.GK.missie.textContent };
     if (id === 'balen') {
       if (B.aantal) return { zin: t('Breng de balen naar de groene schuur en los ze daar.'), naar: LOSPLEK };

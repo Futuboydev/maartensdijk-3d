@@ -2083,6 +2083,11 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidde
 #missies {
   width: min(720px, calc(100vw - 20px));
 }
+#missies .inhoud,
+.missielijst {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
 #missies h3 {
   margin: 6px 0 -4px;
   font-size: 17px;
@@ -2166,10 +2171,14 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidde
   }
   .missielijst .rechts {
     flex: 0 0 100%;
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-left: 55px;
+    padding-left: min(55px, 10vw);
+  }
+  .missielijst strong {
+    white-space: normal;
   }
 }
 

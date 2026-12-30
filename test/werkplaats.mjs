@@ -82,6 +82,7 @@ for (const { naam, map, streep, vraag, telefoon } of [
       await p.waitForFunction(() => window.__md, null, { polling: 100 });
       await p.evaluate(() => document.querySelector('#loop').click());
       if (telefoon) await p.evaluate(() => document.querySelector('#draai button').click());
+      if (await p.isVisible('#k_alles')) await klik('#k_alles');
       await p.waitForSelector('#k_menu', { state: 'visible' });
     };
   await p.goto(s.url + vraag);

@@ -10,6 +10,8 @@ const teken = {
   lopen: '<circle cx="13" cy="4" r="2"/><path d="M8 21l3-7-1-5 4 1 3 3M10 9l-3 3M11 14l4 3v4"/>',
   balen: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01"/>',
   kipper: '<path d="M4 16L17 4l3 3.500-9 9zM3 20h18"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>',
+  giertank:
+    '<circle cx="7" cy="17" r="3"/><path d="M4 13V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H9M19 11h3M15 14v4m-3 0h6m-6 0v3m6-3v3"/>',
   gelekipper:
     '<path d="M12 21V8M12 8c0-3 1-5 3-6 1 3 0 5-3 6zM12 13c-3 0-5-1-6-4 3 0 5 1 6 4zM12 17c3 0 5-1 6-4-3 0-5 1-6 4z"/>',
   maaier: '<path d="M3 20h18M5 20c0-5 0-8-2-11M9 20c0-6 1-10 0-14M14 20c0-6-1-9 1-13M19 20c0-4 0-7 2-10"/>',
@@ -87,6 +89,12 @@ const LIJST = [
     groep: 1,
     naam: () => t('Breng een vracht maïs naar de kuilplaat'),
     uitleg: () => t('Rijd naast de hakselaar tot de bak vol is en los bij het erf.'),
+  },
+  {
+    id: 'giertank',
+    groep: 1,
+    naam: () => t('Bemest 1.000 m² gras'),
+    uitleg: () => t('Vul de tank bij de mestsilo en bemest het bruine perceel in de lente of zomer.'),
   },
   {
     id: 'race',
