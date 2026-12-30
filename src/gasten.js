@@ -177,10 +177,20 @@ export class Gasten {
     }
     return null;
   }
-  /** wie op de grond rijdt of loopt: het verkeer hoort voor hem te remmen */
+  /** wie op de grond rijdt of loopt: het verkeer hoort voor hem te remmen, of achter hem aan te rijden */
   hindernissen() {
     return [...this.G.values()]
       .filter((g) => g.v && MAAT[g.soort])
-      .map((g) => ({ x: g.x, z: g.z, maat: g.v.maten || MAAT[g.soort] }));
+      .map((g) => ({
+        x: g.x,
+        z: g.z,
+        maat: g.v.maten || MAAT[g.soort],
+        vx: -Math.sin(g.kijk) * (g.vaart || 0),
+        vz: -Math.cos(g.kijk) * (g.vaart || 0),
+      }));
+  }
+  /** een robot is aan zijn bordje te herkennen */
+  robot(id, is) {
+    this.G.get(id)?.bord.classList.toggle('robot', is);
   }
 }

@@ -147,32 +147,19 @@ assert.equal(await B.p.evaluate(() => __md.SM.id), 1);
 // op een drukke computer komt die sprong pas als de beelden erdoor zijn
 await B.wacht(({ x, z }) => Math.hypot(__md.S.x - x, __md.S.z - z) < 8, plein);
 await samen(300);
-// Beide bezoekers delen het bord en de chat. Alleen de speler aan zet kan zijn eigen zet doen.
-await A.p.evaluate(() => {
-  __md.dorp.raad.start();
-  document.querySelector('#raad_start').click();
-  document.querySelector('[data-zet=akker]').click();
-  document.querySelector('#k_chat').click();
-});
+// Beide bezoekers delen de chat, en zien elkaars saldo bovenaan
+await A.p.evaluate(() => document.querySelector('#k_chat').click());
 await A.p.fill('#groepschat input', '<b>Samen?</b>');
 await A.p.press('#groepschat input', 'Enter');
-await B.wacht(() => __md.dorp.raad.g?.zetten.length === 1 && __md.dorp.chat.log.textContent.includes('<b>Samen?</b>'));
+await B.wacht(() => __md.dorp.chat.log.textContent.includes('<b>Samen?</b>'));
 await B.p.evaluate(() => document.querySelector('#k_chat').click());
 assert.equal(await B.p.locator('#groepschat [role=log] p b').count(), 1);
 await B.wacht(() => __md.SM.spelers.every((p) => p.saldo));
-await B.p.evaluate(() => {
-  document.querySelector('#groepschat').close();
-  __md.dorp.raad.start();
-  document.querySelector('[data-zet=help]').click();
-});
-await A.wacht(() => __md.dorp.raad.g.zetten.length === 3);
-await B.wacht(() => __md.dorp.raad.g.zetten.length === 3);
-assert.deepEqual(await A.p.evaluate(() => __md.dorp.raad.g), await B.p.evaluate(() => __md.dorp.raad.g));
-for (const w of [A, B])
-  await w.p.evaluate(() => {
-    document.querySelector('#groepschat').close();
-    document.querySelector('#dorpsraad').close();
-  });
+for (const w of [A, B]) {
+  await w.p.evaluate(() => document.querySelector('#groepschat').close());
+  await samen(400);
+  assert.equal(await w.p.locator('#saldi .speler').count(), 2);
+}
 /** wacht tot B speler 0 zo ziet: op een drukke computer kan een model even op zich laten wachten */
 const tot = async (soort) => {
   let q;

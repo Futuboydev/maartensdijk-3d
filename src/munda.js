@@ -65,28 +65,21 @@ export class Munda {
     venster.addEventListener('close', () => {
       this.keuze = null;
     });
-    this.knop = maak('button');
-    this.knop.id = 'mundaknop';
-    this.knop.className = 'kaal';
-    this.knop.setAttribute('aria-haspopup', 'dialog');
-    this.knop.onclick = () => {
-      const menu = document.querySelector('#menu');
-      if (menu.open) menu.close();
-      if (document.querySelector('dialog[open]')) return;
-      this.keuze = null;
-      this.bericht.textContent = '';
-      this.ververs();
-      open(venster);
-    };
+    this.open = open;
     bijTaal(() => this.ververs());
     document.body.append(venster);
-    document.querySelector('#shopknop').after(this.knop);
+  }
+  toon() {
+    this.keuze = null;
+    this.bericht.textContent = '';
+    this.ververs();
+    this.open(this.venster);
   }
   bedrag(geld) {
     return geld.toLocaleString(huidig() === 'en' ? 'en-GB' : 'nl-NL');
   }
   ververs() {
-    this.titel.textContent = this.knop.textContent = t('Munda · Vastgoed');
+    this.titel.textContent = t('Munda · Vastgoed');
     this.dicht.textContent = t('Sluiten');
     this.nee.textContent = t('Annuleren');
     const verkopen = this.kas.bezitVastgoed(this.keuze);

@@ -1,4 +1,5 @@
-// Samen spelen: verbindt de lijn met de andere spelers met de poppetjes in beeld, en stuurt door waar jij bent.
+// Samen spelen: verbindt de lijn met de andere spelers met de poppetjes in beeld, en stuurt door waar jij bent. Een andere
+// speler is een mens via internet of een robot, zie robots.js; hier is dat hetzelfde.
 import { Verbinding } from './verbinding.js';
 import { Gasten, eigenStand } from './gasten.js';
 import { KLEUREN } from './samen.js';
@@ -32,9 +33,12 @@ export class Samenspel {
         bal: (id, b) => this.seintjes.bal?.(id, b),
         balen: (id, b) => this.seintjes.balen?.(id, b),
         land: (id, b) => this.seintjes.land?.(id, b),
-        strategie: (id, w) => this.seintjes.strategie?.(id, w),
         chat: (id, b) => this.seintjes.chat?.(id, b),
-        saldo: (id, b) => this.saldi.set(id, b),
+        saldo: (id, b) => {
+          this.saldi.set(id, b);
+          this.gasten.robot(id, b.robot);
+        },
+        plaats: () => this.seintjes.plaats?.(),
         weg: (id) => {
           this.saldi.delete(id);
           this.race.eraf(id);
@@ -70,19 +74,36 @@ export class Samenspel {
   get id() {
     return this.lijn.id;
   }
+  /** alleen met robots, zonder internet */
+  alleen() {
+    this.wis();
+    this.lijn.lokaal();
+  }
+  /** zoekt is waar zolang je een kamer maakt of zoekt */
+  async zoekend(wat) {
+    this.zoekt = true;
+    try {
+      return await wat();
+    } finally {
+      this.zoekt = false;
+    }
+  }
   maak() {
-    this.saldi.clear();
-    this.gasten.leeg();
-    this.race.leeg();
-    return this.lijn.maak();
+    // robots die al meespelen blijven in beeld
+    if (!this.aan) this.wis();
+    return this.zoekend(() => this.lijn.maak());
   }
   kom(code) {
+    this.wis();
+    return this.zoekend(() => this.lijn.kom(code));
+  }
+  wis() {
     this.saldi.clear();
     this.gasten.leeg();
     this.race.leeg();
-    return this.lijn.kom(code);
   }
   stop() {
+    if (this.zoekt && this.aan) return this.lijn.stopZoeken();
     this.lijn.sluit();
     this.race.leeg();
     this.saldi.clear();
@@ -100,8 +121,16 @@ export class Samenspel {
       z: g?.z,
       soort: g?.soort,
       saldo: id === this.id ? this.lees().saldo : this.saldi.get(id),
+      robot: this.isRobot(id),
     });
     return [maak(this.id), ...[...this.gasten.G].sort((a, b) => a[0] - b[0]).map(([id, g]) => maak(id, g))];
+  }
+  isRobot(id) {
+    return !!this.saldi.get(id)?.robot;
+  }
+  /** zijn er andere mensen in de kamer, dus niet alleen robots? */
+  get metMensen() {
+    return this.aan && [...this.gasten.G.keys()].some((id) => !this.isRobot(id));
   }
   stuur() {
     this.lijn.stuur(eigenStand(performance.now(), this.lees()));

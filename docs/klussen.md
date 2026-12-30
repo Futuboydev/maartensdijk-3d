@@ -48,21 +48,26 @@ een geclaimde taak eruit:
     `src/munda.js`, `src/progressie.js`, `src/wegmodellen.js`, `src/auto.js`, `src/groepschat.js`, `src/koffiebeeld.js`,
     `src/samenspel.js`, `src/verbinding.js`, `src/app.js` en `public/dorp.css`. Tests in `test/strategie.mjs`,
     `test/dorpsleven.mjs` en `test/samen.mjs`.
-- `Aan het werk` (Claude, branch `claude/robotspelers`, sinds 30-12-2026) **Robots als echte medespelers, en ieders saldo in beeld (hoge prioriteit).** Wens van Leendert (30-12-2026). Het
-  strategiespel met robots, de Dorpsraad, gaat eruit. In plaats daarvan lopen er robots in het dorp zelf, zoals een andere
-  speler bij samen spelen: ze wandelen, rijden, werken, kopen en racen. Bovenaan staat altijd jouw saldo met daarnaast dat van
-  de andere spelers.
+- `Afgerond` (Claude, 30-12-2026) **Robots als echte medespelers, en ieders saldo in beeld.** Wens van Leendert (30-12-2026). Het
+  strategiespel met robots, de Dorpsraad, is eruit. Er lopen nu robots in het dorp zelf, zoals een andere speler bij samen
+  spelen: ze wandelen, fietsen, rijden, werken, kopen met hun eigen geld, komen bij je langs en racen mee. Je kiest er nul tot
+  vijf bij Samen spelen, en ze blijven als je de kamer openzet voor vrienden. Bovenaan staat altijd jouw saldo met daarnaast
+  dat van de anderen. Bestanden: `src/robots.js`, `src/robotspeler.js`, `src/robotweg.js`, `src/robotrace.js`,
+  `src/saldobalk.js`, `src/verbinding.js`, `src/samenspel.js` en `src/samenscherm.js`. Test: `test/robots.mjs`.
 - `Aan het werk` (Claude, branch `claude/slagerij`, sinds 30-12-2026) **1906 op het juiste adres, met een productieslagerij van binnen (hoge prioriteit).** Wens van Leendert (30-12-2026).
   Het bedrijf zit aan de Industrieweg 40, aan het noordeinde van de straat. Je loopt er naar binnen en maakt zelf stap voor stap
   worst en paté, zoals je in de melkstal zelf melkt.
 - `Aan het werk` (Claude, branch `claude/munda`, sinds 30-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
   Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
   huizen (30-12-2026). Namen van bewoners komen er niet in.
-- `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Missies duidelijk maken (hoge prioriteit).** Wens van Leendert (30-12-2026). Een missiescherm met alles wat je kunt
-  doen, en de missie die je volgt altijd in beeld: wat je moet doen, welke kant op en hoe ver.
-- `Aan het werk` (Claude, branch `claude/missies`, sinds 30-12-2026) **Een balk met icoontjes (hoge prioriteit).** Wens van Leendert (30-12-2026). Te veel zit verstopt. Op de pc
-  staan de voertuigshop, Munda, de missies, racen, samen spelen en de rest als icoontje met naam in een vaste balk. Op de
-  telefoon zitten ze samen met de andere knoppen in een menu dat uitklapt.
+- `Afgerond` (Claude, 30-12-2026) **Missies duidelijk maken.** Wens van Leendert (30-12-2026). Een venster met alles waar je geld
+  mee verdient: wat je doet, wat het oplevert en hoe ver je bent. Begin brengt je er meteen heen, en een kaartje in beeld zegt
+  steeds wat je nu moet doen, welke kant op en hoe ver. Bestanden: `src/missies.js` en `src/missiewerk.js`. Test: `test/taken.mjs`.
+- `Afgerond` (Claude, 30-12-2026) **Een balk met icoontjes.** Wens van Leendert (30-12-2026). Op de computer staan de missies, Munda,
+  de voertuigshop, werken, racen, ringen, voetbal, de trein, de gebouwen en de rondleiding met icoon en naam in een vaste balk.
+  Op de telefoon zitten ze samen met de andere knoppen achter Menu. De auto, motorfiets en vrachtwagen hebben elk een eigen knop;
+  die van de motorfiets heeft dezelfde naam als in #424 van Codex (`#k_motorfiets` en `#b_motorfiets`), dus daar is alleen nog de
+  test van over. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css` en `public/dorp.css`. Test: `test/taken.mjs`.
 - `Aan het werk` (Claude, branch `claude/vloeiend`, sinds 30-12-2026) **Minder haperen tijdens het spelen (hoogste prioriteit).** Wens van Leendert (30-12-2026). Meten waar de
   tijd blijft, sneller naar een lagere beeldkwaliteit als een apparaat het niet haalt, en minder werk per beeld. Bestanden:
   `src/soepel.js`, `src/app.js`, `src/motor.js` en wat de meting aanwijst.
@@ -175,6 +180,7 @@ een geclaimde taak eruit:
   de hakselaar en los op de gemarkeerde kuilplaat. De volle lading betaalt €220; de kuil groeit in beeld en de vrachtteller
   wordt bewaard. Bestanden: `src/maisklus.js`, `src/maiskipper.js`, `src/maiswerk.js`, `src/maisbeeld.js`, `test/mais.mjs`,
   `test/erf.mjs`. De extra trekkerbeloningen en synchronisatie van de maïsmissie tussen spelers blijven open.
+
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
   om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een

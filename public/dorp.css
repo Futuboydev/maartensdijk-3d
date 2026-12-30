@@ -31,16 +31,6 @@
     font-size: 14px;
   }
 }
-#dorp {
-  position: fixed;
-  top: calc(max(16px, env(safe-area-inset-top)) + 58px);
-  left: var(--rand);
-  display: flex;
-  gap: 5px;
-  max-width: 37vw;
-  flex-wrap: wrap;
-}
-#dorp button,
 #vracht,
 .wegwijzer {
   background: #075940;
@@ -52,19 +42,10 @@
   font-weight: 700;
   box-shadow: 0 3px 14px #062d3d38;
 }
-#dorp #k_chat {
-  background: var(--bord);
-}
-#samen :is(#sm_robot, #sm_raad, #sm_chat) {
+#samen #sm_chat {
   background: #075940;
   color: white;
   margin-top: 8px;
-}
-#sm_robot {
-  width: 100%;
-}
-#sm_raad {
-  margin-right: 6px;
 }
 #rijhulp {
   z-index: 2;
@@ -80,7 +61,7 @@
 }
 #vracht {
   position: fixed;
-  bottom: 82px;
+  bottom: calc(82px + var(--balk));
   left: 50%;
   translate: -50%;
   max-width: 44vw;
@@ -124,7 +105,7 @@
   border: 2px solid white;
   border-bottom: 0;
 }
-:is(.foto, .rondleiding, .wedstrijd, .racet, .ringspel, .treint) :is(#dorp, #vracht, #ingangen) {
+:is(.foto, .rondleiding, .wedstrijd, .racet, .ringspel, .treint) :is(#vracht, #ingangen) {
   display: none;
 }
 .dorpsvenster {
@@ -150,14 +131,12 @@
   padding: 16px 20px 20px;
   line-height: 1.35;
 }
-.dorpsvenster .keuzes,
-.raadspelers {
+.dorpsvenster .keuzes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
   gap: 8px;
 }
-.dorpsvenster .keus,
-.raadspelers section {
+.dorpsvenster .keus {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -188,26 +167,20 @@
   color: #55636d;
   cursor: default;
 }
-.dorpsvenster .keus:is([aria-pressed='true'], #raad_start, #pand_ja, #naar_raad, #naar_fabriek):enabled,
+.dorpsvenster .keus:is([aria-pressed='true'], #pand_ja, #naar_fabriek):enabled,
 #groepschat form button {
   background: #075940;
   color: white;
   border-color: #075940;
 }
-.dorpsvenster .keus:is([aria-pressed='true'], #naar_raad) small {
+.dorpsvenster .keus[aria-pressed='true'] small {
   color: #dbf6ed;
 }
-.dorpsvenster .aantallen,
-.doelrij,
 #groepschat form {
   display: flex;
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-}
-.aantallen .keus {
-  flex: 1;
-  align-items: center;
 }
 #groepschat input {
   flex: 1;
@@ -228,9 +201,6 @@
 #groepschat [role='log'] p {
   padding: 4px;
 }
-#dorpsraad {
-  width: min(920px, calc(100vw - 20px));
-}
 .dorpsvenster summary {
   cursor: pointer;
   font-weight: 650;
@@ -238,56 +208,6 @@
 }
 .dorpsvenster details p {
   margin: 8px 0;
-}
-.doelrij {
-  justify-content: space-between;
-  font-size: 15px;
-}
-.doelrij .keus {
-  min-height: 34px;
-  padding: 5px 12px;
-}
-.raadspelers section {
-  border-left: 6px solid var(--kleur);
-  padding: 7px 10px 6px;
-  font-size: 15px;
-}
-.raadvlak {
-  display: grid;
-  grid-template-columns: minmax(0, 2.4fr) minmax(185px, 1fr);
-  gap: 12px;
-}
-.raadkaart {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px;
-  border-radius: 14px;
-  background: linear-gradient(115deg, #b6cba8 0 29%, #8bc2cd 29% 33%, #bdd4b1 33% 100%);
-}
-.raadkaart .keus {
-  background: color-mix(in srgb, var(--kleur, #c5dba4) 14%, #fcfcf3);
-  min-height: 88px;
-  font-size: 14px;
-  text-align: center;
-  padding: 7px 3px;
-  align-items: center;
-  overflow-wrap: anywhere;
-  hyphens: manual;
-  line-height: 1.1;
-  border: 0;
-  border-bottom: 5px solid var(--kleur, #93b17c);
-}
-.raadkaart .keus[aria-current='true'] {
-  outline: 3px solid #064568;
-  outline-offset: 0;
-}
-.raadkaart .bouwbeeld {
-  display: block;
-  color: var(--kleur);
-  width: min(84%, 80px);
-  height: 26px;
 }
 #mundalijst[hidden] {
   display: none;
@@ -303,22 +223,31 @@
   background: #075940;
   color: white;
 }
-.raadacties {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-self: start;
-}
-.raadacties .keus {
-  padding: 9px 11px;
-}
-.dorpsvenster .werk {
-  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
-}
-.raadlog {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* smal of laag: alleen het bedrag, de kleur zegt wie het is */
+@media (max-width: 760px), (max-height: 560px) {
+  :root {
+    --rij2: calc(var(--top) + var(--saldi, 32px) + 10px);
+  }
+  #saldi {
+    max-width: calc(100vw - var(--rand) - 72px);
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  #saldi .speler {
+    gap: 5px;
+    padding: 9px 8px 7px;
+  }
+  #saldi .speler:not(.jij) b {
+    display: none;
+  }
+  #saldi .stip {
+    width: 10px;
+    height: 10px;
+  }
+  #saldi .stip:has(svg) {
+    width: 16px;
+    height: 16px;
+  }
 }
 @media (max-width: 680px) {
   .dorpsvenster .inhoud {
@@ -331,30 +260,10 @@
   .dorpsvenster header {
     padding: 5px 8px 4px 12px;
   }
-  .raadvlak {
-    grid-template-columns: 1fr;
-  }
-  .raadkaart {
-    padding: 5px;
-    gap: 4px;
-  }
-  .raadkaart .keus {
-    font-size: 12px;
-    min-height: 66px;
-  }
-  .raadacties {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
-  }
-  .raadacties h3 {
-    grid-column: 1/-1;
-  }
-  .dorpsvenster .keuzes,
-  .raadspelers {
+  .dorpsvenster .keuzes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .dorpsvenster .keus:not([data-vak]),
-  .raadspelers section {
+  .dorpsvenster .keus {
     font-size: 14px;
     padding: 9px;
   }
@@ -362,8 +271,8 @@
     font-size: 13px;
     padding: 8px 9px;
   }
-  #dorp button {
-    font-size: 13px;
-    padding: 7px 9px 6px;
-  }
+}
+/* het uitklapmenu op de telefoon gaat voor de vraag om je telefoon te draaien */
+body:has(#boven.open) #draai {
+  display: none;
 }

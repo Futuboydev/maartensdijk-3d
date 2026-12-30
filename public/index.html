@@ -33,6 +33,13 @@
               <path d="M4.800 16H2.500v-3.200l3.400-.9L9.300 8h5l3.600 3.500 3.600.9V16h-1.900M9.200 16h6" /></svg
             >Auto
           </button>
+          <button id="b_motorfiets" class="kaal">
+            <svg viewBox="0 0 24 24">
+              <circle cx="5.500" cy="16" r="3.500" />
+              <circle cx="18.500" cy="16" r="3.500" />
+              <path d="M5.500 16l4.500-6h5.500l3 6M10 10L8 7.500H5.500M15.500 10L14 6h3M10 16h4.500" /></svg
+            >Motorfiets
+          </button>
           <button id="b_trekker" class="kaal">
             <svg viewBox="0 0 24 24">
               <circle cx="16.500" cy="15.500" r="4.500" />
@@ -129,6 +136,12 @@
     <div id="spel" hidden>
       <div id="bordjes" aria-hidden="true"></div>
       <div id="straat" class="straatbord" aria-live="polite"><span></span></div>
+      <button id="k_alles" aria-expanded="false" aria-controls="boven">
+        <svg viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h16" /></svg><b>Menu</b>
+      </button>
+      <button id="k_uit" hidden>
+        <svg viewBox="0 0 24 24"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4" /></svg><b>Uitstappen</b>
+      </button>
       <div id="boven">
         <nav id="knoppen" class="balk" aria-label="Bediening">
           <button id="k_camera" title="Andere camera (C)" aria-label="Andere camera" aria-keyshortcuts="C" hidden>
@@ -136,25 +149,6 @@
               <path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z" />
               <circle cx="12" cy="13" r="3.600" /></svg
             ><b>Camera</b>
-          </button>
-          <button id="k_race" title="Race (Z)" aria-label="Race" aria-keyshortcuts="Z" aria-haspopup="dialog" hidden>
-            <svg viewBox="0 0 24 24">
-              <path d="M5 21V3.500M5 4.500h14v9H5M9.700 4.500v9M14.300 4.500v9M5 9h14" /></svg
-            ><b>Race</b>
-          </button>
-          <button
-            id="k_ringen"
-            title="Ringenspel (I)"
-            aria-label="Ringenspel"
-            aria-keyshortcuts="I"
-            aria-haspopup="dialog"
-            hidden
-          >
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <circle cx="12" cy="12" r="5.500" />
-              <path d="M12 9.500l2 5-2-1-2 1z" /></svg
-            ><b>Ringen</b>
           </button>
           <button
             id="k_samen"
@@ -168,6 +162,16 @@
               <path d="M2 20c0-4 2.600-6.500 6.500-6.500S15 16 15 20" />
               <path d="M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 13.900c2.900.8 4.500 3 4.500 6.100" /></svg
             ><b>Samen</b>
+          </button>
+          <button
+            id="k_chat"
+            title="Groepschat (Shift Enter)"
+            aria-label="Groepschat"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Shift+Enter"
+            hidden
+          >
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v11.500H10.500L5.500 21v-4.500H4z" /></svg><b>Chat</b>
           </button>
           <button id="k_kaart" title="Kaart (M)" aria-label="Kaart" aria-keyshortcuts="M" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg><b>Kaart</b>
@@ -199,12 +203,26 @@
               <path d="M6 16l4-7h5l3 7M10 9l3 7H6M14 6h3M9 7h3" /></svg
             ><b>Fiets</b>
           </button>
+          <button id="k_motorfiets" title="Motorfiets" aria-label="Motorfiets" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <circle cx="5.500" cy="16" r="3.500" />
+              <circle cx="18.500" cy="16" r="3.500" />
+              <path d="M5.500 16l4.500-6h5.500l3 6M10 10L8 7.500H5.500M15.500 10L14 6h3M10 16h4.500" /></svg
+            ><b>Motor</b>
+          </button>
           <button id="k_auto" title="Auto (R)" aria-label="Auto" aria-keyshortcuts="R" aria-pressed="false">
             <svg viewBox="0 0 24 24">
               <circle cx="7" cy="16" r="2.2" />
               <circle cx="17.4" cy="16" r="2.2" />
               <path d="M4.800 16H2.500v-3.200l3.400-.9L9.300 8h5l3.600 3.500 3.600.9V16h-1.900M9.200 16h6" /></svg
             ><b>Auto</b>
+          </button>
+          <button id="k_vrachtwagen" title="Vrachtwagen" aria-label="Vrachtwagen" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <circle cx="7" cy="18" r="2.200" />
+              <circle cx="17.500" cy="18" r="2.200" />
+              <path d="M4.800 18H2V5h12.500v13H9.200M14.500 9H18l3.500 4v5h-1.800" /></svg
+            ><b>Vracht</b>
           </button>
           <button id="k_trekker" title="Trekker (X)" aria-label="Trekker" aria-keyshortcuts="X" aria-pressed="false">
             <svg viewBox="0 0 24 24">
@@ -234,6 +252,53 @@
               /></svg
             ><b>Chinook</b>
           </button>
+        </nav>
+        <nav id="taken" class="balk" aria-label="Wat kun je doen">
+          <button id="k_missies" title="Missies (Q)" aria-label="Missies" aria-haspopup="dialog" aria-keyshortcuts="Q">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M10 6h10M10 12h10M10 18h10M3.500 6l1.500 1.500L8 4.500M3.500 12l1.500 1.500 3-3M3.500 18l1.500 1.500 3-3"
+              /></svg
+            ><b>Missies</b>
+          </button>
+          <button id="k_munda" title="Munda, huizen kopen" aria-label="Munda, huizen kopen" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24"><path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6" /></svg
+            ><b>Munda</b>
+          </button>
+          <button
+            id="k_shop"
+            title="Voertuigshop (Shift G)"
+            aria-label="Voertuigshop"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Shift+G"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M5 8h14l1.200 12.500H3.800zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500" /></svg
+            ><b>Shop</b>
+          </button>
+          <button id="k_werk" title="Werken bij 1906" aria-label="Werken bij 1906" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 8h18v11.500H3zM9 8V5h6v3M3 13h7.500M13.500 13H21M10.500 11.500h3v3h-3z" /></svg
+            ><b>Werken</b>
+          </button>
+          <button id="k_race" title="Race (Z)" aria-label="Race" aria-keyshortcuts="Z" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 21V3.500M5 4.500h14v9H5M9.700 4.500v9M14.300 4.500v9M5 9h14" /></svg
+            ><b>Race</b>
+          </button>
+          <button
+            id="k_ringen"
+            title="Ringenspel (I)"
+            aria-label="Ringenspel"
+            aria-keyshortcuts="I"
+            aria-haspopup="dialog"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5.500" />
+              <path d="M12 9.500l2 5-2-1-2 1z" /></svg
+            ><b>Ringen</b>
+          </button>
           <button id="k_voetbal" title="Voetbal (V)" aria-label="Voetbal" aria-keyshortcuts="V" aria-pressed="false">
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9" />
@@ -242,8 +307,31 @@
               /></svg
             ><b>Voetbal</b>
           </button>
+          <button id="k_spoor" title="Zelf de trein rijden" aria-label="Zelf de trein rijden">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M12 3v8M9 18l-2.500 3.500M15 18l2.500 3.500M8.700 14.500h.01M15.300 14.500h.01"
+              /></svg
+            ><b>Trein</b>
+          </button>
+          <button
+            id="k_gebouwen"
+            title="Gebouwen waar je naar binnen kunt"
+            aria-label="Gebouwen waar je naar binnen kunt"
+            aria-haspopup="dialog"
+          >
+            <svg viewBox="0 0 24 24"><path d="M4 21V4l10-2v20zM14 4.500h6V21h-6M10.500 12.500h.01" /></svg
+            ><b>Gebouwen</b>
+          </button>
+          <button id="k_gids" title="Rondleiding door het dorp" aria-label="Rondleiding door het dorp">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 21c4-4.600 6-7.900 6-11a6 6 0 0 0-12 0c0 3.100 2 6.400 6 11z" />
+              <circle cx="12" cy="10" r="2.200" /></svg
+            ><b>Gids</b>
+          </button>
         </nav>
       </div>
+      <div id="missie" hidden></div>
       <button id="mini" aria-label="Kaart openen" aria-haspopup="dialog">
         <canvas width="336" height="336"></canvas>
       </button>
@@ -450,10 +538,7 @@
       <button id="k_reis" aria-keyshortcuts="E" hidden><span>Stap in de trein</span> <kbd>E</kbd></button>
       <button id="k_trein" aria-keyshortcuts="E" hidden><span>Rijd zelf de trein</span> <kbd>E</kbd></button>
       <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
-      <div id="dorp">
-        <button id="k_dorp" aria-haspopup="dialog" aria-keyshortcuts="Shift+M">Dorp</button
-        ><button id="k_chat" aria-haspopup="dialog" aria-keyshortcuts="Shift+Enter" hidden>Chat</button>
-      </div>
+      <button id="saldi" aria-haspopup="dialog"></button>
       <div id="ingangen" aria-hidden="true"></div>
       <button id="vracht" aria-keyshortcuts="E" hidden></button>
       <section id="orgel" aria-label="Orgel" hidden>
@@ -550,9 +635,11 @@
         </button>
       </header>
       <div id="sm_begin">
-        <p>Maak een kamer en geef de code door. Of vul de code in die je kreeg. Daarna zie je elkaar in het dorp.</p>
+        <p>
+          Robots spelen altijd mee. Wil je ook met vrienden spelen? Maak dan een kamer en geef de code door, of vul de
+          code in die je kreeg.
+        </p>
         <button id="sm_maak">Kamer maken</button>
-        <button id="sm_robot">Strategie met robots</button>
         <form id="sm_vorm">
           <label for="sm_code">Code van een ander</label>
           <div class="rij">
@@ -568,10 +655,17 @@
       <div id="sm_in" hidden>
         <p id="sm_kamer" class="code"></p>
         <button id="sm_link">Kopieer link</button>
-        <button id="sm_raad">Dorpsraad</button><button id="sm_chat">Groepschat</button>
+      </div>
+      <div id="sm_spelers" hidden>
         <p id="sm_aantal" role="status"></p>
         <ul id="sm_wie"></ul>
-        <button id="sm_weg" class="kaal">Kamer verlaten</button>
+        <div id="sm_robots" role="group" aria-label="Robots in het dorp" hidden>
+          <span>Robots in het dorp</span>
+          <button id="sm_min" aria-label="Een robot minder">−</button><output id="sm_n">2</output
+          ><button id="sm_plus" aria-label="Een robot erbij">+</button>
+        </div>
+        <button id="sm_chat">Groepschat</button>
+        <button id="sm_weg" class="kaal" hidden>Kamer verlaten</button>
       </div>
       <p id="sm_fout" role="alert"></p>
       <p class="klein">
@@ -614,7 +708,7 @@
       </header>
       <div id="ck_soort" role="group" aria-label="Voertuig"></div>
       <label id="ck_samen" class="metkamer" hidden
-        ><input type="checkbox" checked /> Samen met iedereen in de kamer</label
+        ><input type="checkbox" checked /> Tegen de andere spelers en robots</label
       >
       <label id="ck_kind" class="metkamer"
         ><input type="checkbox" /> Kinderstand: alleen gas geven, sturen gaat vanzelf</label
@@ -691,7 +785,6 @@
       <div class="rij">
         <button id="treinknop" class="kaal">Zelf de trein rijden</button>
         <button id="shopknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+G">Voertuigshop</button>
-        <button id="dorpknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+M">Dorp</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
       </div>

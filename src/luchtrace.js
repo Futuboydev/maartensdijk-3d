@@ -272,15 +272,7 @@ export class Luchtrace {
       this.op.terug?.(this.startplek(jij.s, 0));
     }
     if (this.R.i >= this.R.ringen.length) return this.klaar();
-    for (const a of this.samen ? [] : this.L) {
-      const q = B.op(a.s),
-        gat = (a.s - jij.s) / this.wat.vaart,
-        band = this.mild ? klem(0.95 - gat / 6, 0.5, 1) : klem(1 - gat / 22, 0.84, 1.1);
-      a.v += klem((q.v * a.kunde * band - a.v) * 1.5, -this.wat.vaart * 0.2, this.wat.vaart * 0.1) * dt;
-      a.s += a.v * dt;
-      if (!a.klaar && a.s >= this.eind) a.klaar = this.tijd;
-      this.zet(a, dt);
-    }
+    for (const a of this.samen ? [] : this.L) this.vlieg(a, dt);
     const plaats =
       1 + this.L.filter((a) => (a.klaar ? a.klaar < this.tijd + this.straf : this.over(a) < this.over(jij))).length;
     if (plaats !== this.plaats) {
@@ -289,6 +281,17 @@ export class Luchtrace {
       this.op.plaats?.(plaats, oud);
     }
     this.toon(dt);
+  }
+  /** een tegenstander verder langs de lijn */
+  vlieg(a, dt) {
+    const { B, jij, wat } = this,
+      q = B.op(a.s),
+      gat = (a.s - jij.s) / wat.vaart,
+      band = this.mild ? klem(0.95 - gat / 6, 0.5, 1) : klem(1 - gat / 22, 0.84, 1.1);
+    a.v += klem((q.v * a.kunde * band - a.v) * 1.5, -wat.vaart * 0.2, wat.vaart * 0.1) * dt;
+    a.s += a.v * dt;
+    if (!a.klaar && a.s >= this.eind) a.klaar = this.tijd;
+    this.zet(a, dt);
   }
   /** zo ver ben je, voor de anderen: een gemiste ring telt als achterstand */
   get ver() {

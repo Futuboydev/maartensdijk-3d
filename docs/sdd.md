@@ -16,6 +16,9 @@ elkaar te vinden is er een openbare server nodig, die van PeerJS. Die krijgt de 
 van het spel. Er gaat niets over de lijn zolang je geen kamer maakt of er een binnengaat. Berichten van een ander worden altijd
 eerst nagekeken.
 
+Robots spelen mee zoals een andere speler: ze sturen dezelfde berichten, alleen komen die van je eigen computer in plaats van het
+internet. Ze draaien bij wie de kamer maakte. Speel je alleen, dan is er een kamer zonder internet met jou en de robots erin.
+
 De site heeft zes lagen. **Elk onderdeel hoort in één laag en heeft één taak.**
 
 ```mermaid

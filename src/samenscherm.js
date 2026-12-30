@@ -1,4 +1,4 @@
-// Het venster van samen spelen: een kamer maken, meedoen met een code, en wie er allemaal is.
+// Het venster van samen spelen: wie er allemaal is, hoeveel robots er meedoen, een kamer maken en meedoen met een code.
 import { t, bijTaal } from './taal.js';
 import { PLEK, leesCode } from './samen.js';
 
@@ -30,6 +30,15 @@ export class SamenScherm {
       $('#sm_maak').focus();
     };
     $('#sm_link').onclick = () => this.kopieer();
+    this.robots = null; // Robots, zodra het dorp er staat
+    for (const [k, n] of [
+      ['#sm_min', -1],
+      ['#sm_plus', 1],
+    ])
+      $(k).onclick = () => {
+        this.robots.zet(this.robots.aantal + n);
+        this.bij();
+      };
     bijTaal(() => this.bij());
   }
   /** link waarmee een ander meteen in deze kamer komt */
@@ -80,18 +89,33 @@ export class SamenScherm {
     this.fout(t(REDEN[reden] || REDEN.weg));
   }
   bij() {
-    const { spel, bezig } = this,
-      aan = spel.aan && !bezig;
-    $('#sm_begin').hidden = aan || bezig;
+    const { spel, bezig, robots } = this,
+      aan = spel.aan && !bezig,
+      kamer = aan && !!spel.code,
+      L = spel.spelers;
+    $('#sm_begin').hidden = kamer || bezig;
     $('#sm_bezig').hidden = !bezig;
-    $('#sm_in').hidden = !aan;
-    const L = spel.spelers;
+    $('#sm_in').hidden = $('#sm_weg').hidden = !kamer;
+    // robots horen bij wie de kamer maakte
+    const eigen = !!robots && !bezig && (!spel.aan || spel.id === 0);
+    $('#sm_robots').hidden = !eigen;
+    $('#sm_spelers').hidden = !aan && !eigen;
+    $('#sm_chat').hidden = !aan;
     $('#k_samen').dataset.n = aan ? L.length : '';
-    if (!aan || !this.d.open) return;
-    zet($('#sm_kamer'), spel.code);
+    if (!this.d.open) return;
+    if (eigen) {
+      zet($('#sm_n'), String(robots.aantal));
+      $('#sm_min').disabled = robots.aantal < 1;
+      $('#sm_plus').disabled = robots.aantal >= PLEK - 1;
+    }
+    if (kamer) zet($('#sm_kamer'), spel.code);
     zet(
       $('#sm_aantal'),
-      L.length === 1 ? t('Nog niemand. Geef de code of de link door.') : t('{0} van {1} spelers', L.length, PLEK),
+      L.length < 2
+        ? kamer
+          ? t('Nog niemand. Geef de code of de link door.')
+          : ''
+        : t('{0} van {1} spelers', L.length, PLEK),
     );
     const lijst = $('#sm_wie');
     // bestaande regels bijwerken in plaats van vervangen, anders raakt een knop zijn focus kwijt
@@ -104,25 +128,29 @@ export class SamenScherm {
         li.dataset.id = p.id;
         li.style.setProperty('--k', p.kleur);
         li.append(document.createElement('b'), document.createElement('span'));
-        const b = document.createElement('button');
-        b.className = 'kaal';
-        b.onclick = () => {
-          const q = spel.spelers.find((s) => s.id === +li.dataset.id);
-          if (q?.x === undefined) return;
-          this.d.close();
-          this.naar(q);
-        };
-        li.append(b);
+        for (const doe of [(q) => this.naar(q), (q) => this.robots?.roep(q.id)]) {
+          const b = document.createElement('button');
+          b.className = 'kaal';
+          b.onclick = () => {
+            const q = spel.spelers.find((s) => s.id === +li.dataset.id);
+            if (q?.x === undefined) return;
+            this.d.close();
+            doe(q);
+          };
+          li.append(b);
+        }
       }
-      const [b, s, k] = li.children,
+      const [b, s, k, r] = li.children,
         ik = p.id === spel.id;
-      zet(b, ik ? t('{0} (jij)', t(p.naam)) : t(p.naam));
+      zet(b, ik ? t('{0} (jij)', t(p.naam)) : p.robot ? t('Robot {0}', t(p.naam)) : t(p.naam));
       const afstand = ik || p.x === undefined ? '' : p.soort === 'weg' ? t('Even binnen') : this.afst(p);
       const saldo = p.saldo ? (p.saldo.sandbox ? 'Sandbox' : '€' + p.saldo.geld.toLocaleString('nl-NL')) : '—';
       zet(s, [afstand, saldo].filter(Boolean).join(' · '));
       zet(k, t('Ga erheen'));
       k.hidden = ik;
       k.disabled = p.x === undefined || p.soort === 'weg';
+      zet(r, t('Laat komen'));
+      r.hidden = !p.robot || !this.robots?.is(p.id);
       lijst.append(li);
     }
     for (const li of over.values()) li.remove();
