@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { WERK, WORTEL, browser, luister, server } from './gereedschap.mjs';
-import { dorp, json } from './dorp.mjs';
+import { buitenom, dorp, json } from './dorp.mjs';
 
 // peerjs is er alleen voor de browser: zonder internet is een lege huls genoeg
 const doel = path.join(WERK, 'robots_bundel.mjs');
@@ -51,7 +51,7 @@ const {
 let nu = 1000;
 const klok = globalThis.performance;
 Object.defineProperty(globalThis, 'performance', { value: { now: () => nu }, configurable: true, writable: true });
-const M = dorp(),
+const M = await buitenom(dorp()),
   plekken = json('plekken.json').plekken,
   wegen = leesWegen(json('wegen.json'));
 M.ophoging = () => 0;

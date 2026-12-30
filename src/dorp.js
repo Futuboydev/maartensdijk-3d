@@ -3,14 +3,11 @@ import { Vector3 } from 'three';
 import { t, bijTaal, huidig } from './taal.js';
 
 import { ingangen, FABRIEK } from './ingangen.js';
+import { LOON } from './slagerij.js';
 import { Dorpsvenster, knop, tekst, zoek } from './dorpsvenster.js';
 
 const afstand = (v, p) => Math.hypot(v.x - p.x, v.z + p.y);
 const bedrag = (n) => '€' + n.toLocaleString(huidig() === 'nl' ? 'nl-NL' : 'en-GB');
-const werk = [
-  ['Ossenworst', 65, ['Mengen', 'Vullen', 'Verpakken']],
-  ['Paté', 80, ['Mengen', 'Malen', 'Portioneren', 'Verpakken']],
-];
 const kolommen = (d) => tekst(d, 'div', null, 'keuzes');
 
 export class Dorp extends Dorpsvenster {
@@ -40,6 +37,11 @@ export class Dorp extends Dorpsvenster {
     if (this.R.v) this.R.klaar();
     if (this.S.fiets) this.fiets(false);
     this.spring(p);
+  }
+  // Alleen een afgewerkte doos op de pallet telt. Een vrachtwagenrit betaalt apart.
+  productie(som, wat) {
+    this.loon(som, wat);
+    if (!this.PR.sandbox) this.PR.tel('charcuterie', this.PR.stand.charcuterie + 1);
   }
   loon(som, wat) {
     if (!this.PR.sandbox) {
@@ -79,7 +81,7 @@ export class Dorp extends Dorpsvenster {
     }
     const d = this.toon(FABRIEK.naam);
     if (afstand(v || this.S, FABRIEK) > (v ? 32 : 19)) {
-      tekst(d, 'p', t('Werk aan de productielijn of haal een vracht op bij het laadperron.'));
+      tekst(d, 'p', t('Maak zelf worst en paté in de slagerij, of haal een vracht op bij het laadperron.'));
       knop(d, t('Ga naar de Industrieweg'), () => this.naar(FABRIEK)).id = 'naar_fabriek';
       return;
     }
@@ -110,40 +112,21 @@ export class Dorp extends Dorpsvenster {
       }
       return;
     }
-    tekst(d, 'p', t('Kies je werk bij 1906'));
-    for (const [i, [naam, loon, stappen]] of werk.entries())
-      knop(
-        d,
-        t(naam),
-        () => this.lijn(i, 0),
-        stappen.map((s) => t(s)).join(' → ') + (this.PR.sandbox ? '' : ' · +' + bedrag(loon)),
-      ).dataset.product = i;
+    tekst(d, 'p', t('Maak binnen zelf ossenworst of paté, of leen de vrachtwagen en bezorg een vracht.'));
+    knop(
+      d,
+      t('Naar binnen'),
+      () => {
+        this.d.close();
+        if (this.S.fiets) this.fiets(false);
+        this.slagerij()?.in();
+      },
+      this.PR.sandbox ? '' : '+' + bedrag(LOON[0]) + ' – ' + bedrag(LOON[1]),
+    ).id = 'naar_binnen';
     knop(d, t('Vrachtwagen lenen'), () => {
       this.d.close();
       this.rijd('vrachtwagen');
     }).id = 'leen_wagen';
-  }
-  lijn(i, n) {
-    const [naam, loon, stappen] = werk[i];
-    const d = this.toon(t(naam) + ' · ' + (n + 1) + ' / ' + stappen.length);
-    const opgave = tekst(d, 'p', t('Volgende stap: {0}', t(stappen[n])));
-    const k = kolommen(d),
-      volgorde = [...stappen];
-    for (let j = stappen.length - 1; j > 0; j--) {
-      const r = Math.floor(Math.random() * (j + 1));
-      [volgorde[j], volgorde[r]] = [volgorde[r], volgorde[j]];
-    }
-    for (const stap of volgorde)
-      knop(k, t(stap), () => {
-        if (!k.isConnected || !this.d.open || afstand(this.S, FABRIEK) > 19 || this.R.v) return;
-        if (stap !== stappen[n]) {
-          opgave.textContent = t('Probeer eerst {0}', t(stappen[n]).toLowerCase());
-          return;
-        }
-        if (n + 1 < stappen.length) return this.lijn(i, n + 1);
-        this.d.close();
-        this.loon(loon, t('{0} is klaar!', t(naam)));
-      }).dataset.stap = stap;
   }
   onderbreek() {
     if (!this.rit) return;
@@ -154,6 +137,11 @@ export class Dorp extends Dorpsvenster {
     const { R, S, vracht: b } = this,
       v = R.v,
       r = this.rit;
+    // op de telefoon valt de toets weg, zie dorp.css
+    const zeg = (tekst, toets) => {
+      if (b.textContent !== tekst) b.textContent = tekst;
+      b.className = toets ? 'toets' : '';
+    };
     b.hidden = true;
     if (r) {
       if (v !== r.wagen || v.variant !== 'vrachtwagen' || Math.hypot(v.x - r.x, v.z - r.z) > dt * 65 + 2)
@@ -162,21 +150,14 @@ export class Dorp extends Dorpsvenster {
       r.x = v.x;
       r.z = v.z;
       const h = Math.atan2(r.doel.x - v.x, r.doel.y + v.z) + v.kijk,
-        ver = afstand(v, r.doel);
-      b.textContent =
-        ver <= 32
-          ? Math.abs(v.v) < 1.2
-            ? t('Lossen · E')
-            : t('Rem af om te lossen')
-          : '↑↗→↘↓↙←↖'[((Math.round((h * 4) / Math.PI) % 8) + 8) % 8] +
-            ' ' +
-            r.doel.naam +
-            ' · ' +
-            Math.round(ver) +
-            ' m';
+        ver = afstand(v, r.doel),
+        pijl = '↑↗→↘↓↙←↖'[((Math.round((h * 4) / Math.PI) % 8) + 8) % 8];
+      if (ver > 32) zeg(`${pijl} ${r.doel.naam} · ${Math.round(ver)} m`);
+      else if (Math.abs(v.v) < 1.2) zeg(t('Lossen'), true);
+      else zeg(t('Rem af om te lossen'));
       b.hidden = weg;
     } else if (!weg && afstand(v || S, FABRIEK) <= (v ? 32 : 19)) {
-      b.textContent = v ? t('1906 · Laden · E') : t('1906 · Werken · E');
+      zeg(v ? t('1906 · Laden') : t('1906 · Werken of rijden'), true);
       b.hidden = false;
     }
     const { cam, terrein } = this.M,

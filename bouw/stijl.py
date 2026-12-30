@@ -6,15 +6,30 @@ from tabel_straten import *
 def kies(p):
     for st, (a, b), f, o in REG:
         if p.straat in st and a <= p.jaar <= b:
-            return f, o
+            x0, y0, x1, y1 = o.get("waar", (-9999, -9999, 9999, 9999))
+            if x0 < p.c[0] < x1 and y0 < p.c[1] < y1:
+                return f, o
     return None
+
+
+def diep(m):
+    """steen zoals hij op de foto's uitvalt. De kleurafwerking van de site haalt donkere kleuren op en maakt rood en geel
+    feller, dus donkere steen wordt hier nog iets donkerder en alle steen iets grijzer"""
+    naam, t = m
+    c = TM[naam] * np.array(t)
+    y = float(np.dot(c, (0.2126, 0.7152, 0.0722)))
+    c = (y + (c - y) * 0.86) * np.clip((y / 0.17) ** 0.5, 0.62, 1.0)
+    return naam, tuple(float(v) for v in np.minimum(c / TM[naam], 2.0))
 
 
 def zetstijl(p, o, gr):
     """kleuren kiezen: per blok of per huis"""
     q = dict(o)
+    for k in ("m", "onder", "boven", "dam", "band", "laag", "vak"):
+        if isinstance(q.get(k), tuple) and isinstance(q[k][0], str) and q[k][0].startswith("steen"):
+            q[k] = diep(q[k])
     rr = p.rr if o.get("per_huis") else gr
-    for k in ("dk", "hout", "koz"):
+    for k in ("dk", "hout", "koz", "goot"):
         v = q.get(k)
         if isinstance(v, tuple) and v and isinstance(v[0], str):
             n = v[int(rr.random() * len(v)) % len(v)]
@@ -39,7 +54,7 @@ def zetstijl(p, o, gr):
     s.koz = q["koz"]
     p.kap = kp
     p.kraam = q.get("kraam")
-    p.opb = ("rabat", q["hout"]) if q.get("opb") else None
+    p.opb = (("rabat", q["hout"]) if q.get("hout") else kp) if q.get("opb") else None
     p.schoor = q.get("schoor")
     p.o = q
 

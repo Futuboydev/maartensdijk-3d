@@ -1,12 +1,17 @@
 """Verzamelt vlakken per blok van 160 m en schrijft compacte binaire bestanden (20 byte per punt)."""
 
-import numpy as np, gzip, struct, math, json, mapbox_earcut as ec
+import numpy as np, gzip, struct, math, json, os, mapbox_earcut as ec
 
 S = 80.0
 BX = -1620.0  # een paar blokken weiland buiten de rand van het dorp
 BY = -1080.0
 NBX = 31
 NBY = 20
+if os.environ.get("KERN"):  # een van de andere dorpen
+    from kernbron import KERNEN
+
+    BX, BY, _x, _y = KERNEN[os.environ["KERN"]]
+    NBX, NBY = math.ceil((_x - BX) / S), math.ceil((_y - BY) / S)
 
 
 class Bak:

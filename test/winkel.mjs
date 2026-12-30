@@ -38,6 +38,11 @@ try {
     await p.goto(s.url);
     await wacht();
     await startscherm(p, mobiel, false);
+    await klik('#b_motorfiets');
+    assert.ok(await p.isVisible('#shop[open]'));
+    assert.match(await p.textContent('#shopbericht'), mobiel ? /€110 more.*Motorcycle/ : /€110 nodig.*Motorfiets/);
+    await klik('#shop .dicht');
+    assert.ok(await p.isVisible('#begin'));
     await klik('#b_auto');
     assert.ok(await p.isVisible('#shop'));
     assert.equal(await p.locator('#shoplijst button:enabled').count(), 0);
@@ -106,9 +111,10 @@ try {
     await klik('#shopknop');
     assert.match(await p.textContent(fiets), mobiel ? /Owned/ : /In bezit/);
     assert.equal((await lees()).geld, 0);
-    if (!mobiel) {
+    {
       // De afleverbeweging zelf wordt in balen.mjs getest. Volg hier de teller via het erf tot aan de kassa.
       await klik('#shop .dicht');
+      if (mobiel) await p.setViewportSize({ width: 667, height: 375 });
       await klik('#k_trekker');
       await p.waitForFunction(() => __md.R.v?.soort === 'trekker' && __md.BK.klaar, null, {
         polling: 100,
@@ -125,11 +131,41 @@ try {
       });
       assert.equal((await lees()).geld, 250);
       assert.equal((await lees()).stand.balen, 8);
-      await p.keyboard.press('Shift+g');
+      // Vrijgespeelde uitvoeringen zijn direct te kiezen via dezelfde bediening, zonder aanschaf.
+      await p.evaluate(() => {
+        __md.R.v.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
+        __md.R.v.v = 0;
+      });
+      const wissel = () => (mobiel ? klik('#d_vorm') : p.keyboard.press('y'));
+      await wissel();
+      await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro', null, { polling: 100 });
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
+      // De balen kunnen er al zijn terwijl de kippers nog laden.
+      await p.waitForFunction(() => (stap(), __md.BK.EK.klaar && __md.BK.GK.klaar), null, { polling: 150 });
+      await p.evaluate(() => {
+        const { BK, M } = __md,
+          teken = M.teken;
+        M.teken = () => {};
+        BK.GK.W.vrachten++;
+        for (let i = 0; i < 10; i++) stap();
+        M.teken = teken;
+      });
+      assert.equal((await lees()).geld, 470);
+      await wissel();
+      await p.waitForFunction(() => __md.R.v.vorm === 'ultra', null, { polling: 100 });
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'ultra');
+      if (mobiel) {
+        await klik('#k_menu');
+        await klik('#shopknop');
+      } else await p.keyboard.press('Shift+g');
       assert.ok(await p.isVisible('#shop'));
+      assert.match(
+        await p.textContent('#shopmissies'),
+        mobiel ? /Ultra tractor available/ : /Ultra-trekker beschikbaar/,
+      );
       await klik('[data-voertuig="auto"]');
       await klik('#shopja');
-      assert.equal((await lees()).geld, 70);
+      assert.equal((await lees()).geld, 290);
       assert.deepEqual((await lees()).voertuigen, ['fiets', 'auto']);
     }
     // Ook na een rit met de trein klopt het saldo op de menuknop al vóór je de winkel opent.
@@ -141,6 +177,24 @@ try {
     assert.ok((await p.textContent('#shopknop')).endsWith(bedrag));
     await klik('#shopknop');
     assert.ok((await p.textContent('#shopgeld')).endsWith(bedrag));
+    // De motor is naast de auto te koop en te besturen, ook zonder eigen auto.
+    await klik('#shop .dicht');
+    await klik('#k_motorfiets');
+    await klik('[data-voertuig="motorfiets"]');
+    await klik('#shopja');
+    assert.equal((await lees()).geld, saldo + 240 - 110);
+    await klik('#shop .dicht');
+    await klik('#k_motorfiets');
+    await p.waitForFunction(() => __md.R.v?.variant === 'motorfiets', null, { polling: 100 });
+    assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'true');
+    assert.equal(await p.getAttribute('#k_auto', 'aria-pressed'), 'false');
+    if (mobiel) {
+      await p.setViewportSize({ width: 360, height: 640 });
+      await klik('#k_motorfiets');
+    } else await p.keyboard.press('r');
+    assert.ok(await p.evaluate(() => !__md.R.v));
+    assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'false');
+    assert.equal(await p.isVisible('#shop'), false);
     assert.deepEqual(fouten, []);
     await p.close();
     console.log(mobiel ? 'Telefoon: goed' : 'Computer: goed');

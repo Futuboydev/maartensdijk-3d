@@ -1,6 +1,7 @@
 // De andere spelers in beeld: te voet, op de fiets en in elk voertuig, met een naambordje erboven.
 // Grondspelers blokkeren elkaar lokaal via de bestaande botsingscontrole van de motor.
 import { WEGMODELLEN } from './wegmodellen.js';
+import { TREKKERS } from './trekkerkeuze.js';
 import * as T from 'three';
 import { Schaduwen } from './verkeer.js';
 import { MAAT, LUCHT, Medespeler } from './medespeler.js';
@@ -40,7 +41,7 @@ export function eigenStand(tijd, { M, S, R, weg, toet }) {
         v.stuur,
         v.in.rem > 0 ? 1 : 0,
         v.in.hand ? 1 : 0,
-        soort === 'auto' ? WEGMODELLEN.indexOf(v.variant || 'auto') : v.vorm === 'groot' ? 1 : 0,
+        soort === 'auto' ? WEGMODELLEN.indexOf(v.variant || 'auto') : Math.max(0, TREKKERS.indexOf(v.vorm)),
         toet ? 1 : 0,
       ],
     });

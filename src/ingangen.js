@@ -9,9 +9,12 @@ import { DEUR as maarten } from './maartenskerk.js';
 import { DEUR as kerk } from './kerk.js';
 import { DEUR as schuur } from './schuur.js';
 import { DEUR as grotestal } from './grotestal.js';
+import { DEUR as slagerij, naarDorp as bijSlagerij } from './slagerij.js';
 import { t } from './taal.js';
 
-export const FABRIEK = { x: -1282, y: 156.3, k: 112, naam: '1906 Makers van charcuterie' };
+/** 1906 aan de Industrieweg 40: het laadperron, waar de vrachtwagen laadt en waar je heen springt */
+const [px, pz] = bijSlagerij(-3.4, 4.6);
+export const FABRIEK = { x: px, y: -pz, k: 350, naam: '1906 Makers van charcuterie' };
 export function ingangen() {
   return [
     [koffie, t('Koffie aan de Tolakkerweg')],
@@ -24,6 +27,7 @@ export function ingangen() {
     [kerk, t('Dorpskerk')],
     [schuur, t('Groene schuur – balen lossen')],
     [grotestal, t('Grote stal')],
+    [slagerij, FABRIEK.naam],
   ].map(([plek, naam]) => {
     const [a, b] = plek.u,
       d = plek === grotestal ? 7 : plek === schuur ? 4 : 1.6;

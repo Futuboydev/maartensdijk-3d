@@ -427,9 +427,12 @@ export class Wereld {
       side: T.DoubleSide,
     });
   }
-  zicht(p, ver, fijn, grof) {
+  zicht(p, ver, fijn, grof, krap = 1) {
     // Op de grond zie je van een blok heel ver weg hooguit nog een dak of een hele muur, uit de lucht ook wat ertussen zit.
-    const verst = p.y < 12 ? grof * 2 : Infinity;
+    // Dat gaat daar pas weg als het te druk is, en dan eerst wat het verst weg ligt: krap 0,9 is vanaf 2,5 km, 0,4 vanaf 420 m.
+    const verst = p.y < 12 ? grof * krap * 2 : krap < 1 ? (grof * 1.2) / (1 - krap) : Infinity;
+    fijn *= krap;
+    grof *= krap;
     for (const o of this.blokken) {
       const u = o.userData,
         d = u.bol.distanceToPoint(p);

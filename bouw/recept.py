@@ -12,11 +12,12 @@ KL = dict(
     flesgroen=(0.011, 0.034, 0.024),
     navy=(0.018, 0.028, 0.062),
     zwart=(0.017, 0.017, 0.019),
-    antraciet=(0.045, 0.048, 0.052),
+    antraciet=(0.030, 0.032, 0.036),
     bruin=(0.10, 0.045, 0.022),
     donkerrood=(0.13, 0.018, 0.015),
     grijs=(0.30, 0.31, 0.32),
-    lood=(0.075, 0.078, 0.088),
+    lood=(0.048, 0.051, 0.059),
+    staal=(0.022, 0.026, 0.034),
     zink=(0.26, 0.28, 0.30),
     helblauw=(0.035, 0.075, 0.42),
     paars=(0.125, 0.145, 0.30),
@@ -27,6 +28,11 @@ KL = dict(
     leem=(0.38, 0.33, 0.24),
     roodbruin=(0.15, 0.062, 0.042),
     babyblauw=(0.38, 0.62, 0.80),
+    lichtgroen=(0.24, 0.40, 0.27),
+    grijsgroen=(0.13, 0.19, 0.15),
+    lei=(0.036, 0.049, 0.057),
+    kobalt=(0.026, 0.060, 0.24),
+    hout=(0.17, 0.070, 0.030),
 )
 V = lambda n: VF(*KL[n])
 R = lambda n: RB(*KL[n])
@@ -334,6 +340,7 @@ class H:
 
     def luifel(s, a, w, z, d, t, dik=0.14):
         x, w = s.X(a, w)
+        s.p.eigenluifel = True
         (
             kist(s.g, x, x + w, z, z + dik, d, "verf", t, 0, "tnewb")
             if z + dik < ztop(s.g, max(0, x), min(s.L, x + w))
@@ -370,8 +377,24 @@ def topdeel(h, kleur, koz=WIT):
                 break
 
 
+def garages(h):
+    """laag voorstuk met alleen garagedeuren, elk huis zijn eigen kleur"""
+    g, L, p = h.g, h.L, h.p
+    n = max(1, int((L - 0.2) // 2.55))
+    if L < 2.2:
+        return
+    w = min(2.4, L / n - 0.35)
+    kl = p.o.get("garage") or ("wit", "zwart", "navy", "flesgroen", "grijs")
+    for i in range(n):
+        d = V(kl[int(h.r.random() * len(kl)) % len(kl)])
+        raam(g, "garage_wit", (i + 0.5) * L / n - w / 2, 0.05, w, min(2.12, h.t - 0.36), d, None, 0.02)
+    p.garage = (pt(g, L / 2, 0, 1), g.n, L)
+
+
 def laag_deel(h, kleur, koz=WIT, blind=0.35):  # lage uitbouw of berging aan de voorkant
     p = h.p
+    if (getattr(p, "o", None) or {}).get("garage") and h.t > 2.1:
+        return garages(h)
     voor = [q for q in getattr(p, "D", ()) if q.n @ p.front > 0.75 and q.L > 1.0 and q.zmax > 2.2]
     hoofd = any(q.zmax > 4.4 and q.L > 2.6 for q in voor)
     if h.t > 2.1 and h.L > (3.2 if hoofd else 2.9) and (h.L > 5.6 or not hoofd and h.L > max(q.L for q in voor) - 0.05):
@@ -460,6 +483,8 @@ def rijhuis(boven, onder, deur=None, ref=6.0, laag=None, extra=None, wc=None):
         L0 = o.get("latei")
         if extra:
             extra(h, o)
+        if o.get("onder"):
+            f_plint(*o["onder"])(h, o)
         for n, a, z, w, hh in onder:
             h.raam(n, a, z, w, hh, kz, latei=L0)
         if deur:
@@ -481,14 +506,41 @@ def rijhuis(boven, onder, deur=None, ref=6.0, laag=None, extra=None, wc=None):
     return f
 
 
+def toren84(h, o):
+    """hoektoren in de molenbuurt: links een balkon met witte latten boven een inpandige ingang, rechts twee kleine ramen"""
+    g, L = h.g, h.L
+    h.sp, h.k = False, 1.0
+    b = min(2.45, L * 0.42)
+    roze, wijn = ("steen_licht", (0.72, 0.70, 0.84)), o["kz2"]
+    bekleed(g, 0, b, 0, 99, *roze, 0.012)
+    raam(g, "een2", 0.22, 5.95, b - 0.44, min(1.62, h.t - 6.15), WIT, None, 0.03)
+    raam(g, "pui3", 0.22, 3.02, b - 0.44, 2.12, WIT, None, 0.03)
+    kist(g, 0, b, 2.62, 2.92, 0.95, "beton", (1.15, 1.15, 1.10), 0, "tnewb")
+    for z in (3.02, 3.26, 3.50, 3.74):
+        kist(g, 0.05, b - 0.02, z, z + 0.15, 0.93, "verf", WIT, 0.88, "tnsew")
+    bekleed(g, 0.34, b - 0.08, 0.02, 2.60, "verf", V("antraciet"), 0.02)  # de inpandige ingang ligt in de schaduw
+    h.deur("deur70", 0.75, 0.95, o["dk"], kader=None, h=2.2)
+    kist(g, 0, 0.34, 0, 2.62, 0.95, *roze, 0, "nsew")
+    if L - b < 2.2:
+        return
+    x = b + (L - b) * 0.52
+    for z in (4.35, 6.85):
+        h.raam("klein", x - 0.31, z, 0.62, 0.66, wijn)
+    kist(g, b + 0.06, min(L - 0.1, b + 3.2), 2.46, 2.66, 0.85, "verf", WIT, 0, "tnewb")
+    raam(g, "deurglas", min(x - 0.2, L - 1.15), 0.08, 0.95, 2.2, o["dk"], None, 0.02)
+    h.p.eigenluifel = True
+
+
 def f_molen(h, o):
     g, L = h.g, h.L
+    if h.t > 7.4 and is_goot(g) and L > 4.4:
+        return toren84(h, o)
     zl, zr = ztop(g, 0.2, 0.5), ztop(g, L - 0.5, L - 0.2)
     if max(zl, zr) - min(zl, zr) < 1.0 or L < 4:
         return F_rij2(h, o)
     h.sp = zl > zr
     h.k = L / 5.5
-    rb = ("steen_rood", (1.25, 1.12, 1.0))
+    rb = ("steen_licht", (0.72, 0.70, 0.84))
     kz = o["koz"]
     h.vlak(0, 5.5, 0, 0.86, *rb)
     h.vlak(0, 0.62, 0.86, 2.55, *rb)
@@ -569,7 +621,17 @@ def f_distel(h, o):
     g, L, p = h.g, h.L, h.p
     kz = o["koz"]
     if h.t < 3.7 and g.zmax < 4.8:
-        return laag_deel(h, o["dk"], kz, 0.55)
+        if p.gn > 1 and any(q.zmax > 4.8 and q.n @ p.front > 0.75 for q in p.D):
+            if L > 4.4 and p.g % 3:
+                return garages(h)
+            if o.get("berging") and h.t > 2.25 and L > 2.5:  # een brede deur in elke berging, elk in een eigen kleur
+                kl = o["berging"][p.k % len(o["berging"])]
+                b = min(2.2, L - 0.7)
+                raam(g, "garage_wit", (L - b) / 2, 0.05, b, min(2.1, h.t - 0.2), V(kl), None, 0.02)
+                p.garage = (pt(g, L / 2, 0, 1), g.n, L)
+                return p.__dict__.setdefault("dicht", []).append(tuple(np.round(g.a, 1)))
+            return p.__dict__.setdefault("dicht", []).append(tuple(np.round(g.a, 1)))  # berging zonder ramen
+        return laag_deel(h, o["dk"], kz, 0.3)
     if L < 2.0:
         return
     w = min(1.55, L - 1.05)
@@ -613,7 +675,7 @@ def f_b62(h, o):
     h.k = L / 6.3
     t1 = h.t - 0.14
     h.vlak(3.62, 2.0, 0.55, min(4.72, t1), "verf", WIT, 0.012)
-    h.vlak(3.68, 1.88, 2.16, 3.32, "rabat", R("zwart"), 0.03)
+    h.vlak(3.68, 1.88, 2.16, 3.32, "rabat", R(o.get("paneel", "zwart")), 0.03)
     h.raam("smalr", 3.66, 0.62, 1.92, 1.5, WIT, None, 0.02)
     h.raam("smalr", 3.66, 3.36, 1.92, min(1.32, t1 - 3.4), WIT, None, 0.02)
     h.raam("strook", 0.75, 4.12, 1.65, 0.44, WIT)
@@ -621,12 +683,22 @@ def f_b62(h, o):
     h.raam("klein", 2.12, 1.35, 0.46, 0.66, WIT)
 
 
-def f_plint(m, t, z=2.72, band=(0.9, 0.88, 0.82)):
+def f_plint(m, t, z=2.72, band=None):
+    """begane grond van andere steen; band = kleur van een betonnen rand erboven"""
+
     def f(h, o):
         h.vlak(0, 99, 0, z, m, t, 0.010)
-        h.kist(0, h.L / h.k, z - 0.02, z + 0.12, 0.03, "stuc", band, 0, "tnb")
+        if band:
+            h.kist(0, h.L / h.k, z - 0.02, z + 0.12, 0.03, "stuc", band, 0, "tnb")
 
     return f
+
+
+def e_deurvak(h, o):
+    """vak van rode steen om de voordeur en het kleine raam, tot aan de verdieping"""
+    x, w = h.X(0.0, 2.45)
+    if h.t > 4.4 and o.get("vak"):
+        bekleed(h.g, max(0.0, x), min(h.L, x + w), 0, 2.74, *o["vak"], 0.006)
 
 
 def e_verd(h, o):
@@ -660,17 +732,18 @@ F_patr = rijhuis(
     [("een", 2.95, 0.72, 2.5, 1.5)],
     ("deurglas", 0.75, 0.95),
     wc=[1.95],
-    extra=f_plint("steen_oud", (1.35, 1.12, 1.0)),
+    extra=e_deurvak,
 )
 
 
 def F_mars(h, o):
     L = h.L
     if h.t < 3.7:
-        return laag_deel(h, o["dk"], WIT)
+        return garages(h) if L > 4.6 else laag_deel(h, o["dk"], WIT)
     h.k = 1.0
     x = 0.0 if L < 5.6 else 0.9
-    h.vlak(x + 0.28, 2.05, 3.36, min(4.78, h.t - 0.1), "verf", WIT, 0.012)
+    vak = V(o["paneel"][int(h.r.random() * len(o["paneel"]))]) if o.get("paneel") else WIT
+    h.vlak(x + 0.28, 2.05, 3.36, min(4.78, h.t - 0.1), "verf", vak, 0.012)
     h.raam("small", x + 0.32, 3.40, 1.98, min(1.32, h.t - 3.55), o["kz2"], None, 0.02)
     h.raam("smalr", x + 0.32, 0.80, 1.72, 1.42, o["kz2"], latei=None)
     h.deur("deur70", x + 2.35, 0.92, o["dk"], kader=WIT, boven=0.0)
@@ -751,6 +824,10 @@ def F_bung(h, o):  # bungalow: lage brede gevel
         return
     if L < 3.0:
         return h.raam("klein", L / 2 - 0.4, 1.1, 0.8, 0.95, kz)
+    if o.get("kopdicht") and g.zmax - h.t > 1.6 and L > 5:
+        m = float(g.S[int(np.argmax(g.Z))])
+        raam(g, "slaap3", m - 1.02, 3.42, 2.04, min(1.05, ztop(g, m - 1.02, m + 1.02) - 3.52), kz, None, 0.03)
+        return
     x = 0.45
     if h.p.deur is None:
         h.deur("deur70", x, 0.95, o["dk"], kader=kz, h=min(2.05, h.t - 0.2))
@@ -916,18 +993,33 @@ def F_st48(h, o):
     h.raam("klein", 3.18, 1.5, 0.36, 0.6, WIT)
 
 
-def F_vogel(h, o):  # steile topgevels naar de straat met een donker balkon op de verdieping
+def F_vogel(h, o):
+    """steile topgevels naar de straat: aan een kant planken en een balkon, met het grote raam eronder"""
     g, L = h.g, h.L
     if g.zmax - h.t < 2.0 or L < 4.5:
         if h.t > 4.6:
             return F_mar57(h, o) if L > 4 else smal_deel(h, o["dk"], WIT)
         return topdeel(h, o["dk"], WIT) if g.zmax > 5.0 and L > 2.5 else laag_deel(h, o["dk"], WIT, 0.2)
+    h.sp, h.k = False, 1.0
     m = float(g.S[int(np.argmax(g.Z))])
-    h.raam("pui3", m - 1.25, 3.0, 2.5, 2.1, WIT, None)
-    if ztop(g, m - 1.5, m + 1.5) > 4.2:
-        kist(g, m - 1.6, m + 1.6, 2.78, 2.92, 1.0, "beton", (1.0, 1.0, 1.0), 0, "tnewb")
-        kist(g, m - 1.6, m + 1.6, 2.95, 3.85, 1.0, "rabat", R("zwart"), 0.94, "tnsewb")
-        for x in (m - 1.6, m + 1.55):
-            kist(g, x, x + 0.05, 2.95, 3.85, 0.95, "rabat", R("zwart"), 0, "tew")
-    h.raam("een", 0.55, 0.7, min(2.3, L * 0.42), 1.5, WIT)
-    h.deur("deurglas", L - 1.6, 0.95, o["dk"], kader=WIT)
+    kl = R(o["hout_n"]) if o.get("hout_n") else R("zwart")
+    a, b = (
+        (m - 0.05, min(L - 0.12, m + 2.75)) if (h.p.k + o.get("keer", 0)) % 2 == 0 else (max(0.12, m - 2.75), m + 0.05)
+    )
+    bekleed(g, a, b, 2.95, 99, "rabat", kl, 0.03)
+    w = min(2.1, b - a - 0.4)
+    x = (a + b) / 2 - w / 2
+    raam(g, "pui3", x, 3.0, w, min(2.05, ztop(g, x, x + w) - 3.15), WIT, None, 0.045)
+    if b - a > 1.6:
+        kist(g, a, b, 2.78, 2.92, 1.0, "beton", (1.0, 1.0, 1.0), 0, "tnewb")
+        bk = R(o["balk"]) if o.get("balk") else kl
+        kist(g, a, b, 2.95, 3.88, 1.0, "rabat", bk, 0.94, "tnsewb")
+        for q in (a, b - 0.05):
+            kist(g, q, q + 0.05, 2.95, 3.88, 0.95, "rabat", bk, 0, "tew")
+    h.raam("een", a + 0.1, 0.72, b - a - 0.2, 1.52, WIT)
+    s = 0.55 if m < (a + b) / 2 else L - 1.5
+    h.deur("deurglas", s, 0.95, o["dk"], kader=WIT)
+    for i in (0, 1):  # smalle ramen naast de voordeur
+        q = s + 1.35 + i * 0.62 if m < (a + b) / 2 else s - 0.72 - i * 0.62
+        if 0.1 < q < L - 0.5 and not a - 0.5 < q < b + 0.1:
+            h.raam("klein", q, 0.85, 0.34, 1.35, WIT)

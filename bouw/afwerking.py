@@ -73,7 +73,7 @@ def maak(PN, sleutels):
     n = dict(rollaag=0, pijp=0, luifel=0, lamp=0)
     for p in PN:
         gaten = getattr(p, "gaten", [])
-        if p.s not in ("huis", "flat", "groot", "zaal", "woon", "rij") or not gaten:
+        if p.s not in ("huis", "flat", "groot", "zaal", "woon", "rij") or not gaten or getattr(p, "eigenbouw", None):
             continue
         o = getattr(p, "o", None) or {}
         k = sleutels[p.i]
@@ -96,7 +96,8 @@ def maak(PN, sleutels):
             if not naam.startswith(DEUREN) or g.n @ p.front < 0.75:
                 continue
             zt = z + h + 0.07
-            if 1948 < p.jaar < 1986 and zt + 0.45 < ztop(g, max(0, s - 0.3), min(g.L, s + w + 0.3)):
+            eigen = getattr(p, "eigenluifel", False)  # de gevelfunctie tekende er zelf al een
+            if 1948 < p.jaar < 1986 and not eigen and zt + 0.45 < ztop(g, max(0, s - 0.3), min(g.L, s + w + 0.3)):
                 if vrij(gaten, g, s - 0.02, s + w + 0.02, zt, zt + 0.36):
                     a, b = max(0.02, s - 0.28), min(g.L - 0.02, s + w + 0.28)
                     kist(g, a, b, zt + 0.17, zt + 0.29, 0.72, "verf", p.st.goot, 0.0, "tnewb")

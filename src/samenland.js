@@ -3,8 +3,9 @@
 // even met rust is gelaten een controlegetal, en wie iets anders heeft vraagt dat stukje op. Weet niets van internet of beeld.
 import { CEL } from './land.js';
 import { SOORTEN, keurStand } from './samen.js';
+import { MAX_MAIS } from './samenmais.js';
 
-export const WERKTUIGEN = ['maaier', 'hark', 'pers', 'kipper'];
+export const WERKTUIGEN = ['maaier', 'hark', 'pers', 'kipper', 'gelekipper', 'giertank'];
 const MAAI = 0,
   RAAP = 1,
   VEEG = 2,
@@ -26,7 +27,8 @@ const cm = (n) => Math.round(n * 100),
 /** een bericht nakijken: { t: tijd, w: [werktuig, stand], 0 of niets nieuws, s: streken, h: controlegetallen, b: stukjes land, v: vragen } */
 export function keurLand(d) {
   if (!d || typeof d !== 'object' || !heelTussen(d.t, 0, 1e12)) return null;
-  const { t, w = null, s = [], h = 0, b = [], v = [] } = d;
+  const { t, w = null, s = [], h = 0, b = [], v = [], m } = d;
+  if (m !== undefined && !heelTussen(m, 0, MAX_MAIS)) return null;
   if (w !== 0 && w !== null) {
     if (!Array.isArray(w) || w.length !== 2 || !WERKTUIGEN[w[0]] || !keurStand(w[1])) return null;
     if (SOORTEN[w[1][0]] !== 'trekker') return null;
@@ -52,7 +54,7 @@ export function keurLand(d) {
   )
     return null;
   if (!rij(v, 999, (n) => heelTussen(n, 0, 998))) return null;
-  return { t, w, s, h, b, v };
+  return m === undefined ? { t, w, s, h, b, v } : { t, w, s, h, b, v, m };
 }
 
 export class Samenland {

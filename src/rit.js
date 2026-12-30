@@ -225,7 +225,7 @@ export class Rit {
     return v;
   }
   /** verplaatsen via de kaart, zonder uit te stappen */
-  breng(x, z) {
+  breng(x, z, kijk = this.v.kijk) {
     const { v } = this;
     if (v.lucht) {
       const y = Math.max(v.pos.y, this.M.hoogte(x, z) + 45);
@@ -236,7 +236,7 @@ export class Rit {
       v.toeren = 1;
       v.sprong = true;
     } else {
-      const p = this.wegplek(x, z, v.kijk, v);
+      const p = this.wegplek(x, z, kijk, v);
       if (p) v.neerzetten(...p);
     }
     this.R.begin(v);

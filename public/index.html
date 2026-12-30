@@ -34,10 +34,12 @@
             >Auto
           </button>
           <button id="b_motorfiets" class="kaal">
-            <svg viewBox="0 0 24 24">
-              <circle cx="5.500" cy="16" r="3.500" />
-              <circle cx="18.500" cy="16" r="3.500" />
-              <path d="M5.500 16l4.500-6h5.500l3 6M10 10L8 7.500H5.500M15.500 10L14 6h3M10 16h4.500" /></svg
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g id="motoricoon">
+                <circle cx="5" cy="16.5" r="3.5" />
+                <circle cx="19" cy="16.5" r="3.5" />
+                <path d="M5 16.5h7l4.5-6H12L10 12H7l-2-2H2M7 12l5 4.5M19 16.5L15 6h-3M16 8h3" />
+              </g></svg
             >Motorfiets
           </button>
           <button id="b_trekker" class="kaal">
@@ -203,7 +205,13 @@
               <path d="M6 16l4-7h5l3 7M10 9l3 7H6M14 6h3M9 7h3" /></svg
             ><b>Fiets</b>
           </button>
-          <button id="k_motorfiets" title="Motorfiets" aria-label="Motorfiets" aria-pressed="false">
+          <button
+            id="k_motorfiets"
+            title="Motorfiets (Shift+R)"
+            aria-keyshortcuts="Shift+R"
+            aria-label="Motorfiets"
+            aria-pressed="false"
+          >
             <svg viewBox="0 0 24 24">
               <circle cx="5.500" cy="16" r="3.500" />
               <circle cx="18.500" cy="16" r="3.500" />
@@ -534,6 +542,11 @@
         <button aria-keyshortcuts="Q"><span>Stoppen</span> <kbd>Q</kbd></button>
       </div>
       <div id="worpmeter" aria-hidden="true" hidden><i></i></div>
+      <button id="k_slagerij" aria-keyshortcuts="E" hidden><span>Trek de jas aan</span> <kbd>E</kbd></button>
+      <div id="werkmeter" aria-hidden="true" hidden>
+        <b></b>
+        <div><u></u><i></i></div>
+      </div>
       <button id="k_grap" aria-keyshortcuts="E" hidden><span>Aai de koe</span> <kbd>E</kbd></button>
       <button id="k_toren" aria-keyshortcuts="E" hidden><span>De toren op</span> <kbd>E</kbd></button>
       <button id="k_reis" aria-keyshortcuts="E" hidden><span>Stap in de trein</span> <kbd>E</kbd></button>
@@ -588,7 +601,7 @@
           <button id="r_loop" class="kaal">Rondleiding te voet</button>
           <button id="r_vlieg" class="kaal">Rondvlucht</button>
         </div>
-        <p id="kaarthulp">Kies een bord of tik op de kaart. Zoom uit voor het land eromheen.</p>
+        <p id="kaarthulp">Kies een bord of tik op de kaart. Zoom uit voor de andere dorpen van de gemeente.</p>
         <p id="kaarttoetsen">
           Verplaats de stip met de pijltjes. Houd Shift vast voor stappen van één meter. Zoom met + en −. Kies met Enter
           of ga met Tab naar de borden.
@@ -788,6 +801,7 @@
         <button id="shopknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+G">Voertuigshop</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
+        <a id="werkplaatsknop" class="kaal" href="dev/" hreflang="nl">Werkplaats</a>
       </div>
       <details class="over" id="toetsen">
         <summary>Alle toetsen</summary>

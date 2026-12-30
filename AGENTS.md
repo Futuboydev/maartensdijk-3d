@@ -14,7 +14,8 @@ gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je kl
 1. **Geen beeld van anderen in de repo.** Geen screenshots van Google Maps of Street View, ook niet als textuur of in een
    issue. Kijken mag, overnemen niet. Eigen vergelijkingsfoto's horen in `referentie/`, die map staat in `.gitignore`.
 2. **Niets over bewoners.** Geen huisnummers, namen, kentekens of briefkaarten van wie waar woont.
-3. **Geen merken.** Geen winkelnamen, logo's of affiches. Een winkel krijgt een pui, geen naam.
+3. **Geen merken.** Geen winkelnamen, logo's of affiches. Een winkel krijgt een pui, geen naam. Alleen 1906
+   Makers van charcuterie heet in het spel zo, op verzoek van Leendert. Op de gevel staat het huisnummer, geen naam of logo.
 4. **Uiterlijk gaat voor.** De eerste vier beelden van de Dorpsweg zijn de maatlat. Een wijziging die sneller is maar er
    zichtbaar slechter uitziet, gaat niet door.
 5. **Het moet op een gewone laptop lopen.** Op stand Normaal staan er nu 160.000 tot 450.000 driehoeken in beeld, de
@@ -59,6 +60,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
 | `landhuis.js`               | De landhuizen Eyckenstein en Rustenhoven laden, en hoe hoog je staat op het bordes en de veranda                   |
 | `biltgrond.js`, `bilt.js`   | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                    |
+| `kernen.js`                 | De huizen van Westbroek, Groenekan en Hollandsche Rading laden rondom de speler                                    |
+| `kernland.js`               | Het land van Westbroek, Groenekan en Egelshoek in beeld, in vakken van een kilometer rondom de speler              |
+| `kerngrond.js`              | Waar je daar kunt lopen en wat er ligt, en de plekken voor de kaart; weet niets van beeld                          |
+| `leilinden.js`              | De leilinden voor de boerderijen daar; de vorm komt uit `dorpswegje.js`                                            |
+| `tegelrand.js`              | Haalt de gekleurde lijntjes van de randen van de materialen af                                                     |
 | `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
@@ -156,6 +162,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `stalvorm.js`               | De put, hekken, melkglazen, tank en het melkstel als vormen                                                        |
 | `stalbeeld.js`              | De melkstal in beeld: lampen, lopende koeien, melk in het glas (`Motor.zaal`)                                      |
 | `stalbezoek.js`             | In en uit lopen, de knop en het geluid van de melkstal                                                             |
+| `slagerij.js`               | De slagerij van 1906: waar je loopt, en van koelcel tot pallet worst of paté maken; weet niets van beeld of geluid |
+| `slagerijvorm.js`           | Machines, koelcel, rookkast, vlees en verpakking als vormen                                                        |
+| `slagerijplaat.js`          | De schermen, etiketten en borden in de slagerij, getekend op een doek                                              |
+| `slagerijvolk.js`           | De collega's en je eigen armen                                                                                     |
+| `slagerijbeeld.js`          | De slagerij in beeld: lampen, staal, draaiende machines en wat je draagt (`Motor.zaal`)                            |
+| `slagerijbezoek.js`         | In en uit lopen, de knop, de meter, het loon en het geluid van de slagerij, en de gevel in het dorp                |
 | `raadhuis.js`               | Het oude raadhuis: waar je loopt, en elke stap van een bruiloft; weet niets van beeld of geluid                    |
 | `raadhuisvorm.js`           | De raadzaal als vormen: ramen, balken, stoelen, tafel, haard, kroonluchters                                        |
 | `raadhuismens.js`           | Veel mensen in een keer tekenen, elk met een eigen houding en eigen kleren                                         |
@@ -224,7 +236,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snelwegverkeer.js`         | Rijgedrag op de A27: afstand houden, inhalen en afslaan; weet niets van beeld                                      |
 | `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij                          |
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
-| `trein.js`                  | Treinen en de overwegen: Dorpsweg en Hollandsche Rading                                                            |
+| `trein.js`                  | Treinen en de overwegen: Dorpsweg, Hollandsche Rading en Groenekan                                                 |
 | `halte.js`                  | De stoptrein stopt bij het station: remmen, deuren, reizigers erin en eruit; geen beeld                            |
 | `coupe.js`                  | Het rijtuig van binnen: banken, ramen, deuren en zon door het raam                                                 |
 | `reizigers.js`              | De andere reizigers in het rijtuig                                                                                 |
@@ -255,9 +267,14 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `grond.py`, `basis.py`               | Open data inlezen, wegen en terrein indelen                                                     |
 | `gebouw.py`, `gevel.py`              | Daken en muren uit 3D BAG, basisfuncties voor ramen, deuren en kisten                           |
-| `recept.py`                          | Gevelfuncties: hoe een type huis eruitziet                                                      |
+| `recept.py`, `recept_rij.py`         | Gevelfuncties: hoe een type huis eruitziet; de tweede is voor rijen en twee-onder-een-kappers   |
 | `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                                |
 | `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand           |
+| `stijl.py`                           | Zoekt bij elk huis de regel uit die tabellen, en zet steen en verf op de goede donkerte         |
+| `vormen.py`                          | Panden waarvan de vorm in de open data niet klopt, met hun eigen dakvlakken                     |
+| `kapel.py`                           | Zet scheve dakkapellen uit de open data recht                                                   |
+| `boog.py`                            | Huizen met een ronde kap en een spitse booggevel, rond de Prinses Amalialaan                    |
+| `blokken.py`, `bedrijf.py`           | Appartementen en de brandweerkazerne; de hallen aan de Industrieweg                             |
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                                     |
 | `winkel.py`                          | Winkelpuien met zonwering en stoep, en welke kamer er achter het glas zit                       |
 | `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat                 |
@@ -308,10 +325,21 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                |
 | `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                    |
 | `bilt.py`, `winkelstraat.py`         | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt      |
+| `kernen.py`                          | Bouwt de drie andere dorpen: `huizen`, `land` en `plaats`, naar `public/data/kern`; zie onder   |
+| `kernbron.py`, `kernfoto.py`         | De open data en de luchtfoto van die dorpen; wat bij welk dorp hoort                            |
+| `tabel_kernen.py`                    | Per straat en per los huis hoe de gevel eruitziet, zoals gezien langs de weg                    |
+| `kernstijl.py`, `kernvorm.py`        | Welke gevel een huis krijgt dat niet in die tabel staat, en welk pand een schuur of stal is     |
+| `kernbouw.py`                        | Kerken, molens, forten, bunkers en bruggetjes daar, en waar leilinden en vlaggenmasten staan    |
+| `kernland.py`                        | Het land daar per vak: grond, sloten, bomen, hekken, borden, wegen, botsen en de kaart          |
+| `kerntuin.py`, `parkeren.py`         | Heggen, afgelezen van de luchtfoto; geparkeerde auto's op de parkeervakken                      |
+| `kernnaad.py`                        | Trekt het groen gelijk waar dat land tegen het oude aan ligt                                    |
+| `a27zuid.py`                         | De A27 langs Groenekan, na `a27.py`; `spoor.py zuid` doet dat met de spoorlijn                  |
+| `naamborden.py`                      | Het plaatje met alle straatnamen en komborden, voor alle lijsten samen                          |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`           |
 | `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`               |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                    |
 | `landhuis.py`                        | Zet de landhuizen, het koetshuis en hun tuin in `landhuis.bin`: na `buiten.py`                  |
+| `slagerij.py`                        | De gevel van 1906 aan de Industrieweg 40: pui, ramen, laaddeur en spullen op de stoep           |
 | `eyckenstein.py`, `rustenhoven.py`   | De vorm van die huizen, met alle maten                                                          |
 | `landgoed.py`                        | De lanen, het gras, de heggen en de bomen daar; voor `tuin.py`, `wegsoort.py` en `buiten.py`    |
 | `bouwstenen.py`                      | Gereedschap om een gebouw helemaal uit te tekenen: lijsten, zuilen, luiken, ramen met diepte    |
@@ -340,7 +368,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 - Python: meters, `x` = oost, `y` = noord. Het nulpunt is RD 141150, 463360 en ligt op de Dorpsweg.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
-- Het dorp loopt van x -1378 tot 670 en van y -920 tot 360.
+- Het dorp loopt van x -1378 tot 670 en van y -920 tot 360. De gemeente loopt van x -6154 tot 3146 en van y -8163 tot 5117.
 - Kijkrichting in de hulpmiddelen: graden, 0 = noord, 90 = oost.
 - De oorspronkelijke lichtkaarten horen bij 16 uur (azimut 246 en hoogte 22,5 graden). Als de zon draait vervaagt het
   aandeel van die vaste schaduwen. De schaduwkaart dichtbij volgt de zon. Houd de basisplaatjes van verre bomen op 16 uur.
@@ -358,7 +386,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`,
-`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 Panelen op donkere daken ziet hij niet. Die zijn met de hand van de luchtfoto gehaald en staan in `bronnen/zonnepanelen.json`,
@@ -368,6 +396,12 @@ De tuinen en opritten leest `python bouw/erffoto.py`; zet bij een nieuwe foto da
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.
+
+De andere dorpen staan los van `wereld.py`. `python bouw/kernen.py huizen westbroek` bouwt de huizen van een dorp (een minuut), en
+`python bouw/kernen.py land` het land (acht minuten, met de luchtfoto in `werk/kernen`, zie `kernfoto.py`). Daarna altijd
+`python bouw/naamborden.py`. Verandert er iets in een paar vakken, dan doet `python bouw/kernland.py 3_5 3_6` alleen die. Bouw je
+`buiten.bin` of `noord.bin` opnieuw, draai dan ook `python bouw/kernen.py plaats`: dat haalt de eenvoudige huizen van Hollandsche
+Rading eruit, want daar staan nu betere.
 
 Een huis aanpassen gaat zo:
 
@@ -380,11 +414,15 @@ Een huis aanpassen gaat zo:
 
 - `test/kijkpunten.json` bevat 105 vaste kijkpunten. `python test/naast.py s5 d12` legt een render naast je eigen foto uit
   `referentie/`.
+- `test/straatplekken.json` bevat nog 431 plekken langs de straten waar de huizen met het straatbeeld zijn vergeleken, in
+  dezelfde opmaak. Een plek als plaatje: `npm run beeld -- werk/a.jpg "x,y,kijk,op"`.
 - `python test/gevels.py` geeft een lijst van huizen met een kale of vreemde voorkant.
 - `node test/taal.mjs` meldt zinnen zonder Engelse vertaling. Nieuwe tekst in de code gaat door `t('...')`, de vertaling
   komt in `src/engels.js`.
 - `node test/bilt.mjs` controleert de grenzen, aansluitingen, gebouwen en rijbanen. Met `kaart` erachter springt de
   speler via de grote kaart naar de Hessenweg en de Julianalaan.
+- `node test/kernen.mjs` kijkt of het land van Westbroek en Groenekan binnen de gemeente ligt, zonder kier op het oude land aansluit en
+  of er niets op de weg of het spoor staat. Met `kaart` erachter springt een bezoeker via de grote kaart naar elke plek.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
 - `node test/voortuin.mjs` kijkt of bij de ingetekende tuinen de oprit en het pad vrij zijn en het muurtje of hek dicht is.
@@ -397,6 +435,8 @@ Een huis aanpassen gaat zo:
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
+- `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
+  wortel van een site zoals bij Netlify, en in een submap zoals bij GitHub Pages.
 - `node test/oogstmachines.mjs` zet de maïshakselaar en de gele kipper in het land en kijkt of alles de goede kant op beweegt.
   Met `beeld` erachter komen er plaatjes in `werk/oogst_*.jpg`.
 - `node test/persen.mjs` perst een rij tot balen, en kijkt of er niets blijft liggen en de balen goed terechtkomen. Met `beeld`
@@ -415,6 +455,8 @@ Een huis aanpassen gaat zo:
   buiten. Met `beeld` erachter komen er beelden in `werk/raadhuis_*.jpg`.
 - `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
+- `node test/slagerij.mjs` loopt bij 1906 naar binnen, maakt ossenworst en paté en loopt weer naar buiten, `MOB=1` als telefoon en
+  `MOB=2` als telefoon rechtop. Met `beeld` erachter komen er beelden in `werk/slagerij_*.jpg`, met `REKEN=1` alleen het rekenwerk.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
 - `node test/grotestal.mjs` rijdt met beide trekkers en een volle wagen door de grote stal, kiept daar balen, en kijkt naar het licht op
   elk uur, de camera en de poorten. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in
@@ -507,7 +549,7 @@ Een huis aanpassen gaat zo:
   pull request. Bij een conflict: neem de versie van `main`, bouw opnieuw en commit het resultaat. Nooit met de hand
   samenvoegen.
 - Werk je alleen aan `src/`, `public/*.html` of `public/*.css`, laat `public/data` dan met rust.
-- `public/app.js` staat niet in git. Netlify en `npm start` maken hem zelf.
+- `public/app.js` en `public/dev/` (de werkplaats) staan niet in git. Netlify, GitHub Pages en `npm start` maken ze zelf.
 - Opmaak: `npx prettier --write` voor JS, CSS en HTML, `black -l 120` voor Python. Tabellen met `# fmt: off` blijven zoals
   ze zijn.
 

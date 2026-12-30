@@ -3,8 +3,47 @@
 //   REKEN=1 node test/samenland.mjs  alleen het rekenwerk
 import assert from 'node:assert/strict';
 import { Land } from '../src/land.js';
-import { Samenland, keurLand } from '../src/samenland.js';
+import { Samenland, keurLand, WERKTUIGEN } from '../src/samenland.js';
+import { Samenmais } from '../src/samenmais.js';
+import { maakStand } from '../src/samen.js';
 
+// ---- maïs: hoeveelheden gaan niet kwijt op een slechte lijn en beloningen blijven persoonlijk ----
+{
+  const A = new Samenmais(0, 2),
+    B = new Samenmais(1, 7),
+    C = new Samenmais(2, 0);
+  A.meet(2.5);
+  B.meet(7.25);
+  const eerste = B.bericht(0);
+  B.meet(8);
+  const tweede = B.bericht(50);
+  // nieuwere berichten komen eerst aan; herhalen mag een vracht niet dubbel tellen
+  A.hoor(1, tweede);
+  A.hoor(1, eerste);
+  A.hoor(1, tweede);
+  assert.equal(A.opslag, 1.5);
+  C.hoor(0, A.bericht(50));
+  C.hoor(1, 99999);
+  assert.equal(C.opslag, 1.5, 'alleen de kamerhouder stuurt het totaal');
+  B.hoor(0, A.bericht(1050));
+  assert.equal(B.opslag, 1.5, 'periodieke stand herstelt een gemist bericht');
+  A.weg(1);
+  assert.equal(A.opslag, 1.5, 'vertrekken neemt geen kuilmaïs mee');
+  const nieuw = new Samenmais(1, 4);
+  nieuw.meet(4.5);
+  A.hoor(1, nieuw.bericht(0));
+  assert.equal(A.opslag, 2);
+  C.hoor(0, A.bericht(1100));
+  C.hoor(0, 1500);
+  assert.equal(C.opslag, 2);
+  assert.equal(new Samenmais(0, 12).opslag, 0, 'een nieuwe kamer begint leeg');
+  for (const m of [-1, 1.5, 1e10, Infinity, '1000', null]) assert.equal(keurLand({ t: 1, m }), null);
+  const w = [WERKTUIGEN.indexOf('gelekipper'), maakStand('trekker', 1, { x: 1, z: 2, kijk: 0 })];
+  assert.deepEqual(keurLand({ t: 1, w, m: 0 }).w, w);
+  assert.equal(keurLand({ t: 1, m: 0 }).m, 0);
+  assert.equal(keurLand({ t: 1 }).m, undefined);
+  console.log('gedeelde maïskuil rekenen goed');
+}
 // ---- rekenen: van elk bericht raakt een kwart kwijt, en ze halen elkaar in ----
 {
   const DT = 1 / 30;
@@ -293,10 +332,45 @@ for (const [naam, p, q0] of [
 }
 await samen(6500);
 assert.equal(await anders(), 0, 'Na het werk is het land niet gelijk');
+// De gele VGM-kipper is zichtbaar als werktuig van een andere speler, met bak en lading.
+assert.ok(await koppel('gelekipper', 20, 33), 'VGM-kipper koppelt niet');
+await A.p.evaluate(() => {
+  const { W } = __md.BK.GK;
+  W.vol = 0.6;
+  W.opslag += 0.75;
+});
+await tot(
+  B,
+  () => {
+    const W = __md.BK.hooi?.W.werktuig(0);
+    return W?.soort === 'gelekipper' && Math.abs(W.vol - 0.6) < 0.02;
+  },
+  'andere speler ziet de VGM-kipper met maïs',
+);
+await tot(B, () => __md.BK.GK.W.kamerOpslag === 0.75, 'andere speler ziet de kuil groeien');
+await B.p.evaluate(() => (__md.BK.GK.W.opslag += 1));
+await tot(A, () => __md.BK.GK.W.kamerOpslag === 1.75, 'kamerhouder ontvangt gastbijdrage');
+await tot(B, () => __md.BK.GK.W.kamerOpslag === 1.75, 'kamerhouder verspreidt de gedeelde kuil');
+assert.deepEqual(
+  await Promise.all(
+    [A, B].map((q) =>
+      q.p.evaluate(() => {
+        const { W } = __md.BK.GK;
+        return [W.hoop != null, W.H.g.scale.x, W.vrachten];
+      }),
+    ),
+  ),
+  [
+    [true, Math.cbrt(1.75), 0],
+    [true, Math.cbrt(1.75), 0],
+  ],
+);
 await A.p.evaluate(() => __md.SM.stop());
 await tot(B, () => !__md.SM.aan, 'de kamer stopt');
 await samen(400);
 assert.deepEqual(await B.p.evaluate(() => [!!__md.BK.hooi.W.werktuig(0), __md.M.weiland.gast]), [false, false]);
+assert.equal(await B.p.evaluate(() => __md.BK.GK.W.kamerOpslag), null);
+assert.equal(await B.p.evaluate(() => __md.BK.GK.W.opslag), 1);
 assert.equal(fouten(), 0);
 await klaar();
 console.log('goed');

@@ -18,8 +18,8 @@ import { Ringen, LEVELS } from './ringen.js';
 import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
-import { VORMEN } from './boer.js';
 import { WEGMODELLEN } from './wegmodellen.js';
+import { TREKKERNAMEN, trekkerVrij, volgendeTrekker } from './trekkerkeuze.js';
 import { drukt, doorDeLucht, fietsStap, overDeWeg } from './kinderstand.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
@@ -48,6 +48,7 @@ import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
+import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
@@ -78,7 +79,7 @@ import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
 import { Munda } from './munda.js';
-import { Progressie } from './progressie.js';
+import { Progressie, VOERTUIGEN } from './progressie.js';
 import { startproef } from './startproef.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
@@ -139,7 +140,7 @@ bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>Shift+R</kbd> motorfiets, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
 function fout(tekst) {
@@ -166,7 +167,13 @@ function balenGeld() {
   const u = PR?.balen(BK?.B?.gebracht || 0);
   if (!u) return;
   winkel?.ververs();
-  if (u.missie) melding(t('Missie voltooid: balen afgeleverd. Je krijgt €{0}.', u.geld), 4200);
+  if (u.missie) {
+    const naam = TREKKERNAMEN[trekkerVrij('ultra', PR) ? 'ultra' : 'akkerpro'];
+    melding(
+      t('Missie voltooid! +€{0}. {1} vrijgespeeld. Koppel af, sta stil en kies een andere trekker.', u.geld, t(naam)),
+      8500,
+    );
+  }
   // eerst even laten lezen hoeveel er binnen zijn
   else setTimeout(() => melding(t('Je verdient €{0}. Saldo: €{1}', u.geld, PR.geld), 2800), 2400);
 }
@@ -222,7 +229,7 @@ function spring(p, vlot) {
   setTimeout(
     () => {
       kerkUit();
-      if (R?.v) R.breng(p.x, -p.y);
+      if (R?.v) R.breng(p.x, -p.y, p.recht ? -p.k * graad : undefined);
       else {
         const w = M.dek?.wegplek(p.x, -p.y, undefined, -p.k * graad);
         if (w && M.buitenRand(p.x, -p.y)) S.zet(...w);
@@ -238,10 +245,16 @@ function spring(p, vlot) {
         setTimeout(() => w.classList.remove('snel'), 300);
         if (p.naam) melding(p.naam, 1800);
       };
-      const { x, z } = R?.v || S;
-      if (M.compleet || M.staatEr(x, z)) return toon();
-      // vlak na de start is dit stuk er soms nog niet; duurt het te lang, dan toch maar kijken
-      M.eerst(x, z).then(toon);
+      const { x, z } = R?.v || S,
+        ver = M.buitenRand(x, z);
+      if (!ver && (M.compleet || M.staatEr(x, z))) return toon();
+      // vlak na de start is dit stuk er soms nog niet, en het land van de andere dorpen komt pas als je erheen gaat; duurt het
+      // te lang, dan toch maar kijken
+      (ver ? M.rondom(x, z) : M.eerst(x, z)).then(() => {
+        // toen je hier neerkwam wisten we nog niet of er een muur stond
+        if (nr === sprong && !R?.v && M.vast(S.x, S.z)) S.zet(S.x, S.z, S.kijk);
+        toon();
+      });
       setTimeout(toon, WACHT);
     },
     vlot ? 0 : 190,
@@ -274,10 +287,9 @@ function keerOm() {
     keert = false;
   }, 190);
 }
-/** hoe: niets is lopen, anders 'auto', 'motorfiets', 'trekker', 'heli', 'f35', 'chinook', 'voetbal', 'ringen' of 'rond' (rondvlucht) */
+/** Zonder keuze begin je te voet. Een voertuig dat nog te koop is opent eerst de winkel. */
 function begin(p, metMuis, hoe) {
-  if (hoe && ['auto', 'motorfiets', 'trekker', 'heli', 'f35', 'chinook'].includes(hoe) && winkel && !winkel.mag(hoe))
-    return;
+  if (hoe && Object.hasOwn(VOERTUIGEN, hoe) && winkel && !winkel.mag(hoe)) return;
   zetLiggend();
   staat = 'lopen';
   body.classList.remove('start');
@@ -644,6 +656,7 @@ async function rijd(keuze) {
 const komt = (soort) =>
   ({
     auto: t('De auto komt eraan'),
+    motorfiets: t('De motorfiets komt eraan'),
     trekker: t('De trekker komt eraan'),
     heli: t('De helikopter komt eraan'),
     f35: t('De F-35 komt eraan'),
@@ -655,7 +668,7 @@ async function wisselTrekker() {
   if (v?.soort !== 'trekker' || R.wacht || RC?.aan) return;
   if (BK.hangt) return melding(t('Koppel eerst de wagen af.'), 2600);
   if (Math.abs(v.v) > 0.8) return melding(t('Zet de trekker eerst stil.'), 2000);
-  const vorm = v.vorm === 'groot' ? 'klein' : 'groot';
+  const vorm = volgendeTrekker(v.vorm, PR);
   R.wacht = true;
   try {
     if (!(await R.wissel(vorm))) return melding(t('Hier is te weinig ruimte. Rijd een stukje verder.'), 2600);
@@ -663,7 +676,7 @@ async function wisselTrekker() {
     R.R.begin(v);
     waas();
     M.belVers = true;
-    melding(t(vorm === 'groot' ? 'De grote trekker' : 'De oude trekker'), 1800);
+    melding(t(TREKKERNAMEN[vorm]), 1800);
   } catch (e) {
     console.error(e);
     melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
@@ -675,7 +688,7 @@ $('#d_vorm').onclick = wisselTrekker;
 async function stapIn(soort, variant) {
   if (S.fiets) fiets(false);
   R.wacht = true;
-  const w = setTimeout(() => melding(komt(soort), 20000), 250);
+  const w = setTimeout(() => melding(komt(variant === 'motorfiets' ? variant : soort), 20000), 250);
   try {
     const v = await R.neem(soort, variant);
     clearTimeout(w);
@@ -1093,6 +1106,8 @@ function huizenAan() {
       open: openVenster,
       bewaar,
       verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),
+      loon: (som, wat) => dorp?.productie(som, wat),
+      missie: (id) => MI?.volg(id),
       uitVoertuig,
       deur(p, binnen) {
         waas();
@@ -1121,6 +1136,7 @@ function huizenAan() {
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));
   erbij(Machinistbezoek, $('#k_trein'));
+  erbij(Slagerijbezoek, $('#k_slagerij'));
   $('#treinknop').onclick = () => {
     $('#menu').close();
     if (staat === 'lopen' && !R.wacht && !W && !RC.aan && !RG.aan && !kerkEerst()) machinist().kiezen();
@@ -1578,7 +1594,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyU') samen();
   else if (e.code === 'KeyM') K.open();
   else if (e.code === 'KeyF') fiets(!S.fiets);
-  else if (e.code === 'KeyR') rijd('auto');
+  else if (e.code === 'KeyR') rijd(e.shiftKey ? 'motorfiets' : R.v?.variant || 'auto');
   else if (e.code === 'KeyX') rijd('trekker');
   else if (e.code === 'KeyY') wisselTrekker();
   else if (e.code === 'KeyH') rijd('heli');
@@ -2058,7 +2074,7 @@ const PAD = new Pad({
     in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && (K.isOpen ? K.sluit() : !$('dialog[open]') && K.open()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('heli'),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && !RC.aan && foto(!F.aan),
-  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('auto'),
+  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd(R.v?.variant || 'auto'),
   rechts: (in_) =>
     in_ &&
     !ALS.loop(1) &&
@@ -2181,6 +2197,7 @@ const TOETSEN = [
   [
     'Auto',
     ['R', 'instappen en uitstappen'],
+    ['Shift+R', 'op en van de motorfiets'],
     ['W S, A D', 'gas en rem, sturen'],
     ['W of S kort', 'een halve meter vooruit of achteruit'],
     ['Q E', 'rustiger of vlotter: stapvoets, dorp, vrij'],
@@ -2689,9 +2706,10 @@ async function robotsAan() {
     try {
       MU = new Munda(PR, openVenster, () => winkel?.ververs());
     } catch (e) {
-      console.warn('Munda niet geladen', e);
+      console.warn('Munda of industrie niet geladen', e);
     }
-    if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
+    const trekkerVorm = bewaar.lees('trekker', 'groot');
+    R.vorm = trekkerVrij(trekkerVorm, PR) ? trekkerVorm : 'groot';
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
     GS = new Grotestalbezoek(M, {
       melding,
@@ -2978,7 +2996,12 @@ async function robotsAan() {
       open: openVenster,
       bewaar,
       begin: (id) => werk.begin(id).catch((e) => console.error(e)),
-      stap: (id) => (staat === 'lopen' && !W && !huis() && !KB.binnen ? werk.stap(id) : null),
+      stap(id) {
+        if (staat !== 'lopen' || W || KB.binnen) return null;
+        const h = huis();
+        // in de slagerij wijst het kaartje je van machine naar machine
+        return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
+      },
       hier: () => ({ x: R.v?.x ?? S.x, z: R.v?.z ?? S.z, kijk: R.v ? M.kijk : S.kijk }),
     });
     TB = new Taakbalk({
@@ -3013,6 +3036,7 @@ async function robotsAan() {
         shop: () => winkel?.toon(),
         plekken: P.plekken,
         ververs: () => winkel?.ververs(),
+        slagerij: () => HZ.find((h) => h instanceof Slagerijbezoek),
         fiets,
         samen,
       });
@@ -3181,6 +3205,9 @@ async function robotsAan() {
       },
       get ST() {
         return HZ.find((h) => h instanceof Stalbezoek);
+      },
+      get SL() {
+        return HZ.find((h) => h instanceof Slagerijbezoek);
       },
       get SH() {
         return HZ.find((h) => h instanceof Sporthalbezoek);

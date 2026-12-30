@@ -3,9 +3,21 @@
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { BAAL, EERSTE, MISSIE, Progressie, RACE, SAMEN, STER, VASTGOED, VOERTUIGEN } from '../src/progressie.js';
+import {
+  BAAL,
+  EERSTE,
+  MISSIE,
+  MISSIES,
+  Progressie,
+  RACE,
+  SAMEN,
+  STER,
+  VASTGOED,
+  VOERTUIGEN,
+} from '../src/progressie.js';
 
 import { maakOpslag } from '../src/opslag.js';
+import { volgendeTrekker, trekkerVrij } from '../src/trekkerkeuze.js';
 
 // Beide modi delen dezelfde browser, maar nooit hun voortgang.
 {
@@ -60,6 +72,55 @@ import { maakOpslag } from '../src/opslag.js';
   assert.deepEqual(new Progressie({ bewaar }).staat.vastgoed, ['landhuis']);
 }
 
+// Munda: alleen bezit levert huur op, maximaal eenmaal per kalenderdag.
+{
+  const data = new Map(),
+    storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const bewaar = maakOpslag(false, storage),
+    vrij = maakOpslag(true, storage);
+  const vandaag = new Date('2026-12-29T10:00:00Z'),
+    morgen = new Date('2026-12-30T00:00:00Z');
+  let p = new Progressie({ bewaar });
+  assert.equal(p.huurinkomsten(vandaag), 0);
+  assert.equal(p.staat.laatsteHuur, null);
+  p.verdien(60000);
+  assert.ok(p.koopVastgoed('dorpswoning'));
+  assert.ok(p.koopVastgoed('rijtjeshuis'));
+  assert.equal(p.huur, 600);
+  assert.equal(p.huurBeschikbaar(vandaag), 600);
+  assert.equal(p.huurinkomsten(new Date('ongeldig')), 0);
+  assert.equal(p.huurinkomsten(vandaag), 600);
+  assert.equal(p.geld, 600);
+  assert.equal(p.huurinkomsten(new Date('2026-12-29T23:59:59Z')), 0);
+  p = new Progressie({ bewaar });
+  assert.equal(p.geld, 600);
+  assert.equal(p.huurBeschikbaar(vandaag), 0);
+  assert.equal(p.huurinkomsten(new Date('2026-12-28T10:00:00Z')), 0, 'klok terugzetten levert niets op');
+  assert.equal(p.huurinkomsten(morgen), 600);
+  assert.equal(p.geld, 1200);
+  assert.equal(p.huurinkomsten(new Date('2027-01-05T00:00:00Z')), 600, 'geen inhaalhuur voor gemiste dagen');
+  const q = new Progressie({ bewaar: vrij, sandbox: true });
+  assert.ok(q.koopVastgoed('landhuis'));
+  assert.equal(q.huur, 0);
+  assert.equal(q.huurinkomsten(vandaag), 0);
+  assert.equal(q.geld, 0);
+  assert.equal(new Progressie({ bewaar }).geld, 1800);
+  bewaar.zet('progressie', { geld: Number.MAX_SAFE_INTEGER, vastgoed: ['landhuis'], laatsteHuur: 'onzin' });
+  p = new Progressie({ bewaar });
+  assert.equal(p.staat.laatsteHuur, null);
+  assert.equal(p.huurinkomsten(vandaag), 0, 'geen overloop');
+  assert.equal(p.staat.laatsteHuur, null);
+}
+
+// De industriële missie beloont elke drie producties.
+{
+  const p = new Progressie({ bewaar: { lees: () => null, zet: () => {} } });
+  p.tel('charcuterie', 1);
+  p.tel('charcuterie', 2);
+  assert.equal(p.geld, 0);
+  p.tel('charcuterie', MISSIES.charcuterie.doel);
+  assert.equal(p.geld, MISSIES.charcuterie.loon);
+}
 // ---- rekenen ----
 const opslag = () => {
   const data = {};
@@ -159,6 +220,40 @@ const opslag = () => {
   assert.equal(p.eigen('fiets'), false);
   assert.equal(p.stand.maaier, 0);
 }
+// De trekkerbeloningen volgen de echte missietellers, kosten niets en blijven beschikbaar na opnieuw laden.
+{
+  const bewaar = opslag(),
+    beloningen = [];
+  let p = new Progressie({ bewaar, beloonKlus: (...a) => beloningen.push(a) });
+  assert.equal(volgendeTrekker('groot', p), 'klein');
+  assert.equal(trekkerVrij('akkerpro', p), false);
+  assert.equal(trekkerVrij('ultra', p), false);
+  p.balen(7);
+  assert.equal(trekkerVrij('akkerpro', p), false);
+  p.balen(8);
+  assert.equal(volgendeTrekker('groot', p), 'akkerpro');
+  assert.equal(volgendeTrekker('akkerpro', p), 'klein');
+  p.erf({ gelekipper: 1 });
+  assert.deepEqual(beloningen, [['gelekipper', 220, 'ultra']]);
+  assert.equal(p.geld, 470);
+  assert.equal(volgendeTrekker('akkerpro', p), 'ultra');
+  p.erf({ gelekipper: 1 });
+  p = new Progressie({ bewaar });
+  assert.equal(p.geld, 470);
+  assert.ok(trekkerVrij('akkerpro', p) && trekkerVrij('ultra', p));
+  assert.equal(volgendeTrekker('ultra', p), 'klein');
+  for (const id of ['constructor', '__proto__', null, 'onbekend']) assert.equal(trekkerVrij(id, p), false);
+  const vrij = new Progressie({ sandbox: true });
+  assert.ok(trekkerVrij('ultra', vrij));
+  assert.equal(volgendeTrekker('akkerpro', vrij), 'ultra');
+  assert.equal(vrij.geld, 0);
+  // Wie eerder al een maïsvracht leverde, hoeft die na de balenmissie niet opnieuw te doen.
+  const eerder = new Progressie();
+  eerder.erf({ gelekipper: 1 });
+  assert.equal(trekkerVrij('ultra', eerder), false);
+  eerder.balen(8);
+  assert.ok(trekkerVrij('ultra', eerder));
+}
 console.log('rekenen goed');
 
 // ---- in het spel, als iemand die met de oude versie vastliep ----
@@ -247,6 +342,20 @@ assert.match(await p.locator('#shopknop').textContent(), /€325/);
 await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
 await p.click('#k_munda');
 assert.ok(await woning.isDisabled());
+const innen = p.locator('#mundahuur');
+assert.ok(await innen.isEnabled());
+await innen.click();
+assert.equal(await p.evaluate(() => __md.PR.geld), 575);
+assert.ok(await innen.isDisabled());
+assert.match(await p.locator('#munda [role=status]').textContent(), /€250 huurinkomsten/);
+assert.match(await p.locator('#shopknop').textContent(), /€575/);
+assert.match(
+  await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).laatsteHuur),
+  /^\d{4}-\d{2}-\d{2}$/,
+);
+await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
+await p.click('#k_munda');
+assert.ok(await innen.isDisabled());
 await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
 assert.deepEqual(fouten, []);
 console.log('goed');

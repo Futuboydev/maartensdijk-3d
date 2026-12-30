@@ -3,9 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import * as T from 'three';
+import { LAND, NOORD, Vlakte, WEST } from '../src/buiten.js';
 import { Motor } from '../src/motor.js';
 import { Grotestal } from '../src/grotestal.js';
 import { Lijn } from '../src/weg.js';
+import { Wegennet } from '../src/wegennet.js';
 
 // het scherm in een cabine is een doek; hier tekent niemand erop
 globalThis.document ??= { createElement: () => ({ getContext: () => null }) };
@@ -109,4 +111,18 @@ export function langs(t, stap, P, snelheid, onderweg = () => {}) {
     was = t.schok > 0.02;
   }
   return null;
+}
+
+/** ook het land buiten het dorp: 1906 staat aan de Industrieweg */
+export async function buitenom(M) {
+  M.buiten = new Vlakte(
+    WEST,
+    NOORD,
+    LAND,
+    await M.L.bin('buiten_grond.bin'),
+    new Uint8Array(1024 * 1024),
+    new Uint8Array(await M.L.bin('buiten_soort.bin')),
+  );
+  M.wegennet = new Wegennet(json('buiten_wegen.json'), M.I.rand);
+  return M;
 }
