@@ -107,7 +107,7 @@ const frag = (puien) =>
         a=hek(w);
         if(dot(N,V)<0.)N=-N;
       }
-      float ao=1.,glas=0.,gordijn=0.,diep=1.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
+      float ao=1.,glas=0.,gordijn=0.,diep=1.,lamp=0.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
       // De puien en het doorlopende straatprofiel uit winkelstraat.py.
       if(vS>10.5){
         float laag=vS<11.5?20.:vS<12.5?18.:16.;
@@ -176,6 +176,11 @@ const frag = (puien) =>
               float g=fract(h*13.7);
               gordijn=g<.45?smoothstep(m.x*.52,m.x*.60,abs(q.x))*(.75+.25*sin(q.x*46.)):g<.62?smoothstep(.12,.16,q.y)*.9:0.;
               doek=fract(h*31.)>.5?vec3(.30,.28,.24):vec3(.17,.16,.16);
+              // de helft van de kamers heeft 's avonds licht. Elk huis gaat op een eigen tijd slapen, een enkeling pas na
+              // middernacht, en een paar staan voor zonsopkomst op. De zon staat 's avonds in het westen en 's ochtends in het oosten
+              float bed=mix(-.12,.72,fract(vZ*17.3+vM.x*.031))+.12*fract(h*53.);
+              float op=step(bed,-uSchijf.x)+step(.72,fract(vZ*29.7))*step(.8,uSchijf.x);
+              lamp=step(fract(h*87.),.5)*(.6+.6*fract(h*23.))*min(op,1.)*step(.15+.7*fract(h*41.),uDaglicht.z);
             }
           }
           // boeideel en goot
@@ -204,6 +209,8 @@ const frag = (puien) =>
           kamer=winkel(1+int(mod(zaad,9.)),opening,blik,16.,zaad,.0015,ds,omgeving(N)*PI1,false);
         }
         #endif
+        // het licht komt van een lamp in de kamer: door een gordijn heen is het zachter
+        if(lamp>0.)kamer+=lamp*vec3(1.,.52,.19)*mix(vec3(1.),doek*3.4,gordijn)*mix(.62,.30,gordijn);
         c=mix(c,kamer+lin(lucht(vec3(R.x,max(R.y,.04),R.z),3.))*f*(R.y<0.?.35:1.),glas);
       }
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
