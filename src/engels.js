@@ -151,6 +151,7 @@ export const EN = {
   'Maïs afgeleverd! Haal een nieuwe vracht op.': 'Maize delivered! Collect another load.',
   'Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.':
     'Go to the maize field on the map. Drive slowly alongside the harvester.',
+  'Samen gelost: {0} vrachten': 'Unloaded together: {0} loads',
   'Maïs lossen…': 'Unloading maize…',
   'Sta stil en los met E / RB of de bakknop': 'Stop and unload with E / RB or the tipping button',
   'Zet de achterkant van de kipper op de gele kuilplaat': 'Position the rear of the trailer over the yellow silage pad',

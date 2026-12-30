@@ -8,7 +8,13 @@ const VER = 160,
   LOS = 19, // nummer voor wat geen eigen bewegingsnummer heeft, zie beeld.js
   WERKT = 300, // zo lang na een streek vliegt er nog gras op, in ms
   // lengte, breedte en hoogte van de schaduw, en waar het midden zit
-  MAAT = { maaier: [2.2, 2.9, 1], hark: [3.4, 2.6, 1.2], pers: [2.6, 2.4, 2.2], kipper: [4.7, 2.4, 1.9] };
+  MAAT = {
+    maaier: [2.2, 2.9, 1],
+    hark: [3.4, 2.6, 1.2],
+    pers: [2.6, 2.4, 2.2],
+    kipper: [4.7, 2.4, 1.9],
+    gelekipper: [7.2, 2.7, 3.1],
+  };
 
 /** een werktuig als [soort, stand], zie samen.js */
 export function werktuigStand(w, tijd) {
@@ -49,9 +55,9 @@ class Gastwerktuig {
     Object.assign(W, { laag, toeren, poot });
     W.draai = (W.draai + toeren * dt * (W.soort === 'pers' ? 13 : 47)) % (Math.PI * 2);
     if (W.soort === 'pers') W.klep = a;
-    if (W.soort === 'kipper') {
+    if (W.soort === 'kipper' || W.soort === 'gelekipper') {
       // loopt hij leeg, dan komt er een hoop achter
-      if (gelost > 0 && a < W.vol && (!W.hoop || !W.vlakbij())) W.leg();
+      if (W.soort === 'kipper' && gelost > 0 && a < W.vol && (!W.hoop || !W.vlakbij())) W.leg();
       Object.assign(W, { kiep, vol: a, gelost });
       W.glijdt = kiep > 0 && a < (this.vol ?? a);
       this.vol = a;

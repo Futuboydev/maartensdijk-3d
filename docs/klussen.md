@@ -173,7 +173,7 @@ een geclaimde taak eruit:
   `src/balenklus.js`, `src/schuurbeeld.js`, `test/balen.mjs`, `test/schuur.mjs`. Tweede deel: als zesde machine op het erf staat de gele VGM-kipper. Koppel hem aan, volg de kaart naar de maïsakker, rijd naast
   de hakselaar en los op de gemarkeerde kuilplaat. De volle lading betaalt €220; de kuil groeit in beeld en de vrachtteller
   wordt bewaard. Bestanden: `src/maisklus.js`, `src/maiskipper.js`, `src/maiswerk.js`, `src/maisbeeld.js`, `test/mais.mjs`,
-  `test/erf.mjs`. De extra trekkerbeloningen en synchronisatie van de maïsmissie tussen spelers blijven open.
+  `test/erf.mjs`. Vervolg in `codex/samen-maiskuil-20261230`: zichtbare VGM-kippers van andere spelers, gezamenlijke kuil en vrachtteller in de kamer (`src/samenmais.js`, `src/hooiploeg.js`, `test/samenland.mjs`). De extra trekkerbeloningen en synchronisatie van de hakselaar zelf blijven open.
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
   om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een

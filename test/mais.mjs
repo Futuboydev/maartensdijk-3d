@@ -81,5 +81,13 @@ for (const vorm of ['klein', 'groot']) {
   assert.equal(W.vrachten, 1);
   assert.ok(Math.abs(W.opslag - 1) < 1e-6);
   assert.ok(W.hoop && W.H.g.visible);
+  W.samenOpslag(2.5);
+  assert.ok(Math.abs(W.H.g.scale.x - Math.cbrt(2.5)) < 1e-6);
+  assert.equal(W.vrachten, 1, 'gedeelde kuil geeft geen extra persoonlijke beloning');
+  assert.ok(Math.abs(W.opslag - 1) < 1e-6);
+  W.samenOpslag(0);
+  assert.equal(W.hoop, undefined);
+  W.samenOpslag(null);
+  assert.ok(W.hoop && W.H.g.visible, 'na verlaten van de kamer keert de eigen kuil terug');
   console.log(vorm, 'VGM-kipper gevuld, gereden en gelost');
 }

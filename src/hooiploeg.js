@@ -1,7 +1,8 @@
 // Samen op het hooiland: knoopt het gras en de werktuigen van de anderen aan de lijn van samen spelen.
 import { MACHINES, plek } from './erf.js';
 import { Gastwerktuigen, werktuigStand } from './gastwerktuig.js';
-import { Samenland } from './samenland.js';
+import { Samenland, WERKTUIGEN } from './samenland.js';
+import { Samenmais } from './samenmais.js';
 
 const BEURT = 1 / 20;
 
@@ -32,27 +33,29 @@ export class Hooiploeg {
     this.code = code;
     this.W.leeg();
     L.eind();
+    this.mais = null;
+    this.BK.GK?.W?.samenOpslag(null);
     if (code) L.begin(SM.id, nu);
   }
   hoor(id, d) {
     const nu = performance.now();
     this.bijKamer(nu);
     if (!this.L.aan) return;
-    if (d.w !== null) this.W.stand(id, d.w, nu);
+    // De maïsmissie kan nog bezig zijn met laden; de volgende stand komt vanzelf.
+    if (d.w !== null && (WERKTUIGEN[d.w?.[0]] !== 'gelekipper' || this.BK.GK?.klaar)) this.W.stand(id, d.w, nu);
+    this.maakMais();
+    if (d.m !== undefined) this.mais?.hoor(id, d.m);
     this.L.hoor(id, d, nu);
   }
   weg(id) {
     this.W.weg(id);
     this.L.weg(id);
+    this.mais?.weg(id);
   }
   /** het werktuig waar je mee bezig bent of dat je ergens hebt laten staan; op het erf heeft iedereen zijn eigen rij */
   get eigen() {
     const { BK } = this,
       nu = BK.klussen.find((k) => k.W.trekker);
-    if (nu?.W.soort === 'gelekipper') {
-      this.laatste = null;
-      return 0;
-    }
     if (nu) this.laatste = nu.W;
     const w = this.laatste;
     if (!w?.zichtbaar) return 0;
@@ -62,14 +65,29 @@ export class Hooiploeg {
     }
     return werktuigStand(w, performance.now());
   }
+  maakMais() {
+    if (!this.mais && this.L.aan && this.BK.GK?.klaar) this.mais = new Samenmais(this.SM.id, this.BK.GK.W.opslag);
+  }
   stuur() {
-    const b = this.L.bericht(performance.now(), this.eigen);
+    const nu = performance.now();
+    let b = this.L.bericht(nu, this.eigen);
+    const m = this.mais?.bericht(nu);
+    if (m !== undefined) {
+      b ||= { t: Math.round(nu) };
+      b.m = m;
+    }
     if (b) this.SM.lijn.stuurLand(b);
   }
   tik(dt) {
     const nu = performance.now();
     this.bijKamer(nu);
     if (!this.L.aan) return;
+    this.maakMais();
+    if (this.mais) {
+      const W = this.BK.GK.W;
+      this.mais.meet(W.opslag);
+      W.samenOpslag(this.mais.opslag);
+    }
     this.L.nu = nu;
     this.W.tik(dt, nu, this.verstopt());
     this.T += dt;
