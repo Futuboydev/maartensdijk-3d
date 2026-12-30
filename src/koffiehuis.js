@@ -46,6 +46,7 @@ export class Koffiehuis {
       S.hoogte = -0.12;
       this.zeg(t('Ga lekker zitten. De koffie is bijna klaar!'), 3600);
     } else if (wat === 'opstaan') {
+      this.beeld.visite([]);
       const p = K.naastStoel();
       S.zet(p.x, p.z, p.kijk);
       this.zeg(t('Gezellig dat je er was! Kom je gauw weer? De deur staat altijd open. Nou ja, na de bel dan.'), 5200);
@@ -89,6 +90,7 @@ export class Koffiehuis {
   /** meteen naar buiten, zonder verplaatsen: ook als je via de kaart weggaat */
   uit() {
     if (!this.K.binnen) return;
+    this.beeld?.visite([]);
     this.K.binnen = false;
     this.K.begin();
     this.M.zaal = this.S.zaal = null;
