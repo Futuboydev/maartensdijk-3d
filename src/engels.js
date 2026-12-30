@@ -1659,4 +1659,6 @@ export const EN = {
   'Kies een klus van een boer.': 'Pick a job from a farmer.',
   '{0} is klaar. De boer is blij met je.': '{0}: done. The farmer is happy with you.',
   'Je bent nu: {0}. Je tarief gaat omhoog.': 'You are now: {0}. Your rate goes up.',
+  'De vierwielgestuurde trekker': 'The four-wheel-steer tractor',
+  'Vrijgespeeld: {0}.': 'Unlocked: {0}.',
 };

@@ -231,7 +231,9 @@ export class Auto extends Voertuig {
     // sturen: bij hoge snelheid minder uitslag
     const hulp = this.hulp?.(this),
       // helemaal om is net iets meer dan de banden bij deze vaart kunnen
-      maxS = Math.min(wat.uitslag, Math.atan((wat.basis * greep * 1.25) / Math.max(av * av, 1))),
+      // sturen de achterwielen mee (0 tot 1), dan draait hij alsof de assen dichter bij elkaar staan
+      basis = wat.basis / (1 + (this.mee || 0)),
+      maxS = Math.min(wat.uitslag, Math.atan((basis * greep * 1.25) / Math.max(av * av, 1))),
       doel = -(hulp ? meesturen(i.stuur, hulp.stuur) : i.stuur) * maxS,
       // rijhulp: gas los en remmen als je te hard op een bocht af gaat
       teHard = hulp && this.v > hulp.grens ? klem((this.v - hulp.grens) * 0.3, 0, 0.95) : 0,
@@ -284,7 +286,7 @@ export class Auto extends Voertuig {
     const lang = (this.v - voor) / Math.max(dt, 1e-3);
     // draaien om de achteras, begrensd door de grip; handrem laat de achterkant los
     const grens = (greep * (i.hand ? 1.35 : 1)) / Math.max(av, 1.5),
-      vraagt = (this.v * Math.tan(this.stuur)) / wat.basis,
+      vraagt = (this.v * Math.tan(this.stuur)) / basis,
       wil = klem(vraagt, -grens, grens) * (i.hand && av > 5 ? 1.7 : 1);
     this.draai += ((this.zweeft ? this.draai * 0.6 : wil) - this.draai) * naar(dt, i.hand ? 4.5 : 10);
     // vraag je meer dan de banden kunnen, dan schuren ze vaart weg: zo kom je de bocht alsnog door

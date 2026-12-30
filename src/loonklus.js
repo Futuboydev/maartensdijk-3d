@@ -5,6 +5,7 @@ import { Loonwerk } from './loonwerk.js';
 import { NODIG } from './akkerklus.js';
 import { bedrag } from './saldobalk.js';
 import { getal, t } from './taal.js';
+import { TREKKERNAMEN } from './trekkerkeuze.js';
 
 const OVER = 0.1, // zo veel van het land moet er meer liggen dan de boer vraagt: het laatste stukje gaat vanzelf
   PER_BAAL = 90, // vierkante meter rij voor een baal, ruim genomen
@@ -147,12 +148,13 @@ export class Loonklus extends Dorpsvenster {
     const af = L.tik(dt, this.teller(L.klus.soort));
     if (!af) return;
     this.bewaar();
-    const geld = app.PR.sandbox ? 0 : app.PR.loonwerk(af.geld);
+    const geld = app.PR.sandbox ? 0 : app.PR.loonwerk(af.geld, L.trede);
     app.melding(
       `${'★'.repeat(af.sterren)}${'☆'.repeat(3 - af.sterren)} ` +
         t('{0} is klaar. De boer is blij met je.', TEKST[af.klus.soort][0]()) +
         (geld ? ` +${bedrag(geld)}` : '') +
-        (af.omhoog ? ' ' + t('Je bent nu: {0}. Je tarief gaat omhoog.', t(TREDE[L.trede])) : ''),
+        (af.omhoog ? ' ' + t('Je bent nu: {0}. Je tarief gaat omhoog.', t(TREDE[L.trede])) : '') +
+        (af.omhoog && L.trede === 2 ? ' ' + t('Vrijgespeeld: {0}.', t(TREKKERNAMEN.vierwieler)) : ''),
       7000,
     );
   }

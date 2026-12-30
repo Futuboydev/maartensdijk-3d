@@ -653,7 +653,11 @@ opzoeken, dan bouwen.
   (Claude voor Wim). De boeren zijn verzonnen en hebben geen naam. Het werk is op de landen die er al zijn; eigen land per boer is
   een vervolg. Koeien voeren en ploegen staan nu ook tussen de missies. Bestanden: `src/loonwerk.js`, `src/loonklus.js`,
   `src/missies.js`, `src/missiewerk.js`, `test/loonwerk.mjs`.
-- `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
+- `Afgerond` **Rijden met een grote trekker met vierwielbesturing.** Vier even grote wielen, de cabine tussen de assen en een vlak
+  dek erachter, met de maten van een echte trekker van 500 pk. Langzaam sturen alle wielen mee en draait hij twee keer zo kort;
+  op de weg staan de achterwielen recht. Alles van het erf en de akker past erachter. Je speelt hem vrij met twintig sterren
+  loonwerk, en kiest hem met Y of de wisselknop (Claude voor Wim). Eigen ontwerp zonder merk; echte merken staan hieronder als
+  vraag. Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 

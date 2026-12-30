@@ -213,8 +213,9 @@ export class Progressie {
   voer(sterren) {
     return this.beloon(sterren * STER, 'voeren');
   }
-  /** een klus voor een andere boer, zie loonwerk.js */
-  loonwerk(geld) {
+  /** een klus voor een andere boer; vanaf trede 2 (zie TREDEN in loonwerk.js) krijg je de vierwielgestuurde trekker erbij */
+  loonwerk(geld, trede = 0) {
+    if (trede >= 2 && !this.voltooid('vakman')) this.staat.missies.vakman = { beloning: 0, op: Date.now() };
     return this.beloon(geld, 'loonwerk');
   }
   beloon(geld, eerste) {
