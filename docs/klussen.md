@@ -88,7 +88,7 @@ een geclaimde taak eruit:
   wereld waren verborgen en werden toch elk beeld doorgerekend, en de automatische kwaliteit bleef hangen op een te zware stand of
   probeerde die steeds opnieuw. Allebei opgelost in `src/snoei.js` en `src/soepel.js`. Test: `test/soepel.mjs`. Nog niet gemeten op
   een echte telefoon, zie Snelheid meten op een oudere laptop en een telefoon.
-- `Aan het werk` (Claude, branch `claude/besturing`, sinds 30-12-2026) **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
+- `Nieuw` **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
   (30-12-2026). Je botst nu te snel, op de computer en op de telefoon. Rustiger sturen, hulp om op de weg te blijven en afremmen
   voor wat er staat. Een botsing geeft schade aan je voertuig en aan wat je raakt: palen, borden, hekken en geparkeerde auto's.
   Bestanden: `src/auto.js`, `src/boer.js`, `src/tempo.js`, `src/rit.js`, `src/raceauto.js`, `src/voertuig.js`, `src/dingen.js` en
@@ -97,12 +97,12 @@ een geclaimde taak eruit:
   Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
   bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij de taak over de productieslagerij. Bestanden: `src/wegmodellen.js`,
   `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
-- `Aan het werk` (Claude, branch `claude/branden`, sinds 30-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
+- `Nieuw` **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
   ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene en zwaailicht naar de brand en blust hem.
 - `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
   zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
-- `Nieuw` **Giertank met zodenbemester bij de boerderij.** Wens van Wim
+- `Aan het werk` (Claude, branch `claude/giertank-af`, sinds 30-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim
   (issue #369), door Leendert gevraagd op 30-12-2026. Hang de tank achter de trekker, vul hem bij de mestsilo met een zuigslang en breng
   de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
   balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
@@ -170,13 +170,12 @@ een geclaimde taak eruit:
   in, doe de ambtsketen om en trek aan de bel. Dan trouw jij een bruidspaar: ja-woord, ringen, hamer en akte. Soms rolt er een ring
   weg. De inrichting en de mensen zijn verzonnen; het geluid is nog niet beluisterd (Claude). Bestanden: `src/raadhuis*.js`,
   `test/raadhuis.mjs`.
-- `Afgerond` (Claude, 29-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel van gebouwen betreden. De groene stal
-  aan de weilanden op x -340, y 134 heeft aan twee kanten schuifpoorten die voor je opengaan, ook voor wie met je meespeelt. Je rijdt
-  er met trekker en wagen dwars doorheen, en balen die je er kiept blijven liggen. Binnen eten koeien van het hooi, valt de zon door
-  het gaas en branden 's nachts lampen. Regen en sneeuw blijven buiten. Je staat gewoon in de wereld, dus dit is geen klasse in `HZ`:
-  de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
-  `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
-  nog niet beluisterd.
+- `Aan het werk` (Claude, branch `claude/grote-stal-af`, sinds 30-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
+  van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
+  koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
+  andere kant uit, en balen die je er kiept blijven liggen. De inrichting is verzonnen. De missies horen bij de taak van Codex en
+  veranderen hier niet. Bestanden: `bouw/grotestal.py`, `src/grotestal*.js`, `test/grotestal.mjs`, en een klein stukje `src/glsl.js`,
+  `src/motor.js` en `src/camera.js`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -623,8 +622,12 @@ opzoeken, dan bouwen.
 **Stap 2: de boerderijen**
 
 - `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
+  Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
 - `Nieuw` **Balen inleveren bij elke boerderij.** Elke boerderij krijgt een herkenbare plek waar je balen aflevert.
-- `Nieuw` **Koeien voeren met een mengwagen.** Laad maïs en gras uit de kuil, meng het en rijd voer voor het voerhek.
+- `Aan het werk` (Claude voor Wim, branch `claude/voeren`, sinds 30-12-2026) **Koeien voeren met een mengwagen.** Laad maïs en gras
+  uit de kuil, meng het en rijd voer voor het voerhek. Komt op het vrije oostelijke deel van het erf, met eigen kuilen en een
+  voerhek buiten; de maïskuil van de hakselaar, de giertank en de grote stal blijven ongemoeid. Bestanden: `bouw/mengwagen.py`,
+  `src/voer*.js`, `src/mengwagen.js`, `test/voeren.mjs`, en een paar regels in `src/app.js` en `src/progressie.js`.
 
 **Stap 3: het hele jaar rond**
 
@@ -701,7 +704,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/gave-gevels`, sinds 30-12-2026) **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
+- `Nieuw` **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
   En op damwand, golfplaat, beton en dakpannen zie je dichtbij dunne gekleurde lijntjes waar het plaatje van het materiaal opnieuw
   begint. Bestanden: `src/seizoen.js`, `src/laad.js`, `src/motor.js`.
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes

@@ -41,7 +41,8 @@ export const BANEN = [
     naam: 'Sprint over de Dorpsweg',
     rond: false,
     ronden: 1,
-    snel: 0.9,
+    snel: 0.88,
+    speling: 0.13, // met hoge snelheid langs de bomen aan de Dorpsweg
     via: [
       [-1086, 17],
       [510, 118],
@@ -291,12 +292,14 @@ export class Baan {
   }
   ruimte(vast) {
     for (const q of this.Q) {
+      // De botsingskaart heeft vakken van 25 cm. Houd ook rechts voldoende ruimte over naast de auto.
+      const stap = this.wat.speling ? 0.2 : 0.24;
       // in een bocht steken de hoeken verder uit
-      const half = this.wie.half + Math.min(0.5, Math.abs(q.krom) * 6);
+      const half = this.wie.half + (this.wat.speling || 0) + Math.min(0.5, Math.abs(q.krom) * 6);
       const vrij = (o) => {
         // ook tussen de punten in kijken, anders blijft een lantaarnpaal onopgemerkt
-        for (let l = -STAP / 2; l < STAP / 2; l += 0.24)
-          for (let e = -half; e <= half; e += 0.24)
+        for (let l = -STAP / 2; l < STAP / 2; l += stap)
+          for (let e = -half; e <= half; e += stap)
             if (vast(q.x - q.dz * (o + e) + q.dx * l, q.z + q.dx * (o + e) + q.dz * l)) return false;
         return true;
       };

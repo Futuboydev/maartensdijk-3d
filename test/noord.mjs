@@ -295,7 +295,8 @@ assert.ok(Object.values(grond.tel).every((n) => n > 40) && grond.driehoeken < 55
 assert.deepEqual([grond.fout, grond.anders, grond.door], [0, 0, 0]);
 // koeien en schapen: elke keer hetzelfde, op open gras, niet op de weg of in het hooiland, en je loopt er niet doorheen
 const vee = await p.evaluate(() => {
-  const W = M.leven.find((q) => q.koeien),
+  // De koeien in de doorrijstal staan ook in M.leven, maar hebben geen weidevakken.
+  const W = M.leven.find((q) => q.koeien && q.vakken && typeof q.vak === 'function'),
     tel = { koe: 0, schaap: 0, kuier: 0 },
     alle = [];
   let fout = 0,

@@ -70,7 +70,7 @@ export const bladVert =
       float ds=length(vec3(b.xz-uOog.xz,uVlieg.z));
       float bs=gebouwschaduw(p,vec3(0.));
       float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
-      if(fi<.999)f=-max(fi,1e-4);
+      if(fi<.999)f=-fi;
       float te=exp(-t*(uDicht>.5?uDicht/max(s,.001):uDicht));
       te=min(te,uDicht>.5?boomschaduw(p):zonkroon(p));
       vL=vec4(.85*pow(max(te,1e-3),1.35)*bs,a_n.w,f,bs);
@@ -101,9 +101,13 @@ export const BLADLICHT = `
     return c*PI1;
   }
 `;
-// wisselen van detail: het ene model verdwijnt precies waar het andere verschijnt
+// Wisselen van detail. Helemaal buiten het bereik blijft ook bij het uiterste ruisgetal geen blad of tak over.
 const OVERGANG = `
-bool overgang(float z){float n=ign(gl_FragCoord.xy+17.);return z<0.?n<=1.+z:z<.999&&n>z;}
+bool overgang(float z){
+  if(z==0.)return true;
+  float n=ign(gl_FragCoord.xy+17.);
+  return z<0.?n<=1.+z:z<.999&&n>z;
+}
 `;
 // kale takken: op elk kaartje met blad staat in de winter een vertakte twijg
 const TWIJG = `
@@ -210,7 +214,7 @@ export const houtVert =
       vU=a_u;
       float ds=length(vec3(i_a.xy-uOog.xz,uVlieg.z));
       float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
-      if(fi<.999)f=-max(fi,1e-4);
+      if(fi<.999)f=-fi;
       float kr=smoothstep(uKroon.x-uKroon.z*1.05,uKroon.x-uKroon.z*.3,l.y/s)*(1.-.85*uJaar.w);
       vL=vec4(gebouwschaduw(p,vec3(0.))*mix(1.,.22,kr),mix(1.,.42,kr),f,i_b.y);
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
