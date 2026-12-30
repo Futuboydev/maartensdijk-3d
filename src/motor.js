@@ -54,6 +54,7 @@ export const STAND = {
   hoog: { uit: 2.6, in: 0.76, sch: 2048, gras: 1, kr: 1.15, ver: 950, fijn: 140, grof: 290, omg: 1, ao: true, kub: 1 },
   ultra: { uit: 5, in: 1, sch: 3072, gras: 1, kr: 1.5, ver: 1500, fijn: 260, grof: 520, omg: 1, ao: true, kub: 2 },
 };
+const SAMEN = 25000; // driehoeken: is een stuk schaduw groter, dan wacht de spiegeling bij drukte een beeld
 const NABIJ = 260; // meters; wat binnen deze afstand ligt moet er staan voordat je er rondkijkt
 const ZICHT = 11000; // zo ver kijk je vanuit de lucht, in meters
 // beeldkleur <-> licht, zelfde kromme als lin() in glsl.js
@@ -456,6 +457,7 @@ export class Motor {
       m = new T.Mesh(o.geometry, o.userData.diep);
     m.matrixAutoUpdate = false;
     m.userData.bol = o.userData.bol;
+    m.userData.zwaar = b.ng;
     this.sch.add(m);
   }
   /** hoe ver een deel van het dorp van een plek af ligt, in meters */
@@ -676,7 +678,6 @@ export class Motor {
       this.schN = this.volgendeSchaduw(cx, cz);
     }
     const N = this.schN;
-    this.schBezig = true;
     do this.schaduwDeel(N, meteen);
     while (meteen && N.deel < N.delen.length);
     if (N.deel < N.delen.length) return;
@@ -717,15 +718,31 @@ export class Motor {
     const kijk = new T.Matrix4().multiplyMatrices(scm.projectionMatrix, inv),
       F = new T.Frustum().setFromProjectionMatrix(kijk),
       sl = this.sl.map((q) => q[0]),
-      // eerst huizen en al het andere, dan per beeld een deel van de bomen; daar zitten verreweg de meeste driehoeken in
-      vast = this.sch.children.filter((m) => !sl.includes(m) && (!m.userData.bol || F.intersectsBox(m.userData.bol))),
-      delen = [vast, ...[0, 1, 2, 3].map((d) => sl.filter((m) => m.userData.deel === d))];
-    return { plek: [cx, cz], zon: this.zon.clone(), kijk, F, deel: 0, delen: delen.map((d) => new Set(d)) };
+      // eerst huizen en al het andere, in twee helften, dan per beeld een deel van de bomen
+      vast = [[], []],
+      som = [0, 0],
+      delen = [...vast, ...[0, 1, 2, 3].map((d) => sl.filter((m) => m.userData.deel === d))];
+    for (const m of this.sch.children) {
+      const { bol, zwaar = 0 } = m.userData;
+      if (sl.includes(m) || (bol && !F.intersectsBox(bol))) continue;
+      const h = som[1] < som[0] ? 1 : 0;
+      vast[h].push(m);
+      som[h] += zwaar;
+    }
+    return {
+      plek: [cx, cz],
+      zon: this.zon.clone(),
+      kijk,
+      F,
+      deel: 0,
+      groen: vast.length, // vanaf dit deel zijn het bomen
+      delen: delen.map((d) => new Set(d)),
+    };
   }
   schaduwDeel(N, meteen) {
     const { R, scm, sch } = this,
       wat = N.delen[N.deel];
-    if (meteen ? N.deel === 1 : N.deel) {
+    if (meteen ? N.deel === N.groen : N.deel >= N.groen) {
       // bomen en losse dingen delen hun lijst met het gewone beeld, dat hem daarna dus opnieuw vult
       this.G.bij(...N.plek, 0, 0, 0, true);
       this.D.bij(...N.plek, 0, 0, 0, 1, true);
@@ -821,8 +838,8 @@ export class Motor {
     if (this.s.kub && v.spiegelt !== false) {
       this.kubus ||= new Kubus(this, this.s.kub > 1 ? 256 : 128);
       U.tKubus.value = null;
-      // is het druk, dan niet in hetzelfde beeld als een stuk schaduw; de spiegeling loopt dan heel even achter
-      if (!this.kubus.klaar || !this.schBezig || this.G.krap === 1) this.kubus.teken(p, this.s.kub);
+      // is het druk, dan niet in hetzelfde beeld als een groot stuk schaduw; de spiegeling loopt dan heel even achter
+      if (!this.kubus.klaar || this.schZwaar < SAMEN || this.G.rem === 1) this.kubus.teken(p, this.s.kub);
       U.tKubus.value = this.kubus.rt.texture;
       v.U.uKubus.value = 1;
     }
@@ -886,11 +903,11 @@ export class Motor {
     cam.updateProjectionMatrix();
     U.uOog.value.copy(cam.position);
     this.R.info.reset();
-    this.schBezig = false;
     if (this.s.sch) {
       U.uNab.value.w = y < 45 ? 1 : 0;
       if (y < 45) this.tekenSchaduw();
     }
+    this.schZwaar = this.R.info.render.triangles;
     this.blik.zet(cam, this.s.ver);
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
     this.buiten?.bij(cam.position, this.verBlok);
