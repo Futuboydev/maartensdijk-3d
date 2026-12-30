@@ -56,11 +56,19 @@ export class Maisklus extends Kipklus {
             : afstand < 15
               ? t('Zet de achterkant van de kipper op de gele kuilplaat')
               : t('Kuilplaat: {0} m · volg de kaart', afstand)
-          : this.mais.stroom
-            ? t('Maïs laden – rijd rustig mee')
-            : afstand < 15
-              ? t('Rijd naast de hakselaar, in dezelfde richting')
-              : t('Maïsakker: {0} m · volg de kaart', afstand);
+          : this.mais.klaar
+            ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
+            : this.mais.stroom
+              ? t('Maïs laden – rijd rustig mee')
+              : this.mais.inDeWeg
+                ? t('Je staat voor de hakselaar. Ga opzij.')
+                : afstand < 25
+                  ? t(
+                      this.mais.keert
+                        ? 'De hakselaar keert. Keer mee en ga er weer naast rijden.'
+                        : 'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting',
+                    )
+                  : t('Maïsakker: {0} m · volg de kaart', afstand);
   }
   mini(x, punt) {
     const { W, H } = this,

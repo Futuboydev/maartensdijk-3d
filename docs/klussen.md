@@ -572,14 +572,18 @@ opzoeken, dan bouwen.
 
 **Stap 1: de maïsklus goed maken**
 
-- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar`, sinds 30-12-2026) **De hakselaar beter, en zelf ermee rijden (hoogste prioriteit).**
-  De hakselaar blijft staan waar hij was als de kipper leeg is; nu springt hij terug naar het begin. Je stapt zelf in de hakselaar of
-  rijdt met de kipper ernaast. De andere machine rijdt dan een personeelslid van het spel. Bestanden: `src/maiswerk.js`,
-  `src/hakselaar.js`, `src/maisplek.js`, `src/maisbeeld.js` en eigen bestanden.
-- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar`, sinds 30-12-2026) **Een echte VGM-kipper (hoogste prioriteit).** De
-  gele kipper oogt nu nep. Onderzoek hoe een echte landbouwkipper in elkaar zit en bouw hem opnieuw. Bestanden:
-  `bouw/gelekipper.py`, `src/gelekipper.js`.
-- `Nieuw` **Een groot maïsland.** Een echte akker met veel rijen in plaats van de smalle strook. Wat gehakseld is blijft weg.
+- `Aan het werk` (Claude voor Wim, branch `claude/hakselaar-rijden`, sinds 30-12-2026) **Zelf rijden met de hakselaar (hoogste
+  prioriteit).** Je stapt zelf in de hakselaar of rijdt met de kipper ernaast. De andere machine rijdt dan een personeelslid van
+  het spel. Bestanden: `src/maiswerk.js`, `src/hakselaar.js`, `src/rit.js`, `src/balenklus.js` en eigen bestanden.
+- `Afgerond` (Claude voor Wim, 30-12-2026) **De hakselaar blijft staan waar hij was.** Hij rijdt baan na baan over het land, keert
+  zelf op de kopakker en wacht op zijn plek tot de kipper terug is. Bestanden: `src/maiswerk.js`, `src/maisveld.js`. Test:
+  `test/mais.mjs`.
+- `Afgerond` (Claude voor Wim, 30-12-2026) **Een echte VGM-kipper.** Opnieuw gebouwd naar de maten en foto's van de fabrikant:
+  9 meter lang, 36 kuub, schuine voorwand met kijkrooster, pendeltandem, brede banden en een klep die hydraulisch omhoog zwaait.
+  Zonder logo, zie Beslissen: echte merken op de machines. Bestanden: `bouw/gelekipper.py`, `src/gelekipper.js`.
+- `Afgerond` (Claude voor Wim, 30-12-2026) **Een groot maïsland.** 18 bij 75 meter achter het hooiland, goed voor vijf volle kippers.
+  Wat gehakseld is blijft weg tot de hele akker klaar is. In het echt is dit stuk grasland. Bestanden: `src/maisplek.js`,
+  `src/maisveld.js`, `src/maisbeeld.js`.
 - `Nieuw` **Samen hakselen.** In een kamer rijdt de een de hakselaar en de ander de kipper, met maïs en met gras. Bouwt voort op
   het samen lossen in #427.
 - `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.

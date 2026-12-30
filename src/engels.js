@@ -194,7 +194,13 @@ export const EN = {
   'Zet de achterkant van de kipper op de gele kuilplaat': 'Position the rear of the trailer over the yellow silage pad',
   'Kuilplaat: {0} m · volg de kaart': 'Silage pad: {0} m · follow the map',
   'Maïs laden – rijd rustig mee': 'Loading maize – drive slowly alongside',
-  'Rijd naast de hakselaar, in dezelfde richting': 'Drive alongside the harvester in the same direction',
+  'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting':
+    'Drive alongside the harvester, on the cut side, in the same direction',
+  'De hakselaar keert. Keer mee en ga er weer naast rijden.':
+    'The harvester is turning. Turn as well and pull up alongside again.',
+  'Je staat voor de hakselaar. Ga opzij.': 'You are in front of the harvester. Move aside.',
+  'De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.':
+    'The field is finished. Drive away and new maize will be standing here later.',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
   'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
 
