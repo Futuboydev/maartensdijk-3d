@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
+- `Aan het werk` (Codex, branch `codex/motorfiets-knop`, sinds 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
 
 - `Afgerond` (Codex, 30-12-2026) **Gemeente De Bilt. Deel De Bilt en Bilthoven.** Nieuwe kaartdelen blijven voortaan binnen
   GM0310. Geen uitbreiding richting Hilversum. De twee zuidelijke woonplaatsen hebben terrein, straten, water, bos en
@@ -38,7 +38,8 @@ een geclaimde taak eruit:
   dichtbij niet meer dan een donkere streep. In het nieuwe land zijn ze een halve meter breder getekend, dan zie je het water. Dat kan in
   `vlakken()` van `bouw/buiten.py` ook.
 
-- `Aan het werk` (Codex, branch `codex/koffievisite`, sinds 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Houd voor iedere medespeler een eigen plek aan tafel als anderen komen of gaan. Laat kopje, gebak en vork meebewegen bij een slok of hap. Alleen het koffiehuis en de koffieproef.
+- `Afgerond` (Codex, 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Wie blijft zitten, houdt zijn plek als iemand anders opstaat. Iedere gast heeft een eigen kopje, schoteltje, vork en drie stukjes gebak. De gastheer loopt achter de stoelen langs.
+  Bestanden: `src/koffievisite.js`, `src/koffiebeeld.js`, `src/koffie.js`, `src/koffiekamer.js` en `src/koffiehuis.js`. De browserproef in `test/koffie.mjs` controleert vijf gasten, wisseling van spelers en de beweging van de handen op computer en telefoon.
 
 - `Afgerond` (Codex, 29-12-2026) **Sandbox en dorpsleven.** Nieuwe wens van Leendert (28-12-2026). Behoud geld, missies, de voertuigshop en
   scores in het gewone spel. Dit vervangt het eerdere verzoek om het geldsysteem te verwijderen. Kies op het startscherm
