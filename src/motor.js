@@ -168,6 +168,8 @@ export class Motor {
       tLand: { value: null },
       uLand: { value: new T.Vector4() },
       uLandM: { value: new T.Vector4() },
+      uAkker: { value: new T.Vector4() }, // de maïsakker, zie maisbeeld.js
+      uAkkerM: { value: new T.Vector2() },
       uGier: { value: new T.Vector4() }, // en het perceel van de giertank
       uGierM: { value: new T.Vector2() },
     };

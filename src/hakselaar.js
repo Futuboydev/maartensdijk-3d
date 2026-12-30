@@ -1,6 +1,7 @@
 // De zelfrijdende maïshakselaar: het model met alles wat eraan beweegt. Boerderijmissie 2 stuurt hem via maiswerk.js. Zet per beeld de standen hieronder en roep dan tik() aan.
 import * as T from 'three';
 import { groep } from './maaier.js';
+import { kleedAan } from './trekker.js';
 import { Voertuig } from './voertuig.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -72,6 +73,15 @@ export class Hakselaar {
       });
     });
     W.deel('glas');
+  }
+  /** een personeelslid op de stoel; mens uit leven.bin */
+  bestuurder(mens) {
+    const { W } = this,
+      { uLak, uLak2 } = W.U,
+      kleur = [uLak.value.clone(), uLak2.value.clone()];
+    this.mens = kleedAan(W, W.g, mens);
+    uLak.value.copy(kleur[0]);
+    uLak2.value.copy(kleur[1]);
   }
   toon(a) {
     this.zichtbaar = a;
@@ -158,6 +168,8 @@ export class Hakselaar {
     this.q.setFromEuler(this.e.set(Math.atan2(y - ya, -as), this.kijk, 0));
     W.zet(this.p, this.q);
     this.vers = true;
+    // van binnen kijk je door zijn ogen
+    if (this.mens) this.mens.g.visible = !W.U.uBinnen.value;
     const werkt = this.toeren > 0.1;
     W.U.uLamp.value.set(werkt ? 1 : 0, 0.35, 0, werkt ? 1 : 0);
   }
@@ -180,7 +192,8 @@ export class Hakselaar {
   }
   /** staat hij hier? de romp, en vooraan de brede maïsbek */
   raak(x, z, h, zelf) {
-    if (!this.zichtbaar || zelf === this || Math.abs((h || 0) - this.h) > 2) return null;
+    if (!this.zichtbaar || zelf === this || (zelf && zelf === this.baas) || Math.abs((h || 0) - this.h) > 2)
+      return null;
     const { achter, voor, breed, ophang } = this.model,
       dx = x - this.x,
       dz = z - this.z,

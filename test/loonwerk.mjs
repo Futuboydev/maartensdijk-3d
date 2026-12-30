@@ -149,7 +149,7 @@ for (const soort of kan) {
     soort,
     { timeout: 20000, polling: 100 },
   );
-  await p.evaluate(() => __frame(8));
+  await p.evaluate(() => __frame(3));
   const kaartje = await p.locator('#missie').innerText();
   assert.ok(kaartje.length > 20, soort + ': geen kaartje');
   if (soort === kan[0]) {

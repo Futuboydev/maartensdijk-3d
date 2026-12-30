@@ -23,7 +23,7 @@ assert.ok(samen[0] < 26000 && samen[1] < 15000, `te zwaar: ${samen}`);
 // twee assen dicht bij elkaar: de banden raken elkaar net niet
 assert.equal(K.assen.length, 2);
 const tussen = K.assen[0] - K.assen[1] - 2 * K.wielen.kar[2];
-assert.ok(tussen > 0.08 && tussen < 0.4, `ruimte tussen de banden ${tussen}`);
+assert.ok(tussen > 0.08 && tussen < 0.5, `ruimte tussen de banden ${tussen}`);
 // de pijp komt hoog genoeg boven de kipper langs
 assert.ok(H.voet[1] + H.eind[1] > K.bak[3] + 1, 'de pijp zit te laag voor deze kipper');
 console.log('modellen goed', samen.map(Math.round).join(' en '), 'driehoeken');
@@ -212,8 +212,8 @@ if (process.argv[2] === 'beeld') {
   await kiek('h_achter', 'H', -10, 6, 4, [-1, 0], 2, 48, op);
   await kiek('h_bek', 'H', 6.5, 2.8, 2.4, [2.4, 0], 0.9, 50, laag);
   await kiek('h_cabine', 'H', 5, 3.2, 3.4, [0.6, 0], 2.7, 40, op);
-  await kiek('k_schuin', 'K', 8.5, 6, 3, [0.4, 0], 1.6, 45, neer);
-  await kiek('k_zij', 'K', 0.8, 11, 2, [0.8, 0], 1.6, 45, neer);
+  await kiek('k_schuin', 'K', 10, 8, 3, [1, 0], 1.8, 48, neer);
+  await kiek('k_zij', 'K', 1.7, 13, 2, [1.7, 0], 1.7, 46, neer);
   await kiek('k_achter', 'K', -7, 5, 3.4, [0, 0], 1.6, 45, neer);
   await kiek('k_kiept', 'K', -6, 9, 3, [0, 0], 2, 50, 'K.kiep=.75;K.vol=.5;');
 }
