@@ -15,6 +15,7 @@ import { Omgeving } from './omgeving.js';
 import { verhard } from './erfvloer.js';
 import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
+import { landhuizen } from './landhuis.js';
 import { Bilt } from './bilt.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
@@ -505,6 +506,7 @@ export class Motor {
       };
     if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
     if (this.buiten) this.zetBuiten(await this.L.json('wijzers.json').catch(() => null));
+    if (this.buiten) this.landhuis = await landhuizen(this).catch(() => null);
     this.buitenKlaar = true;
     this.laatst[0] = 1e9;
     this.seinKlaar();
@@ -1070,6 +1072,7 @@ export class Motor {
       muurBij: (x, z, h) => this.muurBij?.(x, z, h),
       kroonhoogte: (x, z) => this.G?.kroonhoogte(x, z),
       bakenhoogte: (x, z) => this.bakens?.hoogte(x, z),
+      opstap: (x, z) => this.landhuis?.hoogte(x, -z),
       bodemBuiten: (x, z) => {
         const s = this.buiten?.soort(x, z);
         return s === undefined ? 0 : s === WEG || s === HUIS ? 1 : s === WATER ? 9 : 4;
