@@ -363,6 +363,7 @@ const grasVert =
   VLAKTE +
   JAAR +
   LAND +
+  'uniform vec4 uAkker;uniform vec2 uAkkerM;' +
   FOTO +
   FOTON +
   STOF +
@@ -491,6 +492,11 @@ const grasVert =
             plat=rij;
           }
         }
+      }
+      if(uAkkerM.x>0.&&g==4.){
+        // op de maïsakker groeit geen gras
+        vec2 d=b-uAkker.xy;
+        if(abs(d.x*uAkker.z+d.y*uAkker.w)<uAkkerM.x&&abs(d.x*uAkker.w-d.y*uAkker.z)<uAkkerM.y)cel=w0=h0=dicht=0.;
       }
       // het perceel van de giertank is pas gemaaid: tussen kort gras zie je de sleuven
       if(g==4.&&inperceel(b)>.5*r){

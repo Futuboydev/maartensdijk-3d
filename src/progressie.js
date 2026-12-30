@@ -84,7 +84,7 @@ export class Progressie {
     return (this.sandbox && Object.hasOwn(VOERTUIGEN, soort)) || this.staat.voertuigen.includes(soort);
   }
   leenbaar(soort) {
-    return soort === 'trekker';
+    return soort === 'trekker' || soort === 'hakselaar';
   }
   mag(soort) {
     if (soort === 'vrachtwagen') return true;

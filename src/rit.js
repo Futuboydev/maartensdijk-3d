@@ -55,6 +55,15 @@ export const CAMERA = {
     weg: 'Langs de weg',
     boven: 'Van boven',
   },
+  hakselaar: {
+    achter: 'Achter de hakselaar',
+    stuur: 'Achter het stuur',
+    kap: 'Op het dak',
+    wiel: 'Naast het achterwiel',
+    rondom: 'Vrij rondom',
+    weg: 'Langs de weg',
+    boven: 'Van boven',
+  },
   trekker: {
     achter: 'Achter de trekker',
     stuur: 'Achter het stuur',
@@ -109,6 +118,7 @@ export class Rit {
     return (q[soort] ||= (async () => {
       const { M } = this,
         lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook';
+      if (soort === 'hakselaar') return this.vloot.hakselaar; // die hoort bij de maïsklus
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
       const v = await maakToestel(M, soort, 0, this.vorm);
@@ -117,18 +127,36 @@ export class Rit {
         v.U.tScherm.value = v.k.t;
         if (soort === 'auto') this.opAuto?.(v);
       }
-      v.opStoot = (k) => this.opStoot?.(k, v);
-      v.opGeland = () => this.v === v && this.opGeland?.();
-      v.opEffect = (wat) => this.opEffect?.(wat, v);
-      v.opSchakel = (r) => this.opSchakel?.(r);
-      v.opZelf = () => this.opZelf?.();
       v.toon(false);
-      M.voeg(v);
-      return (this.vloot[soort] = v);
+      return this.erbij(v);
     })().catch((e) => {
       q[soort] = null;
       throw e;
     }));
+  }
+  /** dit voertuig hoort er voortaan bij */
+  erbij(v) {
+    v.opStoot = (k) => this.opStoot?.(k, v);
+    v.opGeland = () => this.v === v && this.opGeland?.();
+    v.opEffect = (wat) => this.opEffect?.(wat, v);
+    v.opSchakel = (r) => this.opSchakel?.(r);
+    v.opZelf = () => this.opZelf?.();
+    this.M.voeg(v);
+    return (this.vloot[v.soort] = v);
+  }
+  /** meteen achter een ander stuur, zonder uitstappen; wat je achterlaat blijft rijden als iemand het overneemt */
+  stapOver(v) {
+    const was = this.v;
+    if (was) {
+      was.U.uBinnen.value = 0;
+      Object.assign(was.in, { gas: 0, rem: 0, stuur: 0, hand: 0, turbo: 0, tempo: null });
+    }
+    this.uit = false;
+    v.motor = true;
+    Object.assign(v.in, { gas: 0, rem: 0, stuur: 0, hand: 0, tempo: null });
+    this.v = this.M.eigen = v;
+    this.R.begin(v);
+    this.zetBinnen();
   }
   /** de andere trekker, op dezelfde plek; geeft of het paste */
   async wissel(vorm) {
@@ -152,7 +180,7 @@ export class Rit {
       };
     let krap = null,
       ruimst = -1;
-    if (a.soort === 'trekker' && (this.M.bodem(x, z) === WEIDE || this.erf?.(x, z)))
+    if (['trekker', 'hakselaar'].includes(a.soort) && (this.M.bodem(x, z) === WEIDE || this.erf?.(x, z)))
       for (const om of [0, 0.5, -0.5, 1.1, -1.1, 1.8, -1.8, 2.6, -2.6])
         if (a.past(x, z, kijk + om) && vrij(x, z, kijk + om) === ver.length) return [x, z, kijk + om];
     if (this.M.buiten && this.M.buitenRand(x, z)) {
