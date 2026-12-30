@@ -49,7 +49,8 @@ const {
 } = await import(pathToFileURL(doel));
 
 let nu = 1000;
-Object.defineProperty(globalThis, 'performance', { value: { now: () => nu }, configurable: true });
+const klok = globalThis.performance;
+Object.defineProperty(globalThis, 'performance', { value: { now: () => nu }, configurable: true, writable: true });
 const M = dorp(),
   plekken = json('plekken.json').plekken,
   wegen = leesWegen(json('wegen.json'));
@@ -290,7 +291,7 @@ for (const n of [0, BANEN.findIndex((b) => b.soort === 'trekker'), BANEN.length,
 assert.equal(new Progressie().staat.vastgoed.length, 0);
 assert.ok(SOORTEN.length);
 fs.rmSync(doel, { force: true });
-delete globalThis.performance;
+globalThis.performance = klok;
 
 // ---- als bezoeker ----
 if (process.env.REKEN !== '1') {

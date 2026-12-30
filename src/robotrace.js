@@ -99,7 +99,10 @@ export class Robotrace {
     }
     if (tijd < 0) return;
     R.tijd = tijd;
-    const M = mensen.map((m) => ({ s: m.ver, o: R.B.bij(m.x, m.z, m.ver)[1], v: m.v || 0, half: 2.2 }));
+    // wie na de start blijft staan, houdt niemand op
+    const M = mensen
+      .filter((m) => m.v > 2 || tijd < 1.5)
+      .map((m) => ({ s: m.ver, o: R.B.bij(m.x, m.z, m.ver)[1], v: m.v || 0, half: 2.2 }));
     M.sort((a, b) => b.s - a.s);
     // alleen de voorste mens telt voor hoe hard ze rijden; zonder mensen rijden ze gewoon hun eigen tempo
     R.jij = M.shift() || { s: Math.max(...R.L.map((a) => a.s)), o: 99, v: 0 };
