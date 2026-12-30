@@ -614,7 +614,7 @@ opzoeken, dan bouwen.
 
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Zelf rijden met de hakselaar.** Wissel met Q, LB of de knop met de pijlen tussen de
   trekker met de kipper en de hakselaar, of stap te voet in met E. De andere machine rijdt een personeelslid: naast je mee, met een
-  volle vracht naar de kuilplaat en weer terug. Alleen nog niet in een kamer, zie Samen hakselen. Bestanden: `src/oogster.js`,
+  volle vracht naar de kuilplaat en weer terug. Bestanden: `src/oogster.js`,
   `src/bijrijder.js`, `src/dubins.js`, `src/maiswerk.js`, `src/maisklus.js`. Test: `test/hakselen.mjs`.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **De hakselaar blijft staan waar hij was.** Hij rijdt baan na baan over het land, keert
   zelf op de kopakker en wacht op zijn plek tot de kipper terug is. Bestanden: `src/maiswerk.js`, `src/maisveld.js`. Test:
@@ -625,10 +625,11 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Een groot maïsland.** 18 bij 75 meter achter het hooiland, goed voor vijf volle kippers.
   Wat gehakseld is blijft weg tot de hele akker klaar is. In het echt is dit stuk grasland. Bestanden: `src/maisplek.js`,
   `src/maisveld.js`, `src/maisbeeld.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/samen-hakselen`, sinds 31-12-2026) **Samen hakselen.** In een kamer rijdt de een
-  de hakselaar en de ander de kipper, eerst met maïs. Gras volgt bij de grasbek. Bouwt voort op het samen lossen in #427.
-  Bestanden: `src/samenhaksel.js`, `src/mais*.js`, `src/oogster.js`, `test/samenhaksel.mjs`, en een paar regels in
-  `src/samen.js`, `src/samenspel.js`, `src/gasten.js` en `src/hooiploeg.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Samen hakselen.** In een kamer is er één hakselaar en één maïsland voor iedereen. De
+  een stapt met Q op de hakselaar, de ander rijdt met de VGM-kipper ernaast, en je kunt omwisselen. Het personeelslid op je eigen
+  kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Alleen met maïs; gras volgt bij de
+  grasbek. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
+  `src/maisveld.js`, `src/maisklus.js`. Test: `test/samenhaksel.mjs`.
 - `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
 - `Aan het werk` (Claude voor Wim, branch `claude/kuilplaat`, sinds 31-12-2026) **Een serieuze kuilplaat.** Met betonnen wanden,
   voor maïs en voor gras. De kuil groeit met elke vracht en je rijdt eroverheen. De maïsklus, de hakselaar en de gedeelde kuil in
