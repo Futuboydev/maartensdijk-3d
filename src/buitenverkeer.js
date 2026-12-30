@@ -68,7 +68,7 @@ export class BuitenVerkeer {
     a.x = a.z = 1e6;
     for (const [k, b] of this.slot) if (b === a) this.slot.delete(k);
   }
-  /** jij en stil zoals in leven.js, overweg = die bij station Hollandsche Rading */
+  /** jij en stil zoals in leven.js, overweg = de dichtstbijzijnde buiten het dorp */
   tik(dt, jij, stil = [], overweg) {
     if (!this.aan) return;
     this.overweg = overweg;

@@ -166,6 +166,7 @@ export class Geluid {
     if (this.anders || o.anderen?.length) (this.anders ||= new Andermotoren(this)).tik(o.anderen);
     this.tikTrekker(o.trekker);
     this.tikKraan(o.kraan);
+    this.tikDeur(o.deur);
     this.tikVerkeer(o.verkeer);
     this.tikTrein(o.trein, o.bel, t);
     this.tikPlekken(o, t);
@@ -470,6 +471,28 @@ export class Geluid {
     if (o) for (const [q, r] of K.q) q.frequency.setTargetAtTime((96 + 46 * o.k) * r, t, 0.12);
     if (K.P.pan && o) K.P.pan.setTargetAtTime(pan, t, 0.1);
   }
+  // ---- schuifdeuren van de grote stal: rollend over de rail, met af en toe een piep. o = { x, z, k } zolang ze schuiven ----
+  tikDeur(o) {
+    if (!o && !this.deurG) return;
+    const c = this.c,
+      t = c.currentTime;
+    if (!this.deurG) {
+      const P = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+      P.connect(this.buiten);
+      this.deurG = {
+        P,
+        rol: this.lus(230, 0.8, 'lowpass', 0, false, P),
+        piep: this.lus(1900, 11, 'bandpass', 0, false, P),
+      };
+    }
+    const { P, rol, piep } = this.deurG,
+      { d, pan } = o ? this.hoor(o.x, o.z, 2) : { d: 1e3, pan: 0 },
+      k = o ? o.k / (1 + (d / 15) ** 1.4) : 0;
+    rol.G.gain.setTargetAtTime(k * (0.5 + 0.16 * Math.sin(t * 31)), t, 0.05);
+    piep.G.gain.setTargetAtTime(k * 0.05 * Math.max(0, Math.sin(t * 3.1) * Math.sin(t * 7.7)), t, 0.04);
+    piep.F.frequency.setTargetAtTime(1750 + 380 * Math.sin(t * 2.3), t, 0.1);
+    if (P.pan && o) P.pan.setTargetAtTime(pan, t, 0.1);
+  }
   /** klauw die dichtslaat om een baal */
   greep(k, x, z) {
     if (!this.c || !this.aan) return;
@@ -636,6 +659,72 @@ export class Geluid {
       [523, 659, 784, 1047].forEach((f, i) => this.toon(f, 0.09, 0.4, 'triangle', this.uit, i * 0.13));
     else this.tikje(1200, 0.2, 0.05, 1.5);
   }
+  /** wat je in de slagerij hoort: water, staal, machines en een bel als iets klaar is; met een _ ervoor komt het steeds terug */
+  slagerij(wat, k) {
+    if (!this.c || !this.aan) return;
+    const ting = (L, g = 0.07, d = 0.3) => L.forEach((f, i) => this.toon(f, g, d, 'sine', this.uit, i * 0.11));
+    if (wat === '_wast') this.tikje(2600 + Math.random() * 900, 0.09, 0.3, 0.5);
+    else if (wat === '_zuigt') this.tikje(900, 0.16, 0.3, 0.7);
+    else if (wat === '_rookt') this.tikje(5400, 0.03, 0.3, 0.5);
+    else if (wat === '_snijdt') this.tikje(4300, 0.1, 0.14, 1.8);
+    else if (wat === '_maalt') this.tikje(420 + Math.random() * 240, 0.16, 0.1, 1.2);
+    else if (wat === 'jas') for (let i = 0; i < 4; i++) this.tikje(1700 + i * 380, 0.12, 0.15, 0.7, this.uit, i * 0.12);
+    else if (wat === 'was') this.tikje(3000, 0.14, 0.4, 0.5);
+    else if (wat === 'schoon') {
+      ting([988, 1319]);
+      this.tikje(520, 0.25, 0.5, 0.7, this.uit, 0.15);
+    } else if (wat === 'kies') ting([784, 1047], 0.05, 0.14);
+    else if (wat === 'krat' || wat === 'doos' || wat === 'zet') {
+      this.tikje(300, 0.5, 0.12, 0.8, this.uit, 0, 'lowpass');
+      this.tikje(1300, 0.12, 0.05, 1.4, this.uit, 0.05);
+    } else if (wat === 'molen' || wat === 'stort' || wat === 'vuller') {
+      this.tikje(700, 0.3, 0.08, 1.5);
+      this.tikje(230, 0.5, 0.35, 0.7, this.uit, 0.35, 'lowpass');
+    } else if (wat === 'bak' || wat === 'rek' || wat === 'hang' || wat === 'haal' || wat === 'snij')
+      for (const f of [820, 1370, 2210]) this.toon(f, 0.05, 0.28);
+    else if (wat === 'kruid')
+      for (let i = 0; i < 8; i++) this.tikje(4600 + i * 200, 0.07, 0.05, 1, this.uit, 0.42 + i * 0.06);
+    else if (wat === 'sluit') {
+      this.tikje(640, 0.35, 0.09, 1.2);
+      this.tikje(260, 0.4, 0.14, 0.8, this.uit, 0.06, 'lowpass');
+    } else if (wat === 'fout' || wat === 'verkeerd') this.toon(196, 0.1, 0.3, 'triangle', this.uit, 0, 165);
+    else if (wat === 'stop' || wat === 'knip') {
+      this.tikje(1500, 0.3, 0.04, 2);
+      if (k === 1) ting([1047, 1319], 0.06, 0.22);
+    } else if (wat === 'gemalen' || wat === 'gemengd' || wat === 'gesneden' || wat === 'verpakt')
+      ting([1175], 0.06, 0.35);
+    else this.tikje(1200, 0.14, 0.05, 1.5);
+  }
+  /** het brommen van een machine in de slagerij: hoe hard, en hoe hoog; 0 = uit */
+  slagerijMotor(k, f = 50) {
+    if (!this.c) return;
+    const t = this.c.currentTime;
+    if (!this.hal) {
+      if (!k) return;
+      const G = this.c.createGain(),
+        F = this.c.createBiquadFilter();
+      F.type = 'lowpass';
+      F.frequency.value = 900;
+      G.gain.value = 0;
+      this.hal = {
+        G,
+        F,
+        O: [1, 2.01, 3.98].map((m, i) => {
+          const o = this.c.createOscillator(),
+            g = this.c.createGain();
+          o.type = i ? 'triangle' : 'sawtooth';
+          g.gain.value = [0.5, 0.35, 0.12][i];
+          o.connect(g).connect(F);
+          o.start();
+          return { o, m };
+        }),
+      };
+      F.connect(G).connect(this.uit);
+    }
+    this.hal.G.gain.setTargetAtTime(this.aan ? k * 0.085 : 0, t, k > 0.2 ? 0.12 : 0.3);
+    for (const { o, m } of this.hal.O) o.frequency.setTargetAtTime(f * m, t, 0.25);
+    this.hal.F.frequency.setTargetAtTime(300 + 900 * k, t, 0.2);
+  }
   /** wat je in de sporthal hoort: vloer, wand, bord, ring, net, worp of toeter; k = hoe hard, 0 tot 1 */
   sporthal(wat, k) {
     if (!this.c || !this.aan) return;
@@ -678,10 +767,8 @@ export class Geluid {
     this.tikje(240, 0.3, 0.16, 0.8, this.uit, 0.8, 'lowpass');
   }
   /** een koe vlak bij je, in de schuur */
-  loei() {
-    if (!this.c || !this.aan) return;
-    const o = this.oor;
-    this.koe(o.x + (Math.random() - 0.5) * 6, o.z + (Math.random() - 0.5) * 6);
+  loei(x = this.oor.x + (Math.random() - 0.5) * 6, z = this.oor.z + (Math.random() - 0.5) * 6) {
+    if (this.c && this.aan) this.koe(x, z);
   }
   /** een spinnende poes: korte plofjes, in en uit */
   spin() {

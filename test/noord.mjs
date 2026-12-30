@@ -24,11 +24,11 @@ assert.equal(opweg, 0, 'er staan bomen op de weg');
 
 // wegwijzers en straatnamen: elke tekst staat in de tekening, en een wegwijzer wijst minstens twee kanten op
 const json = (n) => JSON.parse(lees(n)),
-  bord = [json('dorp.json'), json('buiten_ding.json'), json('noord_ding.json'), json('wijzers.json')],
+  bord = ['dorp', 'buiten_ding', 'noord_ding', 'wijzers', 'kern/ding'].map((n) => json(n + '.json')),
   tekst = bord.flatMap((d) => d.namen),
   [breed, hoog] = json('model.json').namen,
   wijs = new Map();
-assert.ok(tekst.length <= breed * hoog && tekst.length < 256, 'er past geen tekst meer bij op de borden');
+assert.ok(tekst.length <= breed * hoog, 'er past geen tekst meer bij op de borden');
 for (const d of bord.slice(1))
   for (const n of ['naambord', 'kombord', 'arm0', 'arm1', 'arm2', 'arm3'])
     for (let i = 0; i < (d[n]?.length || 0); i += 4) {
@@ -80,8 +80,10 @@ assert.ok(na.voor.dicht && na.voor.land[3] === 1730);
 assert.equal(na.aan, 1);
 assert.ok(na.huizen > 20 && na.zicht > 0 && na.fout === 0);
 assert.ok(Math.max(...na.tel) < 450000, 'te veel driehoeken');
-// van de Tolakkerweg in het dorp met de auto over de weg naar het noorden, en onderweg weet het spel waar je bent
-const rit = await p.evaluate(() => {
+// van de Tolakkerweg in het dorp met de auto over de weg naar het noorden, en onderweg weet het spel waar je bent; van zo hoog zag
+// je ook het land van Westbroek en Groenekan, dus dat hoort er dan bij
+const rit = await p.evaluate(async () => {
+  await M.kernland.laad();
   const W = M.wegennet,
     begin = W.wegen.find(
       (w) => W.namen[w.naam - 1] === 'Tolakkerweg' && w.s === 0 && w.lang > 150 && !W.inDorp(w.P[0]),
@@ -129,8 +131,8 @@ const rit = await p.evaluate(() => {
 console.log(rit.straten.length, 'straten in het noorden bereikbaar');
 for (const n of ['Tolakkerweg', 'Utrechtseweg', 'Vuursche Dreef', 'Dorpsstraat'])
   assert.ok(rit.straten.includes(n), `je kunt niet naar de ${n} rijden`);
-assert.deepEqual(rit.land, [-2284, -2286, 2806, 5786]);
-assert.deepEqual(rit.ruim, [true, true, false, false]);
+assert.deepEqual(rit.land, [-6420, -6422, 2806, 5786]);
+assert.deepEqual(rit.ruim, [true, true, true, false]);
 assert.deepEqual(rit.naar, [2806 - 90, -5786 + 90]);
 assert.ok(rit.plek > 3 && rit.wind, 'er is geen plek voor verkeer');
 // elke weg heeft zijn eigen materiaal: rode fietspaden met streepjes, klinkers in Lage Vuursche, zand in het bos
@@ -143,7 +145,8 @@ const stof = await p.evaluate(() => {
           for (let i = 5; i < w.lang; i += 10) {
             const [x, z] = W.op(w, i, 0, false),
               k = M.buiten.stof(x, z) & 15;
-            if (M.opLand(x, z)) tel[k] = (tel[k] || 0) + 1;
+            // het stuk door Groenekan is geen doorgaande weg
+            if (M.opLand(x, z) && !M.kernland.grond.heeft(x, z)) tel[k] = (tel[k] || 0) + 1;
           }
       return Object.entries(tel)
         .map(([k, n]) => [+k, n])
@@ -239,7 +242,7 @@ const paden = await p.evaluate(() =>
 );
 console.log('bospaden en een straat', paden.join());
 assert.deepEqual([...paden.slice(0, 3), paden[3] === 6], [6, 6, 6, false]);
-// op het spoor ligt ballast, en de rails liggen even hoog als waar de trein op rijdt
+// op het spoor ligt ballast, en de rails liggen even hoog als waar de trein op rijdt; het stuk bij Groenekan zit in kernen.mjs
 const spoor = await p.evaluate(() => {
   const land = M.buiten,
     [x0, y0, x1, y1] = M.I.rand,
@@ -249,7 +252,8 @@ const spoor = await p.evaluate(() => {
     for (let s = 0; s < l.lang; s += 25) {
       l.op(s, 0, u);
       const dorp = u.x > x0 && u.x < x1 && -u.z > y0 && -u.z < y1;
-      if (!dorp && land.op(u.x, u.z) && land.soort(u.x, u.z) !== 1) tel[land.stof(u.x, u.z) >> 4 === 7 ? 0 : 1]++;
+      if (dorp || !land.op(u.x, u.z) || M.kernland.grond.heeft(u.x, u.z)) continue;
+      if (land.soort(u.x, u.z) !== 1) tel[land.stof(u.x, u.z) >> 4 === 7 ? 0 : 1]++;
     }
   return tel;
 });

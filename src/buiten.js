@@ -402,6 +402,15 @@ export class Buiten {
   op(x, z) {
     return this.vlakten.find((v) => v.heeft(x, z));
   }
+  /** hetzelfde, maar niets als dat stuk nog onderweg is: dan weten we niet waar er een huis of sloot is */
+  geladen(x, z) {
+    const v = this.op(x, z);
+    return v?.klaar?.(x, z) === false ? undefined : v;
+  }
+  /** liggen de weilanden hier in smalle stroken tussen de sloten */
+  smal(x, z) {
+    return !!this.op(x, z)?.smal;
+  }
   /** ligt deze plek in het land, met zoveel meter ruimte tot de rand; waar twee stukken elkaar raken is geen rand */
   heeft(x, z, ruim = 0) {
     if (!this.op(x, z)) return false;

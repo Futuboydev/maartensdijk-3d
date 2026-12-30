@@ -1,4 +1,5 @@
-// Controleert op stand Normaal of er nergens te veel driehoeken in beeld zijn, en of je niets ziet van wat er wordt weggelaten.
+// Controleert op stand Normaal of er nergens te veel driehoeken in beeld zijn, ook uit de lucht, en of je niets ziet van wat er wordt
+// weggelaten.
 //   node test/driehoeken.mjs          alle kijkpunten: ALLES=1 node test/driehoeken.mjs
 import fs from 'fs';
 import path from 'path';
@@ -25,6 +26,28 @@ const tel = await p.evaluate(
 const meest = Math.max(...tel);
 console.log(`${tel.length} blikken, meeste driehoeken ${meest} bij ${plekken[tel.indexOf(meest)]}`);
 assert.ok(meest <= GRENS, `te veel driehoeken: ${meest}`);
+
+// Uit de lucht zie je het hele dorp tegelijk. Wie daar aankomt, ziet het beeld in hooguit een seconde inschikken.
+const hoog = await p.evaluate(() =>
+  [
+    [-20.5, -6, 262, 20, -0.2],
+    [-20.5, -6, 262, 32, -0.5],
+    [-20.5, -6, 268.6, 26, -0.5],
+    [34, -0.9, 263, 45, -0.2],
+  ].map(([x, y, g, oog, helling]) => {
+    M.G.rem = M.G.krap = 1;
+    M.laatst[0] = 1e9;
+    let top = 0;
+    for (let i = 0; i < 60; i++) {
+      M.teken(x, oog, -y, (-g * Math.PI) / 180, helling, 0.03);
+      if (i >= 45) top = Math.max(top, M.R.info.render.triangles);
+    }
+    M.R.getContext().finish();
+    return [`${x},${y} op ${oog} m`, top];
+  }),
+);
+for (const [plek, n] of hoog) assert.ok(n <= GRENS, `te veel driehoeken uit de lucht, ${plek}: ${n}`);
+console.log(`uit de lucht hooguit ${Math.max(...hoog.map((q) => q[1]))}`);
 
 // Eerst kijk je ergens heen, dan verandert er net te weinig om de lijsten te verversen. Zo is er het minst speling. Daarna
 // wordt hetzelfde ogenblik twee keer getekend: met en zonder weglaten.

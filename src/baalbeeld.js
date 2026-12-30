@@ -2,6 +2,7 @@
 // een paar tekenopdrachten. Waar ze liggen zegt balen.js.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { HALM } from './hooi.js';
 
 // zo dichtbij alle sprieten en touwen, en zo dichtbij nog mooi rond; daarbuiten een simpele rol
 const DICHT = 9,
@@ -153,6 +154,7 @@ const frag =
   KOP +
   LICHT +
   VLAKTE +
+  HALM +
   `
     in vec3 vP,vN;
     in vec2 vU;
@@ -165,30 +167,13 @@ const frag =
       vec3 a=vS>.5&&vS<1.5?texture(tPlat,vU).rgb:texture(tZij,vU,vS>1.5?3.:0.).rgb;
       float l=dot(a,vec3(.3,.6,.1));
       if(vS>1.5)a=mix(a*2.3,vec3(.42,.35,.19),.35);
-      else if(d<40.){
-        // reliëf uit de helderheid van de halmen
-        vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,N),r2=cross(N,dx);
-        float h=sqrt(l)*.034*smoothstep(40.,12.,d),det=dot(dx,r1);
-        vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);
-        N=normalize(abs(det)*N-g*.8);
-      }
-      // stro is geler en lichter dan hooi; elke baal is iets anders
-      vec3 stro=l*vec3(2.05,1.42,.50)+a*vec3(.20,.16,.06);
-      a=mix(a*vec3(1.08,1.04,.92),stro,vStro)*(.90+.20*vEigen);
-      a*=mix(vec3(1.),vec3(.93,1.02,.90),vEigen*(1.-vStro));
-      // vlekken: aan de ene kant verweerd, onderaan wat vocht
-      a*=.86+.28*texture(tRuis,vP.xz*.11+vP.y*.17).g;
+      else if(d<40.)N=halmbult(N,vP,l,d);
+      a=halmkleur(a,l,vP,vStro,vEigen);
       float ao=(.42+.58*smoothstep(-.05,.55,vP.y+max(vN.y,0.)*.5));
       if(vS<.5)ao*=mix(1.,.80+.20*smoothstep(.0,.05,min(vU.y,1.-vU.y)),1.);
-      vec4 l1,l2;
-      plek(vP,l1,l2);
-      // de sprieten vangen ook licht dat net langs de rand strijkt
-      float nl=dot(N,uZon),zacht=max((nl+.18)/1.18,0.),zl=dot(vN,uZon)>-.18?zonvrij(vP,normalize(vN))*voerschaduw(vP+normalize(vN)*.04,.00006):0.;
-      vec3 E=EZ*zacht*zl+omgevingp(N,l1,l2)*ao;
-      vec3 c=a*E*PI1;
-      // glans van droge halmen, sterker tegen het licht in
-      vec3 H=normalize(V+uZon);
-      c+=a*EZ*zl*(pow(max(dot(N,H),0.),14.)*.10+pow(max(dot(-V,uZon),0.),5.)*pow(1.-max(dot(vN,V),0.),2.)*.35);
+      vec3 vlak=normalize(vN);
+      float zl=dot(vlak,uZon)>-.18?zonvrij(vP,vlak)*voerschaduw(vP+vlak*.04,.00006):0.;
+      vec3 c=halmlicht(a,vP,N,vlak,V,zl,ao);
       o=vec4(klaar(c,vP),1.-vNr/255.);
     }
   `;
@@ -243,16 +228,11 @@ const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U, ...x });
 
 export class Baalbeeld {
-  /** maat = baal uit balen.json, beeld = balen.webp, max = hoogste aantal balen */
-  constructor(M, maat, beeld, max) {
+  /** maat = baal uit balen.json, halm = texturen uit hooi.js, max = hoogste aantal balen */
+  constructor(M, maat, halm, max) {
     this.M = M;
     this.max = max;
-    const an = Math.min(8, M.ad || 4),
-      U = {
-        ...M.U,
-        tZij: { value: M.tex(beeld[0], { srgb: 1, an }) },
-        tPlat: { value: M.tex(beeld[1], { srgb: 1, rand: 1, an }) },
-      };
+    const U = { ...M.U, tZij: { value: halm.zij }, tPlat: { value: halm.plat } };
     const mat = RUW(vert, frag, U, { side: T.DoubleSide }),
       matD = RUW(...diep, {}, { side: T.DoubleSide }),
       vormen = [vorm(maat, 36, 2, 320), vorm(maat, 24, 1, 0), vorm(maat, 12, 0, 0)];

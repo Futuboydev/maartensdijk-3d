@@ -10,7 +10,7 @@ const BLOK = 20, // vakken per blok met rijen
   TOP = 200; // zoveel gras is een volle rij
 
 // halmen: de grastextuur van het dorp in twee maten, zodat je de herhaling niet ziet. rgb = kleur, a = hoe hoog een halm ligt
-const HALM = `
+export const HALM = `
   uniform sampler2DArray tLaag;
   vec4 halmen(vec2 p,float ds){
     vec4 t=texture(tLaag,vec3(p/2.2,21.),LB),w=texture(tLaag,vec3(mat2(.8,.6,-.6,.8)*p/7.1+.37,21.),LB);

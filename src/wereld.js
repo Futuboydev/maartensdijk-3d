@@ -73,6 +73,8 @@ export const wereldFrag =
       V/=ds;
       vec3 alb;
       float glas=0.,schijn=0.,binnen=0.,zl=1.,hol=1.,door=0.,water=-1.;
+      // onder een dak komt geen regen, sneeuw of blad, en de luchtfoto weet niet hoe de vloer eruitziet
+      bool droog=overdekt(vP,4.9)>.5;
       vec2 nm;
       vec3 px=dFdx(vP),py=dFdy(vP);
       vec2 ux=dFdx(vU),uy=dFdy(vU);
@@ -143,7 +145,7 @@ export const wereldFrag =
           alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
         } else{
           vec3 kl=vK;
-          if((li==10||li==25)&&!ijzer&&!(li==10&&abs(vP.y-.01)<.004&&abs(vK.r-.72)<.02)&&uFoto>.5&&N.y>.9&&vP.y<.1){
+          if((li==10||li==25)&&!ijzer&&!(li==10&&abs(vP.y-.01)<.004&&abs(vK.r-.72)<.02)&&uFoto>.5&&N.y>.9&&vP.y<.1&&!droog){
             // een breed erf is nooit egaal: lichte en donkere plekken, zand en sporen komen van de luchtfoto
             vec3 gem=li==10?vec3(.229,.223,.187):vec3(.300,.271,.223),f=textureLod(tFotoB,fotob(vP.xz),1.).rgb;
             kl=mix(vK,clamp(f/(gem*vK),.62,1.45)*vK,.85);
@@ -151,7 +153,7 @@ export const wereldFrag =
           }
           alb*=kl;
         }
-        if(uJaar.x+uJaar.y+uJaar.z>0.){
+        if(uJaar.x+uJaar.y+uJaar.z>0.&&!droog){
           bool grond=N.y>.9&&li>15&&vP.y<1.;
           if(li>20&&li<24||li==26)alb=jaargras(alb,g1);
           if(grond)alb=bladval(alb,vP.xz,ds,li<18?.45:li==22?.12:1.);
@@ -163,7 +165,7 @@ export const wereldFrag =
           door*=1.-s;
           schijn*=1.-s;
         }
-        if(uRegen>0.){
+        if(uRegen>0.&&!droog){
           // steen en tegels zuigen water op; op een straat blijft het ook staan
           // ook het beton van putdeksels en erven, en de verf van de strepen
           bool straat=N.y>.9&&(li>15&&li<21||li==10||li==27)&&vP.y<1.;
@@ -278,8 +280,8 @@ export const wereldFrag =
       vec4 l1,l2;
       plek(vP+N*1.1,l1,l2);
       float ao=vA*voerao(vP);
-      if(N.y>.7&&vP.y<1.6)l2.x=textureLod(tAO,kuv(vP.xz),0.).r*1.25;
-      else ao*=.62+.38*smoothstep(0.,1.1,vP.y);
+      if(N.y<.7||vP.y>1.6)ao*=.62+.38*smoothstep(0.,1.1,vP.y);
+      else if(!droog)l2.x=textureLod(tAO,kuv(vP.xz),0.).r*1.25;
       float nl=dot(Nb,uZon),ng=dot(N,uZon);
       float li_=0.;
       if(ng>.0||door>0.)li_=zonlicht(vP,N)*(door>0.?1.:smoothstep(0.,.06,ng))*zl;
@@ -425,9 +427,12 @@ export class Wereld {
       side: T.DoubleSide,
     });
   }
-  zicht(p, ver, fijn, grof) {
+  zicht(p, ver, fijn, grof, krap = 1) {
     // Op de grond zie je van een blok heel ver weg hooguit nog een dak of een hele muur, uit de lucht ook wat ertussen zit.
-    const verst = p.y < 12 ? grof * 2 : Infinity;
+    // Dat gaat daar pas weg als het te druk is, en dan eerst wat het verst weg ligt: krap 0,9 is vanaf 2,5 km, 0,4 vanaf 420 m.
+    const verst = p.y < 12 ? grof * krap * 2 : krap < 1 ? (grof * 1.2) / (1 - krap) : Infinity;
+    fijn *= krap;
+    grof *= krap;
     for (const o of this.blokken) {
       const u = o.userData,
         d = u.bol.distanceToPoint(p);

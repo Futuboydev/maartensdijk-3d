@@ -102,8 +102,11 @@ function stuw(v, L) {
   return WATER;
 }
 
-/** een leilinde: stam, armen langs latten en blad in een plat scherm; x langs het scherm */
-function boom(v, breed, laag, hoog, knot, zaad) {
+/**
+ * een leilinde: stam, armen langs latten en blad in een plat scherm; x langs het scherm
+ * grof = zoveel keer minder blad, en even veel groter: voor een boom verderop, zie leilinden.js
+ */
+export function leilinde(v, breed, laag, hoog, knot, zaad, grof = 1) {
   let g = zaad * 977 + 13;
   const kans = () => (g = (g * 16807) % 2147483647) / 2147483647,
     b = breed / 2,
@@ -122,7 +125,8 @@ function boom(v, breed, laag, hoog, knot, zaad) {
   }
   if (!knot) for (const s of [-1, 1]) v.doos(s * b - 0.02, s * b + 0.02, laag - 0.1, hoog, 0.03, 0.06, HOUT);
   // blad: hartvormig genoeg als ruitje, dicht langs de armen en dunner ertussen
-  const n = Math.round(breed * (hoog - laag) * (knot ? 620 : 420));
+  const n = Math.round((breed * (hoog - laag) * (knot ? 620 : 420)) / grof),
+    maat = Math.sqrt(grof);
   for (let i = 0; i < n; i++) {
     const y0 = Y[Math.floor(kans() * rijen)],
       dik = knot ? 0.42 : 0.17,
@@ -132,7 +136,7 @@ function boom(v, breed, laag, hoog, knot, zaad) {
         (kans() + kans() - 1) * dik,
       ],
       a = kans() * 6.283,
-      q = 0.034 + kans() * 0.024,
+      q = (0.034 + kans() * 0.024) * maat,
       om = (kans() - 0.5) * 1.7,
       u = [Math.cos(a) * q, Math.sin(a) * q, om * q * 0.6],
       w = [-Math.sin(a) * q * 0.8, Math.cos(a) * q * 0.8, (kans() - 0.5) * q * 1.3],
@@ -208,24 +212,38 @@ const vert =
       }
     `;
 
+/** het materiaal, en hoe het in de schaduwkaart komt; veel = voor een InstancedMesh, zie leilinden.js */
+export function stof(M, veel) {
+  const plek = (code) =>
+    veel
+      ? code
+          .replace('uniform mat4 modelMatrix,', 'in mat4 instanceMatrix;uniform mat4 ')
+          .replaceAll('modelMatrix', 'instanceMatrix')
+      : code;
+  return {
+    mat: new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      uniforms: M.U,
+      side: T.DoubleSide,
+      vertexShader: plek(vert),
+      fragmentShader: frag,
+    }),
+    diep: new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      side: T.DoubleSide,
+      vertexShader: plek(
+        KOP +
+          `in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*(viewMatrix*(modelMatrix*vec4(position,1.)));}`,
+      ),
+      fragmentShader: KOP + `out vec4 o;void main(){o=vec4(1.);}`,
+    }),
+  };
+}
+
 export class Dorpswegje {
   constructor(M) {
     this.delen = [];
-    const mat = new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        uniforms: M.U,
-        side: T.DoubleSide,
-        vertexShader: vert,
-        fragmentShader: frag,
-      }),
-      diep = new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        side: T.DoubleSide,
-        vertexShader:
-          KOP +
-          `in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*(viewMatrix*(modelMatrix*vec4(position,1.)));}`,
-        fragmentShader: KOP + `out vec4 o;void main(){o=vec4(1.);}`,
-      }),
+    const { mat, diep } = stof(M),
       zet = (v, x, y, dx, dy) => {
         const g = v.klaar();
         for (const m of [new T.Mesh(g, mat), new T.Mesh(g, diep)]) {
@@ -247,7 +265,7 @@ export class Dorpswegje {
     }
     LINDEN.forEach(([x, y, dx, dy, ...maat], i) => {
       const v = new Vorm();
-      boom(v, ...maat, i + 1);
+      leilinde(v, ...maat, i + 1);
       zet(v, x, y, dx, dy);
     });
     M.schp = null; // de vaste schaduwkaart opnieuw

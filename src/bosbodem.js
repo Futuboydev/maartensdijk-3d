@@ -363,7 +363,7 @@ export class Bosbodem {
     let v = this.vakken.get(k);
     if (v) return v;
     const { M } = this,
-      land = M.buiten?.op((i + 0.5) * VAK, (j + 0.5) * VAK);
+      land = M.buiten?.geladen((i + 0.5) * VAK, (j + 0.5) * VAK);
     // nog niet geladen: niet onthouden, straks nog eens kijken
     if (!land) return null;
     if (this.vakken.size > 900) this.vakken.clear();

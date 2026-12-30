@@ -61,12 +61,37 @@
 }
 #vracht {
   position: fixed;
-  bottom: calc(82px + var(--balk));
+  bottom: calc(max(30px, env(safe-area-inset-bottom)) + var(--balk) + 68px);
   left: 50%;
   translate: -50%;
   max-width: 44vw;
   padding: 13px;
   font-size: 16px;
+}
+#vracht.toets::after {
+  content: 'E';
+  margin-left: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (pointer: coarse) {
+  #vracht {
+    bottom: 82px;
+  }
+  #vracht.toets::after {
+    content: none;
+  }
+}
+/* staand is er naast het kaartje en de pedalen geen plek: te voet erboven, in de vrachtwagen bovenaan */
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  #vracht {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
+    max-width: 88vw;
+  }
+  .pedaal #vracht {
+    bottom: auto;
+    top: calc(var(--rij2) + 134px);
+  }
 }
 #ingangen {
   pointer-events: none;
@@ -270,6 +295,93 @@
   #rijhulp {
     font-size: 13px;
     padding: 8px 9px;
+  }
+}
+
+/* de knop en de meter in de slagerij van 1906 */
+#k_slagerij {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(30px, env(safe-area-inset-bottom)) + var(--balk) + 68px);
+  translate: -50%;
+  background: var(--bord);
+  color: var(--wit);
+  border-radius: 8px;
+  padding: 14px 20px 11px;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px #0c1f2e66;
+}
+#k_slagerij kbd {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+#werkmeter {
+  position: fixed;
+  left: 50%;
+  top: 92px;
+  translate: -50%;
+  width: min(380px, 60vw);
+  padding: 9px 12px 12px;
+  border-radius: 8px;
+  background: var(--bord);
+  color: var(--wit);
+  box-shadow: 0 6px 18px #0c1f2e66;
+}
+#werkmeter b {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#werkmeter div {
+  position: relative;
+  height: 20px;
+  border-radius: 6px;
+  background: #ffffff2e;
+}
+#werkmeter u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: #2fa34a;
+}
+#werkmeter i {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--wit);
+  box-shadow: 0 0 0 2px #0c1f2e;
+}
+#k_slagerij[hidden],
+#werkmeter[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  #k_slagerij {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
+  }
+  #k_slagerij kbd {
+    display: none;
+  }
+  #werkmeter {
+    top: auto;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px);
+  }
+}
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  #k_slagerij {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
+  }
+  #werkmeter {
+    width: min(380px, 84vw);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 192px);
   }
 }
 /* het uitklapmenu op de telefoon gaat voor de vraag om je telefoon te draaien */

@@ -97,7 +97,7 @@ export class Volger {
       f = k / (b[T] - a[T]),
       uit = a.map((n, i) => (HOEKEN.includes(i) ? n + hoekje(b[i] - n) * f : n + (b[i] - n) * f));
     uit[0] = a[0];
-    if (SOORTEN[a[0]] === 'auto') uit[12] = f < 1 ? a[12] : b[12];
+    if (SOORTEN[a[0]] === 'auto' || SOORTEN[a[0]] === 'trekker') uit[12] = f < 1 ? a[12] : b[12];
     // vooruit gokken geldt voor de beweging, niet voor knoppen en kleppen
     if (f > 1) for (let i = 9; i < AANTAL; i++) uit[i] = b[i];
     return { s: uit, sprong: false };

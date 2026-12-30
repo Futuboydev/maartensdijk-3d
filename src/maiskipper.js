@@ -43,11 +43,26 @@ export class Maiskipper extends GeleKipper {
     if (!this.vol) this.volGeladen = false;
   }
   leg() {
-    // De hoop ligt op de kuilplaat en groeit met iedere lading.
-    this.hoop = { x: KUIL.x, z: KUIL.z, kijk: this.kijk, y: this.M.ophoging?.(KUIL.x, KUIL.z, this.h) || 0 };
+    this.maakHoop();
     this.gelost = 0;
+  }
+  maakHoop() {
+    // In een kamer ligt de hoop voor iedereen in dezelfde richting.
+    const kijk = this.kamerOpslag == null ? this.kijk : -Math.PI / 2;
+    this.hoop = { x: KUIL.x, z: KUIL.z, kijk, y: this.M.ophoging?.(KUIL.x, KUIL.z, this.h) || 0 };
     this.H.sprong = true;
     this.H.toon(true);
+  }
+  // Alleen het beeld wordt gedeeld. Eigen vrachten en beloningen worden hierdoor niet verhoogd.
+  samenOpslag(opslag) {
+    if (opslag === this.kamerOpslag) return;
+    this.kamerOpslag = opslag;
+    if ((opslag ?? this.opslag) > 0) this.maakHoop();
+    else {
+      this.hoop = undefined;
+      this.H.toon(false);
+    }
+    this.plaats();
   }
   vlakbij() {
     return this.bijKuil;
@@ -55,7 +70,7 @@ export class Maiskipper extends GeleKipper {
   plaats() {
     super.plaats();
     if (this.hoop) {
-      const schaal = Math.cbrt(Math.min(4, this.opslag));
+      const schaal = Math.cbrt(Math.min(4, this.kamerOpslag ?? this.opslag));
       this.H.g.scale.set(schaal, schaal, schaal);
     }
   }

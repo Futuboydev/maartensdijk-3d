@@ -19,7 +19,11 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Codex, branch `codex/pijplijn-30-december`, sinds 30-12-2026) **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
 
-- `Aan het werk` (Codex, branch `codex/motorfiets-knop`, sinds 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Wens van Leendert (30-12-2026). Zet naast Auto een aparte motorfietsknop op het startscherm en in de voertuigbalk, ook op de telefoon. Gebruik het bestaande rijgedrag en behoud de Sandbox- en winkelregels. Werk af in afstemming met de lopende menubalk- en voertuigwerkzaamheden.
+- `Afgerond` (Codex, 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Naast Auto staat Motorfiets op het startscherm
+  en in de voertuigenbalk, ook op de telefoon. Met Shift+R stap je op en met R stap je af. De motor kost €110 en
+  is in Sandbox vrij te gebruiken. De kaart blijft onder M.
+  Knoppen en bediening in `public/index.html`, `public/stijl.css`, `public/dorp.css`, `src/app.js` en `src/engels.js`.
+  Tests in `test/winkel.mjs`, `test/dorpsleven.mjs` en `test/ui.mjs`.
 
 - `Afgerond` (Codex, 30-12-2026) **Gemeente De Bilt. Deel De Bilt en Bilthoven.** Nieuwe kaartdelen blijven voortaan binnen
   GM0310. Geen uitbreiding richting Hilversum. De twee zuidelijke woonplaatsen hebben terrein, straten, water, bos en
@@ -28,10 +32,17 @@ een geclaimde taak eruit:
   De Leyenseweg en de Soestdijkseweg Noord lopen door bij het spoor, voorlopig op maaiveldhoogte.
   Gebouwd met `bouw/gemeentebron.py`, `bouw/bilt.py` en `bouw/winkelstraat.py`. Laden en botsen in `src/bilt.js`
   en `src/biltgrond.js`. Getest met `node test/bilt.mjs kaart`. De andere drie kernen staan hieronder.
-- `Aan het werk` (Claude, branch `claude/westbroek-groenekan`, sinds 29-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
-  Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie dorpen. Land, wegen, sloten, huizen, bomen, straatnamen en de
-  kaart tot aan de gemeentegrens, daarna de gevels en bijzondere gebouwen zoals ze in het echt zijn. Het laden van extra land
-  komt in eigen bestanden, zodat De Bilt en Bilthoven er ook in passen.
+- `Afgerond` (Claude, 30-12-2026) **Westbroek, Groenekan en Hollandsche Rading.**
+  Deel van Gemeente De Bilt hierboven, op 29-12-2026 zo verdeeld door Leendert: Codex doet De Bilt en Bilthoven, Claude deze drie
+  dorpen. Bekeken in Street View en in woorden opgeschreven in `docs/waarnemingen.md`. Land tot aan de gemeentegrens met sloten, heggen,
+  bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
+  de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
+  `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
+- `Nieuw` **Gemeente De Bilt: wat nog ontbreekt.** De spoorlijn van Utrecht over Bilthoven naar Den Dolder ligt er nog niet, je ziet er
+  alleen de luchtfoto. In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
+  gelezen. Langs de straten van de nieuwe dorpen staan alleen auto's op parkeervakken. De smalle sloten rond Maartensdijk zelf zijn van
+  dichtbij niet meer dan een donkere streep. In het nieuwe land zijn ze een halve meter breder getekend, dan zie je het water. Dat kan in
+  `vlakken()` van `bouw/buiten.py` ook.
 
 - `Afgerond` (Codex, 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Wie blijft zitten, houdt zijn plek als iemand anders opstaat. Iedere gast heeft een eigen kopje, schoteltje, vork en drie stukjes gebak. De gastheer loopt achter de stoelen langs.
   Bestanden: `src/koffievisite.js`, `src/koffiebeeld.js`, `src/koffie.js`, `src/koffiekamer.js` en `src/koffiehuis.js`. De browserproef in `test/koffie.mjs` controleert vijf gasten, wisseling van spelers en de beweging van de handen op computer en telefoon.
@@ -56,9 +67,12 @@ een geclaimde taak eruit:
   vijf bij Samen spelen, en ze blijven als je de kamer openzet voor vrienden. Bovenaan staat altijd jouw saldo met daarnaast
   dat van de anderen. Bestanden: `src/robots.js`, `src/robotspeler.js`, `src/robotweg.js`, `src/robotrace.js`,
   `src/saldobalk.js`, `src/verbinding.js`, `src/samenspel.js` en `src/samenscherm.js`. Test: `test/robots.mjs`.
-- `Aan het werk` (Claude, branch `claude/slagerij`, sinds 30-12-2026) **1906 op het juiste adres, met een productieslagerij van binnen (hoge prioriteit).** Wens van Leendert (30-12-2026).
-  Het bedrijf zit aan de Industrieweg 40, aan het noordeinde van de straat. Je loopt er naar binnen en maakt zelf stap voor stap
-  worst en paté, zoals je in de melkstal zelf melkt.
+- `Afgerond` (Claude, 30-12-2026) **1906 op het juiste adres, met een productieslagerij van binnen.** Wens van Leendert (30-12-2026).
+  Het bedrijf staat aan de Industrieweg 40, met een eigen pui, etalages en een laadperron. Je loopt door de glazen deur naar binnen en
+  maakt zelf ossenworst of paté: schone jas, handen wassen, vlees uit de koelcel, malen, kruiden, mengen, vullen, roken of garen,
+  snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
+  de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
+  `test/slagerij.mjs`.
 - `Aan het werk` (Claude, branch `claude/munda`, sinds 30-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
   Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
   huizen (30-12-2026). Namen van bewoners komen er niet in.
@@ -92,10 +106,12 @@ een geclaimde taak eruit:
   de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
   balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
   `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, en een regel in `dev/werktuigen.js`.
-- `Aan het werk` (Claude, branch `claude/werkplaats-online`, sinds 30-12-2026) **De werkplaats openen vanuit het spel op internet.** Wens
-  van Wim (issue #367), door Leendert gevraagd op 30-12-2026. De bouw zet de werkplaats onder `dev/`, met een knop in het menu en een
-  weg terug, ook als de site in een submap staat. Bestanden: `dev/index.html`, `dev/werkplaats.js`, `dev/punten.js`,
-  `dev/bouwopties.mjs`, `package.json` en een regel in `public/index.html`. De proeven uit #403 blijven van Wim.
+- `Afgerond` (Claude, 30-12-2026) **De werkplaats openen vanuit het spel op internet.** Wens van Wim (issue #367). Onder Meer
+  staat een knop Werkplaats, en in de werkplaats een weg terug naar het spel, ook naar de Sandbox. `npm run build` zet hem in
+  `public/dev/`, zodat Netlify en GitHub Pages hem vanzelf meenemen. De voortgang van het spel verandert er niet van. Bestanden:
+  `dev/bouw.mjs`, `dev/index.html`, `dev/werkplaats.js`, `package.json`, `public/index.html`. Getest met `test/werkplaats.mjs`
+  aan de wortel van een site en in een submap, op de computer en een nagebootste telefoon. De werkplaats zelf is alleen in het
+  Nederlands.
 - `Aan het werk` (Claude, branch `claude/werkplaats-grens`, sinds 30-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue
   #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
   veel is, vooral bij vrij vliegen. Vloeiend spelen op trage apparaten blijft bij `claude/vloeiend`.
@@ -152,12 +168,13 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/raadhuis`, sinds 27-12-2026) **Het oude raadhuis van binnen.** Deel van gebouwen betreden. Een
   raadzaal waar je met de hamer slaat en een bruidspaar trouwt. De inrichting en de mensen zijn verzonnen. Bestanden:
   `src/raadhuis*.js`, `src/app.js`, `test/raadhuis.mjs`.
-- `Aan het werk` (Claude, branch `claude/grote-stal`, sinds 29-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
-  van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
-  koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
-  andere kant uit, en balen die je er kiept blijven liggen. De inrichting is verzonnen. De missies horen bij de taak van Codex en
-  veranderen hier niet. Bestanden: `bouw/grotestal.py`, `src/grotestal*.js`, `test/grotestal.mjs`, en een klein stukje `src/glsl.js`,
-  `src/motor.js` en `src/camera.js`.
+- `Afgerond` (Claude, 29-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel van gebouwen betreden. De groene stal
+  aan de weilanden op x -340, y 134 heeft aan twee kanten schuifpoorten die voor je opengaan, ook voor wie met je meespeelt. Je rijdt
+  er met trekker en wagen dwars doorheen, en balen die je er kiept blijven liggen. Binnen eten koeien van het hooi, valt de zon door
+  het gaas en branden 's nachts lampen. Regen en sneeuw blijven buiten. Je staat gewoon in de wereld, dus dit is geen klasse in `HZ`:
+  de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
+  `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
+  nog niet beluisterd.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -181,8 +198,12 @@ een geclaimde taak eruit:
   `src/balenklus.js`, `src/schuurbeeld.js`, `test/balen.mjs`, `test/schuur.mjs`. Tweede deel: als zesde machine op het erf staat de gele VGM-kipper. Koppel hem aan, volg de kaart naar de maïsakker, rijd naast
   de hakselaar en los op de gemarkeerde kuilplaat. De volle lading betaalt €220; de kuil groeit in beeld en de vrachtteller
   wordt bewaard. Bestanden: `src/maisklus.js`, `src/maiskipper.js`, `src/maiswerk.js`, `src/maisbeeld.js`, `test/mais.mjs`,
-  `test/erf.mjs`. De extra trekkerbeloningen en synchronisatie van de maïsmissie tussen spelers blijven open.
-
+  `test/erf.mjs`. Derde deel (vervolgbranch `codex/trekkerbeloningen-20261229`): na acht afgeleverde balen is de
+  lichtgroene Akkerpro-trekker beschikbaar, na beide missies de blauwe Ultra-trekker. De uitvoeringen gebruiken het
+  bestaande gedetailleerde grote model (zonder merk), met eigen lak, velgen, sterkere trekkracht en grip. Wissel met Y,
+  de wisselknop of de controller; in Sandbox zijn alle uitvoeringen vrij. Bestaande missietellers tellen mee. De
+  voertuigvariant is ook bij andere spelers zichtbaar.
+  Vervolg in `codex/samen-maiskuil-20261230`: zichtbare VGM-kippers van andere spelers, gezamenlijke kuil en vrachtteller in de kamer (`src/samenmais.js`, `src/hooiploeg.js`, `test/samenland.mjs`). De extra trekkerbeloningen en synchronisatie van de hakselaar zelf blijven open.
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
   om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een
@@ -453,6 +474,20 @@ een geclaimde taak eruit:
   75 huizen die `python test/gevels.py` nog meldt, verspreid over het dorp; vaak zit de voordeur in het echt opzij. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
+- `Nieuw` **Huizen per straat naar het echt.** Overdracht op 30-12-2026, wens van Leendert: Codex of Wim kan verder. Het werk staat
+  in branch `claude/huistypen`, pull request 404 (concept). Neem die branch over en begin niet opnieuw.
+  Wat er is: 431 plekken langs de straten zijn met het straatbeeld vergeleken en bijna alle huistypen zijn aangepast: gevels,
+  steen, dakkapellen, ronde kappen, dakvormen, brandweerkazerne, appartementen en hallen. Ook weg: een verzonnen extra raam bij
+  377 huizen, de witte band tussen twee kleuren steen en losse bomen die bij de kroon van een straatboom horen. Wat er per
+  straat te zien is, staat in [waarnemingen.md](waarnemingen.md). De plekken staan in `test/straatplekken.json`.
+  Wat nog moet: 1. de huizen uit commit `5ddda69` nakijken, die zijn na het bouwen nog niet met het straatbeeld vergeleken;
+  2. `npm test`, `MOB=1 node test/ui.mjs`, `python test/gevels.py`, `node test/driehoeken.mjs`, `voortuin`, `boerderij`,
+  `brandweer` en `winkelruit` draaien, dat is sinds deze wijzigingen nog niet gebeurd; 3. de vier plekken van de maatlat
+  vergelijken en de driehoeken voor en na in de pull request zetten; 4. de nieuwste `main` ophalen en het dorp opnieuw bouwen.
+  Nog niet goed: de smalle dakkapellen op het rieten huis aan de Dorpsweg bij de Bantamlaan. Winkels en het blauwe houten huis
+  met zijn buren horen er niet bij. Bestanden: `bouw/tabel_straten.py`, `bouw/tabel_dorpsweg.py`, `bouw/recept.py`,
+  `bouw/recept_rij.py`, `bouw/boog.py`, `bouw/blokken.py`, `bouw/bedrijf.py`, `bouw/vormen.py`, `bouw/kapel.py`,
+  `bouw/stijl.py`, `bouw/huis.py`, `bouw/los.py`, `bouw/tuin.py`, `bouw/ding.py`.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
