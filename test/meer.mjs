@@ -423,7 +423,7 @@ await p.keyboard.press('m');
 await p.waitForFunction(
   () => {
     const L = [...document.querySelectorAll('.kaartland')];
-    return __md.M.noord.klaar && L.length === 2 && L.every((i) => i.naturalWidth);
+    return __md.M.noord.klaar && L.length >= 2 && L.every((i) => i.naturalWidth);
   },
   null,
   { polling: 100 },

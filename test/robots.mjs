@@ -141,7 +141,8 @@ function kamer({ zaad = 7, geld = 1240, aantal = 2, opslag = null, V = null, vri
       const soort = r.soort,
         q = was.get(r.id);
       if (!r.los && soort !== 'weg') {
-        tel[M.vast(r.x, r.z) ? 'in' : 'uit']++;
+        // buiten het dorp weet deze proef niet wat er staat
+        if (!M.buitenRand(r.x, r.z)) tel[M.vast(r.x, r.z) ? 'in' : 'uit']++;
         tel.soort[soort] = (tel.soort[soort] || 0) + 1 / 30;
         assert.ok(r.v <= GANG[soort].hard * 1.15, `${soort} rijdt ${r.v} m/s`);
         if (q && !q.los && Math.hypot(r.x - q.x, r.z - q.z) > Math.max(r.v, q.v) / 30 + 0.6) sprong++;

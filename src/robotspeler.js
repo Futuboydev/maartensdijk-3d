@@ -379,6 +379,7 @@ export class Robotspeler {
         }
       } else this.voorRood = false;
       volg(this, kop, dt, Math.max(0.6, q.v), met.trek, met.rem);
+      if (kop?.rood) this.wacht = 0; // voor de trein heeft hij alle tijd
       if (this.wacht > 3 && kop && !kop.rood && !doel) {
         // eromheen, aan de kant met de meeste ruimte
         const r = route.rand[klem(Math.round(kop.s / route.d), 0, route.n - 1)],
