@@ -633,7 +633,10 @@ opzoeken, dan bouwen.
 
 - `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
   Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
-- `Nieuw` **Balen inleveren bij elke boerderij.** Elke boerderij krijgt een herkenbare plek waar je balen aflevert.
+- `Aan het werk` (Claude voor Wim, branch `claude/balen-boerderijen`, sinds 31-12-2026) **Balen inleveren bij elke boerderij.** Elke
+  boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
+  schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
+  `test/baalplek.mjs`, en een paar regels in `src/balen.js`, `src/balenklus.js` en `src/progressie.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/voeren`, sinds 30-12-2026) **Koeien voeren met een mengwagen.** Laad maïs en gras
   uit de kuil, meng het en rijd voer voor het voerhek. Komt op het vrije oostelijke deel van het erf, met eigen kuilen en een
   voerhek buiten; de maïskuil van de hakselaar, de giertank en de grote stal blijven ongemoeid. Bestanden: `bouw/mengwagen.py`,
@@ -649,7 +652,10 @@ opzoeken, dan bouwen.
   buurt en betaald krijgen per klus: maaien, harken, persen, ploegen, zaaien, bemesten en voeren. De machines en hun klussen
   zelf veranderen niet. Bestanden: `src/loonwerk.js`, `src/loonklus.js`, `test/loonwerk.mjs`, en een paar regels in
   `src/app.js`, `src/progressie.js` en `public/stijl.css`.
-- `Nieuw` **Rijden met een Claas Xerion.** Een grote trekker met vier even grote wielen en vierwielbesturing.
+- `Aan het werk` (Claude voor Wim, branch `claude/vierwieler`, sinds 31-12-2026) **Rijden met een Claas Xerion.** Een grote trekker
+  met vier even grote wielen en vierwielbesturing. Zonder merk en logo, zoals AGENTS.md vraagt. Je speelt hem vrij met loonwerk.
+  Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`, en een paar regels in `src/boer.js`,
+  `src/auto.js`, `src/trekkerkeuze.js` en `src/progressie.js`.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
