@@ -74,7 +74,7 @@ een geclaimde taak eruit:
   wereld waren verborgen en werden toch elk beeld doorgerekend, en de automatische kwaliteit bleef hangen op een te zware stand of
   probeerde die steeds opnieuw. Allebei opgelost in `src/snoei.js` en `src/soepel.js`. Test: `test/soepel.mjs`. Nog niet gemeten op
   een echte telefoon, zie Snelheid meten op een oudere laptop en een telefoon.
-- `Aan het werk` (Claude, branch `claude/besturing`, sinds 30-12-2026) **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
+- `Nieuw` **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
   (30-12-2026). Je botst nu te snel, op de computer en op de telefoon. Rustiger sturen, hulp om op de weg te blijven en afremmen
   voor wat er staat. Een botsing geeft schade aan je voertuig en aan wat je raakt: palen, borden, hekken en geparkeerde auto's.
   Bestanden: `src/auto.js`, `src/boer.js`, `src/tempo.js`, `src/rit.js`, `src/raceauto.js`, `src/voertuig.js`, `src/dingen.js` en
@@ -83,12 +83,12 @@ een geclaimde taak eruit:
   Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
   bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij de taak over de productieslagerij. Bestanden: `src/wegmodellen.js`,
   `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
-- `Aan het werk` (Claude, branch `claude/branden`, sinds 30-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
+- `Nieuw` **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
   ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene en zwaailicht naar de brand en blust hem.
 - `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
   zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
-- `Nieuw` **Giertank met zodenbemester bij de boerderij.** Wens van Wim
+- `Aan het werk` (Claude, branch `claude/giertank-af`, sinds 30-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim
   (issue #369), door Leendert gevraagd op 30-12-2026. Hang de tank achter de trekker, vul hem bij de mestsilo met een zuigslang en breng
   de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
   balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
@@ -154,7 +154,7 @@ een geclaimde taak eruit:
   in, doe de ambtsketen om en trek aan de bel. Dan trouw jij een bruidspaar: ja-woord, ringen, hamer en akte. Soms rolt er een ring
   weg. De inrichting en de mensen zijn verzonnen; het geluid is nog niet beluisterd (Claude). Bestanden: `src/raadhuis*.js`,
   `test/raadhuis.mjs`.
-- `Nieuw` **De grote stal waar je met de trekker doorheen rijdt.** Deel
+- `Aan het werk` (Claude, branch `claude/grote-stal-af`, sinds 30-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
   van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
   koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
   andere kant uit, en balen die je er kiept blijven liggen. De inrichting is verzonnen. De missies horen bij de taak van Codex en
@@ -666,7 +666,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/gave-gevels`, sinds 30-12-2026) **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
+- `Nieuw` **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
   En op damwand, golfplaat, beton en dakpannen zie je dichtbij dunne gekleurde lijntjes waar het plaatje van het materiaal opnieuw
   begint. Bestanden: `src/seizoen.js`, `src/laad.js`, `src/motor.js`.
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
