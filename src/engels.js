@@ -199,7 +199,7 @@ export const EN = {
     'The field is finished. Drive away and new maize will be standing here later.',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
   'De hakselaar rijdt terug naar zijn baan.': 'The harvester is driving back to its row.',
-  'In een kamer kun je nog niet wisselen.': 'You cannot switch yet while playing in a room.',
+  '{0} rijdt de hakselaar al.': '{0} is already driving the harvester.',
   'Jij rijdt de hakselaar. Rijd de maïs in, je collega rijdt met de kipper naast je.':
     'You are driving the harvester. Drive into the maize, your colleague drives the trailer alongside.',
   'Jij rijdt de kipper. Je collega neemt de hakselaar over.':

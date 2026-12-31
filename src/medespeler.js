@@ -92,7 +92,7 @@ export class Medespeler {
   /** sprong = hij stond net ergens anders */
   stand(s, dt, sprong = false) {
     const soort = SOORTEN[s[0]],
-      v = soort === 'weg' ? null : this.vorm(soort);
+      v = soort === 'weg' || soort === 'hakselaar' ? null : this.vorm(soort);
     [this.x, this.y, this.z, this.kijk] = [s[2], s[3], s[4], s[5]];
     this.vaart = s[8];
     this.soort = soort;
