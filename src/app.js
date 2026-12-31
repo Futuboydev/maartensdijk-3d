@@ -1634,7 +1634,7 @@ document.querySelectorAll('dialog').forEach((d) =>
 );
 // De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
 $('#plekken').onmousedown = (e) => e.preventDefault();
-const WB = new Makers(openVenster);
+const MB = new Makers(openVenster);
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
 const menu = spelmenu({ bewaar, rustig, openVenster, ververs: () => winkel?.ververs() });
 $('#k_fiets').onclick = () => fiets(!S.fiets);
@@ -3439,7 +3439,7 @@ async function robotsAan() {
     );
     window.__md = {
       dorp,
-      WB,
+      MB,
       get KD() {
         return KD;
       },
