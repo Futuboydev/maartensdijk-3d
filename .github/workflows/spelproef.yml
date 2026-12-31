@@ -1,0 +1,146 @@
+name: Spelproef 31 december deel 2
+# Alleen op deze afzonderlijke proeftak. Deze taak gaat niet mee naar main.
+on:
+  push:
+    branches: ['codex/spelproef-31dec-2']
+permissions:
+  contents: read
+jobs:
+  groep1:
+    name: Dorpsleven
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/dorpsleven.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/dorpsleven.mjs
+  groep2:
+    name: Startsein op de computer
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node test/samenrace.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node test/samenrace.mjs
+  groep3:
+    name: Startsein op telefoon
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: MOB=1 node test/samenrace.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: MOB=1 node test/samenrace.mjs
+  groep4:
+    name: Werkplaats op de computer
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: DEV_WACHT=300000 node dev/dorp.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: |
+          node dev/start.mjs &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          sleep 3
+          DEV_WACHT=300000 node dev/dorp.mjs
+  groep5:
+    name: Werkplaats op telefoon
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: node dev/oogstbediening.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: |
+          node dev/start.mjs &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          sleep 3
+          node dev/oogstbediening.mjs
+      - name: node dev/controle.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: node dev/controle.mjs
