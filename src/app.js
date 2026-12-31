@@ -54,6 +54,8 @@ import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
 import { Bezorgklus } from './bezorgklus.js';
 import { Taxiklus } from './taxiklus.js';
+import { Rondklus } from './rondklus.js';
+import { Verteller } from './verteller.js';
 import { Bosklus } from './bosklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
@@ -123,6 +125,7 @@ let M,
   ZK, // bosbranden blussen met de waterzak onder de Chinook
   BZ, // pakjes bezorgen, te voet
   TX, // taxiritten met je eigen auto
+  RV, // betaalde rondvluchten met je eigen helikopter
   LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
@@ -1560,8 +1563,9 @@ const K = new GroteKaart({
     ...(ZK?.stippen() || []),
     ...(BZ?.stippen() || []),
     ...(TX?.stippen() || []),
+    ...(RV?.stippen() || []),
   ],
-  route: () => TX?.lijn,
+  route: () => TX?.lijn || RV?.lijn,
   speler: () => S,
   begonnen: () => staat !== 'begin',
   open: openVenster,
@@ -2323,6 +2327,7 @@ function mini() {
   ZK?.mini(mk, plekje);
   BZ?.mini(mk, plekje);
   TX?.mini(mk, plekje);
+  RV?.mini(mk, plekje);
   if (SM?.aan)
     for (const p of SM.spelers.slice(1)) {
       if (p.x === undefined || p.soort === 'weg') continue;
@@ -2519,6 +2524,7 @@ function lus(nu) {
   ZK?.tik(dt);
   BZ?.tik(dt);
   TX?.tik(dt);
+  RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   keerOm();
   ringBij(dt);
@@ -3063,6 +3069,20 @@ async function robotsAan() {
         return geld;
       },
     });
+    RV = new Rondklus(M, S, G, {
+      melding,
+      gevolgd: () => MI?.volgt === 'rondvlucht' && staat === 'lopen',
+      heli: () => (R.v?.soort === 'heli' ? R.v : null),
+      instappen: () => stapIn('heli'),
+      stand: () => bewaar.lees('rondvlucht', 0),
+      bewaar: (n) => bewaar.zet('rondvlucht', n),
+      betaal(euro) {
+        const geld = PR?.taxi(euro);
+        winkel?.ververs();
+        return geld;
+      },
+      verteller: new Verteller($('#verteller'), { bewaar, geluid: () => G.aan, zacht: (aan) => G.zacht(aan) }),
+    });
     const werk = new Missiewerk({
       M,
       R,
@@ -3092,6 +3112,7 @@ async function robotsAan() {
       ZK: () => ZK,
       BZ: () => BZ,
       TX: () => TX,
+      RV: () => RV,
       wagenbouw,
       bakker,
     });
@@ -3199,6 +3220,7 @@ async function robotsAan() {
       PAD.tril(k);
       if (!om && v === R.v) SD.S.klap(v, k);
       if (!om && v === R.v) TX?.klap(k);
+      if (!om && v === R.v) RV?.klap(k);
     };
     R.opSchakel = () => G.schakel();
     R.opAuto = (a) => {
@@ -3384,6 +3406,9 @@ async function robotsAan() {
       },
       get BA() {
         return bakker();
+      },
+      get RV() {
+        return RV;
       },
       get TX() {
         return TX;

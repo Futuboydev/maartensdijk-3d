@@ -2163,6 +2163,72 @@ body:has(
   box-shadow: 0 8px 26px #0c1f2e4d;
   line-height: 1.42;
 }
+/* wat de gids vertelt tijdens een betaalde rondvlucht */
+#verteller {
+  position: fixed;
+  left: var(--rand);
+  top: calc(var(--rij2) + 54px);
+  width: min(340px, calc(100vw - 2 * var(--rand)));
+  background: var(--plaat);
+  border-radius: 10px;
+  padding: 12px 16px 13px;
+  box-shadow: 0 8px 26px #0c1f2e4d;
+  line-height: 1.4;
+}
+#verteller h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+#verteller .bron {
+  font-size: 13.5px;
+  color: var(--grijs);
+  margin-top: 6px;
+}
+#verteller .bron a {
+  color: var(--bord);
+}
+#verteller .rij {
+  margin-top: 10px;
+}
+#verteller .rij[hidden],
+.verteld #rijhulp {
+  display: none;
+}
+#verteller .kaal {
+  background: #e0e6e9;
+  color: var(--inkt);
+  padding: 9px 13px 7px;
+  font-size: 15px;
+}
+#verteller .kaal[aria-pressed='true'] {
+  background: var(--bord);
+  color: var(--wit);
+}
+@media (max-width: 760px), (max-height: 560px) {
+  #verteller {
+    padding: 9px 13px 10px;
+    font-size: 14.5px;
+    line-height: 1.34;
+  }
+  #verteller h2 {
+    font-size: 17px;
+  }
+}
+/* staand: onder de missiekaart */
+@media (max-width: 760px) and (orientation: portrait) {
+  #verteller {
+    top: calc(var(--rij2) + 132px);
+  }
+}
+@media (max-height: 560px) {
+  #verteller {
+    top: calc(max(16px, env(safe-area-inset-top)) + 48px);
+    width: min(290px, 38vw);
+  }
+  .verteld #straat {
+    display: none;
+  }
+}
 #gids .nr {
   background: var(--bord);
   color: var(--wit);
@@ -2490,6 +2556,7 @@ body:has(
     #helm,
     #rijhulp,
     #gids,
+    #verteller,
     #duim,
     #schop,
     #pass,
@@ -2514,6 +2581,7 @@ body:has(
     #helm,
     #rijhulp,
     #gids,
+    #verteller,
     #d_flare,
     #d_laag,
     #d_spring,

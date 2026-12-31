@@ -1,5 +1,6 @@
 // Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
+import { loon as vluchtloon, TOCHTEN } from './rondvlucht.js';
 import { KORT, loon } from './taxi.js';
 import { BAAL, BAKKER, BOSBRAND, BRAND, EERSTE, MISSIES, PAKJE, RACE, STER, VOERTUIGEN, WAGEN } from './progressie.js';
 import { bedrag } from './saldobalk.js';
@@ -8,6 +9,8 @@ import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
 import { t, bijTaal } from './taal.js';
 
 const teken = {
+  rondvlucht:
+    '<path d="M4 4h16M12 4v4M6 13a6 5 0 0 1 12 0v2a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3zM12 8v5h6M7 21h10M9 18v3M15 18v3"/>',
   taxi: '<path d="M4 17v-4l2-5h12l2 5v4zM4 13h16M9 8V5h6v3"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
   bezorger: '<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9M8 6l8 4"/>',
   lopen: '<circle cx="13" cy="4" r="2"/><path d="M8 21l3-7-1-5 4 1 3 3M10 9l-3 3M11 14l4 3v4"/>',
@@ -207,6 +210,17 @@ const LIJST = [
     naam: () => t('Vlieg door de ringen'),
     loon: () => t('{0} per ster', bedrag(STER)),
     uitleg: () => t('Met je eigen F-35. Elk nieuw level geeft {0} extra.', bedrag(EERSTE)),
+  },
+  {
+    id: 'rondvlucht',
+    groep: 2,
+    nodig: 'heli',
+    naam: () => t('Rondvluchten'),
+    loon: () => {
+      const L = TOCHTEN.map((q) => vluchtloon(q, 0).rit);
+      return t('{0} – {1} per vlucht', bedrag(Math.min(...L)), bedrag(Math.max(...L)));
+    },
+    uitleg: () => t('Laat twee mensen het dorp zien vanuit je eigen helikopter. Rustig vliegen geeft fooi.'),
   },
   {
     id: 'trein',
