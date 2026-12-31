@@ -168,6 +168,8 @@ function kamer({ zaad = 7, geld = 1240, aantal = 2, opslag = null, V = null, vri
   }
   assert.ok(k.chat.length > 4 && k.chat.length < 120, k.chat.length + ' berichten in een half uur');
   // wat ze hebben, hebben ze de volgende keer nog
+  // wie net een pand kocht, int zijn eerste huur anders pas na het herladen
+  for (const r of k.RO.R) r.PR.huurinkomsten();
   const rijk = k.RO.R.map((r) => r.vermogen),
     later = kamer({ aantal: 3, opslag: k.opslag });
   later.speel(0.1);
