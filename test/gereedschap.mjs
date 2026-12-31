@@ -36,6 +36,7 @@ export async function server(map = path.join(WORTEL, 'public')) {
     ? {
         '/app.js': await maak('src/app.js'),
         '/test.js': await maak('test/test.js'),
+        '/data/makers.json': '{"makers":[]}', // de ranglijst ontstaat pas bij het publiceren
         '/test.html': fs.readFileSync(path.join(WORTEL, 'test', 'test.html')),
       }
     : {};

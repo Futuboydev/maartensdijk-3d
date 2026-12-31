@@ -183,7 +183,7 @@ try {
     __md.R.klaar();
     stap(3);
   });
-  await klik('#k_motorfiets');
+  await klik('#k_shop');
   await klik('[data-voertuig=motorfiets]');
   await klik('#shopja');
   await klik('#shop .dicht');
