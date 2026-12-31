@@ -36,6 +36,7 @@ const teken = {
   bakker: '<path d="M4 11c-2-1-2-5 2-5h12c4 0 4 4 2 5v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 6l2 4M13 6l2 4"/>',
   wagen:
     '<path d="M14.500 6.500a4 4 0 0 1 5-5L17 4l.5 2.500L20 7l2.500-2.500a4 4 0 0 1-5 5L9 18a2.100 2.100 0 0 1-3-3zM2 21h20"/>',
+  kerk: '<path d="M12 2v5M10 4h4M8 21V11l4-4 4 4v10M8 14l-5 3v4h18v-4l-5-3M11 21v-4h2v4"/>',
   werk: '<path d="M4 15c3 3 9 3 12-1s4-6 4-9M4 15c-1-1-1-3 1-3 6 0 8-3 9-6 1-2 4-3 6-1"/>',
   vracht:
     '<circle cx="7" cy="18" r="2.200"/><circle cx="17.500" cy="18" r="2.200"/><path d="M4.800 18H2V5h12.500v13H9.200M14.500 9H18l3.500 4v5h-1.800"/>',
@@ -113,6 +114,13 @@ const LIJST = [
     loon: () => t('{0} per ster', bedrag(BRAND)),
     uitleg: () =>
       t('Rijd met sirene en zwaailicht naar de brand en blus hem met de slang. Hoe sneller, hoe meer sterren.'),
+  },
+  {
+    id: 'kerk',
+    groep: 0,
+    naam: () => t('Zondag naar de kerk'),
+    loon: () => t('elke zondag'),
+    uitleg: () => t('Elke zevende dag is er een dienst in de Dorpskerk, met een dominee, het orgel en een collecte.'),
   },
   {
     id: 'loonwerk',

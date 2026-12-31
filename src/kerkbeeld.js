@@ -283,15 +283,19 @@ export class KerkBeeld {
     this.driehoeken = v.I.length / 3;
     this.oog = new T.Vector3();
     const [a, b] = DEUR.u;
+    /** het licht van de zaal, ook voor de mensen in kerkgangers.js */
+    this.eigen = {
+      uRaam: { value: plek },
+      uKant: { value: kant },
+      uLamp: { value: lampen.map((q) => new T.Vector3(...q)) },
+      uOogK: { value: this.oog },
+    };
     const m = new T.RawShaderMaterial({
       glslVersion: T.GLSL3,
       side: T.DoubleSide,
       uniforms: {
         ...M.U,
-        uRaam: { value: plek },
-        uKant: { value: kant },
-        uLamp: { value: lampen.map((q) => new T.Vector3(...q)) },
-        uOogK: { value: this.oog },
+        ...this.eigen,
       },
       vertexShader:
         KOP +

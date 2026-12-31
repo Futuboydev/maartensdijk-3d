@@ -286,9 +286,9 @@ a.kaal {
   font-size: 16px;
   line-height: 1.1;
 }
-/* op een telefoon rechtop komt een tweede rij saldo's naast de knop Uitstappen */
+/* op een telefoon rechtop komt een tweede rij saldo's naast de knoppen Camera en Uitstappen */
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
-  body:has(#k_uit:not([hidden])) #saldi {
+  body:has(#k_camera) #saldi {
     max-width: calc(100vw - var(--rand) - 108px);
   }
 }
@@ -1021,8 +1021,12 @@ a.kaal {
     top: calc(max(16px, env(safe-area-inset-top)) + 58px);
   }
 }
+/* binnen kijk je altijd door je eigen ogen */
+.kerk #k_camera {
+  display: none;
+}
 /* wedstrijd: stand en tijd bovenaan, de rest van de knoppen gaat weg */
-.wedstrijd :is(#straat, #boven, #k_alles, #k_uit, #missie, #mini, #gids, #meter) {
+.wedstrijd :is(#straat, #boven, #k_alles, #k_uit, #k_camera, #missie, #mini, #gids, #meter) {
   display: none !important;
 }
 @media (pointer: coarse) {
@@ -1156,7 +1160,7 @@ a.kaal {
   display: none;
 }
 /* ringenspel en race: de stand bovenaan, en de vensters om te kiezen en voor de uitslag */
-:is(.ringspel, .racet) :is(#straat, #boven, #k_alles, #k_uit, #missie, #gids, #d_kar, #d_vorm) {
+:is(.ringspel, .racet) :is(#straat, #boven, #k_alles, #k_uit, #k_camera, #missie, #gids, #d_kar, #d_vorm) {
   display: none !important;
 }
 :is(#ringstand, #racestand, #treinstand, #reisstand) {
@@ -1752,6 +1756,7 @@ body:has(
 #k_grap,
 #k_trein,
 #k_reis,
+#k_dienst,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -1783,7 +1788,8 @@ body:has(
 #k_grap kbd,
 #k_trein kbd,
 #k_reis kbd,
-#k_orgel kbd {
+#k_orgel kbd,
+#k_dienst kbd {
   font: inherit;
   opacity: 0.75;
   margin-left: 6px;
@@ -1900,6 +1906,7 @@ body:has(
 @media (pointer: coarse) {
   :is(
       #k_orgel,
+      #k_dienst,
       #k_koffie,
       #k_schuur,
       #k_stal,
@@ -2017,6 +2024,61 @@ body:has(
     display: none;
   }
 }
+/* de collectezak hangt onderin voor je, dus dit staat boven: eerst het bedrag, dan kiezen */
+#collecte {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--rij2) + 4px);
+  translate: -50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 12px;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--rand));
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--plaat);
+  box-shadow: 0 8px 26px #0c1f2e4d;
+}
+#collecte[hidden] {
+  display: none;
+}
+#collecte output {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 18px;
+}
+#collecte button {
+  min-height: 44px;
+  font-size: 17px;
+  padding: 10px 16px 8px;
+}
+#collecte .geef {
+  border-radius: 8px;
+  font-weight: 700;
+  background: var(--bord);
+  color: var(--wit);
+}
+#collecte .niets {
+  background: #e0e6e9;
+  color: var(--inkt);
+}
+#collecte kbd {
+  font: inherit;
+  opacity: 0.75;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #collecte {
+    top: calc(var(--rij2) + 18px);
+  }
+}
+@media (pointer: coarse) {
+  #collecte kbd {
+    display: none;
+  }
+}
 /* op een smal scherm onder de knoppen */
 @media (max-width: 720px) {
   #tafelstand {
@@ -2072,6 +2134,7 @@ body:has(
 :is(
   #orgel,
   #k_orgel,
+  #k_dienst,
   #k_koffie,
   #k_schuur,
   #k_stal,
@@ -2550,6 +2613,7 @@ body:has(
     #boven,
     #k_alles,
     #k_uit,
+    #k_camera,
     #missie,
     #mini,
     #meter,
@@ -2575,6 +2639,7 @@ body:has(
     #boven,
     #k_alles,
     #k_uit,
+    #k_camera,
     #missie,
     #mini,
     #meter,
@@ -3182,6 +3247,32 @@ fieldset input:focus-visible + span {
   outline: 3px solid var(--rood);
   outline-offset: 2px;
 }
+#kleed > div {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#kleed > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#kleed b {
+  flex: 0 0 84px;
+  font-weight: 550;
+}
+#kleed .staal {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--lijn);
+}
+#kleed input:checked + .staal {
+  border-color: var(--wit);
+  box-shadow: 0 0 0 3px var(--bord);
+}
 #meting {
   flex-basis: 100%;
   font-size: 14.5px;
@@ -3310,7 +3401,7 @@ summary {
 }
 /* telefoon, tablet en smalle vensters: een knop, en daarachter klapt alles uit */
 @media (max-width: 999px), (pointer: coarse) {
-  :is(#k_alles, #k_uit) {
+  :is(#k_alles, #k_uit, #k_camera) {
     position: fixed;
     top: var(--top);
     right: max(14px, env(safe-area-inset-right));
@@ -3333,7 +3424,25 @@ summary {
   #k_uit[hidden] {
     display: none;
   }
-  :is(#k_alles, #k_uit) svg {
+  #k_camera {
+    top: calc(var(--top) + 116px);
+    background: var(--plaat);
+    color: var(--bord);
+  }
+  #k_uit[hidden] + #k_camera {
+    top: calc(var(--top) + 58px);
+  }
+  /* liggend in de auto staat de handrem al onder Uitstappen, dus dan ernaast */
+  @media (max-height: 480px) {
+    .pedaal #k_camera {
+      top: calc(var(--top) + 58px);
+      right: calc(max(14px, env(safe-area-inset-right)) + 82px);
+    }
+  }
+  #spel:has(#boven.open) #k_camera {
+    visibility: hidden;
+  }
+  :is(#k_alles, #k_uit, #k_camera) svg {
     width: 24px;
     height: 24px;
     fill: none;
@@ -3342,7 +3451,7 @@ summary {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  :is(#k_alles, #k_uit) b {
+  :is(#k_alles, #k_uit, #k_camera) b {
     font-size: 12.5px;
     font-weight: 650;
     line-height: 1.1;

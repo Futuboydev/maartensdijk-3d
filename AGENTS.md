@@ -50,6 +50,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `app.js`                       | Startscherm, kaart, toetsen en straatnamen                                                                         |
 | `spelmenu.js`, `beeldkeuze.js` | Instellingen, bediening, link naar een plek en de automatische beeldkwaliteit                                      |
 | `speler.js`                    | Lopen, fietsen, botsen, toetsen, muis en aanraken                                                                  |
+| `jezelf.js`, `kleedscherm.js`  | Jezelf te voet van achteren zien, met de camera die uit gebouwen blijft, en het vak Jezelf in het menu             |
 | `eigenfiets.js`                | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter                                  |
 | `terrein.js`                   | Botsingskaart, grondsoorten, straatnamen, landgrenzen, schoolplein en hoogtes; zonder beeld                        |
 | `motor.js`                     | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`)                            |
@@ -74,6 +75,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `weidevee.js`                  | Koeien en schapen in de weilanden buiten het dorp: waar de kuddes staan, het kuieren en het beeld                  |
 | `kaart.js`                     | De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan                                                   |
 | `kaartland.js`                 | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
+| `zendmast.js`                  | De zendmast van Lopik aan de horizon, in de winter met de lampen van de kerstboom; verkleind dichterbij gezet      |
 | `bakens.js`, `vorm.js`         | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
 | `torenklok.js`                 | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
 | `torenklim.js`                 | De toren van de Dorpskerk op: trap, uurwerk, klok, omloop en wat je ziet liggen; geen beeld                        |
@@ -157,6 +159,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `spelers.js`                   | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling                                 |
 | `kerk.js`                      | De Dorpskerk van binnen: waar je loopt, waar je tegenaan stoot, en de deur                                         |
 | `kerkbeeld.js`                 | Muren, gewelf, banken en orgel in beeld, met eigen licht (`Motor.zaal`)                                            |
+| `zondag.js`                    | De week in het spel, het verloop van de kerkdienst en waar de collectezak is; geen beeld of geld                   |
+| `kerkgangers.js`               | De gemeente met hoedjes, de dominee en de collectant in beeld                                                      |
+| `kerkdienst.js`                | De dienst op zondag: gaan zitten, de tien geboden, het orgel, de collecte en de knoppen                            |
 | `orgel.js`                     | Toetsen, registers en wijsjes van het orgel; weet niets van beeld of geluid                                        |
 | `orgelscherm.js`               | Het klavier in beeld, met registers, voorspelen en meespelen                                                       |
 | `koffie.js`                    | Op de koffie: het verloop, de gastheer en de meubels; weet niets van beeld of geluid                               |
@@ -554,6 +559,8 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/schade.mjs` rijdt met en zonder rijhulp, en botst tegen een bord, een lantaarn, een auto en een schutting. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
+- `node test/kerkdienst.mjs` telt de week, gaat op zondag in de Dorpskerk zitten, hoort de tien geboden en geeft een keer in de
+  collecte. `BEELD=0` is zonder beelden, `MOB=1` als telefoon, met `SMAL=1` staand. Beelden in `werk/kerkdienst_*.jpg`.
 - `node test/crash.mjs` kijkt wanneer een voertuig total loss is en wat je dan kwijt bent, en vliegt met de helikopter tegen een
   gevel. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` komen er beelden in `werk/crash_*.jpg`.
 - `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt
@@ -561,6 +568,8 @@ Een huis aanpassen gaat zo:
   `werk/reparatie_*.jpg`.
 - `node test/wegmodellen.mjs` rijdt met de motorfiets en de vrachtwagen en kijkt of model, wielen en rijder kloppen. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/weg_*.jpg`.
+- `node test/jezelf.mjs` loopt met de camera achter je: draai je mee, blijft de camera uit de huizen en blijven je kleren
+  bewaard? Beelden in `werk/jezelf_*.jpg`. `MOB=1` voor de telefoon.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
@@ -595,6 +604,7 @@ Een huis aanpassen gaat zo:
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
 - `node test/rondvlucht.mjs` (ook met `MOB=1`) vliegt een hele betaalde rondvlucht: landen op het veld, instappen door twee deuren, langs elke plek met verhaal, uitstappen en betalen. Kijkt ook of er op elk veld plek is, of te hoog vliegen niet telt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
+- `node test/zendmast.mjs` (ook met `MOB=1`) kijkt of de zendmast van Lopik op de goede plek staat, even groot is als in het echt en te zien is vanaf open land, de kerktoren en uit de lucht, en of hij alleen in de winter een kerstboom is.
 - `node test/taxi.mjs` (ook met `MOB=1`) doet een hele taxirit: de klant op de stoep, instappen, meerijden, uitstappen en betalen. Kijkt of niemand ergens heen springt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
   vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.
@@ -759,7 +769,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen (van de spoorlijn waar je het dichtst bij bent, zie `hier` in `leven.js`), 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker of de voorlader erop. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute en jezelf te voet, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker of de voorlader erop. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - In de grote stal rijd en loop je onder een dak. Vraag `dakhoogte(x, z, y)` daarom met je eigen hoogte erbij als je daar kunt
   komen, anders zit je ineens op het dak. In een shader zegt `overdekt(p, hoogte)` of een plek onder dat dak ligt.

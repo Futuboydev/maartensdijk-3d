@@ -88,12 +88,12 @@ export class Mensen {
     }
   }
   /**
-   * Zet een persoon neer. l, r = plek, h = richting (0 = verder de zaal in), zit 0..1, stap = fase van het lopen, loopt 0..1,
+   * Zet een persoon neer. l, r = plek, y = hoogte van de vloer, h = richting (0 = verder de zaal in), zit 0..1, stap = fase van het lopen, loopt 0..1,
    * draai en knik = hoofd, buig = voorover. hand = [links, rechts], elk [punt in de zaal, hoeveel 0..1] of niets.
    */
-  zet(i, { l, r, h, zit = 0, stap = 0, loopt = 0, draai = 0, knik = 0, buig = 0, hand = [] }) {
+  zet(i, { l, r, y = 0, h, zit = 0, stap = 0, loopt = 0, draai = 0, knik = 0, buig = 0, hand = [] }) {
     const { lijf, romp, hoofd, been, arm, d, model } = this;
-    lijf.position.set(l, -(model.heup[2] - 0.57) * zit + 0.018 * loopt * Math.abs(Math.sin(stap)), r);
+    lijf.position.set(l, y - (model.heup[2] - 0.57) * zit + 0.018 * loopt * Math.abs(Math.sin(stap)), r);
     lijf.rotation.y = -h - Math.PI / 2;
     romp.rotation.x = -0.02 - buig;
     hoofd.rotation.set(-knik, klem(draai, -1.05, 1.05), 0, 'YXZ');
