@@ -1,6 +1,6 @@
 // Zelf rijden met de hakselaar: hij rijdt en botst als de auto, met eigen getallen, en stuurt met de achterwielen. Het model en
 // alles wat eraan beweegt blijft van hakselaar.js; hier staat alleen het rijden. Rijd jij niet, dan loopt dit gewoon mee.
-import { Auto } from './auto.js';
+import { Auto, omtrek } from './auto.js';
 
 const WERK = 3.4, // met de bek omlaag; in het land houdt hij daar ruim 2 m/s van over
   BASIS = 3.05,
@@ -34,6 +34,9 @@ const WERK = 3.4, // met de bek omlaag; in het land houdt hij daar ruim 2 m/s va
     ],
   };
 
+// met de smalle grasbek komt hij door een nauwer gat
+const SMAL = WAT.hoeken.map(([a, b]) => (Math.abs(a) > 2 ? [Math.sign(a) * 1.8, Math.max(b, -2.95)] : [a, b]));
+
 export class Oogster extends Auto {
   constructor(M, H) {
     super(M, H.model, WAT);
@@ -52,6 +55,9 @@ export class Oogster extends Auto {
     this.wil = true; // de bek omlaag en alles aan
     this.stop = false; // staat er maïs voor de bek die er nu niet in kan?
     this.volg();
+  }
+  zetBek(gras) {
+    this.omtrek = omtrek(gras ? SMAL : WAT.hoeken);
   }
   bouw() {}
   toon(a) {

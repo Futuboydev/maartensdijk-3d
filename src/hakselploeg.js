@@ -77,7 +77,7 @@ export class Hakselploeg {
     this.ikBaas = baas === this.SM.id;
     const p = X.wie.get(baas);
     mais.leider = this.ikBaas ? null : { q: p?.volger.op(nu) || null, vlag: p?.d.f || 0, bak: this.bak(p?.d.b ?? -1) };
-    W.krijg(X.neem());
+    W.krijg(X.neem(), X.soort);
     // rijdt er iemand anders met een kipper, dan gaat je personeelslid opzij
     mais.opzij = hulpje.wijk = GK.zelf && this.kippers.some((K) => K.mee && Math.hypot(K.x - H.x, K.z - H.z) < VER);
     this.trekkers(dt, nu);
