@@ -114,6 +114,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gastwerktuig.js`           | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                 |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
 | `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
+| `rijhulp.js`                | Hulp bij het rijden: rustiger sturen, op de weg blijven en remmen voor wat er staat; weet niets van beeld          |
+| `schade.js`                 | Schade na een botsing: palen, borden en hekken om, deuken en repareren; weet niets van beeld                       |
+| `schadebeeld.js`            | Vallende palen, planken, deuken en rook in beeld                                                                   |
 | `temposcherm.js`            | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
 | `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                                 |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen                                        |
@@ -467,6 +470,8 @@ Een huis aanpassen gaat zo:
 - `node test/winkel.mjs` loopt op de computer en telefoon de eerste missie, koopt de fiets en stapt na herladen op.
 - `node test/tempo.mjs` rijdt met de snelheidsregeling: optrekken, stoppen, duwtjes, parkeren en krappe straten. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
+- `node test/schade.mjs` rijdt met en zonder rijhulp, en botst tegen een bord, een lantaarn, een auto en een schutting. `BEELD=0`
+  rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.

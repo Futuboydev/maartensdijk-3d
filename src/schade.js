@@ -81,7 +81,7 @@ export class Schade {
         opzij = dx * c - dz * s,
         voor = -(dx * s + dz * c) * Math.sign(v.v);
       if (Math.abs(opzij) > hb + 0.14 || voor < 0 || voor > hl + stap) continue;
-      if (Math.abs((v.h || 0) - 0) > 2) continue; // op het viaduct rijd je eroverheen
+      if (Math.abs(v.h || 0) > 2) continue; // op het viaduct rijd je eroverheen
       this.gaatOm(q, v, opzij, Math.sign(v.v));
       v.v *= 1 - w[1];
     }
@@ -106,7 +106,7 @@ export class Schade {
     v.opStoot?.(k, true);
   }
   /** maakt de botsingskaart hier leeg; geeft wat er stond */
-  vrij(x, z, straal) {
+  vrij(x, z, straal, langs) {
     const { bots, I } = this.M.terrein,
       [x0, y0, w, h, r] = I.h,
       rij = Math.ceil(w / 8),
@@ -117,7 +117,10 @@ export class Schade {
     for (let j = j0 - n; j <= j0 + n; j++)
       for (let i = i0 - n; i <= i0 + n; i++) {
         if (i < 0 || j < 0 || i >= w || j >= h) continue;
-        if (Math.hypot((i + 0.5) * r + x0 - x, (j + 0.5) * r + y0 + z) > straal) continue;
+        const dx = (i + 0.5) * r + x0 - x,
+          dz = -((j + 0.5) * r + y0) - z;
+        // van een hek alleen het hek zelf, niet wat er vlak naast staat
+        if (Math.hypot(dx, dz) > straal || (langs && Math.abs(dx * langs[1] - dz * langs[0]) > 0.45)) continue;
         const b = j * rij + (i >> 3),
           m = 1 << (i & 7);
         if (!(bots[b] & m)) continue;
@@ -171,10 +174,28 @@ export class Schade {
       { M } = this,
       p = M.W?.hekBij(x + dx * 0.2, z + dz * 0.2, 0.7);
     if (!p) return false;
+    // het gat komt midden voor de auto; wie er alleen langs schuurt, gaat er niet doorheen
+    const [px, pz, lx, lz, laag] = p,
+      haaks = dx * -lz + dz * lx;
+    if (Math.abs(haaks) < 0.45) return false;
+    const t = ((px - v.x) * -lz + (pz - v.z) * lx) / haaks,
+      gx = v.x + dx * t,
+      gz = v.z + dz * t;
+    if (t < 0 || t > v.voet[1] + 2) return false;
     // erachter moet het vrij zijn: een huis of een heg geeft niet mee
-    for (const d of [1.1, 1.5, 1.9]) if (M.vast(x + dx * d, z + dz * d, v.h)) return false;
-    const [gx, gz, lx, lz, laag] = p,
-      gat = { x: gx, z: gz, dx, dz, lx, lz, laag, vaart: Math.abs(this.v0), cellen: this.vrij(gx, gz, GAT), t: 0 };
+    for (const d of [1.4, 1.8, 2.2]) if (M.vast(gx + dx * d, gz + dz * d, v.h)) return false;
+    const gat = {
+      x: gx,
+      z: gz,
+      dx,
+      dz,
+      lx,
+      lz,
+      laag,
+      vaart: Math.abs(this.v0),
+      cellen: this.vrij(gx, gz, GAT, [lx, lz]),
+      t: 0,
+    };
     this.gaten.push(gat);
     if (this.gaten.length > 6) this.dicht(this.gaten.shift());
     this.op.hek?.(gat, this.gaten);

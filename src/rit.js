@@ -414,7 +414,7 @@ export class Rit {
         // een klein stukje naar achter is nog sturen, daarna rem je zo hard als je trekt
         r = klem((t.a || 0) + Math.max(0, joy - 0.2) * 1.4 + (p?.lt || 0) + (d.rem || 0), 0, 1);
       // toetsen zijn aan of uit; een klein beetje inloop maakt sturen rustig
-      i.stuur = this.draai = inloop(this.draai, x, dt);
+      i.stuur = this.draai = inloop(this.draai || 0, x, dt);
       i.gas = this.uit ? 0 : g;
       i.rem = this.uit ? 1 : r;
       i.hand = t.op || d.hand || p?.b ? 1 : 0;
@@ -423,7 +423,7 @@ export class Rit {
       if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
       i.tempo = null;
       if (v.soort === 'auto' && !this.uit) this.tempo?.stuur(i, v, dt);
-      if (!v.lucht && !this.uit && !this.wachten) this.rijhulp.stuur(i, v, dt);
+      if (!v.lucht && !this.uit && !this.wachten) this.rijhulp?.stuur(i, v, dt);
       if (v.schade) {
         // met veel schade trekt hij minder goed
         i.gas *= trek(v.schade);
