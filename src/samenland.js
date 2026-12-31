@@ -5,7 +5,7 @@ import { CEL } from './land.js';
 import { SOORTEN, keurStand } from './samen.js';
 import { MAX_MAIS } from './samenmais.js';
 
-export const WERKTUIGEN = ['maaier', 'hark', 'pers', 'kipper', 'gelekipper', 'giertank'];
+export const WERKTUIGEN = ['maaier', 'hark', 'pers', 'kipper', 'gelekipper', 'giertank', 'voorlader'];
 const MAAI = 0,
   RAAP = 1,
   VEEG = 2,

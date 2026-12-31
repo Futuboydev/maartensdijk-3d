@@ -126,7 +126,7 @@ export class Motor {
       tZV: { value: null },
       tBin: { value: null },
       uBin: { value: new T.Vector4() },
-      uBinM: { value: new T.Vector4() },
+      uBinM: { value: new T.Vector4(0, 0, 0, 0) }, // een Vector4 begint met w = 1, en dan ligt alles binnen
       uBinB: { value: new T.Vector4() },
       uBinP: { value: new T.Vector4() },
       tRand: { value: null },
