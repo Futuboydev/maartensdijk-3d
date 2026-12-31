@@ -42,6 +42,7 @@ import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
 import { Dorpswegje } from './dorpswegje.js';
+import { Dorpswegerf } from './dorpswegbeeld.js';
 import { Erfvloer } from './erfvloer.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
@@ -1176,6 +1177,7 @@ function huizenAan() {
       R.R.begin(v);
     },
   });
+  erbij(Dorpswegerf, $('#k_erf'), { werk: () => LK?.menu() });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));

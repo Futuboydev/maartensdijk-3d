@@ -22,7 +22,10 @@ export class Dorp extends Dorpsvenster {
     this.wijzers = ingangen().map(() => tekst(zoek('#ingangen'), 'span', null, 'wegwijzer'));
     bijTaal(() => {
       this.deuren = ingangen();
-      this.wijzers.forEach((b, i) => (b.textContent = t('Ingang · {0}', this.deuren[i].naam)));
+      this.wijzers.forEach(
+        (b, i) =>
+          (b.textContent = this.deuren[i].buiten ? this.deuren[i].naam : t('Ingang · {0}', this.deuren[i].naam)),
+      );
     });
   }
   gebouwen() {

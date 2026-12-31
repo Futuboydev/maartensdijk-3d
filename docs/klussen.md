@@ -663,10 +663,10 @@ opzoeken, dan bouwen.
 
 **Stap 2: de boerderijen**
 
-- `Aan het werk` (Claude voor Wim, branch `claude/boerderij-dorpsweg`, sinds 31-12-2026) **De boerderij aan de Dorpsweg inrichten.**
-  De witte boerderij bij x -191, z -39 krijgt een erf met machines, en je kunt er werk aannemen. De plek voor balen op dit erf
-  hoort bij Balen inleveren bij elke boerderij. Bestanden: `src/dorpswegerf.js`, `src/dorpswegbeeld.js`,
-  `test/dorpswegerf.mjs`, en een paar regels in `src/app.js` en `src/loonklus.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De boerderij aan de Dorpsweg inrichten.** Op het grinderf achter de witte boerderij
+  bij x -191, z -39 staan een trekker met kipper, een pers, een ploeg en een hark. Bij de boer neem je met E loonwerk aan. In de
+  lijst Gebouwen spring je erheen. De machines en de boer zijn verzonnen. Bestanden: `src/dorpswegerf.js`,
+  `src/dorpswegbeeld.js`. Test: `test/dorpswegerf.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/balen-boerderijen`, sinds 31-12-2026) **Balen inleveren bij elke boerderij.** Elke
   boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
   schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
