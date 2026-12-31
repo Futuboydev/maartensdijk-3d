@@ -675,6 +675,7 @@ Een huis aanpassen gaat zo:
 - `node test/taxi.mjs` (ook met `MOB=1`) doet een hele taxirit: de klant op de stoep, instappen, meerijden, uitstappen en betalen. Kijkt of niemand ergens heen springt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
   vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.
+- `node test/laadgrond.mjs` kijkt of je gras en straat ziet, en geen meer, zolang een stuk dorp nog laadt.
 - `node test/bezit.mjs` begint met niets en probeert elke weg naar een voertuig: races, ringen, rondvlucht, missies, toetsen en knoppen. Zonder
   eigen voertuig hoort de shop open te gaan. De andere tests spelen als iemand die alles al heeft; `browser({ leeg: true })` begint met niets.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
