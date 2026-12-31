@@ -2284,6 +2284,11 @@ export const EN = {
     'A game day counts as a month here and takes a quarter of an hour of playing. Miss {0} payments and the bank sells what you own. If that is not enough, you are bankrupt and start again.',
   'Hypotheek: {0}': 'Mortgage: {0}',
   Hypotheek: 'Mortgage',
+  'Van {0}': "{0}'s",
+  Eigenaar: 'Owner',
+  'Dit pand is van {0}. Verkoopt die het, dan kun jij het kopen.':
+    'This property belongs to {0}. If they sell it, you can buy it.',
+  '{0} kocht {1} net eerder. Je krijgt je geld terug.': '{0} bought {1} just before you. You get your money back.',
   Lening: 'Loan',
   'Nog {0}, {1} per speldag, {2} keer.': '{0} left, {1} per game day, {2} times.',
   'Je loopt achter: er staat {0} open.': 'You are behind: {0} is overdue.',

@@ -191,9 +191,12 @@ export class Progressie {
   /** 80% van wat je erin stak */
   verkoopprijs(id) {
     if (this.sandbox) return 0;
-    const { prijs } = VASTGOED[id],
-      werk = Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), 0);
-    return Math.floor((prijs + werk) * WAARDE);
+    return Math.floor(this.kostte(id) * WAARDE);
+  }
+  /** de prijs van een pand met alles wat je eraan verbouwde */
+  kostte(id) {
+    const { prijs } = VASTGOED[id];
+    return Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), prijs);
   }
   /**
    * Alles bij elkaar: je geld, en wat je panden, aandelen en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een
@@ -270,6 +273,18 @@ export class Progressie {
     if (this.geld < prijs) return false;
     this.staat.geld -= prijs;
     this.staat.vastgoed.push(id);
+    this.bewaarNu();
+    return true;
+  }
+  /** een koop ongedaan maken: alles wat je betaalde komt terug en de hypotheek vervalt */
+  draaiTerug(id) {
+    if (!this.bezitVastgoed(id)) return false;
+    const { lening } = this.staat.bank,
+      q = this.bank.hypotheek(id);
+    if (!this.sandbox) this.staat.geld += this.kostte(id) - (q?.rest || 0);
+    if (q) lening.splice(lening.indexOf(q), 1);
+    this.staat.vastgoed.splice(this.staat.vastgoed.indexOf(id), 1);
+    delete this.staat.verbouwd[id];
     this.bewaarNu();
     return true;
   }
