@@ -354,10 +354,10 @@ assert.equal(await p.locator('#munda [data-doe=koop]').count(), 0);
 const innen = p.locator('#mundahuur');
 assert.ok(await innen.isEnabled());
 await innen.click();
-assert.equal(await p.evaluate(() => __md.PR.geld), 575);
+assert.equal(await p.evaluate(() => __md.PR.geld), 270);
 assert.ok(await innen.isDisabled());
 assert.match(await p.locator('#munda [role=status]').textContent(), /€250 huur/);
-assert.match(await p.locator('#shopknop').textContent(), /€575/);
+assert.match(await p.locator('#shopknop').textContent(), /€270/);
 assert.match(
   await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).laatsteHuur),
   /^\d{4}-\d{2}-\d{2}$/,
