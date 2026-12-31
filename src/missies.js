@@ -11,6 +11,7 @@ import {
   DRONES,
   BOODSCHAP,
   SNACK,
+  KNIP,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -143,6 +144,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'kapper',
+    groep: 0,
+    naam: () => t('Knip haar bij de kapper'),
+    loon: () => t('{0} per klant', bedrag(KNIP.klant)),
+    uitleg: () => t('Was, verf, knip en föhn het haar van de klanten bij de kapper aan de Dorpsweg.'),
   },
   {
     id: 'snackbar',

@@ -258,6 +258,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
 | `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
 | `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `kapper.js`                      | De kapper van binnen, alleen rekenen: verven, wassen, knippen, föhnen, vegen en afrekenen                                               |
+| `kapperhaar.js`                  | Het haar van een klant als vorm, links, achter en rechts met een eigen lengte                                                           |
+| `kappervorm.js`                  | De vormen van de stoelen, de spiegels, de wasbak, de kast, de balie en het gereedschap                                                  |
+| `kapperbeeld.js`                 | De kapper van binnen in beeld: haar, verf, schuim, plukken op de vloer en spiegels die echt spiegelen                                   |
+| `kapperbezoek.js`                | In en uit de kapper lopen: knop, teksten, geluid en geld                                                                                |
 | `winkelbaas.js`                  | Wat elke winkel deelt waar jij achter de toonbank staat, alleen rekenen: de deur, de klant en welke knop er kan                         |
 | `winkelbeeld.js`                 | Wat het beeld van elke winkel deelt: licht, de straat achter de ruit, de klant en de plaat met tekst                                    |
 | `winkelbezoek.js`                | Wat elke winkel deelt bij in en uit lopen: deur, laden, meldingen en knop                                                               |
@@ -640,6 +645,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
+- `node test/kapper.mjs` rekent twintig klanten bij de kapper na, en verft, knipt en föhnt er een in het spel. `MOB=1` doet dat op een
+  telefoon, en met `beeld` erachter komen er beelden in `werk/kapper_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.
