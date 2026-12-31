@@ -32,6 +32,7 @@ npm ci
 npm start                              # http://localhost:8080, bouwt mee terwijl je werkt
 npx playwright install chromium        # eenmalig, alleen voor de tests
 npm test                               # alles als bezoeker: vertaling, lopen, kaart, vliegen, rijden, foto, rondvlucht
+npm run test:alles                     # dezelfde lijst, drie tegelijk: ongeveer een uur, met achter -- een stuk van een naam alleen die
 MOB=1 node test/ui.mjs                 # het lopen, de kaart en het menu als telefoon
 npm run rit -- heli "-30,-7,266" "op 6" "camera cockpit" "beeld a"   # vlieg of rijd na, beeld in werk/rit_a.jpg
 npm run beeld -- werk/a.jpg "-20.5,-6,268.6,1.6"   # een plek als plaatje
@@ -736,6 +737,8 @@ Een huis aanpassen gaat zo:
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
 - `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
+- `node test/alles.mjs` speelt de lijst van `npm test` na met drie tegelijk en vertelt aan het eind wat er mis ging. Doe dat na een
+  dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
 - `node test/samenschade.mjs` laat wat de een omver rijdt ook bij de ander omvallen, op een slechte lijn en dan met twee bezoekers.
 - `node test/samenhaksel.mjs` laat drie spelers op een slechte lijn samen hakselen, en dan twee bezoekers omwisselen tussen hakselaar en kipper.
   `REKEN=1` doet alleen het rekenwerk.

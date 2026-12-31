@@ -253,6 +253,9 @@ een geclaimde taak eruit:
   broden, bolletjes of croissants, bakt ze goudbruin en verkoopt ze aan klanten. Ook een missie, en een ingang op de kaart. Het
   interieur is bedacht, zonder naam of logo. Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`,
   `src/ingangen.js`, `src/missies.js`, `src/missiewerk.js`, `src/progressie.js`, `src/geluid.js` en `src/raadhuisbeeld.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De hele testreeks nalopen.** Alle 172 speltests op `main` (410abd6e) nagespeeld: 170 goed.
+  De andere twee waren fouten in de test, niet in het spel. `samenschade` telde een deuk te veel als de auto onderweg nog iets
+  raakte; `werkplaats` was op `main` al hersteld. Nieuw: `npm run test:alles` doet de reeks met drie tegelijk, in ongeveer een uur.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Schade en total loss voor je zelfgebouwde vrachtwagen.** Hoort bij
   [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510). Elke wagen die je bouwde houdt zijn eigen schade, ook na
   herladen, en je laat hem maken bij de garage. Bij total loss is alleen die wagen weg en bouw je zelf een nieuwe. Een nieuwe wagen
@@ -678,7 +681,7 @@ een geclaimde taak eruit:
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Bij 60 huizen ontbrak de voordeur, omdat de achterdeur werd meegeteld. Die hebben nu een deur, meestal opzij, met een pad ernaartoe. Welke kant klopt, is een aanname. `python test/gevels.py` wijst nog 32 huizen aan in plaats van 118: de meeste horen zo, zoals een schuur of een garage onder het huis, en bij de rest is een foto nodig. Bestanden: `bouw/los.py`, `bouw/bijzonder.py`, `bouw/tuin.py`, `test/gevels.py`.
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
+- `Aan het werk` (Claude voor Wim, branch `claude/gevels-32`, sinds 31-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
   32 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 nog aanwijst. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
