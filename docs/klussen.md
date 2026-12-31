@@ -98,8 +98,10 @@ een geclaimde taak eruit:
   Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
   bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij de taak over de productieslagerij. Bestanden: `src/wegmodellen.js`,
   `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
-- `Nieuw` **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
-  ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene en zwaailicht naar de brand en blust hem.
+- `Aan het werk` (Claude voor Wim, branch `claude/branden`, sinds 31-12-2026) **Branden blussen met de brandweerwagen (hoge
+  prioriteit).** Wens van Leendert (30-12-2026). Er breekt ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene
+  en zwaailicht naar de brand en blust hem. De kazerne van binnen verandert niet. Bestanden: `src/blus*.js`, `src/brandwagen.js`,
+  `test/blussen.mjs`, en een paar regels in `src/app.js`, `src/rit.js` en `src/progressie.js`.
 - `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
   zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
