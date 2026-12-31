@@ -299,6 +299,7 @@ export class Maisbeeld {
       for (let i = 0; i < h.length; i++) h[i] = veld.vak[i] ? 1 : STOPPEL;
       this.hoogte.needsUpdate = true;
     }
+    this.snippers.U.uHooi.value = this.werk.gras ? 0.2 : 0.65;
     this.snippers.straal(dt, stroom, H.straal.plek, doel);
   }
   bij(oog, f) {

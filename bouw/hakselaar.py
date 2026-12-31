@@ -3,10 +3,11 @@
 python bouw/hakselaar.py          maakt public/data/hakselaar.bin en hakselaar.json
 
 x = vooruit, y = links, z = omhoog, meters. De vooras, met de grote wielen, staat op x = 0; hij stuurt met de achterwielen.
-Losse delen: de maïsbek (draait om zijn ophanging omhoog), een trommel daarin, de uitwerppijp (draait op zijn voet), de klep
+Losse delen: de maïsbek (draait om zijn ophanging omhoog), een trommel daarin, de grasbek met zijn haspel en vijzel, de uitwerppijp (draait op zijn voet), de klep
 aan het eind van de pijp, het stuur en de wielen.
 """
 
+from balen import balk
 from grotetrekker import ruit
 from leven import stel
 from trekker import blok, licht, omwenteling, omwenteling_op, pijp, wiel
@@ -21,6 +22,9 @@ EIND = [-4.55, 2.04]  # het eind van de pijp, gemeten vanaf de voet als hij naar
 OPHANG = [1.62, 0.92]  # hieraan hangt de maïsbek
 BREED = 4.5  # zes rijen maïs
 TROMMELS = [-1.62, -0.54, 0.54, 1.62]
+GRAS = 3.0  # zo breed raapt de grasbek
+HASPEL = (1.02, -0.62)  # as van de haspel met tanden, vanaf de ophanging
+VIJZEL = (0.52, -0.34)  # en van de vijzel die het gras naar het midden brengt
 D = "hakselaar"
 
 
@@ -414,6 +418,79 @@ def trommel(M):
             M.bij("trommel", V, T, N, "metaal", ao=0.9)
 
 
+def grasbek(M):
+    """raapt een zwad op; de ophanging staat op nul, de grond op -0.92"""
+    d = "grasbek"
+    b = GRAS / 2
+    hx, hz = HASPEL
+    # achterwand met een opening naar het invoerhuis, en een zware buis erboven
+    blok(M, d, (0.04, 0.48, -0.66), (0.10, b, 0.10), "lak", True)
+    blok(M, d, (0.0, -b - 0.02, 0.08), (0.16, b + 0.02, 0.22), "lak")
+    blok(M, d, (0.02, -b, -0.72), (0.14, b, -0.62), "kunststof")
+    blok(M, d, (-0.02, 0.35, 0.10), (0.06, 0.45, 0.40), "metaal", True)
+    for y in (0.75, 1.05, 1.32):
+        blok(M, d, (0.0, y - 0.025, -0.62), (0.045, y + 0.025, 0.08), "lak", True)
+    # de bak waar de vijzel in draait
+    a = np.radians(np.linspace(185, 318, 9))
+    P = [(VIJZEL[0] + 0.33 * np.cos(q), VIJZEL[1] + 0.33 * np.sin(q)) for q in a]
+    for p, q in zip(P[:-1], P[1:]):
+        balk(M, d, (p[0], 0, p[1]), (q[0], 0, q[1]), GRAS, 0.012, "metaal")
+    # zijborden
+    P = [(0.0, -0.74), (0.86, -0.86), (1.26, -0.74), (1.22, -0.40), (0.72, 0.02), (0.16, 0.22), (0.0, 0.22)]
+    for s in (1, -1):
+        V, T, N = plat(rond(P, 0.05, 3), 0.022, "y", s * (b + 0.03))
+        M.bij(d, V, T, N, "lak", ao=licht(V, N, -0.8, 0.3))
+        blok(M, d, (0.30, s * (b + 0.056) - 0.004, -0.36), (0.58, s * (b + 0.056) + 0.004, -0.08), "remklauw")
+        for i in range(2):
+            z = -0.34 + i * 0.14
+            blok(M, d, (0.31, s * (b + 0.061) - 0.004, z), (0.57, s * (b + 0.061) + 0.004, z + 0.05), "lak2")
+        # loopwiel aan een arm
+        balk(M, d, (0.30, s * (b + 0.10), -0.30), (0.62, s * (b + 0.10), -0.62), 0.05, 0.07, "metaal")
+        pijp(M, d, [(0.62, s * (b + 0.06), -0.64), (0.62, s * (b + 0.26), -0.64)], 0.27, "rubber", 18)
+        pijp(M, d, [(0.62, s * (b + 0.055), -0.64), (0.62, s * (b + 0.265), -0.64)], 0.14, "lak2", 12)
+        # de armen van de rol
+        balk(M, d, (0.30, s * (b - 0.06), 0.16), (1.24, s * (b - 0.06), -0.12), 0.03, 0.05, "lak2")
+    # banden waar de tanden tussendoor komen
+    a = np.linspace(-0.35 * np.pi, 0.90 * np.pi, 7)
+    n = 20
+    for i in range(n):
+        y = -b + (i + 0.5) * GRAS / n
+        P = [(hx + 0.21 * np.cos(q), y, hz + 0.21 * np.sin(q)) for q in a]
+        for p, q in zip(P[:-1], P[1:]):
+            balk(M, d, p, q, 0.11, 0.008, "metaal")
+    # rol met vingers die het gras laag houdt
+    pijp(M, d, [(1.24, -b + 0.05, -0.14), (1.24, b - 0.05, -0.14)], 0.07, "kunststof", 10)
+    for i in range(15):
+        y = (i - 7) * 0.20
+        pijp(M, d, [(1.20, y, -0.20), (0.98, y, -0.26), (0.72, y, -0.10)], 0.009, "metaal", 4)
+    # haspel: vier rijen verende tanden
+    d = "grashaspel"
+    pijp(M, d, [(0, -b + 0.02, 0), (0, b - 0.02, 0)], 0.08, "kunststof", 10)
+    for k in range(4):
+        q = k * np.pi / 2
+        u, v = np.array((np.cos(q), 0, np.sin(q))), np.array((-np.sin(q), 0, np.cos(q)))
+        pijp(M, d, [u * 0.14 + (0, -b + 0.02, 0), u * 0.14 + (0, b - 0.02, 0)], 0.018, "metaal", 5)
+        for i in range(n + 1):
+            y = np.array((0, (i / n - 0.5) * (GRAS - 0.06), 0))
+            pijp(M, d, [u * 0.14 + y, u * 0.22 + v * 0.02 + y, u * 0.285 + v * 0.07 + y], 0.007, "knipper", 3)
+    # vijzel: van beide kanten naar het midden
+    d = "vijzel"
+    pijp(M, d, [(0, -b + 0.02, 0), (0, b - 0.02, 0)], 0.12, "lak2", 14)
+    q = np.linspace(0, 2 * np.pi * 2.25, 46)
+    y = np.linspace(b - 0.04, 0.42, 46)
+    for s in (1, -1):
+        for r0, r1 in ((0.11, 0.28),):
+            V = np.vstack([np.column_stack([r * np.cos(q), s * y, r * np.sin(q)]) for r in (r0, r1)])
+            i = np.arange(45)
+            T = np.vstack([np.column_stack([i, i + 1, i + 47]), np.column_stack([i, i + 47, i + 46])])
+            N = np.tile([0.0, 1.0, 0.0], (len(V), 1))
+            e = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+            if e[:, 1].sum() < 0:
+                T = T[:, ::-1]
+            M.bij(d, V, T, N, "metaal", ao=0.9)
+            M.bij(d, V, T[:, ::-1], -N, "metaal", ao=0.9)
+
+
 if __name__ == "__main__":
     M = Model()
     romp(M)
@@ -423,6 +500,7 @@ if __name__ == "__main__":
     uitwerppijp(M)
     maisbek(M)
     trommel(M)
+    grasbek(M)
     for q in M.delen.pop("half"):
         M.spiegel(D, q["V"], q["T"], q["N"], q["m1"], ao=q["ao"], binnen=q["bin"])
     wiel(M, "voorwiel", RA, BA, 20, 0.56)
@@ -436,6 +514,7 @@ if __name__ == "__main__":
             ophang=OPHANG,
             trommels=[[0.66, y] for y in TROMMELS],
             breed=BREED,
+            gras=dict(breed=GRAS, haspel=list(HASPEL), vijzel=list(VIJZEL), voor=OPHANG[0] + 1.32),
             voor=OPHANG[0] + 1.98,
             achter=-4.52,
             stoel=[0.30, 2.36],

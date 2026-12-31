@@ -8,13 +8,14 @@ import { Maiswerk } from './maiswerk.js';
 import { Maisbeeld } from './maisbeeld.js';
 import { Kuilbeeld } from './kuilbeeld.js';
 import { Kuilplaat, wand } from './kuilplaat.js';
-import { KUIL, LAADPLEK } from './maisplek.js';
+import { BEKPLEK, GRASKUIL, KUIL, LAADPLEK } from './maisplek.js';
 import { Oogster } from './oogster.js';
 import { laadModel } from './voertuig.js';
 import { t } from './taal.js';
 
 const BIJ = 9, // zo dicht bij de hakselaar kun je instappen
   WISSEL = '<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/>',
+  BIJBEK = 6, // zo dicht bij de losse bek kun je wisselen
   BEK = '<path d="M3 17h18M5 17l2-6M12 17v-7M19 17l-2-6"/><path d="M8 6h8l2 4H6z"/>';
 /** uitleg onderin, met wisselen erbij */
 const uitleg = (knop, wissel, los) => ({
@@ -73,7 +74,7 @@ export class Maisklus extends Kipklus {
     plaat.wagens = () => new Set([this.R.v, this.R.v?.aan, this.W.trekker, this.W].filter((v) => v && !v.vliegt));
     if (M.sc) M.leven.push((this.kuil = new Kuilbeeld(M, plaat)));
     M.leven.push(this.W, this.H);
-    if (this.beeld) M.leven.push(this.beeld);
+    if (this.beeld) M.leven.push(this.beeld, this.H.zetLos());
     this.klaar = true;
   }
   /** rijd jij de hakselaar? */
@@ -135,15 +136,39 @@ export class Maisklus extends Kipklus {
   }
   werk() {
     if (!this.zelf) return super.werk();
+    if (this.bijBek) return this.wisselBek();
     this.O.wil = !this.O.wil;
     this.toon(true);
+  }
+  /** sta je met de hakselaar voor de bek die op de grond staat? */
+  get bijBek() {
+    const { H, O } = this,
+      [x, z] = H.uit(H.voor, 0);
+    return Math.abs(O.v) < 0.6 && Math.hypot(x - BEKPLEK.x, z - BEKPLEK.z) < BIJBEK;
+  }
+  wisselBek() {
+    const { mais, O } = this;
+    mais.zetBek(!mais.gras);
+    O.wil = false;
+    this.toon(true);
+    this.melding(
+      t(
+        mais.gras
+          ? 'De grasbek zit eraan. Rijd over de brug naar het hooiland en pak de zwaden op.'
+          : 'De maïsbek zit eraan. Je kunt weer maïs hakselen.',
+      ),
+      5500,
+    );
   }
   toon(aan) {
     super.toon(aan);
     if (aan && this.zelf) document.querySelector('#d_laad').classList.toggle('in', this.O.wil);
   }
   verder(dt) {
+    const { W } = this;
     this.bijStuur();
+    // maïs en gras gaan niet door elkaar: wat er nog in zit mag er dan eerst uit
+    if (W.vol && W.inhoud !== this.mais.soort) W.volGeladen = true;
     if (this.zelf) this.hulpje.tik(dt);
     this.mais.tik(dt);
     this.beeld?.tik(dt);
@@ -170,6 +195,11 @@ export class Maisklus extends Kipklus {
   /** wat je nu moet doen als je zelf hakselt */
   zegZelf() {
     const { mais, hulpje, O } = this;
+    if (this.bijBek)
+      return mais.gras
+        ? t('Druk op E / RB of de grote knop voor de maïsbek')
+        : t('Druk op E / RB of de grote knop voor de grasbek');
+    if (mais.gras) return this.zegGras();
     if (mais.klaar) return t('De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.');
     if (mais.stroom) return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.veld.deel * 100));
     if (hulpje.wijk) {
@@ -182,9 +212,24 @@ export class Maisklus extends Kipklus {
     if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
     return t('Rijd recht de maïs in');
   }
+  /** en met de grasbek */
+  zegGras() {
+    const { mais, hulpje, O } = this;
+    if (mais.stroom) return t('Gras hakselen');
+    if (!hulpje.opLand()) return t('Rijd over de brug naar het hooiland');
+    if (!hulpje.wijk && ['heen', 'lost', 'terug'].includes(hulpje.wat))
+      return t('Je collega brengt de vracht weg en komt zo terug.');
+    if (!O.wil) return t('De bek is omhoog. Laat hem zakken met E / RB of de grote knop.');
+    if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
+    return t('Rijd over een zwad gemaaid gras');
+  }
+  /** waar deze vracht heen moet */
+  get kuilplek() {
+    return this.W.inhoud === 'gras' ? GRASKUIL : KUIL;
+  }
   zegKipper() {
     const { W, H } = this,
-      doel = W.volGeladen || W.wil || W.kiep > 0 ? KUIL : H,
+      doel = W.volGeladen || W.wil || W.kiep > 0 ? this.kuilplek : H,
       afstand = Math.round(Math.hypot(W.x - doel.x, W.z - doel.z));
     return W.wil || W.kiep > 0
       ? t('Maïs lossen…')
@@ -194,26 +239,34 @@ export class Maisklus extends Kipklus {
           : afstand < 15
             ? t('Rijd over de kuil en stop met de kipper midden tussen de wanden')
             : t('Kuilplaat: {0} m · volg de kaart', afstand)
-        : this.mais.klaar
-          ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
-          : this.mais.stroom
-            ? t('Maïs laden – rijd rustig mee')
-            : this.mais.inDeWeg
-              ? t('Je staat voor de hakselaar. Ga opzij.')
-              : afstand < 25
-                ? t(
-                    this.mais.terug
-                      ? 'De hakselaar rijdt terug naar zijn baan.'
-                      : this.mais.keert
-                        ? 'De hakselaar keert. Keer mee en ga er weer naast rijden.'
-                        : 'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting',
-                  )
-                : t('Maïsakker: {0} m · volg de kaart', afstand);
+        : this.mais.gras && !this.mais.stroom && !this.samenwerk?.bezet
+          ? t('De grasbek zit eraan. Stap zelf in de hakselaar met Q.')
+          : this.mais.klaar
+            ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
+            : this.mais.stroom
+              ? t('Maïs laden – rijd rustig mee')
+              : this.mais.inDeWeg
+                ? t('Je staat voor de hakselaar. Ga opzij.')
+                : afstand < 25
+                  ? t(
+                      this.mais.terug
+                        ? 'De hakselaar rijdt terug naar zijn baan.'
+                        : this.mais.keert
+                          ? 'De hakselaar keert. Keer mee en ga er weer naast rijden.'
+                          : 'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting',
+                    )
+                  : t('Maïsakker: {0} m · volg de kaart', afstand);
   }
   mini(x, punt) {
     const { W, H } = this,
       // zelf op de hakselaar zie je waar de kipper is, of de weg naar de maïs
-      doel = this.zelf ? (this.hulpje.verdwaald ? LAADPLEK : W) : W.volGeladen || W.wil || W.kiep > 0 ? KUIL : H,
+      doel = this.zelf
+        ? this.hulpje.verdwaald && !this.mais.gras
+          ? LAADPLEK
+          : W
+        : W.volGeladen || W.wil || W.kiep > 0
+          ? this.kuilplek
+          : H,
       p = punt(doel.x, doel.z);
     const m = x.canvas.width / 2,
       ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / Math.max(1, m - 18),
