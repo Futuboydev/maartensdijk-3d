@@ -90,6 +90,7 @@ const TOETSEN = [
     ['Shift', 'turbo, in de stand Vrij'],
     ['Z', 'race beginnen en stoppen'],
     ['T', 'toeteren, op de fiets bellen'],
+    ['H', 'rijhulp aan of uit'],
   ],
   [
     'Trekker',
