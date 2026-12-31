@@ -38,11 +38,6 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
-- `Aan het werk` (Claude voor Wim, branch `claude/opraapwagen`, sinds 31-12-2026) **Een opraapwagen, en een hakselaar in groen en geel.**
-  Een opraapwagen achter de trekker: raap de rijen gras op in het hooiland en los ze op de kuilplaat. De hakselaar krijgt de vorm en
-  kleuren van een moderne groene hakselaar met gele velgen, zonder naam of logo. Bestanden: `bouw/opraapwagen.py`,
-  `bouw/hakselaar.py`, `src/opraapwagen.js`, `src/raapklus.js`, `src/hakselaar.js`, `test/opraapwagen.mjs`, en een paar regels in
-  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `src/samenland.js` en `src/gastwerktuig.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/spoorlijn`, sinds 31-12-2026) **De spoorlijn over Bilthoven.** De twee sporen van
   Utrecht naar Den Dolder binnen de gemeente, met station Bilthoven, de overweg in de Groenekanseweg en rijdende treinen. De ligging
   komt van ProRail (service.pdok.nl). Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn*.js`, `public/data/bilt/`, `src/bilt*.js`,
@@ -662,6 +657,14 @@ opzoeken, dan bouwen.
   een stapt met Q op de hakselaar, de ander rijdt met de VGM-kipper ernaast, en je kunt omwisselen. Het personeelslid op je eigen
   kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Met maïs en met gras. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
   `src/maisveld.js`, `src/maisklus.js`. Test: `test/samenhaksel.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Een opraapwagen.** De negende machine op het erf. Raap met E de rijen gras op in het
+  hooiland; na ruim een rij is hij vol. Los op de kuilplaat, in het vak met gras: de klep gaat open en de bodemketting schuift het
+  gras eruit. Er hoort een missie bij van €200. In een kamer telt de graskuil alleen voor jezelf. Eigen ontwerp zonder merk.
+  Bestanden: `bouw/opraapwagen.py`, `src/opraapwagen.js`, `src/raapklus.js`, `src/erf.js`, `src/erfklus.js`,
+  `src/gastwerktuig.js`. Test: `test/opraapwagen.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De hakselaar in groen en geel.** Groene kap met een zwart zijpaneel vol luchtsleuven,
+  een gele streep die langs de flank omhoog zwaait en gele velgen, zoals een bekend groen merk. Geen naam en geen logo, zie
+  Beslissen: echte merken op de machines. Bestanden: `bouw/hakselaar.py`, `src/hakselaar.js`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Maïsbek en grasbek.** De bek die er niet aan hangt staat op de grond aan de oostkant
   van het maïsland. Rijd er met de hakselaar naartoe, sta stil en druk op E. Met de grasbek rijd je over de brug naar het hooiland
   en pak je de zwaden op; het personeelslid rijdt de kipper ernaast en lost op de kuilplaat. Alleen wie zelf rijdt gebruikt de

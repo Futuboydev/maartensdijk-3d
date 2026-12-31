@@ -4,6 +4,7 @@ import { Maaier } from '../src/maaier.js';
 import { Giertank } from '../src/giertank.js';
 import { Hark } from '../src/hark.js';
 import { Pers } from '../src/pers.js';
+import { Opraapwagen } from '../src/opraapwagen.js';
 import { Kipper } from '../src/kipper.js';
 import { laadModel } from '../src/voertuig.js';
 import { handstand, proefstanden, proefwaarden } from './machineproef.js';
@@ -16,6 +17,7 @@ export const werktuigen = [
   ['Maïshakselaar', 'hakselaar', Hakselaar, 16, 2],
   ['Gele kipper', 'gelekipper', GeleKipper, 12, 1.8],
   ['Giertank', 'giertank', Giertank, 13, 1.7],
+  ['Opraapwagen', 'opraapwagen', Opraapwagen, 14, 1.9],
 ].map(([naam, model, Soort, afstand = 8, doel = 1]) => ({ naam, model, Soort, afstand, doel, soort: 'werktuig' }));
 
 export function toonbank(M) {
@@ -99,7 +101,11 @@ export function toonbank(M) {
           w.opzij = Math.min(1, stand * 1.5);
           w.laag = Math.max(0, stand * 3 - 2);
         }
-        if (w instanceof Kipper) w.kiep = 0.84 * stand;
+        if (w instanceof Opraapwagen) {
+          w.klep = Math.max(0, stand * 2 - 1);
+          w.laag = 1 - Math.min(1, stand * 2);
+          w.vol = 0.75;
+        } else if (w instanceof Kipper) w.kiep = 0.84 * stand;
         if (w.soort === 'maaier' || w.soort === 'hark') {
           w.zetOpzij(stand);
           w.laag = stand;
