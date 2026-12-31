@@ -91,6 +91,14 @@ for (const { naam, map, streep, vraag, telefoon } of [
 
   // vanuit het menu naar de werkplaats
   await klik('#k_menu');
+  // Vanuit de Sandbox is ook de laatste uitvoering vrij zonder het gewone spel te wijzigen.
+  if (vraag === '?modus=sandbox') {
+    assert.equal(await p.locator('#trekkermenu option:enabled').count(), 5);
+    await p.selectOption('#trekkermenu', 'ultra');
+    await p.waitForFunction(() => __md.R.vorm === 'ultra' && !__md.R.wacht, null, { polling: 100 });
+    assert.ok(await p.evaluate(() => !__md.R.v));
+    assert.equal(await lees(), voor);
+  }
   const knop = p.locator('#werkplaatsknop');
   await knop.scrollIntoViewIfNeeded();
   assert.equal(await knop.textContent(), 'Werkplaats');

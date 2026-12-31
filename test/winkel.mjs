@@ -139,6 +139,10 @@ try {
         __md.R.v.v = 0;
       });
       const wissel = () => (mobiel ? klik('#d_vorm') : p.keyboard.press('y'));
+      await p.evaluate(() => (__md.R.v.v = 4));
+      await wissel();
+      assert.equal(await p.evaluate(() => __md.R.v.vorm), 'groot', 'niet wisselen tijdens het rijden');
+      await p.evaluate(() => (__md.R.v.v = 0));
       await wissel();
       await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
