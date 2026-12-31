@@ -41,7 +41,13 @@ een geclaimde taak eruit:
 - `Nieuw` **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Nieuw` **Dynamische brandverspreiding (hoge prioriteit).** Wens van Leendert (31-12-2026). Brand groeit bij uitblijven van blussen; koppeling met Chinook #495. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
-- `Aan het werk` (Claude voor Wim, branch `claude/bakkerijplek`, sinds 31-12-2026) **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026). Verplaats speelbare bakkerij naar het bedoelde pand aan de Dorpsweg. Zie [#501](https://github.com/leendertvang-dot/maartensdijk-3d/issues/501).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
+  [#501](https://github.com/leendertvang-dot/maartensdijk-3d/issues/501). De speelbare bakkerij zit nu in het pand aan de Dorpsweg
+  waar in het echt de bakker zit: het lage pand met de twee houten puntgevels. Volgens de BAG is dat een winkel met een werkplaats
+  erachter. De ingang, de stip op de kaart en de missie zijn mee verhuisd, en achter het glas ligt brood. In het oude pand zit weer
+  een eetzaak. Bij een lage pui hangt het zonnescherm hoger, zodat je eronderdoor loopt. De kleur van het scherm en de inrichting
+  zijn verzonnen, en er staat geen naam op. Bestanden: `src/bakker.js`, `src/bakkervorm.js`, `bouw/tabel_dorpsweg.py`,
+  `bouw/winkel.py`.
 - `Nieuw` **Avatar en camera (hoge prioriteit).** Wens van Leendert (31-12-2026). Derde persoon te voet, kleding en gadgets; mobiele cameraknop altijd zichtbaar. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
 - `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 

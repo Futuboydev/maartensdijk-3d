@@ -37,7 +37,7 @@ export const K = {
 };
 const { diep: D, half: H, hoog: Y, deur: DB, deurhoog: DH } = ZAAL;
 /** het glas in de voorgevel: van en tot in hoogte, en waar het begint naast de deur */
-export const PUI = [0.5, 2.58, 0.6];
+export const PUI = [0.5, 2.12, 0.6];
 /** het raam van de bakkerij in de rechtermuur: van en tot in de diepte, onder en boven */
 export const ZIJRAAM = [5.95, 7.65, 1.25, 2.3];
 export const LAMPEN = [
@@ -124,11 +124,11 @@ export function zaal() {
     for (const y of [g0, g1]) v.doos(-0.14, 0.03, y - 0.035, y + 0.035, a, b, K.WIT);
     // de deur, met een ruit
     v.doos(-0.1, 0.02, 0, DH, s * DB - 0.03, s * DB + 0.03, K.WIT);
-    v.doos(-0.09, -0.04, 0.08, DH - 0.03, s * (DB - 0.07) - 0.045, s * (DB - 0.07) + 0.045, K.GROEN);
+    v.doos(-0.09, -0.04, 0.08, DH - 0.03, s * (DB - 0.07) - 0.045, s * (DB - 0.07) + 0.045, K.WIT);
   }
   v.doos(-0.1, 0.02, DH - 0.03, DH + 0.03, -DB, DB, K.WIT);
-  v.doos(-0.09, -0.04, 0.02, 0.42, -DB, DB, K.GROEN);
-  v.doos(-0.09, -0.04, DH - 0.14, DH - 0.03, -DB, DB, K.GROEN);
+  v.doos(-0.09, -0.04, 0.02, 0.42, -DB, DB, K.WIT);
+  v.doos(-0.09, -0.04, DH - 0.14, DH - 0.03, -DB, DB, K.WIT);
   v.vlak(
     [
       [-0.07, 0.42, -DB],
@@ -141,10 +141,10 @@ export function zaal() {
   );
   staaf(v, [0, 0.95, DB - 0.16], [0, 1.35, DB - 0.16], 0.014, K.MESSING);
   // het belletje boven de deur
-  staaf(v, [0.02, 2.5, 0.2], [0.16, 2.5, 0.2], 0.008, K.MESSING);
+  staaf(v, [0.02, 2.4, 0.2], [0.16, 2.4, 0.2], 0.008, K.MESSING);
   draai(
     v,
-    [0.16, 2.4, 0.2],
+    [0.16, 2.3, 0.2],
     [
       [0.045, 0],
       [0.036, 0.03],
