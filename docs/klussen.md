@@ -17,7 +17,17 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude voor Wim, branch `claude/bosbrand`, sinds 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van Leendert (31-12-2026). Waterzak onder de Chinook vullen in grote plassen en geschikte sloten binnen gemeente De Bilt, boven bosbranden lossen en herhalen tot de brand uit is. Zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van
+  Leendert (31-12-2026), zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495). Kies de missie bij Missies of
+  druk in de Chinook op B. Er hangt een oranje waterzak van 7.500 liter onder, die echt slingert. Hang op 9 meter boven een plas
+  of brede sloot en hij loopt vol; boven het vuur gooi je hem leeg met B, RB of de druppel op je telefoon. Met drie tot vijf
+  ladingen is de brand uit, en je krijgt één tot drie sterren en geld. Er zijn negen plekken, midden in bos binnen de gemeente en
+  ver van elk huis. Je hebt er een eigen Chinook voor nodig (of Sandbox), zoals in
+  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503) staat. Hoe diep een plas is weten we niet; dat volgt uit hoe breed hij is. Bij
+  samen spelen zien anderen de zak en de brand nog niet, en bomen worden niet zwart. In het spel heet het waterzak, want de naam
+  uit de wens is een merk. Bestanden: `src/bos{brand,beeld,klus}.js`, `src/waterzak.js`, `src/vuurvel.js` (vuur en rook, uit
+  `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
+  `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
 - `Nieuw` **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen grijze vlakken of zichtbare aangroei; behoud zeer hoge kwaliteit. Zie [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504).
 - `Nieuw` **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).

@@ -50,6 +50,7 @@ export class Chinook extends Heli {
     this.traag = { v: 0, z: 0, d: 0, h: 0 };
     this.klepStand = 0; // 0 dicht, 1 open
     this.klepOpen = false; // open houden om te springen
+    this.last = 0; // de waterzak: 0 niets, 1 vol
   }
   bouw(model) {
     super.bouw(model);
@@ -74,18 +75,32 @@ export class Chinook extends Heli {
     this.schijf.scale.setScalar(SCHIJF);
     this.schijf2.scale.set(-SCHIJF, SCHIJF, SCHIJF);
   }
+  /** er hangt een waterzak onder: uit = hoe ver de kabel is uitgerold, vol = hoeveel erin zit. De camera houdt hem in beeld */
+  zak(uit, vol) {
+    this.last = uit ? 0.35 + 0.65 * vol : 0;
+    const k = uit * uit * (3 - 2 * uit),
+      // onderweg wil je de horizon zien, bij het hangen wat er onder je zit
+      hang = 1 - klem((this.snelheid - 7) / 14, 0, 1),
+      { beeld } = this;
+    beeld.ver = 27 + 9 * k;
+    beeld.op = 1.6 - 6.4 * k * (0.45 + 0.55 * hang);
+    beeld.neer = -0.3 - 0.24 * k * hang;
+    beeld.voor = 9 * (1 - k * hang);
+  }
   /** vijftien ton reageert niet meteen: de stuurknuppel komt vertraagd aan */
   tik(dt) {
     const echt = this.in,
-      { traag } = this;
+      { traag, last } = this;
     for (const [k, snel] of [
       ['v', 1.1],
       ['z', 1.3],
       ['d', 1.6],
       ['h', 3],
     ]) {
-      traag[k] += (echt[k] - traag[k]) * naar(dt, snel);
-      if (Math.abs(traag[k] - echt[k]) < 0.02) traag[k] = echt[k];
+      // met een zak aan de kabel vlieg je rustiger, en hoe voller hoe trager hij reageert
+      const wil = echt[k] * (k === 'v' && echt[k] > 0 && last ? 0.62 : 1);
+      traag[k] += (wil - traag[k]) * naar(dt, snel * (1 - 0.35 * last));
+      if (Math.abs(traag[k] - wil) < 0.02) traag[k] = wil;
     }
     // remmen en zelf landen luisteren wel direct
     if (this.staat || (this.landt && !echt.h && !echt.v)) traag.v = traag.z = traag.d = 0;

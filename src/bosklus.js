@@ -1,0 +1,264 @@
+// Een bosbrand blussen met de Chinook: de missie, de waterzak bedienen, de meter, de stippen op de kaart en de beloning. Het vuur
+// rekent bosbrand.js uit, de zak waterzak.js, en hoe het eruitziet staat in bosbeeld.js.
+import { Bosbeeld } from './bosbeeld.js';
+import { Bosbrand } from './bosbrand.js';
+import { bedrag } from './saldobalk.js';
+import { t } from './taal.js';
+import { VULHOOG, Waterzak } from './waterzak.js';
+
+const HAAK = 0.55, // zo hoog zit de haak onder de romp, boven de wielen
+  BIJ_VUUR = 42, // meter: hier kun je lozen
+  BIJ_PLAS = 55,
+  GENOEG = 0.35, // met minder water kun je beter eerst vullen
+  LAAG = 60, // boven deze hoogte verwaait er te veel
+  OUD = 1500,
+  HOOG = 55; // zo hoog begin je
+const getal = (n) => n.toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'nl-NL');
+const $ = (q) => document.querySelector(q);
+
+export class Bosklus {
+  /**
+   * op = { R, melding, tik = bediening met je duim, pad() = met een controller, bezig() = race, ringen of rondvlucht,
+   * eigen() = heb je een Chinook, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, missie(id) = kaartje in beeld }
+   */
+  constructor(M, S, G, op) {
+    Object.assign(this, { M, S, G, op });
+    const water = (x, z) => M.bodem(x, z) === 9;
+    this.W = new Bosbrand(Math.random, { land: (x, z) => M.opLand(x, z), water });
+    this.Z = new Waterzak({
+      water,
+      grond: (x, z) => M.dakhoogte(x, z),
+      kroon: (x, z) => M.hoogte(x, z),
+    });
+    this.klok = 0;
+    this.gezegd = {};
+    const vak = (this.vak = $('#m_zakvak'));
+    [this.streep, this.tal] = [vak.querySelector('i'), vak.querySelector('b')];
+    $('#d_zak').onclick = () => this.los();
+  }
+  /** de Chinook, als jij erin zit */
+  get v() {
+    const { v } = this.op.R;
+    return v?.soort === 'chinook' ? v : null;
+  }
+  /** hangt er nu een zak aan jouw Chinook */
+  get aan() {
+    return !!this.v && !!this.W.plek && !this.op.bezig();
+  }
+  maakBeeld() {
+    this.beeld ||= new Bosbeeld(this.M, this.W, this.Z, (x, z) => this.M.hoogte(x, z));
+  }
+  brand(nr) {
+    const { W, op, S } = this,
+      { v } = this;
+    this.maakBeeld();
+    W.steekAan(v || S, nr);
+    this.beeld.zet();
+    this.gezegd = {};
+    return W.plek;
+  }
+  weg() {
+    this.W.rust();
+    this.beeld?.zet();
+  }
+  /** een missie: er breekt brand uit, en je hangt in de Chinook met uitzicht op de rook en het water */
+  async begin() {
+    const { W, S, G, op } = this;
+    if (op.R.wacht || op.bezig() || !op.mag()) return;
+    // het bos in het zuiden komt anders pas binnen als je er al vlakbij bent
+    const land = this.M.bilt?.laad();
+    if (!this.v) {
+      if (op.R.v && !op.uitVoertuig()) return;
+      if (!(await op.stapIn())) return;
+    }
+    await land;
+    const { v } = this;
+    if (!v) return;
+    if (!W.brandt) {
+      this.brand();
+      this.Z.rust();
+    }
+    if (v.staat) {
+      // boven het bos naast de plas, met de neus naar het water
+      const { plek } = W,
+        plas = W.plas(),
+        d = Math.hypot(plas.x - plek.x, plas.z - plek.z) || 1,
+        x = plas.x + ((plas.x - plek.x) / d) * 130,
+        z = plas.z + ((plas.z - plek.z) / d) * 130,
+        [X, Z] = this.M.opLand(x, z, 40) ? [x, z] : [plek.x, plek.z];
+      v.motor = true;
+      v.inLucht({ x: X, y: HOOG, z: Z, kijk: Math.atan2(X - plas.x, Z - plas.z), vaart: 0 });
+      S.zet(X, Z, v.kijk);
+      op.R.R.begin(v);
+      op.klaargezet();
+    }
+    G.brandweer?.('alarm');
+    op.melding(t('Bosbrand! Vul de waterzak in een plas en gooi hem leeg boven het vuur.'), 7000);
+  }
+  /** de klep open of dicht; geeft of dat hier iets betekent */
+  los() {
+    const { Z, G, op } = this;
+    if (!this.aan) return false;
+    if (Z.klep()) G.brandweer?.(Z.open ? 'open' : 'dicht');
+    else op.melding(t('De waterzak is leeg. Vul hem in een plas.'), 2600);
+    return true;
+  }
+  /** de toets B: in de Chinook zonder brand begint de missie */
+  toets(code) {
+    if (code !== 'KeyB' || !this.v || this.op.bezig()) return false;
+    if (this.aan) return this.los();
+    this.op.missie('bosbrand');
+    this.begin().catch((e) => console.error(e));
+    return true;
+  }
+  get knop() {
+    return this.op.tik ? t('Tik op de druppel') : this.op.pad() ? t('Druk op RB') : t('Druk op B');
+  }
+  /** voor het kaartje in beeld */
+  stap() {
+    const { W, Z, v } = this;
+    if (!this.op.eigen()) return { zin: t('Je hebt een eigen Chinook nodig. Die koop je in de shop.') };
+    if (!W.plek) return { zin: t('Kies de missie opnieuw voor een nieuwe brand.') };
+    const stap = [W.vuur.length - W.branden, W.vuur.length];
+    if (W.klaar) return { zin: t('De brand is uit!'), stap };
+    if (!v) return { zin: t(this.op.tik ? 'Stap in de Chinook.' : 'Stap in de Chinook met K.'), stap };
+    const vuur = { x: W.plek.x, z: W.plek.z },
+      procent = Math.round(Z.vol * 100),
+      hoogte = Math.max(0, Math.round(v.pos.y));
+    if (Z.nat && Z.vol < 0.995 && !Z.open) {
+      if (Z.smal) return { zin: t('Dit water is te smal. Zoek een bredere plas of sloot.'), stap };
+      if (Z.snel) return { zin: t('Te snel. Hang stil boven het water.'), stap };
+      if (Z.vult) return { zin: t('Blijf hangen: {0}% vol.', procent), stap };
+      return { zin: t('Zak nog iets: de zak moet onder water.'), stap };
+    }
+    if (Z.vol > GENOEG || (Z.vol > 0 && W.ver(v.x, v.z) < BIJ_VUUR)) {
+      if (W.ver(v.x, v.z) > BIJ_VUUR)
+        return { zin: t('Vlieg naar de rook. Je hebt {0}% water.', procent), naar: vuur, stap };
+      if (v.pos.y > LAAG) return { zin: t('Zak naar 40 meter, anders verwaait het water.'), naar: vuur, stap };
+      return { zin: Z.open ? t('Het water valt!') : t('{0} om het water te lossen.', this.knop), naar: vuur, stap };
+    }
+    const naar = W.plas(v);
+    if (Math.hypot(naar.x - v.x, naar.z - v.z) > BIJ_PLAS)
+      return { zin: t('Vlieg naar het water: de blauwe stip op de kaart.'), naar, stap };
+    return {
+      zin:
+        hoogte > VULHOOG
+          ? t('Hang boven het water en zak tot {0} meter. Je zit op {1}.', Math.floor(VULHOOG) - 1, hoogte)
+          : t('Schuif naar het midden van het water.'),
+      naar,
+      stap,
+    };
+  }
+  tik(dt) {
+    const { W, Z, G, op, M, beeld } = this,
+      { v, aan } = this;
+    v?.zak(aan ? Z.uit : 0, Z.vol);
+    this.meter(aan);
+    if (!W.plek && !Z.hangt && !Z.water.length) return beeld?.wolken.length && beeld.tik(dt);
+    if (v) {
+      for (const e of Z.tik(dt, this.haak(v), v.staat ? 0 : v.boven, aan && !W.klaar)) this.gebeurt(e);
+      const laag = v.boven < 24 && M.bodem(v.x, v.z) === 9;
+      if (laag && Math.random() < dt * 14) beeld.nevel(v.x, v.z, v.boven);
+    } else {
+      // zonder jou erin gaat de zak naar binnen; wat al viel, valt door
+      if (Z.hangt) Z.uit = 0;
+      const er = [];
+      Z.valt(dt, er);
+      for (const e of er) this.gebeurt(e);
+    }
+    for (const [wat, n] of W.tik(dt)) {
+      if (wat === 'klaar') this.klaar(n);
+      else if (wat === 'over') this.eens('over', t('Het vuur slaat weer over. Maak ook de randen nat.'), 4200);
+    }
+    beeld.tik(dt);
+    this.geluid(dt);
+    const w = v || this.S,
+      ver = W.ver(w.x, w.z);
+    if (W.plek && ((W.klaar && ver > 700) || (!W.klaar && W.tijd > OUD && ver > 900))) this.weg();
+  }
+  haak(v) {
+    const p = v.pos.clone().set(0, HAAK, 0).applyQuaternion(v.q).add(v.g.position);
+    return [p.x, p.y, p.z];
+  }
+  gebeurt([wat, x, z, liter]) {
+    const { W, Z, G, op, beeld } = this;
+    if (wat === 'neer') {
+      const n = W.plek ? W.nat(x, z, liter) : 0;
+      if (n && Math.random() < 0.6) beeld.stoom(x, z);
+      else if (Math.random() < 0.25) beeld.plons(x, z, 0.3);
+      if (n && Math.random() < 0.15) G.brandweer?.('sis');
+    } else if (wat === 'plons') {
+      beeld.plons(Z.p[0], Z.p[2], 2);
+      G.brandweer?.('straal');
+    } else if (wat === 'vol') {
+      G.brandweer?.('raam');
+      op.melding(t('De zak is vol. Op naar de brand!'), 2600);
+    } else if (wat === 'leeg') {
+      G.brandweer?.('dicht');
+    }
+  }
+  /** een tip hoor je per brand maar een keer */
+  eens(wat, tekst, ms) {
+    if (this.gezegd[wat]) return;
+    this.gezegd[wat] = true;
+    this.op.melding(tekst, ms);
+  }
+  geluid(dt) {
+    const { W, Z, G, v } = this;
+    this.klok += dt;
+    if (this.klok < 0.2) return;
+    this.klok = 0;
+    if (Z.open || Z.vult) G.brandweer?.('straal');
+    const w = v || this.S;
+    if (W.branden && W.ver(w.x, w.z) < 70 && Math.random() < 0.5) G.brandweer?.('knetter');
+  }
+  klaar(sterren) {
+    const { G, op } = this;
+    G.brandweer?.('klaar');
+    const geld = op.loon(sterren),
+      zin = '★'.repeat(sterren) + '☆'.repeat(3 - sterren) + ' ' + t('De bosbrand is uit!');
+    op.melding(geld ? zin + ' ' + t('Je verdient {0}.', bedrag(geld)) : zin, 7000);
+  }
+  /** de watermeter naast de snelheid, en de knop op je telefoon */
+  meter(aan) {
+    const { Z, vak } = this,
+      knop = $('#d_zak');
+    if (vak.hidden === aan) vak.hidden = !aan;
+    if (knop.hidden === aan) knop.hidden = !aan;
+    if (!aan) return;
+    const n = Math.round(Z.vol * 100);
+    if (n !== this.was || Z.liter !== this.liter) {
+      [this.was, this.liter] = [n, Z.liter];
+      this.streep.style.setProperty('--vol', n / 100);
+      this.tal.textContent = n + '%';
+      vak.querySelector('small').textContent = t('{0} liter', getal(Z.liter));
+    }
+    vak.classList.toggle('vult', Z.vult);
+    knop.classList.toggle('kan', Z.vol > 0 && !Z.open);
+    knop.classList.toggle('in', Z.open);
+  }
+  /** stippen op de grote kaart: [x, noord, soort] */
+  stippen() {
+    const { W } = this;
+    if (!W.brandt) return [];
+    const p = W.plas(this.v || undefined);
+    return [
+      [p.x, -p.z, 'water'],
+      [W.plek.x, -W.plek.z, 'vuur'],
+    ];
+  }
+  /** en op de minikaart; wat buiten beeld ligt, staat op de rand */
+  mini(c, punt) {
+    for (const [x, y, soort] of this.stippen()) {
+      const [a, b] = punt(x, -y),
+        k = Math.max(1, Math.hypot(a - 168, b - 168) / 150);
+      c.beginPath();
+      c.arc(168 + (a - 168) / k, 168 + (b - 168) / k, 12, 0, 7);
+      c.fillStyle = soort === 'vuur' ? '#e4351b' : '#1f8fe0';
+      c.strokeStyle = '#fff';
+      c.lineWidth = 4;
+      c.fill();
+      c.stroke();
+    }
+  }
+}

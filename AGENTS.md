@@ -206,6 +206,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `blusding.js`                  | Wat er in brand staat, en de straalpijp, als vormen                                                                |
 | `blusbeeld.js`                 | De brand in beeld: vlammen, rookpluim, slang, water en stoom                                                       |
 | `blusklus.js`                  | Branden blussen in het spel: melding, knop, sirene en beloning                                                     |
+| `vuurvel.js`                   | Vuur, rook, stoom en vallend water als vlakjes, voor de brand in het dorp en in het bos                            |
+| `bosbrand.js`                  | Een bosbrand: plekken, plassen, hoe het vuur groeit en dooft, de sterren; weet niets van beeld of geluid           |
+| `waterzak.js`                  | De waterzak onder de Chinook: slingeren, vullen en lossen; alleen rekenen                                          |
+| `bosbeeld.js`                  | De bosbrand en de waterzak in beeld                                                                                |
+| `bosklus.js`                   | Bosbranden blussen in het spel: missie, knop, watermeter, stippen op de kaart en beloning                          |
 | `bakker.js`                    | De bakkerij van binnen, alleen rekenen: deeg, vormen, bakken, planken en klanten                                   |
 | `bakkervorm.js`                | De vormen van de winkel, de oven, de kneder en het brood                                                           |
 | `bakkerbeeld.js`               | De bakkerij van binnen in beeld: licht, korst, damp, krijtbord en kassa                                            |
@@ -565,6 +570,8 @@ Een huis aanpassen gaat zo:
   `REKEN=1` doet alleen het rekenwerk, en met `beeld` erachter komen er beelden in `werk/dorpswegerf_*.jpg`.
 - `node test/blussen.mjs` rekent aan vuur en water, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
+- `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
+  dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
   `beeld` erachter komen er beelden in `werk/maarten_*.jpg`.
 - `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als

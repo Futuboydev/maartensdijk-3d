@@ -1341,6 +1341,39 @@ a.kaal {
 #m_turbo.aan {
   background-image: linear-gradient(#ffd166, #ffd166);
 }
+/* de waterzak onder de Chinook: hoe vol, en hoeveel liter */
+#meter #m_zakvak {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 9px;
+  min-width: 0;
+  padding: 5px 14px 5px 4px;
+}
+#meter #m_zakvak[hidden] {
+  display: none;
+}
+#m_zakvak i {
+  grid-row: span 2;
+  width: 20px;
+  height: 34px;
+  border: 2px solid var(--wit);
+  border-top-width: 4px;
+  border-radius: 3px 3px 9px 9px;
+  background: linear-gradient(#4db4f5, #4db4f5) 0 100% / 100% calc(var(--vol, 0) * 100%) no-repeat #ffffff26;
+}
+#meter #m_zakvak :is(b, small) {
+  min-width: 5em;
+  text-align: left;
+  line-height: 1.15;
+}
+#meter #m_zakvak b {
+  min-width: 2.4em;
+  font-size: 23px;
+}
+#m_zakvak.vult i {
+  border-color: #4db4f5;
+}
 /* de snelheidsregeling van de auto: een verkeersbord met de doelsnelheid, en daarnaast lager en hoger */
 #m_tempo {
   display: flex;
@@ -1579,6 +1612,24 @@ body:has(
     )
     #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 140px);
+  }
+}
+/* staand past de waterzak niet naast de snelheid en de hoogte: hij komt eronder */
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  #meter:has(#m_zakvak:not([hidden])) {
+    flex-wrap: wrap;
+    width: 212px;
+  }
+  #meter #m_zakvak {
+    flex: 1 0 100%;
+    grid-template-columns: auto auto 1fr;
+    padding-left: 14px;
+  }
+  #m_zakvak i {
+    grid-row: auto;
+  }
+  body:has(#meter:not([hidden]) #m_zakvak:not([hidden])) #rijhulp {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 112px);
   }
 }
 /* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
@@ -2351,6 +2402,7 @@ body:has(
     #d_flare,
     #d_laag,
     #d_spring,
+    #d_zak,
     #d_hand,
     #d_turbo,
     #d_toet,
@@ -2624,6 +2676,17 @@ h3 {
   border: 1.5px solid #5b4300;
   scale: var(--p);
   pointer-events: none;
+}
+#spelden i:is(.vuur, .water) {
+  width: 17px;
+  height: 17px;
+  margin: -8.5px;
+  background: #e4351b;
+  border: 2.5px solid #fff;
+  z-index: 1;
+}
+#spelden i.water {
+  background: #1f8fe0;
 }
 #spelden button {
   position: absolute;
