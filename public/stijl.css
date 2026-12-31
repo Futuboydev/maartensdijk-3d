@@ -1342,6 +1342,72 @@ a.kaal {
   background-image: linear-gradient(#ffd166, #ffd166);
 }
 /* de waterzak onder de Chinook: hoe vol, en hoeveel liter */
+/* met schade: hoe heel je voertuig nog is, klein onder de snelheid */
+#meter p:has(#m_heelvak:not([hidden])) {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  gap: 0 6px;
+  padding-block: 4px 3px;
+}
+#meter #m_heelvak:not([hidden]) {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: center;
+}
+#meter #m_heelvak b {
+  font-size: inherit;
+  min-width: 0;
+}
+#meter #m_heelvak.laag {
+  color: #b3261e;
+}
+#garage .conditie {
+  display: grid;
+  grid-template-columns: auto 1fr 4ch;
+  gap: 8px 12px;
+  align-items: center;
+  font-weight: 600;
+}
+#garage .conditie b {
+  text-align: right;
+}
+#garage .conditie u {
+  height: 12px;
+  border-radius: 6px;
+  background: #0002;
+  overflow: hidden;
+}
+#garage .conditie i {
+  display: block;
+  height: 100%;
+  background: #2e7d32;
+}
+#garage .prijs {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 14px;
+}
+#garage .knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+#garage .knoppen button {
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+#garage .ja {
+  background: var(--bord);
+  color: var(--wit);
+}
+#garage .ja:disabled {
+  opacity: 0.45;
+}
 #meter #m_zakvak {
   display: grid;
   grid-template-columns: auto auto;
@@ -1652,6 +1718,7 @@ body:has(
 #k_maarten,
 #k_kantine,
 #k_wagen,
+#k_garage,
 #k_bakker,
 #k_erf,
 #k_grap,
@@ -1682,6 +1749,7 @@ body:has(
 #k_maarten kbd,
 #k_kantine kbd,
 #k_wagen kbd,
+#k_garage kbd,
 #k_bakker kbd,
 #k_erf kbd,
 #k_grap kbd,
@@ -1816,6 +1884,7 @@ body:has(
       #k_maarten,
       #k_kantine,
       #k_wagen,
+      #k_garage,
       #k_bakker,
       #k_erf,
       #k_grap,
@@ -1851,6 +1920,7 @@ body:has(
 #k_maarten,
 #k_kantine,
 #k_wagen,
+#k_garage,
 #k_bakker,
 #k_erf,
 #k_grap {
@@ -1937,6 +2007,7 @@ body:has(
     #k_maarten,
     #k_kantine,
     #k_wagen,
+    #k_garage,
     #k_bakker,
     #k_erf
   ) {
@@ -1944,6 +2015,18 @@ body:has(
   }
   #worpmeter {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px);
+  }
+}
+/* in de garage zit je nog achter het stuur: boven de meters, en staand boven de pedalen */
+@media (pointer: coarse) {
+  body #k_garage {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 84px);
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  body #k_garage {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 300px);
+    z-index: 3;
   }
 }
 /* staand, achter het stuur: boven de pedalen en het kaartje */
@@ -1973,6 +2056,7 @@ body:has(
   #k_maarten,
   #k_kantine,
   #k_wagen,
+  #k_garage,
   #k_bakker,
   #k_erf,
   #k_grap,

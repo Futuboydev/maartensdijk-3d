@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { opVloer, PLEKKEN } from './baalplek.js';
 import { naar, uit } from './erf.js';
+import { opGarage, VLOEREN } from './garage.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 
 /** [west, oost, noord, zuid]: het erf met de machines, het deel waar je de koeien voert (voerplek.js) en de kuilplaat (kuilplaat.js) */
@@ -19,7 +20,9 @@ const VLAKKEN = [
 /** ligt hier beton? */
 export function beton(x, z) {
   const [a, b] = naar(x, z);
-  return VLAKKEN.some(([w, o, n, zuid]) => a > w && a < o && b > n && b < zuid) || opVloer(x, z, 0.6) >= 0;
+  return (
+    VLAKKEN.some(([w, o, n, zuid]) => a > w && a < o && b > n && b < zuid) || opVloer(x, z, 0.6) >= 0 || opGarage(x, z)
+  );
 }
 /** maak van de tuingrond op het erf verharding: geen gras, geen zachte grond. G = grond.bin, twee vakjes per meter */
 export function verhard(G, [x0, y0], breed) {
@@ -28,8 +31,12 @@ export function verhard(G, [x0, y0], breed) {
     plekken = PLEKKEN.map((p) => [
       [p.x - 7, p.z - 7],
       [p.x + 7, p.z + 7],
+    ]),
+    garages = VLOEREN.map(([p, m]) => [
+      [p.x - m.voor - m.half, p.z - m.voor - m.half],
+      [p.x + m.voor + m.half, p.z + m.voor + m.half],
     ]);
-  for (const H of [erf, ...plekken]) {
+  for (const H of [erf, ...plekken, ...garages]) {
     const X = H.map((h) => h[0]),
       Z = H.map((h) => h[1]);
     for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.5)

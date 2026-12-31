@@ -18,13 +18,12 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   TERUG = 90, // zoveel tellen later staat alles er weer, als je er niet bij bent
   VER = 110,
   DEUKEN = 6,
+  RUST = 0.8, // zoveel tellen na een klap in de lucht telt de volgende pas
   LICHT = 0.16; // zachter dan dit is aantikken: geen schade
 
 /** wat een klap kost, van 0 tot 1; een trekker kan meer hebben dan een auto */
 export const kosten = (k, soort) =>
   k < LICHT ? 0 : (k - LICHT) * (soort === 'trekker' || soort === 'hakselaar' ? 0.22 : 0.42);
-/** hele euro's, in stappen van vijf */
-export const prijs = (schade) => (schade < 0.01 ? 0 : Math.max(5, Math.round((schade * 60) / 5) * 5));
 
 /** met veel schade trekt hij minder goed; hij rijdt altijd nog */
 export const trek = (schade) => 1 - 0.45 * klem((schade - 0.5) * 2, 0, 1);
@@ -43,6 +42,7 @@ export class Schade {
     this.lijsten = 0;
     this.v0 = 0; // hoe hard je ging net voor een klap
     this.aan = true;
+    this.klok = 0;
   }
   /** alles wat om kan en alle geparkeerde auto's, per vak; er komt later nog land bij met zijn eigen dingen */
   zoekvak() {
@@ -131,7 +131,8 @@ export class Schade {
   }
   /** een klap van k (0 tot 1) tegen iets dat blijft staan, of tegen een hek of een andere auto */
   klap(v, k) {
-    if (!this.aan || v.lucht || v.wat?.soepel) return;
+    if (!this.aan || v.wat?.soepel) return;
+    if (v.lucht) return this.luchtklap(v, k);
     const p = this.raakpunt(v);
     if (p) {
       const { x, z, a, b } = p,
@@ -144,6 +145,16 @@ export class Schade {
       } else if (k >= LICHT) this.geparkeerd(v, x, z, k);
       this.deuk(v, [a, 0.6, b], k);
     }
+    this.erbij(v, kosten(k, v.soort));
+  }
+  /** een harde landing, een boom of een dak. Schuren geeft elk beeld een stoot, dus daarna telt hij even niet */
+  luchtklap(v, k) {
+    if (k < LICHT || this.klok < (v.klapNa || 0)) return;
+    v.klapNa = this.klok + RUST;
+    const [hb, hl] = v.voet,
+      n = v.deuken?.length || 0,
+      kant = n % 2 ? -1 : 1;
+    this.deuk(v, [hb * 0.55 * kant, v.pos.y <= v.grond + 0.1 ? 0.5 : 1.3, -hl * (n % 3 ? 0.35 : 0.75)], k);
     this.erbij(v, kosten(k, v.soort));
   }
   /** waar raakt hij iets? In de wereld, en op het voertuig zelf: a naar rechts, b naar achteren */
@@ -246,6 +257,7 @@ export class Schade {
   }
   /** zet terug wat lang genoeg om ligt en ver weg is */
   tik(dt, x, z) {
+    this.klok += dt;
     this.stuk = this.stuk.filter((q) => {
       q.om.t += dt;
       if (q.om.t < TERUG || Math.hypot(q.i[0] - x, q.i[1] - z) < VER) return true;

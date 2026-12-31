@@ -385,7 +385,7 @@ export class Heli extends Voertuig {
           v.y = 0;
           v.x *= Math.exp(-dt * 4);
           v.z *= Math.exp(-dt * 4);
-          if (this.staat) this.stoot(0.12);
+          if (this.staat) this.stoot(0.12, true);
         } else v.y = Math.max(0, v.y);
       }
     }
@@ -450,10 +450,11 @@ export class Heli extends Voertuig {
       if (in_ < -2) this.stoot(Math.min(1, -in_ / 14));
     }
   }
-  stoot(k) {
+  /** los = je voelt het wel, maar er gaat niets van stuk */
+  stoot(k, los = false) {
     if (k > this.schok) {
       this.schok = k;
-      this.opStoot?.(k);
+      this.opStoot?.(k, los);
     }
   }
   plaats(dt) {

@@ -565,9 +565,6 @@ export const EN = {
     'Keep your finger on the screen to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
   'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
   'Rijhulp: blijf op de weg en rem voor wat er staat': 'Driving aid: stay on the road and brake for obstacles',
-  'Schade: {0}%. Stap uit en weer in om het te laten maken. Dat kost €{1}.':
-    'Damage: {0}%. Get out and back in to have it repaired. It costs €{1}.',
-  'Gerepareerd voor €{0}. Hij is weer als nieuw.': 'Repaired for €{0}. Good as new.',
   'Gerepareerd. Hij is weer als nieuw.': 'Repaired. Good as new.',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
@@ -1967,4 +1964,26 @@ export const EN = {
   '{0} per brood': '{0} per loaf',
   'Maak deeg, bak het goudbruin en verkoop het in de winkel aan de Dorpsweg.':
     'Make dough, bake it golden brown and sell it in the shop on Dorpsweg.',
+  '% heel': '% intact',
+  Repareren: 'Repair',
+  repareren: 'repair',
+  Straks: 'After',
+  'Niet nu': 'Not now',
+  'Je voertuig is nog {0}% heel. Laat het maken. Op de kaart: {1}.':
+    'Your vehicle is still {0}% intact. Get it repaired. On the map: {1}.',
+  'Hier maken ze je voertuig. Kies Repareren voor de prijs.':
+    'They can fix your vehicle here. Choose Repair to see the price.',
+  'Dit kost {0}.': 'This costs {0}.',
+  'Dit is gratis.': 'This is free.',
+  'Je hebt {0} en houdt {1} over.': 'You have {0} and will have {1} left.',
+  'Je hebt {0}. Je komt {1} tekort. Hij rijdt nog, dus verdien eerst wat bij.':
+    'You have {0}. You are {1} short. It still works, so earn some money first.',
+  'Betaal {0}': 'Pay {0}',
+  'Gerepareerd voor {0}. Hij is weer als nieuw.': 'Repaired for {0}. Good as new.',
+  Garage: 'Garage',
+  'Garage bij de wagenbouw': 'Garage at the truck builder',
+  'Werkplaats op het erf': 'Farmyard workshop',
+  Vliegtuigonderhoud: 'Aircraft maintenance',
+  Brandweerwagen: 'Fire engine',
+  Hakselaar: 'Forage harvester',
 };
