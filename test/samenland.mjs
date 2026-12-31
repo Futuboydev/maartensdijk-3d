@@ -356,13 +356,13 @@ assert.deepEqual(
     [A, B].map((q) =>
       q.p.evaluate(() => {
         const { W } = __md.BK.GK;
-        return [W.hoop != null, W.H.g.scale.x, W.vrachten];
+        return [__md.M.kuilplaat.stand.mais.vrachten, W.vrachten];
       }),
     ),
   ),
   [
-    [true, Math.cbrt(1.75), 0],
-    [true, Math.cbrt(1.75), 0],
+    [1.75, 0],
+    [1.75, 0],
   ],
 );
 await A.p.evaluate(() => __md.SM.stop());

@@ -61,7 +61,8 @@ export class Terrein {
   }
   /** staat er iets vast op deze plek: muur, stam, auto, water (bots.bin, per kwart meter) */
   vast(x, z, hoog = 0) {
-    const dek = this.dek?.vast(x, z, hoog);
+    // op de kuil sta je hoger dan de straat, maar niet naast een viaduct
+    const dek = this.dek?.vast(x, z, this.bronnen.opKuil?.(x, z) ? 0 : hoog);
     if (dek !== undefined) return dek;
     const [x0, y0, w, h, r] = this.I.h,
       i = Math.floor((x - x0) / r),

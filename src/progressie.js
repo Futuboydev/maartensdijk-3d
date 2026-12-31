@@ -23,7 +23,7 @@ export const VASTGOED = {
 export const MISSIE = { balen: 8, geld: 250 },
   BAAL = { geleend: 25, eigen: 40 }, // voor elke baal daarna
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
-  STER = 30, // per ster in het ringenspel en in de trein
+  STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
   SAMEN = 50, // race of ringen via internet
   EERSTE = 150; // eenmalig, voor een parcours dat je wint of een level dat je haalt
 
@@ -204,6 +204,19 @@ export class Progressie {
   /** Een rit als machinist, met 1 tot 3 sterren */
   trein(n, sterren) {
     return this.beloon(sterren * STER, 'trein' + n);
+  }
+  /** een stap op de akker is klaar: ploegen, eggen, zaaien of oogsten */
+  akker(sterren) {
+    return this.beloon(sterren * STER, 'akker');
+  }
+  /** de koeien zijn gevoerd */
+  voer(sterren) {
+    return this.beloon(sterren * STER, 'voeren');
+  }
+  /** een klus voor een andere boer; vanaf trede 2 (zie TREDEN in loonwerk.js) krijg je de vierwielgestuurde trekker erbij */
+  loonwerk(geld, trede = 0) {
+    if (trede >= 2 && !this.voltooid('vakman')) this.staat.missies.vakman = { beloning: 0, op: Date.now() };
+    return this.beloon(geld, 'loonwerk');
   }
   beloon(geld, eerste) {
     if (eerste && !this.voltooid(eerste)) {

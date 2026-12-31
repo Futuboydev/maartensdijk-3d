@@ -5,6 +5,7 @@ import { dorp } from './dorp.mjs';
 import { Bijrijder } from '../src/bijrijder.js';
 import { plek } from '../src/erf.js';
 import { Hakselaar } from '../src/hakselaar.js';
+import { Kuilplaat, wand } from '../src/kuilplaat.js';
 import { Land } from '../src/land.js';
 import { Maiskipper } from '../src/maiskipper.js';
 import { BEKPLEK, LAADPLEK } from '../src/maisplek.js';
@@ -28,6 +29,9 @@ for (const vorm of ['klein', 'groot']) {
     H = new Hakselaar(M, h),
     A = new Maiswerk(H, W);
   land.halverwege();
+  const plaat = (M.kuilplaat = new Kuilplaat());
+  plaat.wagens = () => [t, W];
+  M.muurBij = wand;
   M.leven = [W, H];
   M.vloot = [t];
   for (const [v, l] of [
@@ -100,6 +104,7 @@ for (const vorm of ['klein', 'groot']) {
     O.tik(DT);
     W.tik(DT);
     A.tik(DT);
+    plaat.tik(DT);
     tijd += DT;
   };
   while (B.wat === 'mee' && tijd < 400) stap();
@@ -112,6 +117,11 @@ for (const vorm of ['klein', 'groot']) {
   while (W.vrachten < 1 && tijd < 700) stap();
   assert.equal(W.vrachten, 1, `de vracht komt niet op de kuilplaat: ${B.wat} ${t.x} ${t.z}`);
   const weg = Math.round(tijd);
+  assert.ok(
+    Math.abs(plaat.stand.gras.vrachten - 1) < 1e-6 && !plaat.stand.mais.vrachten,
+    'het gras ligt in het verkeerde vak',
+  );
+  assert.equal(W.opslag, 0, 'gras telt niet bij de maïs van de kamer');
   while (!(B.wat === 'mee' && W.vol > 0) && tijd < 1000) stap();
   assert.ok(W.vol > 0, `hij komt niet terug: ${B.wat} ${t.x} ${t.z}`);
   assert.ok(sprongen <= 3, `je collega kwam er ${sprongen} keer niet door`);

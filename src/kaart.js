@@ -5,6 +5,8 @@ import { KaartLand } from './kaartland.js';
 import { PLAATSEN as WEST } from './kerngrond.js';
 import { BAAN, VULPLEK } from './gierland.js';
 import { LAADPLEK, KUILWEG } from './maisplek.js';
+import { VOERPLEK } from './voerplek.js';
+import { start } from './akkerplek.js';
 import { getal, t } from './taal.js';
 import { ingangen, FABRIEK } from './ingangen.js';
 
@@ -185,6 +187,8 @@ export class GroteKaart {
     for (const [p, naam, recht] of [
       [LAADPLEK, 'Maïsakker – hakselaar'],
       [KUILWEG, 'Kuilplaat – maïs lossen'],
+      [start(), 'Akker – ploegen en zaaien', true],
+      [VOERPLEK, 'Koeien voeren – mengwagen', true],
       [VULPLEK, 'Mestsilo – giertank vullen', true],
       [BAAN, 'Perceel – mest uitrijden', true],
     ])

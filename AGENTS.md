@@ -214,6 +214,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad                           |
 | `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                                 |
 | `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
+| `vierwieler.js`             | De trekker met vier even grote wielen en vierwielbesturing                                                         |
+| `kuilplaat.js`              | De kuilplaat waar je maïs en gras lost en aanrijdt                                                                 |
+| `kuilbeeld.js`              | Dezelfde kuilplaat in beeld                                                                                        |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
 | `dorpswegje.js`             | Twee oude stuwtjes in de sloot en zes leilinden langs de Dorpsweg                                                  |
@@ -240,6 +243,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `maiswerk.js`               | De hakselaar aan het werk: hakselen naast de kipper, blijven staan en keren op de kopakker                         |
 | `erf.js`, `erfklus.js`      | Het erf: de vaste plek van elke machine, kiezen welke erachter komt, en de tellers                                 |
 | `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
+| `mengwagen.js`              | De mengwagen: snijbord, vijzel, schuiven en waar het voer eruit komt                                               |
+| `voer*.js`                  | Koeien voeren: plek, rekenen, beeld, en de klus met knop, teller en uitleg                                         |
+| `akker*.js`                 | De akker: ploegen, eggen, zaaien, groeien en bewaren, het beeld, de plek en de klus                                |
+| `ploegtuig.js`              | Ploeg, rotorkopeg en zaaier in de hef van de trekker                                                               |
+| `aanhaak.js`                | Een klus met een eigen machine laten meedoen met de toetsen van balenklus.js                                       |
+| `loon*.js`                  | Loonwerk: klussen van andere boeren, met sterren en een tarief                                                     |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
@@ -369,6 +378,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `voorlader.py`                       | De voorlader met balenklem, voor beide trekkers                                                 |
 | `gelekipper.py`                      | De grote gele silagekipper op twee assen                                                        |
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                   |
+| `mengwagen.py`                       | De mengwagen om koeien te voeren                                                                |
+| `ploeg.py`                           | De wentelploeg, de rotorkopeg en de maïszaaier                                                  |
+| `vierwieler.py`                      | De zware trekker met vier even grote wielen                                                     |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                            |
 | `grotestal.py`                       | De grote stal waar je doorheen rijdt: gevels, spanten, boxen, hooi en het licht binnen          |
 | `maaier.py`                          | De schijvenmaaier                                                                               |
@@ -403,7 +415,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
