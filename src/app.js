@@ -8,6 +8,8 @@ import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
 import { Grotestalbezoek } from './grotestalbezoek.js';
 import { Balenklus, HULP as BALENHULP } from './balenklus.js';
+import { Voerklus } from './voerklus.js';
+import { Akkerklus } from './akkerklus.js';
 import { TempoScherm, HULP as TEMPOHULP } from './temposcherm.js';
 import { GroteKaart } from './kaart.js';
 import { Leven } from './leven.js';
@@ -70,7 +72,8 @@ import { SamenScherm } from './samenscherm.js';
 import { Robots } from './robots.js';
 import { Saldobalk } from './saldobalk.js';
 import { Taakbalk } from './taakbalk.js';
-import { Missies } from './missies.js';
+import { Loonklus } from './loonklus.js';
+import { Missies, svg as missieTeken } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
 import { geheugen, Regelaar } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
@@ -105,6 +108,9 @@ let M,
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   BK, // balen halen met de trekker
+  VK, // koeien voeren met de mengwagen
+  AK, // ploegen, eggen en zaaien
+  LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
   winkel, // geld, missies en eigen voertuigen
@@ -2534,6 +2540,9 @@ function lus(nu) {
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
+  VK.bij(BK);
+  AK.bij(BK);
+  LK?.tik(dt);
   GS.tik(dt);
   balenGeld();
   if (!sandbox && nu > mt && BK.EK.klaar) PR?.erf(BK.EK.E.gedaan);
@@ -2724,6 +2733,29 @@ async function robotsAan() {
     const trekkerVorm = bewaar.lees('trekker', 'groot');
     R.vorm = trekkerVrij(trekkerVorm, PR) ? trekkerVorm : 'groot';
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad, overgestapt });
+    AK = new Akkerklus({
+      M,
+      R,
+      S,
+      G,
+      bewaar,
+      tik,
+      melding,
+      hulp: rijhulp,
+      pad: () => pad,
+      verdien: (sterren) => (sandbox ? 0 : PR?.akker(sterren)),
+    });
+    VK = new Voerklus({
+      M,
+      R,
+      S,
+      G,
+      tik,
+      melding,
+      hulp: rijhulp,
+      pad: () => pad,
+      verdien: (sterren) => (sandbox ? 0 : PR?.voer(sterren)),
+    });
     GS = new Grotestalbezoek(M, {
       melding,
       loei: (x, z) => G.loei(x, z),
@@ -3004,6 +3036,10 @@ async function robotsAan() {
       ringen: ringspel,
       trein: () => machinist()?.kiezen(),
       munda: () => MU?.toon(),
+      VK,
+      AK,
+      loonwerk: () => LK.menu(),
+      LK: () => LK,
     });
     MI = new Missies({
       kas: PR,
@@ -3017,6 +3053,20 @@ async function robotsAan() {
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },
       hier: () => ({ x: R.v?.x ?? S.x, z: R.v?.z ?? S.z, kijk: R.v ? M.kijk : S.kijk }),
+    });
+    LK = new Loonklus({
+      M,
+      BK,
+      VK,
+      AK,
+      PR,
+      bewaar,
+      melding,
+      open: openVenster,
+      beeld: (soort) => missieTeken(['ploeg', 'kopeg', 'zaaier'].includes(soort) ? 'akker' : soort),
+      volg: () => MI.volg('loonwerk'),
+      begin: (soort) => werk.begin(soort).catch((e) => console.error(e)),
+      stap: (soort) => werk.stap(soort),
     });
     TB = new Taakbalk({
       doe: {
@@ -3248,6 +3298,15 @@ async function robotsAan() {
       V,
       VB,
       BK,
+      get VK() {
+        return VK;
+      },
+      get AK() {
+        return AK;
+      },
+      get LK() {
+        return LK;
+      },
       GS,
       TS,
       wedstrijd: () => [W, SP],

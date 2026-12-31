@@ -7,6 +7,7 @@ import { wegen } from '../src/dubins.js';
 import { plek } from '../src/erf.js';
 import { Hakselaar } from '../src/hakselaar.js';
 import { Land } from '../src/land.js';
+import { dikte, Kuilplaat, wand } from '../src/kuilplaat.js';
 import { Maiskipper } from '../src/maiskipper.js';
 import { LAADPLEK } from '../src/maisplek.js';
 import { Maiswerk } from '../src/maiswerk.js';
@@ -37,6 +38,9 @@ for (const vorm of ['klein', 'groot']) {
     H = new Hakselaar(M, h),
     A = new Maiswerk(H, W);
   M.leven = [W, H];
+  const plaat = (M.kuilplaat = new Kuilplaat());
+  plaat.wagens = () => [t, W];
+  M.muurBij = wand;
   M.vloot = [t];
   W.verzet(plek(5));
   W.toon(true);
@@ -76,6 +80,7 @@ for (const vorm of ['klein', 'groot']) {
     O.tik(DT);
     W.tik(DT);
     A.tik(DT);
+    plaat.tik(DT);
     tijd += DT;
   };
   while (tijd < 20) stap(true);
@@ -98,6 +103,9 @@ for (const vorm of ['klein', 'groot']) {
     assert.ok(W.vrachten >= 4, 'te weinig vrachten gelost');
     assert.ok(sprongen <= 3, `je collega kwam er ${sprongen} keer niet door`);
     console.log(vorm, 'hele akker zelf gehakseld in', Math.round(tijd), 's,', W.vrachten, 'vrachten');
+    // de kuil groeide mee, en de berg van de vorige keer is aangereden
+    assert.equal(Math.round(plaat.stand.mais.vrachten), W.vrachten);
+    assert.ok(plaat.stand.mais.h > dikte(W.vrachten - 1.05) - 0.01, 'de kuil groeit niet');
     // rijd weg: nieuwe maïs, en jij blijft waar je bent
     const p = [O.x, O.z];
     W.verzet({ x: W.x + 200, z: W.z, kijk: W.kijk });

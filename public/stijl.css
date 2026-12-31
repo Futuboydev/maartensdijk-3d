@@ -542,16 +542,16 @@ a.kaal {
   font-weight: 600;
 }
 /* laadstand en de volgende stap van de baalmissie blijven samen, ook op een kleine telefoon */
-#meter :is(#m_baalvak, #m_maisvak, #m_giervak) {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak) {
   display: grid;
   grid-template-columns: auto auto;
   column-gap: 6px;
   row-gap: 3px;
 }
-#meter :is(#m_baalvak, #m_maisvak, #m_giervak)[hidden] {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak)[hidden] {
   display: none;
 }
-#meter :is(#m_baalvak, #m_maisvak, #m_giervak) .baalmissie {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak) .baalmissie {
   grid-column: 1 / -1;
   max-width: 22ch;
   font-size: 12px;
@@ -627,6 +627,12 @@ a.kaal {
   overflow: hidden;
   box-shadow: 0 5px 16px #0c1f2e40;
   max-width: calc(100vw - 20px);
+}
+/* het kaartje van een missie staat links bovenaan: op een laptop komen de machines daar dan onder */
+@media (min-width: 561px) and (max-width: 1420px) and (min-height: 561px) {
+  body:has(#missie:not([hidden])) #erfvak {
+    top: calc(max(16px, env(safe-area-inset-top)) + 202px);
+  }
 }
 #erfvak[hidden] {
   display: none;
@@ -721,12 +727,12 @@ a.kaal {
 /* de melding komt onder de knoppen van het erf, en staand schuiven die onder het straatnaambord */
 @media (pointer: coarse) {
   body:has(#erfvak:not([hidden])) #melding {
-    top: calc(var(--rij2) + 250px);
+    top: calc(var(--rij2) + 262px);
   }
 }
 @media (pointer: coarse) and (orientation: portrait) {
   #erfvak {
-    top: calc(var(--rij2) + 128px);
+    top: calc(var(--rij2) + 138px);
   }
 }
 @media (pointer: coarse) and (max-height: 560px) {
@@ -1507,23 +1513,35 @@ a.kaal {
   }
 }
 /* met de stand van een klus erbij is de teller hoger: het besturingsvak schuift mee omhoog */
-body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidden])) #rijhulp {
+body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak):not([hidden])) #rijhulp {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px);
 }
 /* staand op een telefoon staat de teller van een klus onder de snelheid: naast elkaar past het niet bij het kaartje */
 @media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
   #meter:has(
-    :is(#m_baalvak, #m_maisvak, #m_giervak, #m_maaivak, #m_harkvak, #m_persvak, #m_kipvak, #m_laadvak):not([hidden])
+    :is(
+      #m_baalvak,
+      #m_maisvak,
+      #m_giervak,
+      #m_voervak,
+      #m_akkervak,
+      #m_maaivak,
+      #m_harkvak,
+      #m_persvak,
+      #m_kipvak,
+      #m_laadvak
+    ):not([hidden])
   ) {
     flex-direction: column;
   }
   body:has(#meter:not([hidden]) :is(#m_maaivak, #m_harkvak, #m_persvak, #m_kipvak, #m_laadvak):not([hidden])) #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 100px);
   }
-  #meter :is(#m_baalvak, #m_maisvak, #m_giervak) .baalmissie {
+  #meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak) .baalmissie {
     max-width: min(30ch, 100vw - 178px);
   }
-  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidden])) #rijhulp {
+  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak):not([hidden]))
+    #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 140px);
   }
 }
@@ -2098,11 +2116,12 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidde
     padding: 7px 2px 5px 9px;
   }
 }
-/* het venster met alle missies */
-#missies {
+/* het venster met alle missies, en dat met loonwerk */
+:is(#missies, #loonwerk) {
   width: min(720px, calc(100vw - 20px));
 }
 #missies .inhoud,
+#loonwerk .inhoud,
 .missielijst {
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
@@ -2177,6 +2196,11 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak):not([hidde
   background: #075940;
   color: var(--wit);
   font-weight: 700;
+}
+.missielijst button.licht {
+  background: none;
+  color: #075940;
+  box-shadow: inset 0 0 0 1px #9db9b2;
 }
 .missielijst button:disabled {
   background: none;

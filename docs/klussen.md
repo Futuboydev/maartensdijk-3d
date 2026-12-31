@@ -73,9 +73,10 @@ een geclaimde taak eruit:
   snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
   de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
   `test/slagerij.mjs`.
-- `Nieuw` **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
+- `Aan het werk` (Claude voor Wim, branch `claude/munda`, sinds 31-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
   Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
-  huizen (30-12-2026). Namen van bewoners komen er niet in.
+  huizen (30-12-2026). Namen van bewoners komen er niet in. Bestanden: `src/munda*.js`, `src/pand*.js`,
+  `test/munda.mjs`, en een paar regels in `src/progressie.js` en `src/app.js`.
 - `Afgerond` (Claude, 30-12-2026) **Missies duidelijk maken.** Wens van Leendert (30-12-2026). Een venster met alles waar je geld
   mee verdient: wat je doet, wat het oplevert en hoe ver je bent. Begin brengt je er meteen heen, en een kaartje in beeld zegt
   steeds wat je nu moet doen, welke kant op en hoe ver. Bestanden: `src/missies.js` en `src/missiewerk.js`. Test: `test/taken.mjs`.
@@ -126,7 +127,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
   #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
   veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
-- `Nieuw` **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
+- `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
   Bestanden: `public/stijl.css`, `test/ui.mjs`. De balk bovenin valt buiten deze taak.
@@ -639,10 +640,11 @@ opzoeken, dan bouwen.
   en pak je de zwaden op; het personeelslid rijdt de kipper ernaast en lost op de kuilplaat. Alleen wie zelf rijdt gebruikt de
   grasbek. Bestanden: `bouw/hakselaar.py`, `src/bekken.js`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`,
   `src/bijrijder.js`. Test: `test/grasbek.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/kuilplaat`, sinds 31-12-2026) **Een serieuze kuilplaat.** Met betonnen wanden,
-  voor maïs en voor gras. De kuil groeit met elke vracht en je rijdt eroverheen. De maïsklus, de hakselaar en de gedeelde kuil in
-  een kamer blijven werken zoals ze doen. Bestanden: `src/kuil*.js`, `test/kuil.mjs`, en een paar regels in `src/maisplek.js`,
-  `src/maisbeeld.js`, `src/maiskipper.js`, `src/kipper.js` en `src/bijrijder.js`.
+- `Afgerond` **Een serieuze kuilplaat.** Twee vakken van 22 meter tussen betonnen wanden, op het westen van het erf: een voor maïs
+  en een voor gras. Je rijdt over de kuil heen, stopt tussen de wanden en kiept. De losse berg druk je met je wielen aan, en zo
+  wordt de kuil met elke vracht hoger. Je collega doet hetzelfde als jij hakselt, met maïs en met gras. In een kamer groeit de maïskuil voor iedereen; de
+  graskuil is nog van jezelf (Claude voor Wim). De plek is verzonnen. Bestanden: `src/kuilplaat.js`, `src/kuilbeeld.js`,
+  `test/kuil.mjs`.
 
 **Stap 2: de boerderijen**
 
@@ -652,30 +654,38 @@ opzoeken, dan bouwen.
   boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
   schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
   `test/baalplek.mjs`, en een paar regels in `src/balen.js`, `src/balenklus.js` en `src/progressie.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/voeren`, sinds 30-12-2026) **Koeien voeren met een mengwagen.** Laad maïs en gras
-  uit de kuil, meng het en rijd voer voor het voerhek. Komt op het vrije oostelijke deel van het erf, met eigen kuilen en een
-  voerhek buiten; de maïskuil van de hakselaar, de giertank en de grote stal blijven ongemoeid. Bestanden: `bouw/mengwagen.py`,
-  `src/voer*.js`, `src/mengwagen.js`, `test/voeren.mjs`, en een paar regels in `src/app.js` en `src/progressie.js`.
+- `Afgerond` **Koeien voeren met een mengwagen.** Oostelijk op het erf liggen een maïskuil en een graskuil, met een open stal en
+  een voerhek met achttien koeien. Snij happen uit de kuil, laat de vijzel mengen en rijd langs het hek: hoe beter het klopt,
+  hoe meer sterren en geld. De betonvloer van het erf verdwijnt vlak voor je voeten niet meer onder het gras (Claude voor
+  Wim). De plek van de stal en de kuilen is verzonnen. Bestanden: `bouw/mengwagen.py`, `src/voer*.js`, `src/mengwagen.js`,
+  `src/erfvloer.js`, `test/voeren.mjs`.
 
 **Stap 3: het hele jaar rond**
 
-- `Aan het werk` (Claude voor Wim, branch `claude/ploegen`, sinds 30-12-2026) **Ploegen en zaaien.** Ploegen, zaaibed maken, maïs
-  zaaien en zien groeien. Daarna sluit hakselen erop aan. Op een eigen akker, los van de maïsstrook van de hakselaar.
-  Bestanden: `bouw/ploeg.py`, `src/akker*.js`, `src/ploeg*.js`, `src/zaaier.js`, `test/ploegen.mjs`, en een paar regels in
-  `src/app.js` en `src/progressie.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/loonwerk`, sinds 31-12-2026) **Loonwerk.** Klussen aannemen bij boeren in de
-  buurt en betaald krijgen per klus: maaien, harken, persen, ploegen, zaaien, bemesten en voeren. De machines en hun klussen
-  zelf veranderen niet. Bestanden: `src/loonwerk.js`, `src/loonklus.js`, `test/loonwerk.mjs`, en een paar regels in
-  `src/app.js`, `src/progressie.js` en `public/stijl.css`.
-- `Aan het werk` (Claude voor Wim, branch `claude/vierwieler`, sinds 31-12-2026) **Rijden met een Claas Xerion.** Een grote trekker
-  met vier even grote wielen en vierwielbesturing. Zonder merk en logo, zoals AGENTS.md vraagt. Je speelt hem vrij met loonwerk.
-  Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`, en een paar regels in `src/boer.js`,
-  `src/auto.js`, `src/trekkerkeuze.js` en `src/progressie.js`.
+- `Afgerond` **Ploegen en zaaien.** Op een eigen akker aan de noordkant ploeg je de stoppel om, maak je een zaaibed en zaai je
+  maïs, elk met een eigen machine achter je trekker. De maïs groeit in acht minuten, ook als je weg bent. Als hij rijp is haalt
+  de loonwerker hem weg zodra je ver genoeg bent, en begin je opnieuw (Claude voor Wim). De plek van de akker is verzonnen.
+  Anderen in een kamer zien je akker en je werktuig nog niet. Zelf hakselen op deze akker is een vervolg. Bestanden:
+  `bouw/ploeg.py`, `src/akker*.js`, `src/ploegtuig.js`, `src/aanhaak.js`, `test/ploegen.mjs`.
+- `Afgerond` **Loonwerk.** Bij Missies kies je Loonwerk: drie boeren vragen om hulp met maaien, harken, persen, balen halen, gras
+  kiepen, maïs rijden, bemesten, voeren, ploegen, eggen of zaaien. Je wordt met de goede machine naar het werk gebracht en krijgt
+  één tot drie sterren en geld. Met meer sterren gaat je tarief omhoog. Er staat alleen werk op de lijst dat er nu ook ligt
+  (Claude voor Wim). De boeren zijn verzonnen en hebben geen naam. Het werk is op de landen die er al zijn; eigen land per boer is
+  een vervolg. Koeien voeren en ploegen staan nu ook tussen de missies. Bestanden: `src/loonwerk.js`, `src/loonklus.js`,
+  `src/missies.js`, `src/missiewerk.js`, `test/loonwerk.mjs`.
+- `Afgerond` **Rijden met een grote trekker met vierwielbesturing.** Vier even grote wielen, de cabine tussen de assen en een vlak
+  dek erachter, met de maten van een echte trekker van 500 pk. Langzaam sturen alle wielen mee en draait hij twee keer zo kort;
+  op de weg staan de achterwielen recht. Alles van het erf en de akker past erachter. Je speelt hem vrij met twintig sterren
+  loonwerk, en kiest hem met Y of de wisselknop (Claude voor Wim). Eigen ontwerp zonder merk; echte merken staan hieronder als
+  vraag. Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
 ## Verbeteren
 
+- `Nieuw` **Het muurtje langs de carport houdt je niet meer tegen.** `node test/voortuin.mjs` meldt sinds 30 december een gat bij het
+  stenen huis tegenover het Maertensplein. `bouw/voortuin.py` tekent het muurtje nog wel. Kijk of `public/data` met de laatste
+  bronnen is gebouwd.
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
 - `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is

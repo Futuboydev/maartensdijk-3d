@@ -1,10 +1,13 @@
 // Wat er bij een missie hoort: je naar het begin brengen, en zeggen wat je nu moet doen en waarheen. Het venster en het kaartje
 // in beeld staan in missies.js.
 import { LOSPLEK } from './baalopslag.js';
+import { NODIG } from './akkerklus.js';
+import { start } from './akkerplek.js';
 import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK } from './ingangen.js';
 import { DEUR } from './slagerij.js';
 import { t } from './taal.js';
+import { STAL, VOERPLEK } from './voerplek.js';
 
 const plaats = ({ x, y }) => ({ x, z: -y }),
   FABRIEKSDEUR = plaats(FABRIEK),
@@ -14,7 +17,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 export class Missiewerk {
   /**
    * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
-   * ringen(), trein(), munda() }, tik = bediening met je duim
+   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf }, tik = bediening met je duim
    */
   constructor(app) {
     this.app = app;
@@ -25,6 +28,13 @@ export class Missiewerk {
       dorp = app.dorp();
     if (MACHINES.includes(id)) return this.naarErf(id);
     if (['race', 'ringen', 'trein'].includes(id)) return app[id]();
+    if (id === 'loonwerk') return app.loonwerk();
+    if (id === 'voeren') return this.naarWerk(app.VK, app.VK.W, VOERPLEK);
+    if (id === 'akker' || NODIG.includes(id)) {
+      const { AK } = app,
+        i = id === 'akker' ? Math.max(0, NODIG.indexOf(NODIG[AK.akker.stap])) : NODIG.indexOf(id);
+      return this.naarWerk(AK, AK.tuigen?.[i], start(AK.akker));
+    }
     if (id === 'huur') return app.munda();
     if (id === 'werk') return dorp?.naar(FABRIEK);
     if (id !== 'vracht' || !dorp || dorp.rit) return;
@@ -35,24 +45,49 @@ export class Missiewerk {
     if (!vrachtwagen()) await app.rijd('vrachtwagen');
     if (vrachtwagen()) dorp.loket();
   }
-  /** met de trekker op het erf, en deze machine erachter */
-  async naarErf(machine) {
-    const { M, R, S, BK, melding, waas, stapIn, vrij, afstappen, stopTocht } = this.app,
-      { EK } = BK;
-    if (!vrij()) return;
-    if (!EK.klaar || !EK.machine(machine))
-      return melding(t('De machines worden nog klaargezet. Probeer het zo nog een keer.'), 3200);
+  /** in de trekker, vanaf waar je ook bent. Geeft of dat gelukt is; er = staat de machine al klaar? */
+  async inTrekker(er) {
+    const { R, S, melding, stapIn, vrij, afstappen, stopTocht } = this.app;
+    if (!vrij()) return false;
+    if (!er) {
+      melding(t('De machines worden nog klaargezet. Probeer het zo nog een keer.'), 3200);
+      return false;
+    }
     stopTocht();
     if (R.v && R.v.soort !== 'trekker') R.klaar();
     afstappen();
-    if (!R.v) {
-      S.zet(...ERF);
-      if (!(await stapIn('trekker'))) return;
-    }
+    if (R.v) return true;
+    S.zet(...ERF);
+    return stapIn('trekker');
+  }
+  /** met de trekker naar een werktuig met een eigen plek, en het erachter */
+  async naarWerk(klus, W, plek) {
+    const { M, R, BK, waas } = this.app;
+    if (!(await this.inTrekker(klus.klaar && W))) return;
+    const { v } = R;
+    if (W.trekker === v) return;
+    const had = BK.EK.machines.find((m) => BK.EK.machine(m).trekker === v);
+    if (had) BK.EK.los(v);
+    else BK.los();
+    v.v = 0;
+    v.neerzetten(plek.x, plek.z, plek.kijk);
+    klus.W = W;
+    klus.koppel(v);
+    BK.toon();
+    R.R.begin(v);
+    waas();
+    M.belVers = true;
+  }
+  /** met de trekker op het erf, en deze machine erachter */
+  async naarErf(machine) {
+    const { M, R, BK, waas } = this.app,
+      { EK } = BK;
+    if (!(await this.inTrekker(EK.klaar && EK.machine(machine)))) return;
     const { v } = R,
       had = EK.machines.find((m) => EK.machine(m).trekker === v);
     if (had === machine) return;
     if (had) EK.los(v);
+    else BK.los();
     v.v = 0;
     v.neerzetten(...ERF);
     EK.verteld = true; // je hebt al gekozen
@@ -81,6 +116,8 @@ export class Missiewerk {
         return { zin: t('Kies een level en vlieg door de ringen.') };
       case 'trein':
         return { zin: t('Kies een rit en vertrek op tijd.') };
+      case 'loonwerk':
+        return this.app.LK()?.stap();
       case 'huur':
         return { zin: t('Open Munda en koop een pand.') };
       case 'werk':
@@ -99,7 +136,18 @@ export class Missiewerk {
   /** de volgende stap van het werk met de trekker */
   boeren(id) {
     const { M, BK, tik } = this.app,
-      { EK, trekker: v, B } = BK;
+      { EK, trekker: v, B } = BK,
+      { VK, AK } = this.app;
+    if (id === 'voeren')
+      return v && VK.hangt(v) ? { zin: VK.stap } : { zin: t('Haal de mengwagen op het erf.'), naar: STAL };
+    if (id === 'akker' || NODIG.includes(id)) {
+      const { akker, tuigen } = AK,
+        nodig = tuigen?.[akker.stap];
+      if (v && AK.hangt(v) && (!nodig || AK.W === nodig))
+        return { zin: AK.zin, naar: AK.bijLand(v) ? undefined : { x: akker.x, z: akker.z } };
+      if (akker.stap > 2) return { zin: AK.zin };
+      return { zin: t('Haal het werktuig bij de akker.'), naar: nodig };
+    }
     if (!EK.klaar || !v || EK.machine(id)?.trekker !== v)
       return { zin: t('Haal de machine op het erf.'), naar: OP_HET_ERF };
     if (id === 'giertank') return { zin: BK.TK.missie.textContent };

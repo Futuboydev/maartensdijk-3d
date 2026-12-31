@@ -1,6 +1,7 @@
 // De kipper achter je eigen trekker: dezelfde als die op de Dorpsweg, maar nu kan de bak omhoog. Dan zwaait de klep open en
 // glijdt het gras eruit, op een hoop. Koppelen gaat zoals bij de maaier, de knoppen staan in kipklus.js.
 import { rondom } from './kar.js';
+import { losplek } from './kuilplaat.js';
 import { groep, Maaier } from './maaier.js';
 import { Snippers } from './snippers.js';
 import { inStappen } from './stappen.js';
@@ -95,11 +96,16 @@ export class Kipper extends Maaier {
     super.koppel(trekker);
     if (trekker) this.vol = 1;
   }
+  /** het vak van de kuilplaat waar de achterkant boven staat, zie kuilplaat.js */
+  get vak() {
+    const wat = this.soort === 'gelekipper' ? 'mais' : 'gras';
+    return this.M.kuilplaat?.boven(wat, ...this.uit(this.los, 0)) ? wat : null;
+  }
   /** mag er hier gekiept worden? geeft waarom niet */
   waarom() {
     if (Math.abs(this.v) > 0.6) return 'stilstaan';
     if (!this.vol) return 'leeg';
-    if (this.M.bodem(...this.uit(this.los, 0), this.h) !== WEIDE) return 'ver';
+    if (!this.vak && this.M.bodem(...this.uit(this.los, 0), this.h) !== WEIDE) return 'ver';
     for (const v of [this.los + 0.7, this.los, this.los - 0.8])
       for (const l of [-1, 0, 1]) if (this.M.vast(...this.uit(v, l), this.h)) return 'geenplek';
     return null;
@@ -115,6 +121,7 @@ export class Kipper extends Maaier {
     const stap = Math.min(this.vol, (dt / LEEG) * klem((this.kiep - GLIJDT) / 0.12, 0.15, 1));
     this.vol = this.vol - stap < 1e-6 ? 0 : this.vol - stap;
     this.gelost = Math.min(1, this.gelost + stap);
+    if (this.hoop.vak) this.M.kuilplaat.erbij(this.hoop.vak, stap);
     if (!this.vol) {
       this.vrachten++;
       this.wil = false;
@@ -124,13 +131,21 @@ export class Kipper extends Maaier {
   /** ligt de hoop nog achter de bak? */
   vlakbij() {
     const [x, z] = this.uit(this.los, 0);
+    if (this.hoop.vak || this.vak) return this.hoop.vak === this.vak;
     return Math.hypot(x - this.hoop.x, z - this.hoop.z) < 1.2;
   }
   /** hier komt een nieuwe hoop, de vorige is dan weg */
   leg() {
+    this.gelost = 0;
+    if (this.vak) return this.naarVak(this.vak);
     const [x, z] = this.uit(this.los, 0);
     this.hoop = { x, z, kijk: this.kijk, y: this.M.ophoging?.(x, z, this.h) || 0 };
-    this.gelost = 0;
+    this.H.sprong = true;
+    this.H.toon(true);
+  }
+  /** op de kuilplaat ligt de losse berg altijd op dezelfde plek, tot je hem aanrijdt */
+  naarVak(vak) {
+    this.hoop = { ...losplek(vak), y: 0, vak };
     this.H.sprong = true;
     this.H.toon(true);
   }
@@ -174,7 +189,9 @@ export class Kipper extends Maaier {
     this.q.setFromEuler(this.e.set(Math.atan2(yh - y, this.kar.lang), this.kijk, 0));
     W.zet(this.p, this.q);
     if (hoop) {
-      const maat = Math.cbrt(this.gelost);
+      const plaat = hoop.vak && M.kuilplaat,
+        maat = Math.max(0.001, Math.cbrt(plaat ? plaat.stand[hoop.vak].los : this.gelost));
+      if (plaat) hoop.y = plaat.stand[hoop.vak].h;
       H.g.scale.set(maat, maat, maat);
       H.zet(this.p.set(hoop.x, hoop.y, hoop.z), this.q.setFromEuler(this.e.set(0, hoop.kijk, 0)));
       this.p.y = y;
