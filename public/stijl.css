@@ -2709,13 +2709,16 @@ h3 {
   scale: var(--p);
   pointer-events: none;
 }
-#spelden i:is(.vuur, .water) {
+#spelden i:is(.vuur, .water, .pakje) {
   width: 17px;
   height: 17px;
   margin: -8.5px;
   background: #e4351b;
   border: 2.5px solid #fff;
   z-index: 1;
+}
+#spelden i.pakje {
+  background: #14a04a;
 }
 #spelden i.water {
   background: #1f8fe0;
