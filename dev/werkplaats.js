@@ -217,7 +217,8 @@ export async function start(Motor, Rit, EigenFiets) {
   groep(
     'Voertuigen',
     Object.keys(CAMERA)
-      .filter((s) => !['trekker', 'parachute'].includes(s))
+      // de hakselaar staat al bij de werktuigen
+      .filter((s) => !['trekker', 'parachute', 'hakselaar'].includes(s))
       .map((soort) => ({ soort, naam: namen[soort] || soort })),
   );
   groep(
