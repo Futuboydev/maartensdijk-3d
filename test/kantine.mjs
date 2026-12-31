@@ -181,7 +181,6 @@ await (mob ? p.tap('#loop') : p.click('#loop'));
 await p.waitForTimeout(260);
 await stap(2, false);
 await p.waitForFunction(() => (__stap(1, true), __md.KN), null, { timeout: 240000, polling: 100 });
-if (staand) await p.tap('#draai button');
 await zet(-6, 0, 0);
 await stap(3);
 assert.match((await lees()).meld, /kantine is open/);
