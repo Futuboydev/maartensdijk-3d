@@ -38,7 +38,8 @@ export const JAAR = `
   float sneeuwdek(vec3 p,vec3 n,float s){
     if(uJaar.z<=0.)return 0.;
     float r=texture(tRuis,p.xz*.083).r*.55+texture(tRuis,p.xz*.61+p.y*.2).r*.45,v=smoothstep(.22,.62,n.y)*s;
-    return uJaar.z*smoothstep(0.,.16,r-mix(.80,-.05,v));
+    // op een loodrechte muur blijft niets liggen, ook niet waar de ruis hoog is
+    return uJaar.z*smoothstep(0.,.16,r-mix(.80,-.05,v))*smoothstep(0.,.10,v);
   }
   /** gevallen blad op de grond, in hoopjes; ver weg alleen nog de kleur ervan */
   vec3 bladval(vec3 a,vec2 p,float ds,float s){

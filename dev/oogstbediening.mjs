@@ -64,10 +64,10 @@ try {
   // Zonder eerst terug te zetten, wisselen naar een andere machine.
   await kies('Gele kipper');
   await standen({ kiep: 0, vol: 0 });
-  await getal('11.570 driehoeken');
+  await getal('13.016 driehoeken');
   await schuif('kiep', 'max');
   await schuif('vol', 'max');
-  await getal('13.052 driehoeken');
+  await getal('14.498 driehoeken');
   await model.locator('summary').tap();
   const rij = model.locator('tbody tr', { hasText: 'vracht' });
   assert.equal(await rij.locator('td').nth(1).textContent(), '1');
@@ -76,12 +76,12 @@ try {
   await getal('20.816 driehoeken');
   await kies('Gele kipper');
   await standen({ kiep: 0, vol: 0 });
-  await getal('11.570 driehoeken');
+  await getal('13.016 driehoeken');
   await schuif('vol', 'max');
-  await getal('13.052 driehoeken');
+  await getal('14.498 driehoeken');
   await hand.getByRole('button', { name: 'Beginstand onderdelen' }).tap();
   await standen({ kiep: 0, vol: 0 });
-  await getal('11.570 driehoeken');
+  await getal('13.016 driehoeken');
   await kies('Lopen');
   assert.equal(await hand.isVisible(), false);
   assert.equal(await model.isVisible(), false);

@@ -1,4 +1,4 @@
-// De maaier, de hark, de balenpers, de kippers, de giertank en de voorlader van de andere spelers in beeld. Ze doen na wat hun
+// De maaier, de hark, de balenpers, de kippers, de giertank, de voorlader en de opraapwagen van de andere spelers in beeld. Ze doen na wat hun
 // eigenaar doet en staan net als de spelers zelf niet in de weg. Wat er met het gras gebeurt staat in samenland.js.
 import { PLEK, Volger, maakStand } from './samen.js';
 import { WERKTUIGEN } from './samenland.js';
@@ -16,6 +16,7 @@ const VER = 160,
     gelekipper: [7.2, 2.7, 3.1],
     giertank: [6.8, 2.6, 2.7],
     voorlader: [2.4, 1.9, 1.6],
+    opraapwagen: [6.9, 2.5, 3.6],
   };
 
 /** een werktuig als [soort, stand], zie samen.js */
@@ -27,7 +28,7 @@ export function werktuigStand(w, tijd) {
       y: w.h || 0,
       z: w.z,
       kijk: w.kijk,
-      neig: w.kiep || 0,
+      neig: w.soort === 'opraapwagen' ? w.klep : w.kiep || 0,
       vaart: w.opzij,
       extra: [
         w.inhoud === 'gras' ? 1 : w.laag,
@@ -65,6 +66,12 @@ class Gastwerktuig {
     if (W.soort === 'pers') W.klep = a;
     if (W.soort === 'giertank') W.vol = a;
     if (W.soort === 'voorlader') W.hoog = kiep * 2;
+    if (W.soort === 'opraapwagen') {
+      // de hoop zelf ligt op je eigen kuilplaat; hier zie je alleen de klep opengaan en de wagen leeglopen
+      if (kiep > 0 && !W.klep) W.stapel = a;
+      Object.assign(W, { klep: kiep, vol: a, glijdt: kiep > 0.9 && a < (this.vol ?? a) });
+      this.vol = a;
+    }
     if (W.soort === 'kipper' || W.soort === 'gelekipper') {
       // loopt hij leeg, dan komt er een hoop achter
       if (W.soort === 'kipper' && gelost > 0 && a < W.vol && (!W.hoop || !W.vlakbij())) W.leg();
@@ -80,7 +87,10 @@ class Gastwerktuig {
     W.v = vast ? gast.vaart : 0;
     W.plaats();
     W.W.U.uLamp.value.set(0, vast ? 0.35 : 0, vast && gast.v.in.rem ? 1 : 0, 0);
-    W.snippers?.tik(dt, W.glijdt || nu - this.werkte < WERKT ? 1 : 0, W);
+    const raapt = nu - this.werkte < WERKT ? 1 : 0;
+    // bij de opraapwagen vliegt het gras voorin op, en bij het lossen achterin
+    W.sprieten?.tik(dt, raapt, W);
+    W.snippers?.tik(dt, W.glijdt || (raapt && !W.sprieten) ? 1 : 0, W);
   }
   weg() {
     this.volger = new Volger();
@@ -89,7 +99,7 @@ class Gastwerktuig {
     W.toon(false);
     W.H?.toon(false);
     W.hoop = undefined;
-    if (W.snippers) W.snippers.o.visible = false;
+    for (const s of [W.snippers, W.sprieten]) if (s) s.o.visible = false;
   }
 }
 
@@ -126,8 +136,10 @@ export class Gastwerktuigen {
   }
   /** hij deed net iets met het gras */
   werkte(id, soort, nu) {
-    const q = this.nu(id);
-    if (q?.W.soort === soort) q.werkte = nu;
+    const q = this.nu(id),
+      heeft = q?.W.soort;
+    // de pers en de opraapwagen rapen allebei
+    if (heeft === soort || (soort === 'pers' && heeft === 'opraapwagen')) q.werkte = nu;
   }
   weg(id) {
     this.nu(id)?.weg();

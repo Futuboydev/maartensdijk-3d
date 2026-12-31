@@ -163,6 +163,7 @@ export class Missiewerk {
       return { zin: t('Haal de machine op het erf.'), naar: OP_HET_ERF };
     if (id === 'giertank') return { zin: BK.TK.missie.textContent };
     if (id === 'gelekipper') return { zin: BK.GK.missie.textContent };
+    if (id === 'opraapwagen') return BK.RK.stap();
     if (id === 'balen') {
       if (B.aantal) return { zin: t('Breng de balen naar de groene schuur en los ze daar.'), naar: LOSPLEK };
       const ver = (p) => Math.hypot(p.x - v.x, p.z - v.z),

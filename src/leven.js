@@ -12,11 +12,15 @@ import { Rijdek } from './rijdek.js';
 import { RijdekBeeld } from './rijdekbeeld.js';
 import { LAND } from './buiten.js';
 import { Trein } from './trein.js';
+import { Spoorlijn, verVan } from './spoorlijn.js';
 import { Wandelaars, Wandelnet } from './wandelaars.js';
 import { Wandelbeeld } from './wandelbeeld.js';
 import { Vogels, Eenden } from './vogels.js';
 import { Bosbodem } from './bosbodem.js';
 import { Weidevee } from './weidevee.js';
+
+const DICHTBIJ = 1500, // zo ver van de lijn over Bilthoven doet hij mee
+  HAAL = 1800;
 
 export class Leven {
   constructor(M) {
@@ -53,6 +57,7 @@ export class Leven {
     this.weg = new RijdekBeeld(M, M.dek, M.zon);
     this.snelweg = new Snelweg(M, M.dek);
     this.trein = new Trein(M, spoor, this.verkeer.lijn);
+    this.hier = this.trein; // de spoorlijn waar je bij bent
     this.vogels = new Vogels(M);
     this.eenden = new Eenden(
       M,
@@ -72,7 +77,10 @@ export class Leven {
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
       // die wegen liggen in stukken land die later laden
-      M.wegErbij = (net) => this.trein.slagbomen(net);
+      M.wegErbij = (net) => {
+        this.trein.slagbomen(net);
+        this.spoorlijn?.slagbomen(net);
+      };
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);
       this.strepen = M.strepen = new Strepen(M, M.wegennet);
       M.leven.push(this.buiten, this.strepen);
@@ -95,7 +103,52 @@ export class Leven {
     if (this.stoet) this.stoet.aan = a;
     this.snelweg.toon(a);
     this.trein.toon(a);
+    if (!a) this.spoorlijn?.toon(false);
     this.vogels.o.visible = this.eenden.g.visible = a;
+  }
+  /** de lijn over Bilthoven komt pas als je in de buurt bent; ver weg staat hij stil en zie je hem niet */
+  spoor() {
+    const { M } = this,
+      oog = M.cam.position,
+      ver = verVan(oog.x, oog.z);
+    if (ver < HAAL && !this.haalSpoor && !(performance.now() < this.opnieuw)) this.laadSpoor();
+    const S = this.spoorlijn;
+    if (!S) return;
+    // de wegen van Bilthoven zitten in een eigen net
+    if (M.bilt?.net && !this.biltweg) {
+      this.biltweg = true;
+      S.slagbomen(M.bilt.net);
+    }
+    const aan = ver < DICHTBIJ;
+    if (S.aan !== aan) S.toon(aan);
+    // zit je in een trein, dan telt die lijn, en anders de dichtstbijzijnde: bij Groenekan liggen ze vlak bij elkaar
+    const twee = [this.trein, S],
+      hier =
+        twee.find((q) => q.stellen.some((t) => t.binnen || t.rijd)) ||
+        (aan && ver < this.trein.lijn[0].bij(oog.x, oog.z)[2] ? S : this.trein);
+    if (hier === this.hier) return;
+    this.hier = hier;
+    // twee nummers voor de beweging: die zijn van de lijn waar je bij bent
+    for (const q of twee) q.ver = q !== hier;
+    this.stoet?.wissel(hier.halte.groepen);
+  }
+  laadSpoor() {
+    return (this.haalSpoor ||= this.M.L.json('spoorlijn.json').then(
+      (d) => {
+        const S = (this.spoorlijn = new Spoorlijn(this.M, d));
+        S.opFluit = (...a) => this.trein.opFluit?.(...a);
+        S.halte.opDeur = (...a) => this.trein.halte.opDeur?.(...a);
+        if (this.M.wegennet) S.slagbomen(this.M.wegennet);
+        S.toon(false);
+        S.ver = true;
+        this.M.leven.push(S);
+        return S;
+      },
+      () => {
+        this.haalSpoor = null;
+        this.opnieuw = performance.now() + 15000;
+      },
+    ));
   }
   /** dichtstbijzijnde auto, voor het geluid */
   dichtbij(x, z) {
@@ -112,6 +165,7 @@ export class Leven {
     if (!this.klaar) return;
     for (const a of [...this.verkeer.stukken, ...(this.buiten?.stukken || [])]) a.vorig.copy(a.nu);
     this.trein.zet();
+    this.spoorlijn?.zet();
   }
   /** waar sta je op: 0 zacht, 1 asfalt, 2 klinkers en tegels, 3 grind, 4 zand, 5 water */
   grond(x, z, h) {
@@ -136,9 +190,11 @@ export class Leven {
     if (!this.klaar || !this.aan) return;
     // wie boven op het viaduct of de A27 rijdt, zit het verkeer eronder niet in de weg
     const laag = jij && jij.h > 2 ? null : jij;
+    this.spoor();
     this.trein.tik(dt, laag, stil, this.verkeer, this.buiten);
+    this.spoorlijn?.tik(dt, laag, stil, null, this.buiten);
     this.verkeer.tik(dt, laag, stil, this.trein.overweg);
-    this.buiten?.tik(dt, laag, stil, this.trein.naaste(this.M.cam.position));
+    this.buiten?.tik(dt, laag, stil, this.hier.naaste(this.M.cam.position));
     this.snelweg.tik(dt, jij);
     this.wandel(dt, laag);
     this.vogels.tik(dt, bang);
