@@ -140,6 +140,7 @@ export class Zendmast {
             `
               in vec3 position,a_r;
               in vec2 a_s;
+              uniform vec4 uDaglicht;
               out vec3 vR;
               out float vD;
               flat out float vS;
@@ -148,7 +149,7 @@ export class Zendmast {
                 float w=abs(a_s.x),b=max(w,length(r)*uPunt*.95);
                 // nooit smaller dan een beeldpunt; wat te breed is, wordt doorzichtig. De buis blijft altijd net te zien
                 vD=min(1.,w/b);
-                if(a_s.y<1.5)vD=max(vD,.85);
+                if(a_s.y<1.5)vD=max(vD,mix(.35,.85,uDaglicht.x));
                 vS=a_s.y;
                 vR=r+normalize(cross(a_r,r))*sign(a_s.x)*b;
                 gl_Position=projectionMatrix*(viewMatrix*vec4(uOog+vR*uK,1.));
@@ -204,9 +205,9 @@ export class Zendmast {
                   // zo dik ziet een felle lamp eruit door de damp ertussen, met een ondergrens in beeldpunten
                   maat=(a_k<.5?9.:a_k<1.5?26.:14.)/(d*uPunt),klein=a_k<.5?1.7:a_k<1.5?4.:2.6;
                 gl_PointSize=max(maat,klein);
-                vC=a_k<.5?vec3(1.,.80,.48)*1.:a_k<1.5?vec3(1.,.93,.80)*1.6:a_k<2.5?vec3(1.,.80,.52)*.6:vec3(1.,.10,.05)*1.1;
+                vC=a_k<.5?vec3(1.,.80,.48)*1.3:a_k<1.5?vec3(1.,.93,.80)*1.6:a_k<2.5?vec3(1.,.80,.52)*.6:vec3(1.,.10,.05)*1.1;
                 // van heel ver vallen de lampen over elkaar: dan elk wat zwakker, anders wordt het een witte vlek
-                vC*=pow(min(1.,maat/klein),.95);
+                vC*=pow(min(1.,maat/klein),.72);
                 vC*=a_k<2.5?uFeest:1.;
                 vC*=uDaglicht.z*(1.-smoothstep(0.,.8,uRegen))*max(uVlieg.x,smoothstep(-.0006,.0016,r.y/d));
                 gl_Position=projectionMatrix*(viewMatrix*vec4(uOog+r*uK,1.));

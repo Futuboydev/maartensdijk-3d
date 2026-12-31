@@ -70,7 +70,7 @@ const kijk = (jaar, uur, plek, regen = 0) =>
       M.U.uRegen.value = regen;
       const beeld = (aan) => {
         Z.bij = aan ? Object.getPrototypeOf(Z).bij : () => (Z.g.visible = false);
-        for (let i = 0; i < 4; i++) __teken(x, y, z, k, 0, 0.016, { fov: 30 });
+        for (let i = 0; i < 6; i++) __teken(x, y, z, k, 0, 0.016, { fov: 30 });
         const [b, h] = [gl.drawingBufferWidth, gl.drawingBufferHeight],
           B = 60,
           uit = new Uint8Array(B * h * 4);
@@ -91,10 +91,10 @@ const kijk = (jaar, uur, plek, regen = 0) =>
         for (let i = 0; i < B; i++) {
           const q = (j * B + i) * 4,
             d = c[q] + c[q + 1] + c[q + 2] - a[q] - a[q + 1] - a[q + 2];
-          // alleen boven de horizon, daar beweegt niets
-          if (j < h * 0.5 || Math.abs(d) < 18) continue;
+          // alleen vlak boven de horizon: daar beweegt niets, hogerop twinkelen de sterren
+          if (j < h * 0.5 || j > h * 0.56 || Math.abs(d) < 18) continue;
           n++;
-          lichter += Math.sign(d);
+          lichter += d / 100;
           hoog = Math.max(hoog, j);
           laag = Math.min(laag, j);
         }
@@ -128,8 +128,8 @@ for (const [naam, plek] of Object.entries({ POLDER, TOREN, LUCHT })) {
 const zomer = await kijk('zomer', 22, LUCHT);
 for (const [naam, plek] of Object.entries({ LUCHT, POLDER })) {
   const kerst = await kijk('winter', 22, plek);
-  assert.ok(kerst.lampen && kerst.n > 15 && kerst.lichter > 10, naam + ': de boom brandt ' + zie(kerst));
-  assert.ok(zomer.lichter < kerst.lichter / 2, 'in de zomer geen kerstboom ' + zie([zomer, kerst]));
+  assert.ok(kerst.lampen && kerst.n > 8 && kerst.lichter > 4, naam + ': de boom brandt ' + zie(kerst));
+  assert.ok(zomer.lichter < kerst.lichter / 3, 'in de zomer geen kerstboom ' + zie([zomer, kerst]));
 }
 const nat = await kijk('winter', 22, LUCHT, 1);
 assert.deepEqual([nat.zichtbaar, nat.n], [false, 0], 'niet te zien in dichte regen');
