@@ -20,6 +20,7 @@ import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
 import { landhuizen } from './landhuis.js';
 import { Bilt } from './bilt.js';
+import { Vooruit } from './vooruit.js';
 import { Kernen } from './kernen.js';
 import { Kernland } from './kernland.js';
 import { Erven } from './erven.js';
@@ -457,6 +458,7 @@ export class Motor {
     terrein.bots = new Uint8Array(await p.bots);
     terrein.straat = new Uint8Array(await p.str);
     this.O = new Omgeving(this.sc, U, I);
+    this.vooruit = new Vooruit();
     this.W = new Wereld(this.sc, U, I);
     this.W.houdt = inPanden;
     const ding = await p.ding,
@@ -964,6 +966,7 @@ export class Motor {
     this.schZwaar = this.R.info.render.triangles;
     this.blik.zet(cam, this.s.ver);
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
+    this.vooruit.tik(cam.position, performance.now(), this.eigen?.soort);
     this.buiten?.bij(cam.position, this.verBlok);
     this.noord?.tik(cam.position, this.verBlok);
     this.bilt?.tik(cam.position, this.verBlok);

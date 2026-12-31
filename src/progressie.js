@@ -108,7 +108,8 @@ export class Progressie {
   mag(soort) {
     if (soort === 'brandwagen' || soort === 'bakwagen') return true;
     // de hakselaar staat klaar op de akker voor wie een trekker heeft
-    return this.eigen(soort === 'hakselaar' ? 'trekker' : soort);
+    // en de taxi is een uitvoering van je eigen auto
+    return this.eigen({ hakselaar: 'trekker', taxi: 'auto' }[soort] || soort);
   }
   voltooid(id) {
     return !!this.staat.missies[id];
@@ -276,6 +277,12 @@ export class Progressie {
   /** een klant geholpen in de bakkerij; ster 3 = alles was goudbruin */
   brood(stuks, vlug, ster) {
     return this.beloon(stuks * BAKKER.stuk + (vlug ? BAKKER.vlug : 0) + (ster > 2 ? BAKKER.goud : 0), 'bakker');
+  }
+  /** een taxirit is klaar; geeft wat je krijgt */
+  taxi(euro) {
+    if (this.sandbox) return 0;
+    this.verdien(euro);
+    return euro;
   }
   /** een pakje is afgegeven: het loon en welke pakjes al weg zijn gaan in een keer de opslag in */
   pakje() {

@@ -61,6 +61,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buiten.js`                    | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
 | `landhuis.js`                  | De landhuizen Eyckenstein en Rustenhoven laden, en hoe hoog je staat op het bordes en de veranda                   |
 | `biltgrond.js`, `bilt.js`      | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                    |
+| `vooruit.js`                   | Waar je over een paar tellen bent, zodat het land daar vast geladen wordt; weet niets van beeld                    |
 | `kernen.js`                    | De huizen van Westbroek, Groenekan en Hollandsche Rading laden rondom de speler                                    |
 | `kernland.js`                  | Het land van Westbroek, Groenekan en Egelshoek in beeld, in vakken van een kilometer rondom de speler              |
 | `kerngrond.js`                 | Waar je daar kunt lopen en wat er ligt, en de plekken voor de kaart; weet niets van beeld                          |
@@ -119,7 +120,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wegmodellen.js`               | De motorfiets en de vrachtwagen: model laden, rijgedrag en camera; ze rijden als de auto                           |
 | `tempo.js`                     | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
 | `rijhulp.js`                   | Hulp bij het rijden: rustiger sturen, op de weg blijven en remmen voor wat er staat; weet niets van beeld          |
-| `schade.js`                    | Schade na een botsing: palen, borden en hekken om, deuken en repareren; weet niets van beeld                       |
+| `schade.js`                    | Schade na een botsing: palen, borden en hekken om, en deuken; weet niets van beeld                                 |
+| `conditie.js`                  | Hoe heel je eigen voertuigen zijn, bewaard per voertuig, en wat repareren kost; weet niets van beeld               |
+| `garage.js`                    | Waar een voertuig gemaakt kan worden, welk voertuig waar, en wat daar vast staat; weet niets van beeld             |
+| `garagebeeld.js`               | De garage, het onderhoudsveld voor vliegtuigen en de borden met een steeksleutel                                   |
+| `garagebezoek.js`              | De knop, de offerte en het betalen bij een garage                                                                  |
 | `schadebeeld.js`               | Vallende palen, planken, deuken en rook in beeld                                                                   |
 | `temposcherm.js`               | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
 | `stappen.js`                   | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                                 |
@@ -210,6 +215,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bosbrand.js`                  | Een bosbrand: plekken, plassen, hoe het vuur groeit en dooft, de sterren; weet niets van beeld of geluid           |
 | `waterzak.js`                  | De waterzak onder de Chinook: slingeren, vullen en lossen; alleen rekenen                                          |
 | `bezorgbeeld.js`               | De pakjes, de groene ringen en de stapel in je armen                                                               |
+| `taxi.js`                      | Taxiritten: de haltes langs de stoep, welke rit, hoe netjes je rijdt en wat het oplevert                           |
+| `taxiklus.js`                  | Taxiritten in het spel: de klant, de deur, de route op de kaart en betalen                                         |
+| `passagier.js`                 | Het poppetje dat loopt, instapt, achterin zit en weer uitstapt                                                     |
+| `taxiwagen.js`                 | Je eigen auto als vierdeurs taxi, met de deur rechtsachter die echt opengaat (`bouw/taxi.py`)                      |
 | `bezorger.js`                  | Pakjes bezorgen: de rondes, de deuren, wat een pakje oplevert en wat er bewaard blijft                             |
 | `bezorgklus.js`                | Pakjes bezorgen in het spel: ophalen, afgeven, het kaartje in beeld en de stippen op de kaart                      |
 | `bosbeeld.js`                  | De bosbrand en de waterzak in beeld                                                                                |
@@ -540,6 +549,9 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/schade.mjs` rijdt met en zonder rijhulp, en botst tegen een bord, een lantaarn, een auto en een schutting. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
+- `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt
+  dan de garage in. `BEELD=0` rekent alleen, `MOB=1` als telefoon, `STAAND=1` erbij rechtop. Met `beeld` komen er beelden in
+  `werk/reparatie_*.jpg`.
 - `node test/wegmodellen.mjs` rijdt met de motorfiets en de vrachtwagen en kijkt of model, wielen en rijder kloppen. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/weg_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
@@ -575,6 +587,7 @@ Een huis aanpassen gaat zo:
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
+- `node test/taxi.mjs` (ook met `MOB=1`) doet een hele taxirit: de klant op de stoep, instappen, meerijden, uitstappen en betalen. Kijkt of niemand ergens heen springt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
   vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.
 - `node test/bezit.mjs` begint met niets en probeert elke weg naar een voertuig: races, ringen, rondvlucht, missies, toetsen en knoppen. Zonder
@@ -651,6 +664,8 @@ Een huis aanpassen gaat zo:
   scherm. `BEELD=0` rekent alleen. Beelden in `werk/kind_*.png`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
+- `node test/vliegbeeld.mjs` vliegt hard over de gemeente met nagebootst internet en kijkt of de wereld er al staat;
+  `VLUCHT=heli` of `chinook`, en met `plaatjes` erachter bewaart hij de beelden in `werk/`
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is
   aan dat met alles erin. Met `ALLES=1` telt hij bij alle kijkpunten, vier kanten op.
 - `node test/lak.mjs` kijkt of de lak van de geparkeerde auto's glad is, zonder dat randen vervagen.

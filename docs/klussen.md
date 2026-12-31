@@ -29,7 +29,12 @@ een geclaimde taak eruit:
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
-- `Aan het werk` (Claude voor Wim, branch `claude/vloeiend-vliegen`, sinds 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen grijze vlakken of zichtbare aangroei; behoud zeer hoge kwaliteit. Zie [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
+  [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504). Het land wordt vooruit geladen op de plek waar je over
+  een paar tellen bent, ook als je klaarzit om op te stijgen. De Bilt en Bilthoven zie je nu van ver liggen in plaats van vanaf 600
+  meter: daar lag eerst een kaal fotovlak. Ook de wazige strook op de rand van het dorpsland is weg, en nieuwe bomen komen erbij zonder
+  hapering. In `src/vooruit.js`, `src/bilt.js`, `src/kernland.js` en `src/groen.js`; `test/vliegbeeld.mjs` vliegt met de
+  snelheid van de F-35 over de gemeente en vergelijkt elk beeld met hetzelfde beeld als alles er staat.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Je begint lopend, en rijden, vliegen, racen, ringen vliegen,
   boerenwerk en vracht bezorgen kan pas met een voertuig dat je zelf hebt gekocht. Dat geldt voor elke knop, toets, missie, het
@@ -49,11 +54,19 @@ een geclaimde taak eruit:
   `test/geenvrij.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Aan het werk` (Codex voor Wim, branch `codex/vierklank-20261231`, sinds 31-12-2026) **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Eerst de onafhankelijke missielogica en rekenproef in `src/vierklank.js` en `test/vierklank.mjs`; geen wijzigingen aan bestanden van de lopende reparatietaak. Integratie pas na afstemming.
-- `Nieuw` **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026). Harde landingen en extreme botsingen; verlies persistent, opnieuw kopen. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
-- `Aan het werk` (Claude voor Wim, branch `claude/reparatie`, sinds 31-12-2026) **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026). Schade stapelt op; garage en luchtvaartonderhoud; uitstappen repareert niet automatisch. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
-  Zonder total loss, dat is de taak hierboven. Bestanden: `src/conditie.js`, `src/garage.js`, `src/schade.js`,
-  `src/schadebeeld.js`, `test/reparatie.mjs`, en een paar regels in `src/app.js` en `src/kaart.js`.
-- `Nieuw` **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
+- `Aan het werk` (Claude voor Wim, branch `claude/crash`, sinds 31-12-2026) **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026). Harde landingen en extreme botsingen; verlies persistent, opnieuw kopen. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+  Bestanden: `src/conditie.js`, `src/schade.js`, `src/schadebeeld.js`, `src/garagebezoek.js`, `src/progressie.js`, `src/heli.js`,
+  `src/f35.js`, `test/crash.mjs`, en een paar regels in `src/app.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026),
+  [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510). Schade telt op en blijft bewaard, per voertuig, ook als
+  je uitstapt of het spel sluit. Onder de snelheid staat hoe heel hij nog is. Helikopters en de F-35 gaan nu ook stuk van een harde
+  landing of een botsing. Laten maken kan op vier plekken, met een speld op de kaart en een bord met een steeksleutel: een open
+  garage aan de Industrieweg, het terrein van de wagenbouw in Groenekan, het erf (alleen de trekker) en een onderhoudsveld voor
+  vliegtuigen in het weiland langs de Tolakkerweg. Je ziet eerst wat het kost, hooguit 40% van een nieuwe, en betaalt dan pas. Heb
+  je te weinig, dan rijdt hij nog. In Sandbox is het gratis. De garage en het veld zijn verzonnen, in het echt staat daar niets.
+  Total loss zit er nog niet in, dat is de taak hierboven. In `src/conditie.js`, `src/garage.js`, `src/garagebeeld.js` en
+  `src/garagebezoek.js`, getest met `test/reparatie.mjs`, ook als telefoon.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
 - `Nieuw` **Betaalde helikopterrondvluchten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers, landmarks en gecontroleerde gesproken weetjes. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
 - `Nieuw` **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
@@ -65,7 +78,8 @@ een geclaimde taak eruit:
   een eetzaak. Bij een lage pui hangt het zonnescherm hoger, zodat je eronderdoor loopt. De kleur van het scherm en de inrichting
   zijn verzonnen, en er staat geen naam op. Bestanden: `src/bakker.js`, `src/bakkervorm.js`, `bouw/tabel_dorpsweg.py`,
   `bouw/winkel.py`.
-- `Nieuw` **Avatar en camera (hoge prioriteit).** Wens van Leendert (31-12-2026). Derde persoon te voet, kleding en gadgets; mobiele cameraknop altijd zichtbaar. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
+- `Aan het werk` (Claude voor Wim, branch `claude/zelf-in-beeld`, sinds 31-12-2026) **Avatar en camera 1: jezelf zien lopen (hoge prioriteit).** Wens van Leendert (31-12-2026). Derde persoon te voet met C, een cameraknop op de telefoon, en je kleding en haar kiezen. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
+- `Nieuw` **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026). Aankopen met spelgeld en een garderobe. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
 - `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
@@ -161,8 +175,8 @@ een geclaimde taak eruit:
   van Leendert (30-12-2026). De rijhulp stuurt rustiger, houdt je op de weg en remt voor wat er staat. Wie flink blijft sturen,
   gaat gewoon van de weg af. Uitzetten kan in het menu. Hij werkt voor de auto, de vrachtwagen, de motorfiets en de trekker op de
   weg; in een race blijft de rijhulp van de race. Palen, borden en lantaarns gaan om, in een schutting komt een gat en
-  geparkeerde auto's krijgen een deuk. Je eigen voertuig ook, en met veel schade rookt hij en trekt hij minder goed. Stap uit en
-  weer in: dan is hij gemaakt, voor hooguit 60 euro. Wat stuk is, staat er later weer. In een kamer ziet nog niemand de schade van
+  geparkeerde auto's krijgen een deuk. Je eigen voertuig ook, en met veel schade rookt hij en trekt hij minder goed. Laten
+  maken doe je bij een garage, zie Schade en betaalde reparaties. Wat stuk is, staat er later weer. In een kamer ziet nog niemand de schade van
   een ander. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Rijhulp aan en uit tijdens het rijden (hoge prioriteit).** Wens van Wim: de rijhulp hield je
   zo goed tegen dat je bijna niet meer kon botsen. Op de computer zet je hem om met H zolang je over de weg rijdt; te voet blijft de H

@@ -359,7 +359,7 @@ export class F35 extends Heli {
     this.duw += (gas - this.duw) * naar(dt, 5);
     if (na && this.naduw < 0.05 && !this.brandt) {
       this.brandt = true;
-      this.stoot(0.45);
+      this.stoot(0.45, true);
       this.opEffect?.('naverbrander');
     } else if (!na) this.brandt = false;
     this.naduw += (na - this.naduw) * naar(dt, na ? 7 : 4);
@@ -382,7 +382,7 @@ export class F35 extends Heli {
       v.y = 0;
       v.x *= Math.exp(-dt * 0.9);
       v.z *= Math.exp(-dt * 0.9);
-      if (this.staat) this.stoot(0.12);
+      if (this.staat) this.stoot(0.12, true);
     } else v.y = Math.max(0, v.y);
   }
   bots(dt = 1 / 60) {

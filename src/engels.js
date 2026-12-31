@@ -63,6 +63,25 @@ export const EN = {
   'Een wandeling door het dorp. Goed om mee te beginnen.': 'A walk through the village. A good way to start.',
   'Worst maken bij 1906': 'Make sausage at 1906',
   'Een vracht bezorgen': 'Deliver a load',
+  // taxiritten
+  Taxiritten: 'Taxi rides',
+  '{0} – {1} per rit': '{0} – {1} per ride',
+  'Haal iemand op van de stoep en breng diegene met je eigen auto naar de overkant van het dorp. Netjes rijden geeft fooi.':
+    'Pick someone up from the pavement and drive them across the village in your own car. Driving carefully earns a tip.',
+  'De rit is afgebroken. Je krijgt er niets voor.': 'The ride was cut short. You get nothing for it.',
+  'Hier kan de deur niet open. Rijd een klein stukje door.': 'The door cannot open here. Drive on a little.',
+  'Naar {0}, alsjeblieft.': 'To {0}, please.',
+  'Je krijgt {0} en {1} fooi.': 'You get {0} and a {1} tip.',
+  'Je krijgt {0}. Rijd rustiger voor een fooi.': 'You get {0}. Drive more gently for a tip.',
+  'Je passagier is er.': 'Your passenger has arrived.',
+  'Kies Start om in je taxi te stappen.': 'Choose Start to get into your taxi.',
+  'Stap in je taxi: kies deze missie nog een keer.': 'Get into your taxi: choose this mission again.',
+  'Er wacht iemand bij {0}. Stop in de groene ring.': 'Someone is waiting at {0}. Stop in the green ring.',
+  'Je passagier stapt uit.': 'Your passenger is getting out.',
+  'Blijf staan, je passagier stapt in.': 'Stay put, your passenger is getting in.',
+  'Stop even, je passagier stapt uit.': 'Stop for a moment, your passenger is getting out.',
+  'Je passagier wacht achterin. Stap weer in.': 'Your passenger is waiting in the back. Get in again.',
+  'Breng je passagier naar {0}. Nu {1}.': 'Take your passenger to {0}. Now {1}.',
   // pakjes bezorgen
   'Pakjes bezorgen in het dorp': 'Deliver parcels in the village',
   '{0} per pakje': '{0} per parcel',
@@ -599,9 +618,6 @@ export const EN = {
   'rijhulp aan of uit': 'driving aid on or off',
   'Aan: blijf op de weg en rem voor wat er staat. Uit: alles zelf doen, en ook botsen.':
     'On: stay on the road and brake for obstacles. Off: do it all yourself, crashes included.',
-  'Schade: {0}%. Stap uit en weer in om het te laten maken. Dat kost €{1}.':
-    'Damage: {0}%. Get out and back in to have it repaired. It costs €{1}.',
-  'Gerepareerd voor €{0}. Hij is weer als nieuw.': 'Repaired for €{0}. Good as new.',
   'Gerepareerd. Hij is weer als nieuw.': 'Repaired. Good as new.',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
@@ -2000,4 +2016,26 @@ export const EN = {
   '{0} per brood': '{0} per loaf',
   'Maak deeg, bak het goudbruin en verkoop het in de winkel aan de Dorpsweg.':
     'Make dough, bake it golden brown and sell it in the shop on Dorpsweg.',
+  '% heel': '% intact',
+  Repareren: 'Repair',
+  repareren: 'repair',
+  Straks: 'After',
+  'Niet nu': 'Not now',
+  'Je voertuig is nog {0}% heel. Laat het maken. Op de kaart: {1}.':
+    'Your vehicle is still {0}% intact. Get it repaired. On the map: {1}.',
+  'Hier maken ze je voertuig. Kies Repareren voor de prijs.':
+    'They can fix your vehicle here. Choose Repair to see the price.',
+  'Dit kost {0}.': 'This costs {0}.',
+  'Dit is gratis.': 'This is free.',
+  'Je hebt {0} en houdt {1} over.': 'You have {0} and will have {1} left.',
+  'Je hebt {0}. Je komt {1} tekort. Hij rijdt nog, dus verdien eerst wat bij.':
+    'You have {0}. You are {1} short. It still works, so earn some money first.',
+  'Betaal {0}': 'Pay {0}',
+  'Gerepareerd voor {0}. Hij is weer als nieuw.': 'Repaired for {0}. Good as new.',
+  Garage: 'Garage',
+  'Garage bij de wagenbouw': 'Garage at the truck builder',
+  'Werkplaats op het erf': 'Farmyard workshop',
+  Vliegtuigonderhoud: 'Aircraft maintenance',
+  Brandweerwagen: 'Fire engine',
+  Hakselaar: 'Forage harvester',
 };

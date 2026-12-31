@@ -28,7 +28,8 @@ import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { Bandenrook } from './bandenrook.js';
 import { Schadebeeld } from './schadebeeld.js';
-import { prijs } from './schade.js';
+import { Conditie, procent } from './conditie.js';
+import { Garagebezoek, waarheen } from './garagebezoek.js';
 import { Voorladen } from './voorladen.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
@@ -52,6 +53,7 @@ import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
 import { Bezorgklus } from './bezorgklus.js';
+import { Taxiklus } from './taxiklus.js';
 import { Bosklus } from './bosklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
@@ -102,7 +104,8 @@ const $ = (s) => document.querySelector(s),
   rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
 const graad = Math.PI / 180,
-  bewaar = maakOpslag(sandbox);
+  bewaar = maakOpslag(sandbox),
+  CO = new Conditie(bewaar); // hoe heel je voertuigen zijn
 let M,
   S,
   P,
@@ -119,6 +122,7 @@ let M,
   BL, // branden blussen met de brandweerwagen
   ZK, // bosbranden blussen met de waterzak onder de Chinook
   BZ, // pakjes bezorgen, te voet
+  TX, // taxiritten met je eigen auto
   LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
@@ -135,6 +139,7 @@ let M,
   VL, // vlammen van de turbo
   BR, // rook en sporen van de banden
   SD, // schade na een botsing
+  GA, // de garages
   VO, // zet het parcours alvast klaar op de videokaart
   F, // fotostand
   RL, // rondleiding
@@ -519,7 +524,8 @@ function rijhulp(soort) {
 function toonRit() {
   const s = R?.v?.soort,
     lucht = !!R?.v?.lucht;
-  for (const k of WEGMODELLEN) $('#k_' + k).setAttribute('aria-pressed', s === 'auto' && (R.v.variant || 'auto') === k);
+  for (const k of WEGMODELLEN)
+    $('#k_' + k).setAttribute('aria-pressed', s === 'auto' && (R.v.variant || 'auto').replace('taxi', 'auto') === k);
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
@@ -595,7 +601,9 @@ async function springUit() {
   }
 }
 async function rijd(keuze) {
-  const soort = ['motorfiets', 'vrachtwagen'].includes(keuze) ? 'auto' : keuze;
+  // de taxi is een uitvoering van je eigen auto: dezelfde knop
+  if (keuze === 'auto' && (R.v?.variant === 'taxi' || TX?.aan)) keuze = 'taxi';
+  const soort = ['motorfiets', 'vrachtwagen', 'taxi'].includes(keuze) ? 'auto' : keuze;
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
   const wissel = soort === 'auto' && R.v?.soort === 'auto' && keuze !== (R.v.variant || 'auto');
   if ((R.v?.soort !== soort || wissel) && !bezit(keuze)) return;
@@ -694,7 +702,8 @@ async function stapIn(soort, variant) {
       return null;
     }
     $('#melding').classList.remove('aan');
-    maakHeel(v);
+    CO.begin(v);
+    SD.deuk(v);
     waas();
     S.stop();
     doek.focus();
@@ -721,7 +730,7 @@ function overgestapt() {
 /** heb je dit voertuig? Zo niet, dan gaat de shop open. Geen race, vlucht of boerenwerk zonder */
 function bezit(soort) {
   if (!PR || PR.mag(soort)) return true;
-  if (winkel) winkel.toon(soort);
+  if (winkel) winkel.toon(soort === 'taxi' ? 'auto' : soort);
   else melding(t('Dit voertuig moet je eerst kopen.'), 3000);
   return false;
 }
@@ -1509,30 +1518,9 @@ function schadeVoor(dt) {
   if (!v.lucht) SD.S.voor(v, dt);
   const stap = Math.floor(((v.schade || 0) * 100) / 30);
   if (stap > (v.gemeld || 0))
-    melding(
-      t(
-        'Schade: {0}%. Stap uit en weer in om het te laten maken. Dat kost €{1}.',
-        Math.round(v.schade * 100),
-        prijs(v.schade),
-      ),
-      4200,
-    );
+    melding(t('Je voertuig is nog {0}% heel. Laat het maken. Op de kaart: {1}.', procent(v.schade), waarheen(v)), 4200);
   v.gemeld = stap;
-}
-/** bij het instappen is het gerepareerd; heb je niet genoeg geld, dan betaal je wat je hebt */
-function maakHeel(v) {
-  if (!v || v.lucht || !(v.schade || v.deuken?.length)) return;
-  const kost = sandbox ? 0 : Math.min(prijs(v.schade), PR.geld);
-  SD.S.heel(v);
-  v.gemeld = 0;
-  if (kost) {
-    PR.staat.geld -= kost;
-    PR.bewaarNu();
-  }
-  melding(
-    kost ? t('Gerepareerd voor €{0}. Hij is weer als nieuw.', kost) : t('Gerepareerd. Hij is weer als nieuw.'),
-    3000,
-  );
+  CO.onthoud(v);
 }
 /** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
@@ -1567,7 +1555,13 @@ const K = new GroteKaart({
   wereld: () => M,
   plekken: () => P.plekken,
   // alle balen die ergens liggen, als stip
-  stippen: () => [...(BK?.stippen() || []), ...(ZK?.stippen() || []), ...(BZ?.stippen() || [])],
+  stippen: () => [
+    ...(BK?.stippen() || []),
+    ...(ZK?.stippen() || []),
+    ...(BZ?.stippen() || []),
+    ...(TX?.stippen() || []),
+  ],
+  route: () => TX?.lijn,
   speler: () => S,
   begonnen: () => staat !== 'begin',
   open: openVenster,
@@ -1700,6 +1694,7 @@ addEventListener('keydown', (e) => {
     return $('#k_chat').click();
   }
   if (e.code === 'KeyE' && !$('#vracht').hidden) return dorp.loket();
+  if (e.code === 'KeyE' && !$('dialog[open]') && GA?.doe()) return;
   if (!RC.aan && (ZK?.toets(e.code) || BK?.toets(e.code))) return;
   if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
@@ -2327,6 +2322,7 @@ function mini() {
   BK?.mini(mk, plekje, 336);
   ZK?.mini(mk, plekje);
   BZ?.mini(mk, plekje);
+  TX?.mini(mk, plekje);
   if (SM?.aan)
     for (const p of SM.spelers.slice(1)) {
       if (p.x === undefined || p.soort === 'weg') continue;
@@ -2518,9 +2514,11 @@ function lus(nu) {
   if (!W && !KB.binnen && !huis()) voetbal(dt);
   for (const h of HZ) h.tik(dt);
   if (R.v) schadeVoor(dt);
+  GA?.tik(R.v);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ZK?.tik(dt);
   BZ?.tik(dt);
+  TX?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   keerOm();
   ringBij(dt);
@@ -2712,6 +2710,32 @@ async function robotsAan() {
     } catch (e) {
       $('#shopknop').hidden = true;
       console.warn('Winkel niet geladen', e);
+    }
+    try {
+      GA = new Garagebezoek(M, {
+        PR,
+        CO,
+        knop: $('#k_garage'),
+        vak: $('#m_heelvak'),
+        open: openVenster,
+        melding,
+        vrij: () => staat === 'lopen' && !R.wacht && !F.aan && !RL.aan && !RC.aan && !RG.aan && !W,
+        heel(v) {
+          SD.S.heel(v);
+          SD.deuk(v);
+          v.gemeld = 0;
+        },
+        klank() {
+          // een moersleutel; geluid kan uit staan
+          if (G.c) for (let i = 0; i < 4; i++) G.tikje(1500 + 300 * (i % 2), 0.6, 0.09, 5, G.uit, i * 0.16);
+        },
+      });
+      $('#k_garage').onclick = () => {
+        GA.doe();
+        if (!$('dialog[open]')) doek.focus();
+      };
+    } catch (e) {
+      console.warn('Garage niet geladen', e);
     }
     try {
       PB = new Pandbeeld(M);
@@ -3027,6 +3051,18 @@ async function robotsAan() {
           return geld;
         },
       });
+    TX = new Taxiklus(M, S, G, {
+      melding,
+      gevolgd: () => MI?.volgt === 'taxi' && staat === 'lopen',
+      wagen: () => (R.v?.variant === 'taxi' && !R.uit ? R.v : null),
+      wegen: () => laadWegen(M).then((w) => w.wegen),
+      instappen: () => stapIn('auto', 'taxi'),
+      betaal(euro) {
+        const geld = PR?.taxi(euro);
+        winkel?.ververs();
+        return geld;
+      },
+    });
     const werk = new Missiewerk({
       M,
       R,
@@ -3055,6 +3091,7 @@ async function robotsAan() {
       BL: () => BL,
       ZK: () => ZK,
       BZ: () => BZ,
+      TX: () => TX,
       wagenbouw,
       bakker,
     });
@@ -3161,6 +3198,7 @@ async function robotsAan() {
       G.stoot(k, v.lucht);
       PAD.tril(k);
       if (!om && v === R.v) SD.S.klap(v, k);
+      if (!om && v === R.v) TX?.klap(k);
     };
     R.opSchakel = () => G.schakel();
     R.opAuto = (a) => {
@@ -3173,6 +3211,7 @@ async function robotsAan() {
       if (v === R.v) PAD.tril(wat === 'flare' ? 0.3 : 0.9, wat === 'flare' ? 90 : 420);
     };
     R.opUit = (v) => {
+      CO.onthoud(v, true);
       if (RL.soort === 'vlucht' && v.soort === 'heli') RL.stop();
       toeter(false);
       toonRit();
@@ -3254,6 +3293,12 @@ async function robotsAan() {
     );
     window.__md = {
       dorp,
+      get CO() {
+        return CO;
+      },
+      get GA() {
+        return GA;
+      },
       get SD() {
         return SD;
       },
@@ -3339,6 +3384,9 @@ async function robotsAan() {
       },
       get BA() {
         return bakker();
+      },
+      get TX() {
+        return TX;
       },
       get BZ() {
         return BZ;

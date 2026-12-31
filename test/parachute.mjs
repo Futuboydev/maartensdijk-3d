@@ -324,6 +324,8 @@ for (const [x, y, kijk] of [
     },
     [x, y, (x0 + x1) / 2, (y0 + y1) / 2],
   );
+  // de rand kan in het bos liggen, en daar past geen Chinook: opstijgen doen we weer vanaf het weiland
+  await p.evaluate(([x, y]) => __md.S.zet(x, -y, 0), [wx, wy]);
   await nogeens(lx, ly, 300, kijk, 50);
   await toets('v', 1);
   await tot('!v', 200);

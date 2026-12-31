@@ -7,8 +7,8 @@ import { dichtbij, panden, MAAT as BLAD, WEG } from './buiten.js';
 import { KernGrond, leesVak } from './kerngrond.js';
 import { Leilinden } from './leilinden.js';
 
-const HOOG = 90, // vanaf deze hoogte zie je het ook uit het dorp
-  ZICHT = 900, // zo dichtbij wordt een vak opgehaald, in meters; hoger in de lucht verder
+const ZICHT = 900, // zo dichtbij wordt een vak opgehaald, in meters; hoger in de lucht verder
+  LUCHT = 1800, // zoveel verder hoog in de lucht
   WEG_ = 1300, // en zoveel verder dan dat gaat het weer weg
   VENSTER = 192, // meter
   VPM = 2, // beeldpunten per meter in het venster
@@ -115,18 +115,19 @@ export class Kernland {
   tik(oog, ver) {
     if (!this.klaar) {
       this.gewoon();
-      if (!this.bezig && !(performance.now() < this.opnieuw) && (oog.y > HOOG || this.bij(oog.x, oog.z))) this.laad();
+      if (!this.bezig && !(performance.now() < this.opnieuw) && (this.M.vooruit.lucht || this.bij(oog.x, oog.z)))
+        this.laad();
       return;
     }
     this.wegen();
-    const straal = ZICHT + Math.min(oog.y * 4, 900),
+    const { vooruit } = this.M,
+      straal = ZICHT + Math.min(oog.y * 12, LUCHT),
       G = this.grond;
-    for (const q of G.vakken) {
-      const d = G.ver(q, oog.x, oog.z);
-      if (d < straal) this.vul(q);
-      else if (q.lap && d > straal + WEG_) this.leeg(q);
-    }
-    dichtbij(this.g, oog, Math.min(ver, 700));
+    for (const q of G.vakken) q.nog = vooruit.ver((x, z) => G.ver(q, x, z));
+    // wat het dichtste bij je vliegroute ligt eerst
+    for (const q of G.vakken.filter((q) => !q.bezig && q.nog < straal).sort((a, b) => a.nog - b.nog)) this.vul(q);
+    for (const q of G.vakken) if (q.lap && q.nog > straal + WEG_) this.leeg(q);
+    dichtbij(this.g, oog, Math.min(ver, Math.max(700, oog.y * 12)));
     this.venster(oog);
   }
   /** ligt deze plek zo dichtbij dat je er iets van ziet */
@@ -172,7 +173,7 @@ export class Kernland {
         const mx = q.links + G.maat / 2,
           my = -q.boven - G.maat / 2;
         panden(d.net, M.U, this.g, mx - BLAD / 2, my + BLAD / 2);
-        if (d.bomen.byteLength) M.G.omgeving(d.bomen, 4);
+        if (d.bomen.byteLength) await M.G.omgevingRustig(d.bomen, 4);
         q.strepen = !!M.strepen;
         if (q.strepen) this.strepen(q);
       }

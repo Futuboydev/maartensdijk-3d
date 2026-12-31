@@ -842,6 +842,10 @@ class Bos {
     this.g.instanceCount = v;
     if (anders) this.stuur();
   }
+  ruil(i, j) {
+    for (const l of [this.a, this.b])
+      for (let q = 0; q < 4; q++) [l[i * 4 + q], l[j * 4 + q]] = [l[j * 4 + q], l[i * 4 + q]];
+  }
   eind() {
     this.g.instanceCount = this.n;
     this.o.visible = this.n > 0;
@@ -1121,28 +1125,58 @@ export class Groen {
       this.plant(b);
       bij.push(b);
     }
-    // door elkaar: een lichte stand tekent alleen het eerste deel van de lijst
-    const al = this.buitenbomen || [],
-      n = al.length + bij.length,
-      alles = [];
-    for (let a = 0, b = 0; a + b < n;)
-      alles.push(b >= bij.length || (a < al.length && a * bij.length <= b * al.length) ? al[a++] : bij[b++]);
-    this.buitenbomen = alles;
-    this.vulPlaatjes();
+    // een lichte stand tekent alleen het eerste deel van de lijst: daar hoort van elk stuk land evenveel bij, zie vulPlaatjes()
+    bij.forEach((b, i) => (b.beurt = (i + 0.5) / bij.length));
+    const al = (this.buitenbomen ||= []);
+    for (const b of bij) al.push(b);
+    this.plaatjesErbij(bij);
+  }
+  /** hetzelfde, maar een groot bos in stukjes, zodat het beeld niet hapert */
+  async omgevingRustig(buf, per, stuk = 1500 * 8) {
+    let begin = performance.now();
+    for (let i = 0; i < buf.byteLength; i += stuk) {
+      this.omgeving(buf.slice(i, i + stuk), per);
+      if (performance.now() - begin < 6) continue;
+      await new Promise((r) => setTimeout(r, 4));
+      begin = performance.now();
+    }
+  }
+  /** zet nieuwe bomen in de lijsten die er al zijn; alles opnieuw vullen zou bij elk stuk land een hapering geven */
+  plaatjesErbij(bij) {
+    if (!this.P) return;
+    const f = this.deel ?? 1;
+    for (const k of this.soorten) {
+      const p = this.P[k],
+        l = bij.filter((b) => b.k === k);
+      if (!l.length) continue;
+      for (const b of l) {
+        const n = p.n;
+        p.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f, b.donker);
+        // hoort hij bij het deel dat je ziet, dan ruilt hij met de eerste die je niet ziet: zo verdwijnt er nooit een boom
+        const vol = p.dorp + Math.round((p.n - p.dorp) * f);
+        if (vol > p.vol) {
+          if (p.vol < n) p.ruil(p.vol, n);
+          p.vol++;
+        }
+      }
+      p.eind();
+    }
+    this.kant = this.sp = null;
   }
   // alle bomen als plaatje: een vaste lijst per soort, de videokaart laat weg wat dichtbij staat
   vulPlaatjes() {
     if (!this.P) return;
     this.kant = this.sp = null;
+    const buiten = [...(this.buitenbomen || [])].sort((a, b) => a.beurt - b.beurt);
     for (const k of this.soorten) {
       const p = this.P[k];
       p.begin();
       for (const b of this.bomen) if (b.k === k) p.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
       p.dorp = p.n;
-      for (const b of this.buitenbomen || []) if (b.k === k) p.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f, b.donker);
+      for (const b of buiten) if (b.k === k) p.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f, b.donker);
       p.eind();
     }
-    this.aandeel(this.deel ?? 1);
+    this.telMee();
   }
   /** de bomen die je in de lak ziet; pas opnieuw uitzoeken als je een eind verder bent */
   spiegel(x, z, ver) {
@@ -1156,7 +1190,12 @@ export class Groen {
   }
   // hoeveel van de bomen buiten het dorp getekend worden
   aandeel(f) {
+    if (f === this.deel) return;
     this.deel = f;
+    this.vulPlaatjes();
+  }
+  telMee() {
+    const f = this.deel ?? 1;
     for (const k of this.soorten) {
       const p = this.P?.[k];
       if (p) p.vol = p.dorp + Math.round((p.n - p.dorp) * f);
