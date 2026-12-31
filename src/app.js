@@ -110,6 +110,7 @@ import { Meting } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
+import { Bankbode } from './bankscherm.js';
 import { Munda } from './munda.js';
 import { PANDEN, plekBij, uitPand } from './pand.js';
 import { Pandbeeld } from './pandbeeld.js';
@@ -178,6 +179,7 @@ let M,
   TB, // de taakbalk, of het menu op de telefoon
   MI, // missies: kiezen en volgen
   MU, // Munda: huizen kopen
+  BB, // de bode van de bank
   PB, // en die huizen in het dorp
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
@@ -2667,6 +2669,7 @@ function lus(nu) {
   BZ?.tik(dt);
   TX?.tik(dt);
   KD?.tik(dt);
+  BB?.tik(KD?.week.dag);
   RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
@@ -2935,6 +2938,13 @@ async function robotsAan() {
         gekocht: () => winkel?.ververs(),
         veranderd: () => PB.zet(PR.panden),
         naar: (id) => dorp?.naar(plekBij(id)),
+      });
+      BB = new Bankbode(PR, {
+        melding,
+        gekocht: () => winkel?.ververs(),
+        veranderd: () => PB.zet(PR.panden),
+        open: openVenster,
+        opnieuw: () => location.reload(),
       });
     } catch (e) {
       console.warn('Munda of industrie niet geladen', e);
