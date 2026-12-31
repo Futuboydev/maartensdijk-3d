@@ -1,9 +1,9 @@
 // Rijden met de sportwagen: model, rijgedrag, botsen en versnellingen. De trekker (boer.js) rijdt met eigen getallen op dezelfde manier.
-import * as T from "three";
-import { wegmodel } from "./wegmodellen.js";
-import { Voertuig } from "./voertuig.js";
-import { inStappen } from "./stappen.js";
-import { afketsen, soepelStap } from "./raceauto.js";
+import * as T from 'three';
+import { wegmodel } from './wegmodellen.js';
+import { Voertuig } from './voertuig.js';
+import { inStappen } from './stappen.js';
+import { afketsen, soepelStap } from './raceauto.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k);
@@ -29,20 +29,12 @@ export const omtrek = (hoeken) =>
   hoeken.flatMap(([a, b], i) => {
     const [c, d] = hoeken[(i + 1) % hoeken.length],
       n = Math.ceil(Math.hypot(c - a, d - b) / 0.19);
-    return Array.from({ length: n }, (_, j) => [
-      a + ((c - a) * j) / n,
-      b + ((d - b) * j) / n,
-    ]);
+    return Array.from({ length: n }, (_, j) => [a + ((c - a) * j) / n, b + ((d - b) * j) / n]);
   });
 /** rijhulp stuurt een stukje mee naar de baan; stuur je zelf de andere kant op, dan win jij */
-const meesturen = (jij, hulp) =>
-  klem(
-    jij ? jij * (jij * hulp < 0 ? 0.5 : 0.35) + hulp * 0.8 : hulp * 0.5,
-    -1,
-    1,
-  );
+const meesturen = (jij, hulp) => klem(jij ? jij * (jij * hulp < 0 ? 0.5 : 0.35) + hulp * 0.8 : hulp * 0.5, -1, 1);
 export const SPORT = {
-  soort: "auto",
+  soort: 'auto',
   nr: 1, // nummer voor de bewegingsvector
   basis: 2.66, // afstand tussen de assen
   top: 58,
@@ -103,11 +95,10 @@ export class Auto extends Voertuig {
     this.e = new T.Euler();
   }
   wisselAuto(soort) {
-    if (soort === (this.variant || "auto")) return;
+    if (soort === (this.variant || 'auto')) return;
     this.sportwagen ??= this.model;
     this.variant = soort;
-    const m = (this.model =
-      soort === "auto" ? this.sportwagen : wegmodel(soort));
+    const m = (this.model = soort === 'auto' ? this.sportwagen : wegmodel(soort));
     this.beeld = m.beeld;
     this.wat = { ...SPORT, ...m.wat };
     this.voet = this.wat.voet;
@@ -141,8 +132,8 @@ export class Auto extends Voertuig {
   bouw(model) {
     if (model.bouw) return model.bouw(this);
     if (model.wat) {
-      this.deel("romp", this.kast);
-      if (model.delen.glas) this.deel("glas", this.kast);
+      this.deel('romp', this.kast);
+      if (model.delen.glas) this.deel('glas', this.kast);
       for (const [i, [x, b]] of model.assen.entries())
         for (const s of b ? [-1, 1] : [-1]) {
           const n = new T.Group();
@@ -150,7 +141,7 @@ export class Auto extends Voertuig {
           this.g.add(n);
           this.wielen.push({
             n,
-            w: this.deel("wiel", n),
+            w: this.deel('wiel', n),
             s: -1,
             voor: !i,
             straal: model.straal,
@@ -158,13 +149,13 @@ export class Auto extends Voertuig {
         }
       return;
     }
-    for (const n of ["romp", "binnen", "glas"]) this.deel(n, this.kast);
+    for (const n of ['romp', 'binnen', 'glas']) this.deel(n, this.kast);
     const [sx, sy, sz] = model.stuur,
       kolom = new T.Group();
     kolom.position.set(-sy, sz, -sx);
     kolom.rotation.x = -model.stuurhoek;
     this.kast.add(kolom);
-    this.stuurwiel = this.deel("stuur", kolom);
+    this.stuurwiel = this.deel('stuur', kolom);
     for (const [i, [x, y]] of model.assen.entries())
       for (const s of [-1, 1]) {
         const n = new T.Group(),
@@ -173,10 +164,10 @@ export class Auto extends Voertuig {
         if (s > 0) kant.rotation.y = Math.PI;
         n.add(kant);
         this.g.add(n);
-        this.deel("klauw", kant);
+        this.deel('klauw', kant);
         this.wielen.push({
           n,
-          w: this.deel("wiel", kant),
+          w: this.deel('wiel', kant),
           s,
           voor: !i,
           straal: model.straal,
@@ -251,14 +242,13 @@ export class Auto extends Voertuig {
     const [hb, hl] = this.voet;
     for (let b = 0.17 - hl; b < hl - 0.02; b += 0.17)
       for (let a = 0.2 - hb; a < hb - 0.16; a += 0.17)
-        if (this.M.vast(x + c * a + s * b, z - s * a + c * b, this.h))
-          return false;
+        if (this.M.vast(x + c * a + s * b, z - s * a + c * b, this.h)) return false;
     return true;
   }
   /** staat er gras, grind of straat onder de wielen */
   ondergrond() {
     const g = this.M.bodem(this.x, this.z, this.h);
-    return g === 1 || g === 0 ? "weg" : g === 7 || g === 8 ? "los" : "gras";
+    return g === 1 || g === 0 ? 'weg' : g === 7 || g === 8 ? 'los' : 'gras';
   }
   tik(dt) {
     inStappen(dt, (h) => this.stap(h));
@@ -280,34 +270,23 @@ export class Auto extends Voertuig {
     const o = this.ondergrond(),
       greep = wat.greep[o],
       av = Math.abs(this.v);
-    this.ruig = o !== "weg";
+    this.ruig = o !== 'weg';
     this.spuit(dt);
     // sturen: bij hoge snelheid minder uitslag
     const hulp = this.hulp?.(this),
       // helemaal om is net iets meer dan de banden bij deze vaart kunnen
       // sturen de achterwielen mee (0 tot 1), dan draait hij alsof de assen dichter bij elkaar staan
       basis = wat.basis / (1 + (this.mee || 0)),
-      maxS = Math.min(
-        wat.uitslag,
-        Math.atan((basis * greep * 1.25) / Math.max(av * av, 1)),
-      ),
+      maxS = Math.min(wat.uitslag, Math.atan((basis * greep * 1.25) / Math.max(av * av, 1))),
       doel = -(hulp ? meesturen(i.stuur, hulp.stuur) : i.stuur) * maxS,
       // rijhulp: gas los en remmen als je te hard op een bocht af gaat
-      teHard =
-        hulp && this.v > hulp.grens
-          ? klem((this.v - hulp.grens) * 0.3, 0, 0.95)
-          : 0,
+      teHard = hulp && this.v > hulp.grens ? klem((this.v - hulp.grens) * 0.3, 0, 0.95) : 0,
       gas = teHard ? 0 : i.gas;
-    this.stuur += klem(
-      doel - this.stuur,
-      -dt * (1.5 + maxS * 2),
-      dt * (1.5 + maxS * 2),
-    );
+    this.stuur += klem(doel - this.stuur, -dt * (1.5 + maxS * 2), dt * (1.5 + maxS * 2));
     const weer = 0.0009 * this.v * av + wat.stroef[o] * klem(this.v, -1, 1),
       tempo = this.motor && !this.zweeft && !this.turboAan && i.tempo;
     // een toets is aan of uit, dus het pedaal komt geleidelijk op: vlot tot een rustig tempo, daarna langzaam
-    const vul = (nu, naar_) =>
-      nu + klem(naar_ - nu, -dt * 6, dt * (nu < 0.35 ? 1.4 : 0.4));
+    const vul = (nu, naar_) => nu + klem(naar_ - nu, -dt * 6, dt * (nu < 0.35 ? 1.4 : 0.4));
     if (!tempo) {
       this.pedaal = vul(this.pedaal, this.v < -0.4 ? 0 : i.gas);
       this.terug = vul(this.terug, this.v > 0.4 ? 0 : i.rem);
@@ -320,8 +299,7 @@ export class Auto extends Voertuig {
     // in de lucht grijpen de wielen niet
     if (this.zweeft) opMotor = 0;
     else if (tempo) a = this.opTempo(tempo, weer, greep, dt);
-    else if (this.turboAan && !teHard)
-      a = 6 + 14 * klem(1 - this.v / (wat.top * 1.3), -0.4, 0.6);
+    else if (this.turboAan && !teHard) a = 6 + 14 * klem(1 - this.v / (wat.top * 1.3), -0.4, 0.6);
     else if (gas > 0) {
       if (this.v < -0.4) rem = gas;
       else {
@@ -329,11 +307,7 @@ export class Auto extends Voertuig {
           trek = Math.min(wat.trek[n], greep * 0.82),
           g = this.pedaal,
           hooguit = wat.top * g ** wat.bocht;
-        a =
-          g *
-          trek *
-          (this.schakel > 0 ? 0.15 : 1) *
-          klem((hooguit - this.v) / (1 + 5 * g), 0, 1);
+        a = g * trek * (this.schakel > 0 ? 0.15 : 1) * klem((hooguit - this.v) / (1 + 5 * g), 0, 1);
         opMotor = klem((this.v - hooguit - 1) * 0.35, 0, 2);
       }
     }
@@ -351,22 +325,14 @@ export class Auto extends Voertuig {
     if (this.zweeft) rem_ = 0;
     const voor = this.v;
     this.v += (a - weer) * dt;
-    if (rem_)
-      this.v =
-        Math.abs(this.v) <= rem_ * dt
-          ? a
-            ? this.v
-            : 0
-          : this.v - Math.sign(this.v) * rem_ * dt;
+    if (rem_) this.v = Math.abs(this.v) <= rem_ * dt ? (a ? this.v : 0) : this.v - Math.sign(this.v) * rem_ * dt;
     if (tempo && !tempo.doel && Math.abs(this.v) < 0.12) this.v = this.vlot = 0; // echt stilstaan
     const lang = (this.v - voor) / Math.max(dt, 1e-3);
     // draaien om de achteras, begrensd door de grip; handrem laat de achterkant los
     const grens = (greep * (i.hand ? 1.35 : 1)) / Math.max(av, 1.5),
       vraagt = (this.v * Math.tan(this.stuur)) / basis,
       wil = klem(vraagt, -grens, grens) * (i.hand && av > 5 ? 1.7 : 1);
-    this.draai +=
-      ((this.zweeft ? this.draai * 0.6 : wil) - this.draai) *
-      naar(dt, i.hand ? 4.5 : 10);
+    this.draai += ((this.zweeft ? this.draai * 0.6 : wil) - this.draai) * naar(dt, i.hand ? 4.5 : 10);
     // vraag je meer dan de banden kunnen, dan schuren ze vaart weg: zo kom je de bocht alsnog door
     if (!i.hand && !this.zweeft && av > 5) {
       const over = klem(Math.abs(vraagt) / grens - 1, 0, 1);
@@ -374,15 +340,11 @@ export class Auto extends Voertuig {
     }
     // dwars wegglijden (vz: snelheid opzij, naar rechts)
     const uit = this.draai * this.v,
-      houd = i.hand ? 2.2 : o === "weg" ? 11 : 5;
+      houd = i.hand ? 2.2 : o === 'weg' ? 11 : 5;
     this.vz += uit * dt * (i.hand ? 0.85 : 0.16);
     this.vz -= klem(this.vz * houd, -greep * 1.3, greep * 1.3) * dt;
     this.slip =
-      klem(
-        (Math.abs(this.vz) - 0.9) / 3.2 + (rem_ > 9 && av > 6 ? 0.25 : 0),
-        0,
-        1,
-      ) * (o === "weg" ? 1 : 0.35);
+      klem((Math.abs(this.vz) - 0.9) / 3.2 + (rem_ > 9 && av > 6 ? 0.25 : 0), 0, 1) * (o === 'weg' ? 1 : 0.35);
     this.rijden(dt);
     this.veer(dt);
     this.schakelen(dt, tempo);
@@ -397,25 +359,13 @@ export class Auto extends Voertuig {
     this.schakel -= dt;
     // wie rustig rijdt, schakelt vroeg op
     const n = this.versnelling,
-      [hoog, laag] = tempo
-        ? [0.4, 0.26]
-        : this.pedaal > 0.6
-          ? [0.96, 0.72]
-          : [0.62, 0.42];
+      [hoog, laag] = tempo ? [0.4, 0.26] : this.pedaal > 0.6 ? [0.96, 0.72] : [0.62, 0.42];
     if (this.v > 0.2) {
-      if (
-        n < versn.length &&
-        this.v > versn[n - 1] * hoog &&
-        this.schakel < -0.25
-      ) {
+      if (n < versn.length && this.v > versn[n - 1] * hoog && this.schakel < -0.25) {
         this.versnelling++;
         this.schakel = 0.2;
         this.opSchakel?.(1);
-      } else if (
-        n > 1 &&
-        this.v < versn[n - 2] * laag &&
-        this.schakel < -0.25
-      ) {
+      } else if (n > 1 && this.v < versn[n - 2] * laag && this.schakel < -0.25) {
         this.versnelling--;
         this.schakel = 0.14;
         this.opSchakel?.(-1);
@@ -425,9 +375,7 @@ export class Auto extends Voertuig {
       ? 0
       : Math.max(
           wat.toeren.stil + this.pedaal * (av < 1 ? wat.toeren.gas : 0),
-          (av / versn[this.versnelling - 1]) *
-            wat.toeren.top *
-            (this.v < 0 ? 1.6 : 1) +
+          (av / versn[this.versnelling - 1]) * wat.toeren.top * (this.v < 0 ? 1.6 : 1) +
             (i.gas && av < 6 ? wat.toeren.weg * (tempo ? this.pedaal : 1) : 0),
         );
     this.toeren += (t - this.toeren) * naar(dt, this.schakel > 0 ? 14 : 9);
@@ -442,11 +390,10 @@ export class Auto extends Voertuig {
       this[s] += ((doel - this[n]) * 130 - this[s] * 11) * dt;
       this[n] += this[s] * dt;
     };
-    veer("duik", klem(lang, -11, 9) * 0.0036);
-    veer("hel", klem(uit, -11, 11) * -0.0058);
-    const ruw = (o === "weg" ? 0.0011 : 0.0055) * Math.min(1, av / 9);
-    this.deining =
-      (Math.sin(this.tijd * 31) + Math.sin(this.tijd * 47 + 1)) * ruw;
+    veer('duik', klem(lang, -11, 9) * 0.0036);
+    veer('hel', klem(uit, -11, 11) * -0.0058);
+    const ruw = (o === 'weg' ? 0.0011 : 0.0055) * Math.min(1, av / 9);
+    this.deining = (Math.sin(this.tijd * 31) + Math.sin(this.tijd * 47 + 1)) * ruw;
     this.schok *= Math.exp(-dt * 6);
   }
   /**
@@ -460,8 +407,7 @@ export class Auto extends Voertuig {
     this.vlot += klem(wil - this.vlot, -dt * 12, dt * 12);
     const a = klem(this.vlot + weer, -greep * 0.9, greep * 0.82);
     // voor het geluid: hoe hard de motor daarvoor werkt
-    this.pedaal +=
-      (klem(Math.abs(erbij ? a : 0) / 6, 0, 1) - this.pedaal) * naar(dt, 7);
+    this.pedaal += (klem(Math.abs(erbij ? a : 0) / 6, 0, 1) - this.pedaal) * naar(dt, 7);
     this.in.gas = this.pedaal;
     this.terug = 0;
     return a;
@@ -472,17 +418,9 @@ export class Auto extends Voertuig {
     if (!this.wat.turbo) return;
     const was = this.turboAan;
     // hij begint pas als er weer een beetje in zit, anders stottert hij
-    this.turboAan =
-      !!i.turbo && this.motor && this.v > -0.4 && this.turbo > (was ? 0 : 0.1);
+    this.turboAan = !!i.turbo && this.motor && this.v > -0.4 && this.turbo > (was ? 0 : 0.1);
     if (this.turboAan) this.turbo -= dt / 3;
-    else
-      this.turbo +=
-        dt *
-        (this.zweeft
-          ? 0.45
-          : this.slip > 0.25 && Math.abs(this.v) > 7
-            ? 0.24
-            : 0.02);
+    else this.turbo += dt * (this.zweeft ? 0.45 : this.slip > 0.25 && Math.abs(this.v) > 7 ? 0.24 : 0.02);
     this.turbo = klem(this.turbo, 0, 1);
     this.druk += ((this.turboAan ? 1 : 0) - this.druk) * naar(dt, 5);
     if (this.turboAan && !was) this.opTurbo?.();
@@ -496,10 +434,7 @@ export class Auto extends Voertuig {
         this.vlucht = 0;
       } else {
         // langs een schans rijden tilt hem niet ineens op
-        const op = Math.min(
-          h,
-          this.hop + Math.max(1.2, Math.abs(this.v) * 0.5) * dt,
-        );
+        const op = Math.min(h, this.hop + Math.max(1.2, Math.abs(this.v) * 0.5) * dt);
         this.op = klem((op - this.hop) / Math.max(dt, 1e-3), 0, 9.5);
         this.hop = op;
         return;
@@ -520,13 +455,7 @@ export class Auto extends Voertuig {
     // kleine stappen; in een bocht zwaaien de hoeken extra ver uit
     const stap = Math.max(
         1,
-        Math.ceil(
-          ((Math.abs(this.v) +
-            Math.abs(this.vz) +
-            Math.abs(this.draai) * this.voet[1]) *
-            dt) /
-            0.12,
-        ),
+        Math.ceil(((Math.abs(this.v) + Math.abs(this.vz) + Math.abs(this.draai) * this.voet[1]) * dt) / 0.12),
       ),
       d = dt / stap;
     let geraakt = 0;
@@ -596,8 +525,7 @@ export class Auto extends Voertuig {
       wie = this.geraakt,
       // rijdt de ander zelf ook, dan telt alleen het verschil in vaart
       heen = wie ? (wie.kijk ?? wie.r - Math.PI / 2) : 0, // op de snelweg is r de hoek vanaf het oosten
-      mee =
-        wie?.v > 3 ? [-Math.sin(heen) * wie.v, -Math.cos(heen) * wie.v] : null,
+      mee = wie?.v > 3 ? [-Math.sin(heen) * wie.v, -Math.cos(heen) * wie.v] : null,
       [mx, mz] = mee || [0, 0],
       { ga, klap } = afketsen(
         [nx, nz],
@@ -672,28 +600,17 @@ export class Auto extends Voertuig {
     if (this.stuurwiel) this.stuurwiel.rotation.z = this.stuur * 7.5;
     const tr = this.schok * 0.03 * Math.sin(this.tijd * 57);
     this.kast.position.y = this.deining + tr;
-    this.kast.rotation.set(this.duik + tr * 0.4, 0, this.hel + tr * 0.3, "YXZ");
-    if (this.variant === "motorfiets")
-      this.kast.rotation.z = klem(this.stuur * this.v * 0.22, -0.48, 0.48);
+    this.kast.rotation.set(this.duik + tr * 0.4, 0, this.hel + tr * 0.3, 'YXZ');
+    if (this.variant === 'motorfiets') this.kast.rotation.z = klem(this.stuur * this.v * 0.22, -0.48, 0.48);
     this.U.uLamp.value.set(
       this.motor ? 1 : 0.25,
       this.motor ? 0.55 : 0.12,
-      (this.in.rem > 0 && this.v > 0.4) || this.vlot * Math.sign(this.v) < -1
-        ? 1
-        : 0,
-      Math.abs(this.stuur) > 0.2 &&
-        Math.abs(this.v) < 9 &&
-        this.tijd % 0.8 < 0.42
-        ? 1
-        : 0,
+      (this.in.rem > 0 && this.v > 0.4) || this.vlot * Math.sign(this.v) < -1 ? 1 : 0,
+      Math.abs(this.stuur) > 0.2 && Math.abs(this.v) < 9 && this.tijd % 0.8 < 0.42 ? 1 : 0,
     );
     // op de overweg loopt de weg iets omhoog
     const op = (b) =>
-        this.M.ophoging?.(
-          this.x + Math.sin(this.kijk) * b,
-          this.z + Math.cos(this.kijk) * b,
-          this.h,
-        ) || 0,
+        this.M.ophoging?.(this.x + Math.sin(this.kijk) * b, this.z + Math.cos(this.kijk) * b, this.h) || 0,
       voor = op(-basis / 2),
       achter = op(basis / 2),
       y = (voor + achter) / 2 + this.hop,
@@ -701,12 +618,7 @@ export class Auto extends Voertuig {
       neus = Math.atan2(this.op, Math.max(12, Math.abs(this.v))) * 0.8;
     this.neus = (this.neus || 0) + (neus - (this.neus || 0)) * naar(dt, 8);
     this.midden.set(this.x, hoog + y, this.z);
-    this.e.set(
-      Math.atan((voor - achter) / basis) + this.neus,
-      this.kijk,
-      0,
-      "YXZ",
-    );
+    this.e.set(Math.atan((voor - achter) / basis) + this.neus, this.kijk, 0, 'YXZ');
     this.zet(this.p.set(this.x, y, this.z), this.q.setFromEuler(this.e));
     this.model.tik?.(this);
   }

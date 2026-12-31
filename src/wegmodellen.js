@@ -1,12 +1,12 @@
 // De vrachtwagen en de motorfiets: ze rijden als de auto, met een eigen model, rijgedrag en plek voor de camera. De modellen
 // komen uit bouw/vrachtwagen.py en bouw/motorfiets.py. Lokaal is -z vooruit. Hier staan ook de modellen van de andere wagens,
 // zie eigenwagens.js.
-import * as T from "three";
-import { laadModel, stofNr } from "./voertuig.js";
+import * as T from 'three';
+import { laadModel, stofNr } from './voertuig.js';
 
-export const WEGMODELLEN = ["auto", "motorfiets", "vrachtwagen"];
+export const WEGMODELLEN = ['auto', 'motorfiets', 'vrachtwagen'];
 /** alles waar de auto in kan veranderen; de laatste twee kies je niet in het menu, die staan bij de kazerne en de wagenbouw */
-export const AUTOS = [...WEGMODELLEN, "brandwagen", "bakwagen"];
+export const AUTOS = [...WEGMODELLEN, 'brandwagen', 'bakwagen'];
 const EIGEN = {
   motorfiets: {
     oog: [-0.1, 0, 1.45],
@@ -68,7 +68,7 @@ const modellen = new Map(),
 /** een model uit public/data erbij, zie brandwagen.js */
 export const legModel = (soort, model) => modellen.set(soort, model);
 /** de auto zelf is er altijd al */
-export const heeftModel = (soort) => soort === "auto" || modellen.has(soort);
+export const heeftModel = (soort) => soort === 'auto' || modellen.has(soort);
 export const wegmodel = (soort) => modellen.get(soort);
 
 /** het model van de motorfiets of de vrachtwagen ophalen en klaarzetten voor Auto.wisselAuto */
@@ -83,7 +83,7 @@ export function laadWegmodel(M, soort) {
             void legModel(soort, {
               ...m,
               ...EIGEN[soort],
-              bouw: soort === "motorfiets" && bouwMotor,
+              bouw: soort === 'motorfiets' && bouwMotor,
             }),
         )
         .finally(() => bezig.delete(soort)),
@@ -93,20 +93,20 @@ export function laadWegmodel(M, soort) {
 /** de motor hangt met wielen en al in de bocht, en voorvork, koplamp en voorwiel draaien samen om het balhoofd */
 function bouwMotor(v) {
   const { balhoofd, straal, assen } = v.model;
-  v.deel("romp", v.kast);
+  v.deel('romp', v.kast);
   for (const voor of [true, false]) {
     const n = new T.Group(),
-      w = v.deel("wiel", n);
+      w = v.deel('wiel', n);
     n.position.set(0, voor ? 0 : straal, voor ? -balhoofd : -assen[1][0]);
     if (voor) {
       w.position.set(0, straal, balhoofd - assen[0][0]);
-      v.deel("vork", n);
+      v.deel('vork', n);
     }
     v.kast.add(n);
     v.wielen.push({ n, w, s: -1, voor, straal });
   }
-  v.rijder = v.deel("rijder", v.kast);
-  v.helm = v.deel("helm", v.rijder);
+  v.rijder = v.deel('rijder', v.kast);
+  v.helm = v.deel('helm', v.rijder);
 }
 /** wie afstapt, zit er niet meer op */
 export function bemand(v, zit) {
@@ -129,12 +129,7 @@ export function net() {
       basis = P.length / 4,
       m = stofNr(stof);
     for (let i = 0; i < p.count; i++) {
-      P.push(
-        (x + p.getX(i)) * 4000,
-        (y + p.getY(i)) * 4000,
-        (z + p.getZ(i)) * 4000,
-        0,
-      );
+      P.push((x + p.getX(i)) * 4000, (y + p.getY(i)) * 4000, (z + p.getZ(i)) * 4000, 0);
       N.push(n.getX(i), n.getY(i), n.getZ(i), 0.92);
       M.push(m, m, 0, 255);
       U.push(0.5, 0.5);
@@ -142,29 +137,15 @@ export function net() {
     for (const i of g.index.array) I.push(i + basis);
   }
   return {
-    doos: (k, x, y, z, b, h, l, hoek = 0) =>
-      voeg(new T.BoxGeometry(b, h, l).rotateX(hoek), k, x, y, z),
-    bol: (k, x, y, z, b, h, l) =>
-      voeg(new T.SphereGeometry(1, 16, 10).scale(b, h, l), k, x, y, z),
-    as: (k, x, y, z, r, b) =>
-      voeg(
-        new T.CylinderGeometry(r, r, b, 24).rotateZ(Math.PI / 2),
-        k,
-        x,
-        y,
-        z,
-      ),
+    doos: (k, x, y, z, b, h, l, hoek = 0) => voeg(new T.BoxGeometry(b, h, l).rotateX(hoek), k, x, y, z),
+    bol: (k, x, y, z, b, h, l) => voeg(new T.SphereGeometry(1, 16, 10).scale(b, h, l), k, x, y, z),
+    as: (k, x, y, z, r, b) => voeg(new T.CylinderGeometry(r, r, b, 24).rotateZ(Math.PI / 2), k, x, y, z),
     stang(k, a, b, r) {
       const van = new T.Vector3(...a),
         tot = new T.Vector3(...b),
         lijn = tot.clone().sub(van);
       const vorm = new T.CylinderGeometry(r, r, lijn.length(), 10);
-      vorm.applyQuaternion(
-        new T.Quaternion().setFromUnitVectors(
-          new T.Vector3(0, 1, 0),
-          lijn.normalize(),
-        ),
-      );
+      vorm.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), lijn.normalize()));
       voeg(vorm, k, ...van.lerp(tot, 0.5).toArray());
     },
     /** een schuin dakvlak: s = kant, van de nok naar b opzij, van hoogte y omhoog met h, en l lang naar beide kanten */
@@ -176,10 +157,10 @@ export function net() {
     klaar() {
       const g = new T.BufferGeometry();
       for (const [naam, waarden, n] of [
-        ["a_p", P, 4],
-        ["a_n", N, 4],
-        ["a_m", M, 4],
-        ["a_u", U, 2],
+        ['a_p', P, 4],
+        ['a_n', N, 4],
+        ['a_m', M, 4],
+        ['a_u', U, 2],
       ])
         g.setAttribute(naam, new T.Float32BufferAttribute(waarden, n));
       g.setIndex(I);
