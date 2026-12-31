@@ -29,7 +29,12 @@ een geclaimde taak eruit:
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
-- `Aan het werk` (Claude voor Wim, branch `claude/vloeiend-vliegen`, sinds 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen grijze vlakken of zichtbare aangroei; behoud zeer hoge kwaliteit. Zie [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
+  [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504). Het land wordt vooruit geladen op de plek waar je over
+  een paar tellen bent, ook als je klaarzit om op te stijgen. De Bilt en Bilthoven zie je nu van ver liggen in plaats van vanaf 600
+  meter: daar lag eerst een kaal fotovlak. Ook de wazige strook op de rand van het dorpsland is weg, en nieuwe bomen komen erbij zonder
+  hapering. In `src/vooruit.js`, `src/bilt.js`, `src/kernland.js` en `src/groen.js`; `test/vliegbeeld.mjs` vliegt met de
+  snelheid van de F-35 over de gemeente en vergelijkt elk beeld met hetzelfde beeld als alles er staat.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Je begint lopend, en rijden, vliegen, racen, ringen vliegen,
   boerenwerk en vracht bezorgen kan pas met een voertuig dat je zelf hebt gekocht. Dat geldt voor elke knop, toets, missie, het

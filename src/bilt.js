@@ -5,7 +5,10 @@ import { BiltGrond, WATER, GRAS, BOS, ASFALT, KLINKER, STOEP, MAAT } from './bil
 import { dichtbij, panden } from './buiten.js';
 import { Wegennet } from './wegennet.js';
 
-const BREED = 1536;
+const BREED = 1536,
+  NABIJ = 750, // meter; uit de lucht halen we alles op
+  GROF = 4, // meter per beeldpunt van het plaatje voor verder weg
+  TEGELIJK = 3; // zoveel vakken tegelijk ophalen uit de lucht
 const afstand = (q, x, z) =>
   Math.hypot(Math.max(0, q.links - x, x - q.links - q.w), Math.max(0, q.boven - z, z - q.boven - q.h));
 
@@ -40,6 +43,7 @@ export class Bilt {
     this.net = net;
     this.grond = grond;
     grond.kaart = (...a) => this.kaart(...a);
+    await this.overzicht();
     M.buiten.vlakten.push(grond);
     return true;
   }
@@ -61,32 +65,77 @@ export class Bilt {
       const buf = await M.L.bin('bilt/' + q.x + '_' + q.y + '_huizen.bin');
       panden(buf, M.U, this.g, q.x - MAAT / 2, q.y + MAAT / 2, 0, !!q.extra);
     }
-    if (q.bomen.byteLength) M.G.omgeving(q.bomen, 4);
+    if (q.bomen.byteLength) await M.G.omgevingRustig(q.bomen, 4);
     if (q.extra) {
       for (const soort of ['auto', 'lamp']) M.D.erbij(soort, q.extra[soort]);
       M.zetBuiten({ heg: q.extra.heg });
     }
     q.bomen = null;
+    q.staat = true;
     return true;
   }
   tik(oog, ver) {
-    const { x, z } = oog;
+    const { x, z } = oog,
+      { vooruit } = this.M;
     if (!this.grond) {
-      if (!this.bezig && (z > 1600 || (x > 1120 && z > -1730)) && !(performance.now() < this.opnieuw)) {
+      if (
+        !this.bezig &&
+        (vooruit.lucht || z > 1600 || (x > 1120 && z > -1730)) &&
+        !(performance.now() < this.opnieuw)
+      ) {
         this.opnieuw = performance.now() + 15000;
         this.laad();
       }
       return;
     }
-    let nabij = false;
-    for (const q of this.grond.vakken)
-      if (afstand(q, x, z) < 750) {
-        nabij = true;
-        if (!q.bezig && !(performance.now() < q.opnieuw)) this.vul(q);
-      }
-    if (nabij) this.schuif(x, z);
+    const nu = performance.now(),
+      { vakken } = this.grond;
+    for (const q of vakken) q.nog = vooruit.ver((a, b) => afstand(q, a, b));
+    let ruimte = TEGELIJK - vakken.filter((q) => q.bezig && !q.staat).length;
+    for (const q of vakken.filter((q) => !q.bezig && !(nu < q.opnieuw)).sort((a, b) => a.nog - b.nog))
+      if (q.nog < NABIJ || (vooruit.lucht && ruimte-- > 0)) this.vul(q);
+    if (vakken.some((q) => afstand(q, x, z) < NABIJ)) this.schuif(x, z);
     else this.M.U.uBilt.value.z = 0;
-    dichtbij(this.g, oog, Math.min(ver, 600));
+    dichtbij(this.g, oog, Math.min(ver, Math.max(600, oog.y * 14)));
+  }
+  /** heel De Bilt en Bilthoven in een grover plaatje: zo ligt het land er ook al als je het van ver ziet */
+  async overzicht() {
+    const { U } = this.M,
+      [west, zuid, oost, noord] = this.grond.rand,
+      n = GROF * (this.M.klein ? 2 : 1),
+      b = Math.ceil((oost - west) / n),
+      h = Math.ceil((noord - zuid) / n),
+      som = new Uint16Array(b * h * 4),
+      uit = new Uint8Array(b * h * 4);
+    for (const q of this.grond.vakken) {
+      const x0 = q.links - west,
+        z0 = q.boven + noord;
+      for (let j = 0, k = 0; j < q.h; j++)
+        for (let i = 0; i < q.w; i++) {
+          const c = kleuren[q.grond[k++]];
+          if (!c) continue;
+          const o = (Math.floor((z0 + j) / n) * b + Math.floor((x0 + i) / n)) * 4;
+          som[o] += c & 255;
+          som[o + 1] += (c >> 8) & 255;
+          som[o + 2] += (c >> 16) & 255;
+          som[o + 3]++;
+        }
+      // in stukjes, anders hapert het beeld
+      await new Promise((r) => setTimeout(r, 8));
+    }
+    for (let o = 0; o < som.length; o += 4) {
+      const m = som[o + 3];
+      if (!m) continue;
+      for (let i = 0; i < 3; i++) uit[o + i] = som[o + i] / m;
+      uit[o + 3] = (255 * m) / (n * n);
+    }
+    const t = new T.DataTexture(uit, b, h);
+    t.magFilter = T.LinearFilter;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.needsUpdate = true;
+    U.tBiltV.value = t;
+    U.uBiltV.value.set(west, -noord, 1 / (b * n), 1 / (h * n));
   }
   schuif(x, z) {
     const { U } = this.M,
