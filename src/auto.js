@@ -106,7 +106,7 @@ export class Auto extends Voertuig {
     const [b, l] = this.voet;
     this.omtrek = omtrek(
       m.wat
-        ? [
+        ? m.wat.hoeken || [
             [-b, -l],
             [b, -l],
             [b, l],
@@ -122,12 +122,15 @@ export class Auto extends Voertuig {
     this.maten = m.maten;
     this.wielen = [];
     this.stuurwiel = null;
+    this.zwaai = this.sirene = false;
+    this.U.uFlits.value = 0; // de zwaailichten van de brandweerwagen
     this.isVer = false;
     this.bouw(m);
     this.sprong = true;
   }
   /** de delen van het model op hun plek */
   bouw(model) {
+    if (model.bouw) return model.bouw(this);
     if (model.wat) {
       this.deel('romp', this.kast);
       if (model.delen.glas) this.deel('glas', this.kast);
@@ -576,5 +579,6 @@ export class Auto extends Voertuig {
     this.midden.set(this.x, hoog + y, this.z);
     this.e.set(Math.atan((voor - achter) / basis) + this.neus, this.kijk, 0, 'YXZ');
     this.zet(this.p.set(this.x, y, this.z), this.q.setFromEuler(this.e));
+    this.model.tik?.(this);
   }
 }

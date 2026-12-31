@@ -1,6 +1,7 @@
 // Iemand anders in beeld, te voet of in een voertuig: een andere speler bij samen spelen, of een tegenstander in een race.
 // Een stand is de rij getallen uit samen.js.
-import { WEGMODELLEN } from './wegmodellen.js';
+import { laadBrandwagen } from './brandwagen.js';
+import { AUTOS, heeftModel } from './wegmodellen.js';
 import * as T from 'three';
 import { grof, laadModel, stofNr } from './voertuig.js';
 import { EigenFiets } from './eigenfiets.js';
@@ -145,7 +146,13 @@ export class Medespeler {
       .finally(() => (v.haalt = false));
   }
   rijd(v, s, dt) {
-    if (v.soort === 'auto') v.wisselAuto(WEGMODELLEN[s[12]] || 'auto');
+    if (v.soort === 'auto') {
+      const zwaai = s[12] === AUTOS.length, // de brandweerwagen met zwaailicht
+        soort = AUTOS[s[12] - zwaai] || 'auto';
+      v.zwaai = zwaai;
+      if (heeftModel(soort)) v.wisselAuto(soort);
+      else laadBrandwagen(this.M).catch((e) => console.error(e));
+    }
     if (v.vorm) this.trekker(v, TREKKERS[s[12]] || 'klein');
     // de carrosserie duikt en helt uit zichzelf: dat volgt uit hoe hard hij rijdt en draait
     const trek = klem((s[8] - v.v) / Math.max(dt, 0.004), -11, 9),

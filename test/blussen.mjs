@@ -1,0 +1,301 @@
+// Branden blussen: klopt het rekenwerk van vuur en water, en kun je in het spel met de brandweerwagen naar de brand, de slang
+// pakken, blussen en betaald krijgen? Met beeld erachter komen er plaatjes in werk/blussen_*.jpg.
+//   node test/blussen.mjs          MOB=1 node test/blussen.mjs          node test/blussen.mjs beeld
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { Blus, DINGEN, PLEKKEN } from '../src/blus.js';
+import { browser, luister, server, WERK } from './gereedschap.mjs';
+
+const MOB = !!process.env.MOB,
+  BEELD = process.argv.includes('beeld');
+{
+  // ---- rekenen ----
+  let zaad = 3;
+  const kans = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647,
+    W = new Blus(kans),
+    gezien = new Set();
+  let was = null;
+  for (let i = 0; i < 200; i++) {
+    const p = W.steekAan({ x: -1070, z: 480 });
+    assert.notEqual(p, was, 'twee keer achter elkaar op dezelfde plek');
+    assert.ok(Math.hypot(p.x + 1070, p.z - 480) > 90, 'vlak bij jou');
+    assert.ok(DINGEN[p.soort], p.soort);
+    gezien.add((was = p));
+  }
+  assert.equal(gezien.size, PLEKKEN.length - 1, 'niet elke plek komt voorbij');
+  // vanzelf gaat het nooit uit
+  for (let i = 0; i < 1200; i++) assert.ok(!W.tik(0.05, { x: 0, z: 0 }).some((w) => w[0] === 'klaar'));
+  assert.ok(W.kracht > 0.99, 'het vuur groeit niet');
+  assert.ok(W.roet > 0.5, 'het ding wordt niet zwart');
+  // elk ding is van een meter of negen te blussen, ook als je er pas laat bent
+  for (const [nr, { soort }] of PLEKKEN.entries()) {
+    W.steekAan(null, nr);
+    for (let i = 0; i < 400; i++) W.tik(0.05, { x: 0, z: 0 });
+    const [x, z] = W.uit(0, 9),
+      wagen = { x: W.uit(4, 14)[0], z: W.uit(4, 14)[1] },
+      s = { x, z, kijk: 0, hoogte: 0, oog: 1.64, h: 0 };
+    assert.ok(W.raak(W.plek.x, W.plek.z) && !W.raak(x, z));
+    W.slang = W.water = true;
+    let tijd = 0,
+      klaar = null;
+    while (!klaar && tijd < 120) {
+      const f = W.vuur.filter((v) => v.k > 0).sort((a, b) => a.y - b.y)[0],
+        [fx, fz] = W.uit(f.x, f.z),
+        d = Math.hypot(fx - s.x, fz - s.z);
+      s.kijk = Math.atan2(s.x - fx, s.z - fz);
+      // iets hoger richten: water valt
+      s.hoogte = Math.atan2(f.y - s.oog + 0.0218 * d * d * 0.55, d);
+      klaar = W.tik(0.05, s, wagen).find((w) => w[0] === 'klaar');
+      tijd += 0.05;
+    }
+    assert.ok(klaar, soort + ' gaat niet uit');
+    assert.ok(tijd > 4 && tijd < 60, `${soort}: ${tijd.toFixed(0)} tellen`);
+    assert.equal(klaar[1], 3);
+    assert.ok(!W.brandt && W.branden === 0);
+  }
+  // de slang is niet eindeloos
+  W.steekAan(null, 0);
+  W.slang = true;
+  assert.ok(W.tik(0.05, { x: 60, z: 0, kijk: 0, hoogte: 0, oog: 1.6 }, { x: 0, z: 0 }).some((w) => w[0] === 'strak'));
+  assert.ok(!W.slang);
+  // te laat: minder sterren
+  W.tijd = W.ruim + 1;
+  assert.equal(W.sterren, 2);
+  W.tijd = W.ruim * 1.6 + 1;
+  assert.equal(W.sterren, 1);
+  console.log('rekenen goed');
+}
+
+// ---- in het spel ----
+const s = await server(),
+  b = await browser(),
+  p = await b.newPage(
+    MOB
+      ? { viewport: { width: 393, height: 851 }, hasTouch: true, isMobile: true }
+      : { viewport: { width: 1280, height: 720 } },
+  ),
+  foto = async (naam) =>
+    BEELD && (await p.screenshot({ path: path.join(WERK, `blussen_${MOB ? 'mob_' : ''}${naam}.jpg`), type: 'jpeg' }));
+luister(p);
+const fouten = [];
+p.on('pageerror', (e) => fouten.push(e.message));
+await p.addInitScript(() => {
+  let rij = [],
+    tijd = 0;
+  window.requestAnimationFrame = (f) => rij.push(f);
+  window.__frame = (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      tijd += 33;
+      const nu = rij;
+      rij = [];
+      for (const f of nu) f(performance.now() + tijd);
+      window.__md?.M.R.getContext().finish();
+    }
+  };
+  localStorage.setItem('md_kw', '"laag"');
+  localStorage.setItem('md_geluid', 'false');
+});
+await p.goto(s.url);
+await p.waitForFunction(() => window.__md?.R?.vloot?.auto && __md.BL, null, { timeout: 90000, polling: 200 });
+await p.evaluate(() => document.querySelector('#loop').click());
+await p.evaluate(() => document.querySelector('#draai button')?.click());
+await p.waitForTimeout(1200);
+await p.evaluate(() => __frame(4));
+
+// het vuur kan overal: vrij van muren, en de wagen kan er dichtbij genoeg komen
+const plekken = await p.evaluate(async () => {
+  const { BL, R, S } = __md;
+  await R.haal('auto');
+  return BL.W.plek ? 0 : R.wegen.length;
+});
+assert.ok(plekken > 100);
+await p.evaluate(() => __md.BL.brand(2));
+let w = await p.evaluate(() => {
+  __frame(2);
+  const { BL, M } = __md;
+  return {
+    zin: BL.stap().zin,
+    tekst: document.querySelector('#melding').textContent,
+    vel: BL.beeld.vel.visible,
+    dicht: !!M.hinder(BL.W.plek.x, BL.W.plek.z),
+    knop: document.querySelector('#k_blus').hidden,
+  };
+});
+assert.equal(w.zin, 'Haal de brandweerwagen bij de kazerne.');
+assert.match(w.tekst, /een stapel hout/);
+assert.ok(w.vel && w.dicht && w.knop, JSON.stringify(w));
+
+// bij de kazerne staat de wagen klaar
+w = await p.evaluate(async () => {
+  const { S, R } = __md;
+  S.zet(-1375.7, 67.4, 1.9);
+  __frame(2);
+  const knop = document.querySelector('#k_blus'),
+    uit = { knop: !knop.hidden && knop.textContent };
+  knop.click();
+  for (let i = 0; i < 300 && !(R.v && !R.wacht); i++) await new Promise((r) => setTimeout(r, 50));
+  __frame(3);
+  const { v } = R;
+  return {
+    ...uit,
+    variant: v?.variant,
+    zwaai: v?.zwaai,
+    sirene: v?.sirene,
+    chauffeur: v?.chauffeur.g.visible,
+    geld: __md.PR.geld,
+  };
+});
+assert.match(w.knop, /Rijd de brandweerwagen/);
+assert.ok(w.variant === 'brandwagen' && w.zwaai && w.sirene && w.chauffeur, JSON.stringify(w));
+const { geld } = w;
+await foto('wagen');
+
+// elke plek: past de wagen op de weg, dicht genoeg bij het vuur, en staat het ding nergens in?
+const fout = await p.evaluate(() => {
+  const { BL, R, S, M } = __md,
+    uit = [];
+  for (let i = 0; i < 11; i++) {
+    BL.brand(i);
+    const { x, z, kijk } = BL.W.plek,
+      [b, d] = BL.W.ding.maat,
+      q = R.wegplek(x - Math.sin(kijk) * 9, z - Math.cos(kijk) * 9, 0, R.v),
+      ver = q ? Math.hypot(q[0] - x, q[1] - z) : 99;
+    if (ver > 30) uit.push([i, 'weg', ver]);
+    for (const r of [-b, 0, b])
+      for (const v of [-d, 0, d]) {
+        const [X, Z] = BL.W.uit(r, v);
+        if (S.muur(X, Z, 0) || !M.opLand(X, Z, 0)) uit.push([i, 'vast', r, v]);
+      }
+  }
+  return uit;
+});
+assert.deepEqual(fout, []);
+
+// erheen: de sirene gaat uit, de lampen blijven aan
+w = await p.evaluate(() => {
+  const { BL, R } = __md,
+    { v } = R;
+  BL.brand(2);
+  BL.zetSirene(v, true);
+  __frame(1);
+  const bord = document.querySelector('#m_tempo')?.hidden,
+    { x, z, kijk } = BL.W.plek,
+    q = R.wegplek(x - Math.sin(kijk) * 9, z - Math.cos(kijk) * 9, 0, v);
+  v.neerzetten(...q);
+  R.R.begin(v);
+  __frame(6);
+  const knop = document.querySelector('#k_blus');
+  return { bord, sirene: v.sirene, zwaai: v.zwaai, knop: !knop.hidden && knop.textContent, zin: BL.stap().zin };
+});
+assert.ok(!w.sirene && w.zwaai, JSON.stringify(w));
+assert.match(w.knop, /Pak de slang/);
+if (MOB)
+  assert.ok(
+    await p.evaluate(() => {
+      const r = (q) => document.querySelector(q).getBoundingClientRect(),
+        a = r('#k_blus');
+      return ['#p_rem', '#p_gas', '#meter', '#mini'].every((q) => {
+        const b = r(q);
+        return !b.width || a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+      });
+    }),
+    'de knop ligt over de bediening',
+  );
+assert.equal(w.zin, 'Stop hier en pak de slang.');
+await foto('aankomst');
+
+// uitstappen met de slang, water aan en blussen
+w = await p.evaluate(() => {
+  const { BL, R, S } = __md,
+    { W } = BL,
+    knop = document.querySelector('#k_blus');
+  knop.click();
+  __frame(2);
+  const uit = { v: !!R.v, slang: W.slang, knop: knop.textContent, zicht: BL.beeld.H.g.visible };
+  const [x, z] = W.uit(0, 8);
+  S.zet(x, z, Math.atan2(x - W.plek.x, z - W.plek.z));
+  knop.click();
+  __frame(12);
+  uit.druppels = W.druppels.length;
+  return uit;
+});
+assert.ok(!w.v && w.slang && w.zicht && w.druppels > 5, JSON.stringify(w));
+assert.match(w.knop, /Water aan/);
+await foto('blussen');
+w = await p.evaluate(() => {
+  const { BL, S, PR } = __md,
+    { W } = BL;
+  let n = 0;
+  for (; W.branden && n < 1500; n++) {
+    const f = W.vuur.filter((v) => v.k > 0).sort((a, b) => a.y - b.y)[0],
+      [x, z] = W.uit(f.x, f.z),
+      d = Math.hypot(x - S.x, z - S.z);
+    S.kijk = Math.atan2(S.x - x, S.z - z);
+    S.hoogte = Math.atan2(f.y - 1.64 + 0.012 * d * d, d);
+    BL.tik(0.033);
+  }
+  BL.tik(0.033);
+  __frame(2);
+  return {
+    n,
+    klaar: W.klaar,
+    slang: W.slang,
+    geld: PR.geld,
+    tekst: document.querySelector('#melding').textContent,
+    zwaai: BL.wagen.zwaai,
+    vaker: PR.voltooid('brand'),
+  };
+});
+assert.ok(w.klaar === 3 && !w.slang && !w.zwaai && w.vaker, JSON.stringify(w));
+assert.equal(w.geld - geld, 3 * 80 + 150);
+assert.match(w.tekst, /Brand meester/);
+await foto('klaar');
+
+// weg van de brand ruimt alles op, en je gewone auto is weer je gewone auto
+w = await p.evaluate(async () => {
+  const { BL, S, R, M } = __md;
+  S.zet(-600, 100, 0);
+  __frame(2);
+  const uit = { plek: BL.W.plek, vel: BL.beeld.vel.visible, wacht: BL.wacht };
+  const v = await R.neem('auto', 'vrachtwagen');
+  __frame(2);
+  uit.flits = v.U.uFlits.value;
+  return uit;
+});
+assert.ok(!w.plek && !w.vel && w.wacht > 100 && !w.flits, JSON.stringify(w));
+
+// de missie zet je meteen in de wagen bij een nieuwe brand
+w = await p.evaluate(async () => {
+  const { BL, R } = __md;
+  R.klaar();
+  __frame(1);
+  await BL.begin();
+  __frame(2);
+  return { v: R.v?.variant, brandt: BL.W.brandt, zin: BL.stap().zin, d: Math.hypot(R.v.x + 1372, R.v.z - 69) };
+});
+assert.ok(w.v === 'brandwagen' && w.brandt && w.d < 60, JSON.stringify(w));
+assert.equal(w.zin, 'Rijd naar de brand. De rook wijst je de weg.');
+// een ander in de kamer ziet je wagen, met zwaailicht
+w = await p.evaluate(async () => {
+  const { SM, S, M } = __md,
+    x = S.x + 12,
+    { z } = S;
+  let nu = performance.now();
+  for (let i = 0; i < 400; i++) {
+    nu += 50;
+    SM.gasten.stand(2, [3, Math.round(nu), x, 0, z, 0.4, 0, 0, 0, 0, 0, 0, 4, 0], nu);
+    SM.gasten.tik(0.05, nu, false);
+    const v = SM.gasten.G.get(2)?.v;
+    if (v?.variant === 'brandwagen' && v.U.uFlits.value) break;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  const v = SM.gasten.G.get(2)?.v,
+    uit = { variant: v?.variant, flits: v?.U.uFlits.value, los: v !== __md.R.vloot.auto };
+  SM.gasten.weg(2);
+  return uit;
+});
+assert.ok(w.variant === 'brandwagen' && w.flits && w.los, JSON.stringify(w));
+assert.deepEqual(fouten, []);
+console.log('blussen goed');
+await b.close();
+s.stop();

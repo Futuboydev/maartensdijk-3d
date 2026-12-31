@@ -8,6 +8,7 @@ import { F35 } from './f35.js';
 import { Chinook } from './chinook.js';
 import { Springer, LAAGSTE } from './parachute.js';
 import { Regie, BINNEN } from './camera.js';
+import { laadBrandwagen } from './brandwagen.js';
 import { Klokken } from './klokken.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -229,6 +230,7 @@ export class Rit {
   async neem(soort, variant = 'auto') {
     const v = await this.haal(soort);
     if (soort === 'auto' && variant !== (v.variant || 'auto')) {
+      if (variant === 'brandwagen') await laadBrandwagen(this.M);
       v.wisselAuto(variant);
       v.toon(false);
     }
@@ -418,7 +420,7 @@ export class Rit {
       // bij het aftellen van een race sta je nog op de rem
       if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
       i.tempo = null;
-      if (v.soort === 'auto' && !this.uit) this.tempo?.stuur(i, v, dt);
+      if (v.soort === 'auto' && !this.uit && !v.sirene) this.tempo?.stuur(i, v, dt);
     }
     if (p && (p.rx || p.ry)) this.R.draai(-p.rx * dt * 2.4, -p.ry * dt * 1.7);
   }
