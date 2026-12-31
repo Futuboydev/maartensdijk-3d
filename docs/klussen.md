@@ -242,6 +242,8 @@ een geclaimde taak eruit:
   luchtremmen. Ook andere spelers hoor en zie je zo. In `src/wegmodellen.js`, `src/motorklank.js`, `bouw/vrachtwagen.py` en
   `bouw/motorfiets.py`, getest met `test/wegmodellen.mjs`.
 - `Nieuw` **Een paar extra voertuigen.** Tweede deel van de wens hierboven. Welke het worden, mag Leendert zeggen.
+- `Aan het werk` (Claude voor Wim, branch `claude/sirene`, sinds 31-12-2026) **Verkeer gaat opzij voor je sirene, en samen blussen.**
+  Vervolg op het blussen hieronder: auto's maken ruimte, en anderen in je kamer zien de brand en kunnen helpen.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert
   (30-12-2026). Soms breekt er in het dorp vanzelf brand uit, en bij Missies kun je er zelf een kiezen. Je haalt de brandweerwagen
   bij de kazerne, rijdt met sirene en zwaailicht op de rookpluim af, pakt de slang en blust. Je krijgt één tot drie sterren en
@@ -377,8 +379,11 @@ een geclaimde taak eruit:
   de klant bedoelt, pak het in als cadeau met papier en een strik, reken af en vul de kast bij uit de doos. Alle 24 boeken hebben een eigen
   getekende kaft. Alles binnen is verzonnen, zonder merk of naam. Test: `node test/boekwinkel.mjs` (ook met `MOB=1`). Bestanden:
   `src/boekwinkel.js`, `src/boekvorm.js`, `src/boekbeeld.js` en `src/boekbezoek.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/slagerswinkel`, sinds 31-12-2026) **De slagerswinkel aan het Maertensplein van binnen.** Deel van gebouwen betreden: naar binnen, vlees snijden, gehakt draaien, afwegen, inpakken en klanten helpen. Los van 1906 aan de Industrieweg.
-- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper en een boekwinkel aan de Dorpsweg en de supermarkt aan het Maertensplein zijn klaar.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De slagerswinkel aan het Maertensplein van binnen.** Jij bent de slager: snijd ham in plakken,
+  draai gehakt, snijd biefstuk op gewicht, leg het op de weegschaal, pak het in en reken af. Na biefstuk maak je het hakblok schoon. Los
+  van 1906 aan de Industrieweg. Alles binnen is verzonnen, zonder merk of naam. Test: `node test/slagerswinkel.mjs` (ook met `MOB=1`).
+  Bestanden: `src/slagerswinkel.js`, `src/slagersvorm.js`, `src/slagersbeeld.js` en `src/slagersbezoek.js`.
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper en een boekwinkel aan de Dorpsweg en de supermarkt en de slager aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
   (31-12-2026). Een nieuw gebouw is een klasse in de lijst

@@ -13,6 +13,7 @@ import {
   SNACK,
   KNIP,
   BOEK,
+  SLAGER,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -145,6 +146,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'slagerswinkel',
+    groep: 0,
+    naam: () => t('Werk bij de slager'),
+    loon: () => t('{0} per klant', bedrag(SLAGER.klant + SLAGER.stuk)),
+    uitleg: () => t('Snijd ham en biefstuk, draai gehakt en weeg het af. De slager zit aan het Maertensplein.'),
   },
   {
     id: 'boekwinkel',
