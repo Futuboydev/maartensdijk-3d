@@ -276,6 +276,18 @@ await B.p.evaluate(() => {
     }
     return teken.apply(this, a);
   };
+  // en daarna nog een keer: hij meldt zich klaar en zit dan vast tot na de start. Zijn klok moet dan toch goed staan
+  const { race } = __md.SM,
+    { staat } = race;
+  race.staat = function () {
+    race.staat = staat;
+    staat.call(this);
+    __md.SM.post();
+    setTimeout(() => {
+      window.vast = true;
+      for (const eind = performance.now() + 4300; performance.now() < eind;);
+    }, 20);
+  };
 });
 await tot(() => __md.RC.aan, 'de start van A', [A]);
 await tot(() => /Wacht op de anderen, 1 van 1 klaar/.test(document.querySelector('#ck_ronde').textContent), 'A klaar', [
@@ -294,6 +306,7 @@ const [t1, t2] = await Promise.all(
   [A, B].map((q) => q.p.evaluate(() => Date.now() - __md.SM.race.tel(performance.now()) * -1000)),
 );
 console.log('Startverschil', Math.round(Math.abs(t1 - t2)), 'ms');
+assert.ok(await B.p.evaluate(() => window.vast), 'de trage computer is niet nagespeeld');
 assert.ok(Math.abs(t1 - t2) < 400, `niet tegelijk gestart: ${t1 - t2} ms`);
 
 // ---- B komt eerder binnen dan A ----

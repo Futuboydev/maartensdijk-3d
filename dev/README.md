@@ -48,7 +48,7 @@ De controle stopt bij de eerste fout en schrijft niets naar public.
 Met `node dev/tabbladen.mjs` controleer je gelijktijdig opslaan en verwijderen in twee tabbladen.
 De opdracht `node dev/test.mjs` test de bediening met vervangers voor motor, rit en fiets.
 Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden. De proef voor de gele kipper
-controleert ook de gele onderwanden en opzetstukken, de schuine ribben aan beide kanten, het rode onderstel, de steunpoot en de vier brede banden.
+controleert ook de gevouwen zijwanden van de vier meter hoge bak, de schuine staanders, de gele buitenkant en het staal binnenin, het rode onderstel, de steunpoot en de vier brede banden.
 De hakselaarproef meet de echte grote voorbanden, hoge cabine, zeven maïspunten, vier vrijstaande trommels en de aansluiting
 van de uitwerppijp op voet en klep. Dit zijn vorm- en materiaalcontroles, geen vergelijking van foto’s.
 Start voor de echte 3D-proef eerst de werkplaats en voer in een tweede terminal `node dev/dorp.mjs` uit.

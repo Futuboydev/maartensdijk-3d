@@ -11,6 +11,7 @@ import { Regie, BINNEN } from './camera.js';
 import { Rijhulp } from './rijhulp.js';
 import { trek } from './schade.js';
 import { laadWagen } from './eigenwagens.js';
+import { bemand } from './wegmodellen.js';
 import { Klokken } from './klokken.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -249,6 +250,7 @@ export class Rit {
       v.neerzetten(p[0], p[1], p[2] ?? S.kijk + (v.lucht ? 0.5 : 0), p[3]);
     }
     v.toon(true);
+    bemand(v, true);
     v.motor = true;
     v.landt = v.doel = null;
     v.klepOpen = false;
@@ -363,6 +365,7 @@ export class Rit {
       eraf = (x, z) => (hal && v.pos?.y > 2 ? hal.naast(x, z) : [x, z]);
     v.motor = false;
     v.landt = null;
+    bemand(v, false);
     this.uit = false;
     this.v = null;
     v.U.uBinnen.value = 0;
@@ -386,6 +389,8 @@ export class Rit {
     const s = this.R.stand[this.v.soort];
     this.v.U.uBinnen.value = BINNEN.has(s) ? 1 : 0;
     this.v.binnenin?.(s === 'ogen');
+    // op de motor kijk je vanuit de helm, dus die zie je dan zelf niet
+    if (this.v.helm) this.v.helm.visible = !BINNEN.has(s);
   }
   camera(n, terug) {
     const s = n === undefined ? this.R.volgende(this.v, terug ? -1 : 1) : this.R.kies(this.v, n);

@@ -80,9 +80,10 @@ import { Taakbalk } from './taakbalk.js';
 import { Loonklus } from './loonklus.js';
 import { Missies, svg as missieTeken } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
-import { geheugen, Regelaar } from './soepel.js';
+import { beeldkeuze } from './beeldkeuze.js';
+import { spelmenu } from './spelmenu.js';
 import { KLEUREN, leesCode } from './samen.js';
-import { Meting, STAND_NAAM } from './meting.js';
+import { Meting } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
@@ -90,7 +91,6 @@ import { Munda } from './munda.js';
 import { PANDEN, plekBij, uitPand } from './pand.js';
 import { Pandbeeld } from './pandbeeld.js';
 import { Progressie, VOERTUIGEN } from './progressie.js';
-import { startproef } from './startproef.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -99,16 +99,11 @@ const $ = (s) => document.querySelector(s),
 const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
 const graad = Math.PI / 180,
   bewaar = maakOpslag(sandbox);
-const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
-const proef = startproef(bewaar);
 let M,
   S,
   P,
   G = new Geluid(),
   staat = 'laden',
-  kwal = gekozen ?? 'auto',
-  // wie nog niets koos begint op elk apparaat op de hoogste stand, tenzij dat eerder niet goed ging
-  hoogste = gekozen === null && !proef.teZwaar(),
   plek = null,
   meldT = 0,
   R, // auto, trekker, helikopter, F-35, Chinook en parachute
@@ -174,11 +169,13 @@ function melding(tekst, ms = 3200) {
   clearTimeout(meldT);
   meldT = setTimeout(() => m.classList.remove('aan'), ms);
 }
+const meet = beeldkeuze({ bewaar, tik, motor: () => M, maat });
 function maat() {
   if (M?.s) M.maat(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3));
 }
 /** telt de balen die je thuisbracht, en betaalt */
 function balenGeld() {
+  BK?.betaal(sandbox ? null : PR);
   if (sandbox) return;
   const u = PR?.balen(BK?.B?.gebracht || 0);
   if (!u) return;
@@ -193,44 +190,6 @@ function balenGeld() {
   // eerst even laten lezen hoeveel er binnen zijn
   else setTimeout(() => melding(t('Je verdient €{0}. Saldo: €{1}', u.geld, PR.geld), 2800), 2400);
 }
-function stand(n) {
-  M.kwaliteit(n);
-  maat();
-  meet.reset();
-}
-/** de stand waarmee je begint bij deze keuze */
-const beginStand = () => (kwal !== 'auto' ? kwal : (lukte.lees() ?? (hoogste ? 'ultra' : tik ? 'laag' : 'midden')));
-// ---- automatische kwaliteit ----
-const lukte = geheugen(bewaar), // wat deze computer de vorige keer aankon
-  wissel = (n) => {
-    stand(n);
-    lukte.zet(n);
-  };
-const REGEL = new Regelaar();
-const meet = {
-  regel: REGEL,
-  reset: () => REGEL.nieuw(performance.now()),
-  voeg(dt, nu) {
-    const B = M.B,
-      m = document.hidden ? 0 : REGEL.voeg(dt, nu, M.stand);
-    if (!m) return;
-    this.ms = m;
-    const el = $('#meting');
-    if (el)
-      el.textContent = t(
-        'Nu: {0} beelden per seconde op {1}, stand {2}, rekent {3}%.',
-        Math.round(1000 / m),
-        `${M.b} × ${M.h}`,
-        t(STAND_NAAM[M.stand]),
-        Math.round(B.schaal * 100),
-      );
-    if (kwal !== 'auto') return;
-    // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
-    const q = REGEL.oordeel(nu, { stand: M.stand, schaal: B.schaal, top: M.s.in, tik });
-    if (q?.schaal) B.schaal = q.schaal;
-    if (q?.stand) wissel(q.stand);
-  },
-};
 // ---- lopen, springen ----
 const WACHT = 9000; // zo lang wacht een sprong hooguit op zijn stuk van het dorp, in ms
 let sprong = 0; // nummer van de laatste sprong
@@ -953,6 +912,7 @@ function werkGeluidBij() {
     f35: j?.g.visible && { ...j.klank, zit: v === j && !F.aan, binnen },
     chinook: n?.g.visible && { ...n.klank, zit: v === n && !F.aan, binnen },
     auto: a?.g.visible && {
+      soort: a.variant,
       toeren: a.toeren,
       gas: a.in.gas,
       v: a.snelheid,
@@ -961,7 +921,7 @@ function werkGeluidBij() {
       x: a.x,
       z: a.z,
       zit: v === a && !F.aan,
-      binnen,
+      binnen: binnen && a.variant !== 'motorfiets',
     },
     trekker:
       v?.soort === 'hakselaar'
@@ -973,8 +933,8 @@ function werkGeluidBij() {
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
     deur: GS?.klank(c.x, c.z),
-    trein: leeft && V.trein.dichtbij(c.x, c.z),
-    bel: leeft && V.trein.bel(c.x, c.z),
+    trein: leeft && V.hier.dichtbij(c.x, c.z),
+    bel: leeft && V.hier.bel(c.x, c.z),
     plekken: V?.plekken,
     ganzen: leeft && V.vogels.ganzen(c),
   });
@@ -994,11 +954,6 @@ function openVenster(d) {
   toeter(false);
   if (S.fiets) werkGeluidBij();
   d.showModal();
-}
-function openMenu() {
-  if ($('dialog[open]')) return;
-  winkel?.ververs();
-  openVenster($('#menu'));
 }
 // ---- missies en de taakbalk ----
 /** kan er nu een venster open, of ben je ergens mee bezig? */
@@ -1133,6 +1088,7 @@ function huizenAan() {
       kerk: { binnen: () => KB.binnen, in: kerkIn, uit: kerkUit },
       plekken: uitzicht,
       trein: () => (V.klaar ? V.trein : null),
+      lijn: () => (V.klaar ? V.hier : null),
       open: openVenster,
       bewaar,
       verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),
@@ -1548,7 +1504,7 @@ document.querySelectorAll('dialog').forEach((d) =>
 // De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
 $('#plekken').onmousedown = (e) => e.preventDefault();
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
-$('#k_menu').onclick = openMenu;
+const menu = spelmenu({ bewaar, rustig, openVenster, ververs: () => winkel?.ververs() });
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 for (const k of WEGMODELLEN) $('#k_' + k).onclick = () => rijd(k);
 $('#k_trekker').onclick = () => rijd('trekker');
@@ -2149,17 +2105,7 @@ const PAD = new Pad({
   x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && ((in_ && !$('dialog[open]') && flares()) || toeter(in_))),
   y: (in_) => (W ? (ook.trucPad = in_) : in_ && staat === 'lopen' && !$('dialog[open]') && camera()),
   start: (in_) =>
-    in_ &&
-    staat === 'lopen' &&
-    (RG.aan
-      ? ringStop()
-      : RC.aan
-        ? raceStop()
-        : W
-          ? wedstrijdStop()
-          : $('#menu').open
-            ? $('#menu').close()
-            : openMenu()),
+    in_ && staat === 'lopen' && (RG.aan ? ringStop() : RC.aan ? raceStop() : W ? wedstrijdStop() : menu.wissel()),
   terug: (in_) =>
     in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && (K.isOpen ? K.sluit() : !$('dialog[open]') && K.open()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('heli'),
@@ -2190,16 +2136,6 @@ const PAD = new Pad({
     !$('dialog[open]') &&
     (BK?.toets('KeyQ') || TS?.toets('KeyQ') || wisselTrekker()),
 });
-document.querySelectorAll('[name=kw]').forEach((r) => {
-  r.checked = r.value === kwal;
-  r.onchange = () => {
-    kwal = r.value;
-    hoogste = false;
-    bewaar.zet('kw', kwal);
-    REGEL.hoger = true;
-    stand(beginStand());
-  };
-});
 let jaarloop; // alleen als het seizoen vanzelf wisselt
 /** het gekozen seizoen; vanzelf begint met wat je nu ziet, of gaat verder waar je de vorige keer was */
 function jaarkeuze(keuze, verder) {
@@ -2222,37 +2158,9 @@ for (const r of document.querySelectorAll('[name=weer]')) {
     weer?.zet(r.value === 'regen');
   };
 }
-$('#gevoel').value = bewaar.lees('gevoel', 1);
-$('#gevoel').oninput = (e) => {
-  S.gevoel = +e.target.value;
-  bewaar.zet('gevoel', S.gevoel);
-};
-$('#bob').checked = bewaar.lees('bob', !rustig);
-$('#bob').onchange = (e) => {
-  S.bob = e.target.checked;
-  bewaar.zet('bob', S.bob);
-};
-$('#deel').onclick = async () => {
-  const u =
-    location.origin +
-    location.pathname +
-    `#${S.x.toFixed(0)},${(-S.z).toFixed(0)},${((((-S.kijk / graad) % 360) + 360) % 360).toFixed(0)}`;
-  try {
-    await navigator.clipboard.writeText(u);
-    $('#deel').textContent = t('Link gekopieerd');
-  } catch {
-    prompt(t('Link naar deze plek'), u);
-  }
-  setTimeout(() => ($('#deel').textContent = t('Kopieer link naar deze plek')), 2200);
-};
 let weghulp = bewaar.lees('weghulp', true);
 $('#weghulp').checked = weghulp;
 $('#weghulp').onchange = (e) => bewaar.zet('weghulp', (weghulp = e.target.checked));
-$('#leven').checked = bewaar.lees('leven', true);
-$('#leven').onchange = (e) => {
-  bewaar.zet('leven', e.target.checked);
-  V?.toon(e.target.checked);
-};
 // ---- taal ----
 function taal(n) {
   zetTaal(n);
@@ -2265,99 +2173,6 @@ function taal(n) {
 }
 $('#taalknop').onclick = () => taal(document.documentElement.lang === 'en' ? 'nl' : 'en');
 for (const r of document.querySelectorAll('[name=taal]')) r.onchange = () => taal(r.value);
-const TOETSEN = [
-  [
-    'Lopen en fietsen',
-    ['W A S D', 'lopen'],
-    ['Muis, ← →', 'rondkijken'],
-    ['Shift', 'rennen of doortrappen'],
-    ['Shift G', 'voertuigshop en missies'],
-    ['F', 'op en van de fiets'],
-    ['C', 'op de fiets: door je ogen of van achteren'],
-    ['Spatie', 'schieten op het voetbalveld'],
-  ],
-  [
-    'Voetbal',
-    ['V', 'wedstrijd beginnen en stoppen'],
-    ['W A S D', 'rennen over het veld'],
-    ['X', 'passen, en afpakken zonder bal'],
-    ['C', 'schieten, koppen en sliding'],
-    ['Z', 'sprinten, steekpass en krul'],
-    ['E', 'van speler wisselen'],
-    ['Q', 'hoge voorzet'],
-    ['F', 'schijnbeweging'],
-  ],
-  [
-    'Auto',
-    ['R', 'instappen en uitstappen'],
-    ['Shift+R', 'op en van de motorfiets'],
-    ['W S, A D', 'gas en rem, sturen'],
-    ['W of S kort', 'een halve meter vooruit of achteruit'],
-    ['Q E', 'rustiger of vlotter: stapvoets, dorp, vrij'],
-    ['− +', 'doelsnelheid lager of hoger'],
-    ['Spatie', 'handrem en driften'],
-    ['Shift', 'turbo, in de stand Vrij'],
-    ['Z', 'race beginnen en stoppen'],
-    ['T', 'toeteren, op de fiets bellen'],
-  ],
-  [
-    'Trekker',
-    ['X', 'instappen en uitstappen'],
-    ['B', 'balenwagen aan- en afkoppelen'],
-    ['E', 'baal laden met de kraan'],
-    ['Q', 'kiepen en lossen'],
-    ['Q', 'met de VGM-kipper: zelf in de hakselaar, en terug'],
-  ],
-  [
-    'Helikopter',
-    ['H', 'instappen, landen en uitstappen'],
-    ['Spatie, Shift', 'omhoog en omlaag'],
-    ['W S, A D', 'vooruit en achteruit, draaien'],
-    ['Q E', 'opzij'],
-  ],
-  [
-    'Chinook en parachute',
-    ['K', 'instappen, landen en uitstappen'],
-    ['O', 'eruit springen'],
-    ['Spatie', 'parachute openen'],
-    ['A D', 'sturen'],
-    ['S', 'remmen, vlak voor de grond'],
-  ],
-  [
-    'F-35',
-    ['J', 'instappen, landen en uitstappen'],
-    ['Spatie, Shift', 'omhoog en omlaag'],
-    ['W vasthouden', 'naverbrander'],
-    ['L', 'laag over de daken scheren'],
-    ['T', 'flares'],
-    ['I', 'ringenspel beginnen en stoppen'],
-  ],
-  [
-    'Dorpskerk',
-    ['Groene deur', 'erdoorheen lopen, naar binnen en naar buiten'],
-    ['E', 'bij het orgel: spelen'],
-    ['Z tot M, Q tot R', 'de toetsen van het orgel'],
-    ['Esc', 'stoppen met spelen'],
-  ],
-  [
-    'Camera en scherm',
-    ['C, 1 tot 7', 'andere camera'],
-    ['Wiel', 'dichterbij en verder weg'],
-    ['P', 'foto maken'],
-    ['M', 'kaart'],
-    ['U', 'samen spelen'],
-    ['G', 'geluid aan of uit'],
-    ['Esc', 'muis terug'],
-  ],
-];
-bijTaal(() =>
-  $('#toetsen dl').replaceChildren(
-    ...TOETSEN.flatMap(([kop, ...l]) => {
-      const E = (n, s) => Object.assign(document.createElement(n), { textContent: t(s) });
-      return [E('h4', kop), ...l.flatMap(([a, b]) => [E('dt', a), E('dd', b)])];
-    }),
-  ),
-);
 bijTaal(() => {
   $('#f_hulp').textContent = t(
     tik
@@ -2564,7 +2379,7 @@ function lus(nu) {
     if (MT.tik(dt, ruw)) {
       staat = 'lopen';
       body.classList.remove('meten');
-      $('#uitslag').textContent = MT.uitslag(kwal === 'auto');
+      $('#uitslag').textContent = MT.uitslag(meet.automatisch);
       openVenster($('#meet'));
     }
     return;
@@ -2760,7 +2575,7 @@ async function robotsAan() {
     };
     doek.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      proef.mislukt();
+      meet.mislukt();
       document.exitPointerLock?.();
       staat = 'fout';
       $('#begin').hidden = false;
@@ -2776,8 +2591,7 @@ async function robotsAan() {
     await M.laadBasis([plek.x, -plek.y]);
     kb.src = M.L.url('kaart.webp');
     S = new Speler((x, z, h) => M.vast(x, z, h), doek);
-    S.gevoel = +$('#gevoel').value;
-    S.bob = $('#bob').checked;
+    menu.speler(S);
     S.opStap = () => G.stap(KB.binnen || huis() ? 2 : V.grond(S.x, S.z, S.h));
     S.opHinder = (x, z) => !S.zaal && M.hinder(x, z, S);
     const jo = $('#joy');
@@ -2856,7 +2670,7 @@ async function robotsAan() {
       terug: () => doek.focus(),
     });
     V = new Leven(M);
-    V.toon($('#leven').checked);
+    menu.verkeer(V);
     VB = new Voetbal(M, {
       schop: (k) => G.schop(k),
       stuit: (k, paal) => G.balstuit(k, paal),
@@ -3262,8 +3076,7 @@ async function robotsAan() {
     weer.zet(bewaar.lees('weer', 'droog') === 'regen', true);
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
     tijdstip = new Dagkeuze(M, bewaar);
-    if (hoogste) proef.begin();
-    stand(beginStand());
+    meet.begin();
     addEventListener('resize', maat);
     S.zet(plek.x, -plek.y, -plek.k * graad);
     staat = 'begin';
