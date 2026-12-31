@@ -2,7 +2,7 @@
 // naar de kuilplaat, lost daar en komt terug. Hij geeft alleen gas en stuurt, zoals jij; het rijden en botsen doet boer.js.
 import { wegen } from './dubins.js';
 import { uit } from './erf.js';
-import { KUIL, MAIS, naKuil, NOORD, PERCEEL, inPerceel, uitPerceel } from './maisplek.js';
+import { GRASKUIL, KUIL, MAIS, naKuil, NOORD, PERCEEL, inPerceel, uitPerceel } from './maisplek.js';
 
 const { sin, cos, hypot, atan2, abs, min, max } = Math,
   hoek = (a) => atan2(sin(a), cos(a)),
@@ -26,18 +26,42 @@ const { sin, cos, hypot, atan2, abs, min, max } = Math,
     [-4, -124],
     [-13, -117.2],
     [-28, -117.2],
-    // achter de kuilplaat langs, en dan tussen de wanden door
     uit(-20, 34.5),
     uit(-34, 34.5),
-    uit(-46, 33.5),
-    uit(-55, 29.5),
-    uit(-58, 23.5),
-    uit(-54.5, 18.8),
-    uit(-48, 17.5),
-    uit(-41, 17.5),
   ],
-  EIND = naKuil(13.5),
-  OVER = [EIND.x, EIND.z],
+  // achter de kuilplaat langs, en dan tussen de wanden door: maïs en gras hebben elk hun eigen vak
+  VAK = {
+    mais: {
+      kuil: KUIL,
+      punten: [uit(-46, 33.5), uit(-55, 29.5), uit(-58, 23.5), uit(-54.5, 18.8), uit(-48, 17.5), uit(-41, 17.5)],
+    },
+    gras: {
+      kuil: GRASKUIL,
+      punten: [
+        uit(-46, 36),
+        uit(-54.5, 35.5),
+        uit(-60, 31),
+        uit(-60, 26.2),
+        uit(-55, 24),
+        uit(-48, 24.8),
+        uit(-41, 24.8),
+      ],
+    },
+  },
+  over = ({ kuil }) => {
+    const e = naKuil(13.5, kuil);
+    return [e.x, e.z];
+  },
+  // het hooiland op en af gaat over de brug aan de zuidkant, en dan over het erf
+  BRUG = [
+    [7.5, -200],
+    [7.5, -190],
+    [7.5, -178],
+    [8, -168],
+    [7.5, -156],
+    [3, -142],
+  ],
+  RAND = 14, // zo ver buiten het hooiland rijdt hij nog mee
   TERUG = [
     [-24, -143.5],
     [-8, -146],
@@ -87,6 +111,10 @@ export class Bijrijder {
     this.zij = 0; // aan welke kant van de hakselaar: 1 = links, -1 = rechts
     const t = this.W.trekker;
     if (t) Object.assign(t.in, { gas: 0, rem: 0, stuur: 0, hand: 0, tempo: null });
+  }
+  /** het vak van de kuilplaat voor wat er in de bak zit */
+  get vak() {
+    return VAK[this.W.inhoud] || VAK.mais;
   }
   volg(lijn, wat = this.wat) {
     this.lijn = lijn;
@@ -159,7 +187,7 @@ export class Bijrijder {
           for (const l of [-1, 0, 1]) {
             const [x, z] = this.H.uit(v, zij * NAAST + l * 1.3);
             if (M.vast(x, z, 0)) n += 3;
-            if (A.veld.staat(x, z)) n++;
+            if (A.staat(x, z)) n++;
           }
         return n - (zij === this.zij ? 2 : 0);
       };
@@ -192,7 +220,7 @@ export class Bijrijder {
           X = x - sin(kijk) * v - cos(kijk) * l,
           Z = z - cos(kijk) * v + sin(kijk) * l;
         if (M.vast(X, Z, 0) || H.raak(X, Z, 0)) return -1;
-        if (this.A.veld.staat(X, Z)) straf++;
+        if (!this.A.gras && this.A.veld.staat(X, Z)) straf++;
       }
     return straf;
   }
@@ -224,8 +252,7 @@ export class Bijrijder {
       return this.stuur(p.x, p.z, klem(doel, 0, 5));
     }
     // buiten de akker of tijdens het keren wacht hij af waar jij heen gaat
-    const [p, q] = inPerceel(H.x, H.z),
-      ver = p < -12 || q < -12 || p > PERCEEL.breed + 25 || q > PERCEEL.lang + 12;
+    const ver = !this.opLand();
     this.verdwaald = ver;
     if (ver || draait) {
       if (this.lijn && !ver) this.langs(dt, 3);
@@ -246,6 +273,56 @@ export class Bijrijder {
     if (!this.lijn) return this.sta();
     if (this.langs(dt, 5)) this.lijn = null;
   }
+  /** is de hakselaar op of vlak bij het land waar hij iets te doen heeft? */
+  opLand() {
+    const { H, A } = this;
+    if (A.gras) {
+      const [p, q] = A.hooi.naar(H.x, H.z);
+      return p > -RAND && q > -RAND && p < A.hooi.breed + RAND && q < A.hooi.lang + RAND;
+    }
+    const [p, q] = inPerceel(H.x, H.z);
+    return p >= -12 && q >= -12 && p <= PERCEEL.breed + 25 && q <= PERCEEL.lang + 12;
+  }
+  /** staat de trekker op het hooiland? Dan loopt zijn weg over de brug */
+  get opHooiland() {
+    const t = this.W.trekker,
+      [p, q] = this.A.hooi.naar(t.x, t.z);
+    return p > -3 && p < this.A.hooi.breed + 5 && q > -5 && q < this.A.hooi.lang + 5;
+  }
+  /** van het hooiland over de brug en het erf naar de kuilplaat */
+  overDeBrug() {
+    const t = this.W.trekker,
+      begin = { x: t.x, z: t.z, kijk: t.kijk };
+    let punten = null;
+    // recht op de brug af, met wat ruimte om te keren
+    for (const z of [-212, -204, -225, -240]) {
+      punten = wegen(begin, { x: BRUG[0][0], z, kijk: Math.PI }, DRAAI).find(
+        (e) => e.lang < 260 && this.vrij(e.punten) === 0,
+      );
+      if (punten) break;
+    }
+    const start = (punten?.punten || [begin]).filter((_, i) => i % 2 === 0).map((e) => [e.x, e.z]);
+    return [...start, ...vloeiend([start.at(-1), ...BRUG, ...HEEN.slice(7), ...this.vak.punten, over(this.vak)])];
+  }
+  /** en terug, tot een stukje bij de hakselaar vandaan */
+  naarHooiland() {
+    const { H } = this,
+      t = this.W.trekker,
+      eind = [7.5, -204],
+      ver = hypot(H.x - eind[0], H.z - eind[1]),
+      deel = max(0, ver - 30) / max(1, ver),
+      tot = [eind[0] + (H.x - eind[0]) * deel, eind[1] + (H.z - eind[1]) * deel];
+    return vloeiend([
+      [t.x, t.z],
+      [t.x - sin(t.kijk) * 6, t.z - cos(t.kijk) * 6],
+      ...TERUG.slice(0, 1),
+      [-6, -148],
+      [4, -154],
+      ...BRUG.slice(0, 4).reverse(),
+      eind,
+      ...(deel ? [tot] : []),
+    ]);
+  }
   /** hij kan er nergens langs: dan staat hij ineens achter de hakselaar */
   zetNeer() {
     const t = this.W.trekker;
@@ -263,6 +340,7 @@ export class Bijrijder {
   // ---- heen en weer naar de kuilplaat ----
   /** van waar hij staat over de westkant van de akker naar de opening in de sloot */
   naarKuil() {
+    if (this.opHooiland) return this.overDeBrug();
     const t = this.W.trekker,
       [p, q] = inPerceel(t.x, t.z),
       op = (pp, qq, kijk) => {
@@ -298,12 +376,13 @@ export class Bijrijder {
       punten = kies(tussen, op(STROOK, van, zuid));
       if (punten) break;
     }
-    const over = [];
-    for (let k = van - 8; k > 6; k -= 10) over.push(uitPerceel(STROOK, k));
+    const strook = [];
+    for (let k = van - 8; k > 6; k -= 10) strook.push(uitPerceel(STROOK, k));
     const start = (punten || [begin]).filter((_, i) => i % 2 === 0).map((e) => [e.x, e.z]);
-    return [...start, ...vloeiend([start.at(-1), ...over, ...HEEN, OVER])];
+    return [...start, ...vloeiend([start.at(-1), ...strook, ...HEEN, ...this.vak.punten, over(this.vak)])];
   }
   naarVeld() {
+    if (this.A.gras) return this.naarHooiland();
     const { H } = this,
       [, q] = inPerceel(H.x, H.z),
       noord = abs(hoek(H.kijk - NOORD)) < Math.PI / 2,
@@ -326,7 +405,7 @@ export class Bijrijder {
     if (this.wat === 'heen') {
       // boven de kuilplaat: stoppen zodra de achterkant er goed voor staat
       const [x, z] = W.uit(W.los, 0);
-      if (hypot(x - KUIL.x, z - KUIL.z) < 1.2 || this.langs(dt)) {
+      if (hypot(x - this.vak.kuil.x, z - this.vak.kuil.z) < 1.2 || this.langs(dt)) {
         this.sta();
         this.wat = 'lost';
         this.stil = 0;
@@ -350,10 +429,11 @@ export class Bijrijder {
   }
   opKuil() {
     const { W } = this,
-      t = W.trekker;
+      t = W.trekker,
+      { kuil } = this.vak;
     this.stil = 0;
-    t.neerzetten(OVER[0], OVER[1], KUIL.kijk);
+    t.neerzetten(...over(this.vak), kuil.kijk);
     const [x, z] = W.uit(W.los, 0);
-    t.neerzetten(t.x + KUIL.x - x, t.z + KUIL.z - z, KUIL.kijk);
+    t.neerzetten(t.x + kuil.x - x, t.z + kuil.z - z, kuil.kijk);
   }
 }

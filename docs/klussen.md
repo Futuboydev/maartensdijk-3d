@@ -636,15 +636,16 @@ opzoeken, dan bouwen.
   `src/maisveld.js`, `src/maisbeeld.js`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Samen hakselen.** In een kamer is er één hakselaar en één maïsland voor iedereen. De
   een stapt met Q op de hakselaar, de ander rijdt met de VGM-kipper ernaast, en je kunt omwisselen. Het personeelslid op je eigen
-  kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Alleen met maïs; gras volgt bij de
-  grasbek. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
+  kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Met maïs en met gras. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
   `src/maisveld.js`, `src/maisklus.js`. Test: `test/samenhaksel.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/grasbek`, sinds 31-12-2026) **Maïsbek en grasbek.** Wissel de bek van de
-  hakselaar. Met de grasbek pak je de zwaden van het hooiland op en gaat het gras in de kipper. De kuilplaat zelf verandert niet.
-  Bestanden: `bouw/hakselaar.py`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`, `src/oogster.js`, `test/grasbek.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Maïsbek en grasbek.** De bek die er niet aan hangt staat op de grond aan de oostkant
+  van het maïsland. Rijd er met de hakselaar naartoe, sta stil en druk op E. Met de grasbek rijd je over de brug naar het hooiland
+  en pak je de zwaden op; het personeelslid rijdt de kipper ernaast en lost op de kuilplaat. Alleen wie zelf rijdt gebruikt de
+  grasbek. Bestanden: `bouw/hakselaar.py`, `src/bekken.js`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`,
+  `src/bijrijder.js`. Test: `test/grasbek.mjs`.
 - `Afgerond` **Een serieuze kuilplaat.** Twee vakken van 22 meter tussen betonnen wanden, op het westen van het erf: een voor maïs
   en een voor gras. Je rijdt over de kuil heen, stopt tussen de wanden en kiept. De losse berg druk je met je wielen aan, en zo
-  wordt de kuil met elke vracht hoger. Je collega doet hetzelfde als jij hakselt. In een kamer groeit de maïskuil voor iedereen; de
+  wordt de kuil met elke vracht hoger. Je collega doet hetzelfde als jij hakselt, met maïs en met gras. In een kamer groeit de maïskuil voor iedereen; de
   graskuil is nog van jezelf (Claude voor Wim). De plek is verzonnen. Bestanden: `src/kuilplaat.js`, `src/kuilbeeld.js`,
   `test/kuil.mjs`.
 
@@ -753,7 +754,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
-- `Nieuw` **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
+- `Aan het werk` (Claude voor Wim, branch `claude/gevelkrassen`, sinds 31-12-2026) **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
   En op damwand, golfplaat, beton en dakpannen zie je dichtbij dunne gekleurde lijntjes waar het plaatje van het materiaal opnieuw
   begint. Bestanden: `src/seizoen.js`, `src/laad.js`, `src/motor.js`.
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
