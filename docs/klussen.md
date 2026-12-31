@@ -41,7 +41,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
   een tunnel onder het station. Het land in het spel is vlak, dus daar zijn nu overwegen met slagbomen en een helling naar het perron.
   Een echte tunnel vraagt een gat in de grond van `src/omgeving.js` en diepte in `ophoging()`.
-- `Nieuw` **Gemeente De Bilt: wat nog ontbreekt.** In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
+- `Aan het werk` (Claude voor Wim, branch `claude/debilt-rest`, sinds 31-12-2026) **Gemeente De Bilt: wat nog ontbreekt.** In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
   gelezen. Langs de straten van de nieuwe dorpen staan alleen auto's op parkeervakken. De smalle sloten rond Maartensdijk zelf zijn van
   dichtbij niet meer dan een donkere streep. In het nieuwe land zijn ze een halve meter breder getekend, dan zie je het water. Dat kan in
   `vlakken()` van `bouw/buiten.py` ook.
