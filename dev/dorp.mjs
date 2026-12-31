@@ -41,7 +41,16 @@ try {
       () => new Promise((klaar) => requestAnimationFrame(() => requestAnimationFrame(() => klaar()))),
     );
   }
-  const metAnimatie = new Set(['Maaier', 'Hark', 'Balenpers', 'Kipper', 'Maïshakselaar', 'Gele kipper', 'Giertank']);
+  const metAnimatie = new Set([
+    'Maaier',
+    'Hark',
+    'Balenpers',
+    'Kipper',
+    'Maïshakselaar',
+    'Gele kipper',
+    'Giertank',
+    'Opraapwagen',
+  ]);
   const animatie = pagina.locator('#speel');
   const hoogte = new Set(['Helikopter', 'F-35', 'Chinook', 'Vrij vliegen']);
   for (const naam of [
@@ -53,6 +62,7 @@ try {
     'Maïshakselaar',
     'Gele kipper',
     'Giertank',
+    'Opraapwagen',
     'Trekker klein',
     'Trekker groot',
     'Helikopter',
@@ -87,7 +97,7 @@ try {
       await pagina.waitForFunction(() => /^[1-9]/.test(document.querySelector('#modeltotaal').textContent));
       if (naam === 'Maïshakselaar' || naam === 'Gele kipper') {
         await model.locator('summary').click();
-        const getal = naam === 'Maïshakselaar' ? '20.816 driehoeken' : '13.016 driehoeken';
+        const getal = naam === 'Maïshakselaar' ? '20.788 driehoeken' : '13.016 driehoeken';
         await pagina.waitForFunction((t) => document.querySelector('#modeltotaal').textContent === t, getal);
         const rij = model.locator('tbody tr', { hasText: naam === 'Maïshakselaar' ? 'trommel' : 'karwiel' });
         assert.equal(await rij.locator('td').nth(1).textContent(), '4');

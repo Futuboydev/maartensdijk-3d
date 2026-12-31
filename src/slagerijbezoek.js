@@ -22,11 +22,11 @@ const ZIN = {
   molen: () => t('Leg het vlees in de gehaktmolen.'),
   maalt: () => t('De molen maalt het vlees.'),
   bak: () => t('Pak de bak met gehakt.'),
-  stort: () => t('Rijd de bak naar de cutter.'),
+  stort: () => t('Rijd de bak naar de Tumbler.'),
   kruid: (W) => t('Pak de kruiden van het recept. Nog {0}.', W.product.kruiden.length - W.in.length),
-  start: () => t('Zet de cutter aan.'),
-  mengt: () => t('Stop als de wijzer in het groen staat.'),
-  leegt: () => t('De cutter loopt leeg.'),
+  start: () => t('Zet de Tumbler aan.'),
+  mengt: () => t('Stop de Tumbler als de wijzer in het groen staat.'),
+  leegt: () => t('De Tumbler loopt leeg.'),
   bak2: () => t('Pak de bak weer.'),
   vuller: () => t('Rijd de bak naar de vulmachine.'),
   vul: (W) =>
@@ -51,9 +51,9 @@ const KNOP = {
   krat: (W, v) => (v === 'rund' ? t('Pak rundvlees') : t('Pak varkensvlees')),
   molen: () => t('Leg het vlees erin'),
   bak: () => t('Pak de bak'),
-  stort: () => t('Kiep de bak leeg'),
+  stort: () => t('Vul de Tumbler'),
   kruid: (W, k) => t('Pak {0}', kruidnaam(k).toLowerCase()),
-  start: () => t('Zet hem aan'),
+  start: () => t('Start de Tumbler'),
   stop: () => t('Stop!'),
   vuller: () => t('Vul de machine'),
   vul: () => t('Begin met vullen'),
@@ -68,7 +68,7 @@ const KNOP = {
 };
 /** naam en stand van de meter: [naam, tekst bij wijzer m] */
 const METER = {
-  mengt: () => [t('Temperatuur'), (m) => getal(-1 + 9 * m, 1) + ' °C'],
+  mengt: () => [t('Tumbler · temperatuur'), (m) => getal(-1 + 9 * m, 1) + ' °C'],
   worst: () => [t('Lengte'), (m) => Math.round(78 * m) + ' cm'],
   vorm: () => [t('Vulling'), (m) => Math.round(108 * m) + ' %'],
   roken: () => [t('Rook'), (m) => Math.round(100 * m) + ' %'],
@@ -236,7 +236,7 @@ export class Slagerijbezoek {
       }
       return;
     }
-    // wat je hoort draaien: de molen laag, de cutter hoog, de rest zacht
+    // wat je hoort draaien: de molen laag, de Tumbler hoog, de rest zacht
     const draait = { maalt: [0.9, 58], mengt: [1, 118], leegt: [0.4, 70], snijdt: [0.55, 96], vult: [0.4, 46] }[K.fase];
     G.slagerijMotor?.(...(draait || [0.08, 50]));
     if ((this.klok += dt) > 0.24) {

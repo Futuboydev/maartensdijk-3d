@@ -1,4 +1,5 @@
 // Spelmenu met de bediening, muisgevoeligheid, beweging van de camera, verkeer en een link naar de huidige plek.
+import { TREKKERS, TREKKERNAMEN, trekkerVrij } from './trekkerkeuze.js';
 import { t, bijTaal } from './taal.js';
 
 const $ = (s) => document.querySelector(s),
@@ -148,3 +149,30 @@ bijTaal(() =>
     }),
   ),
 );
+
+/** In de winkel en bij de instellingen kun je ook te voet alvast een uitvoering kiezen. */
+export function trekkerkeuze(vak, kas, rit, wissel) {
+  const lijst = vak.querySelector('select'),
+    bericht = vak.querySelector('[role="status"]');
+  bericht.textContent = '';
+  lijst.replaceChildren();
+  for (const vorm of TREKKERS) {
+    const vrij = trekkerVrij(vorm, kas),
+      naam = t(TREKKERNAMEN[vorm]);
+    const optie = new Option(vrij ? naam : t('{0} (op slot)', naam), vorm);
+    optie.disabled = !vrij;
+    lijst.add(optie);
+  }
+  lijst.value = rit.vorm;
+  lijst.disabled = rit.wacht;
+  lijst.onchange = async () => {
+    lijst.disabled = true;
+    bericht.textContent = '';
+    try {
+      await wissel(lijst.value, (tekst) => (bericht.textContent = tekst));
+    } finally {
+      lijst.value = rit.vorm;
+      lijst.disabled = false;
+    }
+  };
+}

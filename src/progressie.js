@@ -83,7 +83,11 @@ export class Progressie {
     }
     this.stand = this.staat.stand;
     for (const id of Object.keys(MISSIES)) this.stand[id] = aantal(oud?.stand?.[id]);
+    // Oudere spellen bewaren soms alleen de eindstand of alleen de voltooide missie.
+    // Herstel de vrijgespeelde uitvoeringen zonder het loon nog eens te betalen.
+    if (this.stand.balen >= MISSIE.balen && !this.voltooid('balen')) this.staat.missies.balen = { beloning: 0 };
     if (this.voltooid('balen')) this.stand.balen = MISSIE.balen;
+    if (this.voltooid('gelekipper')) this.stand.gelekipper = Math.max(1, this.stand.gelekipper);
     this.afstand = this.stand.lopen;
   }
   bewaarNu() {

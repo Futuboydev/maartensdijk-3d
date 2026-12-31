@@ -2834,6 +2834,34 @@ h3 {
   font-weight: 650;
 }
 #mundalijst,
+.trekkerkeuze {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  font-weight: 650;
+}
+.trekkerkeuze select {
+  flex: 1 1 205px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: 16px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--lijn);
+  color: var(--diep);
+  background: var(--plaat);
+}
+.trekkerkeuze [role='status'] {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--rood);
+}
+.trekkerkeuze [role='status']:empty {
+  display: none;
+}
 #shoplijst {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));
