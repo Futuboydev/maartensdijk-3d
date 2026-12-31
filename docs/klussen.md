@@ -73,10 +73,12 @@ een geclaimde taak eruit:
   snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
   de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
   `test/slagerij.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/munda`, sinds 31-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
-  Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
-  huizen (30-12-2026). Namen van bewoners komen er niet in. Bestanden: `src/munda*.js`, `src/pand*.js`,
-  `test/munda.mjs`, en een paar regels in `src/progressie.js` en `src/app.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Munda opnieuw.** Wens van Leendert (30-12-2026). Zeven bestaande panden uit het dorp
+  staan te koop, elk met een foto uit het spel en een straat. Bij wat je koopt komt een bord "Van jou" te staan. Je kunt de gevel
+  schilderen, de kozijnen verven, een nieuw dak kiezen en zonnepanelen, planten en lampen erbij zetten. Dat zie je meteen aan het
+  huis in het dorp, en het geeft meer huur. Huisnummers staan er niet bij: regel 2 van `AGENTS.md` verbiedt ze, dus dat is aan
+  Leendert. Anderen zien jouw verbouwing nog niet. Bestanden: `src/munda.js`, `src/pand.js` en `src/pandbeeld.js`. Test:
+  `test/munda.mjs`.
 - `Afgerond` (Claude, 30-12-2026) **Missies duidelijk maken.** Wens van Leendert (30-12-2026). Een venster met alles waar je geld
   mee verdient: wat je doet, wat het oplevert en hoe ver je bent. Begin brengt je er meteen heen, en een kaartje in beeld zegt
   steeds wat je nu moet doen, welke kant op en hoe ver. Bestanden: `src/missies.js` en `src/missiewerk.js`. Test: `test/taken.mjs`.
@@ -132,9 +134,10 @@ een geclaimde taak eruit:
   `dev/bouw.mjs`, `dev/index.html`, `dev/werkplaats.js`, `package.json`, `public/index.html`. Getest met `test/werkplaats.mjs`
   aan de wortel van een site en in een submap, op de computer en een nagebootste telefoon. De werkplaats zelf is alleen in het
   Nederlands.
-- `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
-  #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
-  veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue #406, door Leendert gevraagd
+  op 30-12-2026. De zuinigere stand bij drukte had dit al opgelost; elke keuze in de werkplaats is nu nagemeten op een vaste plek
+  en blijft onder de grens. De tweede knop voor de hakselaar deed niets en liet de werkplaats hangen, die is weg. Bestand:
+  `dev/werkplaats.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
@@ -196,6 +199,13 @@ een geclaimde taak eruit:
   de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
   `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
   nog niet beluisterd.
+- `Aan het werk` (Claude voor Wim, branch `claude/bakkerij`, sinds 31-12-2026) **De bakkerij aan de Dorpsweg van binnen.** Deel van
+  gebouwen betreden: de winkels. Je loopt de winkel in, bakt achter brood en verkoopt het aan de toonbank. Geen naam of logo.
+  Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`, `src/ingangen.js` en `src/progressie.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/landhuis-binnen`, sinds 31-12-2026) **Landhuis Eyckenstein van binnen.** Deel van
+  gebouwen betreden. Een hal met een brede trap naar boven, een salon met een vleugel waar je op speelt en een bibliotheek met een
+  geheim. De buitenkant blijft zoals hij is; alles binnen is verzonnen en zegt niets over wie er woont. Bestanden:
+  `src/landgoed*.js`, `test/landgoed.mjs`, en een paar regels in `src/app.js`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -656,8 +666,10 @@ opzoeken, dan bouwen.
 
 **Stap 2: de boerderijen**
 
-- `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
-  Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
+- `Aan het werk` (Claude voor Wim, branch `claude/boerderij-dorpsweg`, sinds 31-12-2026) **De boerderij aan de Dorpsweg inrichten.**
+  De witte boerderij bij x -191, z -39 krijgt een erf met machines, en je kunt er werk aannemen. De plek voor balen op dit erf
+  hoort bij Balen inleveren bij elke boerderij. Bestanden: `src/dorpswegerf.js`, `src/dorpswegbeeld.js`,
+  `test/dorpswegerf.mjs`, en een paar regels in `src/app.js` en `src/loonklus.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/balen-boerderijen`, sinds 31-12-2026) **Balen inleveren bij elke boerderij.** Elke
   boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
   schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
@@ -691,10 +703,10 @@ opzoeken, dan bouwen.
 
 ## Verbeteren
 
-- `Aan het werk` (Claude voor Wim, branch `claude/carport`, sinds 31-12-2026) **Het muurtje langs de carport houdt je niet meer tegen.** `node test/voortuin.mjs` meldt sinds 30 december een gat bij het
-  stenen huis tegenover het Maertensplein. `bouw/voortuin.py` tekent het muurtje nog wel. Kijk of `public/data` met de laatste
-  bronnen is gebouwd. Het stenen huis zit
-  wel in de bouwcode maar niet in `public/data`, dus het dorp wordt opnieuw gebouwd. Bestanden: `public/data`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Het muurtje langs de carport houdt je weer tegen.** Het stenen huis tegenover het
+  Maertensplein zat wel in de bouwcode, maar was bij een samenvoeging op 30 december niet in `public/data` terechtgekomen. Het dorp
+  is opnieuw gebouwd: de carport, het muurtje met bloembakken, de garagedeur, de ramen en de tuin staan er nu. Test:
+  `node test/voortuin.mjs`.
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
 - `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is
