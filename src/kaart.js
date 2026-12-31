@@ -1,5 +1,6 @@
 // De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan.
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
+import { WINKELS } from './garderobe.js';
 import { GARAGES, uit as uitGarage } from './garage.js';
 import { PLAATSEN as OOST } from './biltgrond.js';
 import { KaartLand } from './kaartland.js';
@@ -200,6 +201,16 @@ export class GroteKaart {
       const [x, z] = uitGarage(g, g.id === 'veld' ? 14 : 9, 0);
       this.speld({ x, y: -z, k: -(g.kijk + Math.PI) / graad, naam: t(g.naam), ingang: true, recht: true });
     }
+    // de twee winkels tegenover elkaar aan het Maertensplein; je komt voor de deur te staan
+    for (const { soort, x, z, uit } of WINKELS.filter((w) => Math.hypot(w.x + 566, w.z - 255) < 30))
+      this.speld({
+        x: x + uit[0] * 1.6,
+        y: -z - uit[1] * 1.6,
+        k: -Math.atan2(uit[0], uit[1]) / graad,
+        naam: t(soort === 'kapper' ? 'Kapper' : 'Kledingwinkel'),
+        ingang: true,
+        recht: true,
+      });
     this.speld(FABRIEK);
     this.keuze = null;
     this.nieuw = this.laadNieuw();

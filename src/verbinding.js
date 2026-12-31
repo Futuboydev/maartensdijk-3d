@@ -2,7 +2,7 @@
 // De browsers praten rechtstreeks met elkaar (WebRTC). Alleen om elkaar te vinden is er een openbare server nodig,
 // die krijgt de kamercode te zien en verder niets van het spel.
 import { Peer } from 'peerjs';
-import { PLEK, keurStand, nieuweCode } from './samen.js';
+import { PLEK, keurKleren, keurStand, nieuweCode } from './samen.js';
 import { keurBal } from './samenbal.js';
 import { keurBalen } from './samenbalen.js';
 import { keurLand } from './samenland.js';
@@ -27,7 +27,7 @@ const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten ver
     ['stuk', 'stukken', keurSchade, 'schade'],
   ];
 
-/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, en zijn panden op Munda */
+/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda en zijn kleren */
 export function keurSaldo(w) {
   if (!w || !Number.isSafeInteger(w.geld) || w.geld < 0 || typeof w.sandbox !== 'boolean') return null;
   const bezit = Array.isArray(w.bezit) ? w.bezit.slice(0, 60) : [];
@@ -37,6 +37,7 @@ export function keurSaldo(w) {
     stoel: [1, 2, 3].includes(w.stoel) ? w.stoel : 0,
     robot: w.robot === true,
     bezit: bezit.filter((id) => typeof id === 'string' && /^[a-z0-9_-]{1,24}$/.test(id)),
+    ...(keurKleren(w.kleren) && { kleren: w.kleren }),
   };
 }
 

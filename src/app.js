@@ -96,7 +96,10 @@ import { Loonklus } from './loonklus.js';
 import { Missies, svg as missieTeken } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
 import { beeldkeuze } from './beeldkeuze.js';
-import { Jezelf, keurig } from './jezelf.js';
+import { Jezelf } from './jezelf.js';
+import { Garderobe, VLUG, naarRij } from './garderobe.js';
+import { Kleedbezoek } from './kleedbezoek.js';
+import { fietskleren } from './medespeler.js';
 import { kleedscherm } from './kleedscherm.js';
 import { spelmenu, trekkerkeuze } from './spelmenu.js';
 import { KLEUREN, leesCode } from './samen.js';
@@ -923,24 +926,40 @@ function camera(n, terug) {
 let derde = bewaar.lees('derde', false), // van achteren meekijken als je loopt
   ik = null, // jezelf, geladen als je er voor het eerst naar kijkt
   ikLaadt = null,
-  uiterlijk = keurig(bewaar.lees('uiterlijk', null));
+  KG = null, // je garderobe
+  kleedVak = null;
 function zelfInBeeld(a) {
   bewaar.zet('derde', (derde = a));
   melding(t(a ? 'Achter jezelf' : 'Door je eigen ogen'), 1600);
   M.belVers = true;
 }
-kleedscherm($('#kleed'), uiterlijk, (u) => {
-  bewaar.zet('uiterlijk', (uiterlijk = u));
+/** zo zie je eruit, te voet en op de fiets */
+function kleedAan(u) {
   ik?.kleed(u);
-  if (!derde) zelfInBeeld(true); // anders zie je niet wat je kiest
-});
+  if (EF) fietskleren(EF, u);
+  S.vlug = u.schoen ? VLUG : 1;
+}
+function garderobe() {
+  KG = new Garderobe(PR, bewaar);
+  kleedAan(KG.aan);
+  kleedVak = kleedscherm($('#kleed'), KG, (u) => {
+    if (!KG.draag(u)) return;
+    kleedAan(u);
+    if (!derde) zelfInBeeld(true); // anders zie je niet wat je kiest
+  });
+}
+const kleedwinkel = () => HZ.find((h) => h instanceof Kleedbezoek);
 /** waar de camera achter je staat, of niets als je door je eigen ogen kijkt */
 function achterMij(dt) {
-  if (!derde || S.fiets || KB.binnen || huis()) return null;
-  if (ik) return ik.tik(dt, S);
+  const pas = kleedwinkel()?.past;
+  if ((!derde && !pas) || S.fiets || KB.binnen || huis()) return null;
+  if (ik) return pas ? ik.spiegel(dt, S, pas.w.uit, kleedwinkel().vak) : ik.tik(dt, S);
   // lukt het laden niet, dan blijf je door je eigen ogen kijken
-  ikLaadt ||= Jezelf.laad(M, uiterlijk)
-    .then((j) => (ik = j))
+  ikLaadt ||= Jezelf.laad(M, KG.aan)
+    .then((j) => {
+      ik = j;
+      ik.kleed(kleedwinkel()?.past?.u || KG.aan);
+    })
     .catch((e) => console.warn('jezelf niet geladen', e));
   return null;
 }
@@ -968,6 +987,7 @@ function fiets(a) {
     efLaadt ||= EigenFiets.laad(M)
       .then((f) => {
         EF = f;
+        fietskleren(f, KG.aan);
         if (S.fiets) EF.op(S);
       })
       .catch((e) => console.warn('fiets niet geladen', e))
@@ -1273,6 +1293,17 @@ function huizenAan() {
   });
   erbij(Dorpswegerf, $('#k_erf'), { werk: () => LK?.menu() });
   erbij(Grapbezoek, $('#k_grap'));
+  erbij(Kleedbezoek, $('#k_pas'), {
+    K: KG,
+    toon: kleedAan,
+    klaar: () => doek.focus(),
+    gekocht() {
+      kleedVak();
+      winkel?.ververs();
+    },
+    // het belletje van de kassa
+    klank: () => G.c && [1320, 1760].forEach((f, i) => G.toon(f, 0.08, 0.35, 'sine', G.uit, i * 0.09)),
+  });
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));
   erbij(Machinistbezoek, $('#k_trein'));
@@ -2786,6 +2817,7 @@ async function robotsAan() {
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
     PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
+    garderobe();
     try {
       winkel = new Winkel(PR, openVenster, melding);
       if (sandbox) $('#shopknop').hidden = true;
@@ -3075,6 +3107,7 @@ async function robotsAan() {
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
           bezit: PR.staat.vastgoed,
+          kleren: naarRij(KG.aan),
         },
       }),
       {
@@ -3586,6 +3619,7 @@ async function robotsAan() {
       G,
       fiets: () => EF,
       ik: () => ik,
+      KG,
       KB,
       OS,
       RG,

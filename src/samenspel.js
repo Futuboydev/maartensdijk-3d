@@ -39,6 +39,7 @@ export class Samenspel {
         saldo: (id, b) => {
           this.saldi.set(id, b);
           this.gasten.robot(id, b.robot);
+          this.gasten.draagt(id, b.kleren);
         },
         plaats: () => this.seintjes.plaats?.(),
         weg: (id) => {
