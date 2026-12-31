@@ -132,9 +132,10 @@ een geclaimde taak eruit:
   `dev/bouw.mjs`, `dev/index.html`, `dev/werkplaats.js`, `package.json`, `public/index.html`. Getest met `test/werkplaats.mjs`
   aan de wortel van een site en in een submap, op de computer en een nagebootste telefoon. De werkplaats zelf is alleen in het
   Nederlands.
-- `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
-  #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
-  veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue #406, door Leendert gevraagd
+  op 30-12-2026. De zuinigere stand bij drukte had dit al opgelost; elke keuze in de werkplaats is nu nagemeten op een vaste plek
+  en blijft onder de grens. De tweede knop voor de hakselaar deed niets en liet de werkplaats hangen, die is weg. Bestand:
+  `dev/werkplaats.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
