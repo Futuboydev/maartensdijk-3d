@@ -1,5 +1,6 @@
 // Een winkel waar jij achter de toonbank staat, alleen rekenen: de deur, de klant die binnenkomt en wacht, en welke knop er kan.
-// De bloemenwinkel en de snackbar bouwen hierop. Weet niets van beeld, geluid of knoppen.
+// De bloemenwinkel, de snackbar en de
+// kapper bouwen hierop. Weet niets van beeld, geluid of knoppen.
 
 const LOOP = 1.25,
   rond = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -103,9 +104,9 @@ export class Winkel {
       }
     } else if (k.fase === 'wacht') {
       k.t += dt;
-      // hij kijkt mee waar jij loopt
-      this.draai(k, dt, Math.max(-1.6, Math.min(1.6, Math.atan2(r - k.r, l - k.l))) * 0.6);
-    } else {
+      // hij kijkt mee waar jij loopt, behalve als hij zit
+      if (!k.zit) this.draai(k, dt, Math.max(-1.6, Math.min(1.6, Math.atan2(r - k.r, l - k.l))) * 0.6);
+    } else if (k.fase === 'weg') {
       this.loop(k, k.weg, dt, Math.PI);
       if (!k.weg.length) this.geenKlant(4);
     }

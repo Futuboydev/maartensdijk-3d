@@ -742,6 +742,22 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de kapper: winkelbel, schaar, water, föhn, bezem en kassa */
+  kapper(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'klaar' || wat === 'telang') this.bakker('ping');
+    else if (wat === 'reken') this.bakker('reken');
+    else if (wat === 'knip')
+      for (const [i, f] of [5200, 6400, 5400, 6800].entries())
+        this.tikje(f, 0.12, 0.035, 3, this.uit, 0.02 + i * 0.075);
+    else if (wat === '_water') this.tikje(1500 + 700 * Math.random(), 0.06, 0.2, 0.5, this.uit, 0, 'highpass');
+    else if (wat === '_wind') this.tikje(620 + 60 * Math.random(), 0.16, 0.24, 0.7, this.uit, 0, 'bandpass');
+    else if (wat === 'veeg')
+      for (let i = 0; i < 4; i++) this.tikje(2400, 0.1, 0.2, 0.5, this.uit, i * 0.34, 'highpass');
+    else if (wat === 'mantel') this.tikje(900, 0.16, 0.25, 0.5, this.uit, 0, 'highpass');
+    else if (wat === 'pak' || wat === 'verf') this.tikje(320, 0.3, 0.1, 0.8, this.uit, 0, 'lowpass');
+  }
   /** de snackbar: winkelbel, bruisend vet, mandjes, saus en kassa */
   snackbar(wat) {
     if (!this.c || !this.aan) return;
