@@ -1,0 +1,305 @@
+// Drones onderscheppen met de F-35: de golven, hoe een drone vliegt en uitwijkt, het zoeken van een doel, raketten, het kanon en de
+// sterren. Weet niets van beeld, geluid of geld. Alleen drones kunnen geraakt worden; wat op de grond komt is gewoon weg.
+export const GOLVEN = [
+  { drones: 4, tijd: 110, vaart: 45, wijkt: 0 },
+  { drones: 6, tijd: 140, vaart: 55, wijkt: 0.5 },
+  { drones: 8, tijd: 170, vaart: 65, wijkt: 1 },
+];
+const TOTAAL = GOLVEN.reduce((n, g) => n + g.drones, 0);
+/** wat er onder het toestel hangt. ver = tot hier zoekt hij een doel, draai = hoe scherp hij kan sturen in rad/s */
+export const WAPENS = {
+  amraam: { naam: 'AIM-120', aantal: 4, ver: 4000, top: 640, draai: 1.7 },
+  sidewinder: { naam: 'AIM-9X', aantal: 2, ver: 2200, top: 540, draai: 3 },
+  kanon: { naam: 'GAU-22/A', aantal: 180, ver: 900, top: 950 },
+};
+/** middens boven de velden rond het dorp */
+export const PLEKKEN = [
+  [900, -700],
+  [1100, 1100],
+  [300, 1500],
+].map(([x, z]) => ({ x, z }));
+const SPAN = 9, // zo dichtbij raak je hem met je eigen toestel, in meter
+  RAKET_RAAK = 11, // zo dichtbij ontploft een raket
+  KOGEL_RAAK = 6,
+  TAAI = 5, // kogels
+  PER_TEL = 30, // schoten
+  SPREID = 0.005,
+  LOCK = 0.7, // zo lang moet een doel voor je neus blijven, in seconden
+  DICHTBIJ = 700, // hier neemt het kanon het over
+  PAUZE = 4,
+  LAAG = 110; // lager komt een drone niet
+const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
+  hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
+  ver = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+/** kortste afstand van punt p tot het stuk dat q in deze stap aflegde, gezien vanaf het doel */
+function langs(q, d, dt) {
+  const [x, y, z] = [q.x - d.x, q.y - d.y, q.z - d.z],
+    [a, b, c] = [(q.vx - d.vx) * dt, (q.vy - d.vy) * dt, (q.vz - d.vz) * dt],
+    s = klem((x * a + y * b + z * c) / (a * a + b * b + c * c || 1), 0, 1); // terugkijken
+  return Math.hypot(x - a * s, y - b * s, z - c * s);
+}
+
+export class Drones {
+  /** grond(x, z) = hoogte van wat er staat */
+  constructor(kans = Math.random, grond = () => 0) {
+    Object.assign(this, { kans, grond });
+    this.rust();
+  }
+  rust() {
+    this.aan = this.klaar = false;
+    this.golf = -1;
+    this.drones = [];
+    this.raketten = [];
+    this.kogels = [];
+    this.neer = 0;
+    this.doel = null;
+    this.lock = this.rond = this.pauze = this.tijd = 0;
+    this.vast = false;
+    this.vul();
+  }
+  vul() {
+    this.over = Object.fromEntries(Object.entries(WAPENS).map(([k, w]) => [k, w.aantal]));
+  }
+  start(nr) {
+    this.rust();
+    this.aan = true;
+    this.plek = PLEKKEN[nr ?? Math.floor(this.kans() * PLEKKEN.length)];
+    this.volgende();
+    return this.plek;
+  }
+  volgende() {
+    const g = GOLVEN[++this.golf];
+    this.tijd = g.tijd;
+    this.vul();
+    for (let i = 0; i < g.drones; i++) {
+      const w = (i / g.drones) * 2 * Math.PI + this.kans(),
+        r = 450 + this.kans() * 650,
+        x = this.plek.x + Math.cos(w) * r,
+        z = this.plek.z + Math.sin(w) * r;
+      this.drones.push({
+        ...{ x, z, y: 190 + this.kans() * 170, r, kijk: 0, rol: 0, neig: 0, vx: 0, vy: 0, vz: 0 },
+        ...{ hoog: 190 + this.kans() * 170, kant: this.kans() < 0.5 ? 1 : -1, fase: this.kans() * 6, leven: TAAI },
+      });
+      const d = this.drones.at(-1);
+      d.kijk = Math.atan2(-(x - this.plek.x), -(z - this.plek.z)) + (d.kant * Math.PI) / 2;
+    }
+  }
+  get sterren() {
+    const k = this.neer / TOTAAL;
+    return k >= 0.9 ? 3 : k >= 0.6 ? 2 : k >= 0.3 ? 1 : 0;
+  }
+  /** welk wapen nu het beste past; dat kiest hij zelf */
+  get wapen() {
+    const { over, doel } = this,
+      d = doel ? this.afstand : Infinity;
+    if (over.kanon && d < DICHTBIJ) return 'kanon';
+    if (over.sidewinder && (d < WAPENS.sidewinder.ver * 0.7 || !over.amraam)) return 'sidewinder';
+    return over.amraam ? 'amraam' : 'kanon';
+  }
+  /** j = het toestel: plek, vaart en de richting van de neus; vuur = de knop is in. Geeft wat er gebeurde */
+  tik(dt, j, vuur) {
+    const uit = [];
+    if (!this.aan) return uit;
+    this.vliegen(dt, j, uit);
+    if (j) {
+      this.zoek(dt, j, uit);
+      this.schiet(dt, j, vuur, uit);
+    } else this.doel = null;
+    this.was = vuur;
+    this.projectielen(dt, uit);
+    this.drones = this.drones.filter((d) => !d.af);
+    if (this.doel?.af) this.doel = null;
+    if (this.klaar) return uit;
+    this.tijd = Math.max(0, this.tijd - dt);
+    if (!this.drones.length) {
+      this.pauze += dt;
+      if (this.golf === GOLVEN.length - 1) {
+        this.klaar = true;
+        uit.push(['klaar', this.sterren]);
+      } else if (this.pauze > PAUZE) {
+        this.pauze = 0;
+        this.volgende();
+        uit.push(['golf', this.golf]);
+      }
+    }
+    return uit;
+  }
+  vliegen(dt, j, uit) {
+    const g = GOLVEN[Math.max(0, this.golf)],
+      { plek } = this;
+    for (const d of this.drones) {
+      d.fase += dt;
+      const dx = d.x - plek.x,
+        dz = d.z - plek.z,
+        r = Math.hypot(dx, dz) || 1,
+        naarBuiten = Math.atan2(-dx, -dz),
+        // rond het midden blijven cirkelen, en als de tijd om is recht ervandoor
+        wil = this.tijd ? naarBuiten + d.kant * (Math.PI / 2 + klem((r - d.r) / 300, -0.8, 0.8)) : naarBuiten,
+        gejaagd = this.raketten.some((q) => q.doel === d) || (j && ver(d, j) < 600),
+        zwenk = gejaagd ? Math.sin(d.fase * 2.2) * 0.55 * g.wijkt : 0,
+        draai = klem(hoekje(wil - d.kijk) * 0.9, -0.4, 0.4) + zwenk,
+        vaart = g.vaart * (this.tijd ? 1 : 1.7),
+        bodem = this.grond(d.x, d.z) + LAAG,
+        hoog = Math.max(bodem, d.hoog + Math.sin(d.fase * 0.5) * 25 + (this.tijd ? 0 : 200));
+      d.kijk += draai * dt;
+      d.rol += (klem(draai * 1.6, -1.1, 1.1) - d.rol) * Math.min(1, dt * 4);
+      d.vx = -Math.sin(d.kijk) * vaart;
+      d.vz = -Math.cos(d.kijk) * vaart;
+      d.vy = klem((hoog - d.y) * 0.4, -10, 14);
+      d.neig = Math.atan2(d.vy, vaart);
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.z += d.vz * dt;
+      if (j && ver(d, j) < SPAN) {
+        this.haalNeer(d, uit);
+        uit.push(['bots', d]);
+      } else if (!this.tijd && r > 2600) {
+        d.af = true;
+        uit.push(['weg', d]);
+      }
+    }
+  }
+  haalNeer(d, uit) {
+    if (d.af) return;
+    d.af = true;
+    this.neer++;
+    uit.push(['raak', d]);
+  }
+  /** hoe ver een punt naast de neus ligt: opzij en omhoog, in radialen */
+  naast(j, d) {
+    const [x, y, z] = [d.x - j.x, d.y - j.y, d.z - j.z];
+    return [
+      hoekje(Math.atan2(-x, -z) - Math.atan2(-j.nx, -j.nz)),
+      Math.atan2(y, Math.hypot(x, z)) - Math.asin(klem(j.ny, -1, 1)),
+    ];
+  }
+  zoek(dt, j, uit) {
+    let best = null,
+      punten = Infinity;
+    for (const d of this.drones) {
+      if (d.af) continue;
+      const [a, b] = this.naast(j, d),
+        weg = ver(d, j);
+      // wat al een raket achter zich heeft, mag even wachten; het gekozen doel springt niet heen en weer
+      let p = Math.abs(a) * 2 + Math.abs(b) + weg / 2500;
+      if (this.raketten.some((q) => q.doel === d)) p += 9;
+      if (d === this.doel) p -= 0.35;
+      if (p < punten) [best, punten] = [d, p];
+    }
+    if (best !== this.doel) {
+      this.doel = best;
+      this.lock = 0;
+      this.vast = false;
+    }
+    if (!best) return;
+    this.afstand = ver(best, j);
+    const w = WAPENS[this.wapen],
+      [a, b] = this.naast(j, best),
+      voor = Math.abs(a) < 0.42 && Math.abs(b) < 0.6 && this.afstand < w.ver;
+    this.lock = klem(this.lock + (voor ? dt / LOCK : -dt * 3), 0, 1);
+    const vast = this.lock === 1;
+    if (vast && !this.vast) uit.push(['lock', best]);
+    this.vast = vast;
+  }
+  schiet(dt, j, vuur, uit) {
+    const w = this.wapen,
+      { doel, over } = this;
+    if (w === 'kanon') {
+      this.rond = vuur ? this.rond + dt * PER_TEL : 0;
+      if (vuur && !this.was) this.rond = 1;
+      if (vuur && !over.kanon) {
+        if (!this.was) uit.push(['leeg']);
+        return;
+      }
+      for (; this.rond >= 1 && over.kanon; this.rond--) {
+        over.kanon--;
+        this.kogel(j, doel);
+        uit.push(['schot']);
+      }
+      return;
+    }
+    if (!vuur || this.was) return;
+    if (!this.vast) return uit.push(['geenlock']);
+    over[w]--;
+    const q = {
+      ...{ soort: w, doel, x: j.x, y: j.y - 1.2, z: j.z, vx: j.vx, vy: j.vy - 4, vz: j.vz, t: 0, plaats: over[w] },
+    };
+    this.raketten.push(q);
+    this.lock = 0;
+    this.vast = false;
+    uit.push(['raket', q]);
+  }
+  /** ligt het doel zo recht voor de neus dat het kanon zelf richt */
+  richt(j) {
+    if (!this.doel) return false;
+    const [a, b] = this.naast(j, this.doel);
+    return Math.abs(a) < 0.16 && Math.abs(b) < 0.4;
+  }
+  kogel(j, doel) {
+    let [x, y, z] = [j.nx, j.ny, j.nz];
+    const { top } = WAPENS.kanon;
+    if (doel) {
+      // binnen een paar graden richt hij zelf, met de voorsprong erbij
+      if (this.richt(j)) {
+        const t = this.afstand / top,
+          [p, q, r] = [doel.x + doel.vx * t - j.x, doel.y + doel.vy * t - j.y, doel.z + doel.vz * t - j.z],
+          l = Math.hypot(p, q, r) || 1;
+        [x, y, z] = [p / l, q / l, r / l];
+      }
+    }
+    const s = () => (this.kans() + this.kans() - 1) * SPREID * top;
+    this.kogels.push({
+      ...{ x: j.x + j.nx * 6, y: j.y - 1 + j.ny * 6, z: j.z + j.nz * 6, t: 0 },
+      ...{ vx: x * top + s(), vy: y * top + s(), vz: z * top + s() },
+    });
+  }
+  projectielen(dt, uit) {
+    for (const q of this.raketten) {
+      const w = WAPENS[q.soort],
+        { doel } = q;
+      q.t += dt;
+      let v = Math.hypot(q.vx, q.vy, q.vz) || 1,
+        [x, y, z] = [q.vx / v, q.vy / v, q.vz / v];
+      // na een halve tel valt hij los en slaat de motor aan
+      if (q.t > 0.35) {
+        v = Math.min(w.top, v + 300 * dt);
+        if (!doel.af) {
+          const t = ver(q, doel) / v,
+            [a, b, c] = [doel.x + doel.vx * t - q.x, doel.y + doel.vy * t - q.y, doel.z + doel.vz * t - q.z],
+            l = Math.hypot(a, b, c) || 1,
+            hoek = Math.acos(klem((a * x + b * y + c * z) / l, -1, 1)),
+            k = hoek > 0.001 ? Math.min(1, (w.draai * dt) / hoek) : 1;
+          [x, y, z] = [x + (a / l - x) * k, y + (b / l - y) * k, z + (c / l - z) * k];
+          const n = Math.hypot(x, y, z) || 1;
+          [x, y, z] = [x / n, y / n, z / n];
+        }
+      }
+      [q.vx, q.vy, q.vz] = [x * v, y * v, z * v];
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+      q.z += q.vz * dt;
+      if (!doel.af && langs(q, doel, dt) < RAKET_RAAK) {
+        q.af = true;
+        this.haalNeer(doel, uit);
+      } else if (q.t > 9 || q.y < this.grond(q.x, q.z)) {
+        q.af = true;
+        uit.push(['mis', q]);
+      }
+    }
+    this.raketten = this.raketten.filter((q) => !q.af);
+    for (const k of this.kogels) {
+      k.t += dt;
+      k.x += k.vx * dt;
+      k.y += k.vy * dt;
+      k.z += k.vz * dt;
+      if (k.t > 1.3 || k.y < 0) k.af = true;
+      for (const d of this.drones) {
+        if (k.af || d.af || langs(k, d, dt) > KOGEL_RAAK) continue;
+        k.af = true;
+        if (--d.leven <= 0) this.haalNeer(d, uit);
+        else uit.push(['treffer', d]);
+      }
+    }
+    this.kogels = this.kogels.filter((k) => !k.af);
+  }
+}

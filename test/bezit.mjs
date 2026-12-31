@@ -168,7 +168,7 @@ for (const id of nodig) {
     document.querySelector(`[data-missie=${id}] button`).click();
   }, id);
   await dicht('missie ' + id);
-  if (id === 'bosbrand') continue;
+  if (['bosbrand', 'drones'].includes(id)) continue;
   await doe((id) => __md.MI.begin(id), id);
   if (id === 'loonwerk') await doe(() => document.querySelector('[data-klus] button').click());
   await dicht('begin ' + id);

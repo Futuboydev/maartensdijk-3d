@@ -17,6 +17,12 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Afgerond` (Claude voor Wim, 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Een missie voor wie een F-35 heeft: drie
+  golven met samen 18 zelfbedachte drones zonder piloot, die na een tijd wegvliegen. Een knop (B, RB of het vizier op je telefoon)
+  doet alles; het toestel kiest zelf tussen AIM-120, AIM-9X en GAU-22/A. Die hangen zichtbaar onder de vleugels en de romp. In de
+  helm zie je de drones, of je doel vast is en wat je nog hebt. Alleen drones kunnen geraakt worden, brokstukken branden op in de
+  lucht. Elke golf en elke landing vult je bij. €200 per ster. Andere spelers zien jouw drones niet. `src/drones.js`,
+  `src/droneklus.js`, `src/dronebeeld.js`, `test/drones.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zendmast Lopik (Gerbrandytoren) aan de horizon.** Hij staat op de echte plek bij IJsselstein, bijna 19 kilometer van het dorp, en is even groot in beeld als in het echt: ruim één graad hoog. Je ziet hem vanaf open land, vanaf de kerktoren en uit de lucht, maar niet in dichte regen. In de winter branden 's avonds 120 lampen langs twaalf kabels, met een piek en voetlichten. De stand van de drie blokken om de toren is geschat. Wens van Leendert (31-12-2026). Bestand: `src/zendmast.js`.
 
 - `Aan het werk` (Claude voor Wim, branch `claude/meebouwen`, sinds 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** Inventariseer alle deelbare TXT-uitnodigingen en werk ze bij: leg stap voor stap uit hoe iemand een gratis GitHub-account maakt, e-mail verifieert, GitHub koppelt aan Codex of Claude, zo nodig een fork maakt en een PR indient. Laat alle agents voor geografische verbeteringen Google Street View in hun ingebouwde browser openen, straat voor straat in trajecten van circa 250 meter bekijken en waar toegestaan tijdelijke screenshots als visuele referentie gebruiken om 3D-modellen te verbeteren. Respecteer gebruiksvoorwaarden, privacy en licenties; geen automatische bulkextractie of publicatie van screenshots, gebruik eigen modellen en noteer waarnemingen. Als browser of beeldmateriaal niet beschikbaar is, meld dit en gebruik toegestane alternatieve bronnen. Blijf binnen de gemeente De Bilt.
@@ -88,9 +94,6 @@ een geclaimde taak eruit:
   `src/garagebezoek.js`, getest met `test/reparatie.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Betaalde helikopterrondvluchten.** Met je eigen helikopter haal je twee mensen op bij een weiland. Ze stappen elk door hun eigen deur in en zitten zichtbaar achterin. Er zijn drie tochten: boven het dorp, langs de landgoederen, en langs twee molens en Fort Ruigenhoek. Bij elke plek vertelt de gids iets, met de stem van je eigen apparaat en als tekst met bron. Je krijgt geld als ze weer zijn uitgestapt, en meer als je rustig vliegt. Wens van Leendert (31-12-2026). Bestanden: `src/rondvlucht.js`, `src/rondklus.js`, `src/verteller.js` en `bouw/helikopter.py`. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
-- `Aan het werk` (Claude voor Wim, branch `claude/drones`, sinds 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
-  Bestanden: `src/drones.js`, `src/dronebeeld.js`, `src/droneklus.js`, `test/drones.mjs`, en een paar regels in `src/f35.js`,
-  `src/missies.js`, `src/progressie.js`, `src/geluid.js` en `src/app.js`.
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Nieuw` **Dynamische brandverspreiding (hoge prioriteit).** Wens van Leendert (31-12-2026). Brand groeit bij uitblijven van blussen; koppeling met Chinook #495. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026), zie

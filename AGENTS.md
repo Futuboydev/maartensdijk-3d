@@ -231,6 +231,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `taxiwagen.js`                 | Je eigen auto als vierdeurs taxi, met de deur rechtsachter die echt opengaat (`bouw/taxi.py`)                      |
 | `bezorger.js`                  | Pakjes bezorgen: de rondes, de deuren, wat een pakje oplevert en wat er bewaard blijft                             |
 | `bezorgklus.js`                | Pakjes bezorgen in het spel: ophalen, afgeven, het kaartje in beeld en de stippen op de kaart                      |
+| `drones.js`                    | Drones onderscheppen: golven, vliegen, doel zoeken, raketten, kanon, sterren; weet niets van beeld of geluid       |
+| `droneklus.js`                 | De missie met de drones: vuurknop, vizier in de helm, kaartje, stippen en beloning                                 |
+| `dronebeeld.js`                | De drones, de bewapening onder de F-35, lichtsporen en ontploffingen in beeld                                      |
 | `bosbeeld.js`                  | De bosbrand en de waterzak in beeld                                                                                |
 | `bosklus.js`                   | Bosbranden blussen in het spel: missie, knop, watermeter, stippen op de kaart en beloning                          |
 | `bakker.js`                    | De bakkerij van binnen, alleen rekenen: deeg, vormen, bakken, planken en klanten                                   |
@@ -601,6 +604,8 @@ Een huis aanpassen gaat zo:
   `REKEN=1` doet alleen het rekenwerk, en met `beeld` erachter komen er beelden in `werk/dorpswegerf_*.jpg`.
 - `node test/blussen.mjs` rekent aan vuur en water, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
+- `node test/drones.mjs` rekent aan de drones, raketten en het kanon, en speelt de missie met de F-35 tot de beloning. `MOB=1` doet dat op
+  een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/drones_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
 - `node test/rondvlucht.mjs` (ook met `MOB=1`) vliegt een hele betaalde rondvlucht: landen op het veld, instappen door twee deuren, langs elke plek met verhaal, uitstappen en betalen. Kijkt ook of er op elk veld plek is, of te hoog vliegen niet telt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.

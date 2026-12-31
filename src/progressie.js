@@ -31,6 +31,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
   BRAND = 80, // per ster voor een brand die je blust
   BOSBRAND = 150, // en voor een bosbrand
+  DRONES = 200, // en voor drones neerhalen met de F-35
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
   STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
@@ -309,6 +310,10 @@ export class Progressie {
   /** een bosbrand geblust met de Chinook */
   bosbrand(sterren) {
     return this.beloon(sterren * BOSBRAND, 'bosbrand');
+  }
+  /** drones neergehaald met de F-35 */
+  drones(sterren) {
+    return this.beloon(sterren * DRONES, 'drones');
   }
   /** een wagen klaar in de wagenbouw */
   wagen(sterren, soort) {

@@ -2158,4 +2158,37 @@ export const EN = {
   'elke zondag': 'every Sunday',
   'Elke zevende dag is er een dienst in de Dorpskerk, met een dominee, het orgel en een collecte.':
     'Every seventh day there is a service in the village church, with a minister, the organ and a collection.',
+  // drones onderscheppen
+  Vizier: 'Crosshair',
+  'schieten op drones': 'fire at drones',
+  'drones onderscheppen, schieten': 'intercept drones, fire',
+  'Onderschep drones met de F-35': 'Intercept drones with the F-35',
+  'Er vliegen onbekende drones zonder piloot rond. Haal ze neer met raketten en het kanon.':
+    'Unknown unmanned drones are flying around. Take them down with missiles and the cannon.',
+  'Onbekende drones boven het dorp! Haal ze neer voor ze wegvliegen.':
+    'Unknown drones over the village! Take them down before they get away.',
+  'Je hebt een eigen F-35 nodig. Die koop je in de shop.': 'You need your own F-35. You can buy one in the shop.',
+  'Klaar! Je haalde {0} van de {1} drones neer.': 'Done! You took down {0} of the {1} drones.',
+  'Kies de missie opnieuw voor nieuwe drones.': 'Choose the mission again for new drones.',
+  'Stap in de F-35.': 'Get into the F-35.',
+  'Stap in de F-35 met J.': 'Get into the F-35 with J.',
+  'Goed zo. Er komen er nog meer aan.': 'Well done. More are on their way.',
+  'Golf {0} van {1}, nog {2} s.': 'Wave {0} of {1}, {2} s left.',
+  'De drones vliegen weg!': 'The drones are getting away!',
+  'Draai je neus naar de drone.': 'Turn your nose to the drone.',
+  'Houd het vizier vast.': 'Hold the crosshair.',
+  'Houd RB vast.': 'Hold RB.',
+  'Houd B vast.': 'Hold B.',
+  'Tik op het vizier': 'Tap the crosshair',
+  '{0} om te schieten.': '{0} to fire.',
+  'Vlieg dichterbij.': 'Fly closer.',
+  'Raak!': 'Hit!',
+  'Houd je neus op de drone tot de cirkel dicht is.': 'Keep your nose on the drone until the circle closes.',
+  'Alles is op. Land om bij te vullen, of wacht op de volgende golf.':
+    'You are out of ammo. Land to reload, or wait for the next wave.',
+  'Er is een drone ontsnapt.': 'A drone got away.',
+  'Golf {0}: {1} drones. Je bent bijgevuld.': 'Wave {0}: {1} drones. You have been reloaded.',
+  'Te veel drones zijn ontsnapt. Probeer het nog eens.': 'Too many drones got away. Try again.',
+  '{0} van de {1} drones neergehaald!': '{0} of the {1} drones taken down!',
+  'DOEL VAST': 'LOCKED',
 };
