@@ -92,7 +92,7 @@ een geclaimde taak eruit:
   Bestanden: `src/drones.js`, `src/dronebeeld.js`, `src/droneklus.js`, `test/drones.mjs`, en een paar regels in `src/f35.js`,
   `src/missies.js`, `src/progressie.js`, `src/geluid.js` en `src/app.js`.
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
-- `Nieuw` **Dynamische brandverspreiding (hoge prioriteit).** Wens van Leendert (31-12-2026). Brand groeit bij uitblijven van blussen; koppeling met Chinook #495. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
+- `Aan het werk` (Claude voor Wim, branch `claude/brand-groeit`, sinds 31-12-2026) **Dynamische brandverspreiding (hoge prioriteit).** Wens van Leendert (31-12-2026). Brand groeit bij uitblijven van blussen; koppeling met Chinook #495. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#501](https://github.com/leendertvang-dot/maartensdijk-3d/issues/501). De speelbare bakkerij zit nu in het pand aan de Dorpsweg
   waar in het echt de bakker zit: het lage pand met de twee houten puntgevels. Volgens de BAG is dat een winkel met een werkplaats
