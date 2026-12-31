@@ -46,7 +46,7 @@ assert.deepEqual(geldig('landhuis', { dak: 'oranje', gevel: 'wit', kozijn: 'paar
 
 const mob = !!process.env.MOB,
   s = await server(),
-  b = await browser(),
+  b = await browser({ leeg: true }),
   p = await b.newPage(
     mob
       ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }

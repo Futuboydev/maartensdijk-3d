@@ -23,7 +23,7 @@ export const BLOK = { v: -3.9, half: 0.4, hoog: 0.8, lang: 1.6, aantal: 5 };
 /** het bord staat rechts achter de vloer als je erop af rijdt */
 export const BORD = { v: -3.9, l: 4.75 };
 const RAND = 1.1, // een baal die half van de vloer ligt telt ook
-  BAAL = { geleend: 25, eigen: 40 }, // net zoveel als in de groene schuur
+  BAAL = 40, // net zoveel als in de groene schuur
   HOOILAND = [-45, 110], // daar liggen de meeste balen
   WACHT = 1.4, // even wachten tot alles stil ligt
   LANGST = 15; // maar nooit langer dan dit, een baal kan tegen je wagen blijven leunen
@@ -51,10 +51,10 @@ export function opVloer(x, z, ruim = 0) {
   });
 }
 /** verder rijden levert meer op, met stappen van vijf euro */
-export function loon(i, eigen) {
+export function loon(i) {
   const { x, z } = PLEKKEN[i],
     ver = Math.hypot(x - HOOILAND[0], z - HOOILAND[1]);
-  return (eigen ? BAAL.eigen : BAAL.geleend) + 5 * Math.min(8, Math.floor(ver / 100));
+  return BAAL + 5 * Math.min(8, Math.floor(ver / 100));
 }
 /** de blokken staan vast: ze houden de balen en je trekker tegen */
 export function blokkenVast({ bots, I }) {

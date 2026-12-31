@@ -573,8 +573,8 @@ Een huis aanpassen gaat zo:
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
-- `node test/geenvrij.mjs` loopt alle races, het ringenspel, de rondvlucht en de werkwagens na: een geleend voertuig verdwijnt na afloop en je
-  staat weer waar je begon, je eigen voertuig houd je.
+- `node test/bezit.mjs` begint met niets en probeert elke weg naar een voertuig: races, ringen, rondvlucht, missies, toetsen en knoppen. Zonder
+  eigen voertuig hoort de shop open te gaan. De andere tests spelen als iemand die alles al heeft; `browser({ leeg: true })` begint met niets.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
   `beeld` erachter komen er beelden in `werk/maarten_*.jpg`.
 - `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als

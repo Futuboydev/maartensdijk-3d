@@ -130,17 +130,13 @@ const opslag = () => {
   const bewaar = opslag(),
     p = new Progressie({ bewaar });
   assert.equal(p.geld, 0);
-  for (const s in VOERTUIGEN) assert.equal(p.mag(s), s === 'trekker', 'Alleen de trekker is vrij te lenen');
+  for (const s in VOERTUIGEN) assert.equal(p.mag(s), false, 'Niets is gratis: ' + s);
+  assert.equal(p.mag('hakselaar'), false);
   assert.equal(p.balen(7), null);
   assert.deepEqual(p.balen(8), { missie: true, geld: MISSIE.geld });
   assert.equal(p.balen(8), null, 'dezelfde balen tellen een keer');
-  assert.deepEqual(p.balen(10), { missie: false, geld: 2 * BAAL.geleend });
-  assert.equal(p.geld, MISSIE.geld + 2 * BAAL.geleend);
-  // de trekker blijft te leen, de rest moet je kopen
-  assert.deepEqual(
-    Object.keys(VOERTUIGEN).filter((s) => p.leenbaar(s)),
-    ['trekker'],
-  );
+  assert.deepEqual(p.balen(10), { missie: false, geld: 2 * BAAL });
+  assert.equal(p.geld, MISSIE.geld + 2 * BAAL);
   assert.equal(p.koop('fiets'), true);
   assert.equal(p.koop('fiets'), false);
   assert.equal(p.koop('f35'), false);
@@ -149,27 +145,27 @@ const opslag = () => {
     was = q.geld;
   assert.ok(q.voltooid('balen') && q.eigen('fiets'));
   assert.equal(q.balen(0), null);
-  assert.deepEqual(q.balen(1), { missie: false, geld: BAAL.geleend });
+  assert.deepEqual(q.balen(1), { missie: false, geld: BAAL });
   // en als het hooiland opnieuw begint, tellen de balen ook weer
   assert.equal(q.balen(0), null);
-  assert.deepEqual(q.balen(1), { missie: false, geld: BAAL.geleend });
-  assert.equal(q.geld, was + 2 * BAAL.geleend);
+  assert.deepEqual(q.balen(1), { missie: false, geld: BAAL });
+  assert.equal(q.geld, was + 2 * BAAL);
 }
 {
   // meer dan acht in een keer
   const p = new Progressie({ bewaar: opslag() });
-  assert.deepEqual(p.balen(12), { missie: true, geld: MISSIE.geld + 4 * BAAL.geleend });
+  assert.deepEqual(p.balen(12), { missie: true, geld: MISSIE.geld + 4 * BAAL });
 }
 {
-  // wie met de oude versie vastliep, kan van €250 alsnog alles bij elkaar rijden
+  // wat alles kost is met balen bij elkaar te rijden
   const bewaar = opslag();
   bewaar.zet('progressie', { geld: 250, voertuigen: [], missies: { balen: { beloning: 250, op: 1 } } });
   const p = new Progressie({ bewaar });
-  assert.ok(p.leenbaar('trekker'));
+  assert.equal(p.mag('trekker'), false);
   let n = 0;
   for (const s of Object.keys(VOERTUIGEN)) while (!p.koop(s)) p.balen(++n);
   assert.ok(n < 400);
-  assert.equal(p.balen(n + 1).geld, BAAL.eigen, 'met je eigen trekker krijg je meer');
+  assert.equal(p.balen(n + 1).geld, BAAL);
 }
 {
   const p = new Progressie({ bewaar: opslag() });
@@ -220,6 +216,18 @@ const opslag = () => {
   assert.equal(p.eigen('fiets'), false);
   assert.equal(p.stand.maaier, 0);
 }
+// Ook oudere voortgang zonder dubbele registratie geeft de beloning, maar geen tweede betaling.
+{
+  const bewaar = opslag();
+  bewaar.zet('progressie', { geld: 125, stand: { balen: 8 }, missies: { gelekipper: true } });
+  const p = new Progressie({ bewaar });
+  assert.equal(volgendeTrekker('groot', p), 'akkerpro');
+  assert.equal(volgendeTrekker('akkerpro', p), 'ultra');
+  p.erf({ gelekipper: 1 });
+  assert.equal(p.geld, 125);
+  assert.equal(p.eigen('trekker'), false);
+  assert.ok(trekkerVrij('ultra', new Progressie({ bewaar })));
+}
 // De trekkerbeloningen volgen de echte missietellers, kosten niets en blijven beschikbaar na opnieuw laden.
 {
   const bewaar = opslag(),
@@ -258,7 +266,7 @@ console.log('rekenen goed');
 
 // ---- in het spel, als iemand die met de oude versie vastliep ----
 const s = await server(),
-  b = await browser(),
+  b = await browser({ leeg: true }),
   p = await b.newPage({ viewport: { width: 960, height: 540 } }),
   fouten = [];
 p.on('pageerror', (e) => fouten.push(e.message));
@@ -287,35 +295,36 @@ await p.goto(s.url);
 await p.waitForFunction(() => window.__md?.PR, null, { timeout: 90000, polling: 100 });
 await p.press('#loop', 'Enter');
 assert.equal(await p.evaluate(() => __md.PR.geld), 250, 'de opgeslagen voortgang wordt niet gelezen');
-// de helikopter is dicht en opent de shop, met de trekker te leen
+// de helikopter is dicht en opent de shop, en de trekker is ook te koop
 await p.evaluate(() => document.querySelector('#k_heli').click());
 await p.waitForSelector('#shop[open]');
 const lijst = await p.locator('.shopitem').allTextContents();
 assert.match(
   lijst.find((q) => /Trekker/.test(q)),
-  /€350, nu te leen/,
+  /€350$/,
 );
 assert.match(
   lijst.find((q) => /Helikopter/.test(q)),
   /€1200$/,
 );
-assert.match(await p.textContent('#shoptip'), /€25 waard, met je eigen trekker €40/);
+assert.match(await p.textContent('#shoptip'), /€40 waard/);
 if (process.argv.includes('beeld'))
   await p.screenshot({ path: path.join(WERK, 'shop.jpg'), type: 'jpeg', timeout: 120000 });
 await p.click('#shop .dicht');
 // drie balen thuis
 await p.waitForFunction(() => __md.BK?.B?.gebracht !== undefined, null, { timeout: 120000, polling: 200 });
 await p.evaluate(() => (__md.BK.B.gebracht += 3));
-await p.waitForFunction(() => __md.PR.geld === 325, null, { timeout: 120000, polling: 100 });
+await p.waitForFunction(() => __md.PR.geld === 370, null, { timeout: 120000, polling: 100 });
 await p.waitForFunction(
-  () => /Je verdient €75. Saldo: €325/.test(document.querySelector('#melding').textContent),
+  () => /Je verdient €120. Saldo: €370/.test(document.querySelector('#melding').textContent),
   null,
   {
     timeout: 30000,
     polling: 100,
   },
 );
-// en de trekker rijdt
+// en de trekker rijdt als je hem koopt
+await p.evaluate(() => __md.PR.koop('trekker'));
 await p.evaluate(() => document.querySelector('#k_trekker').click());
 await p.waitForFunction(() => __md.R.v?.soort === 'trekker', null, { timeout: 120000, polling: 200 });
 assert.equal(await p.locator('#shop[open]').count(), 0);
@@ -331,24 +340,24 @@ await p.click('#k_munda');
 await woning.click();
 await p.click('#munda [data-doe=koop]');
 await p.getByRole('button', { name: 'Annuleren', exact: true }).click();
-assert.equal(await p.evaluate(() => __md.PR.geld), 25325);
+assert.equal(await p.evaluate(() => __md.PR.geld), 25020);
 await p.click('#munda [data-doe=koop]');
 await p.getByRole('button', { name: 'Kopen', exact: true }).click();
-assert.equal(await p.evaluate(() => __md.PR.geld), 325);
+assert.equal(await p.evaluate(() => __md.PR.geld), 20);
 assert.match(await woning.textContent(), /Van jou/);
 assert.match(await p.locator('#munda [role=status]').textContent(), /van jou/);
 assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).vastgoed[0]), 'dorpswoning');
-assert.match(await p.locator('#shopknop').textContent(), /€325/);
+assert.match(await p.locator('#shopknop').textContent(), /€20/);
 await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
 await p.click('#k_munda');
 assert.equal(await p.locator('#munda [data-doe=koop]').count(), 0);
 const innen = p.locator('#mundahuur');
 assert.ok(await innen.isEnabled());
 await innen.click();
-assert.equal(await p.evaluate(() => __md.PR.geld), 575);
+assert.equal(await p.evaluate(() => __md.PR.geld), 270);
 assert.ok(await innen.isDisabled());
 assert.match(await p.locator('#munda [role=status]').textContent(), /€250 huur/);
-assert.match(await p.locator('#shopknop').textContent(), /€575/);
+assert.match(await p.locator('#shopknop').textContent(), /€270/);
 assert.match(
   await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).laatsteHuur),
   /^\d{4}-\d{2}-\d{2}$/,

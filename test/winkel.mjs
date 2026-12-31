@@ -4,7 +4,7 @@ import { browser, server } from './gereedschap.mjs';
 import { startscherm } from './startscherm.mjs';
 
 const s = await server(),
-  b = await browser();
+  b = await browser({ leeg: true });
 try {
   for (const mobiel of [false, true]) {
     const p = await b.newPage(
@@ -82,6 +82,8 @@ try {
         return d.scrollWidth === d.clientWidth && d.offsetWidth <= innerWidth && d.offsetHeight <= innerHeight;
       }),
     );
+    for (const vorm of ['akkerpro', 'ultra', 'vierwieler'])
+      assert.ok(await p.isDisabled('#trekkershop option[value="' + vorm + '"]'));
     await klik(fiets);
     assert.ok(await p.isVisible('#shopvraag'));
     assert.equal((await lees()).geld, 40);
@@ -115,6 +117,14 @@ try {
       // De afleverbeweging zelf wordt in balen.mjs getest. Volg hier de teller via het erf tot aan de kassa.
       await klik('#shop .dicht');
       if (mobiel) await p.setViewportSize({ width: 667, height: 375 });
+      // zonder eigen trekker opent de shop
+      await klik('#k_trekker');
+      assert.ok(await p.isVisible('#shop'));
+      await p.evaluate(() => {
+        document.querySelector('#shop').close();
+        __md.PR.verdien(350);
+        __md.PR.koop('trekker');
+      });
       await klik('#k_trekker');
       await p.waitForFunction(() => __md.R.v?.soort === 'trekker' && __md.BK.klaar, null, {
         polling: 100,
@@ -137,6 +147,10 @@ try {
         __md.R.v.v = 0;
       });
       const wissel = () => (mobiel ? klik('#d_vorm') : p.keyboard.press('y'));
+      await p.evaluate(() => (__md.R.v.v = 4));
+      await wissel();
+      assert.equal(await p.evaluate(() => __md.R.v.vorm), 'groot', 'niet wisselen tijdens het rijden');
+      await p.evaluate(() => (__md.R.v.v = 0));
       await wissel();
       await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
@@ -159,6 +173,13 @@ try {
         await klik('#shopknop');
       } else await p.keyboard.press('Shift+g');
       assert.ok(await p.isVisible('#shop'));
+      assert.equal(await p.inputValue('#trekkershop'), 'ultra');
+      await p.selectOption('#trekkershop', 'akkerpro');
+      await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro' && !__md.R.wacht, null, { polling: 100 });
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
+      await p.selectOption('#trekkershop', 'ultra');
+      await p.waitForFunction(() => __md.R.v.vorm === 'ultra' && !__md.R.wacht, null, { polling: 100 });
+      assert.equal((await lees()).geld, 470);
       assert.match(
         await p.textContent('#shopmissies'),
         mobiel ? /Ultra tractor available/ : /Ultra-trekker beschikbaar/,
@@ -166,7 +187,7 @@ try {
       await klik('[data-voertuig="auto"]');
       await klik('#shopja');
       assert.equal((await lees()).geld, 290);
-      assert.deepEqual((await lees()).voertuigen, ['fiets', 'auto']);
+      assert.deepEqual((await lees()).voertuigen, ['fiets', 'trekker', 'auto']);
     }
     // Ook na een rit met de trein klopt het saldo op de menuknop al vóór je de winkel opent.
     await klik('#shop .dicht');
@@ -195,6 +216,15 @@ try {
     assert.ok(await p.evaluate(() => !__md.R.v));
     assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'false');
     assert.equal(await p.isVisible('#shop'), false);
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await wacht();
+    assert.equal(await p.evaluate(() => __md.R.vorm), 'ultra');
+    await klik('#loop');
+    await klik('#k_menu');
+    assert.equal(await p.inputValue('#trekkermenu'), 'ultra');
+    await p.selectOption('#trekkermenu', 'akkerpro');
+    await p.waitForFunction(() => __md.R.vorm === 'akkerpro' && !__md.R.wacht, null, { polling: 100 });
+    assert.ok(await p.evaluate(() => !__md.R.v));
     assert.deepEqual(fouten, []);
     await p.close();
     console.log(mobiel ? 'Telefoon: goed' : 'Computer: goed');

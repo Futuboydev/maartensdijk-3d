@@ -156,7 +156,10 @@ await p.addInitScript(() => {
   // de keuze van de vorige keer, en de beloning voor het loonwerk
   if (!localStorage.getItem('md_trekker')) {
     localStorage.setItem('md_trekker', '"vierwieler"');
-    localStorage.setItem('md_progressie', JSON.stringify({ geld: 0, missies: { vakman: { beloning: 0, op: 1 } } }));
+    localStorage.setItem(
+      'md_progressie',
+      JSON.stringify({ geld: 0, voertuigen: ['trekker'], missies: { vakman: { beloning: 0, op: 1 } } }),
+    );
   }
 });
 await p.goto(s.url);

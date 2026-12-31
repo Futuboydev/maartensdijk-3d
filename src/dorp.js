@@ -115,7 +115,8 @@ export class Dorp extends Dorpsvenster {
       }
       return;
     }
-    tekst(d, 'p', t('Maak binnen zelf ossenworst of paté, of leen de vrachtwagen en bezorg een vracht.'));
+    const eigen = this.PR.mag('vrachtwagen');
+    tekst(d, 'p', t('Maak binnen zelf ossenworst of paté, of bezorg een vracht met je eigen vrachtwagen.'));
     knop(
       d,
       t('Naar binnen'),
@@ -126,10 +127,10 @@ export class Dorp extends Dorpsvenster {
       },
       this.PR.sandbox ? '' : '+' + bedrag(LOON[0]) + ' – ' + bedrag(LOON[1]),
     ).id = 'naar_binnen';
-    knop(d, t('Vrachtwagen lenen'), () => {
+    knop(d, t(eigen ? 'In je vrachtwagen' : 'Vrachtwagen kopen'), () => {
       this.d.close();
       this.rijd('vrachtwagen');
-    }).id = 'leen_wagen';
+    }).id = 'neem_wagen';
   }
   onderbreek() {
     if (!this.rit) return;

@@ -249,6 +249,8 @@ if (mob) {
   await druk('Enter');
   await focus('#menu .dicht');
   await druk('Tab');
+  await focus('#trekkermenu');
+  await druk('Tab');
   await focus('#kwal input:checked');
   await druk('Tab');
   await focus('#jaar input:checked');

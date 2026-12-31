@@ -5,6 +5,7 @@ export const VOERTUIGEN = {
   fiets: { naam: 'Fiets', prijs: 40 },
   motorfiets: { naam: 'Motorfiets', prijs: 110 },
   auto: { naam: 'Auto', prijs: 180 },
+  vrachtwagen: { naam: 'Vrachtwagen', prijs: 250 },
   trekker: { naam: 'Trekker', prijs: 350 },
   heli: { naam: 'Helikopter', prijs: 1200 },
   f35: { naam: 'F-35', prijs: 5000 },
@@ -23,7 +24,7 @@ export const VASTGOED = {
 };
 
 export const MISSIE = { balen: 8, geld: 250 },
-  BAAL = { geleend: 25, eigen: 40 }, // voor elke baal daarna
+  BAAL = 40, // voor elke baal daarna
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
   BRAND = 80, // per ster voor een brand die je blust
   BOSBRAND = 150, // en voor een bosbrand
@@ -83,7 +84,11 @@ export class Progressie {
     }
     this.stand = this.staat.stand;
     for (const id of Object.keys(MISSIES)) this.stand[id] = aantal(oud?.stand?.[id]);
+    // Oudere spellen bewaren soms alleen de eindstand of alleen de voltooide missie.
+    // Herstel de vrijgespeelde uitvoeringen zonder het loon nog eens te betalen.
+    if (this.stand.balen >= MISSIE.balen && !this.voltooid('balen')) this.staat.missies.balen = { beloning: 0 };
     if (this.voltooid('balen')) this.stand.balen = MISSIE.balen;
+    if (this.voltooid('gelekipper')) this.stand.gelekipper = Math.max(1, this.stand.gelekipper);
     this.afstand = this.stand.lopen;
   }
   bewaarNu() {
@@ -95,12 +100,11 @@ export class Progressie {
   eigen(soort) {
     return (this.sandbox && Object.hasOwn(VOERTUIGEN, soort)) || this.staat.voertuigen.includes(soort);
   }
-  leenbaar(soort) {
-    return soort === 'trekker' || soort === 'hakselaar';
-  }
+  /** mag je hiermee weg? Alleen met wat je hebt gekocht; de brandweerwagen en de wagen die je bouwde horen bij hun klus */
   mag(soort) {
-    if (soort === 'vrachtwagen' || soort === 'brandwagen' || soort === 'bakwagen') return true;
-    return this.eigen(soort) || this.leenbaar(soort);
+    if (soort === 'brandwagen' || soort === 'bakwagen') return true;
+    // de hakselaar staat klaar op de akker voor wie een trekker heeft
+    return this.eigen(soort === 'hakselaar' ? 'trekker' : soort);
   }
   voltooid(id) {
     return !!this.staat.missies[id];
@@ -209,7 +213,7 @@ export class Progressie {
       this.staat.missies.balen = { beloning: MISSIE.geld, op: Date.now() };
       missie = true;
     }
-    const geld = (missie ? MISSIE.geld : 0) + bij * (this.eigen('trekker') ? BAAL.eigen : BAAL.geleend);
+    const geld = (missie ? MISSIE.geld : 0) + bij * BAAL;
     this.verdien(geld);
     return { missie, geld };
   }

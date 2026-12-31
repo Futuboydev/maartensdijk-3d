@@ -24,10 +24,10 @@ for (const item of werktuigen) {
   );
   if (item.model === 'hakselaar') {
     controleerHakselvorm(w.model);
-    assert.equal(eerste.driehoeken, 20816);
+    assert.equal(eerste.driehoeken, 20788);
     assert.deepEqual(
       eerste.regels.find((r) => r.naam === 'trommel'),
-      { naam: 'trommel', aantal: 4, driehoeken: 2992 },
+      { naam: 'trommel', aantal: 4, driehoeken: 3248 },
     );
     assert.equal(eerste.regels.find((r) => r.naam === 'voorwiel').aantal, 2);
     assert.equal(eerste.regels.find((r) => r.naam === 'achterwiel').aantal, 2);

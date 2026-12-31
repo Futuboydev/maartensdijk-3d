@@ -35,7 +35,15 @@ een geclaimde taak eruit:
   meter: daar lag eerst een kaal fotovlak. Ook de wazige strook op de rand van het dorpsland is weg, en nieuwe bomen komen erbij zonder
   hapering. In `src/vooruit.js`, `src/bilt.js`, `src/kernland.js` en `src/groen.js`; `test/vliegbeeld.mjs` vliegt met de
   snelheid van de F-35 over de gemeente en vergelijkt elk beeld met hetzelfde beeld als alles er staat.
-- `Aan het werk` (Claude voor Wim, branch `claude/bezit`, sinds 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
+  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Je begint lopend, en rijden, vliegen, racen, ringen vliegen,
+  boerenwerk en vracht bezorgen kan pas met een voertuig dat je zelf hebt gekocht. Dat geldt voor elke knop, toets, missie, het
+  startscherm en een uitnodiging van een ander; steeds gaat de shop open. Ook de gewone trekker moet je kopen (€350). De vrachtwagen
+  staat nu in de shop (€250). De hakselaar hoort bij je trekker. Bij Missies zie je wat je nodig hebt en wat het kost. Te voet
+  verdien je genoeg: 100 meter lopen is een fiets, drie dozen worst bij 1906 minstens €480. De robots volgen dezelfde regel voor
+  vracht en gras. De brandweerwagen en de proefrit van de wagenbouw blijven bij hun klus horen, en in Sandbox mag alles. De
+  loopbezorger en de Vierklank uit #503 staan hieronder nog open. Bestanden: `src/app.js`, `src/progressie.js`, `src/missies.js`,
+  `src/missiewerk.js`, `src/racescherm.js`, `src/winkel.js`, `src/dorp.js`, `test/bezit.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502). Een voertuig dat je alleen voor een race, het ringenspel of een
   rondvlucht kreeg, verdwijnt na afloop, en je staat te voet waar je begon. Dat geldt ook als je halverwege stopt. De geleende
@@ -44,10 +52,12 @@ een geclaimde taak eruit:
   je gewoon, en in Sandbox verandert er niets. De gewone trekker en de vrachtwagen van de fabriek kun je nog lenen; dat hoort bij
   [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Bestanden: `src/app.js`, `src/blusklus.js`, `src/heli.js`,
   `test/geenvrij.mjs`.
-- `Nieuw` **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Aan het werk` (Claude voor Wim, branch `claude/bezorger`, sinds 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026). Harde landingen en extreme botsingen; verlies persistent, opnieuw kopen. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
-- `Nieuw` **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026). Schade stapelt op; garage en luchtvaartonderhoud; uitstappen repareert niet automatisch. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+- `Aan het werk` (Claude voor Wim, branch `claude/reparatie`, sinds 31-12-2026) **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026). Schade stapelt op; garage en luchtvaartonderhoud; uitstappen repareert niet automatisch. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+  Zonder total loss, dat is de taak hierboven. Bestanden: `src/conditie.js`, `src/garage.js`, `src/schade.js`,
+  `src/schadebeeld.js`, `test/reparatie.mjs`, en een paar regels in `src/app.js` en `src/kaart.js`.
 - `Nieuw` **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
 - `Nieuw` **Betaalde helikopterrondvluchten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers, landmarks en gecontroleerde gesproken weetjes. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
 - `Nieuw` **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
@@ -63,7 +73,19 @@ een geclaimde taak eruit:
 - `Nieuw` **Avatar en camera (hoge prioriteit).** Wens van Leendert (31-12-2026). Derde persoon te voet, kleding en gadgets; mobiele cameraknop altijd zichtbaar. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
 - `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
-- `Aan het werk` (Codex, branch `codex/pijplijn-30-december`, sinds 30-12-2026) **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
+- `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
+  van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,
+  het werktuig of de voorlader afkoppelen. Oudere eindstanden tellen mee zonder een tweede betaling. Zie #498,
+  `src/progressie.js`, `src/boer.js`, `src/app.js`, `src/spelmenu.js`, `public/index.html`, `public/stijl.css`.
+  Bij 1906 heet de mengmachine de Tumbler. Die naam zie je bij het vullen, starten en regelen van de temperatuur
+  (#491, `src/slagerijbezoek.js`, `src/engels.js`). Getest met `test/winkel.mjs`, `test/progressie.mjs`,
+  `test/werkplaats.mjs`, `test/ui.mjs` en `test/slagerij.mjs`.
+
+- `Afgerond` (Codex, 31-12-2026) **Open werk van 30 december samen testen en publiceren.** De bijdragen zijn
+  samengebracht in #435 en #483 en gepubliceerd via GitHub Pages. De botsingskaart bij de carport is bijgewerkt in #486.
+  De giertank met zodenbemester is gecontroleerd met `test/gier.mjs` (#369). De meting van `dev/driehoekgrens.mjs`
+  bij de laan in de zomer om 16.00 uur gaf voor de zes eerder te zware scènes medianen van 341.883 tot 444.537
+  driehoeken na stabilisatie op Normaal (#406).
 
 - `Afgerond` (Codex, 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Naast Auto staat Motorfiets op het startscherm
   en in de voertuigenbalk, ook op de telefoon. Met Shift+R stap je op en met R stap je af. De motor kost €110 en
@@ -147,6 +169,11 @@ een geclaimde taak eruit:
   geparkeerde auto's krijgen een deuk. Je eigen voertuig ook, en met veel schade rookt hij en trekt hij minder goed. Stap uit en
   weer in: dan is hij gemaakt, voor hooguit 60 euro. Wat stuk is, staat er later weer. In een kamer ziet nog niemand de schade van
   een ander. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Rijhulp aan en uit tijdens het rijden (hoge prioriteit).** Wens van Wim: de rijhulp hield je
+  zo goed tegen dat je bijna niet meer kon botsen. Op de computer zet je hem om met H zolang je over de weg rijdt; te voet blijft de H
+  van de helikopter. Op de telefoon zit de knop in het menu en in het vak Besturing. Uit is nu echt uit: ook de snelheidsregeling van
+  de auto houdt dan niet meer in voor een bocht of een muur. De keuze wordt onthouden en geldt ook in Sandbox en samen. In een race
+  geldt het vinkje van de race. Bestanden: `src/app.js`, `src/tempo.js` en `public/index.html`.
 - `Nieuw` **Schade van een ander zien bij samen spelen.** Omgereden palen, gaten in hekken en deuken zie je nu alleen zelf.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een mooie vrachtwagen en motorfiets (hoge prioriteit).** Wens van Leendert
   (30-12-2026). De vrachtwagen van 1906 heeft een echte cabine met stoelen en stuur, een koelbak, dubbele wielen achter en een
@@ -204,7 +231,9 @@ een geclaimde taak eruit:
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
   koffie, gebak en het interieur blijven verzonnen. Bestanden: `src/koffieplek.js`, `src/koffiehuis.js`, `src/kaart.js`,
   `test/koffie.mjs`. De gerichte desktop- en telefoonbrowserproeven, bouw en taalcontrole slagen.
-- `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **Ontwikkelomgeving voor voertuigen en het dorp.** Bekijk en test bestaande voertuigen, machines en vliegtuigen in 3D en verken het dorp via een aparte ingang onder /dev/.
+- `Afgerond` (Codex voor Wim, 31-12-2026) **Ontwikkelomgeving voor voertuigen en het dorp.** Via Werkplaats in de
+  instellingen kom je in `dev/`. De bediening, animaties en aantallen onderdelen worden getest met `dev/dorp.mjs`,
+  `dev/modellen.mjs` en `test/werkplaats.mjs`. Bestanden in `dev/`, waaronder `werkplaats.js` en `werktuigen.js`.
 
 - `Afgerond` (Codex, 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Loop 100 meter voor
   de fiets, leen een trekker of verdien geld met races, het ringenspel en de trein. De winkel toont prijzen, missievoortgang,
@@ -274,8 +303,8 @@ een geclaimde taak eruit:
 - `Afgerond` **De groene schuur in.** Deel van gebouwen betreden. Loop door de grote deuren naar binnen. Zes koeien aan het
   voerhek die je kunt voeren en aaien, een poes op een baal, een radio, en vooraan liggen de balen die je zelf uit het land
   hebt gehaald. De inrichting is verzonnen, de maten zijn van de schuur in het dorp.
-- `Aan het werk` (Codex, branch `codex/boerderijmissies-20261229`, overname van Claude met toestemming van Leendert op 28-12-2026; eerst missie 1, daarna missie 2) **Boerderijmissies met vrij te spelen trekkers (hoge prioriteit).** Bouw voort op de bestaande balen- en kipperklus. Missie 1: haal zichtbare hooi- of strobalen op, vervoer ze naar de boerderij en los ze daadwerkelijk binnen in een toegankelijke schuur; de balen blijven zichtbaar op hun losplek. Na succesvolle aflevering ontgrendel je een mooie, gedetailleerde bestuurbare CLAAS-trekker. Missie 2: koppel een VGM-kipper aan de CLAAS, rijd naast een werkende maïshakselaar/kneuzer op het land en vang zichtbaar maïshaksel uit de uitwerppijp op; toon de oplopende vulling van de kipper. Vervoer het haksel naar een kuilplaat en kiep het daar daadwerkelijk uit, met zichtbare groei van de maïskuil. Na succesvolle afronding ontgrendel je een exclusieve ultra-trekker als cadeau (exact model nog te bepalen). Voeg duidelijke missiedoelen, voortgang, beloningsschermen en opgeslagen unlocks toe. Test de volledige keten op desktop en mobiel en stem af met de bestaande landbouwtaken.
-
+- `Afgerond` (Codex, 31-12-2026) **Boerderijmissies met vrij te spelen trekkers.** De balen en de maïskuil leveren
+  een beloning op die je ook na het laden van het spel kunt kiezen. Zie ook #498.
   Eerste deel: lossen bij de grote schuurdeur, afzonderlijke opslagvakken met echte positie, zichtbare balen in de schuur,
   teller en navigatie op de kaarten. De oude aflevercirkel telt niet meer. Bestanden: `src/baalopslag.js`, `src/balen.js`,
   `src/balenklus.js`, `src/schuurbeeld.js`, `test/balen.mjs`, `test/schuur.mjs`. Tweede deel: als zesde machine op het erf staat de gele VGM-kipper. Koppel hem aan, volg de kaart naar de maïsakker, rijd naast
@@ -556,19 +585,20 @@ een geclaimde taak eruit:
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
-  75 huizen die `python test/gevels.py` nog meldt, verspreid over het dorp; vaak zit de voordeur in het echt opzij. Maak het
+  118 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 aanwijst voor controle; vaak zit de voordeur in het echt opzij. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
-- `Nieuw` **Huizen per straat naar het echt.** Overdracht op 30-12-2026, wens van Leendert: Codex of Wim kan verder. Het werk staat
-  in branch `claude/huistypen`, pull request 404 (concept). Neem die branch over en begin niet opnieuw.
-  Wat er is: 431 plekken langs de straten zijn met het straatbeeld vergeleken en bijna alle huistypen zijn aangepast: gevels,
+- `Afgerond` (Claude en Codex, 31-12-2026) **Huistypen per straat integreren.** De aanpassingen uit #404
+  zijn via #435 opgenomen in de wereld. De botsingen rondom de carport zijn in #486 bijgewerkt.
+  Uit de eerdere opname: 431 plekken langs de straten zijn met het straatbeeld vergeleken en bijna alle huistypen zijn aangepast: gevels,
   steen, dakkapellen, ronde kappen, dakvormen, brandweerkazerne, appartementen en hallen. Ook weg: een verzonnen extra raam bij
   377 huizen, de witte band tussen twee kleuren steen en losse bomen die bij de kroon van een straatboom horen. Wat er per
   straat te zien is, staat in [waarnemingen.md](waarnemingen.md). De plekken staan in `test/straatplekken.json`.
-  Wat nog moet: 1. de huizen uit commit `5ddda69` nakijken, die zijn na het bouwen nog niet met het straatbeeld vergeleken; 2. `npm test`, `MOB=1 node test/ui.mjs`, `python test/gevels.py`, `node test/driehoeken.mjs`, `voortuin`, `boerderij`,
-  `brandweer` en `winkelruit` draaien, dat is sinds deze wijzigingen nog niet gebeurd; 3. de vier plekken van de maatlat
-  vergelijken en de driehoeken voor en na in de pull request zetten; 4. de nieuwste `main` ophalen en het dorp opnieuw bouwen.
-  Nog niet goed: de smalle dakkapellen op het rieten huis aan de Dorpsweg bij de Bantamlaan. Winkels en het blauwe houten huis
+  De vier ijkpunten vóór en na de integratie telden respectievelijk 377.818 en 376.447, 191.203 en 191.095,
+  221.140 en 204.272, 291.058 en 290.558 driehoeken.
+- `Nieuw` **Gevels uit de laatste bouwronde visueel nalopen.** Controleer de huizen uit `5ddda69` met het straatbeeld en
+  de smalle dakkapellen op het rieten huis aan de Dorpsweg bij de Bantamlaan.
+  Winkels en het blauwe houten huis
   met zijn buren horen er niet bij. Bestanden: `bouw/tabel_straten.py`, `bouw/tabel_dorpsweg.py`, `bouw/recept.py`,
   `bouw/recept_rij.py`, `bouw/boog.py`, `bouw/blokken.py`, `bouw/bedrijf.py`, `bouw/vormen.py`, `bouw/kapel.py`,
   `bouw/stijl.py`, `bouw/huis.py`, `bouw/los.py`, `bouw/tuin.py`, `bouw/ding.py`.
@@ -865,7 +895,8 @@ opzoeken, dan bouwen.
   dichtbij. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Afgerond` **Licht achter de ramen buiten het dorp.** (Claude). 's Avonds branden er lampen in de huizen in de omtrek. Elk huis
   gaat op een eigen tijd slapen, dus in de loop van de nacht wordt het donker. Bestanden: `src/buiten.js`, `test/raamlicht.mjs`.
-- `Aan het werk` (Codex, branch `codex/menu-beeldkwaliteit`, sinds 30-12-2026; overlap in `src/app.js` afgestemd met Leendert) **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
+- `Afgerond` (Codex, 31-12-2026) **App opsplitsen voor menu en beeldkwaliteit.** De instellingen staan in
+  `src/spelmenu.js` en de keuze van de beeldkwaliteit in `src/beeldkeuze.js`. De aansluiting staat in `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
   Bestand: `.github/workflows/speltests.yml`.
@@ -900,8 +931,9 @@ opzoeken, dan bouwen.
   plek waar het haksel in moet. Bij `Hakselaar` zet je de standen in `wil`, richt je de pijp met `richt(x, z)` en geeft
   `straal` waar het haksel uitkomt. De hakselaar heeft geen eigen bewegingsnummer, want er is er geen meer vrij. Bestanden:
   `bouw/hakselaar.py`, `bouw/gelekipper.py`, `src/hakselaar.js`, `src/gelekipper.js`, `test/oogstmachines.mjs`.
-- `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
-  zet ze erbij in `dev/werktuigen.js`.
+- `Afgerond` (Codex voor Wim, 31-12-2026) **De hakselaar en de gele kipper in de werkplaats tonen.** Beide machines
+  staan in `dev/werktuigen.js`. De controles in `dev/oogstbediening.mjs`, `dev/dorp.mjs` en `dev/modellen.mjs` gebruiken de
+  huidige modellen. De opraapwagen doet ook mee in de bedieningsproef.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
