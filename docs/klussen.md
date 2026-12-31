@@ -35,8 +35,15 @@ een geclaimde taak eruit:
   meter: daar lag eerst een kaal fotovlak. Ook de wazige strook op de rand van het dorpsland is weg, en nieuwe bomen komen erbij zonder
   hapering. In `src/vooruit.js`, `src/bilt.js`, `src/kernland.js` en `src/groen.js`; `test/vliegbeeld.mjs` vliegt met de
   snelheid van de F-35 over de gemeente en vergelijkt elk beeld met hetzelfde beeld als alles er staat.
-- `Nieuw` **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
-- `Aan het werk` (Claude voor Wim, branch `claude/geenvrij`, sinds 31-12-2026) **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026). Tijdelijke voertuigen verdwijnen na afloop; eigen bezit blijft. Zie [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502).
+- `Aan het werk` (Claude voor Wim, branch `claude/bezit`, sinds 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
+  [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502). Een voertuig dat je alleen voor een race, het ringenspel of een
+  rondvlucht kreeg, verdwijnt na afloop, en je staat te voet waar je begon. Dat geldt ook als je halverwege stopt. De geleende
+  helikopter vliegt de rondvlucht helemaal zelf, dus je kunt er niet mee wegvliegen. Is de brand uit, dan gaat de brandweerwagen
+  terug naar de kazerne zodra je wegrijdt, en de wagen uit de wagenbouw is voor een proefrit van 300 meter. Wat je hebt gekocht houd
+  je gewoon, en in Sandbox verandert er niets. De gewone trekker en de vrachtwagen van de fabriek kun je nog lenen; dat hoort bij
+  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Bestanden: `src/app.js`, `src/blusklus.js`, `src/heli.js`,
+  `test/geenvrij.mjs`.
 - `Nieuw` **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026). Harde landingen en extreme botsingen; verlies persistent, opnieuw kopen. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).

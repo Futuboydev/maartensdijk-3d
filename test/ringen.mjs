@@ -241,7 +241,12 @@ if (MOB) {
   assert.equal(await p.evaluate(() => __md.RG.beeld.lijst.length), 0, 'Er blijven ringen hangen na het stoppen');
   assert.ok((await p.isVisible('#taken')) || (await p.isVisible('#k_alles')));
 
+  // de F-35 was geleend, dus je staat weer op de grond
+  assert.equal(await p.evaluate(() => __md.R.v), null, 'je houdt een gratis F-35 over');
+
   // ---- alle levels zijn te halen, met het echte vlieggedrag ----
+  await p.evaluate(() => (__md.PR.verdien(9000), __md.PR.koop('f35'), void __md.rijd('f35')));
+  await wacht(() => __md.R.v && !__md.R.wacht);
   for (let n = 0; n < 10; n++) {
     const u = await p.evaluate((n) => vlucht(n), n);
     console.log(
