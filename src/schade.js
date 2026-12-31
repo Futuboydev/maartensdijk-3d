@@ -1,5 +1,6 @@
 // Schade na een botsing: deuken in je eigen voertuig en in geparkeerde auto's, en palen, borden en hekken die omgaan. Hier
 // staat wat er gebeurt; hoe dat eruitziet staat in schadebeeld.js.
+import { welk } from "./conditie.js";
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   VAK = 8, // meter, om snel te vinden wat er in de buurt staat
@@ -20,16 +21,26 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   DEUKEN = 6,
   RUST = 0.8, // zoveel tellen na een klap in de lucht telt de volgende pas
   // zo hard ergens recht tegenaan (m/s) en hij is meteen niet meer te maken; een trekker haalt dat niet
-  TOTAAL = { auto: 33, vrachtwagen: 30, motorfiets: 25, heli: 22, chinook: 22, f35: 22 },
+  TOTAAL = {
+    auto: 33,
+    vrachtwagen: 30,
+    motorfiets: 25,
+    heli: 22,
+    chinook: 22,
+    f35: 22,
+  },
   LICHT = 0.16; // zachter dan dit is aantikken: geen schade
 
 /** wat een klap kost, van 0 tot 1; een trekker kan meer hebben dan een auto */
 export const kosten = (k, soort) =>
-  k < LICHT ? 0 : (k - LICHT) * (soort === 'trekker' || soort === 'hakselaar' ? 0.22 : 0.42);
+  k < LICHT
+    ? 0
+    : (k - LICHT) *
+      (soort === "trekker" || soort === "hakselaar" ? 0.22 : 0.42);
 
 /** is dit voorbij? Van één keer heel hard, of omdat alle klappen samen te veel zijn */
 export const totaal = (v, vaart = 0) =>
-  (v.schade || 0) >= 1 || vaart >= (TOTAAL[(v.soort === 'auto' && v.variant) || v.soort] ?? Infinity);
+  (v.schade || 0) >= 1 || vaart >= (TOTAAL[welk(v)] ?? Infinity);
 
 /** met veel schade trekt hij minder goed; hij rijdt altijd nog */
 export const trek = (schade) => 1 - 0.45 * klem((schade - 0.5) * 2, 0, 1);
@@ -56,10 +67,10 @@ export class Schade {
     if (this.lijsten === L.length) return;
     const gehad = (this.gehad ||= new Set());
     for (const q of L.slice(this.lijsten)) {
-      if ((!OM[q.naam] && q.naam !== 'auto') || gehad.has(q.l)) continue;
+      if ((!OM[q.naam] && q.naam !== "auto") || gehad.has(q.l)) continue;
       gehad.add(q.l);
       for (const i of q.l) {
-        const k = Math.floor(i[0] / VAK) + ',' + Math.floor(i[1] / VAK);
+        const k = Math.floor(i[0] / VAK) + "," + Math.floor(i[1] / VAK);
         if (!this.vakken.has(k)) this.vakken.set(k, []);
         this.vakken.get(k).push({ i, soort: q.naam, lijst: q });
       }
@@ -68,13 +79,24 @@ export class Schade {
   }
   *bij(x, z, ver) {
     this.zoekvak();
-    const [a, b, c, d] = [x - ver, x + ver, z - ver, z + ver].map((q) => Math.floor(q / VAK));
-    for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) yield* this.vakken.get(i + ',' + j) || [];
+    const [a, b, c, d] = [x - ver, x + ver, z - ver, z + ver].map((q) =>
+      Math.floor(q / VAK),
+    );
+    for (let i = a; i <= b; i++)
+      for (let j = c; j <= d; j++) yield* this.vakken.get(i + "," + j) || [];
   }
   /** voordat het voertuig beweegt: wat om kan, gaat om nog voor hij ertegenaan stilvalt */
   voor(v, dt) {
     this.v0 = v.v;
-    if (!this.aan || v.lucht || !v.voet || Math.abs(v.v) < 3.5 || v.wat?.soepel || v.hop > 1) return;
+    if (
+      !this.aan ||
+      v.lucht ||
+      !v.voet ||
+      Math.abs(v.v) < 3.5 ||
+      v.wat?.soepel ||
+      v.hop > 1
+    )
+      return;
     const [hb, hl] = v.voet,
       s = Math.sin(v.kijk),
       c = Math.cos(v.kijk),
@@ -106,7 +128,11 @@ export class Schade {
     M.D.ververs(q.i);
     this.op.om?.(q, dx, dz, vaart);
     const k = klem((vaart * OM[q.soort][1]) / 4, 0.12, 0.6);
-    this.deuk(v, [klem(opzij, -v.voet[0], v.voet[0]), 0.55, -v.voet[1] * kant], k * 0.6);
+    this.deuk(
+      v,
+      [klem(opzij, -v.voet[0], v.voet[0]), 0.55, -v.voet[1] * kant],
+      k * 0.6,
+    );
     this.erbij(v, k * 0.1);
     v.schok = Math.max(v.schok || 0, k);
     v.opStoot?.(k, true);
@@ -126,7 +152,11 @@ export class Schade {
         const dx = (i + 0.5) * r + x0 - x,
           dz = -((j + 0.5) * r + y0) - z;
         // van een hek alleen het hek zelf, niet wat er vlak naast staat
-        if (Math.hypot(dx, dz) > straal || (langs && Math.abs(dx * langs[1] - dz * langs[0]) > 0.45)) continue;
+        if (
+          Math.hypot(dx, dz) > straal ||
+          (langs && Math.abs(dx * langs[1] - dz * langs[0]) > 0.45)
+        )
+          continue;
         const b = j * rij + (i >> 3),
           m = 1 << (i & 7);
         if (!(bots[b] & m)) continue;
@@ -165,7 +195,15 @@ export class Schade {
     const [hb, hl] = v.voet,
       n = v.deuken?.length || 0,
       kant = n % 2 ? -1 : 1;
-    this.deuk(v, [hb * 0.55 * kant, v.pos.y <= v.grond + 0.1 ? 0.5 : 1.3, -hl * (n % 3 ? 0.35 : 0.75)], k);
+    this.deuk(
+      v,
+      [
+        hb * 0.55 * kant,
+        v.pos.y <= v.grond + 0.1 ? 0.5 : 1.3,
+        -hl * (n % 3 ? 0.35 : 0.75),
+      ],
+      k,
+    );
     this.erbij(v, kosten(k, v.soort), vaart);
   }
   /** waar raakt hij iets? In de wereld, en op het voertuig zelf: a naar rechts, b naar achteren */
@@ -179,8 +217,15 @@ export class Schade {
       for (const h of [0, 0.7, -0.7, 1.5, -1.5]) {
         if (beste) break;
         const w = v.kijk + h,
-          raak = v.vast(v.x - Math.sin(w) * d * kant, v.z - Math.cos(w) * d * kant, v.kijk);
-        if (raak.length) beste = [0, 1].map((n) => raak.reduce((t, q) => t + q[n], 0) / raak.length);
+          raak = v.vast(
+            v.x - Math.sin(w) * d * kant,
+            v.z - Math.cos(w) * d * kant,
+            v.kijk,
+          );
+        if (raak.length)
+          beste = [0, 1].map(
+            (n) => raak.reduce((t, q) => t + q[n], 0) / raak.length,
+          );
       }
     const wie = v.geraakt;
     v.geraakt = was;
@@ -205,7 +250,8 @@ export class Schade {
       gz = v.z + dz * t;
     if (t < 0 || t > v.voet[1] + 2) return false;
     // erachter moet het vrij zijn: een huis of een heg geeft niet mee
-    for (const d of [1.4, 1.8, 2.2]) if (M.vast(gx + dx * d, gz + dz * d, v.h)) return false;
+    for (const d of [1.4, 1.8, 2.2])
+      if (M.vast(gx + dx * d, gz + dz * d, v.h)) return false;
     const gat = {
       x: gx,
       z: gz,
@@ -229,14 +275,15 @@ export class Schade {
   /** een geparkeerde auto krijgt een deuk en schuift een stukje op */
   geparkeerd(v, x, z, k) {
     for (const q of this.bij(x, z, 3)) {
-      if (q.soort !== 'auto') continue;
+      if (q.soort !== "auto") continue;
       const [ax, az, r] = q.i,
         c = Math.cos(r),
         s = Math.sin(r),
         dx = x - ax,
         dz = z - az;
       // het model kijkt langs x
-      if (Math.abs(dx * c - dz * s) > 2.35 || Math.abs(dx * s + dz * c) > 1.2) continue;
+      if (Math.abs(dx * c - dz * s) > 2.35 || Math.abs(dx * s + dz * c) > 1.2)
+        continue;
       const kant = Math.sign(this.v0) || 1,
         ver = klem(k * 0.16, 0, 0.12 - (q.schoof || 0));
       q.schoof = (q.schoof || 0) + ver;
@@ -255,7 +302,8 @@ export class Schade {
       diep = klem(k * 0.3, 0.04, 0.2),
       al = D.find((d) => Math.hypot(d[0] - a, d[2] - b) < 0.35);
     if (al) al[3] = Math.min(0.24, al[3] + diep * 0.5);
-    else if (D.push([a, y, b, diep]) > DEUKEN) D.splice(D.indexOf(D.reduce((p, q) => (q[3] < p[3] ? q : p))), 1);
+    else if (D.push([a, y, b, diep]) > DEUKEN)
+      D.splice(D.indexOf(D.reduce((p, q) => (q[3] < p[3] ? q : p))), 1);
     this.op.deuk?.(v);
   }
   /** v.total = dit komt niet meer goed; het spel haalt je er een beeld later uit, zie crash.js */
@@ -273,7 +321,8 @@ export class Schade {
     this.klok += dt;
     this.stuk = this.stuk.filter((q) => {
       q.om.t += dt;
-      if (q.om.t < TERUG || Math.hypot(q.i[0] - x, q.i[1] - z) < VER) return true;
+      if (q.om.t < TERUG || Math.hypot(q.i[0] - x, q.i[1] - z) < VER)
+        return true;
       q.i[3] = q.om.schaal;
       for (const [b, m] of q.om.cellen) this.M.terrein.bots[b] |= m;
       q.om = null;

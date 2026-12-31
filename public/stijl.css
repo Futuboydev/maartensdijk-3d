@@ -2800,6 +2800,22 @@ h3 {
   border: 2.5px solid #fff;
   z-index: 1;
 }
+#spelden svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+#spelden polyline {
+  fill: none;
+  stroke: #14a04a;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
 #spelden i.pakje {
   background: #14a04a;
 }

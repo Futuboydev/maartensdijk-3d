@@ -54,6 +54,7 @@ import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
 import { Bezorgklus } from './bezorgklus.js';
+import { Taxiklus } from './taxiklus.js';
 import { Bosklus } from './bosklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
@@ -122,6 +123,7 @@ let M,
   BL, // branden blussen met de brandweerwagen
   ZK, // bosbranden blussen met de waterzak onder de Chinook
   BZ, // pakjes bezorgen, te voet
+  TX, // taxiritten met je eigen auto
   LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
@@ -524,7 +526,8 @@ function rijhulp(soort) {
 function toonRit() {
   const s = R?.v?.soort,
     lucht = !!R?.v?.lucht;
-  for (const k of WEGMODELLEN) $('#k_' + k).setAttribute('aria-pressed', s === 'auto' && (R.v.variant || 'auto') === k);
+  for (const k of WEGMODELLEN)
+    $('#k_' + k).setAttribute('aria-pressed', s === 'auto' && (R.v.variant || 'auto').replace('taxi', 'auto') === k);
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
@@ -600,7 +603,9 @@ async function springUit() {
   }
 }
 async function rijd(keuze) {
-  const soort = ['motorfiets', 'vrachtwagen'].includes(keuze) ? 'auto' : keuze;
+  // de taxi is een uitvoering van je eigen auto: dezelfde knop
+  if (keuze === 'auto' && (R.v?.variant === 'taxi' || TX?.aan)) keuze = 'taxi';
+  const soort = ['motorfiets', 'vrachtwagen', 'taxi'].includes(keuze) ? 'auto' : keuze;
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
   const wissel = soort === 'auto' && R.v?.soort === 'auto' && keuze !== (R.v.variant || 'auto');
   if ((R.v?.soort !== soort || wissel) && !bezit(keuze)) return;
@@ -727,7 +732,7 @@ function overgestapt() {
 /** heb je dit voertuig? Zo niet, dan gaat de shop open. Geen race, vlucht of boerenwerk zonder */
 function bezit(soort) {
   if (!PR || PR.mag(soort)) return true;
-  if (winkel) winkel.toon(soort);
+  if (winkel) winkel.toon(soort === 'taxi' ? 'auto' : soort);
   else melding(t('Dit voertuig moet je eerst kopen.'), 3000);
   return false;
 }
@@ -1563,7 +1568,13 @@ const K = new GroteKaart({
   wereld: () => M,
   plekken: () => P.plekken,
   // alle balen die ergens liggen, als stip
-  stippen: () => [...(BK?.stippen() || []), ...(ZK?.stippen() || []), ...(BZ?.stippen() || [])],
+  stippen: () => [
+    ...(BK?.stippen() || []),
+    ...(ZK?.stippen() || []),
+    ...(BZ?.stippen() || []),
+    ...(TX?.stippen() || []),
+  ],
+  route: () => TX?.lijn,
   speler: () => S,
   begonnen: () => staat !== 'begin',
   open: openVenster,
@@ -2324,6 +2335,7 @@ function mini() {
   BK?.mini(mk, plekje, 336);
   ZK?.mini(mk, plekje);
   BZ?.mini(mk, plekje);
+  TX?.mini(mk, plekje);
   if (SM?.aan)
     for (const p of SM.spelers.slice(1)) {
       if (p.x === undefined || p.soort === 'weg') continue;
@@ -2520,6 +2532,7 @@ function lus(nu) {
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ZK?.tik(dt);
   BZ?.tik(dt);
+  TX?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   keerOm();
   ringBij(dt);
@@ -3085,6 +3098,18 @@ async function robotsAan() {
           return geld;
         },
       });
+    TX = new Taxiklus(M, S, G, {
+      melding,
+      gevolgd: () => MI?.volgt === 'taxi' && staat === 'lopen',
+      wagen: () => (R.v?.variant === 'taxi' && !R.uit ? R.v : null),
+      wegen: () => laadWegen(M).then((w) => w.wegen),
+      instappen: () => stapIn('auto', 'taxi'),
+      betaal(euro) {
+        const geld = PR?.taxi(euro);
+        winkel?.ververs();
+        return geld;
+      },
+    });
     const werk = new Missiewerk({
       M,
       R,
@@ -3113,6 +3138,7 @@ async function robotsAan() {
       BL: () => BL,
       ZK: () => ZK,
       BZ: () => BZ,
+      TX: () => TX,
       wagenbouw,
       bakker,
     });
@@ -3219,6 +3245,7 @@ async function robotsAan() {
       G.stoot(k, v.lucht);
       PAD.tril(k);
       if (!om && v === R.v) SD.S.klap(v, k);
+      if (!om && v === R.v) TX?.klap(k);
     };
     R.opSchakel = () => G.schakel();
     R.opAuto = (a) => {
@@ -3407,6 +3434,9 @@ async function robotsAan() {
       },
       get BA() {
         return bakker();
+      },
+      get TX() {
+        return TX;
       },
       get BZ() {
         return BZ;
