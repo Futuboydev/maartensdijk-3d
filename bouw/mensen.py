@@ -52,10 +52,10 @@ def rompen(M):
         stel(M, f"romp{i}", R, G, 700, kies, binnen=0)
 
 
-def hoofden(M):
-    """kort haar, lang haar en een muts; vanaf de nek"""
-    for i in (0, 1, 2):
-        R = Rooster((-0.19, 0, -0.10), (0.17, 0.15, 0.34), 0.0065)
+def hoofden(M, welke=(0, 1, 2)):
+    """kort haar, lang haar en een muts, en bij spullen.py een staart en krullen; vanaf de nek"""
+    for i in welke:
+        R = Rooster((-0.29 if i == 3 else -0.19, 0, -0.17 if i == 3 else -0.10), (0.17, 0.15, 0.34), 0.0065)
         e = lambda c, a: bol(R, c, a)
         z = 0.155  # midden van het hoofd
         hoofd = smin(
@@ -88,8 +88,40 @@ def hoofden(M):
             muts = np.minimum(muts, smax(e((0.0, 0, z + 0.022), (0.118, 0.099, 0.130)), rand, 0.008))
             ribbel = 0.0016 * np.sin(np.arctan2(R.y, R.x) * 40)
             paren.append(((muts + ribbel).astype(np.float32), "muts"))
+        if i == 3:  # strak naar achteren, met een elastiek en een staart die uitwaaiert
+            staart = smin(
+                staaf(R, (-0.112, 0, z + 0.055), (-0.168, 0, z + 0.015), 0.021, 0.034),
+                smin(
+                    staaf(R, (-0.168, 0, z + 0.015), (-0.186, 0, z - 0.11), 0.036, 0.034),
+                    staaf(R, (-0.186, 0, z - 0.11), (-0.165, 0, z - 0.235), 0.034, 0.008),
+                    0.02,
+                ),
+                0.02,
+            )
+            lok = 0.0030 * np.sin(np.arctan2(R.y, R.x + 0.18) * 9 + R.z * 14)
+            streep = 0.0014 * np.sin(np.arctan2(R.y, R.z - z - 0.03) * 34)
+            paren[1] = (np.minimum(haar + streep, staart + lok).astype(np.float32), "haar")
+            elastiek = smax(bol(R, (-0.114, 0, z + 0.053), (0.030, 0.030, 0.030)), np.abs(R.x + 0.114) - 0.008, 0.003)
+            paren.append((elastiek.astype(np.float32), "muts"))
+        if i == 4:  # een bos krullen: losse bolletjes op een schil rond het haar
+            rng = np.random.default_rng(5)
+            bos = smax(
+                e((-0.012, 0, z + 0.026), (0.122, 0.106, 0.128)),
+                m(R.x - 0.062 - 0.5 * (R.z - z - 0.055), z - 0.075 - R.z + 0.75 * (R.x + 0.03)),
+                0.014,
+            )
+            for q in range(120):  # gelijk verdeeld over de bol
+                h, a = 1 - (q + 0.5) / 60, q * 2.39996
+                c = np.array([np.cos(a) * np.sqrt(1 - h * h), np.sin(a) * np.sqrt(1 - h * h), h])
+                c = np.array((-0.012, 0, z + 0.026)) + c * (0.118, 0.103, 0.124)
+                # niet voor het gezicht of in de hals
+                if c[1] < -0.02 or c[0] > 0.050 + 0.5 * (c[2] - z - 0.055) or c[2] < z - 0.062 + 0.75 * (c[0] + 0.03):
+                    continue
+                r = 0.019 + 0.008 * rng.random()
+                bos = smin(bos, bol(R, tuple(c), (r, r, r)), 0.006)
+            paren[1] = (bos.astype(np.float32), "haar")
         G, kies = soorten(R, *paren)
-        stel(M, f"hoofd{i}", R, G, 560, kies, binnen=0)
+        stel(M, f"hoofd{i}", R, G, 900 if i > 2 else 560, kies, binnen=0)
         # ogen, wenkbrauwen en mond op de huid
         veld = np.ascontiguousarray(np.broadcast_to(gezicht, R.n), np.float32)
         lijn = np.linspace(0.16, 0, 320)

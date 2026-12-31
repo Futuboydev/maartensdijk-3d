@@ -6,6 +6,7 @@ export class Maiskipper extends GeleKipper {
     super(M, model, land, op);
     this.vol = 0;
     this.opslag = 0;
+    this.gebracht = 0; // alles wat je loste, in vrachten; een halve bak telt voor de helft
     this.volGeladen = false;
     this.inhoud = 'mais'; // of 'gras'
     // Nummer 19 is voor bewegende dingen zonder eigen bewegingsmatrix; deel nummer 52 niet met de gewone kipper.
@@ -35,7 +36,6 @@ export class Maiskipper extends GeleKipper {
   }
   waarom() {
     if (Math.abs(this.v) > 0.6) return 'stilstaan';
-    if (this.vol < 1 && !this.volGeladen) return 'vullen';
     if (!this.vol) return 'vullen';
     if (!this.bijKuil) return 'kuil';
     for (const v of [this.los + 0.7, this.los, this.los - 0.8])
@@ -53,6 +53,8 @@ export class Maiskipper extends GeleKipper {
     }
     const was = this.vol;
     super.beweeg(dt);
+    this.gebracht += was - this.vol;
+    this.vrachten = Math.floor(this.gebracht + 1e-4);
     // wie samen speelt deelt alleen de maïskuil
     if (this.inhoud === 'mais') this.opslag += Math.max(0, was - this.vol);
     if (!this.vol) this.volGeladen = false;

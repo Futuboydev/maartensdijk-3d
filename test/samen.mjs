@@ -105,10 +105,10 @@ const ziet = (q, id) =>
   }, id);
 // A laat alle eigen voertuigen zien. B kijkt als nieuwe speler mee.
 await A.p.addInitScript(() =>
-  localStorage.setItem(
-    'md_progressie',
-    JSON.stringify({ voertuigen: ['auto', 'trekker', 'heli', 'f35', 'chinook', 'fiets'] }),
-  ),
+  Object.entries({
+    progressie: { voertuigen: ['auto', 'trekker', 'heli', 'f35', 'chinook', 'fiets'], garderobe: ['jas3', 'rug1'] },
+    uiterlijk: { jas: 3, broek: 1, haar: 0, huid: 2, model: 1, kapsel: 1, bril: 0, rug: 1, schoen: 0 },
+  }).forEach(([k, v]) => localStorage.setItem('md_' + k, JSON.stringify(v))),
 );
 await Promise.all([A.open(), B.open()]);
 
@@ -178,6 +178,17 @@ let q = await tot('loop');
 assert.equal(q.soort, 'loop');
 assert.ok(q.beeld && Math.hypot(q.x - plein.x, q.z - plein.z) < 0.5, JSON.stringify(q));
 assert.ok((await B.p.isVisible('#bordjes div')) || (await B.p.locator('#bordjes div').count()) === 1);
+
+// B ziet A in zijn eigen kleren, en ook als hij onderweg iets anders aantrekt
+const kleren = () => __md.SM.gasten.G.get(0)?.v?.p?.kleren;
+for (let i = 0; i < 40 && !(await B.p.evaluate(kleren)); i++) await samen(300);
+let k = await B.p.evaluate(kleren);
+assert.deepEqual([Math.floor(k.k[0]), k.hoofd, k.rug, k.bril], [3, 1, 1, 0], 'andere kleren dan A koos');
+await A.p.evaluate(() => document.querySelector('[name=ik_kapsel][value="0"]').click());
+for (let i = 0; i < 40 && (await B.p.evaluate(kleren)).hoofd; i++) await samen(300);
+k = await B.p.evaluate(kleren);
+assert.deepEqual([k.hoofd, k.rug], [0, 1], 'B ziet het nieuwe kapsel niet');
+await A.p.evaluate(() => document.querySelector('#k_camera').click()); // weer door zijn eigen ogen
 
 // ---- elkaar aankijken ----
 const kijkNaar = (w, id) =>

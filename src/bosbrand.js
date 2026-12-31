@@ -1,5 +1,6 @@
 // Een bosbrand: waar het brandt, hoe het vuur groeit en overslaat, wat water ermee doet en hoeveel sterren je krijgt. Weet niets
 // van beeld, geluid of knoppen.
+import { Brandgroei, pitten } from './brandgroei.js';
 
 /** plekken midden in een bos binnen de gemeente, ver van elk huis en met een plas in de buurt */
 export const PLEKKEN = [
@@ -35,7 +36,9 @@ export const PLASSEN = [
 ].map(([x, z]) => ({ x, z }));
 
 const HAARDEN = 18,
-  STRAAL = 15, // zo groot is de brand
+  STRAAL = 15, // zo groot is de brand als hij begint
+  MEEST = 30, // en meer haarden worden het nooit
+  ERBIJ = { eerst: 110, om: 25, stil: 120, buur: 9, heet: 0.6 }, // zie brandgroei.js
   RAAK = 6.5, // zover van de plek waar het water valt werkt het nog
   BLUS = 0.0034, // zoveel zwakker wordt een haard van een liter er midden in
   GROEI = 0.003, // per seconde
@@ -47,9 +50,9 @@ const HAARDEN = 18,
   RONDES = 4;
 
 export class Bosbrand {
-  /** land(x, z) = is dit bos al geladen, water(x, z) = ligt hier water; verre stukken komen pas na de start binnen */
-  constructor(kans = Math.random, { land = () => true, water = () => true } = {}) {
-    Object.assign(this, { kans, land, water });
+  /** land(x, z) = is dit bos al geladen, water(x, z) = ligt hier water, bos(x, z) = kan het hier branden; verre stukken komen pas na de start binnen */
+  constructor(kans = Math.random, { land = () => true, water = () => true, bos = () => true } = {}) {
+    Object.assign(this, { kans, land, water, bos });
     this.vorige = -1;
     this.rust();
   }
@@ -82,17 +85,15 @@ export class Bosbrand {
     this.rust();
     this.vorige = nr;
     this.plek = PLEKKEN[nr];
-    // als de pitten van een zonnebloem: overal even dicht
-    this.vuur = Array.from({ length: HAARDEN }, (_, i) => {
-      const r = STRAAL * Math.sqrt((i + 0.4) / HAARDEN),
-        w = i * 2.39996;
-      return {
-        x: this.plek.x + Math.cos(w) * r,
-        z: this.plek.z + Math.sin(w) * r,
-        k: 0.5 + 0.08 * (i % 5),
-        droog: 99,
-      };
-    });
+    const { x, z } = this.plek,
+      om = STRAAL / Math.sqrt(HAARDEN);
+    this.vuur = pitten(0, HAARDEN, om).map((p, i) => ({
+      x: x + p.x,
+      z: z + p.z,
+      k: 0.5 + 0.08 * (i % 5),
+      droog: 99,
+    }));
+    this.groei = new Brandgroei(pitten(HAARDEN, MEEST, om), ERBIJ);
     const plas = this.plas();
     this.ruim = RONDES * (RONDE + (2 * Math.hypot(plas.x - this.plek.x, plas.z - this.plek.z)) / VAART);
     return this.plek;
@@ -118,30 +119,47 @@ export class Bosbrand {
       f.droog = 0;
       if (f.k <= 0) continue;
       n++;
+      this.groei.water();
       f.k -= liter * BLUS * (1 - 0.8 * (d / RAAK) ** 2);
       if (f.k < 0.03) f.k = 0;
     }
     return n;
   }
-  /** een beeld verder; geeft ['over'] als een haard weer aangaat en ['klaar', sterren] */
+  /** hoeveel keer zo groot als toen hij begon */
+  get maat() {
+    return this.vuur.length / HAARDEN;
+  }
+  /** een beeld verder; geeft ['over'] als een haard weer aangaat, ['groter', hoeveel erbij] en ['klaar', sterren] */
   tik(dt) {
     const uit = [];
     if (!this.plek) return uit;
     if (!this.klaar) this.tijd += dt;
     this.roet = Math.min(1, this.roet + dt * 0.02 * this.kracht);
     if (this.klaar) return uit;
+    // een grote brand groeit per haard langzamer terug, anders is hij niet meer bij te houden
+    const traag = 1 / this.maat ** 2;
     for (const f of this.vuur) {
       f.droog += dt;
       if (f.k > 0) {
-        if (f.droog > DROOG) f.k = Math.min(1, f.k + GROEI * dt);
+        if (f.droog > DROOG) f.k = Math.min(1, f.k + GROEI * traag * dt);
       } else if (
         f.droog > OVER &&
-        this.kans() < dt * 0.03 &&
+        this.kans() < dt * 0.03 * traag &&
         this.vuur.some((q) => q.k > 0.6 && Math.hypot(q.x - f.x, q.z - f.z) < BUUR)
       ) {
         f.k = 0.15;
         uit.push(['over']);
       }
+    }
+    const { x, z } = this.plek,
+      erbij = this.groei.tik(
+        dt,
+        this.vuur.map((f) => ({ x: f.x - x, z: f.z - z, k: f.k })),
+        (p) => this.bos(x + p.x, z + p.z),
+      );
+    if (erbij) {
+      this.vuur.push({ x: x + erbij.x, z: z + erbij.z, k: 0.2, droog: 99 });
+      uit.push(['groter', this.groei.erbij]);
     }
     if (!this.branden) {
       this.klaar = this.sterren;

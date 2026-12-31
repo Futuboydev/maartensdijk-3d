@@ -105,6 +105,20 @@ for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
   assert.equal(M.kuilplaat.stand.mais.vrachten, 0);
   W.samenOpslag(null);
   assert.ok(Math.abs(M.kuilplaat.stand.mais.vrachten - 1) < 1e-6, 'na verlaten van de kamer keert de eigen kuil terug');
+  // een halve bak mag je ook lossen; twee halve bakken zijn samen een vracht
+  for (const [vol, vrachten] of [
+    [0.4, 1],
+    [0.6, 2],
+  ]) {
+    W.krijg(vol);
+    assert.equal(W.waarom(), null, 'een halve bak kan niet leeg');
+    W.wil = true;
+    wacht(10);
+    assert.deepEqual([W.vol, W.vrachten, W.wil], [0, vrachten, false]);
+  }
+  assert.ok(Math.abs(W.opslag - 2) < 1e-6);
+  W.krijg(0.01);
+  assert.equal(W.vol, 0.01, 'na een halve bak kun je weer laden');
   // Netwerkstand van het echte gele model, zonder browser: de andere speler heeft geen eigen maïshoop.
   const G = new Gastwerktuigen(M, {
     maak: () => new Maiskipper(M, k, tr, land, {}),

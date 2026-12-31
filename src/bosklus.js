@@ -24,7 +24,18 @@ export class Bosklus {
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
     const water = (x, z) => M.bodem(x, z) === 9;
-    this.W = new Bosbrand(Math.random, { land: (x, z) => M.opLand(x, z), water });
+    // het vuur blijft in het bos: nooit bij een huis, over een weg of op het water
+    const bos = (x, z) => {
+      const soort = (M.buiten?.stof(x, z) ?? 0) >> 4;
+      return (
+        !!M.dak &&
+        (soort === 11 || soort === 12) &&
+        M.opLand(x, z) &&
+        !M.dakhoogte(x, z) &&
+        ![1, 9].includes(M.bodem(x, z))
+      );
+    };
+    this.W = new Bosbrand(Math.random, { land: (x, z) => M.opLand(x, z), water, bos });
     this.Z = new Waterzak({
       water,
       grond: (x, z) => M.dakhoogte(x, z),
@@ -52,6 +63,7 @@ export class Bosklus {
     const { W, op, S } = this,
       { v } = this;
     this.maakBeeld();
+    this.M.laadDak?.()?.catch((e) => console.error(e));
     W.steekAan(v || S, nr);
     this.beeld.zet();
     this.gezegd = {};
@@ -168,6 +180,7 @@ export class Bosklus {
     }
     for (const [wat, n] of W.tik(dt)) {
       if (wat === 'klaar') this.klaar(n);
+      else if (wat === 'groter') this.groter(n);
       else if (wat === 'over') this.eens('over', t('Het vuur slaat weer over. Maak ook de randen nat.'), 4200);
     }
     beeld.tik(dt);
@@ -202,6 +215,17 @@ export class Bosklus {
     if (this.gezegd[wat]) return;
     this.gezegd[wat] = true;
     this.op.melding(tekst, ms);
+  }
+  /** het vuur heeft er een stuk bos bij */
+  groter(n) {
+    const { W, G, v, S } = this,
+      w = v || S;
+    if (W.ver(w.x, w.z) > 3000) return;
+    if (n === 1) this.eens('groter', t('De bosbrand breidt zich uit! Gooi snel water op het vuur.'), 5000);
+    else if (W.maat > 1.6)
+      this.eens('groot', t('De bosbrand is nu veel groter. Elke lading water houdt hem tegen.'), 5000);
+    else return;
+    G.brandweer?.('alarm');
   }
   geluid(dt) {
     const { W, Z, G, v } = this;

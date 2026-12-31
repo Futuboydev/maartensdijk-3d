@@ -17,6 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Beleggen op de dorpsbeurs.** Munda heeft een tweede tabblad: tien plekken uit het spel met verzonnen koersen die voor iedereen gelijk zijn, een grafiek per uur, dag, week of maand, kopen en verkopen, winst en verlies, en dividend dat niet elke dag komt. Bestanden: `src/beurs.js`, `src/beursscherm.js` en `src/munda.js`. Test: `test/beurs.mjs`. Zie [#512](https://github.com/leendertvang-dot/maartensdijk-3d/issues/512).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zendmast Lopik (Gerbrandytoren) aan de horizon.** Hij staat op de echte plek bij IJsselstein, bijna 19 kilometer van het dorp, en is even groot in beeld als in het echt: ruim één graad hoog. Je ziet hem vanaf open land, vanaf de kerktoren en uit de lucht, maar niet in dichte regen. In de winter branden 's avonds 120 lampen langs twaalf kabels, met een piek en voetlichten. De stand van de drie blokken om de toren is geschat. Wens van Leendert (31-12-2026). Bestand: `src/zendmast.js`.
 
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van
@@ -100,7 +101,7 @@ een geclaimde taak eruit:
   Bestanden: `src/drones.js`, `src/dronebeeld.js`, `src/droneklus.js`, `test/drones.mjs`, en een paar regels in `src/f35.js`,
   `src/missies.js`, `src/progressie.js`, `src/geluid.js` en `src/app.js`.
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
-- `Aan het werk` (Claude voor Wim, branch `claude/brand-groeit`, sinds 31-12-2026) **Dynamische brandverspreiding (hoge prioriteit).** Wens van Leendert (31-12-2026). Brand groeit bij uitblijven van blussen; koppeling met Chinook #495. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Dynamische brandverspreiding.** Wie op tijd blust, merkt er niets van. Kom je laat, dan gaat het vuur stuk voor stuk verder, liefst met de wind mee: in het dorp door het gras, in het bos naar de bomen ernaast. Je krijgt een melding, en water zet het stil. Er zit een grens op (14 stukken gras, 12 extra haarden in het bos), dus de brand is altijd nog uit te krijgen. In het dorp blijft het vuur negen meter van elk gebouw en komt het niet op straat, op een erf of op het water: echte huizen laten we niet branden. Op vier van de elf plekken is er daardoor weinig of niets om op over te slaan. Geldt voor de brandweerwagen en voor de Chinook. Wens van Leendert (31-12-2026). Bestanden: `src/brandgroei.js`, `src/blus.js`, `src/bosbrand.js`. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#501](https://github.com/leendertvang-dot/maartensdijk-3d/issues/501). De speelbare bakkerij zit nu in het pand aan de Dorpsweg
   waar in het echt de bakker zit: het lage pand met de twee houten puntgevels. Volgens de BAG is dat een winkel met een werkplaats
@@ -109,7 +110,9 @@ een geclaimde taak eruit:
   zijn verzonnen, en er staat geen naam op. Bestanden: `src/bakker.js`, `src/bakkervorm.js`, `bouw/tabel_dorpsweg.py`,
   `bouw/winkel.py`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 1: jezelf zien lopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Met C of de cameraknop, die op de telefoon nu altijd in beeld staat, kijk je van achteren mee als je loopt. Je draait mee met waar je heen gaat en je rent echt. De camera blijft uit gebouwen; is er geen plek, dan kijk je door je eigen ogen. In het menu onder Jezelf kies je kleren, haar en huid. Medespelers zien je keuze nog niet, dat hoort bij deel 2.
-- `Aan het werk` (Claude voor Wim, branch `claude/kleding-kopen`, sinds 31-12-2026) **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026). Aankopen met spelgeld en een garderobe, en medespelers zien wat je draagt. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Voor de deur van de drie kappers en twee kledingwinkels pas je met de camera voor je, en koop je met speelgeld: kleuren, een lange jas, muts, staart, krullen, geverfd haar, zonnebril, rugzak en hardloopschoenen waarmee je iets harder rent. Wat van jou is, hangt in het menu onder Jezelf. Medespelers zien wat je draagt, ook op de fiets. Je gaat niet naar binnen.
+- `Nieuw` **Realistische economie, bank en faillissement (prioriteit 1).** Wens van Leendert (31-12-2026). Begint met het eenmalig wissen van alle geld en bezit van iedereen: spreek eerst met Leendert en Wim af wanneer. Zie [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528).
+- `Nieuw` **Elk pand een eigenaar bij samen spelen.** Wens van Leendert (31-12-2026). Hoort bij Munda; let op regel 2 van AGENTS.md: niets over bewoners. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
@@ -145,7 +148,7 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
-- `Nieuw` **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
+- `Aan het werk` (Claude voor Wim, branch `claude/tunnels`, sinds 31-12-2026) **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
   een tunnel onder het station. Het land in het spel is vlak, dus daar zijn nu overwegen met slagbomen en een helling naar het perron.
   Een echte tunnel vraagt een gat in de grond van `src/omgeving.js` en diepte in `ophoging()`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Gemeente De Bilt: heggen, auto's en sloten.** In Hollandsche Rading staan 876 heggen op de plek waar de
@@ -206,14 +209,17 @@ een geclaimde taak eruit:
   gaat gewoon van de weg af. Uitzetten kan in het menu. Hij werkt voor de auto, de vrachtwagen, de motorfiets en de trekker op de
   weg; in een race blijft de rijhulp van de race. Palen, borden en lantaarns gaan om, in een schutting komt een gat en
   geparkeerde auto's krijgen een deuk. Je eigen voertuig ook, en met veel schade rookt hij en trekt hij minder goed. Laten
-  maken doe je bij een garage, zie Schade en betaalde reparaties. Wat stuk is, staat er later weer. In een kamer ziet nog niemand de schade van
-  een ander. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
+  maken doe je bij een garage, zie Schade en betaalde reparaties. Wat stuk is, staat er later weer. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Rijhulp aan en uit tijdens het rijden (hoge prioriteit).** Wens van Wim: de rijhulp hield je
   zo goed tegen dat je bijna niet meer kon botsen. Op de computer zet je hem om met H zolang je over de weg rijdt; te voet blijft de H
   van de helikopter. Op de telefoon zit de knop in het menu en in het vak Besturing. Uit is nu echt uit: ook de snelheidsregeling van
   de auto houdt dan niet meer in voor een bocht of een muur. De keuze wordt onthouden en geldt ook in Sandbox en samen. In een race
   geldt het vinkje van de race. Bestanden: `src/app.js`, `src/tempo.js` en `public/index.html`.
-- `Nieuw` **Schade van een ander zien bij samen spelen.** Omgereden palen, gaten in hekken en deuken zie je nu alleen zelf.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Schade van een ander zien bij samen spelen.** Rijdt een ander een paal, bord of lantaarn om, of
+  gaat hij door een schutting, dan zie jij dat ook gebeuren, en kun jij er ook doorheen. Je ziet zijn deuken, de rook bij veel schade, een
+  wolk bij total loss en de deuken die hij in geparkeerde auto's rijdt. Wie later binnenkomt ziet wat er nog om ligt. Rijdt hij weg,
+  dan staat alles er later bij iedereen weer. Hoe ver een geparkeerde auto opschuift (hooguit twaalf centimeter) zie je alleen zelf.
+  In `src/samenschade.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/samenschade.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een mooie vrachtwagen en motorfiets (hoge prioriteit).** Wens van Leendert
   (30-12-2026). De vrachtwagen van 1906 heeft een echte cabine met stoelen en stuur, een koelbak, dubbele wielen achter en een
   laadklep. De motorfiets heeft een motorblok, een voorvork die meestuurt en een rijder met helm, die er alleen op zit als je rijdt.
@@ -324,11 +330,12 @@ een geclaimde taak eruit:
   de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
   `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
   nog niet beluisterd.
-- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld en de bakkerij aan de Dorpsweg zijn klaar.
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij aan de Dorpsweg en de supermarkt aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
   (31-12-2026). Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De supermarkt aan het Maertensplein van binnen.** Deel van gebouwen betreden. Pak een wagentje, zoek zes dingen van je lijstje in de schappen, leg ze op de band en betaal. Er lopen vijf klanten rond en de poort piept als je niet betaalt. Een nieuwe missie, met €42 per keer en €18 extra als je vlug bent. De plek van de deur en de pui kloppen met buiten; de inrichting en de verpakkingen zijn verzonnen, zonder merken. Bestanden: `src/supermarkt.js`, `src/supermarktvorm.js`, `src/supermarktbeeld.js` en `src/supermarktbezoek.js`. Test: `test/supermarkt.mjs`.
 - `Afgerond` (Claude) **De kantine bij het voetbalveld van binnen.** Deel van gebouwen betreden. Loop door de glazen deuren naar
   binnen, kijk door de ramen naar het veld, speel tafelvoetbal tegen rood en luid de bel aan de bar. De deur en de ramen zitten
   waar ze buiten ook zitten; de inrichting is verzonnen, zonder clubnaam en zonder reclame. Bestanden: `src/tafelvoetbal.js`,

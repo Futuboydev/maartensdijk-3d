@@ -6,6 +6,7 @@ import * as T from 'three';
 import { Schaduwen } from './verkeer.js';
 import { MAAT, LUCHT, Medespeler } from './medespeler.js';
 import { KLEUREN, PLEK, Volger, maakStand } from './samen.js';
+import { vanRij } from './garderobe.js';
 import { t } from './taal.js';
 
 const // bewegingsnummers van de voetballers: tijdens een wedstrijd zie je de anderen dus niet
@@ -201,6 +202,10 @@ export class Gasten {
         vx: -Math.sin(g.kijk) * (g.vaart || 0),
         vz: -Math.cos(g.kijk) * (g.vaart || 0),
       }));
+  }
+  /** wat iemand draagt, als rij uit garderobe.js, of niets */
+  draagt(id, rij) {
+    this.G.get(id)?.draagt(rij && vanRij(rij));
   }
   /** een robot is aan zijn bordje te herkennen */
   robot(id, is) {

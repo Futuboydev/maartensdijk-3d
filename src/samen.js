@@ -50,6 +50,10 @@ export function keurStand(s) {
   return s;
 }
 
+/** wat iemand draagt: een korte rij kleine getallen, zie garderobe.js */
+export const keurKleren = (r) =>
+  Array.isArray(r) && r.length < 20 && r.every((n) => Number.isInteger(n) && n >= 0 && n < 100);
+
 const VERTRAGING = 130, // zoveel ms loopt een ander achter, zodat er altijd twee standen zijn om tussen te bewegen
   VOORUIT = 250, // zo lang vooruit gokken als er even niets komt
   SPRONG = 60, // meters tussen twee standen: dan is hij verplaatst via de kaart

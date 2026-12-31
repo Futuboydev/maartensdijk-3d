@@ -37,6 +37,13 @@ const FIJN = 13, // zo dichtbij alle details
     [0.012, 0.01, 0.009],
     [0.25, 0.17, 0.075],
   ],
+  // geverfd: alleen bij de kapper, een gewone wandelaar loopt er niet mee
+  VERF = [
+    [0.42, 0.03, 0.02],
+    [0.03, 0.13, 0.5],
+    [0.56, 0.1, 0.27],
+    [0.05, 0.28, 0.1],
+  ],
   HUID = [
     [0.5, 0.29, 0.2],
     [0.42, 0.225, 0.145],
@@ -49,10 +56,10 @@ const FIJN = 13, // zo dichtbij alle details
     [0.016, 0.014, 0.013],
     [0.13, 0.062, 0.028],
   ],
-  KLEUREN = [...JAS, ...BROEK, ...HAAR, ...HUID, ...VACHT];
+  KLEUREN = [...JAS, ...BROEK, ...HAAR, ...VERF, ...HUID, ...VACHT];
 /** kleuren om uit te kiezen, en waar elke soort begint in de lijst; ook voor jezelf.js */
-export const KLEDING = { jas: JAS, broek: BROEK, haar: HAAR, huid: HUID },
-  VAN = { jas: 0, broek: 10, haar: 15, huid: 20, vacht: 25 };
+export const KLEDING = { jas: JAS, broek: BROEK, haar: [...HAAR, ...VERF], huid: HUID },
+  VAN = { jas: 0, broek: 10, haar: 15, huid: 24, vacht: 29 };
 
 const nr = (s) => stofNr(s);
 const vert =
@@ -151,7 +158,7 @@ export class Wandelbeeld {
         ? honden
         : n === 'poot'
           ? honden * 4
-          : /romp|hoofd|tas/.test(n)
+          : /romp|hoofd|tas|bril|rugzak/.test(n)
             ? mensen
             : mensen * 2;
       if (veel) this.delen[n] = this.netten(model.delen[n]).map((g) => this.stel(g, veel));
@@ -236,7 +243,7 @@ export class Wandelbeeld {
   /** iemand die loopt of stilstaat; geeft de plek van zijn rechterhand */
   mens(p, lod, hond, tijd) {
     const { model: m, R } = this,
-      { k, romp, hoofd, maat } = p.kleren,
+      { k, romp, hoofd, maat, bril, rug, schoen } = p.kleren,
       gaat = klem(p.v / 0.9, 0, 1),
       ren = klem((p.v - 2.6) / 2, 0, 1), // alleen jij rent, zie jezelf.js
       f = (p.loop * PAS) / maat,
@@ -275,13 +282,16 @@ export class Wandelbeeld {
       -wieg * 1.3,
     );
     this.bijD('romp' + romp, lod, bak, k);
+    if (rug) this.bijD('rugzak', lod, bak, k);
     gewricht(lid, bak, [0, 0, m.nek], 0.05 + 0.012 * adem + 0.1 * ren, p.om - Math.sin(f) * 0.07 * gaat, 0);
     this.bijD('hoofd' + hoofd, lod, lid, k);
+    if (bril) this.bijD('bril', lod, lid, k);
     for (const { s, a, b } of been) {
       gewricht(lid, wortel, [0, m.heup[1] * s, m.heup[2]], a, 0, -s * 0.02);
       this.bijD('dij', lod, lid, k);
       gewricht(eind, lid, [0, 0, -m.dij], b, 0, 0);
       this.bijD('scheen', lod, eind, k);
+      if (schoen) this.bijD('schoen', lod, eind, k);
     }
     for (const s of [1, -1]) {
       const vast = s < 0 && (hond || p.tas),
@@ -383,7 +393,7 @@ export class Wandelbeeld {
         if (d > VER * f || (vlak > 4 && dx * kx + dz * kz < vlak * omlaag)) return;
         const lod = d < FIJN * f ? 0 : d < MIDDEN * f ? 1 : 2;
         this.mens(p, lod, i === 0 && g.hond, tijd);
-        if (p.zit) return;
+        if (p.zit || p.zonder) return;
         schaduw.push({ x: p.x, z: p.z, kijk: p.kijk, v: 0, maat: [0.34, 0.5, 1.72], fiets: false });
         if (i || !g.hond) return;
         this.dier(g.hond, lod);

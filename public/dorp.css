@@ -565,3 +565,235 @@
 body:has(#boven.open) #draai {
   display: none;
 }
+
+/* ---- beleggen, het tweede tabblad van Munda ---- */
+#munda .tabs,
+#beurs .spans {
+  display: flex;
+  gap: 6px;
+}
+#munda .tabs button,
+#beurs .spans button,
+#beurs .aantal button {
+  flex: 1;
+  min-height: 44px;
+  padding: 3px 12px 0;
+  border-radius: 7px;
+  background: #e0e6e9;
+  font-weight: 650;
+}
+#beurs .aantal button {
+  flex: 0 1 auto;
+  min-width: 44px;
+  padding: 3px 9px 0;
+}
+#munda .tabs button[aria-pressed='true'],
+#beurs .spans button[aria-pressed='true'] {
+  color: var(--wit);
+  background: var(--bord);
+}
+#beurs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+#beurs .cijfers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px 14px;
+}
+#beurs .cijfers dt,
+#beurs .cijfers .klein,
+#beurs small,
+#beurs .sleutel {
+  color: var(--grijs);
+  font-size: 14px;
+}
+#beurs .cijfers dd {
+  margin: 0;
+  font-weight: 700;
+}
+#beurs .cijfers .klein {
+  font-weight: 450;
+}
+#beurs .koersen {
+  display: grid;
+}
+#beurs .koers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 92px;
+  gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  padding: 7px 6px 5px;
+  border-bottom: 1px solid var(--lijn);
+  text-align: left;
+}
+#beurs .koers:hover {
+  background: var(--plaat);
+}
+#beurs .koers > span {
+  display: grid;
+}
+#beurs .koers .geld {
+  justify-items: end;
+}
+#beurs .koers svg {
+  width: 84px;
+  height: 30px;
+}
+#beurs path {
+  fill: none;
+  stroke: var(--bord);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#beurs .koers path {
+  stroke-width: 1.5;
+}
+#beurs .verschil {
+  font-size: 14.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#beurs .verschil i {
+  margin-right: 4px;
+  font-size: 11px;
+  font-style: normal;
+}
+#beurs .op {
+  color: #15583b;
+}
+#beurs .neer {
+  color: var(--rood);
+}
+#beurs .gelijk {
+  color: var(--grijs);
+}
+#beurs .koerskop {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+#beurs .koerskop b {
+  font-size: 28px;
+}
+#beurs .grafiek {
+  position: relative;
+}
+#beurs .grafiek svg {
+  display: block;
+  max-width: 100%;
+  touch-action: pan-y;
+}
+#beurs .grafiek text {
+  fill: var(--grijs);
+  font-size: 12.5px;
+}
+#beurs .rooster {
+  stroke: var(--lijn);
+}
+#beurs .wijs line {
+  stroke: var(--grijs);
+}
+#beurs circle {
+  fill: var(--bord);
+  stroke: var(--wit);
+  stroke-width: 2;
+}
+#beurs circle.uitkering {
+  fill: var(--wit);
+  stroke: var(--bord);
+}
+#beurs .sleutel i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border: 2px solid var(--bord);
+  border-radius: 50%;
+}
+#beurs .koerstip {
+  position: absolute;
+  top: 0;
+  display: grid;
+  padding: 7px 10px 4px;
+  border: 1px solid var(--lijn);
+  border-radius: 7px;
+  background: var(--wit);
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#beurs .koerstip[hidden] {
+  display: none;
+}
+#beurs .koerstip b {
+  font-size: 16px;
+}
+#beurs .handel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#beurs .aantal {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#beurs .aantal input {
+  width: 56px;
+  min-height: 44px;
+  border: 1px solid var(--lijn);
+  border-radius: 7px;
+  font-size: 17px;
+  font-weight: 650;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#beurs .koop,
+#beurs .verkoop {
+  min-height: 48px;
+  padding: 3px 10px 0;
+  border-radius: 8px;
+  color: var(--wit);
+  background: var(--bord);
+  font-weight: 650;
+}
+#beurs .verkoop {
+  color: var(--inkt);
+  background: #e0e6e9;
+}
+#beurs .handel button:disabled {
+  color: var(--grijs);
+  background: #e0e6e9;
+  opacity: 0.65;
+  cursor: default;
+}
+#beurs .tabel {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+#beurs table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+#beurs th,
+#beurs td {
+  padding: 6px 6px 4px 0;
+  border-bottom: 1px solid var(--lijn);
+  text-align: left;
+}
+#beurs th:last-child,
+#beurs td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#beurs .let {
+  color: var(--rood);
+  font-weight: 650;
+}
