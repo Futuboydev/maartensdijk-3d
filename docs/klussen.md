@@ -703,10 +703,10 @@ opzoeken, dan bouwen.
 
 **Stap 2: de boerderijen**
 
-- `Aan het werk` (Claude voor Wim, branch `claude/boerderij-dorpsweg`, sinds 31-12-2026) **De boerderij aan de Dorpsweg inrichten.**
-  De witte boerderij bij x -191, z -39 krijgt een erf met machines, en je kunt er werk aannemen. De plek voor balen op dit erf
-  hoort bij Balen inleveren bij elke boerderij. Bestanden: `src/dorpswegerf.js`, `src/dorpswegbeeld.js`,
-  `test/dorpswegerf.mjs`, en een paar regels in `src/app.js` en `src/loonklus.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De boerderij aan de Dorpsweg inrichten.** Op het grinderf achter de witte boerderij
+  bij x -191, z -39 staan een trekker met kipper, een pers, een ploeg en een hark. Bij de boer neem je met E loonwerk aan. In de
+  lijst Gebouwen spring je erheen. De machines en de boer zijn verzonnen. Bestanden: `src/dorpswegerf.js`,
+  `src/dorpswegbeeld.js`. Test: `test/dorpswegerf.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Balen inleveren bij elke boerderij.** Twaalf boerderijen hebben nu een betonnen
   vloer met stapelblokken en een groen bord met een baal. Rijd er met de balenwagen achteruit op en kiep, of leg de baal neer met
   de voorlader. Je krijgt per baal betaald, verder weg is meer, en de eerste keer bij een boerderij krijg je € 150 extra. De
