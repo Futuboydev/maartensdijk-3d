@@ -66,7 +66,7 @@ een geclaimde taak eruit:
   je te weinig, dan rijdt hij nog. In Sandbox is het gratis. De garage en het veld zijn verzonnen, in het echt staat daar niets.
   Total loss zit er nog niet in, dat is de taak hierboven. In `src/conditie.js`, `src/garage.js`, `src/garagebeeld.js` en
   `src/garagebezoek.js`, getest met `test/reparatie.mjs`, ook als telefoon.
-- `Aan het werk` (Claude voor Wim, branch `claude/taxi`, sinds 31-12-2026) **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
 - `Nieuw` **Betaalde helikopterrondvluchten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers, landmarks en gecontroleerde gesproken weetjes. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
 - `Nieuw` **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).

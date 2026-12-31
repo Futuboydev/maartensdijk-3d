@@ -9,8 +9,8 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
 
 /** voertuigen die van jou zijn, met hun eigen conditie; de rest is van een ander en staat de volgende keer weer heel klaar */
 export const HOUDT = ['auto', 'motorfiets', 'trekker', 'heli', 'f35', 'chinook'];
-/** wat voor voertuig is dit? De auto en de motorfiets delen een toestel, zie wegmodellen.js */
-export const welk = (v) => (v.soort === 'auto' ? v.variant || 'auto' : v.soort);
+/** wat voor voertuig is dit? De auto en de motorfiets delen een toestel, zie wegmodellen.js; de taxi is je eigen auto */
+export const welk = (v) => (v.soort === 'auto' ? (v.variant || 'auto').replace('taxi', 'auto') : v.soort);
 /** hele euro's in stappen van vijf; naam komt uit welk() */
 export const reparatie = (naam, schade) =>
   schade < 0.005 ? 0 : Math.max(5, Math.round((schade * (VOERTUIGEN[naam]?.prijs || 200) * DEEL) / 5) * 5);

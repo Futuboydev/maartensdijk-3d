@@ -495,6 +495,110 @@ def stuurknoppen(M):
     M.bij("stuur", *buis(np.stack([a * 0, np.cos(a) * 0.180, np.sin(a) * 0.172 - 0.004], 1), 0.0170, 12), "remklauw")
 
 
+def rijwerk(M):
+    """stuur, wiel en remklauw, met hun schaduw; de taxi heeft dezelfde"""
+    m = np.maximum
+    # ---- stuur, om zijn eigen as: naafpunt in de oorsprong, as langs x ----
+    a = np.linspace(0, 2 * np.pi, 65)[:-1]
+    ring = np.stack([0 * a, np.cos(a) * 0.180, np.sin(a) * 0.172 + 0.004 * np.cos(2 * a)], 1)
+    ring[:, 2] = np.maximum(ring[:, 2], -0.152)
+    for _ in range(6):
+        ring = (np.roll(ring, 1, 0) + 2 * ring + np.roll(ring, -1, 0)) / 4
+    v, f, n = buis(np.vstack([ring, ring[:1]]), 0.0162, 12, False)
+    M.bij("stuur", v, f, n, "leer")
+    R5 = Rooster((-0.06, 0, -0.19), (0.05, 0.19, 0.19), 0.005)
+    naaf = smin(
+        cilinder(R5, "x", (0.012, 0, 0), 0.062, 0.020, 0.012),
+        np.minimum(
+            staaf(R5, (0.010, 0.04, 0.008), (0.004, 0.176, 0.020), 0.013),
+            staaf(R5, (0.010, 0.03, -0.03), (0.004, 0.055, -0.155), 0.012),
+        ),
+        0.02,
+    )
+    naaf = smax(naaf, np.abs(R5.x - 0.012) - 0.016, 0.006)
+    v, f = heel(*huid(R5, naaf, 900))
+    n = norm(R5, naaf, v)
+    M.bij("stuur", v, f, n, "metaal", "kunststof", vlak=np.hypot(v[:, 1], v[:, 2]) - 0.056)
+    stuurknoppen(M)
+
+    # ---- wiel, buitenkant naar +y; as in de oorsprong ----
+    P = bspline(
+        [
+            (0.246, -0.112),
+            (0.278, -0.126),
+            (0.316, -0.129),
+            (0.341, -0.116),
+            (WR + 0.001, -0.080),
+            (WR + 0.0015, 0.0),
+            (WR + 0.001, 0.080),
+            (0.341, 0.116),
+            (0.316, 0.129),
+            (0.278, 0.126),
+            (0.246, 0.112),
+        ],
+        3,
+        False,
+    )
+    v, f, n = draai(P, 56)
+    M.bij("wiel", v, f, n, "band")
+    # velg in twee stukken, zodat de overgang van zwart naar zilver een strakke cirkel is
+    for P, mat in (
+        ([(0.218, -0.11), (0.222, 0.03), (0.232, 0.085), (0.240, 0.103)], "pianolak"),
+        ([(0.240, 0.103), (0.249, 0.113), (0.259, 0.117), (0.264, 0.106)], "velg"),
+    ):
+        M.bij("wiel", *draai(P[::-1], 56), mat)
+    Rw = Rooster((-0.25, 0.0, -0.25), (0.25, 0.13, 0.25), 0.0045)
+    q = np.sqrt(Rw.x**2 + Rw.z**2) / 1.1
+    hoek = np.arctan2(Rw.z, Rw.x)
+    st = 2 * np.pi / 5
+    hk = (hoek + st / 2) % st - st / 2
+    sp = 1e3 * np.ones(Rw.n, np.float32)
+    t = np.clip((q - 0.04) / 0.18, 0, 1)
+    mid = 0.062 + 0.036 * t**1.6  # hol naar het midden
+    for sgn in (1, -1):
+        d = np.abs(q * np.sin(hk - sgn * (0.115 + 0.085 * t))) - (0.0135 - 0.0035 * t)
+        sp = np.minimum(sp, d)
+    sp = smax(smax(sp, np.abs(Rw.y - mid + 0.012) - 0.016, 0.006), q - 0.216, 0.004)
+    naaf = cilinder(Rw, "y", (0, 0.058, 0), 0.062, 0.020, 0.008)
+    sp = smin(sp, naaf, 0.016)
+    for i in range(5):
+        b = i * st
+        sp = smax(sp, -cilinder(Rw, "y", (0.042 * np.cos(b), 0.085, 0.042 * np.sin(b)), 0.0085, 0.020), 0.003)
+    sp = np.ascontiguousarray(sp.astype(np.float32))
+    v, f = huid(Rw, sp, 2000)
+    n = Rw.normaal(gaussian_filter(sp, 0.6), v)
+    M.bij("wiel", v, f, n, np.where(n[:, 1] > 0.80, MAT["velg"], MAT["pianolak"]))
+    v, f, n = draai([(0.0, 0.082), (0.022, 0.081), (0.027, 0.076), (0.027, 0.06)][::-1], 18)
+    M.bij("wiel", v, f, n, "pianolak")
+    v, f, n = draai([(0.060, -0.020), (0.192, -0.020), (0.192, 0.006), (0.060, 0.006)][::-1], 36)
+    M.bij("wiel", v, f, n, "schijf")
+    # remklauw draait niet mee
+    Rk = Rooster((-0.24, 0.0, -0.14), (0.0, 0.16, 0.18), 0.007)
+    q = np.sqrt(Rk.x**2 + Rk.z**2)
+    kl = smax(
+        smax(np.abs(q - 0.168) - 0.036, np.abs(Rk.y - 0.093) - 0.040, 0.014),
+        np.abs(np.arctan2(Rk.z, -Rk.x) - 0.15) * 0.15 - 0.070,
+        0.014,
+    )
+    kl = np.ascontiguousarray(kl.astype(np.float32))
+    v, f = huid(Rk, kl, 260)
+    M.bij("klauw", v - [0, 0.10, 0], f, Rk.normaal(kl, v), "remklauw")
+
+    Rv = Rooster((-0.36, 0.0, -0.36), (0.36, 0.26, 0.36), 0.008)
+    q = np.sqrt(Rv.x**2 + Rv.z**2)
+    wv = np.minimum(m(m(q - WR, 0.246 - q), np.abs(Rv.y - 0.13) - 0.118), m(q - 0.192, np.abs(Rv.y - 0.123) - 0.013))
+    sp2 = np.stack([np.broadcast_to(c_, Rv.n).ravel() for c_ in (Rv.x, Rv.y - 0.13, Rv.z)], 1)
+    k_ = (sp2[:, 1] > 0.002) & (sp2[:, 1] < 0.125) & (np.hypot(sp2[:, 0], sp2[:, 2]) < 0.247)
+    b_ = np.full(len(sp2), 1e3, np.float32)
+    b_[k_] = Rw.lees(sp, sp2[k_])
+    wv = np.ascontiguousarray(np.minimum(wv, b_.reshape(Rv.n)).astype(np.float32))
+    for w in M.delen["wiel"]:
+        w["ao"] = zicht(Rv, wv, w["V"] + [0, 0.13, 0], w["N"], 80, 0.5) * 0.85 + 0.1
+    M.delen["klauw"][0]["ao"] = np.full(len(v), 0.6)
+    for w in M.delen["stuur"]:
+        w["ao"] = np.full(len(w["V"]), 0.42)
+
+
 def bouw(h=0.009, hb=0.012):
     t0 = time.time()
     M = Model()
@@ -844,91 +948,7 @@ def bouw(h=0.009, hb=0.012):
     cabine(M, R2, f_, kast)
     print("interieur", round(time.time() - t0, 1))
 
-    # ---- stuur, om zijn eigen as: naafpunt in de oorsprong, as langs x ----
-    a = np.linspace(0, 2 * np.pi, 65)[:-1]
-    ring = np.stack([0 * a, np.cos(a) * 0.180, np.sin(a) * 0.172 + 0.004 * np.cos(2 * a)], 1)
-    ring[:, 2] = np.maximum(ring[:, 2], -0.152)
-    for _ in range(6):
-        ring = (np.roll(ring, 1, 0) + 2 * ring + np.roll(ring, -1, 0)) / 4
-    v, f, n = buis(np.vstack([ring, ring[:1]]), 0.0162, 12, False)
-    M.bij("stuur", v, f, n, "leer")
-    R5 = Rooster((-0.06, 0, -0.19), (0.05, 0.19, 0.19), 0.005)
-    naaf = smin(
-        cilinder(R5, "x", (0.012, 0, 0), 0.062, 0.020, 0.012),
-        np.minimum(
-            staaf(R5, (0.010, 0.04, 0.008), (0.004, 0.176, 0.020), 0.013),
-            staaf(R5, (0.010, 0.03, -0.03), (0.004, 0.055, -0.155), 0.012),
-        ),
-        0.02,
-    )
-    naaf = smax(naaf, np.abs(R5.x - 0.012) - 0.016, 0.006)
-    v, f = heel(*huid(R5, naaf, 900))
-    n = norm(R5, naaf, v)
-    M.bij("stuur", v, f, n, "metaal", "kunststof", vlak=np.hypot(v[:, 1], v[:, 2]) - 0.056)
-    stuurknoppen(M)
-
-    # ---- wiel, buitenkant naar +y; as in de oorsprong ----
-    P = bspline(
-        [
-            (0.246, -0.112),
-            (0.278, -0.126),
-            (0.316, -0.129),
-            (0.341, -0.116),
-            (WR + 0.001, -0.080),
-            (WR + 0.0015, 0.0),
-            (WR + 0.001, 0.080),
-            (0.341, 0.116),
-            (0.316, 0.129),
-            (0.278, 0.126),
-            (0.246, 0.112),
-        ],
-        3,
-        False,
-    )
-    v, f, n = draai(P, 56)
-    M.bij("wiel", v, f, n, "band")
-    # velg in twee stukken, zodat de overgang van zwart naar zilver een strakke cirkel is
-    for P, mat in (
-        ([(0.218, -0.11), (0.222, 0.03), (0.232, 0.085), (0.240, 0.103)], "pianolak"),
-        ([(0.240, 0.103), (0.249, 0.113), (0.259, 0.117), (0.264, 0.106)], "velg"),
-    ):
-        M.bij("wiel", *draai(P[::-1], 56), mat)
-    Rw = Rooster((-0.25, 0.0, -0.25), (0.25, 0.13, 0.25), 0.0045)
-    q = np.sqrt(Rw.x**2 + Rw.z**2) / 1.1
-    hoek = np.arctan2(Rw.z, Rw.x)
-    st = 2 * np.pi / 5
-    hk = (hoek + st / 2) % st - st / 2
-    sp = 1e3 * np.ones(Rw.n, np.float32)
-    t = np.clip((q - 0.04) / 0.18, 0, 1)
-    mid = 0.062 + 0.036 * t**1.6  # hol naar het midden
-    for sgn in (1, -1):
-        d = np.abs(q * np.sin(hk - sgn * (0.115 + 0.085 * t))) - (0.0135 - 0.0035 * t)
-        sp = np.minimum(sp, d)
-    sp = smax(smax(sp, np.abs(Rw.y - mid + 0.012) - 0.016, 0.006), q - 0.216, 0.004)
-    naaf = cilinder(Rw, "y", (0, 0.058, 0), 0.062, 0.020, 0.008)
-    sp = smin(sp, naaf, 0.016)
-    for i in range(5):
-        b = i * st
-        sp = smax(sp, -cilinder(Rw, "y", (0.042 * np.cos(b), 0.085, 0.042 * np.sin(b)), 0.0085, 0.020), 0.003)
-    sp = np.ascontiguousarray(sp.astype(np.float32))
-    v, f = huid(Rw, sp, 2000)
-    n = Rw.normaal(gaussian_filter(sp, 0.6), v)
-    M.bij("wiel", v, f, n, np.where(n[:, 1] > 0.80, MAT["velg"], MAT["pianolak"]))
-    v, f, n = draai([(0.0, 0.082), (0.022, 0.081), (0.027, 0.076), (0.027, 0.06)][::-1], 18)
-    M.bij("wiel", v, f, n, "pianolak")
-    v, f, n = draai([(0.060, -0.020), (0.192, -0.020), (0.192, 0.006), (0.060, 0.006)][::-1], 36)
-    M.bij("wiel", v, f, n, "schijf")
-    # remklauw draait niet mee
-    Rk = Rooster((-0.24, 0.0, -0.14), (0.0, 0.16, 0.18), 0.007)
-    q = np.sqrt(Rk.x**2 + Rk.z**2)
-    kl = smax(
-        smax(np.abs(q - 0.168) - 0.036, np.abs(Rk.y - 0.093) - 0.040, 0.014),
-        np.abs(np.arctan2(Rk.z, -Rk.x) - 0.15) * 0.15 - 0.070,
-        0.014,
-    )
-    kl = np.ascontiguousarray(kl.astype(np.float32))
-    v, f = huid(Rk, kl, 260)
-    M.bij("klauw", v - [0, 0.10, 0], f, Rk.normaal(kl, v), "remklauw")
+    rijwerk(M)
 
     # ---- contactschaduw: alles samen in een veld ----
     alles = np.minimum(g, m(np.interp(0, [0, 1], [1e3, 0]), 1e3))
@@ -952,19 +972,6 @@ def bouw(h=0.009, hb=0.012):
                 & (w["V"][:, 2] > 0.19)
             )
             w["ao"] = np.where(q & (d != "glas"), 0.10 + 0.90 * a, a)
-    Rv = Rooster((-0.36, 0.0, -0.36), (0.36, 0.26, 0.36), 0.008)
-    q = np.sqrt(Rv.x**2 + Rv.z**2)
-    wv = np.minimum(m(m(q - WR, 0.246 - q), np.abs(Rv.y - 0.13) - 0.118), m(q - 0.192, np.abs(Rv.y - 0.123) - 0.013))
-    sp2 = np.stack([np.broadcast_to(c_, Rv.n).ravel() for c_ in (Rv.x, Rv.y - 0.13, Rv.z)], 1)
-    k_ = (sp2[:, 1] > 0.002) & (sp2[:, 1] < 0.125) & (np.hypot(sp2[:, 0], sp2[:, 2]) < 0.247)
-    b_ = np.full(len(sp2), 1e3, np.float32)
-    b_[k_] = Rw.lees(sp, sp2[k_])
-    wv = np.ascontiguousarray(np.minimum(wv, b_.reshape(Rv.n)).astype(np.float32))
-    for w in M.delen["wiel"]:
-        w["ao"] = zicht(Rv, wv, w["V"] + [0, 0.13, 0], w["N"], 80, 0.5) * 0.85 + 0.1
-    M.delen["klauw"][0]["ao"] = np.full(len(v), 0.6)
-    for w in M.delen["stuur"]:
-        w["ao"] = np.full(len(w["V"]), 0.42)
     print("schaduw", round(time.time() - t0, 1))
     return M, R, buiten
 
