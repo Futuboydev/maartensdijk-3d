@@ -32,7 +32,7 @@ import {
 import { mensFrag, mensVert } from './raadhuisbeeld.js';
 import { Mensen } from './raadhuismens.js';
 import { t } from './taal.js';
-import { BUITEN, f, klem, toeval, uv, vert, winkellicht, Winkelbeeld, zacht } from './winkelbeeld.js';
+import { BUITEN, f, klem, plaats, toeval, uv, vert, winkellicht, Winkelbeeld, zacht } from './winkelbeeld.js';
 
 const PLUKKEN = 110,
   VERF = [
@@ -248,8 +248,8 @@ export class Kapperbeeld extends Winkelbeeld {
     this.stoel = los(stoel());
     const tweede = los(stoel()),
       bij = los(wasstoel());
-    zet(tweede.matrix, [STOEL2[0], 0, STOEL2[1]], 0.7);
-    zet(bij.matrix, [WAS[0], 0, WAS[1]], -Math.PI / 2);
+    plaats(tweede.matrix, [STOEL2[0], 0, STOEL2[1]], 0.7);
+    plaats(bij.matrix, [WAS[0], 0, WAS[1]], -Math.PI / 2);
     this.stoel.visible = tweede.visible = bij.visible = true;
     this.mantel = los(mantel());
     this.straal = los(straal());
@@ -455,7 +455,7 @@ export class Kapperbeeld extends Winkelbeeld {
       k = W.klant;
     // de stoel draait mee met wie erin zit, en staat anders naar het pad toe
     const zit = k?.plek === 'stoel' && k.zit > 0;
-    zet(this.stoel.matrix, [STOEL[0], 0, STOEL[1]], zit ? k.h : Math.PI / 2);
+    plaats(this.stoel.matrix, [STOEL[0], 0, STOEL[1]], zit ? k.h : Math.PI / 2);
     this.haar.visible = !!k;
     this.mantel.visible = !!k?.mantel;
     this.straal.visible = !!k?.wast;
@@ -580,7 +580,8 @@ export class Kapperbeeld extends Winkelbeeld {
     }
     const w = this.veeg || 0;
     this.bezem.visible = w > 0;
-    if (w) zet(this.bezem.matrix, [4.7 + 0.2 * w, 0, -1.25 + 0.13 * Math.sin(w * 19)], -0.75 + 0.2 * Math.sin(w * 19));
+    if (w)
+      plaats(this.bezem.matrix, [4.7 + 0.2 * w, 0, -1.25 + 0.13 * Math.sin(w * 19)], -0.75 + 0.2 * Math.sin(w * 19));
     L.forEach((o, i) => {
       if (o.p[1] > 0.006) {
         o.v[1] = Math.max(-1.1, o.v[1] - 5 * dt);
@@ -619,15 +620,15 @@ export class Kapperbeeld extends Winkelbeeld {
       hand = op(0.5 + 0.14 * naar, 0.17 - 0.07 * naar, 1.33 + 0.004 * Math.sin(tt * 2) - 0.04 * naar);
     this.schaar.forEach((q, i) => {
       q.visible = knipt;
-      zet(q.matrix, hand, h - 0.25 + (i ? 1 : -1) * (0.03 + 0.26 * hap), i ? Math.PI : 0, 0.22);
+      plaats(q.matrix, hand, h - 0.25 + (i ? 1 : -1) * (0.03 + 0.26 * hap), i ? Math.PI : 0, 0.22);
     });
     this.kam.visible = knipt;
-    zet(this.kam.matrix, op(0.52 + 0.1 * naar, -0.19 + 0.05 * naar, 1.34), h + 0.5, 0, 0.15);
+    plaats(this.kam.matrix, op(0.52 + 0.1 * naar, -0.19 + 0.05 * naar, 1.34), h + 0.5, 0, 0.15);
     this.foehn.visible = blaast;
-    zet(this.foehn.matrix, op(0.5, 0.2 + (k?.fohnt ? 0.09 * Math.sin(tt * 3.2) : 0), 1.34), h - 0.35, 0, 0.06);
+    plaats(this.foehn.matrix, op(0.5, 0.2 + (k?.fohnt ? 0.09 * Math.sin(tt * 3.2) : 0), 1.34), h - 0.35, 0, 0.06);
     this.verf.forEach((q, i) => {
       q.visible = W.hand === i;
-      zet(q.matrix, op(0.5, 0.12, 1.24 + 0.004 * Math.sin(tt * 2)), h);
+      plaats(q.matrix, op(0.5, 0.12, 1.24 + 0.004 * Math.sin(tt * 2)), h);
     });
     const { jij } = this,
       vaart = Math.hypot(S.vx || 0, S.vz || 0);
@@ -648,10 +649,6 @@ export class Kapperbeeld extends Winkelbeeld {
     });
     jij.klaar();
   }
-}
-/** matrix op een plek p, gedraaid naar h (0 = verder de zaak in), gerold om de lengteas en met de punt omhoog */
-function zet(m, p, h, rol = 0, op = 0) {
-  m.compose(P.set(...p), Q.setFromEuler(E.set(rol, -h, op, 'YZX')), SC.set(1, 1, 1));
 }
 const P = new T.Vector3(),
   Q = new T.Quaternion(),
