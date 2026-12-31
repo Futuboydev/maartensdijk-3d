@@ -61,7 +61,7 @@ const r = welke
           }
         // twaalf minuten treinen
         const dt = 1 / 20,
-          W = S.overwegen.find((w) => Math.abs(w.m.x - 1242) < 10);
+          W = S.overwegen.find((w) => Math.abs(w.m.x + 1371) < 10);
         Object.assign(u, { langs: 0, open: 0, stop: [], mis: [], in: 0, uit: 0, dicht: 0, deur: [] });
         S.opFluit = () => (u.fluit = (u.fluit || 0) + 1);
         const was = [false, false],
@@ -164,7 +164,7 @@ if (beelden)
   }
 if (r) {
   assert.deepEqual([r.aan, r.oud], [true, true]);
-  assert.equal(r.wegen.length, 3, 'Er hoort een overweg in drie wegen');
+  assert.equal(r.wegen.length, 1, 'Alleen de Groenekanseweg heeft een overweg');
   assert.ok(r.breed.every((q) => q > 9 && q < 14) && r.lang > 130, 'Het perron heeft een rare maat');
   assert.ok(
     r.hoogte[0] === 1.09 && r.hoogte[1] > 0.4 && r.hoogte[1] < 0.7 && r.hoogte[2] < 0.1,
@@ -174,7 +174,7 @@ if (r) {
   assert.equal(r.vast, 0, 'Op het perron staat iets in de weg');
   assert.equal(r.boom, 0, 'Er staat iets op het spoor');
   assert.ok(
-    r.langs >= 6 && r.stop.some((q) => q[0] === 0) && r.stop.some((q) => q[0] === 1),
+    r.langs >= 4 && r.stop.some((q) => q[0] === 0) && r.stop.some((q) => q[0] === 1),
     'Er stoppen te weinig treinen',
   );
   assert.ok(r.stop.every((q) => q[1] === 4) && r.mis.every((q) => q < 0.1), 'De trein stopt op de verkeerde plek');

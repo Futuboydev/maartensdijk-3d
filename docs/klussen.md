@@ -157,9 +157,7 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
-- `Aan het werk` (Claude voor Wim, branch `claude/tunnels`, sinds 31-12-2026) **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
-  een tunnel onder het station. Het land in het spel is vlak, dus daar zijn nu overwegen met slagbomen en een helling naar het perron.
-  Een echte tunnel vraagt een gat in de grond van `src/omgeving.js` en diepte in `ophoging()`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Tunnels onder het spoor in Bilthoven.** De Leyenseweg en de Soestdijkseweg Noord gaan nu echt onder het spoor door, en bij het station ligt de tunnel voor fietsers en voetgangers. Diepte, breedte, helling en bruggen zijn gemeten in de open hoogtekaart van Nederland. Langs de Leyenseweg ligt het fietspad hoger dan de rijbaan, zoals in het echt. Hekken, lampen en kleuren zijn verzonnen, en de trap naar het perron ontbreekt. De Groenekanseweg houdt zijn slagbomen. Bestanden: `bouw/tunnels.py`, `src/tunnels.js`, `src/tunnelbeeld.js`. Test: `test/tunnel.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Gemeente De Bilt: heggen, auto's en sloten.** In Hollandsche Rading staan 876 heggen op de plek waar de
   luchtfoto ze laat zien. Bij de huizen in Westbroek, Groenekan en Hollandsche Rading staan auto's op de oprit, en in Bilthoven en De Bilt
   langs de straat; welke auto waar staat is verzonnen. De smalle sloten rond Maartensdijk zijn aan elke kant een halve meter breder. Van

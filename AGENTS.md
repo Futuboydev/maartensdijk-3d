@@ -338,6 +338,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `reizigers.js`                   | De andere reizigers in het rijtuig                                                                                                      |
 | `reisbezoek.js`                  | Meerijden als reiziger: instappen, van kant wisselen, overstappen en uitstappen                                                         |
 | `spoorlijn.js`                   | De spoorlijn over Bilthoven: doet hetzelfde als `trein.js`, met eigen wegen en een eigen station                                        |
+| `tunnels.js`                     | De drie tunnels onder het spoor in Bilthoven, alleen rekenen: hoe diep, waar een muur staat en waar een brug ligt                       |
+| `tunnelbeeld.js`                 | Die tunnels in beeld: weg, keermuren, brugdekken, hekken en lampen; de opening in de grond maakt `omgeving.js`                          |
 | `erven.js`                       | Auto's bij de huizen van de andere dorpen en de heggen van Hollandsche Rading, neergezet als je in de buurt komt                        |
 | `eilandperron.js`                | Station Bilthoven: een perron tussen de sporen, met dak                                                                                 |
 | `spoorpalen.js`                  | Stalen palen en draden van de bovenleiding over Bilthoven                                                                               |
@@ -428,6 +430,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `radingheg.py`                       | Heggen van Hollandsche Rading van de luchtfoto, voor `erven.py`                                                            |
 | `grondkaart.py`                      | Leest terug wat er op de grond ligt uit de gebouwde bestanden                                                              |
 | `spoorlijn.py`                       | De spoorlijn over Bilthoven van ProRail, en het land daar vrij maken: na `bilt.py`                                         |
+| `tunnels.py`                         | De tunnels in Bilthoven, opgemeten uit de hoogtekaart van Nederland: na `spoorlijn.py`                                     |
 | `bilt.py`, `winkelstraat.py`         | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt                                 |
 | `kernen.py`                          | Bouwt de drie andere dorpen: `huizen`, `land` en `plaats`, naar `public/data/kern`; zie onder                              |
 | `kernbron.py`, `kernfoto.py`         | De open data en de luchtfoto van die dorpen; wat bij welk dorp hoort                                                       |
@@ -646,6 +649,8 @@ Een huis aanpassen gaat zo:
 - `node test/erven.mjs` kijkt of de auto's bij de huizen van de andere dorpen goed staan en de heggen van Hollandsche Rading er zijn. Met
   `beeld` erachter komen er beelden in `werk/erven_*.jpg`.
 - `node test/spoorlijn.mjs` kijkt naar de lijn over Bilthoven: het perron, de treinen, de slagbomen en of er niets op het spoor staat.
+- `node test/tunnel.mjs` rekent de tunnels in Bilthoven na, loopt en rijdt er in het spel doorheen en laat een trein over je heen gaan. Met
+  `beeld` erachter komen er beelden in `werk/tunnel_*.jpg`.
   Met `beeld` erachter komen er beelden in `werk/lijn_*.jpg`.
 - `node test/halte.mjs` kijkt of de stoptrein op zijn plek stopt en of de reizigers in- en uitstappen. Met `beeld` erachter komen er
   beelden in `werk/halte_*.jpg`.

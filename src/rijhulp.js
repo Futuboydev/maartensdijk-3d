@@ -80,7 +80,7 @@ export class Rijhulp {
       draai = klem(Math.tan(hoek) / wat.basis, -most, most),
       vlug = (1.5 / Math.max(v.v, 3)) * STAP, // het stuur is er niet meteen
       [hb, hl] = wat.voet;
-    let { x, z, kijk } = v,
+    let { x, z, kijk, h } = v,
       naast = 0,
       beurt = 0,
       nu = Math.tan(v.stuur) / wat.basis;
@@ -91,8 +91,10 @@ export class Rijhulp {
         c = Math.cos(kijk);
       x -= s * STAP;
       z -= c * STAP;
+      // de weg kan daar hoger of lager liggen, zoals op de helling naar een tunnel
+      h = M.ophoging?.(x, z, h) ?? h;
       const breed = hb + ruim * Math.min(1, 0.4 + d * 0.06),
-        raak = (l, o) => M.vast(x - s * l + c * o, z - c * l - s * o, v.h),
+        raak = (l, o) => M.vast(x - s * l + c * o, z - c * l - s * o, h),
         n = Math.ceil((2 * breed) / 0.25);
       // een paaltje is maar een vakje breed, dus de hele voorkant telt
       for (let k = 0; k <= n; k++) if (raak(hl, -breed + (2 * breed * k) / n)) return { vrij: d - STAP, naast };
@@ -102,7 +104,7 @@ export class Rijhulp {
         const X = x - s * hl + c * o,
           Z = z - c * hl - s * o;
         if (M.hinder(X, Z, v)) return { vrij: d - STAP, naast };
-        if (!weg(M.bodem(X, Z, v.h))) naast += (3 * STAP) / (1 + d * 0.06);
+        if (!weg(M.bodem(X, Z, h))) naast += (3 * STAP) / (1 + d * 0.06);
       }
     }
     return { vrij: ver, naast };
