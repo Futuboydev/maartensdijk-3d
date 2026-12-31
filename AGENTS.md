@@ -246,6 +246,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gelekipper.js`             | De grote gele silagekipper op twee assen, met een klep die omhoog zwaait; de maïsmissie gebruikt hem               |
 | `hakselaar.js`              | De maïshakselaar met alles wat eraan beweegt; maiswerk.js rijdt hem over de akker                                  |
 | `oogster.js`                | Zelf rijden met de hakselaar: rijgedrag, botsen en sturen met de achterwielen                                      |
+| `bekken.js`                 | De maïsbek en de grasbek: welke er aan de hakselaar hangt en welke op de grond staat                               |
 | `bijrijder.js`              | Het personeelslid op de trekker als jij hakselt: naast je rijden, naar de kuilplaat, lossen en terug               |
 | `dubins.js`                 | De kortste weg vooruit tussen twee plekken voor iets met een draaicirkel; zonder beeld                             |
 | `maisbeeld.js`              | De maïsakker in beeld: planten, stoppels, aarde, de kuilplaat en het haksel dat overvliegt                         |
@@ -484,6 +485,7 @@ Een huis aanpassen gaat zo:
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
+- `node test/grasbek.mjs` wisselt de bek, hakselt gras van het hooiland en laat de kipper over de brug naar de kuilplaat gaan.
 - `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
   wortel van een site zoals bij Netlify, en in een submap zoals bij GitHub Pages.
 - `node test/oogstmachines.mjs` zet de maïshakselaar en de gele kipper in het land en kijkt of alles de goede kant op beweegt.

@@ -7,6 +7,7 @@ export class Maiskipper extends GeleKipper {
     this.vol = 0;
     this.opslag = 0;
     this.volGeladen = false;
+    this.inhoud = 'mais'; // of 'gras'
     // Nummer 19 is voor bewegende dingen zonder eigen bewegingsmatrix; deel nummer 52 niet met de gewone kipper.
     this.nr = this.W.nr = this.W.U.uNr.value = 19;
   }
@@ -16,16 +17,21 @@ export class Maiskipper extends GeleKipper {
     this.vol = vol;
   }
   /** er kwam zoveel van een vracht in de bak; geeft of hij vol is */
-  krijg(deel) {
+  krijg(deel, soort = 'mais') {
     if (!deel) return;
+    if (!this.vol) this.inhoud = soort;
     this.vol = Math.min(1, this.vol + deel);
     if (this.vol > 1 - 1e-6) {
       this.vol = 1;
       this.volGeladen = true;
     }
   }
+  /** maïs en gras hebben elk hun eigen vak op de kuilplaat */
+  get vak() {
+    return this.M.kuilplaat?.boven(this.inhoud, ...this.uit(this.los, 0)) ? this.inhoud : null;
+  }
   get bijKuil() {
-    return !!this.M.kuilplaat?.boven('mais', ...this.uit(this.los, 0));
+    return !!this.vak;
   }
   waarom() {
     if (Math.abs(this.v) > 0.6) return 'stilstaan';
@@ -47,7 +53,8 @@ export class Maiskipper extends GeleKipper {
     }
     const was = this.vol;
     super.beweeg(dt);
-    this.opslag += Math.max(0, was - this.vol);
+    // wie samen speelt deelt alleen de maïskuil
+    if (this.inhoud === 'mais') this.opslag += Math.max(0, was - this.vol);
     if (!this.vol) this.volGeladen = false;
   }
   /** hier komt de losse berg van een nieuwe vracht */
@@ -56,7 +63,7 @@ export class Maiskipper extends GeleKipper {
     this.gelost = 0;
   }
   maakHoop() {
-    this.naarVak('mais');
+    this.naarVak(this.inhoud);
   }
   // Alleen het beeld wordt gedeeld. Eigen vrachten en beloningen worden hierdoor niet verhoogd.
   samenOpslag(opslag) {

@@ -84,6 +84,11 @@ import { Samenhaksel, keurHaksel } from '../src/samenhaksel.js';
   assert.ok(gelijk(), 'de akker is niet bij iedereen gelijk');
   assert.ok(gaf > 0.5 && Math.abs(S[2].vol - gaf) < 0.002, `er ging ${gaf} in de kipper en er kwam ${S[2].vol} aan`);
   assert.equal(S[0].vol, 0);
+  // met de grasbek komt er gras in
+  S[2].X.hoor(9, keurHaksel({ t: 1, f: 32, g: [0, 0, 0, 0, 0, 0] }), nu);
+  S[2].X.hoor(9, keurHaksel({ t: 2, f: 32, g: [0, 0, 50, 0, 0, 0] }), nu);
+  assert.deepEqual([S[2].X.neem(), S[2].X.soort], [0.05, 'gras']);
+  S[2].X.weg(9);
   // twee tegelijk op de hakselaar: iedereen kiest dezelfde
   S[2].X.rijdt = true;
   stap(3);
