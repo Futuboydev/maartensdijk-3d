@@ -58,6 +58,8 @@ een geclaimde taak eruit:
 - `Nieuw` **Avatar en camera (hoge prioriteit).** Wens van Leendert (31-12-2026). Derde persoon te voet, kleding en gadgets; mobiele cameraknop altijd zichtbaar. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
 - `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
+- `Aan het werk` (Codex, branch `codex/publicatie-31dec`, sinds 31-12-2026) **Trekkerkeuze en Tumbler.** Herstel de keuze van de beloningstrekkers (#498) en gebruik de naam Tumbler in de slagerij (#491).
+
 - `Aan het werk` (Codex, branch `codex/pijplijn-30-december`, sinds 30-12-2026) **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
 
 - `Afgerond` (Codex, 30-12-2026) **Motorfiets kiezen in het voertuigmenu.** Naast Auto staat Motorfiets op het startscherm
