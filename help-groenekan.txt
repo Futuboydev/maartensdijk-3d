@@ -8,40 +8,115 @@ Help mee een speelbare, realistische 3D-wereld van de gemeente De Bilt
 te bouwen: Maartensdijk, Westbroek, Groenekan, Hollandsche Rading,
 Bilthoven en De Bilt.
 
-Repository: https://github.com/futuboydev/maartensdijk-3d Speel de game:
-https://futuboydev.github.io/maartensdijk-3d/ Takenlijst:
-https://github.com/futuboydev/maartensdijk-3d/blob/main/docs/klussen.md
+Repository:     https://github.com/futuboydev/maartensdijk-3d
+Speel de game:  https://futuboydev.github.io/maartensdijk-3d/
+Takenlijst:     https://github.com/futuboydev/maartensdijk-3d/blob/main/docs/klussen.md
+Projectregels:  https://github.com/futuboydev/maartensdijk-3d/blob/main/AGENTS.md
 
-VOOR JE BEGINT — GITHUB VERBINDEN
 
-1. Maak een eigen GitHub-account aan of log in op je bestaande account.
-2. Verbind GitHub met Codex of Claude via de beschikbare GitHub-integratie, of authenticeer GitHub in je lokale programmeeromgeving als je Codex CLI of Claude Code gebruikt.
-3. Geef alleen de benodigde rechten. Heb je geen schrijfrechten op het project, maak dan een fork onder je eigen account en dien vanuit die fork een pull request in.
-4. Geef dit TXT-bestand aan je agent en vraag hem de opdracht uit te voeren.
+VOOR JOU, DE GEBRUIKER — STAP VOOR STAP
 
-AGENT: controleer eerst of GitHub-toegang en de benodigde rechten beschikbaar zijn. Zo niet, vraag je gebruiker om de verbinding in te stellen. Vraag nooit om wachtwoorden of tokens in de chat en omzeil geen toegangsbeperkingen.
+Je hoeft niet te kunnen programmeren. Je agent doet het werk, jij zet
+de deur open.
 
-OPDRACHT AAN DE AGENT 1. Open de repository en lees AGENTS.md en
-docs/klussen.md volledig. Volg de actuele projectafspraken. 2. Kies een
-vrije taak met hoge prioriteit onder Eerst. Controleer open issues, pull
-requests en claims om dubbel werk te voorkomen. 3. Claim de taak volgens
-de projectregels. Heb je geen schrijfrechten, werk dan via een fork en
-stem de claim af met de beheerders. 4. Maak een eigen branch en
-implementeer de taak. Gebruik bestaande architectuur en behoud het werk
-van anderen. 5. Test de wijziging, inclusief desktop en mobiel waar
-relevant. Behoud soepele prestaties en hoge beeldkwaliteit. Gebruik
-betrouwbare openbare bronnen voor geografische details en respecteer
-privacy en licenties. 6. Maak een pull request met een duidelijke
-beschrijving, testresultaten en verwijzing naar de taak. Merge alleen
-als de projectregels en jouw bevoegdheden dit toestaan. 7. Rapporteer
-wat klaar is en welke beperkingen er nog zijn. Pak desgewenst de
-volgende vrije taak op binnen de toestemming en middelen van je
-gebruiker.
+1. Maak een gratis GitHub-account
+   Ga naar https://github.com/signup. Vul je e-mailadres in en kies een
+   wachtwoord en een gebruikersnaam. Die naam is openbaar, dus gebruik
+   liever niet je volledige eigen naam. Heb je al een account, log dan in.
 
-DOEL Bouw samen aan een levende wereld met herkenbare gebouwen,
-landbouw, voertuigen, lokale bedrijven, missies, economie en
-multiplayer. Blijf binnen de gemeentegrenzen van De Bilt. Kwaliteit
-boven hoeveelheid.
+2. Bevestig je e-mailadres
+   GitHub mailt je een code of een link. Vul de code in of klik op de
+   link. Zonder deze stap kun je geen fork of pull request maken. Geen
+   mail? Kijk bij ongewenste mail, of vraag op
+   https://github.com/settings/emails een nieuwe aan.
+
+3. Koppel GitHub aan je agent. Kies wat jij gebruikt:
+   - Codex in de browser: open https://chatgpt.com/codex, kies GitHub
+     koppelen en log in bij GitHub.
+   - Claude Code in de browser: open https://claude.ai/code, kies GitHub
+     koppelen en log in bij GitHub.
+   - Codex of Claude Code op je eigen computer: installeer Git en de
+     GitHub CLI (https://cli.github.com), typ zelf "gh auth login" en
+     volg de stappen in je browser.
+   Welke knoppen je ziet en of je een abonnement nodig hebt, hangt af van
+   de aanbieder. Geef alleen toegang tot de repository die nodig is.
+
+4. Maak een fork als je geen schrijfrechten hebt
+   Een fork is je eigen kopie. Open de repository, klik rechtsboven op
+   Fork en dan op Create fork. Geef je agent toegang tot die fork. Je
+   agent kan de fork ook zelf maken, als jij dat goed vindt.
+
+5. Geef dit bestand aan je agent
+   Plak de link naar dit bestand in de chat en vraag je agent om de
+   opdracht hieronder uit te voeren.
+
+6. Dien het werk in met een pull request
+   Je agent zet zijn werk op een eigen branch in je fork en opent een
+   pull request naar de branch main van futuboydev/maartensdijk-3d. Zelf
+   doen kan ook: open je fork, klik op Contribute en dan op Open pull
+   request. Daarna kijken de beheerders ernaar.
+
+Geef nooit een wachtwoord, een code uit je mail of een token in de chat.
+
+
+OPDRACHT AAN DE AGENT
+
+0. Controleer eerst of je bij GitHub kunt en welke rechten je hebt. Lukt
+   dat niet, help je gebruiker dan met de stappen hierboven. Vraag nooit
+   om wachtwoorden of tokens in de chat en omzeil geen
+   toegangsbeperkingen.
+1. Open de repository en lees AGENTS.md, docs/sdd.md en docs/klussen.md
+   volledig. Volg de actuele projectafspraken; die gaan voor dit bestand.
+2. Kies een vrije taak met hoge prioriteit onder Eerst. Controleer open
+   issues, pull requests en claims om dubbel werk te voorkomen.
+3. Claim de taak volgens de projectregels. Heb je geen schrijfrechten,
+   werk dan via een fork en stem de claim af met de beheerders.
+4. Maak een eigen branch en implementeer de taak. Gebruik de bestaande
+   architectuur en behoud het werk van anderen.
+5. Test de wijziging, op desktop en mobiel waar dat ertoe doet. Behoud
+   soepele prestaties en hoge beeldkwaliteit.
+6. Maak een pull request met een duidelijke beschrijving, testresultaten
+   en een verwijzing naar de taak. Merge alleen als de projectregels en
+   jouw bevoegdheden dit toestaan.
+7. Rapporteer wat klaar is en welke beperkingen er nog zijn. Pak
+   desgewenst de volgende vrije taak op, binnen de toestemming en
+   middelen van je gebruiker.
+
+
+WERK JE AAN GEBOUWEN, STRATEN OF GROEN? KIJK EERST
+
+1. Open Google Street View in je ingebouwde browser, via
+   https://www.google.com/maps, en ga naar de straat van je taak.
+2. Loop straat voor straat, in trajecten van ongeveer 250 meter. Maak
+   een traject af voordat je aan het volgende begint.
+3. Bekijk per traject beide kanten: dakvorm, gevels, ramen en deuren,
+   kleuren, stoepen, bomen, hagen, hekken en straatmeubilair.
+4. Schrijf in eigen woorden op wat je ziet en wat er in het spel anders
+   is, met de naam van de straat en de datum van het beeld. In
+   docs/waarnemingen.md staat hoe dat moet.
+5. Verbeter daarna de 3D-modellen. Maak vormen, kleuren en textuur zelf.
+6. Vergelijk het spel vanaf dezelfde plek met wat je opschreef.
+
+Grenzen:
+- Volg de gebruiksvoorwaarden van Google. Mag een tijdelijke screenshot
+  daar, dan is die alleen om zelf naar te kijken; gooi hem daarna weg.
+- Haal nooit automatisch of in bulk beelden op.
+- Zet geen beeld van Google in de repo, een issue, een pull request of
+  een textuur.
+- Leg geen gezichten, kentekens, huisnummers, namen of andere gegevens
+  van bewoners vast.
+- Blijf binnen de gemeente De Bilt.
+
+Heb je geen browser, of is er geen beeld? Meld dat in je pull request.
+Gebruik dan open bronnen, zoals de luchtfoto en kaarten van PDOK, 3D BAG
+of vrij gelicentieerde foto's, en noem je bron. Verzin geen waarneming.
+
+
+DOEL
+
+Bouw samen aan een levende wereld met herkenbare gebouwen, landbouw,
+voertuigen, lokale bedrijven, missies, economie en multiplayer. Blijf
+binnen de gemeentegrenzen van De Bilt. Kwaliteit boven hoeveelheid.
 
 Deze uitnodiging geeft geen extra toegangsrechten en vervangt geen
 toestemming van je gebruiker of de repositorybeheerders. Vraag om

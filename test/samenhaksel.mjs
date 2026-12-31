@@ -212,7 +212,7 @@ await mee(B, true);
 const voor = await haksel();
 await A.p.keyboard.down('KeyW');
 await tot(B, () => __md.BK.GK.W.vol > 0.08, 'de maïs van A komt in de kipper van B');
-await tot(B, () => __md.BK.hooi.X.slepers.get(0)?.v, 'B ziet de trekker van A wegrijden');
+await tot(B, () => !!__md.BK.hooi.X.slepers.get(0)?.v, 'B ziet de trekker van A wegrijden');
 await maat(1);
 await samen(1500);
 await B.foto('haksel_b');

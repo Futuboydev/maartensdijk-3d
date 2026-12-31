@@ -38,7 +38,19 @@ export class Blusklus {
    */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
-    this.K = this.W = new Blus();
+    // het vuur gaat door het gras: nooit binnen negen meter van een huis, over straat of een erf, op het water of onder de wagen of jouw voeten
+    // zonder de kaart van de daken weten we niet waar de huizen staan: dan breidt niets uit
+    const gras = (x, z) =>
+      !!M.dak &&
+      ![0, 1, 7, 9].includes(M.bodem(x, z)) &&
+      !M.vast(x, z) &&
+      !M.dakhoogte(x, z) &&
+      Array.from({ length: 36 }, (_, i) => [(i % 12) * 0.5236, 3 * (1 + Math.floor(i / 12))]).every(
+        ([h, r]) => !M.dakhoogte(x + Math.cos(h) * r, z + Math.sin(h) * r),
+      ) &&
+      Math.hypot(x - S.x, z - S.z) > 2.5 &&
+      !(this.wagen && Math.hypot(x - this.wagen.x, z - this.wagen.z) < 5.5);
+    this.K = this.W = new Blus(Math.random, gras);
     this.wacht = this.over(EERST);
     this.klok = this.maat = 0;
   }
@@ -61,6 +73,7 @@ export class Blusklus {
   brand(nr) {
     const { W, M, S, op } = this;
     laadBrandwagen(M).catch((e) => console.error(e));
+    M.laadDak?.()?.catch((e) => console.error(e));
     try {
       this.beeld ||= new Blusbeeld(M, W, S, () => this.wagen);
     } catch (e) {
@@ -202,6 +215,7 @@ export class Blusklus {
         this.beeld.stoom(w[1], w[2], w[3]);
         if (Math.random() < 0.3) G.brandweer?.('sis');
       } else if (w[0] === 'uitgeblust') G.brandweer?.('raam');
+      else if (w[0] === 'groter') this.groter(w[1]);
       else if (w[0] === 'strak') op.melding(t('De slang is niet langer. Zet de wagen dichterbij.'), 3500);
       else if (w[0] === 'klaar') this.klaar(w[1]);
     }
@@ -216,6 +230,19 @@ export class Blusklus {
     const ver = W.ver(v?.x ?? S.x, v?.z ?? S.z);
     if ((W.klaar && ver > 160) || (!W.klaar && W.tijd > OUD && ver > 400 && !rijdt)) this.weg();
     this.knopBij();
+  }
+  /** het vuur heeft er een stuk gras bij; alleen wie ermee bezig is hoort het */
+  groter(n) {
+    const { W, S, G, op } = this,
+      { x, z } = op.R.v || S;
+    if (![1, 8].includes(n) || !(this.wagen || W.ver(x, z) < 150)) return;
+    op.melding(
+      n === 1
+        ? t('Het gras vat vlam! Blus snel, het vuur breidt zich uit.')
+        : t('De brand is nu veel groter. Schiet op!'),
+      5000,
+    );
+    G.brandweer?.('alarm');
   }
   geluid(dt) {
     const { W, S, G, wagen, rijdt } = this;

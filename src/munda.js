@@ -1,5 +1,7 @@
-// Munda: panden kopen, verhuren en verbouwen. Eerst alle panden met een foto, dan een pand groot. Alleen het kasboek
-// (progressie.js) beslist of iets kan; hoe het er in het dorp uitziet staat in pandbeeld.js. De foto's maakt bouw/pandfoto.mjs.
+// Munda: panden kopen, verhuren en verbouwen, en op het tweede tabblad beleggen, zie beursscherm.js. Eerst alle panden met een foto,
+// dan een pand groot. Alleen het kasboek (progressie.js) beslist of iets kan; hoe het er in het dorp uitziet staat in pandbeeld.js.
+// De foto's maakt bouw/pandfoto.mjs.
+import { Beursscherm } from './beursscherm.js';
 import { keuzes, VERBOUW } from './pand.js';
 import { VASTGOED } from './progressie.js';
 import { t, bijTaal, huidig } from './taal.js';
@@ -55,11 +57,21 @@ export class Munda {
     v.setAttribute('aria-labelledby', 'mundatitel');
     const kop = maak('header', v);
     this.terug = maak('button', kop, 'kaal terug');
-    this.terug.onclick = () => this.sluitPand();
+    this.terug.onclick = () => (this.tab === 'beurs' ? this.beurs.terug() : this.sluitPand());
     this.titel = maak('h2', kop);
     this.titel.id = 'mundatitel';
     this.dicht = maak('button', kop, 'kaal');
     this.dicht.onclick = () => v.close();
+    // twee tabbladen: huizen en beleggen
+    this.tabs = maak('div', v, 'tabs');
+    this.tabs.setAttribute('role', 'group');
+    this.tab = 'huis';
+    this.tabknop = {};
+    for (const naam of ['huis', 'beurs']) {
+      const k = (this.tabknop[naam] = maak('button', this.tabs));
+      k.dataset.tab = naam;
+      k.onclick = () => this.naarTab(naam);
+    }
     const kas_ = maak('div', v, 'kas');
     this.saldo = maak('p', kas_);
     this.saldo.id = 'mundasaldo';
@@ -83,8 +95,21 @@ export class Munda {
     }
     this.groot = maak('section', v);
     this.groot.id = 'mundapand';
+    this.beurs = new Beursscherm(kas, v, {
+      gekocht: () => {
+        this.saldoBij();
+        this.op.gekocht();
+      },
+      zeg: (zin) => (this.bericht.textContent = zin),
+      titel: (naam) => {
+        this.titel.textContent = naam || 'Munda';
+        this.terug.hidden = !naam;
+        this.tabs.hidden = !!naam;
+      },
+    });
     this.uitleg = maak('p', v, 'uitleg');
     v.addEventListener('cancel', (e) => {
+      if (this.tab === 'beurs' && this.beurs.terug()) return e.preventDefault();
       if (!this.pand) return;
       e.preventDefault();
       if (this.vraagt) this.annuleer();
@@ -92,6 +117,7 @@ export class Munda {
     });
     v.addEventListener('close', () => {
       this.pand = this.vraagt = null;
+      this.beurs.weg();
     });
     bijTaal(() => this.ververs());
     document.body.append(v);
@@ -99,10 +125,33 @@ export class Munda {
   toon(id = null) {
     this.pand = id;
     this.vraagt = null;
+    if (id) this.tab = 'huis';
     this.bericht.textContent = '';
     this.ververs();
     this.open(this.venster);
+    if (this.tab === 'beurs') this.beurs.toon();
     this.venster.scrollTop = 0;
+  }
+  naarTab(naam) {
+    this.tab = naam;
+    this.pand = this.vraagt = null;
+    this.bericht.textContent = '';
+    this.beurs.weg();
+    this.ververs();
+    if (naam === 'beurs') this.beurs.toon();
+  }
+  saldoBij() {
+    const { kas } = this,
+      ids = Object.keys(VASTGOED),
+      mijn = ids.filter((id) => kas.bezitVastgoed(id)).length;
+    this.saldo.textContent =
+      this.tab === 'beurs'
+        ? kas.sandbox
+          ? t('Sandbox: aandelen zijn gratis en leveren niets op.')
+          : t('Je hebt {0}.', this.geld(kas.geld))
+        : kas.sandbox
+          ? t('Sandbox: alles is gratis, zonder huur.')
+          : t('Je hebt {0}. Van jou: {1} van {2} panden.', this.geld(kas.geld), mijn, ids.length);
   }
   geld(som) {
     return '€' + som.toLocaleString(huidig() === 'en' ? 'en-GB' : 'nl-NL');
@@ -118,9 +167,18 @@ export class Munda {
     this.terug.textContent = t('Terug');
     this.terug.hidden = !pand;
     this.dicht.textContent = t('Sluiten');
-    this.saldo.textContent = kas.sandbox
-      ? t('Sandbox: alles is gratis, zonder huur.')
-      : t('Je hebt {0}. Van jou: {1} van {2} panden.', this.geld(kas.geld), mijn, ids.length);
+    this.tabs.hidden = !!pand;
+    this.tabs.setAttribute('aria-label', t('Huizen of beleggen'));
+    this.tabknop.huis.textContent = t('Huizen');
+    this.tabknop.beurs.textContent = t('Beleggen');
+    for (const [naam, k] of Object.entries(this.tabknop)) k.setAttribute('aria-pressed', this.tab === naam);
+    this.saldoBij();
+    if (this.tab === 'beurs') {
+      for (const el of [this.innen, this.lijst, this.groot, this.uitleg]) el.hidden = true;
+      if (!this.beurs.el.hidden) this.beurs.ververs();
+      return;
+    }
+    this.uitleg.hidden = false;
     const huur = kas.huurBeschikbaar();
     this.innen.hidden = kas.sandbox || !mijn;
     this.innen.disabled = !huur;

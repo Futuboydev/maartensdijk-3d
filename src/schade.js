@@ -18,6 +18,8 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   GAT = 1.25, // meter naar elke kant
   TERUG = 90, // zoveel tellen later staat alles er weer, als je er niet bij bent
   VER = 110,
+  GATEN = 6, // meer past er niet in het beeld, zie wereld.js
+  VERS = 6, // zo lang na de klap van een ander zie je het nog vallen
   DEUKEN = 6,
   RUST = 0.8, // zoveel tellen na een klap in de lucht telt de volgende pas
   // zo hard ergens recht tegenaan (m/s) en hij is meteen niet meer te maken; een trekker haalt dat niet
@@ -100,23 +102,70 @@ export class Schade {
     }
   }
   gaatOm(q, v, opzij, kant) {
-    const { M } = this,
-      [x, z] = q.i,
-      vaart = Math.abs(v.v),
+    const vaart = Math.abs(v.v),
       // hij valt met je mee, en een beetje naar de kant waar je hem raakt
       hoek = v.kijk - klem(opzij, -1, 1) * 0.5 * kant,
       dx = -Math.sin(hoek) * kant,
       dz = -Math.cos(hoek) * kant;
-    q.om = { schaal: q.i[3], cellen: this.vrij(x, z, 0.3), t: 0 };
-    this.stuk.push(q);
-    q.i[3] = 0;
-    M.D.ververs(q.i);
-    this.op.om?.(q, dx, dz, vaart);
+    this.leg(q, dx, dz, vaart);
     const k = klem((vaart * OM[q.soort][1]) / 4, 0.12, 0.6);
     this.deuk(v, [klem(opzij, -v.voet[0], v.voet[0]), 0.55, -v.voet[1] * kant], k * 0.6);
     this.erbij(v, k * 0.1);
     v.schok = Math.max(v.schok || 0, k);
     v.opStoot?.(k, true);
+  }
+  /** het ligt om. van = het nummer van de speler die het deed, niets als jij het was; t = hoe lang geleden */
+  leg(q, dx, dz, vaart, van, t = 0) {
+    q.om = { schaal: q.i[3], cellen: this.vrij(q.i[0], q.i[1], 0.3), t, dx, dz, vaart, van };
+    this.stuk.push(q);
+    q.i[3] = 0;
+    this.M.D.ververs(q.i);
+    this.op.om?.(q, dx, dz, vaart);
+  }
+  /**
+   * Wat een andere speler heeft omgereden, zie samenschade.js. Zolang hij het noemt, blijft het liggen; daarna komt het terug als jij
+   * er niet bij bent. Een plek waar bij jou niets staat, telt niet.
+   */
+  vanAnder(id, { om, hek }) {
+    const nog = new Set();
+    for (const [x, z, dx, dz, vaart, t] of om)
+      for (const q of this.bij(x, z, 1)) {
+        if (!OM[q.soort] || Math.hypot(q.i[0] - x, q.i[1] - z) > 0.1) continue;
+        nog.add(q);
+        if (!q.om) this.leg(q, dx, dz, vaart, id, t);
+        else if (q.om.van === id) q.om.t = Math.min(q.om.t, TERUG / 2);
+        break;
+      }
+    for (const q of this.stuk) if (q.om.van === id && !nog.has(q)) q.om.t = Math.max(q.om.t, TERUG);
+    for (const [x, z, dx, dz, vaart, t] of hek) {
+      const al = this.gaten.find((g) => Math.hypot(g.x - x, g.z - z) < 0.1);
+      if (al) {
+        nog.add(al);
+        if (al.van === id) al.t = Math.min(al.t, TERUG / 2);
+        continue;
+      }
+      const p = this.gaten.length < GATEN && this.M.W?.hekBij(x, z, 0.7);
+      if (!p) continue;
+      const [, , lx, lz, laag] = p,
+        g = {
+          x,
+          z,
+          dx,
+          dz,
+          lx,
+          lz,
+          laag,
+          vaart,
+          cellen: this.vrij(x, z, GAT, [lx, lz]),
+          t: Math.min(t, TERUG / 2),
+          van: id,
+        };
+      this.gaten.push(g);
+      nog.add(g);
+      // wat al een tijd stuk is, vliegt niet nog eens in het rond
+      this.op.hek?.(t < VERS ? g : null, this.gaten);
+    }
+    for (const g of this.gaten) if (g.van === id && !nog.has(g)) g.t = Math.max(g.t, TERUG);
   }
   /** maakt de botsingskaart hier leeg; geeft wat er stond */
   vrij(x, z, straal, langs) {
@@ -226,7 +275,14 @@ export class Schade {
       t: 0,
     };
     this.gaten.push(gat);
-    if (this.gaten.length > 6) this.dicht(this.gaten.shift());
+    // is het vol, dan gaat eerst een gat van een ander weer dicht
+    if (this.gaten.length > GATEN) {
+      const n = Math.max(
+        0,
+        this.gaten.findIndex((g) => g.van !== undefined),
+      );
+      this.dicht(this.gaten.splice(n, 1)[0]);
+    }
     this.op.hek?.(gat, this.gaten);
     return true;
   }

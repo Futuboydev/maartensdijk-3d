@@ -2,12 +2,13 @@
 // De browsers praten rechtstreeks met elkaar (WebRTC). Alleen om elkaar te vinden is er een openbare server nodig,
 // die krijgt de kamercode te zien en verder niets van het spel.
 import { Peer } from 'peerjs';
-import { PLEK, keurStand, nieuweCode } from './samen.js';
+import { PLEK, keurKleren, keurStand, nieuweCode } from './samen.js';
 import { keurBal } from './samenbal.js';
 import { keurBalen } from './samenbalen.js';
 import { keurLand } from './samenland.js';
 import { keurHaksel } from './samenhaksel.js';
 import { keurBriefje } from './samenrace.js';
+import { keurSchade } from './samenschade.js';
 
 const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
   HART = 1000, // elke zoveel ms een levensteken, ook als het tabblad op de achtergrond staat
@@ -23,9 +24,10 @@ const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten ver
     ['chat', 'chats', keurChat, 'chat'],
     ['saldo', 'saldi', keurSaldo, 'saldo'],
     ['haksel', 'haksels', keurHaksel, 'haksel'],
+    ['stuk', 'stukken', keurSchade, 'schade'],
   ];
 
-/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, en zijn panden op Munda */
+/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda en zijn kleren */
 export function keurSaldo(w) {
   if (!w || !Number.isSafeInteger(w.geld) || w.geld < 0 || typeof w.sandbox !== 'boolean') return null;
   const bezit = Array.isArray(w.bezit) ? w.bezit.slice(0, 60) : [];
@@ -35,6 +37,7 @@ export function keurSaldo(w) {
     stoel: [1, 2, 3].includes(w.stoel) ? w.stoel : 0,
     robot: w.robot === true,
     bezit: bezit.filter((id) => typeof id === 'string' && /^[a-z0-9_-]{1,24}$/.test(id)),
+    ...(keurKleren(w.kleren) && { kleren: w.kleren }),
   };
 }
 
@@ -45,7 +48,7 @@ export function keurChat(w) {
 export class Verbinding {
   /**
    * seintjes: open(), stand(id, s), brief(id, b) over een race, bal(id, b) over een
-   * voetbalwedstrijd, balen(id, b) over balen halen, land(id, b) over het hooiland, haksel(id, b) over de hakselaar, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net',
+   * voetbalwedstrijd, balen(id, b) over balen halen, land(id, b) over het hooiland, haksel(id, b) over de hakselaar, schade(id, b) over botsingen, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net',
    * plaats() = de kamer is vol en er wil een mens bij: waar als er een robot weg is gegaan
    * server: andere server om elkaar te vinden, voor de test
    */
@@ -273,6 +276,10 @@ export class Verbinding {
   /** waar de hakselaar rijdt en wat er al van het land is aan iedereen */
   stuurHaksel(b) {
     this.post(POST[6], b);
+  }
+  /** wat jij kapot hebt gereden aan iedereen */
+  stuurSchade(b) {
+    this.post(POST[7], b);
   }
   stuurSaldo(saldo) {
     const w = keurSaldo(saldo);
