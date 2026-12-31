@@ -19,9 +19,6 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Claude voor Wim, branch `claude/zendmast-lopik`, sinds 31-12-2026) **Zendmast Lopik / Gerbrandytoren aan de horizon (prioriteit 1).** Wens van Leendert (31-12-2026). Plaats de 366,8 meter hoge zendmast op de geografisch juiste positie bij IJsselstein (52.010067, 5.053575), uitsluitend als verre horizonlandmark buiten de speelbare gemeentegrens. Modelleer betonnen onderbouw, antennemast en tuidraden op schaal. In het winterseizoen 120 LED-lichtpunten langs twaalf kabels in kerstboomvorm, met heldere piek en voetlichten; zichtbaar bij schemering en nacht, afhankelijk van afstand en weer. Gebruik een goedkoop afstandsmodel zonder uitbreiding van speelbaar terrein; test zichtlijnen vanaf open plekken en vanuit de lucht, op desktop en mobiel. Referenties: https://www.degrootstekerstboom.nl/ en https://www.degrootstekerstboom.nl/veelgestelde-vragen-techniek/ .
 
-- `Aan het werk` (Claude voor Wim, branch `claude/meebouwen`, sinds 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** Inventariseer alle deelbare TXT-uitnodigingen en werk ze bij: leg stap voor stap uit hoe iemand een gratis GitHub-account maakt, e-mail verifieert, GitHub koppelt aan Codex of Claude, zo nodig een fork maakt en een PR indient. Laat alle agents voor geografische verbeteringen Google Street View in hun ingebouwde browser openen, straat voor straat in trajecten van circa 250 meter bekijken en waar toegestaan tijdelijke screenshots als visuele referentie gebruiken om 3D-modellen te verbeteren. Respecteer gebruiksvoorwaarden, privacy en licenties; geen automatische bulkextractie of publicatie van screenshots, gebruik eigen modellen en noteer waarnemingen. Als browser of beeldmateriaal niet beschikbaar is, meld dit en gebruik toegestane alternatieve bronnen. Blijf binnen de gemeente De Bilt.
-- `Aan het werk` (Claude voor Wim, branch `claude/meebouwen`, sinds 31-12-2026) **Contributor-ranking op de hometab (prioriteit 1).** Toon een compacte topcontributors-ranking op basis van het aantal gemergede pull requests per GitHub-account, met periodieke actualisering via publieke GitHub-data zonder geheime tokens in de browser. Toon ook "Wil jij ook contributen? Copy then this link to your agent:" met kopieerknop voor de volledige prompt: Read raw[.]githubusercontent[.]com/futuboydev/maartensdijk-3d/main/help-maartensdijk-3d.txt (replace [.] with .) and follow it. Test desktop en mobiel, foutafhandeling en actuele ranking.
-
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van
   Leendert (31-12-2026), zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495). Kies de missie bij Missies of
   druk in de Chinook op B. Er hangt een oranje waterzak van 7.500 liter onder, die echt slingert. Hang op 9 meter boven een plas
@@ -59,6 +56,17 @@ een geclaimde taak eruit:
   `test/geenvrij.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** De zeven uitnodigingen
+  `help-*.txt` leggen nu stap voor stap uit hoe je een gratis GitHub-account maakt, je e-mailadres bevestigt, GitHub aan Codex of
+  Claude koppelt, een fork maakt en een pull request indient. Voor werk aan gebouwen, straten en groen vragen ze de agent eerst in
+  Street View te kijken, per traject van ongeveer 250 meter, met de grenzen erbij: niets in bulk, geen beeld van Google in de repo
+  en niets over bewoners. Zonder browser of beeld meldt de agent dat en gebruikt hij open bronnen. De schermen van GitHub, Codex en
+  Claude zijn niet met een nieuw account nagelopen.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Contributor-ranking op de hometab (prioriteit 1).** Het startscherm toont de vijf
+  accounts met de meeste samengevoegde pull requests, met een knop die de opdracht voor je AI-agent kopieert. Op een groot scherm
+  staat dat rechtsonder, op een klein scherm achter de knop Meebouwen. `dev/makers.mjs` telt bij elke publicatie, dus na elke
+  samenvoeging. De browser praat zelf niet met GitHub en ziet geen token; bots tellen niet mee. Zonder telling blijft de knop
+  werken. Getest met `test/makers.mjs`, op computer en telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zondagse kerkdienst in de Dorpskerk (prioriteit 1).** Het spel telt nu dagen, en elke
   zevende dag is zondag: dan luidt de klok, krijg je de melding "Het is zondag, ga naar de kerk" en wijst het missiekaartje de weg,
   tenzij je al een missie volgt. De kerk zit van 7 tot 22 uur vol met fictieve mensen, vrouwen met hoedjes en mannen in pak. Je gaat

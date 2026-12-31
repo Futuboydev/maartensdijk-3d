@@ -223,6 +223,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rondvlucht.js`                | Betaalde rondvluchten: de velden, de tochten met tekst en bron, hoe rustig je vliegt en wat het oplevert           |
 | `rondklus.js`                  | Betaalde rondvluchten in het spel: twee passagiers, hun deuren, de ringen, de route en betalen                     |
 | `rondheli.js`                  | De helikopter met achterdeuren die opengaan; hij blijft staan zolang er iemand instapt                             |
+| `makers.js`                    | Startscherm: ranglijst van wie er meebouwt en de opdracht voor je AI-agent; de telling komt uit `dev/makers.mjs`   |
 | `verteller.js`                 | De gids van de rondvlucht: voorlezen met de stem van het apparaat en tekst in beeld, allebei uit te zetten         |
 | `taxi.js`                      | Taxiritten: de haltes langs de stoep, welke rit, hoe netjes je rijdt en wat het oplevert                           |
 | `taxiklus.js`                  | Taxiritten in het spel: de klant, de deur, de route op de kaart en betalen                                         |
@@ -560,6 +561,8 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
 - `node test/kerkdienst.mjs` telt de week, gaat op zondag in de Dorpskerk zitten, hoort de tien geboden en geeft een keer in de
   collecte. `BEELD=0` is zonder beelden, `MOB=1` als telefoon, met `SMAL=1` staand. Beelden in `werk/kerkdienst_*.jpg`.
+- `node test/makers.mjs` telt met een nagemaakt GitHub, bekijkt de ranglijst op het startscherm en kijkt of de zeven uitnodigingen
+  `help-*.txt` gelijk lopen. Beelden in `werk/makers_*.jpg`.
 - `node test/crash.mjs` kijkt wanneer een voertuig total loss is en wat je dan kwijt bent, en vliegt met de helikopter tegen een
   gevel. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` komen er beelden in `werk/crash_*.jpg`.
 - `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt
