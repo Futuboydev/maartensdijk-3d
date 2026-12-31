@@ -2768,6 +2768,8 @@ async function robotsAan() {
       eruit(v) {
         RL.stop();
         ringStop();
+        // je passagier komt er ook heel uit, maar deze rit is voorbij
+        if (TX?.auto === v) TX.stop();
         if (v.lucht && !v.staat) v.neerzetten(...M.naarLand(v.x, v.z, 24), v.kijk);
         if (!v.lucht) v.v = v.vz = v.draai = 0;
         v.doel = null;
