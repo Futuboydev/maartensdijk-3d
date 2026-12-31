@@ -55,7 +55,9 @@ export class Garagebezoek {
       kost = this.prijs(v),
       kan = PR.geld >= kost,
       n = procent(v.schade),
-      d = this.venster.toon(t(VOERTUIGEN[naam]?.naam || NAAM[naam] || 'Voertuig') + ' ' + t('repareren')),
+      d = this.venster.toon(
+        t(VOERTUIGEN[naam]?.naam || NAAM[naam] || (v.bak ? 'Vrachtwagen' : 'Voertuig')) + ' ' + t('repareren'),
+      ),
       stand = tekst(d, 'div', null, 'conditie');
     tekst(stand, 'span', t('Nu'));
     tekst(tekst(stand, 'u'), 'i').style.width = n + '%';

@@ -155,6 +155,7 @@ export const EN = {
     'First you need: a truck you built yourself with a closed box',
   Bouwen: 'Build',
   'Hij is van jou.': 'It is yours.',
+  'Een nieuwe bouw je zelf in de wagenbouw.': 'You can build a new one yourself at the truck builder.',
   'Naar de wagenbouw': 'To the truck builder',
   'Vrachten van 1906 mag je pas rijden als je zelf een vrachtwagen met een dichte bak hebt gebouwd.':
     'You can only drive loads for 1906 once you have built a truck with a closed box yourself.',
