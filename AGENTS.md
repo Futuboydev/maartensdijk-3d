@@ -61,6 +61,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buiten.js`                    | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
 | `landhuis.js`                  | De landhuizen Eyckenstein en Rustenhoven laden, en hoe hoog je staat op het bordes en de veranda                   |
 | `biltgrond.js`, `bilt.js`      | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                    |
+| `vooruit.js`                   | Waar je over een paar tellen bent, zodat het land daar vast geladen wordt; weet niets van beeld                    |
 | `kernen.js`                    | De huizen van Westbroek, Groenekan en Hollandsche Rading laden rondom de speler                                    |
 | `kernland.js`                  | Het land van Westbroek, Groenekan en Egelshoek in beeld, in vakken van een kilometer rondom de speler              |
 | `kerngrond.js`                 | Waar je daar kunt lopen en wat er ligt, en de plekken voor de kaart; weet niets van beeld                          |
@@ -644,6 +645,8 @@ Een huis aanpassen gaat zo:
   scherm. `BEELD=0` rekent alleen. Beelden in `werk/kind_*.png`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
+- `node test/vliegbeeld.mjs` vliegt hard over de gemeente met nagebootst internet en kijkt of de wereld er al staat;
+  `VLUCHT=heli` of `chinook`, en met `plaatjes` erachter bewaart hij de beelden in `werk/`
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is
   aan dat met alles erin. Met `ALLES=1` telt hij bij alle kijkpunten, vier kanten op.
 - `node test/lak.mjs` kijkt of de lak van de geparkeerde auto's glad is, zonder dat randen vervagen.

@@ -6,8 +6,7 @@ import { NOORD } from './omgeving.js';
 
 const ZUID = 1730, // tot hier loopt het land rond het dorp
   RUIM = 40, // zover van de andere randen houdt het op
-  GRENS = 500, // zover ten noorden van het midden van het dorp begint het laden
-  HOOG = 90; // vanaf deze hoogte zie je het ook uit het dorp
+  GRENS = 500; // zover ten noorden van het midden van het dorp begint het laden
 
 export class Noord {
   constructor(M) {
@@ -20,7 +19,7 @@ export class Noord {
   }
   /** elk beeld: oog = waar de camera is, ver = hoe ver huizen getekend worden */
   tik(oog, ver) {
-    if (!this.bezig && (oog.z < -GRENS || oog.y > HOOG)) this.laad();
+    if (!this.bezig && (oog.z < -GRENS || this.M.vooruit.lucht)) this.laad();
     if (this.g.children.length) dichtbij(this.g, oog, ver);
     if (this.net) this.wegen();
   }
@@ -46,7 +45,7 @@ export class Noord {
     const soort = new Uint8Array(stof);
     stoftex(U, 'tStofN', soort, M.klein);
     U.uNoord.value = 1;
-    M.G.omgeving(bomen, 4);
+    await M.G.omgevingRustig(bomen, 4);
     if (!M.buiten) return;
     M.zetBuiten(ding);
     const [west, noord] = NOORD;

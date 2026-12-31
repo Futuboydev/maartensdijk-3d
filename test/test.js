@@ -11,7 +11,7 @@ import { Dorpswegje } from '../src/dorpswegje.js';
 import { Grotestalbezoek } from '../src/grotestalbezoek.js';
 const q = new URLSearchParams(location.search),
   d = document.getElementById('doek');
-const M = new Motor(d, 'data/', { bewaar: true, aa: q.get('aa') !== '0', werkers: 2 });
+const M = new Motor(d, 'data/', { bewaar: true, aa: q.get('aa') !== '0', werkers: 2, klein: !!q.get('klein') });
 window.M = M;
 window.klaar = (async () => {
   const t = performance.now();
