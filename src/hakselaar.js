@@ -1,5 +1,6 @@
 // De zelfrijdende maïshakselaar: het model met alles wat eraan beweegt. Boerderijmissie 2 stuurt hem via maiswerk.js. Zet per beeld de standen hieronder en roep dan tik() aan.
 import * as T from 'three';
+import { Bekken, LosseBek } from './bekken.js';
 import { groep } from './maaier.js';
 import { kleedAan } from './trekker.js';
 import { Voertuig } from './voertuig.js';
@@ -22,7 +23,7 @@ export class Hakselaar {
     this.wil = { pijp: 0, klep: 0.3, laag: 0, toeren: 0, stuur: 0 };
     this.pijp = 0; // 0 = naar achteren, plus = naar links, min = naar rechts, in radialen
     this.klep = 0.3; // 0 = ver weg spuiten, 1 = recht omlaag
-    this.laag = 0; // de maïsbek: 0 = opgetild, 1 = vlak boven de grond
+    this.laag = 0; // de bek: 0 = opgetild, 1 = vlak boven de grond
     this.toeren = 0; // trommels en messen, 0 tot 1
     this.stuur = 0; // van de achterwielen, plus = hij gaat naar links
     this.draai = this.gerold = 0;
@@ -36,7 +37,7 @@ export class Hakselaar {
   }
   bouw() {
     const { M, model } = this,
-      { wielen, voet, eind, ophang, trommels, stuur, stuurhoek } = model,
+      { wielen, voet, eind, ophang, stuur, stuurhoek } = model,
       W = (this.W = new Voertuig(M, model, this.nr));
     M.voertuigen.add(W.g);
     this.sch.add(W.sch);
@@ -50,12 +51,7 @@ export class Hakselaar {
     W.deel('pijp', this.G.pijp);
     this.G.klep = groep(this.G.pijp, eind[0], 0, eind[1]);
     W.deel('uitwerpklep', this.G.klep);
-    W.deel('bek', this.G.bek);
-    this.trommels = trommels.map(([x, y], i) => {
-      const g = groep(this.G.bek, x, y, 0);
-      W.deel('trommel', g);
-      return { g, kant: y > 0 ? 1 : -1, voor: i * 0.4 };
-    });
+    this.bekken = new Bekken(W, this.G.bek);
     // het stuur staat schuin op zijn kolom
     const kolom = groep(W.g, ...stuur);
     kolom.rotation.x = stuurhoek;
@@ -73,6 +69,27 @@ export class Hakselaar {
       });
     });
     W.deel('glas');
+  }
+  /** de andere bek eraan: de grasbek of de maïsbek */
+  zetBek(gras) {
+    if (gras === this.gras) return;
+    this.bekken.zet(gras);
+    this.los?.zet(!gras);
+    this.baas?.zetBek(gras);
+  }
+  get gras() {
+    return this.bekken.gras;
+  }
+  /** de bek die er niet aan hangt staat op de grond */
+  zetLos() {
+    const { uLak, uLak2 } = this.W.U;
+    return (this.los = new LosseBek(this.M, this.model, uLak.value, uLak2.value));
+  }
+  get breed() {
+    return this.gras ? this.model.gras.breed : this.model.breed;
+  }
+  get voor() {
+    return this.gras ? this.model.gras.voor : this.model.voor;
   }
   /** een personeelslid op de stoel; mens uit leven.bin */
   bestuurder(mens) {
@@ -103,10 +120,10 @@ export class Hakselaar {
   /** de lijn waar de maïs verdwijnt: [linker eind, rechter eind] */
   get messen() {
     const v = this.model.ophang[0] + 1.1,
-      h = this.model.breed / 2;
+      h = this.breed / 2;
     return [this.uit(v, h), this.uit(v, -h)];
   }
-  /** haalt hij nu maïs van het land? */
+  /** haalt hij nu iets van het land? */
   get haalt() {
     return this.laag === 1 && this.toeren > 0.7;
   }
@@ -157,7 +174,7 @@ export class Hakselaar {
     G.pijp.rotation.y = -this.pijp;
     G.klep.rotation.x = this.klep * 0.75;
     G.bek.rotation.x = (1 - this.laag) * OP;
-    for (const t of this.trommels) t.g.rotation.y = t.kant * (this.draai + t.voor);
+    this.bekken.draai(this.draai);
     G.stuur.rotation.y = this.stuur * 4;
     for (const w of this.wielen) {
       if (w.stuurt) w.g.rotation.y = -this.stuur;
@@ -194,7 +211,8 @@ export class Hakselaar {
   raak(x, z, h, zelf) {
     if (!this.zichtbaar || zelf === this || (zelf && zelf === this.baas) || Math.abs((h || 0) - this.h) > 2)
       return null;
-    const { achter, voor, breed, ophang } = this.model,
+    const { achter, ophang } = this.model,
+      { voor, breed } = this,
       dx = x - this.x,
       dz = z - this.z,
       s = Math.sin(this.kijk),
@@ -206,7 +224,8 @@ export class Hakselaar {
   /** voor het verkeer */
   hindernis() {
     if (!this.zichtbaar) return [];
-    const { achter, voor, breed } = this.model,
+    const { achter } = this.model,
+      { voor, breed } = this,
       [x, z] = this.uit((achter + voor) / 2, 0),
       { v } = this;
     return [
