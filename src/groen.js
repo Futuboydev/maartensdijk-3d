@@ -1133,9 +1133,12 @@ export class Groen {
   }
   /** hetzelfde, maar een groot bos in stukjes, zodat het beeld niet hapert */
   async omgevingRustig(buf, per, stuk = 1500 * 8) {
+    let begin = performance.now();
     for (let i = 0; i < buf.byteLength; i += stuk) {
       this.omgeving(buf.slice(i, i + stuk), per);
-      await new Promise((r) => setTimeout(r, 12));
+      if (performance.now() - begin < 6) continue;
+      await new Promise((r) => setTimeout(r, 4));
+      begin = performance.now();
     }
   }
   /** zet nieuwe bomen in de lijsten die er al zijn; alles opnieuw vullen zou bij elk stuk land een hapering geven */
