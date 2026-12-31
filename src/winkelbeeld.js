@@ -1,5 +1,5 @@
-// Wat het beeld van elke winkel deelt: het licht, de straat achter de ruit, de klant en de plaat met tekst. De bloemenwinkel en de
-// snackbar bouwen hierop.
+// Wat het beeld van elke winkel deelt: het licht, de straat achter de ruit, de klant en de plaat met tekst. Alle winkels
+// waar je werkt bouwen hierop.
 import * as T from 'three';
 import { BROEK, HAAR, HUID, TRUI } from './bakkerbeeld.js';
 import { KOP, LICHT } from './glsl.js';
@@ -103,6 +103,14 @@ export const vert =
     }
   `;
 
+const P_ = new T.Vector3(),
+  Q_ = new T.Quaternion(),
+  E_ = new T.Euler(),
+  EEN = new T.Vector3(1, 1, 1);
+/** matrix op een plek p, gedraaid naar h (0 = verder de zaak in), gerold om de lengteas en met de punt omhoog */
+export function plaats(m, p, h, rol = 0, op = 0) {
+  return m.compose(P_.set(...p), Q_.setFromEuler(E_.set(rol, -h, op, 'YZX')), EEN);
+}
 /** de plaat met tekst is vierkant; een vlak is [x, y, breed, hoog] in beeldpunten */
 export const PLAAT = 1024;
 export const uv = ([x, y, b, h], u, v) =>

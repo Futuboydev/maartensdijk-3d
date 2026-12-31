@@ -13,6 +13,7 @@ import { DEUR as slagerij, naarDorp as bijSlagerij } from './slagerij.js';
 import { DEUR as wagenbouw } from './wagenbouw.js';
 import { DEUR as bakker } from './bakker.js';
 import { DEUR as bloemist } from './bloemist.js';
+import { DEUR as boekwinkel } from './boekwinkel.js';
 import { DEUR as kapper } from './kapper.js';
 import { DEUR as snackbar } from './snackbar.js';
 import { DEUR as supermarkt } from './supermarkt.js';
@@ -38,6 +39,7 @@ export function ingangen() {
     [wagenbouw, t('Wagenbouw')],
     [bakker, t('Bakkerij')],
     [bloemist, t('Bloemenwinkel')],
+    [boekwinkel, t('Boekwinkel')],
     [kapper, t('Kapper')],
     [snackbar, t('Snackbar')],
     [supermarkt, t('Supermarkt')],

@@ -12,6 +12,7 @@ import {
   BOODSCHAP,
   SNACK,
   KNIP,
+  BOEK,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -144,6 +145,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'boekwinkel',
+    groep: 0,
+    naam: () => t('Help in de boekwinkel'),
+    loon: () => t('{0} per klant', bedrag(BOEK.klant)),
+    uitleg: () => t('Zoek het goede boek voor elke klant, en pak cadeaus mooi in. De winkel zit aan de Dorpsweg.'),
   },
   {
     id: 'kapper',
