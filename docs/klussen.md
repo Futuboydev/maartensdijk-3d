@@ -253,8 +253,10 @@ een geclaimde taak eruit:
   broden, bolletjes of croissants, bakt ze goudbruin en verkoopt ze aan klanten. Ook een missie, en een ingang op de kaart. Het
   interieur is bedacht, zonder naam of logo. Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`,
   `src/ingangen.js`, `src/missies.js`, `src/missiewerk.js`, `src/progressie.js`, `src/geluid.js` en `src/raadhuisbeeld.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/wagenschade`, sinds 31-12-2026) **Schade en total loss voor je zelfgebouwde
-  vrachtwagen.** Hoort bij [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Schade en total loss voor je zelfgebouwde vrachtwagen.** Hoort bij
+  [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510). Elke wagen die je bouwde houdt zijn eigen schade, ook na
+  herladen, en je laat hem maken bij de garage. Bij total loss is alleen die wagen weg en bouw je zelf een nieuwe. Een nieuwe wagen
+  is heel. Wie na een faillissement opnieuw begint, heeft ook geen oude schade meer. Test: `test/crash.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Je zelfgebouwde vrachtwagen bewaren, en daarmee de ritten van 1906 vrijspelen.** Wens van
   Leendert (31-12-2026). De wagen die je in de wagenbouw ombouwt of nieuw maakt is van jou, met de opbouw en de kleur die je erop
   spoot, ook na herladen. Je krijgt hem met de knop Vracht. Een vracht van 1906 rijd je alleen met een dichte bak die je zelf bouwde;
@@ -362,6 +364,7 @@ een geclaimde taak eruit:
   lang laten zitten is verbrand. Met een missie en geld per friet of snack. Alles binnen is verzonnen, zonder merk of naam. Wat elke winkel
   hetzelfde doet staat nu in `src/winkelbaas.js`, `src/winkelbeeld.js` en `src/winkelbezoek.js`, zodat een volgende winkel sneller klaar is.
   Test: `node test/snackbar.mjs` (ook met `MOB=1`). Bestanden: `src/snackbar*.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/kapper`, sinds 31-12-2026) **Een kapper aan de Dorpsweg van binnen.** Deel van gebouwen betreden: naar binnen, haar knippen en verven en klanten helpen.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel en een snackbar aan de Dorpsweg en de supermarkt aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
