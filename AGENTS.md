@@ -552,6 +552,8 @@ Een huis aanpassen gaat zo:
   maken plaats voor een vriend. Daarna staan ze in het echte spel. `REKEN=1` doet alleen het rekenwerk, `MOB=1` is de telefoon.
 - `node test/taken.mjs` drukt op elke knop van de taakbalk en het menu, kijkt op tien schermmaten of er niets over elkaar valt, en
   begint aan een paar missies. Met `BEELD=1` komen er plaatjes in `werk/taken_*.png`.
+- `node test/schermvrij.mjs` stapt in elk voertuig en hangt elke machine aan, en kijkt op de computer, telefoon en tablet of er niets over
+  elkaar valt. `ALLEEN=f35,balen` doet er een paar, met `BEELD=1` komen er plaatjes van wat fout is in `werk/vrij_*.png`.
 - In een test doen geen robots mee, tenzij je erom vraagt met `newContext({ robots: 2 })`.
 - `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
