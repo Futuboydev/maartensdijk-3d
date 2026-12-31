@@ -14,6 +14,7 @@ const namen = {
   pers: () => t('Pers 4 balen'),
   charcuterie: () => t('Maak bij 1906 drie dozen ossenworst of paté'),
   giertank: () => t('Bemest 1.000 m² gras'),
+  opraapwagen: () => t('Breng een wagen gras naar de kuilplaat'),
 };
 
 export class Winkel {

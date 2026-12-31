@@ -248,6 +248,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gierklus.js`               | Vullen en bemesten op het scherm, op dezelfde manier als `maaiklus.js`                                             |
 | `gierland.js`               | Het perceel van de giertank, het vulpunt en wanneer je mag bemesten; weet niets van beeld                          |
 | `gierbeeld.js`              | De sleuven in het gras, de standpijp en de zuigslang in beeld                                                      |
+| `opraapwagen.js`            | De opraapwagen achter je trekker: rijen gras oprapen, en lossen op de kuilplaat                                    |
+| `raapklus.js`               | De opraapwagen op het scherm, op dezelfde manier als `maaiklus.js`                                                 |
 | `voorlader.js`              | De voorlader op je trekker: armen, een baal aanprikken, neerleggen en stapelen                                     |
 | `laadklus.js`               | De voorlader op het scherm, op dezelfde manier als `maaiklus.js`                                                   |
 | `gelekipper.js`             | De grote gele silagekipper op twee assen, met een klep die omhoog zwaait; de maïsmissie gebruikt hem               |
@@ -393,6 +395,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                             |
 | `trekker.py`                         | De trekker en de kipper                                                                         |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                     |
+| `opraapwagen.py`                     | De opraapwagen op twee assen                                                                    |
 | `giertank.py`                        | De giertank met zodenbemester en het vulpunt                                                    |
 | `voorlader.py`                       | De voorlader met balenklem, voor beide trekkers                                                 |
 | `gelekipper.py`                      | De grote gele silagekipper op twee assen                                                        |
@@ -436,7 +439,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/opraapwagen.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -485,6 +488,8 @@ Een huis aanpassen gaat zo:
   beelden in `werk/harken_*.jpg`.
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
+- `node test/opraapwagen.mjs` raapt met elke trekker twee rijen op, rijdt over de kuil en lost, en doet het daarna als bezoeker.
+  `REKEN=1` doet alleen het rekenen, `MOB=1` neemt een telefoon.
 - `node test/gier.mjs` vult de giertank, bemest het hele perceel met beide trekkers en doet het daarna als bezoeker. `REKEN=1` doet
   alleen het rekenwerk. Met `beeld` erachter komen er beelden in `werk/gier_*.jpg`.
 - `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.

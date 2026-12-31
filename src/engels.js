@@ -237,6 +237,40 @@ export const EN = {
   'Op het dak': 'On the roof',
   'Naast het achterwiel': 'Beside the rear wheel',
   'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
+  // opraapwagen
+  Opraapwagen: 'Loader wagon',
+  'Wagen met pijl': 'Wagon with arrow',
+  'Oprapen of lossen': 'Pick up or unload',
+  'oprapen, of lossen op de kuil': 'pick up, or unload on the silage pad',
+  'opraapwagen afkoppelen': 'unhitch the loader wagon',
+  'De opraapwagen staat los. Nog een keer koppelt hij aan.': 'The loader wagon is unhitched. Press again to hitch it.',
+  'De opraapwagen is nog bezig. Druk daarna nog een keer.': 'The loader wagon is still busy. Then press again.',
+  'Los op de kuilplaat bij het erf, in het vak met gras. Zet de wagen midden tussen de wanden.':
+    'Unload on the silage pad by the farmyard, in the grass bay. Stop the wagon in the middle between the walls.',
+  'De wagen is vol. Breng het gras naar de kuilplaat bij het erf.':
+    'The wagon is full. Take the grass to the silage pad by the farmyard.',
+  'De wagen is leeg. Rijd over de losse berg om hem aan te drukken.':
+    'The wagon is empty. Drive over the loose pile to press it down.',
+  'Hier is geen plek voor de opraapwagen. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the loader wagon here. Drive to a straight piece of road or into the field.',
+  'Rijd over een gele rij op de kaart en tik op de wagen met de pijl.':
+    'Drive over a yellow row on the map and tap the wagon with the arrow.',
+  'Rijd recht over een gele rij op de kaart en druk op RB. De wagen raapt het gras op.':
+    'Drive straight over a yellow row on the map and press RB. The wagon picks up the grass.',
+  'Rijd recht over een gele rij op de kaart en druk op E. De wagen raapt het gras op.':
+    'Drive straight over a yellow row on the map and press E. The wagon picks up the grass.',
+  'Wacht tot de wagen leeg is': 'Wait until the wagon is empty',
+  'Sta stil en tik op de knop om te lossen': 'Stop and tap the button to unload',
+  'Sta stil en druk op E om te lossen': 'Stop and press E to unload',
+  'Breng het gras naar de kuilplaat en stop tussen de wanden':
+    'Take the grass to the silage pad and stop between the walls',
+  'Er liggen geen rijen. Maai en hark eerst het gras.': 'There are no rows. Mow and rake the grass first.',
+  'Rijd over de gele rijen op de kaart': 'Drive over the yellow rows on the map',
+  'Tik op de wagen met de pijl om op te rapen': 'Tap the wagon with the arrow to pick up',
+  'Druk op E om op te rapen': 'Press E to pick up',
+  'Breng een wagen gras naar de kuilplaat': 'Take a wagon of grass to the silage pad',
+  'Raap met de opraapwagen de rijen op en los ze bij het erf, tussen de betonnen wanden.':
+    'Pick up the rows with the loader wagon and unload them by the farmyard, between the concrete walls.',
   // giertank
   Giertank: 'Slurry tanker',
   Tank: 'Tank',

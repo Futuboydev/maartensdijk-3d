@@ -42,6 +42,7 @@ export const MISSIES = {
   hark: { doel: 1000, loon: 180 },
   pers: { doel: 4, loon: 200 },
   giertank: { doel: 1000, loon: 200 },
+  opraapwagen: { doel: 1, loon: 200 },
 };
 const aantal = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
 
