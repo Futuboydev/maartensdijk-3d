@@ -25,6 +25,8 @@ import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { Bandenrook } from './bandenrook.js';
+import { Schadebeeld } from './schadebeeld.js';
+import { prijs } from './schade.js';
 import { Voorladen } from './voorladen.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
@@ -119,6 +121,7 @@ let M,
   RZ, // en zijn vensters
   VL, // vlammen van de turbo
   BR, // rook en sporen van de banden
+  SD, // schade na een botsing
   VO, // zet het parcours alvast klaar op de videokaart
   F, // fotostand
   RL, // rondleiding
@@ -697,6 +700,7 @@ async function stapIn(soort, variant) {
       return null;
     }
     $('#melding').classList.remove('aan');
+    maakHeel(v);
     waas();
     S.stop();
     doek.focus();
@@ -1417,6 +1421,39 @@ function raceStop() {
 }
 $('#ck_hulp input').checked = bewaar.lees('rijhulp', true);
 $('#ck_hulp input').onchange = (e) => bewaar.zet('rijhulp', e.target.checked);
+/** voor elke stap: wat omgaat, gaat om voordat je ertegenaan stilvalt. In een race blijft alles heel */
+function schadeVoor(dt) {
+  const { v } = R;
+  SD.S.aan = R.rijhulp.aan = !RC.aan && !R.zelf;
+  R.rijhulp.aan &&= weghulp;
+  if (!v.lucht) SD.S.voor(v, dt);
+  const stap = Math.floor(((v.schade || 0) * 100) / 30);
+  if (stap > (v.gemeld || 0))
+    melding(
+      t(
+        'Schade: {0}%. Stap uit en weer in om het te laten maken. Dat kost €{1}.',
+        Math.round(v.schade * 100),
+        prijs(v.schade),
+      ),
+      4200,
+    );
+  v.gemeld = stap;
+}
+/** bij het instappen is het gerepareerd; heb je niet genoeg geld, dan betaal je wat je hebt */
+function maakHeel(v) {
+  if (!v || v.lucht || !(v.schade || v.deuken?.length)) return;
+  const kost = sandbox ? 0 : Math.min(prijs(v.schade), PR.geld);
+  SD.S.heel(v);
+  v.gemeld = 0;
+  if (kost) {
+    PR.staat.geld -= kost;
+    PR.bewaarNu();
+  }
+  melding(
+    kost ? t('Gerepareerd voor €{0}. Hij is weer als nieuw.', kost) : t('Gerepareerd. Hij is weer als nieuw.'),
+    3000,
+  );
+}
 /** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
   VL?.tik(dt);
@@ -2167,6 +2204,9 @@ $('#deel').onclick = async () => {
   }
   setTimeout(() => ($('#deel').textContent = t('Kopieer link naar deze plek')), 2200);
 };
+let weghulp = bewaar.lees('weghulp', true);
+$('#weghulp').checked = weghulp;
+$('#weghulp').onchange = (e) => bewaar.zet('weghulp', (weghulp = e.target.checked));
 $('#leven').checked = bewaar.lees('leven', true);
 $('#leven').onchange = (e) => {
   bewaar.zet('leven', e.target.checked);
@@ -2526,7 +2566,9 @@ function lus(nu) {
   leef(dt);
   if (!W && !KB.binnen && !huis()) voetbal(dt);
   for (const h of HZ) h.tik(dt);
+  if (R.v) schadeVoor(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
+  SD?.tik(dt, R.v, S.x, S.z);
   keerOm();
   ringBij(dt);
   RO?.tik(dt);
@@ -3085,9 +3127,10 @@ async function robotsAan() {
       return true;
     };
     R.opZelf = () => melding(t('Je vliegt nu zelf. Kies Volgende om de rondvlucht te hervatten.'), 5200);
-    R.opStoot = (k, v) => {
+    R.opStoot = (k, v, om) => {
       G.stoot(k, v.lucht);
       PAD.tril(k);
+      if (!om && v === R.v) SD.S.klap(v, k);
     };
     R.opSchakel = () => G.schakel();
     R.opAuto = (a) => {
@@ -3115,6 +3158,7 @@ async function robotsAan() {
         );
     };
     jaarkeuze(bewaar.lees('jaar', 'zomer'), bewaar.lees('jaarloop', null));
+    SD = new Schadebeeld(M);
     new Neerslag(M);
     weer = new Regen(M, G);
     weer.zet(bewaar.lees('weer', 'droog') === 'regen', true);
@@ -3181,6 +3225,9 @@ async function robotsAan() {
     );
     window.__md = {
       dorp,
+      get SD() {
+        return SD;
+      },
       M,
       S,
       meet,

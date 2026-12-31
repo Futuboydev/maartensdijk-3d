@@ -65,15 +65,28 @@ const vert =
     in vec4 a_p,a_n,a_m;
     in vec2 a_u;
     uniform mat4 modelMatrix,viewMatrix,projectionMatrix;
+    uniform vec4 uDeuk[6];
+    uniform int uDeuken;
     out vec3 vP,vN,vL;
     out vec2 vU;
+    out float vD;
     out float vA,vS1,vS2,vS3,vBin;
     flat out vec2 vM;
     void main(){
       vBin=a_m.z;
       vS3=(a_m.w-128.)*.0019685;
       vL=a_p.xyz*.00025;
-      vec4 w=modelMatrix*vec4(vL,1.);
+      vec3 l=vL;
+      vD=0.;
+      // deuken: het blik gaat naar binnen, zie schade.js; een wiel zit te dicht bij zijn eigen midden om mee te doen
+      for(int i=0;i<uDeuken;i++){
+        vec3 q=vL-uDeuk[i].xyz;
+        q.y*=.75;
+        float d=smoothstep(.62,.04,length(q));
+        l-=normalize(vec3(uDeuk[i].x,.12,uDeuk[i].z)*vec3(1.,1.,.6))*d*uDeuk[i].w;
+        vD=max(vD,d*min(1.,uDeuk[i].w*7.));
+      }
+      vec4 w=modelMatrix*vec4(l,1.);
       vP=w.xyz;
       vN=mat3(modelMatrix)*a_n.xyz;
       vA=max(a_n.w,0.);
@@ -108,7 +121,7 @@ const frag =
   `
     in vec3 vP,vN,vL;
     in vec2 vU;
-    in float vA,vS1,vS2,vS3,vBin;
+    in float vA,vS1,vS2,vS3,vBin,vD;
     flat in vec2 vM;
     uniform vec4 uMa[${N}],uMb[${N}];
     uniform vec4 uLamp,uBal,uJij,uSpeler[10];
@@ -254,6 +267,15 @@ const frag =
         metaal=0.;
       }
       float laag=B.y,ao=vA;
+      if(vD>.01&&soort!=7){
+        // gekreukt blik en krassen tot op het metaal
+        vec4 r=texture(tRuis,(vL.xy+vL.zz)*.9),r2=texture(tRuis,vec2((vL.x+vL.z)*.6,vL.y*9.));
+        N=normalize(N+(r.rgb-.5)*1.4*vD);
+        float kras=smoothstep(.60,.70,r2.g*.55+r.r*.3+vD*.24)*vD;
+        a=mix(a,vec3(.17,.165,.16),kras);
+        ruw=mix(ruw,.6,vD*.6);
+        laag*=1.-step(.35,kras);
+      }
       // kier tussen panelen
       float fw=max(fwidth(vS1),1e-5),kier=soort==7||soort==17?0.:1.-smoothstep(.0014,.0014+fw*1.2,soort==15?naad:abs(vS1));
       kier*=min(1.,.0036/fw);
@@ -488,6 +510,8 @@ export class Voertuig {
       uFlits: { value: 0 },
       uBinnen: { value: 0 },
       uVaag: { value: 0 },
+      uDeuk: { value: Array.from({ length: 6 }, () => new T.Vector4()) },
+      uDeuken: { value: 0 },
       tScherm: { value: null },
     };
     const RUW = (v, f, x = {}) =>

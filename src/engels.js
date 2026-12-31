@@ -435,6 +435,11 @@ export const EN = {
   'Houd je vinger op het scherm om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
     'Keep your finger on the screen to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
   'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
+  'Rijhulp: blijf op de weg en rem voor wat er staat': 'Driving aid: stay on the road and brake for obstacles',
+  'Schade: {0}%. Stap uit en weer in om het te laten maken. Dat kost €{1}.':
+    'Damage: {0}%. Get out and back in to have it repaired. It costs €{1}.',
+  'Gerepareerd voor €{0}. Hij is weer als nieuw.': 'Repaired for €{0}. Good as new.',
+  'Gerepareerd. Hij is weer als nieuw.': 'Repaired. Good as new.',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
   Nee: 'No',
