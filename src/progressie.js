@@ -23,6 +23,7 @@ export const VASTGOED = {
 export const MISSIE = { balen: 8, geld: 250 },
   BAAL = { geleend: 25, eigen: 40 }, // voor elke baal daarna
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
+  BRAND = 80, // per ster voor een brand die je blust
   STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
   SAMEN = 50, // race of ringen via internet
   EERSTE = 150; // eenmalig, voor een parcours dat je wint of een level dat je haalt
@@ -87,7 +88,7 @@ export class Progressie {
     return soort === 'trekker' || soort === 'hakselaar';
   }
   mag(soort) {
-    if (soort === 'vrachtwagen') return true;
+    if (soort === 'vrachtwagen' || soort === 'brandwagen') return true;
     return this.eigen(soort) || this.leenbaar(soort);
   }
   voltooid(id) {
@@ -208,6 +209,10 @@ export class Progressie {
   /** een stap op de akker is klaar: ploegen, eggen, zaaien of oogsten */
   akker(sterren) {
     return this.beloon(sterren * STER, 'akker');
+  }
+  /** een brand geblust, met 1 tot 3 sterren */
+  blus(sterren) {
+    return this.beloon(sterren * BRAND, 'brand');
   }
   /** de koeien zijn gevoerd */
   voer(sterren) {

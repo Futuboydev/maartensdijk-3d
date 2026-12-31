@@ -1540,6 +1540,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_sporthal,
 #k_toren,
 #k_brandweer,
+#k_blus,
 #k_maarten,
 #k_kantine,
 #k_grap,
@@ -1566,6 +1567,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_sporthal kbd,
 #k_toren kbd,
 #k_brandweer kbd,
+#k_blus kbd,
 #k_maarten kbd,
 #k_kantine kbd,
 #k_grap kbd,
@@ -1696,6 +1698,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
       #k_sporthal,
       #k_toren,
       #k_brandweer,
+      #k_blus,
       #k_maarten,
       #k_kantine,
       #k_grap,
@@ -1727,6 +1730,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_sporthal,
 #k_toren,
 #k_brandweer,
+#k_blus,
 #k_maarten,
 #k_kantine,
 #k_grap {
@@ -1803,11 +1807,18 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 }
 /* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
 @media (pointer: coarse) {
-  :is(#k_stal, #k_klas, #k_sporthal, #k_toren, #k_brandweer, #k_maarten, #k_kantine) {
+  :is(#k_stal, #k_klas, #k_sporthal, #k_toren, #k_brandweer, #k_blus, #k_maarten, #k_kantine) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
   }
   #worpmeter {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px);
+  }
+}
+/* staand, achter het stuur: boven de pedalen en het kaartje */
+@media (pointer: coarse) and (orientation: portrait) {
+  body:has(#pedalen:not([hidden])) #k_blus {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 300px);
+    z-index: 3;
   }
 }
 :is(
@@ -1821,6 +1832,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
   #k_sporthal,
   #k_toren,
   #k_brandweer,
+  #k_blus,
   #k_maarten,
   #k_kantine,
   #k_grap,

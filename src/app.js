@@ -47,6 +47,7 @@ import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
+import { Blusklus } from './blusklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
@@ -110,6 +111,7 @@ let M,
   BK, // balen halen met de trekker
   VK, // koeien voeren met de mengwagen
   AK, // ploegen, eggen en zaaien
+  BL, // branden blussen met de brandweerwagen
   LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
@@ -826,6 +828,7 @@ async function maakFoto() {
 // ---- toeter en fietsbel ----
 let toetTot = 0; // een korte druk duurt lang genoeg om de anderen te bereiken
 function toeter(a) {
+  if (a && BL?.sirene()) return;
   if (a) toetTot = Infinity;
   else if (toetTot === Infinity) toetTot = performance.now() + 150;
   if (R?.v && !R.v.lucht) G.toeter(a);
@@ -1148,6 +1151,19 @@ function huizenAan() {
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
   erbij(Brandweerbezoek, $('#k_brandweer'));
+  const blus = (BL = new Blusklus(M, S, G, {
+    ...op($('#k_blus')),
+    R,
+    bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || staat !== 'lopen',
+    stapIn: () => stapIn('auto', 'brandwagen'),
+    bord: () => TS?.toon(),
+    loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
+  }));
+  HZ.push(blus);
+  $('#k_blus').onclick = () => {
+    blus.doe();
+    doek.focus();
+  };
   erbij(Maartenbezoek, $('#k_maarten'));
   erbij(Kantinebezoek, $('#k_kantine'));
   erbij(Grapbezoek, $('#k_grap'));
@@ -3039,6 +3055,7 @@ async function robotsAan() {
       AK,
       loonwerk: () => LK.menu(),
       LK: () => LK,
+      BL: () => BL,
     });
     MI = new Missies({
       kas: PR,
@@ -3302,6 +3319,9 @@ async function robotsAan() {
       },
       get AK() {
         return AK;
+      },
+      get BL() {
+        return BL;
       },
       get LK() {
         return LK;

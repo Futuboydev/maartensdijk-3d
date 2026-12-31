@@ -3,13 +3,19 @@
 import * as T from 'three';
 import { stofNr } from './voertuig.js';
 export const WEGMODELLEN = ['auto', 'motorfiets', 'vrachtwagen'];
+/** alles waar de auto in kan veranderen; de brandweerwagen kies je niet in het menu, die staat bij de kazerne */
+export const AUTOS = [...WEGMODELLEN, 'brandwagen'];
 const modellen = new Map();
+/** een model uit public/data erbij, zie brandwagen.js */
+export const legModel = (soort, model) => modellen.set(soort, model);
+export const heeftModel = (soort) => soort !== 'brandwagen' || modellen.has(soort);
 export function wegmodel(soort) {
   if (!modellen.has(soort)) modellen.set(soort, soort === 'motorfiets' ? motorfiets() : vrachtwagen());
   return modellen.get(soort);
 }
 
-function net() {
+/** bouwt een model van losse blokken, buizen en bollen; ook voor wat er in brand staat (blusding.js) */
+export function net() {
   const P = [],
     N = [],
     M = [],
@@ -38,6 +44,12 @@ function net() {
       const vorm = new T.CylinderGeometry(r, r, lijn.length(), 10);
       vorm.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), lijn.normalize()));
       voeg(vorm, k, ...van.lerp(tot, 0.5).toArray());
+    },
+    /** een schuin dakvlak: s = kant, van de nok naar b opzij, van hoogte y omhoog met h, en l lang naar beide kanten */
+    vlak(k, s, b, y, h, l) {
+      const lang = Math.hypot(b, h),
+        g = new T.BoxGeometry(lang, 0.04, 2 * l).rotateZ(-s * Math.atan2(h, b));
+      voeg(g, k, (s * b) / 2, y + h / 2, 0);
     },
     klaar() {
       const g = new T.BufferGeometry();

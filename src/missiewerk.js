@@ -17,7 +17,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 export class Missiewerk {
   /**
    * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
-   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf }, tik = bediening met je duim
+   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen }, tik = bediening met je duim
    */
   constructor(app) {
     this.app = app;
@@ -36,6 +36,7 @@ export class Missiewerk {
       return this.naarWerk(AK, AK.tuigen?.[i], start(AK.akker));
     }
     if (id === 'huur') return app.munda();
+    if (id === 'brand') return app.BL()?.begin();
     if (id === 'werk') return dorp?.naar(FABRIEK);
     if (id !== 'vracht' || !dorp || dorp.rit) return;
     const vrachtwagen = () => app.R.v?.variant === 'vrachtwagen';
@@ -118,6 +119,8 @@ export class Missiewerk {
         return { zin: t('Kies een rit en vertrek op tijd.') };
       case 'loonwerk':
         return this.app.LK()?.stap();
+      case 'brand':
+        return this.app.BL()?.stap();
       case 'huur':
         return { zin: t('Open Munda en koop een pand.') };
       case 'werk':
