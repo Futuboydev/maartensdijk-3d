@@ -1149,7 +1149,8 @@ export class Motor {
       muurBij: (x, z, h) => this.muurBij?.(x, z, h),
       kroonhoogte: (x, z) => this.G?.kroonhoogte(x, z),
       bakenhoogte: (x, z) => this.bakens?.hoogte(x, z),
-      opstap: (x, z) => this.landhuis?.hoogte(x, -z),
+      opKuil: (x, z) => this.kuilplaat?.dichtbij(x, z),
+      opstap: (x, z) => (this.landhuis?.hoogte(x, -z) || 0) + (this.kuilplaat?.hoogte(x, z) || 0),
       bodemBuiten: (x, z) => {
         const s = this.buiten?.soort(x, z);
         return s === undefined ? 0 : s === WEG || s === HUIS ? 1 : s === WATER ? 9 : 4;

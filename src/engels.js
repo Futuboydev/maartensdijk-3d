@@ -178,14 +178,16 @@ export const EN = {
   'Kuilplaat – maïs lossen': 'Silage pad – unload maize',
   'Breng een vracht maïs naar de kuilplaat': 'Deliver a load of maize to the silage pad',
   'Vul de kipper eerst naast de maïshakselaar.': 'First fill the trailer beside the forage harvester.',
-  'Los alleen op de gemarkeerde kuilplaat bij het erf.': 'Unload only on the marked silage pad at the farmyard.',
+  'Los alleen op de kuilplaat bij het erf, in het vak met maïs.':
+    'Unload only at the silage bunker by the farmyard, in the maize bay.',
   'Maïs afgeleverd! Haal een nieuwe vracht op.': 'Maize delivered! Collect another load.',
   'Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.':
     'Go to the maize field on the map. Drive slowly alongside the harvester.',
   'Samen gelost: {0} vrachten': 'Unloaded together: {0} loads',
   'Maïs lossen…': 'Unloading maize…',
   'Sta stil en los met E / RB of de bakknop': 'Stop and unload with E / RB or the tipping button',
-  'Zet de achterkant van de kipper op de gele kuilplaat': 'Position the rear of the trailer over the yellow silage pad',
+  'Rijd over de kuil en stop met de kipper midden tussen de wanden':
+    'Drive over the silage and stop with the trailer halfway between the walls',
   'Kuilplaat: {0} m · volg de kaart': 'Silage pad: {0} m · follow the map',
   'Maïs laden – rijd rustig mee': 'Loading maize – drive slowly alongside',
   'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting':

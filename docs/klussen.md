@@ -622,7 +622,11 @@ opzoeken, dan bouwen.
 - `Nieuw` **Samen hakselen.** In een kamer rijdt de een de hakselaar en de ander de kipper, met maïs en met gras. Bouwt voort op
   het samen lossen in #427.
 - `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
-- `Nieuw` **Een serieuze kuilplaat.** Met betonnen wanden, voor maïs en voor gras. De kuil groeit met elke vracht.
+- `Afgerond` **Een serieuze kuilplaat.** Twee vakken van 22 meter tussen betonnen wanden, op het westen van het erf: een voor maïs
+  en een voor gras. Je rijdt over de kuil heen, stopt tussen de wanden en kiept. De losse berg druk je met je wielen aan, en zo
+  wordt de kuil met elke vracht hoger. Je collega doet hetzelfde als jij hakselt. In een kamer groeit de maïskuil voor iedereen; de
+  graskuil is nog van jezelf (Claude voor Wim). De plek is verzonnen. Bestanden: `src/kuilplaat.js`, `src/kuilbeeld.js`,
+  `test/kuil.mjs`.
 
 **Stap 2: de boerderijen**
 

@@ -1,7 +1,8 @@
 // Een personeelslid op de trekker met de kipper, als jij zelf de hakselaar rijdt: hij rijdt naast je mee, brengt een volle vracht
 // naar de kuilplaat, lost daar en komt terug. Hij geeft alleen gas en stuurt, zoals jij; het rijden en botsen doet boer.js.
 import { wegen } from './dubins.js';
-import { KUIL, MAIS, NOORD, PERCEEL, inPerceel, uitPerceel } from './maisplek.js';
+import { uit } from './erf.js';
+import { KUIL, MAIS, naKuil, NOORD, PERCEEL, inPerceel, uitPerceel } from './maisplek.js';
 
 const { sin, cos, hypot, atan2, abs, min, max } = Math,
   hoek = (a) => atan2(sin(a), cos(a)),
@@ -12,7 +13,7 @@ const { sin, cos, hypot, atan2, abs, min, max } = Math,
   STROOK = 2.8, // hier rijdt hij langs de maïs, gemeten vanaf de westkant van het perceel
   HARD = 11.5, // m/s over het land en het erf
   VAST = 5, // zo lang komt hij niet vooruit voor we hem een stukje verder zetten
-  // over het erf: door de opening in de sloot, achter de grote schuur langs en van het westen af over de kuilplaat
+  // over het erf: door de opening in de sloot, achter de grote schuur langs en van het westen af over de kuil
   HEEN = [
     [40, -199],
     [40, -191],
@@ -24,12 +25,18 @@ const { sin, cos, hypot, atan2, abs, min, max } = Math,
     [-4, -124],
     [-13, -117.2],
     [-28, -117.2],
-    [-42, -119],
-    [-51.5, -126],
-    [-53, -134],
-    [-49, -139.6],
+    // achter de kuilplaat langs, en dan tussen de wanden door
+    uit(-20, 34.5),
+    uit(-34, 34.5),
+    uit(-46, 33.5),
+    uit(-55, 29.5),
+    uit(-58, 23.5),
+    uit(-54.5, 18.8),
+    uit(-48, 17.5),
+    uit(-41, 17.5),
   ],
-  OVER = [KUIL.x + 13.5, KUIL.z],
+  EIND = naKuil(13.5),
+  OVER = [EIND.x, EIND.z],
   TERUG = [
     [-24, -143.5],
     [-8, -146],
@@ -342,8 +349,8 @@ export class Bijrijder {
     const { W } = this,
       t = W.trekker;
     this.stil = 0;
-    t.neerzetten(OVER[0], OVER[1], -Math.PI / 2);
+    t.neerzetten(OVER[0], OVER[1], KUIL.kijk);
     const [x, z] = W.uit(W.los, 0);
-    t.neerzetten(t.x + KUIL.x - x, t.z + KUIL.z - z, -Math.PI / 2);
+    t.neerzetten(t.x + KUIL.x - x, t.z + KUIL.z - z, KUIL.kijk);
   }
 }

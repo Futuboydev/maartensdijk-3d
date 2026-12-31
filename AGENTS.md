@@ -213,6 +213,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                                 |
 | `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
 | `vierwieler.js`             | De trekker met vier even grote wielen en vierwielbesturing                                                         |
+| `kuilplaat.js`              | De kuilplaat waar je maïs en gras lost en aanrijdt                                                                 |
+| `kuilbeeld.js`              | Dezelfde kuilplaat in beeld                                                                                        |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
 | `dorpswegje.js`             | Twee oude stuwtjes in de sloot en zes leilinden langs de Dorpsweg                                                  |

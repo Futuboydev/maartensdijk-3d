@@ -4,13 +4,15 @@ import * as T from 'three';
 import { naar, uit } from './erf.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 
-/** [west, oost, noord, zuid]: het erf met de machines, en het deel waar je de koeien voert (voerplek.js) */
+/** [west, oost, noord, zuid]: het erf met de machines, het deel waar je de koeien voert (voerplek.js) en de kuilplaat (kuilplaat.js) */
 const VLAKKEN = [
     [-24, 26, -5.2, 21],
     [24, 65, 1, 33.5],
+    [-46.5, -15, 12.5, 30],
   ],
   VERHARD = 1, // grondsoort, zie grond.bin
   GROEN = [2, 3, 5, 6, 7], // tuin, gazon en struiken; sloot en weiland blijven zoals ze zijn
+  WEI = 4, // alleen onder de kuilplaat
   VER = 700;
 
 /** ligt hier beton? */
@@ -26,7 +28,7 @@ export function verhard(G, [x0, y0], breed) {
   for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.5)
     for (let x = Math.min(...X); x < Math.max(...X); x += 0.5) {
       const k = Math.floor((-z - y0) * 2) * breed + Math.floor((x - x0) * 2);
-      if (beton(x, z) && GROEN.includes(G[k])) G[k] = VERHARD;
+      if (beton(x, z) && (GROEN.includes(G[k]) || (G[k] === WEI && naar(x, z)[0] < -20))) G[k] = VERHARD;
     }
 }
 

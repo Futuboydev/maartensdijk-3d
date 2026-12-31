@@ -8,7 +8,7 @@ import { HEK, KOEIEN, KUILEN, SILO } from './voerplek.js';
 import { VAKKEN } from './voerwerk.js';
 import { Vorm } from './vorm.js';
 
-const BETON = 0,
+export const BETON = 0,
   HOUT = 1,
   STAAL = 2,
   DAK = 3,
@@ -24,7 +24,7 @@ const VER = 420,
   PER = 4, // punten per meter voer
   DWARS = 7;
 
-const vert =
+export const vert =
   KOP +
   `
     in vec3 position,a_n;
@@ -41,7 +41,7 @@ const vert =
       gl_Position=projectionMatrix*(viewMatrix*w);
     }
   `;
-const frag =
+export const frag =
   KOP +
   LICHT +
   VLAKTE +
@@ -75,12 +75,16 @@ const frag =
         k=vec3(.016)+.014*r2.g;glans=.32;
       } else if(s==${BAND})k=vec3(.012)*(.7+.6*r2.r);
       else if(s==${MAIS}||s==${GRAS}){
-        // het snijvlak: laag op laag aangereden, onderaan donkerder
-        float laag=texture(tRuis,vec2(q.x*.11,vP.y*2.6+r1.r*.4)).r,korrel=texture(tRuis,vP.xy*7.+vP.zz*5.).r;
+        // het snijvlak: laag op laag aangereden, onderaan donkerder; van boven gezien vers en ruw
+        bool boven=vN.y>.6;
+        vec2 u=boven?vP.xz:vP.xy+vP.zz*.71;
+        float laag=boven?r1.r*.6+r2.g*.4:texture(tRuis,vec2(q.x*.11,vP.y*2.6+r1.r*.4)).r,korrel=texture(tRuis,u*7.).r;
         k=s==${MAIS}?mix(vec3(.150,.122,.056),vec3(.085,.076,.034),laag):mix(vec3(.066,.060,.030),vec3(.034,.033,.017),laag);
+        if(boven)k=s==${MAIS}?mix(vec3(.150,.140,.048),vec3(.072,.082,.026),laag):mix(vec3(.080,.092,.034),vec3(.040,.052,.018),laag);
         k*=.62+.75*korrel;
-        if(s==${MAIS})k=mix(k,vec3(.42,.31,.09),step(.76,texture(tRuis,vP.xy*11.+vP.zz*9.).g)*.75*clamp(1.-ver*.04,0.,1.));
-        ao=mix(.6,1.,smoothstep(0.,.8,vP.y));
+        if(s==${MAIS})k=mix(k,vec3(.42,.31,.09),step(.76,texture(tRuis,u*11.).g)*.75*clamp(1.-ver*.04,0.,1.));
+        if(boven)N=normalize(N+vec3(r3.r-.5,0.,r3.b-.5)*.8*clamp(1.-ver*.03,0.,1.));
+        ao=boven?1.:mix(.6,1.,smoothstep(0.,.8,vP.y));
       } else if(s==${STRO})k=mix(vec3(.38,.29,.13),vec3(.17,.12,.06),r1.r*.5+r2.g*.5)*(.6+.8*texture(tRuis,vP.xz*vec2(9.,2.)).r);
       else if(s==${VOER}){
         if(uStroom>0.){
@@ -243,25 +247,70 @@ function kuil(k) {
   }
   return v.klaar();
 }
+/** een autoband die plat ligt, met een vierkante doorsnede; c = midden onderaan */
+export function band(v, c, n = 12) {
+  for (let j = 0; j < n; j++) {
+    const [h, g] = [(j / n) * 6.2832, ((j + 1) / n) * 6.2832],
+      p = (w, r, y) => [c[0] + Math.cos(w) * r, c[1] + y, c[2] + Math.sin(w) * r],
+      N = (w, s) => [Math.cos(w) * s, 0, Math.sin(w) * s];
+    v.vlak([p(h, 0.31, 0), p(g, 0.31, 0), p(g, 0.3, 0.17), p(h, 0.3, 0.17)], N((h + g) / 2, 1), BAND);
+    v.vlak([p(h, 0.3, 0.17), p(g, 0.3, 0.17), p(g, 0.19, 0.17), p(h, 0.19, 0.17)], [0, 1, 0], BAND);
+    v.vlak([p(h, 0.19, 0.17), p(g, 0.19, 0.17), p(g, 0.19, 0), p(h, 0.19, 0)], N((h + g) / 2, -1), BAND);
+  }
+}
 /** een rij autobanden dwars over de kuil */
 function banden(k, rij) {
   const v = new Vorm(),
     { b0, b1 } = KUILEN[k];
   for (let i = 0; i < 5; i++) {
     const u = (i + 0.5 + 0.22 * Math.sin(rij * 3 + i * 5)) / 5,
-      c = [0.25 * Math.sin(rij * 7 + i * 3), SILO.hoog - 0.06 + 0.3 * (1 - (2 * u - 1) ** 2), b0 + (b1 - b0) * u],
-      n = 12;
-    // een ring met een vierkante doorsnede
-    for (let j = 0; j < n; j++) {
-      const [h, g] = [(j / n) * 6.2832, ((j + 1) / n) * 6.2832],
-        p = (w, r, y) => [c[0] + Math.cos(w) * r, c[1] + y, c[2] + Math.sin(w) * r],
-        N = (w, s) => [Math.cos(w) * s, 0, Math.sin(w) * s];
-      v.vlak([p(h, 0.31, 0), p(g, 0.31, 0), p(g, 0.3, 0.17), p(h, 0.3, 0.17)], N((h + g) / 2, 1), BAND);
-      v.vlak([p(h, 0.3, 0.17), p(g, 0.3, 0.17), p(g, 0.19, 0.17), p(h, 0.19, 0.17)], [0, 1, 0], BAND);
-      v.vlak([p(h, 0.19, 0.17), p(g, 0.19, 0.17), p(g, 0.19, 0), p(h, 0.19, 0)], N((h + g) / 2, -1), BAND);
-    }
+      c = [0.25 * Math.sin(rij * 7 + i * 3), SILO.hoog - 0.06 + 0.3 * (1 - (2 * u - 1) ** 2), b0 + (b1 - b0) * u];
+    band(v, c);
   }
   return v.klaar();
+}
+
+/** een groep die in de maten van het erf staat: x = a, z = b */
+export function erfgroep(M) {
+  const g = new T.Group(),
+    [ox, oz] = uit(0, 0),
+    [ax, az] = uit(1, 0),
+    [c, s] = [ax - ox, oz - az];
+  g.matrixAutoUpdate = false;
+  g.matrix.set(c, 0, s, ox, 0, 1, 0, 0, -s, 0, c, oz, 0, 0, 0, 1);
+  g.matrixWorldNeedsUpdate = true;
+  M.sc.add(g);
+  return g;
+}
+export const materiaal = (M, naam, x) =>
+  new T.RawShaderMaterial({
+    name: naam,
+    glslVersion: T.GLSL3,
+    side: T.DoubleSide,
+    uniforms: { ...M.U, uStroom: { value: 0 }, ...x },
+    vertexShader: vert,
+    fragmentShader: frag,
+  });
+/** dezelfde vorm in de schaduw van de zon */
+export function schaduwvorm(M, vorm, matrix) {
+  if (!M.sch) return;
+  const o = new T.Mesh(
+    vorm,
+    new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      side: T.DoubleSide,
+      uniforms: M.U,
+      vertexShader:
+        KOP +
+        `in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*(viewMatrix*(modelMatrix*vec4(position,1.)));}`,
+      fragmentShader: KOP + `out vec4 o;void main(){o=vec4(1.);}`,
+    }),
+  );
+  o.matrixAutoUpdate = false;
+  o.matrix.copy(matrix);
+  o.frustumCulled = false;
+  M.sch.add(o);
+  M.schp = null;
 }
 
 export class Voerbeeld {
@@ -269,26 +318,13 @@ export class Voerbeeld {
   constructor(M, werk, W) {
     Object.assign(this, { M, werk, W });
     this.tijd = 0;
-    this.g = new T.Group();
-    this.g.matrixAutoUpdate = false;
+    this.g = erfgroep(M);
     const [ox, oz] = uit(0, 0),
-      [ax, az] = uit(1, 0),
-      [c, s] = [ax - ox, oz - az];
-    this.g.matrix.set(c, 0, s, ox, 0, 1, 0, 0, -s, 0, c, oz, 0, 0, 0, 1);
-    this.g.matrixWorldNeedsUpdate = true;
-    this.hoek = Math.atan2(s, c) + Math.PI / 2;
+      [ax, az] = uit(1, 0);
+    this.hoek = Math.atan2(oz - az, ax - ox) + Math.PI / 2;
     this.midden = uit(49, 17);
-    M.sc.add(this.g);
     this.stroomt = { value: 0 };
-    const mat = (x) =>
-        new T.RawShaderMaterial({
-          name: 'Voerplek',
-          glslVersion: T.GLSL3,
-          side: T.DoubleSide,
-          uniforms: { ...M.U, uStroom: { value: 0 }, ...x },
-          vertexShader: vert,
-          fragmentShader: frag,
-        }),
+    const mat = (x) => materiaal(M, 'Voerplek', x),
       vast = mat(),
       erbij = (g, m = vast) => {
         const o = new T.Mesh(g, m);
@@ -298,25 +334,7 @@ export class Voerbeeld {
       },
       huis = gebouw();
     erbij(huis);
-    if (M.sch) {
-      const o = new T.Mesh(
-        huis,
-        new T.RawShaderMaterial({
-          glslVersion: T.GLSL3,
-          side: T.DoubleSide,
-          uniforms: M.U,
-          vertexShader:
-            KOP +
-            `in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*(viewMatrix*(modelMatrix*vec4(position,1.)));}`,
-          fragmentShader: KOP + `out vec4 o;void main(){o=vec4(1.);}`,
-        }),
-      );
-      o.matrixAutoUpdate = false;
-      o.matrix.copy(this.g.matrix);
-      o.frustumCulled = false;
-      M.sch.add(o);
-      M.schp = null;
-    }
+    schaduwvorm(M, huis, this.g.matrix);
     this.kuilen = KUILEN.map((_, k) => {
       const o = erbij(kuil(k)),
         L = [];

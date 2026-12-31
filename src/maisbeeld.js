@@ -1,8 +1,8 @@
-// De maïsakker in beeld: aarde, rijen manshoge planten en de stoppels waar de hakselaar geweest is. En de gemarkeerde kuilplaat en
-// het haksel dat uit de pijp de bak in vliegt.
+// De maïsakker in beeld: aarde, rijen manshoge planten en de stoppels waar de hakselaar geweest is. En het
+// haksel dat uit de pijp de bak in vliegt.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
-import { KUIL, MAIS, PLANT, RIJ, uitPerceel } from './maisplek.js';
+import { MAIS, PLANT, RIJ, uitPerceel } from './maisplek.js';
 import { Snippers } from './snippers.js';
 
 const HOOG = 2.55, // meter
@@ -236,7 +236,7 @@ export class Maisbeeld {
     this.mais = new T.Mesh(
       g,
       new T.RawShaderMaterial({
-        name: 'Maïsakker en kuilplaat',
+        name: 'Maïsakker',
         glslVersion: T.GLSL3,
         uniforms: {
           ...M.U,
@@ -251,7 +251,7 @@ export class Maisbeeld {
     );
     M.sc.add(this.mais);
   }
-  /** aarde onder de maïs, en de kuilplaat met een gele rand */
+  /** aarde onder de maïs */
   maakGrond(M) {
     const P = [],
       C = [],
@@ -266,7 +266,7 @@ export class Maisbeeld {
         const o = new T.Mesh(
           g,
           new T.RawShaderMaterial({
-            name: 'Maïsakker en kuilplaat',
+            name: 'Maïsakker',
             glslVersion: T.GLSL3,
             uniforms: M.U,
             vertexShader: vlakVert,
@@ -290,20 +290,6 @@ export class Maisbeeld {
       vier(op(p - 0.3, a), op(p + breed + 0.3, a), op(p + breed + 0.3, b), op(p - 0.3, b), aarde);
     }
     this.aarde = maak();
-    const r = KUIL.straal,
-      { x, z } = KUIL,
-      y = this.grond(x, z) + 0.04,
-      vlak = (x0, z0, x1, z1, h, k) =>
-        vier([x + x0, y + h, z + z0], [x + x1, y + h, z + z0], [x + x1, y + h, z + z1], [x + x0, y + h, z + z1], k);
-    vlak(-r, -r, r, r, 0, [0.38, 0.36, 0.32]);
-    for (const [a, b] of [
-      [-r, 0.18 - r],
-      [r - 0.18, r],
-    ]) {
-      vlak(-r, a, r, b, 0.015, [0.9, 0.6, 0.1]);
-      vlak(a, -r, b, r, 0.015, [0.9, 0.6, 0.1]);
-    }
-    this.plaat = maak();
   }
   tik(dt) {
     const { H, stroom, doel, veld } = this.werk;
@@ -318,6 +304,5 @@ export class Maisbeeld {
   bij(oog, f) {
     const [x, z] = this.midden;
     this.mais.visible = this.aarde.visible = Math.hypot(oog.x - x, oog.z - z) < 420 * f;
-    this.plaat.visible = Math.hypot(oog.x - KUIL.x, oog.z - KUIL.z) < 160 * f;
   }
 }
