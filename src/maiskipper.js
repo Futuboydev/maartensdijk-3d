@@ -1,6 +1,5 @@
 // De gele kipper voor de maïsmissie. Anders dan de gewone kipper begint hij leeg en kan alleen bij de kuil lossen.
 import { GeleKipper } from './gelekipper.js';
-import { KUIL, bijKuil } from './maisplek.js';
 
 export class Maiskipper extends GeleKipper {
   constructor(M, model, trekker, land, op) {
@@ -27,8 +26,12 @@ export class Maiskipper extends GeleKipper {
       this.volGeladen = true;
     }
   }
+  /** maïs en gras hebben elk hun eigen vak op de kuilplaat */
+  get vak() {
+    return this.M.kuilplaat?.boven(this.inhoud, ...this.uit(this.los, 0)) ? this.inhoud : null;
+  }
   get bijKuil() {
-    return bijKuil(...this.uit(this.los, 0));
+    return !!this.vak;
   }
   waarom() {
     if (Math.abs(this.v) > 0.6) return 'stilstaan';
@@ -50,39 +53,26 @@ export class Maiskipper extends GeleKipper {
     }
     const was = this.vol;
     super.beweeg(dt);
-    this.opslag += Math.max(0, was - this.vol);
+    // wie samen speelt deelt alleen de maïskuil
+    if (this.inhoud === 'mais') this.opslag += Math.max(0, was - this.vol);
     if (!this.vol) this.volGeladen = false;
   }
+  /** hier komt de losse berg van een nieuwe vracht */
   leg() {
     this.maakHoop();
     this.gelost = 0;
   }
   maakHoop() {
-    // In een kamer ligt de hoop voor iedereen in dezelfde richting.
-    const kijk = this.kamerOpslag == null ? this.kijk : -Math.PI / 2;
-    this.hoop = { x: KUIL.x, z: KUIL.z, kijk, y: this.M.ophoging?.(KUIL.x, KUIL.z, this.h) || 0 };
-    this.H.sprong = true;
-    this.H.toon(true);
+    this.naarVak(this.inhoud);
   }
   // Alleen het beeld wordt gedeeld. Eigen vrachten en beloningen worden hierdoor niet verhoogd.
   samenOpslag(opslag) {
     if (opslag === this.kamerOpslag) return;
     this.kamerOpslag = opslag;
-    if ((opslag ?? this.opslag) > 0) this.maakHoop();
-    else {
-      this.hoop = undefined;
-      this.H.toon(false);
-    }
+    this.M.kuilplaat?.zet('mais', opslag ?? this.opslag);
     this.plaats();
   }
   vlakbij() {
-    return this.bijKuil;
-  }
-  plaats() {
-    super.plaats();
-    if (this.hoop) {
-      const schaal = Math.cbrt(Math.min(4, this.kamerOpslag ?? this.opslag));
-      this.H.g.scale.set(schaal, schaal, schaal);
-    }
+    return !!this.hoop && this.bijKuil;
   }
 }

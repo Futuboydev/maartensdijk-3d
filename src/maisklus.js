@@ -6,7 +6,9 @@ import { Bijrijder } from './bijrijder.js';
 import { Maiskipper } from './maiskipper.js';
 import { Maiswerk } from './maiswerk.js';
 import { Maisbeeld } from './maisbeeld.js';
-import { BEKPLEK, KUIL, LAADPLEK } from './maisplek.js';
+import { Kuilbeeld } from './kuilbeeld.js';
+import { Kuilplaat, wand } from './kuilplaat.js';
+import { BEKPLEK, GRASKUIL, KUIL, LAADPLEK } from './maisplek.js';
 import { Oogster } from './oogster.js';
 import { laadModel } from './voertuig.js';
 import { t } from './taal.js';
@@ -38,7 +40,7 @@ export class Maisklus extends Kipklus {
     super(app, { model: 'gelekipper', Soort: Maiskipper, vak: 'm_maisvak' });
     Object.assign(this.wat.zin, {
       vullen: ['Vul de kipper eerst naast de maïshakselaar.', 3000],
-      kuil: ['Los alleen op de gemarkeerde kuilplaat bij het erf.', 3800],
+      kuil: ['Los alleen op de kuilplaat bij het erf, in het vak met maïs.', 3800],
       leeg: ['Maïs afgeleverd! Haal een nieuwe vracht op.', 5000],
       tik: ['Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.', 6500],
       pad: ['Rijd naar Maïsakker op de kaart. Rijd langzaam naast de hakselaar.', 6500],
@@ -65,6 +67,12 @@ export class Maisklus extends Kipklus {
     this.O = this.R.erbij(new Oogster(M, this.H));
     this.hulpje = new Bijrijder(M, this.W, this.H, this.mais);
     if (M.sc) this.beeld = new Maisbeeld(M, this.mais);
+    const plaat = (M.kuilplaat = new Kuilplaat()),
+      oud = M.muurBij;
+    M.muurBij = (x, z, h) => wand(x, z, h) || !!oud?.(x, z, h);
+    // alles wat over de kuil rijdt drukt hem aan
+    plaat.wagens = () => new Set([this.R.v, this.R.v?.aan, this.W.trekker, this.W].filter((v) => v && !v.vliegt));
+    if (M.sc) M.leven.push((this.kuil = new Kuilbeeld(M, plaat)));
     M.leven.push(this.W, this.H);
     if (this.beeld) M.leven.push(this.beeld, this.H.zetLos());
     this.klaar = true;
@@ -164,6 +172,8 @@ export class Maisklus extends Kipklus {
     if (this.zelf) this.hulpje.tik(dt);
     this.mais.tik(dt);
     this.beeld?.tik(dt);
+    this.M.kuilplaat.tik(dt);
+    this.kuil?.tik();
     const bij = this.dichtbij;
     if (bij && !this.wasBij && !this.tik)
       this.melding(
@@ -213,9 +223,13 @@ export class Maisklus extends Kipklus {
     if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
     return t('Rijd over een zwad gemaaid gras');
   }
+  /** waar deze vracht heen moet */
+  get kuilplek() {
+    return this.W.inhoud === 'gras' ? GRASKUIL : KUIL;
+  }
   zegKipper() {
     const { W, H } = this,
-      doel = W.volGeladen || W.wil || W.kiep > 0 ? KUIL : H,
+      doel = W.volGeladen || W.wil || W.kiep > 0 ? this.kuilplek : H,
       afstand = Math.round(Math.hypot(W.x - doel.x, W.z - doel.z));
     return W.wil || W.kiep > 0
       ? t('Maïs lossen…')
@@ -223,7 +237,7 @@ export class Maisklus extends Kipklus {
         ? W.bijKuil
           ? t('Sta stil en los met E / RB of de bakknop')
           : afstand < 15
-            ? t('Zet de achterkant van de kipper op de gele kuilplaat')
+            ? t('Rijd over de kuil en stop met de kipper midden tussen de wanden')
             : t('Kuilplaat: {0} m · volg de kaart', afstand)
         : this.mais.gras && !this.mais.stroom && !this.samenwerk?.bezet
           ? t('De grasbek zit eraan. Stap zelf in de hakselaar met Q.')
@@ -251,7 +265,7 @@ export class Maisklus extends Kipklus {
           ? LAADPLEK
           : W
         : W.volGeladen || W.wil || W.kiep > 0
-          ? KUIL
+          ? this.kuilplek
           : H,
       p = punt(doel.x, doel.z);
     const m = x.canvas.width / 2,

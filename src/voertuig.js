@@ -53,9 +53,11 @@ const STOF = {
   band: [[0.013, 0.013, 0.013], 0.82, 0, 0, 0, 19],
   // planken van de balenwagen
   hout: [[0.165, 0.118, 0.076], 0.85, 0, 0, 0, 20],
+  // zwaailicht van de brandweer: uFlits 1 = links aan, 2 = rechts aan, 3 = allebei
+  blauw: [[0.012, 0.05, 0.34], 0.2, 0, 1, 1, 21],
 };
-const SOORTEN = Object.values(STOF),
-  N = SOORTEN.length;
+export const SOORTEN = Object.values(STOF);
+const N = SOORTEN.length;
 /** plek van een stof in uMa en uMb, voor vormen die in code gemaakt worden */
 export const stofNr = (naam) => Object.keys(STOF).indexOf(naam);
 
@@ -352,6 +354,7 @@ const frag =
       else if(soort==7)c+=pow(texture(tScherm,vec2(vU.x,1.-vU.y)).rgb,vec3(2.2))*1.35;
       else if(soort==9)c+=vec3(1.)*(uFlits*7.);
       else if(soort==10)c+=vec3(1.,.05,.03)*(uFlits*5.);
+      else if(soort==21)c+=vec3(.05,.35,3.2)*(vS3>0.?mod(uFlits,2.):floor(uFlits*.5))*4.;
       else c+=a*B.z*.5;
       o=vec4(klaar(c,vP),1.-(schuif>0.?19.:uNr)/255.);
     }

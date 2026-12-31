@@ -1,6 +1,6 @@
-// Waar de maïs staat en waar de kuilplaat ligt. De akker ligt op het lege stuk land achter het hooiland. In het echt is dat gras;
-// deze akker en de kuilplaat zijn verzonnen.
-import { uit } from './erf.js';
+// Waar de maïs staat en waar je hem lost. De akker ligt op het lege stuk land achter het hooiland. In het echt is dat gras;
+// deze akker is verzonnen.
+import { losplek } from './kuilplaat.js';
 import { Land } from './land.js';
 
 /** het hele perceel, op dezelfde manier als WEILAND in land.js: p = meters naar het oosten, q = meters naar het noorden */
@@ -22,12 +22,12 @@ const plek = (p, q) => {
 };
 /** hier zet je de trekker met de kipper neer: naast de hakselaar aan het begin van de eerste baan */
 export const LAADPLEK = plek(MAIS.p - 2, 9);
+/** hier los je de maïs en hier het gras, zie kuilplaat.js; je rijdt er over de kuil heen naartoe */
+export const KUIL = losplek('mais'),
+  GRASKUIL = losplek('gras');
+/** zoveel meter verder op de kuil, in de rijrichting */
+export const naKuil = (m, { x, z, kijk } = KUIL) => ({ x: x - Math.sin(kijk) * m, z: z - Math.cos(kijk) * m, kijk });
+/** hier staat de trekker als de kipper erachter goed staat om te lossen */
+export const KUILWEG = naKuil(10.5);
 /** hier staat de bek die niet aan de hakselaar hangt, met de voorkant naar het oosten */
 export const BEKPLEK = { ...plek(30, 3), kijk: NOORD - Math.PI / 2 };
-const [x, z] = uit(-16, 13);
-export const KUIL = { x, z, straal: 3.5 };
-export const KUILWEG = { x: x + 10.5, z, kijk: -Math.PI / 2 };
-
-export function bijKuil(x, z) {
-  return Math.hypot(x - KUIL.x, z - KUIL.z) < KUIL.straal;
-}

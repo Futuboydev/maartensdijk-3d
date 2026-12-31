@@ -4,6 +4,7 @@ import * as T from 'three';
 import { Auto, omtrek } from './auto.js';
 import { kleedAan } from './trekker.js';
 import { stuurMet } from './kar.js';
+import { meesturen, vierwieler } from './vierwieler.js';
 
 const hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const WAT = {
@@ -110,6 +111,8 @@ VORMEN.ultra = {
     greep: { weg: 9.5, los: 9, gras: 9.3 },
   },
 };
+
+VORMEN.vierwieler = vierwieler(GROOT);
 
 // met een kar erachter: iets minder hard, rustig achteruit, en de camera verder weg zodat alles in beeld past
 const MET_KAR = { top: 11.5, achteruit: 2.6, breedte: 7.6, ver: 13.5, op: 2.1, kijk: -0.5 };
@@ -239,11 +242,14 @@ export class Boer extends Auto {
   stap(dt) {
     const { in: i, aan } = this,
       wens = i.stuur;
+    this.mee = this.wat.achterStuurt ? meesturen(this.v) : 0;
     if (aan) {
       const uitslag = this.wat.uitslag / (1 + (Math.abs(this.v) / 11) ** 1.35),
         terug = this.v < -0.02 || (this.v < 0.4 && i.rem > 0 && !i.gas),
-        maat = { basis: this.wat.basis, haak: this.haakUit, lang: aan.kar.lang, uitslag };
-      i.stuur = -stuurMet(-wens * uitslag, terug ? -1 : 1, hoekje(this.kijk - aan.kar.q.kijk), maat) / uitslag;
+        maat = { basis: this.wat.basis / (1 + this.mee), haak: this.haakUit, lang: aan.kar.lang, uitslag };
+      // wat in de hef hangt draait gewoon mee
+      if (!aan.kar.star)
+        i.stuur = -stuurMet(-wens * uitslag, terug ? -1 : 1, hoekje(this.kijk - aan.kar.q.kijk), maat) / uitslag;
       // een volle kar trekt zwaarder op, en voor de hydrauliek geeft de motor wat extra toeren
       this.wat.top = aan.hooguit || MET_KAR.top;
       this.wat.trek = this.eigen.trek.map((t) => t * (0.88 - 0.3 * (aan.zwaar || 0)));
@@ -302,6 +308,8 @@ export class Boer extends Auto {
     // zijn handen blijven op het stuur, dus het draait maar een klein stukje
     if (this.rad) this.rad.rotation.y = this.stuur * 0.7;
     super.plaats(dt);
+    if (this.wat.achterStuurt)
+      for (const r of this.wielen) if (!r.voor) r.n.rotation.y = -this.stuur * meesturen(this.v);
     // camera en schaduw kijken naar trekker en kar samen
     if (this.aan) {
       const { x, z } = this.aan.kar.q;

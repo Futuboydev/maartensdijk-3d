@@ -10,7 +10,8 @@ import { Gastwerktuigen, werktuigStand } from '../src/gastwerktuig.js';
 import { keurLand } from '../src/samenland.js';
 import { Rit } from '../src/rit.js';
 import { laadModel } from '../src/voertuig.js';
-import { KUIL, LAADPLEK, MAIS, uitPerceel } from '../src/maisplek.js';
+import { Kuilplaat } from '../src/kuilplaat.js';
+import { KUIL, KUILWEG, LAADPLEK, MAIS, uitPerceel } from '../src/maisplek.js';
 import { plek } from '../src/erf.js';
 
 const M0 = dorp(),
@@ -33,6 +34,7 @@ for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
     H = new Hakselaar(M, h),
     A = new Maiswerk(H, W);
   M.leven = [W, H];
+  M.kuilplaat = new Kuilplaat();
   M.vloot = [t];
   W.verzet(plek(5));
   W.toon(true);
@@ -75,8 +77,8 @@ for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
   t.v = 0;
   // Achterkant op de gemarkeerde kuil: dezelfde richting, de trekker een wagenlengte verderop.
   const stond = [H.x, H.z, H.kijk, A.veld.over],
-    kijk = -Math.PI / 2;
-  t.neerzetten(KUIL.x + W.lang - W.los + 3, KUIL.z, kijk);
+    { kijk } = KUIL;
+  t.neerzetten(KUILWEG.x, KUILWEG.z, kijk);
   // Stem de exacte achterzijde af op de kuil: de lange en korte trekker hebben een andere haakafstand.
   const [x, z] = W.uit(W.los, 0);
   t.neerzetten(t.x + KUIL.x - x, t.z + KUIL.z - z, kijk);
@@ -95,13 +97,14 @@ for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
     'de hakselaar hoort te blijven staan tot de kipper terug is',
   );
   W.samenOpslag(2.5);
-  assert.ok(Math.abs(W.H.g.scale.x - Math.cbrt(2.5)) < 1e-6);
+  assert.equal(M.kuilplaat.stand.mais.vrachten, 2.5);
+  assert.ok(Math.abs(W.H.g.scale.x - 1) < 1e-6, 'de eigen vracht ligt er los bovenop');
   assert.equal(W.vrachten, 1, 'gedeelde kuil geeft geen extra persoonlijke beloning');
   assert.ok(Math.abs(W.opslag - 1) < 1e-6);
   W.samenOpslag(0);
-  assert.equal(W.hoop, undefined);
+  assert.equal(M.kuilplaat.stand.mais.vrachten, 0);
   W.samenOpslag(null);
-  assert.ok(W.hoop && W.H.g.visible, 'na verlaten van de kamer keert de eigen kuil terug');
+  assert.ok(Math.abs(M.kuilplaat.stand.mais.vrachten - 1) < 1e-6, 'na verlaten van de kamer keert de eigen kuil terug');
   // Netwerkstand van het echte gele model, zonder browser: de andere speler heeft geen eigen maïshoop.
   const G = new Gastwerktuigen(M, {
     maak: () => new Maiskipper(M, k, tr, land, {}),

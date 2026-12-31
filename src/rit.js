@@ -10,6 +10,7 @@ import { Springer, LAAGSTE } from './parachute.js';
 import { Regie, BINNEN } from './camera.js';
 import { Rijhulp } from './rijhulp.js';
 import { trek } from './schade.js';
+import { laadWagen } from './eigenwagens.js';
 import { Klokken } from './klokken.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -233,6 +234,7 @@ export class Rit {
   async neem(soort, variant = 'auto') {
     const v = await this.haal(soort);
     if (soort === 'auto' && variant !== (v.variant || 'auto')) {
+      await laadWagen(this.M, variant);
       v.wisselAuto(variant);
       v.toon(false);
     }
@@ -422,7 +424,7 @@ export class Rit {
       // bij het aftellen van een race sta je nog op de rem
       if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
       i.tempo = null;
-      if (v.soort === 'auto' && !this.uit) this.tempo?.stuur(i, v, dt);
+      if (v.soort === 'auto' && !this.uit && !v.sirene) this.tempo?.stuur(i, v, dt);
       if (!v.lucht && !this.uit && !this.wachten) this.rijhulp?.stuur(i, v, dt);
       if (v.schade) {
         // met veel schade trekt hij minder goed
