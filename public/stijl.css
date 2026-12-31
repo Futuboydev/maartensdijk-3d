@@ -1589,8 +1589,10 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_sporthal,
 #k_toren,
 #k_brandweer,
+#k_blus,
 #k_maarten,
 #k_kantine,
+#k_wagen,
 #k_grap,
 #k_trein,
 #k_reis,
@@ -1615,8 +1617,10 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_sporthal kbd,
 #k_toren kbd,
 #k_brandweer kbd,
+#k_blus kbd,
 #k_maarten kbd,
 #k_kantine kbd,
+#k_wagen kbd,
 #k_grap kbd,
 #k_trein kbd,
 #k_reis kbd,
@@ -1745,8 +1749,10 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
       #k_sporthal,
       #k_toren,
       #k_brandweer,
+      #k_blus,
       #k_maarten,
       #k_kantine,
+      #k_wagen,
       #k_grap,
       #k_trein,
       #k_reis,
@@ -1776,8 +1782,10 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_sporthal,
 #k_toren,
 #k_brandweer,
+#k_blus,
 #k_maarten,
 #k_kantine,
+#k_wagen,
 #k_grap {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px + var(--balk) * 0.3);
 }
@@ -1852,11 +1860,22 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 }
 /* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
 @media (pointer: coarse) {
-  :is(#k_stal, #k_klas, #k_sporthal, #k_toren, #k_brandweer, #k_maarten, #k_kantine) {
+  :is(#k_stal, #k_klas, #k_sporthal, #k_toren, #k_brandweer, #k_blus, #k_maarten, #k_kantine, #k_wagen) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
   }
   #worpmeter {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px);
+  }
+}
+/* staand, achter het stuur: boven de pedalen en het kaartje */
+@media (pointer: coarse) and (orientation: portrait) {
+  body:has(#pedalen:not([hidden])) #k_blus {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 300px);
+    z-index: 3;
+  }
+  /* lange teksten: niet over het kaartje heen */
+  #k_wagen {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
 }
 :is(
@@ -1870,8 +1889,10 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
   #k_sporthal,
   #k_toren,
   #k_brandweer,
+  #k_blus,
   #k_maarten,
   #k_kantine,
+  #k_wagen,
   #k_grap,
   #k_trein,
   #k_reis,

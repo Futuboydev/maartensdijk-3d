@@ -136,7 +136,8 @@ export class TempoScherm {
   toon() {
     const { R, T } = this,
       auto = R.v?.soort === 'auto' ? R.v : null,
-      aan = !!auto && R.tempo === T,
+      // met de sirene aan rijdt de brandweerwagen zo hard als jij wilt
+      aan = !!auto && R.tempo === T && !auto.sirene,
       vrij = !T.wat.grens;
     if (auto !== this.in) {
       this.in = auto;
@@ -147,7 +148,7 @@ export class TempoScherm {
     $('#pedalen').hidden = !auto || !this.tik;
     document.body.classList.toggle('pedaal', !!auto && this.tik);
     if (!auto) return;
-    $('#d_turbo').hidden = $('#m_turbovak').hidden = aan && !vrij;
+    $('#d_turbo').hidden = $('#m_turbovak').hidden = (aan && !vrij) || (!!auto && !auto.wat.turbo);
     const [naam] = STAND[T.stand],
       bord = $('#t_stand .bord');
     bord.className = 'bord ' + T.stand;

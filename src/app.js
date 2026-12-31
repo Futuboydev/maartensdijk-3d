@@ -47,11 +47,13 @@ import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
+import { Blusklus } from './blusklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
+import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
 import { Reisbezoek } from './reisbezoek.js';
@@ -110,6 +112,7 @@ let M,
   BK, // balen halen met de trekker
   VK, // koeien voeren met de mengwagen
   AK, // ploegen, eggen en zaaien
+  BL, // branden blussen met de brandweerwagen
   LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
@@ -826,6 +829,7 @@ async function maakFoto() {
 // ---- toeter en fietsbel ----
 let toetTot = 0; // een korte druk duurt lang genoeg om de anderen te bereiken
 function toeter(a) {
+  if (a && BL?.sirene()) return;
   if (a) toetTot = Infinity;
   else if (toetTot === Infinity) toetTot = performance.now() + 150;
   if (R?.v && !R.v.lucht) G.toeter(a);
@@ -1134,8 +1138,8 @@ function huizenAan() {
         body.classList.toggle('kerk', binnen);
       },
     }),
-    erbij = (Huis, knop) => {
-      HZ.push(new Huis(M, S, G, op(knop)));
+    erbij = (Huis, knop, meer) => {
+      HZ.push(new Huis(M, S, G, { ...op(knop), ...meer }));
       knop.onclick = () => {
         HZ.some((h) => h.doe());
         doek.focus();
@@ -1148,8 +1152,30 @@ function huizenAan() {
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
   erbij(Brandweerbezoek, $('#k_brandweer'));
+  const blus = (BL = new Blusklus(M, S, G, {
+    ...op($('#k_blus')),
+    R,
+    bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || staat !== 'lopen',
+    stapIn: () => stapIn('auto', 'brandwagen'),
+    bord: () => TS?.toon(),
+    loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
+  }));
+  HZ.push(blus);
+  $('#k_blus').onclick = () => {
+    blus.doe();
+    doek.focus();
+  };
   erbij(Maartenbezoek, $('#k_maarten'));
   erbij(Kantinebezoek, $('#k_kantine'));
+  erbij(Wagenbouwbezoek, $('#k_wagen'), {
+    loon: (sterren, soort) => (sandbox ? 0 : PR?.wagen(sterren, soort)),
+    async rijd(plek) {
+      const v = await stapIn('auto', 'bakwagen');
+      if (!v) return;
+      v.neerzetten(...plek);
+      R.R.begin(v);
+    },
+  });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));
@@ -1171,7 +1197,8 @@ function uitVoertuig() {
   }
   return true;
 }
-const machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
+const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
+  machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
   reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
 function huisUit() {
   if (!huis()) return;
@@ -3040,6 +3067,8 @@ async function robotsAan() {
       AK,
       loonwerk: () => LK.menu(),
       LK: () => LK,
+      BL: () => BL,
+      wagenbouw,
     });
     MI = new Missies({
       kas: PR,
@@ -3049,6 +3078,7 @@ async function robotsAan() {
       stap(id) {
         if (staat !== 'lopen' || W || KB.binnen) return null;
         const h = huis();
+        if (h instanceof Wagenbouwbezoek) return id === 'wagen' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },
@@ -3303,6 +3333,12 @@ async function robotsAan() {
       },
       get AK() {
         return AK;
+      },
+      get WB() {
+        return wagenbouw();
+      },
+      get BL() {
+        return BL;
       },
       get LK() {
         return LK;
