@@ -742,6 +742,23 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de slagerswinkel: snijmachine, gehaktmolen, mes op het blok en de weegschaal */
+  slagerswinkel(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'ham')
+      for (let i = 0; i < 8; i++) this.tikje(2100 + 160 * i, 0.09, 0.09, 1.5, uit, i * 0.055, 'bandpass');
+    else if (wat === 'molen') {
+      this.tikje(130, 0.3, 0.26, 1.2, uit, 0, 'lowpass');
+      this.tikje(620, 0.08, 0.26, 1, uit, 0, 'bandpass');
+    } else if (wat === 'biefstuk') this.tikje(190, 0.6, 0.1, 0.8, uit, 0.22, 'lowpass');
+    else if (wat === 'weeg') this.tikje(1900, 0.12, 0.08, 6, uit, 0.12, 'bandpass');
+    else if (wat === 'pak')
+      for (let i = 0; i < 6; i++) this.tikje(2600 + 900 * Math.random(), 0.12, 0.07, 0.6, uit, i * 0.07, 'highpass');
+    else if (wat === 'poets') for (let i = 0; i < 4; i++) this.tikje(1300, 0.12, 0.13, 0.7, uit, i * 0.16, 'bandpass');
+    else this.tikje(420, 0.2, 0.09, 0.8, uit, 0, 'lowpass');
+  }
   /** de boekwinkel: winkelbel, boeken, ritselend papier en kassa */
   boekwinkel(wat) {
     if (!this.c || !this.aan) return;

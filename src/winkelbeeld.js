@@ -20,10 +20,11 @@ export const f = (q) => (q < 0 ? `(${q.toFixed(3)})` : q.toFixed(3)),
 
 /**
  * Het licht in een winkel: lampen, daglicht door de pui, de zon met de stijlen als schaduw, en donkere hoeken.
+ * Zit de deur niet in het midden, dan geeft de zaal ook links, rechts en ruiten: van en tot van elke ruit naast de deur.
  * meubels = waar het op de vloer donker is, lamp = kleur van de lampen, om = licht van onder en van boven, extra = eigen licht
  */
 export const winkellicht = ({
-  zaal: { half: H, hoog: Y, deur: DB, deurhoog: DH, diep: D },
+  zaal: { half: H, hoog: Y, deur: DB, deurhoog: DH, diep: D, links = -H, rechts = H, ruiten },
   pui: PUI,
   lampen,
   meubels,
@@ -45,8 +46,13 @@ export const winkellicht = ({
     if(uZonK.x>-.02)return 0.;
     vec3 e=p-uZonK*(p.x/uZonK.x);
     float z=abs(e.z),w=.004+.012*p.x;
-    float d=min(min(z-${f(PUI[2])},${f(H - 0.1)}-z),min(e.y-${f(PUI[0])},${f(PUI[1])}-e.y));
-    d=min(d,min(abs(z-${f((PUI[2] + H - 0.08) / 2)}),abs(e.y-${f(PUI[3])}))-.035);
+    ${
+      ruiten
+        ? `float d=min(${ruiten.map(([a, b]) => `min(e.z-${f(a)},${f(b)}-e.z)`).reduce((a, b) => `max(${a},${b})`)},min(e.y-${f(PUI[0])},${f(PUI[1])}-e.y));
+    d=min(d,abs(e.y-${f(PUI[3])})-.035);`
+        : `float d=min(min(z-${f(PUI[2])},${f(H - 0.1)}-z),min(e.y-${f(PUI[0])},${f(PUI[1])}-e.y));
+    d=min(d,min(abs(z-${f((PUI[2] + H - 0.08) / 2)}),abs(e.y-${f(PUI[3])}))-.035);`
+    }
     d=max(d,min(${f(DB - 0.12)}-z,min(e.y-.36,${f(DH - 0.14)}-e.y)));
     // het zonnescherm houdt hoge zon tegen
     return smoothstep(-w,w,d)*smoothstep(.0,.25,2.7-(e.y+1.25*uZonK.y/-uZonK.x))*uDaglicht.x*(1.-uRegen);
@@ -65,13 +71,13 @@ export const winkellicht = ({
       )
       .join('\n    ')}
     {
-      vec3 d=vec3(-.15,1.55,clamp(p.z+R.z*.3,-3.1,3.1))-p;
+      vec3 d=vec3(-.15,1.55,clamp(p.z+R.z*.3,${ruiten ? f(links) : '-3.1'},${ruiten ? f(rechts) : '3.1'}))-p;
       float q=dot(d,d)+.7;d/=sqrt(q);
       vec3 e=vec3(4.9,5.25,5.6)*dl/(q*.40+sqrt(q)*.75)*max(-d.x*.85+.15,0.);
       L+=e*max(dot(n,d)*.72+.28,0.);S+=e*pow(max(dot(R,d),0.),ruw*.3)*1.2;
     }
     ${extra}
-    vec3 e=vec3(min(p.x+.1,${f(D)}-p.x),min(p.y,${f(Y)}-p.y),${f(H)}-abs(p.z));
+    vec3 e=vec3(min(p.x+.1,${f(D)}-p.x),min(p.y,${f(Y)}-p.y),${ruiten ? `min(p.z-${f(links)},${f(rechts)}-p.z)` : `${f(H)}-abs(p.z)`});
     vec3 s=mix(vec3(.58),vec3(1.),smoothstep(vec3(0.),vec3(.6),max(e,0.)));
     ao*=mix(s.x,1.,an.x)*mix(s.y,1.,an.y)*mix(s.z,1.,an.z);
     if(n.y>.5&&p.y<.05){

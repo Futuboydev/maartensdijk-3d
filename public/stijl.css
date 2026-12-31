@@ -1835,6 +1835,7 @@ body:has(
 #k_snackbar,
 #k_knip,
 #k_boek,
+#k_slager,
 #k_super,
 #k_erf,
 #k_grap,
@@ -1873,6 +1874,7 @@ body:has(
 #k_snackbar kbd,
 #k_knip kbd,
 #k_boek kbd,
+#k_slager kbd,
 #k_super kbd,
 #k_erf kbd,
 #k_grap kbd,
@@ -2016,6 +2018,7 @@ body:has(
       #k_snackbar,
       #k_knip,
       #k_boek,
+      #k_slager,
       #k_super,
       #k_erf,
       #k_grap,
@@ -2058,6 +2061,7 @@ body:has(
 #k_snackbar,
 #k_knip,
 #k_boek,
+#k_slager,
 #k_super,
 #k_erf,
 #k_grap {
@@ -2205,6 +2209,7 @@ body:has(
     #k_snackbar,
     #k_knip,
     #k_boek,
+    #k_slager,
     #k_super,
     #k_erf
   ) {
@@ -2239,6 +2244,7 @@ body:has(
   #k_snackbar,
   #k_knip,
   #k_boek,
+  #k_slager,
   #k_super {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
@@ -2266,6 +2272,7 @@ body:has(
   #k_snackbar,
   #k_knip,
   #k_boek,
+  #k_slager,
   #k_super,
   #k_erf,
   #k_grap,
