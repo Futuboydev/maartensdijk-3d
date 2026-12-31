@@ -220,6 +220,18 @@ const opslag = () => {
   assert.equal(p.eigen('fiets'), false);
   assert.equal(p.stand.maaier, 0);
 }
+// Ook oudere voortgang zonder dubbele registratie geeft de beloning, maar geen tweede betaling.
+{
+  const bewaar = opslag();
+  bewaar.zet('progressie', { geld: 125, stand: { balen: 8 }, missies: { gelekipper: true } });
+  const p = new Progressie({ bewaar });
+  assert.equal(volgendeTrekker('groot', p), 'akkerpro');
+  assert.equal(volgendeTrekker('akkerpro', p), 'ultra');
+  p.erf({ gelekipper: 1 });
+  assert.equal(p.geld, 125);
+  assert.equal(p.eigen('trekker'), false);
+  assert.ok(trekkerVrij('ultra', new Progressie({ bewaar })));
+}
 // De trekkerbeloningen volgen de echte missietellers, kosten niets en blijven beschikbaar na opnieuw laden.
 {
   const bewaar = opslag(),

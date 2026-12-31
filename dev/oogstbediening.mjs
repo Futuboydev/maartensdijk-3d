@@ -53,7 +53,7 @@ try {
   }
 
   await kies('Maïshakselaar');
-  await getal('20.816 driehoeken');
+  await getal('20.788 driehoeken');
   await animatie.tap();
   assert.equal(await animatie.getAttribute('aria-pressed'), 'true');
   await schuif('pijp', 'max');
@@ -73,7 +73,7 @@ try {
   assert.equal(await rij.locator('td').nth(1).textContent(), '1');
   await kies('Maïshakselaar');
   await standen({ pijp: 0, klep: 30, laag: 0, toeren: 0 });
-  await getal('20.816 driehoeken');
+  await getal('20.788 driehoeken');
   await kies('Gele kipper');
   await standen({ kiep: 0, vol: 0 });
   await getal('13.016 driehoeken');

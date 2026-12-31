@@ -148,9 +148,11 @@ export class Boer extends Auto {
   wissel(vorm, model) {
     if (vorm === this.vorm) return true;
     if (this.aan || this.voorop) return false;
-    const was = this.omtrek;
-    this.omtrek = omtrek(VORMEN[vorm].wat.hoeken);
-    const past = this.past(this.x, this.z, this.kijk);
+    const was = this.omtrek,
+      hoeken = VORMEN[vorm].wat.hoeken;
+    this.omtrek = omtrek(hoeken);
+    // De grote trekker en de twee beloningen nemen exact dezelfde ruimte in, ook naast de losgekoppelde wagen.
+    const past = hoeken === VORMEN[this.vorm].wat.hoeken || this.past(this.x, this.z, this.kijk);
     if (past) this.wordt(vorm, model);
     else this.omtrek = was;
     return past;
