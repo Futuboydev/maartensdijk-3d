@@ -94,11 +94,13 @@ een geclaimde taak eruit:
   je raakt: palen, borden, hekken en geparkeerde auto's. `src/auto.js` en `src/boer.js` veranderen niet, want daar werkt de taak
   van de vierwieler in. Bestanden: `src/rijhulp.js`, `src/schade.js`, `src/schadebeeld.js`, `src/rit.js`, `src/dingen.js`,
   `src/voertuig.js`, `test/schade.mjs`, en een paar regels in `src/app.js` en `public/`.
-- `Aan het werk` (Claude voor Wim, branch `claude/vrachtwagen`, sinds 31-12-2026) **Een mooie vrachtwagen en motorfiets, en een
-  paar extra voertuigen (hoge prioriteit).** Wens van Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van
-  losse blokken gemaakt. Ze krijgen een eigen model, met bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij
-  de taak over de productieslagerij, en `src/auto.js` verandert niet. Bestanden: `src/wegmodellen.js`, `src/motorklank.js`,
-  `bouw/vrachtwagen.py`, `bouw/motorfiets.py`, `test/wegmodellen.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Een mooie vrachtwagen en motorfiets (hoge prioriteit).** Wens van Leendert
+  (30-12-2026). De vrachtwagen van 1906 heeft een echte cabine met stoelen en stuur, een koelbak, dubbele wielen achter en een
+  laadklep. De motorfiets heeft een motorblok, een voorvork die meestuurt en een rijder met helm, die er alleen op zit als je rijdt.
+  Ze trekken op, remmen en klinken elk op hun eigen manier: de een ploft met twee cilinders, de ander is een diesel met turbo en
+  luchtremmen. Ook andere spelers hoor en zie je zo. In `src/wegmodellen.js`, `src/motorklank.js`, `bouw/vrachtwagen.py` en
+  `bouw/motorfiets.py`, getest met `test/wegmodellen.mjs`.
+- `Nieuw` **Een paar extra voertuigen.** Tweede deel van de wens hierboven. Welke het worden, mag Leendert zeggen.
 - `Aan het werk` (Claude voor Wim, branch `claude/branden`, sinds 31-12-2026) **Branden blussen met de brandweerwagen (hoge
   prioriteit).** Wens van Leendert (30-12-2026). Er breekt ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene
   en zwaailicht naar de brand en blust hem. De kazerne van binnen verandert niet. Bestanden: `src/blus*.js`, `src/brandwagen.js`,

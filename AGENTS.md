@@ -115,6 +115,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hakselploeg.js`            | Knoopt samen hakselen aan de lijn, met de trekker van andermans personeelslid in beeld                             |
 | `gastwerktuig.js`           | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                 |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
+| `wegmodellen.js`            | De motorfiets en de vrachtwagen: model laden, rijgedrag en camera; ze rijden als de auto                           |
 | `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
 | `temposcherm.js`            | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
 | `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                                 |
@@ -264,7 +265,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                                 |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                                 |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                                                  |
-| `motorklank.js`             | Het geluid van je eigen auto: motor, starten, schakelen, turbo en banden                                           |
+| `motorklank.js`             | Het geluid van je eigen auto, motorfiets of vrachtwagen: motor, starten, schakelen, turbo en banden                |
 | `andermotor.js`             | Het geluid van tegenstanders en andere spelers: motoren, rotoren, toeters en de toon als ze langskomen             |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                                          |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                                   |
@@ -359,6 +360,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `landgoed.py`                        | De lanen, het gras, de heggen en de bomen daar; voor `tuin.py`, `wegsoort.py` en `buiten.py`    |
 | `bouwstenen.py`                      | Gereedschap om een gebouw helemaal uit te tekenen: lijsten, zuilen, luiken, ramen met diepte    |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)               |
+| `vrachtwagen.py`, `motorfiets.py`    | De vrachtwagen met cabine en koelbak, en de motorfiets met losse voorvork en rijder             |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                          |
 | `mensen.py`                          | Wandelaars en een hond, in losse delen; ook scikit-image nodig                                  |
 | `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                             |
@@ -402,7 +404,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/vrachtwagen.py`, `python bouw/motorfiets.py`, `python bouw/hakselaar.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -469,6 +471,8 @@ Een huis aanpassen gaat zo:
 - `node test/winkel.mjs` loopt op de computer en telefoon de eerste missie, koopt de fiets en stapt na herladen op.
 - `node test/tempo.mjs` rijdt met de snelheidsregeling: optrekken, stoppen, duwtjes, parkeren en krappe straten. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
+- `node test/wegmodellen.mjs` rijdt met de motorfiets en de vrachtwagen en kijkt of model, wielen en rijder kloppen. `BEELD=0`
+  rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/weg_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.

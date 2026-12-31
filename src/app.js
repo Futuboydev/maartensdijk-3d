@@ -935,6 +935,7 @@ function werkGeluidBij() {
     f35: j?.g.visible && { ...j.klank, zit: v === j && !F.aan, binnen },
     chinook: n?.g.visible && { ...n.klank, zit: v === n && !F.aan, binnen },
     auto: a?.g.visible && {
+      soort: a.variant,
       toeren: a.toeren,
       gas: a.in.gas,
       v: a.snelheid,
@@ -943,7 +944,7 @@ function werkGeluidBij() {
       x: a.x,
       z: a.z,
       zit: v === a && !F.aan,
-      binnen,
+      binnen: binnen && a.variant !== 'motorfiets',
     },
     trekker:
       v?.soort === 'hakselaar'
