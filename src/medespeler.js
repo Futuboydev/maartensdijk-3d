@@ -27,7 +27,7 @@ export const MAAT = {
   LUCHT = { heli: [9, 2.2, 3], f35: [15.6, 9, 2.5], chinook: [15.5, 3.8, 5.7] };
 
 /** iemand te voet: de voetballer, in een lange broek en een shirt in zijn eigen kleur */
-class Loper extends Pop {
+export class Loper extends Pop {
   constructor(M, model, nr, id) {
     super(M, model, nr, { i: id, ploeg: 0, keeper: false });
     const { U } = this,

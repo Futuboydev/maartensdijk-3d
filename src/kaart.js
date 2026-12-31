@@ -22,8 +22,8 @@ export class GroteKaart {
    * open(venster) toont het venster, zacht(aan) dempt het geluid
    * ga(plek, metMuis) brengt je ergens heen
    */
-  constructor({ wereld, plekken, stippen, speler, begonnen, open, zacht, ga }) {
-    Object.assign(this, { wereld, plekken, stippen, speler, begonnen, toonVenster: open, zacht, ga });
+  constructor({ wereld, plekken, stippen, route = () => null, speler, begonnen, open, zacht, ga }) {
+    Object.assign(this, { wereld, plekken, stippen, route, speler, begonnen, toonVenster: open, zacht, ga });
     this.s = 1;
     this.x = this.y = 0;
     this.min = 0.2;
@@ -198,6 +198,7 @@ export class GroteKaart {
     this.keuze = null;
     this.nieuw = this.laadNieuw();
     for (const p of PLAATSEN) this.speld(p);
+    this.lijn(this.route());
     $('#spelden').append(
       ...this.stippen().map((p) => {
         const i = document.createElement('i'),
@@ -218,6 +219,23 @@ export class GroteKaart {
     i.style.top = b + 'px';
     i.style.setProperty('--r', -this.speler().kijk / graad + 'deg');
     i.hidden = !this.begonnen();
+  }
+  /** de weg die je moet rijden, als [x, z] */
+  lijn(P) {
+    if (!P) return;
+    const naam = 'http://www.w3.org/2000/svg',
+      s = document.createElementNS(naam, 'svg'),
+      l = document.createElementNS(naam, 'polyline');
+    l.setAttribute(
+      'points',
+      P.map(([x, z]) =>
+        this.punt(x, -z)
+          .map((q) => q.toFixed(1))
+          .join(),
+      ).join(' '),
+    );
+    s.append(l);
+    $('#spelden').append(s);
   }
   /** een plek: een bord in de lijst en een speld op de kaart, die samen oplichten */
   speld(p) {

@@ -2,6 +2,7 @@
 // uitvoering van de auto je rijdt.
 import { EIGEN, LAK, laadBakwagen, OPBOUW } from './bakwagen.js';
 import { laadBrandwagen } from './brandwagen.js';
+import { laadTaxi } from './taxiwagen.js';
 import { AUTOS, laadWegmodel } from './wegmodellen.js';
 
 const LADERS = {
@@ -9,6 +10,7 @@ const LADERS = {
     vrachtwagen: (M) => laadWegmodel(M, 'vrachtwagen'),
     brandwagen: laadBrandwagen,
     bakwagen: laadBakwagen,
+    taxi: laadTaxi,
   },
   KLEUREN = Object.keys(LAK),
   ZWAAI = 50, // de brandweerwagen met zwaailicht
