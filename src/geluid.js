@@ -1327,7 +1327,8 @@ export class Geluid {
     if (!this.c || !this.aan) return;
     const { d } = this.hoor(x, z, 24),
       vol = 0.62 / (1 + (d / 110) ** 1.25);
-    if (vol < 0.012) return;
+    // voor het eerste beeld is nog niet bekend waar je staat
+    if (!(vol >= 0.012)) return;
     const G = this.plek(x, z, 24, vol);
     // boventonen van een gegoten klok: bromtoon, slagtoon, kleine terts, kwint, octaaf en hoger
     for (let i = 0; i < n; i++)

@@ -35,6 +35,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
   STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
   SAMEN = 50, // race of ringen via internet
+  COLLECTE = 0.1, // van je vermogen, op zondag in de kerk
   EERSTE = 150; // eenmalig, voor een parcours dat je wint of een level dat je haalt
 
 export const MISSIES = {
@@ -49,6 +50,7 @@ export const MISSIES = {
   giertank: { doel: 1000, loon: 200 },
   opraapwagen: { doel: 1, loon: 200 },
 };
+const WAARDE = 0.8; // deel van de prijs dat je bezit nog waard is
 const aantal = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
 
 // Een kalenderdag in UTC. Een teruggezette klok mag geen extra huur opleveren.
@@ -78,6 +80,7 @@ export class Progressie {
         : [],
       verbouwd: {}, // per pand wat je eraan veranderde
       laatsteHuur: bewaardeHuurdag(oud?.laatsteHuur),
+      collecte: aantal(oud?.collecte), // de laatste zondag dat je iets in de collectezak deed
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
       bezorger: leesBezorger(oud?.bezorger),
@@ -164,7 +167,36 @@ export class Progressie {
     if (this.sandbox) return 0;
     const { prijs } = VASTGOED[id],
       werk = Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), 0);
-    return Math.floor((prijs + werk) * 0.8);
+    return Math.floor((prijs + werk) * WAARDE);
+  }
+  /**
+   * Alles bij elkaar: je geld, en wat je panden en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een voertuig
+   * voor hetzelfde deel van de prijs. Schulden bestaan in het spel niet.
+   */
+  get vermogen() {
+    return (
+      this.geld +
+      this.staat.voertuigen.reduce((s, k) => s + Math.floor(VOERTUIGEN[k].prijs * WAARDE), 0) +
+      this.staat.vastgoed.reduce((s, id) => s + this.verkoopprijs(id), 0)
+    );
+  }
+  /** Wat er in de collectezak zou gaan. Bezit wordt nooit verkocht: is er te weinig geld, dan is het wat je hebt, zonder schuld. */
+  get collectegeld() {
+    return this.sandbox ? 0 : Math.min(this.geld, Math.floor(this.vermogen * COLLECTE));
+  }
+  gaf(dag) {
+    return !this.sandbox && this.staat.collecte === dag;
+  }
+  /** Geef het bedrag dat vooraf in beeld stond, hooguit een keer per zondag. Geld en dag gaan in een keer de opslag in. */
+  collecte(dag, bedrag) {
+    if (this.sandbox) return 0;
+    if (!Number.isSafeInteger(dag) || dag < 1 || this.gaf(dag)) return null;
+    if (!Number.isSafeInteger(bedrag) || bedrag <= 0 || !this.geld) return null;
+    const n = Math.min(bedrag, this.geld);
+    this.staat.geld -= n;
+    this.staat.collecte = dag;
+    this.bewaarNu();
+    return n;
   }
   /** geeft of het gelukt is */
   verbouw(id, wat, keus) {
