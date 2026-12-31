@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { Drones, GOLVEN, PLEKKEN, WAPENS } from '../src/drones.js';
+import { BOETE, brandplek, MEEST, Verdwaald } from '../src/verdwaald.js';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const BEELD = process.argv.includes('beeld'),
@@ -79,6 +80,48 @@ const BEELD = process.argv.includes('beeld'),
   const j = { x: PLEKKEN[0].x, y: 260, z: PLEKKEN[0].z + 9000, nx: 0, ny: 0, nz: 1, vx: 0, vy: 0, vz: 100 };
   assert.deepEqual(W.tik(DT, j, true), [['geenlock']]);
   assert.equal(W.over.amraam, WAPENS.amraam.aantal);
+  // een gemist schot: soms brand op een plek in de buurt, hooguit een paar keer, en alleen waar jij kunt blussen
+  {
+    const klus = () => ({
+        W: { plek: null, land: () => true },
+        brand(nr) {
+          this.W.plek = { nr };
+          return true;
+        },
+      }),
+      proef = (chinook, toeval) => {
+        const [dorp, bos] = [klus(), klus()],
+          kas = [];
+        return {
+          ...{ dorp, bos, kas },
+          V: new Verdwaald(
+            { dorp: () => dorp, bos: () => bos, chinook: () => chinook, boete: (n) => (kas.push(n), 30) },
+            () => toeval,
+          ),
+        };
+      };
+    let q = proef(true, 0);
+    assert.deepEqual(q.V.inslag({ x: 926, z: -1100, raket: true }), { waar: 'bos', boete: 30 });
+    assert.equal(q.bos.boete, 30, 'terugkrijgen is wat je echt betaalde');
+    assert.equal(q.V.inslag({ x: 926, z: -1100, raket: true }).waar, 'dorp', 'het bos brandt al');
+    assert.equal(q.V.inslag({ x: 0, z: 0, raket: true }), null);
+    assert.equal(q.V.n, MEEST);
+    assert.deepEqual(q.kas, [BOETE, BOETE]);
+    q = proef(false, 0);
+    assert.equal(q.V.inslag({ x: 926, z: -1100, raket: false }).waar, 'dorp', 'zonder Chinook geen bosbrand');
+    q = proef(true, 0.9);
+    assert.equal(q.V.inslag({ x: 0, z: 0, raket: true }), null);
+    assert.deepEqual(q.kas, []);
+    assert.equal(brandplek(0, 0, { dorp: false, bos: () => false }), null);
+    // zestig kogels in het niets is een inslag
+    const D = new Drones(() => 0.5);
+    D.start(0);
+    const j = { x: 9000, y: 260, z: 9000, nx: 0, ny: 0, nz: 1, vx: 0, vy: 0, vz: 100 };
+    D.over.amraam = D.over.sidewinder = 0;
+    let n = 0;
+    for (let i = 0; i < 12 / DT; i++) n += D.tik(DT, j, true).filter(([wat]) => wat === 'inslag').length;
+    assert.equal(n, WAPENS.kanon.aantal / 60);
+  }
   console.log('rekenen goed');
 }
 
@@ -267,6 +310,44 @@ w = await p.evaluate(() => {
   };
 });
 assert.ok(w.klaar && w.golven === 3 && w.ster === 3 && w.kreeg >= 600, JSON.stringify(w));
+
+// een gemist schot geeft brand en een boete; wie blust krijgt precies die boete terug, en nooit meer
+w = await p.evaluate(async () => {
+  const { DK, BL, ZK, PR } = __md,
+    uit = {};
+  BL.W.rust();
+  ZK.W.rust();
+  await DK.begin(1);
+  DK.op.verdwaald.kans = () => 0;
+  const voor = PR.geld;
+  DK.inslag({ x: -700, z: 700, raket: true });
+  __frame(2);
+  uit.boete = voor - PR.geld;
+  uit.zin = document.querySelector('#melding')?.textContent;
+  uit.brandt = BL.W.brandt;
+  for (const v of BL.W.vuur) v.k = 0;
+  BL.klaar(3);
+  uit.terug = PR.geld - voor;
+  uit.zin2 = document.querySelector('#melding')?.textContent;
+  // een gewone brand levert daarna weer gewoon loon op
+  BL.W.rust();
+  BL.brand(2);
+  BL.klaar(1);
+  uit.loon = PR.geld - voor;
+  BL.weg();
+  // met een lege beurs kom je niet in de schuld
+  PR.staat.geld = 30;
+  DK.inslag({ x: -700, z: 700, raket: true });
+  uit.leeg = PR.geld;
+  BL.klaar(3);
+  uit.leegTerug = PR.geld;
+  BL.weg();
+  return uit;
+});
+assert.ok(w.boete === BOETE && w.brandt && w.terug === 0 && w.loon > 0, JSON.stringify(w));
+assert.match(w.zin, /gemist schot.*Boete: €100/);
+assert.match(w.zin2, /boete van €100 terug/);
+assert.deepEqual([w.leeg, w.leegTerug], [0, 30]);
 
 // uitstappen stopt de missie
 w = await p.evaluate(async () => {

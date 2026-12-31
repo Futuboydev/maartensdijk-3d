@@ -130,6 +130,15 @@ export class Progressie {
     this.staat.geld += bedrag;
     this.bewaarNu();
   }
+  /** Een boete: nooit meer dan je hebt, je komt niet in de schuld. Geeft wat er betaald is. */
+  boete(bedrag) {
+    if (this.sandbox || !Number.isSafeInteger(bedrag) || bedrag <= 0) return 0;
+    const n = Math.min(bedrag, this.geld);
+    if (!n) return 0;
+    this.staat.geld -= n;
+    this.bewaarNu();
+    return n;
+  }
   koop(soort) {
     if (typeof soort !== 'string' || !Object.hasOwn(VOERTUIGEN, soort)) return false;
     const v = VOERTUIGEN[soort];
