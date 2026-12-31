@@ -596,6 +596,27 @@ a.kaal {
   line-height: 1.55;
   box-shadow: 0 5px 16px #0c1f2e33;
 }
+.hulpknop {
+  display: block;
+  font: inherit;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 2px solid var(--bord);
+  border-radius: 8px;
+  background: none;
+  color: var(--bord);
+  cursor: pointer;
+}
+.hulpknop[aria-pressed='true'] {
+  background: var(--bord);
+  color: #fff;
+}
+@media (pointer: fine) {
+  .hulpknop::after {
+    content: ' (H)';
+  }
+}
 #rijhulp kbd {
   font: inherit;
   font-weight: 750;

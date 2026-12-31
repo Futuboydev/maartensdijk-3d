@@ -501,8 +501,18 @@ function rijhulp(soort) {
       return p;
     }),
   );
+  if (['auto', 'trekker', 'hakselaar'].includes(soort) && !RC?.aan) {
+    const b = document.createElement('button');
+    b.className = 'hulpknop';
+    b.onclick = () => {
+      wisselHulp();
+      doek.focus();
+    };
+    lijst.prepend(b);
+  }
   details.append(kop, lijst);
   h.replaceChildren(details);
+  toonHulp();
 }
 function toonRit() {
   const s = R?.v?.soort,
@@ -1493,6 +1503,7 @@ function schadeVoor(dt) {
   const { v } = R;
   SD.S.aan = R.rijhulp.aan = !RC.aan && !R.zelf;
   R.rijhulp.aan &&= weghulp;
+  if (R.tempo) R.tempo.hulp = weghulp;
   if (!v.lucht) SD.S.voor(v, dt);
   const stap = Math.floor(((v.schade || 0) * 100) / 30);
   if (stap > (v.gemeld || 0))
@@ -1713,7 +1724,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyR') rijd(e.shiftKey ? 'motorfiets' : R.v?.variant || 'auto');
   else if (e.code === 'KeyX') rijd(R.v?.soort === 'hakselaar' ? 'hakselaar' : 'trekker');
   else if (e.code === 'KeyY') wisselTrekker();
-  else if (e.code === 'KeyH') rijd('heli');
+  else if (e.code === 'KeyH') R.v && !R.v.lucht ? e.repeat || wisselHulp() : rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
   else if (e.code === 'KeyK') rijd('chinook');
   else if (e.code === 'KeyP') foto(true);
@@ -2229,8 +2240,21 @@ for (const r of document.querySelectorAll('[name=weer]')) {
   };
 }
 let weghulp = bewaar.lees('weghulp', true);
-$('#weghulp').checked = weghulp;
-$('#weghulp').onchange = (e) => bewaar.zet('weghulp', (weghulp = e.target.checked));
+const hulpnaam = () => t(weghulp ? 'Rijhulp AAN' : 'Rijhulp UIT');
+function toonHulp() {
+  for (const b of document.querySelectorAll('.hulpknop')) {
+    b.textContent = hulpnaam();
+    b.setAttribute('aria-pressed', weghulp);
+  }
+}
+/** met de H, in het menu of in het vak Besturing; geldt voor alles wat over de weg rijdt */
+function wisselHulp() {
+  bewaar.zet('weghulp', (weghulp = !weghulp));
+  toonHulp();
+  melding(hulpnaam(), 1600);
+}
+$('#weghulp').onclick = wisselHulp;
+bijTaal(toonHulp);
 // ---- taal ----
 function taal(n) {
   zetTaal(n);

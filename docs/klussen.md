@@ -164,6 +164,11 @@ een geclaimde taak eruit:
   geparkeerde auto's krijgen een deuk. Je eigen voertuig ook, en met veel schade rookt hij en trekt hij minder goed. Stap uit en
   weer in: dan is hij gemaakt, voor hooguit 60 euro. Wat stuk is, staat er later weer. In een kamer ziet nog niemand de schade van
   een ander. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Rijhulp aan en uit tijdens het rijden (hoge prioriteit).** Wens van Wim: de rijhulp hield je
+  zo goed tegen dat je bijna niet meer kon botsen. Op de computer zet je hem om met H zolang je over de weg rijdt; te voet blijft de H
+  van de helikopter. Op de telefoon zit de knop in het menu en in het vak Besturing. Uit is nu echt uit: ook de snelheidsregeling van
+  de auto houdt dan niet meer in voor een bocht of een muur. De keuze wordt onthouden en geldt ook in Sandbox en samen. In een race
+  geldt het vinkje van de race. Bestanden: `src/app.js`, `src/tempo.js` en `public/index.html`.
 - `Nieuw` **Schade van een ander zien bij samen spelen.** Omgereden palen, gaten in hekken en deuken zie je nu alleen zelf.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een mooie vrachtwagen en motorfiets (hoge prioriteit).** Wens van Leendert
   (30-12-2026). De vrachtwagen van 1906 heeft een echte cabine met stoelen en stuur, een koelbak, dubbele wielen achter en een
