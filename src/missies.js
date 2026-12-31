@@ -188,7 +188,7 @@ const LIJST = [
     groep: 2,
     naam: () => t('Blus een bosbrand met de Chinook'),
     loon: () => t('{0} per ster', bedrag(BOSBRAND)),
-    uitleg: () => t('Vul de waterzak onder de Chinook in een plas en gooi hem leeg boven het vuur.'),
+    uitleg: () => t('Vul de waterzak onder je eigen Chinook in een plas en gooi hem leeg boven het vuur.'),
   },
   {
     id: 'huur',

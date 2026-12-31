@@ -22,11 +22,28 @@ een geclaimde taak eruit:
   druk in de Chinook op B. Er hangt een oranje waterzak van 7.500 liter onder, die echt slingert. Hang op 9 meter boven een plas
   of brede sloot en hij loopt vol; boven het vuur gooi je hem leeg met B, RB of de druppel op je telefoon. Met drie tot vijf
   ladingen is de brand uit, en je krijgt één tot drie sterren en geld. Er zijn negen plekken, midden in bos binnen de gemeente en
-  ver van elk huis. Voor de missie leen je de Chinook. Hoe diep een plas is weten we niet; dat volgt uit hoe breed hij is. Bij
+  ver van elk huis. Je hebt er een eigen Chinook voor nodig (of Sandbox), zoals in
+  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503) staat. Hoe diep een plas is weten we niet; dat volgt uit hoe breed hij is. Bij
   samen spelen zien anderen de zak en de brand nog niet, en bomen worden niet zwart. In het spel heet het waterzak, want de naam
   uit de wens is een merk. Bestanden: `src/bos{brand,beeld,klus}.js`, `src/waterzak.js`, `src/vuurvel.js` (vuur en rook, uit
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
+
+- `Nieuw` **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen grijze vlakken of zichtbare aangroei; behoud zeer hoge kwaliteit. Zie [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504).
+- `Nieuw` **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Nieuw` **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026). Tijdelijke voertuigen verdwijnen na afloop; eigen bezit blijft. Zie [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502).
+- `Nieuw` **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Nieuw` **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026). Harde landingen en extreme botsingen; verlies persistent, opnieuw kopen. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+- `Nieuw` **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026). Schade stapelt op; garage en luchtvaartonderhoud; uitstappen repareert niet automatisch. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+- `Nieuw` **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
+- `Nieuw` **Betaalde helikopterrondvluchten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers, landmarks en gecontroleerde gesproken weetjes. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
+- `Nieuw` **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
+- `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
+- `Nieuw` **Dynamische brandverspreiding (hoge prioriteit).** Wens van Leendert (31-12-2026). Brand groeit bij uitblijven van blussen; koppeling met Chinook #495. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
+- `Nieuw` **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026). Verplaats speelbare bakkerij naar het bedoelde pand aan de Dorpsweg. Zie [#501](https://github.com/leendertvang-dot/maartensdijk-3d/issues/501).
+- `Nieuw` **Avatar en camera (hoge prioriteit).** Wens van Leendert (31-12-2026). Derde persoon te voet, kleding en gadgets; mobiele cameraknop altijd zichtbaar. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
+- `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Aan het werk` (Codex, branch `codex/pijplijn-30-december`, sinds 30-12-2026) **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
 
@@ -696,10 +713,10 @@ opzoeken, dan bouwen.
 
 **Stap 2: de boerderijen**
 
-- `Aan het werk` (Claude voor Wim, branch `claude/boerderij-dorpsweg`, sinds 31-12-2026) **De boerderij aan de Dorpsweg inrichten.**
-  De witte boerderij bij x -191, z -39 krijgt een erf met machines, en je kunt er werk aannemen. De plek voor balen op dit erf
-  hoort bij Balen inleveren bij elke boerderij. Bestanden: `src/dorpswegerf.js`, `src/dorpswegbeeld.js`,
-  `test/dorpswegerf.mjs`, en een paar regels in `src/app.js` en `src/loonklus.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De boerderij aan de Dorpsweg inrichten.** Op het grinderf achter de witte boerderij
+  bij x -191, z -39 staan een trekker met kipper, een pers, een ploeg en een hark. Bij de boer neem je met E loonwerk aan. In de
+  lijst Gebouwen spring je erheen. De machines en de boer zijn verzonnen. Bestanden: `src/dorpswegerf.js`,
+  `src/dorpswegbeeld.js`. Test: `test/dorpswegerf.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Balen inleveren bij elke boerderij.** Twaalf boerderijen hebben nu een betonnen
   vloer met stapelblokken en een groen bord met een baal. Rijd er met de balenwagen achteruit op en kiep, of leg de baal neer met
   de voorlader. Je krijgt per baal betaald, verder weg is meer, en de eerste keer bij een boerderij krijg je € 150 extra. De

@@ -44,6 +44,7 @@ import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
 import { Dorpswegje } from './dorpswegje.js';
+import { Dorpswegerf } from './dorpswegbeeld.js';
 import { Erfvloer } from './erfvloer.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
@@ -1133,6 +1134,9 @@ function huizenAan() {
     tik,
     pad: () => pad,
     bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || !!W || staat !== 'lopen',
+    eigen: () => sandbox || !PR || PR.mag('chinook'),
+    // zonder eigen Chinook wijst de winkel je de weg
+    mag: () => sandbox || !winkel || winkel.mag('chinook'),
     stapIn: () => stapIn('chinook'),
     klaargezet() {
       waas();
@@ -1158,6 +1162,7 @@ function huizenAan() {
   erbij(Bakkerbezoek, $('#k_bakker'), {
     loon: (stuks, vlug, ster) => (sandbox ? 0 : PR?.brood(stuks, vlug, ster)),
   });
+  erbij(Dorpswegerf, $('#k_erf'), { werk: () => LK?.menu() });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));
@@ -2427,7 +2432,7 @@ function lus(nu) {
   // Wedstrijden en rondvluchten kunnen ook met een geleend voertuig.
   // Geef het na afloop terug, zodra de uitslag of de keuze voor een volgende rit dicht is.
   if (PR && (R.v || S.fiets) && !RC.aan && !RG.aan && !RL.aan && !R.wacht && !$('dialog[open]')) {
-    if (R.v && R.v.soort !== 'parachute' && !ZK?.leent && !PR.mag(R.v.variant || R.v.soort) && !R.uit) R.stapUit();
+    if (R.v && R.v.soort !== 'parachute' && !PR.mag(R.v.variant || R.v.soort) && !R.uit) R.stapUit();
     if (S.fiets && !PR.eigen('fiets')) fiets(false);
   }
   R.stil(dt);

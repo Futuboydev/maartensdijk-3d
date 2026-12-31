@@ -204,8 +204,30 @@ await p.evaluate(() => document.querySelector('#draai button')?.click());
 await p.waitForTimeout(1200);
 await p.evaluate(() => __frame(4));
 
-// de missie: je hangt in de Chinook in de lucht, ook als je hem nog niet hebt gekocht
+// zonder eigen Chinook kom je in de winkel uit, en niet in de lucht
 let w = await p.evaluate(async () => {
+  const { MI, ZK, R, PR } = __md;
+  MI.menu();
+  document.querySelector('[data-missie=bosbrand] button').click();
+  await new Promise((r) => setTimeout(r, 300));
+  __frame(2);
+  const uit = {
+    v: R.v,
+    wacht: R.wacht,
+    brandt: ZK.W.brandt,
+    winkel: !!document.querySelector('dialog[open]'),
+    zin: document.querySelector('#missie span').textContent,
+  };
+  document.querySelector('dialog[open]')?.close();
+  PR.verdien(3000);
+  PR.koop('chinook');
+  return uit;
+});
+assert.ok(!w.v && !w.wacht && !w.brandt && w.winkel, JSON.stringify(w));
+assert.match(w.zin, /eigen Chinook nodig/);
+
+// de missie: je hangt in de Chinook in de lucht
+w = await p.evaluate(async () => {
   const { MI, ZK, R, PR } = __md;
   MI.menu();
   document.querySelector('[data-missie=bosbrand] button').click();
@@ -227,7 +249,7 @@ let w = await p.evaluate(async () => {
     geld: PR.geld,
   };
 });
-assert.ok(w.v === 'chinook' && !w.eigen && w.lucht && w.y > 40 && w.vak && w.knop, JSON.stringify(w));
+assert.ok(w.v === 'chinook' && w.eigen && w.lucht && w.y > 40 && w.vak && w.knop, JSON.stringify(w));
 assert.deepEqual(w.stippen, ['water', 'vuur']);
 assert.match(w.zin, /water/);
 const { geld } = w;
@@ -379,18 +401,18 @@ assert.equal(w.geld - geld, w.klaar * 150 + 150);
 assert.match(w.tekst, /De bosbrand is uit!/);
 await foto('klaar');
 
-// de geleende Chinook landt daarna vanzelf, en zonder brand hangt er geen zak
+// het is je eigen Chinook, dus je vliegt gewoon door; zonder brand hangt er geen zak
 w = await p.evaluate(() => {
   const { ZK, R } = __md;
   __vlieg(30);
   __frame(2);
-  const uit = { landt: !!R.v?.landt || R.uit, zak: ZK.Z.hangt };
+  const uit = { vliegt: R.v?.soort === 'chinook' && !R.v.landt && !R.uit, zak: ZK.Z.hangt };
   R.v.neerzetten(R.v.x, R.v.z, 0);
   R.klaar();
   __frame(2);
   return { ...uit, vak: document.querySelector('#m_zakvak').hidden, v: R.v };
 });
-assert.ok(w.landt && !w.zak && w.vak && !w.v, JSON.stringify(w));
+assert.ok(w.vliegt && !w.zak && w.vak && !w.v, JSON.stringify(w));
 // en ver weg wordt de zwarte plek opgeruimd
 w = await p.evaluate(() => {
   const { ZK, S } = __md;

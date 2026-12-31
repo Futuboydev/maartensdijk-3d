@@ -11,7 +11,6 @@ const HAAK = 0.55, // zo hoog zit de haak onder de romp, boven de wielen
   BIJ_PLAS = 55,
   GENOEG = 0.35, // met minder water kun je beter eerst vullen
   LAAG = 60, // boven deze hoogte verwaait er te veel
-  NATIJD = 25, // zolang mag je na afloop nog blijven vliegen in een geleende Chinook
   OUD = 1500,
   HOOG = 55; // zo hoog begin je
 const getal = (n) => n.toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'nl-NL');
@@ -20,7 +19,7 @@ const $ = (q) => document.querySelector(q);
 export class Bosklus {
   /**
    * op = { R, melding, tik = bediening met je duim, pad() = met een controller, bezig() = race, ringen of rondvlucht,
-   * stapIn() = in de Chinook, loon(sterren) = wat je verdient, missie(id) = kaartje in beeld }
+   * eigen() = heb je een Chinook, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, missie(id) = kaartje in beeld }
    */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
@@ -31,7 +30,7 @@ export class Bosklus {
       grond: (x, z) => M.dakhoogte(x, z),
       kroon: (x, z) => M.hoogte(x, z),
     });
-    this.klok = this.na = 0;
+    this.klok = 0;
     this.gezegd = {};
     const vak = (this.vak = $('#m_zakvak'));
     [this.streep, this.tal] = [vak.querySelector('i'), vak.querySelector('b')];
@@ -46,10 +45,6 @@ export class Bosklus {
   get aan() {
     return !!this.v && !!this.W.plek && !this.op.bezig();
   }
-  /** voor de blusmissie leen je de Chinook, ook als je er geen hebt */
-  get leent() {
-    return !!this.v && (this.start || this.W.brandt || (!!this.W.klaar && this.na < NATIJD));
-  }
   maakBeeld() {
     this.beeld ||= new Bosbeeld(this.M, this.W, this.Z, (x, z) => this.M.hoogte(x, z));
   }
@@ -60,7 +55,6 @@ export class Bosklus {
     W.steekAan(v || S, nr);
     this.beeld.zet();
     this.gezegd = {};
-    this.na = 0;
     return W.plek;
   }
   weg() {
@@ -69,17 +63,8 @@ export class Bosklus {
   }
   /** een missie: er breekt brand uit, en je hangt in de Chinook met uitzicht op de rook en het water */
   async begin() {
-    // tussen instappen en de brand zit een tel: neem hem dan niet meteen weer terug
-    this.start = true;
-    try {
-      await this.vertrek();
-    } finally {
-      this.start = false;
-    }
-  }
-  async vertrek() {
     const { W, S, G, op } = this;
-    if (op.R.wacht || op.bezig()) return;
+    if (op.R.wacht || op.bezig() || !op.mag()) return;
     // het bos in het zuiden komt anders pas binnen als je er al vlakbij bent
     const land = this.M.bilt?.laad();
     if (!this.v) {
@@ -132,6 +117,7 @@ export class Bosklus {
   /** voor het kaartje in beeld */
   stap() {
     const { W, Z, v } = this;
+    if (!this.op.eigen()) return { zin: t('Je hebt een eigen Chinook nodig. Die koop je in de shop.') };
     if (!W.plek) return { zin: t('Kies de missie opnieuw voor een nieuwe brand.') };
     const stap = [W.vuur.length - W.branden, W.vuur.length];
     if (W.klaar) return { zin: t('De brand is uit!'), stap };
@@ -185,7 +171,6 @@ export class Bosklus {
       else if (wat === 'over') this.eens('over', t('Het vuur slaat weer over. Maak ook de randen nat.'), 4200);
     }
     beeld.tik(dt);
-    if (W.klaar) this.na += dt;
     this.geluid(dt);
     const w = v || this.S,
       ver = W.ver(w.x, w.z);

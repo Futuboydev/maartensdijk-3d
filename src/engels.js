@@ -1317,10 +1317,11 @@ export const EN = {
   'Schuif naar het midden van het water.': 'Move to the middle of the water.',
   'Het vuur slaat weer over. Maak ook de randen nat.': 'The fire is spreading again. Wet the edges too.',
   'De zak is vol. Op naar de brand!': 'The bucket is full. Off to the fire!',
+  'Je hebt een eigen Chinook nodig. Die koop je in de shop.': 'You need your own Chinook. You can buy it in the shop.',
   'De bosbrand is uit!': 'The forest fire is out!',
   'Blus een bosbrand met de Chinook': 'Put out a forest fire with the Chinook',
-  'Vul de waterzak onder de Chinook in een plas en gooi hem leeg boven het vuur.':
-    'Fill the water bucket under the Chinook in a lake and empty it over the fire.',
+  'Vul de waterzak onder je eigen Chinook in een plas en gooi hem leeg boven het vuur.':
+    'Fill the water bucket under your own Chinook in a lake and empty it over the fire.',
   'De Chinook komt eraan': 'The Chinook is on its way',
   'De motor start. Houd daarna RT vast om op te stijgen, en geef dan gas met de linker stick.':
     'The engine is starting. Then hold RT to take off, and use the left stick for throttle.',
@@ -1848,6 +1849,10 @@ export const EN = {
   'Vrijgespeeld: {0}.': 'Unlocked: {0}.',
   'Bekijk de opdracht': 'Read the job',
   Wagenbouw: 'Truck workshop',
+  'Boerderij aan de Dorpsweg': 'Farm on Dorpsweg',
+  'Vraag de boer om werk': 'Ask the farmer for work',
+  'Het erf van de witte boerderij. De boer bij de trekker heeft werk voor je.':
+    'The yard of the white farmhouse. The farmer by the tractor has work for you.',
   'Bouw een vrachtwagen': 'Build a truck',
   'Was in de wagenbouw in Groenekan een wagen, zet er met de kraan een andere bak op en spuit hem in de goede kleur.':
     'Wash a truck in the workshop in Groenekan, fit a different body with the crane and spray it in the right colour.',

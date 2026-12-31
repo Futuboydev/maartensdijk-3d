@@ -220,6 +220,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wagenbouwbeeld.js`            | De wagenbouw van binnen in beeld: licht, vuil, verf, water en het bord                                             |
 | `wagenbouwbezoek.js`           | In en uit de wagenbouw lopen: knop, teksten, geluid en geld                                                        |
 | `wagenbouwerf.js`              | De wagenbouw van buiten: gevel met roldeuren, en het terrein vol wagens                                            |
+| `dorpswegerf.js`               | Het erf van de witte boerderij aan de Dorpsweg, alleen rekenen: waar de machines en de boer staan                  |
+| `dorpswegbeeld.js`             | Dat erf in beeld, en de knop waarmee je werk aanneemt bij de boer                                                  |
 | `bakwagen.js`                  | De bakwagen die je zelf maakt: opbouw en kleur                                                                     |
 | `eigenwagens.js`               | Welke wagen een ander in je kamer ziet: brandweer of jouw bakwagen                                                 |
 | `brandwagen.js`                | De brandweerwagen waar je zelf mee rijdt: een uitvoering van de auto                                               |
@@ -564,6 +566,8 @@ Een huis aanpassen gaat zo:
   telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
+- `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.
+  `REKEN=1` doet alleen het rekenwerk, en met `beeld` erachter komen er beelden in `werk/dorpswegerf_*.jpg`.
 - `node test/blussen.mjs` rekent aan vuur en water, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
