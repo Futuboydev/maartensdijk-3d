@@ -37,10 +37,10 @@ for (const item of werktuigen) {
     // De eerste plaatsing bepaalt of de voorbeeldlading getoond wordt.
     bank.beeld(0, false);
     const leeg = modelgegevens(w);
-    assert.equal(leeg.driehoeken, 11570);
+    assert.equal(leeg.driehoeken, 13016);
     assert.deepEqual(
       leeg.regels.find((r) => r.naam === 'karwiel'),
-      { naam: 'karwiel', aantal: 4, driehoeken: 4928 },
+      { naam: 'karwiel', aantal: 4, driehoeken: 7632 },
     );
     assert.ok(!leeg.regels.some((r) => r.naam === 'vracht' || r.naam === 'hoop'));
   }
@@ -106,7 +106,7 @@ for (const item of werktuigen) {
     assert.equal(w.gelost, 0);
     assert.equal(w.H.g.visible, false);
     const vol = modelgegevens(w);
-    assert.equal(vol.driehoeken, 13052);
+    assert.equal(vol.driehoeken, 14498);
     assert.equal(vol.regels.find((r) => r.naam === 'vracht').driehoeken, 1482);
     bank.handmatig({ kiep: -5, vol: NaN });
     bank.beeld(0.05, false);
