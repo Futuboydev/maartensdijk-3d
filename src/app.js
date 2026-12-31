@@ -50,6 +50,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
+import { Bosklus } from './bosklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
@@ -113,6 +114,7 @@ let M,
   VK, // koeien voeren met de mengwagen
   AK, // ploegen, eggen en zaaien
   BL, // branden blussen met de brandweerwagen
+  ZK, // bosbranden blussen met de waterzak onder de Chinook
   LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
@@ -368,9 +370,9 @@ HULP.balenPad = BALENHULP.pad;
 HULP.auto = TEMPOHULP[tik ? 'tik' : 'toetsen'];
 HULP.autoPad = TEMPOHULP.pad;
 HULP.chinook = tik
-  ? [...HULP.heli.slice(0, -1), ['Parachute', 'eruit springen']]
-  : [...HULP.heli.slice(0, -1), ['O', 'eruit springen'], ['K', 'landen en uitstappen']];
-HULP.chinookPad = [...HULP.heliPad, ['B', 'eruit springen']];
+  ? [...HULP.heli.slice(0, -1), ['Parachute', 'eruit springen'], ['Druppel', 'water lossen']]
+  : [...HULP.heli.slice(0, -1), ['O', 'eruit springen'], ['B', 'bosbrand blussen'], ['K', 'landen en uitstappen']];
+HULP.chinookPad = [...HULP.heliPad, ['B', 'eruit springen'], ['RB', 'bosbrand blussen']];
 HULP.parachute = tik
   ? [
       ['Parachute', 'parachute openen'],
@@ -1125,6 +1127,19 @@ function huizenAan() {
     loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
   }));
   HZ.push(blus);
+  ZK = new Bosklus(M, S, G, {
+    ...op(null),
+    R,
+    tik,
+    pad: () => pad,
+    bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || !!W || staat !== 'lopen',
+    stapIn: () => stapIn('chinook'),
+    klaargezet() {
+      waas();
+      M.belVers = true;
+    },
+    loon: (sterren) => (sandbox ? 0 : PR?.bosbrand(sterren)),
+  });
   $('#k_blus').onclick = () => {
     blus.doe();
     doek.focus();
@@ -1484,7 +1499,7 @@ const K = new GroteKaart({
   wereld: () => M,
   plekken: () => P.plekken,
   // alle balen die ergens liggen, als stip
-  stippen: () => BK?.stippen() || [],
+  stippen: () => [...(BK?.stippen() || []), ...(ZK?.stippen() || [])],
   speler: () => S,
   begonnen: () => staat !== 'begin',
   open: openVenster,
@@ -1617,7 +1632,7 @@ addEventListener('keydown', (e) => {
     return $('#k_chat').click();
   }
   if (e.code === 'KeyE' && !$('#vracht').hidden) return dorp.loket();
-  if (!RC.aan && BK?.toets(e.code)) return;
+  if (!RC.aan && (ZK?.toets(e.code) || BK?.toets(e.code))) return;
   if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
   if (TS?.toets(e.code)) return;
@@ -2126,7 +2141,7 @@ const PAD = new Pad({
     !RG.aan &&
     !RC.aan &&
     !$('dialog[open]') &&
-    (BK?.toets('KeyE') || TS?.toets('KeyE')),
+    (ZK?.toets('KeyB') || BK?.toets('KeyE') || TS?.toets('KeyE')),
   lb: (in_) =>
     in_ &&
     staat === 'lopen' &&
@@ -2224,14 +2239,12 @@ function mini() {
     M.dek?.kaart(mk, S.x, S.z, s, 168);
   }
   mk.drawImage(kb, 168 - x * s, 168 - y * s, b * s, h * s);
-  BK?.mini(
-    mk,
-    (X, Z) => {
-      const [a, c] = K.punt(X, -Z);
-      return [168 + (a - x) * s, 168 + (c - y) * s];
-    },
-    336,
-  );
+  const plekje = (X, Z) => {
+    const [a, c] = K.punt(X, -Z);
+    return [168 + (a - x) * s, 168 + (c - y) * s];
+  };
+  BK?.mini(mk, plekje, 336);
+  ZK?.mini(mk, plekje);
   if (SM?.aan)
     for (const p of SM.spelers.slice(1)) {
       if (p.x === undefined || p.soort === 'weg') continue;
@@ -2414,7 +2427,7 @@ function lus(nu) {
   // Wedstrijden en rondvluchten kunnen ook met een geleend voertuig.
   // Geef het na afloop terug, zodra de uitslag of de keuze voor een volgende rit dicht is.
   if (PR && (R.v || S.fiets) && !RC.aan && !RG.aan && !RL.aan && !R.wacht && !$('dialog[open]')) {
-    if (R.v && R.v.soort !== 'parachute' && !PR.mag(R.v.variant || R.v.soort) && !R.uit) R.stapUit();
+    if (R.v && R.v.soort !== 'parachute' && !ZK?.leent && !PR.mag(R.v.variant || R.v.soort) && !R.uit) R.stapUit();
     if (S.fiets && !PR.eigen('fiets')) fiets(false);
   }
   R.stil(dt);
@@ -2424,6 +2437,7 @@ function lus(nu) {
   for (const h of HZ) h.tik(dt);
   if (R.v) schadeVoor(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
+  ZK?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   keerOm();
   ringBij(dt);
@@ -2939,6 +2953,7 @@ async function robotsAan() {
       loonwerk: () => LK.menu(),
       LK: () => LK,
       BL: () => BL,
+      ZK: () => ZK,
       wagenbouw,
       bakker,
     });
@@ -3221,6 +3236,9 @@ async function robotsAan() {
       },
       get BA() {
         return bakker();
+      },
+      get ZK() {
+        return ZK;
       },
       get BL() {
         return BL;

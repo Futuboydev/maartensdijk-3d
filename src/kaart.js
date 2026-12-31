@@ -201,7 +201,8 @@ export class GroteKaart {
     $('#spelden').append(
       ...this.stippen().map((p) => {
         const i = document.createElement('i'),
-          [x, y] = this.punt(...p);
+          [x, y] = this.punt(p[0], p[1]);
+        if (p[2]) i.className = p[2];
         i.style.left = x + 'px';
         i.style.top = y + 'px';
         return i;
