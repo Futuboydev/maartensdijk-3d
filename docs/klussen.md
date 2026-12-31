@@ -199,12 +199,13 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude voor Wim, branch `claude/bakkerij`, sinds 31-12-2026) **De bakkerij aan de Dorpsweg van binnen.** Deel van
   gebouwen betreden: de winkels. Je loopt de winkel in, bakt achter brood en verkoopt het aan de toonbank. Geen naam of logo.
   Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`, `src/ingangen.js` en `src/progressie.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/landhuis-binnen`, sinds 31-12-2026) **Landhuis Eyckenstein van binnen.** Deel van
-  gebouwen betreden. Een hal met een brede trap naar boven, een salon met een vleugel waar je op speelt en een bibliotheek met een
-  geheim. De buitenkant blijft zoals hij is; alles binnen is verzonnen en zegt niets over wie er woont. Bestanden:
-  `src/landgoed*.js`, `test/landgoed.mjs`, en een paar regels in `src/app.js`.
+- `Afgerond` **Landhuis Eyckenstein van binnen.** Deel van gebouwen betreden. Loop door de glazen voordeur naar binnen: een hal over twee
+  verdiepingen met trap en galerij, een salon met haard, een bibliotheek en een geheime kamer. De brief op het bureau begint een
+  speurtocht: klok opwinden, rood boek, schat (250 euro, een keer). Op de vleugel in de salon speel je met het klavier van het orgel. De
+  inrichting is verzonnen; het geluid is nog niet beluisterd en een echte telefoon is niet geprobeerd (Claude). Bestanden:
+  `src/landgoed*.js`, `src/orgelscherm.js`, `test/landgoed.mjs`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
-  Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
+  Landhuis Eyckenstein ook. Open: winkels, Rustenhoven en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
 - `Afgerond` (Claude) **De kantine bij het voetbalveld van binnen.** Deel van gebouwen betreden. Loop door de glazen deuren naar
   binnen, kijk door de ramen naar het veld, speel tafelvoetbal tegen rood en luid de bel aan de bar. De deur en de ramen zitten

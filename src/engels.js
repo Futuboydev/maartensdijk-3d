@@ -1775,4 +1775,29 @@ export const EN = {
   'Net ernaast. Wacht tot hij recht boven de wagen hangt.': 'Just missed. Wait until it hangs right above the truck.',
   'De wagen is klaar!': 'The truck is finished!',
   'De wagenbouw. Loop door de open roldeur naar binnen.': 'The truck workshop. Walk in through the open roller door.',
+  'Landhuis Eyckenstein': 'Eyckenstein country house',
+  Vleugel: 'Grand piano',
+  'Lees de brief': 'Read the letter',
+  'Wind de klok op': 'Wind the clock',
+  'Trek aan het rode boek': 'Pull the red book',
+  'Open de kist': 'Open the chest',
+  'Speel op de vleugel': 'Play the grand piano',
+  'Pook het vuur op': 'Stir the fire',
+  'In de brief staat: gebruik de sleutel bij het rode boek.': 'The letter says: use the key at the red book.',
+  'In de brief staat: boven staat een klok stil. Wind hem op, dan krijg je de sleutel. Zoek daarna het rode boek.':
+    'The letter says: upstairs a clock has stopped. Wind it and you get the key. Then find the red book.',
+  'De klok loopt weer! Er valt een sleuteltje uit. Zoek nu het rode boek in de bibliotheek.':
+    'The clock is running again! A small key falls out. Now find the red book in the library.',
+  'Achter het rode boek zit een klein slot. Waar zou de sleutel zijn?':
+    'There is a small lock behind the red book. Where could the key be?',
+  'Klik! De boekenkast beweegt...': 'Click! The bookcase is moving...',
+  'De schat ligt er nog. Die had je al gevonden.': 'The treasure is still here. You already found it.',
+  'Je hebt de schat van het landhuis gevonden!': 'You found the treasure of the country house!',
+  'Welkom in het landhuis. Rechts is de bibliotheek, daar ligt een brief op het bureau.':
+    'Welcome to the country house. The library is on the right, with a letter on the desk.',
+  'Het landhuis is open. Loop door de glazen deur naar binnen.':
+    'The country house is open. Walk in through the glass door.',
+  'Een geheime kamer! Ga kijken wat er in de kist zit.': 'A secret room! See what is in the chest.',
+  'Het geluid staat uit. Zet het bovenin aan om de vleugel te horen.':
+    'The sound is off. Turn it on at the top to hear the piano.',
 };

@@ -50,6 +50,7 @@ import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
+import { Landgoedbezoek } from './landgoedbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
@@ -1084,6 +1085,10 @@ function kerkBij(dt) {
 }
 function orgelBegin() {
   if (staat !== 'lopen' || OS.open || !KB.bijOrgel(S.x, S.z)) return false;
+  return klavierOpen(false);
+}
+/** het klavier in beeld: het orgel in de kerk, of de vleugel in het landhuis */
+function klavierOpen(vleugel) {
   RL.stop();
   S.stop();
   document.exitPointerLock?.();
@@ -1091,8 +1096,14 @@ function orgelBegin() {
   $('#k_orgel').hidden = true;
   body.classList.add('orgelt');
   if (G.c?.state === 'suspended') G.start();
-  OS.begin();
-  if (!G.aan) melding(t('Het geluid staat uit. Zet het bovenin aan om het orgel te horen.'), 5000);
+  OS.begin(vleugel);
+  if (!G.aan)
+    melding(
+      vleugel
+        ? t('Het geluid staat uit. Zet het bovenin aan om de vleugel te horen.')
+        : t('Het geluid staat uit. Zet het bovenin aan om het orgel te horen.'),
+      5000,
+    );
   return true;
 }
 function orgelStop() {
@@ -1118,7 +1129,7 @@ function huizenAan() {
   const op = (knop) => ({
       knop,
       melding,
-      vrij: () => staat === 'lopen' && !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen,
+      vrij: () => staat === 'lopen' && !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen && !OS.open,
       fietsWeg: () => fiets(false),
       balen: () => (BK?.B?.beeld ? BK.B : null),
       rustig: () => staat === 'lopen' && !OS.open,
@@ -1175,6 +1186,10 @@ function huizenAan() {
       v.neerzetten(...plek);
       R.R.begin(v);
     },
+  });
+  erbij(Landgoedbezoek, $('#k_landgoed'), {
+    geef: (som, wat) => (dorp ? dorp.loon(som, wat) : melding(wat, 4000)),
+    speel: () => klavierOpen(true),
   });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
@@ -2576,7 +2591,7 @@ function lus(nu) {
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
     kerkBij(dt);
-    const q = KB.opBank();
+    const q = huis()?.K.opStoel() || KB.opBank();
     M.teken(q.x, q.y, q.z, q.kijk, q.hoogte, dt);
   } else if (huis()?.zit) {
     const q = huis().K.opStoel();
@@ -2927,7 +2942,8 @@ async function robotsAan() {
     OS = new OrgelScherm(
       $('#orgel'),
       {
-        aan: (id, n, registers) => G.orgelAan(id, frequentie(n), registers),
+        aan: (id, n, registers) =>
+          OS.vleugel ? G.snaarAan(id, frequentie(n)) : G.orgelAan(id, frequentie(n), registers),
         uit: (id) => G.orgelUit(id),
         stil: () => G.orgelStil(),
         klaar: orgelStop,
@@ -3299,6 +3315,9 @@ async function robotsAan() {
       },
       get ST() {
         return HZ.find((h) => h instanceof Stalbezoek);
+      },
+      get LG() {
+        return HZ.find((h) => h instanceof Landgoedbezoek);
       },
       get SL() {
         return HZ.find((h) => h instanceof Slagerijbezoek);

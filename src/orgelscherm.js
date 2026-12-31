@@ -131,8 +131,12 @@ export class OrgelScherm {
     this.spel.stop();
     this.knoppen();
   }
-  begin() {
+  /** vleugel = de piano van het landhuis: zonder registers, en een toets klinkt vanzelf uit */
+  begin(vleugel = false) {
     this.open = true;
+    this.vleugel = vleugel;
+    this.vak.querySelector('.registers').hidden = vleugel;
+    this.vak.setAttribute('aria-label', vleugel ? t('Vleugel') : t('Orgel'));
     this.vak.hidden = false;
     this.knoppen();
   }

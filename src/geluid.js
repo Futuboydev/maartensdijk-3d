@@ -1511,6 +1511,79 @@ export class Geluid {
     this.tikje(Math.min(5200, f * 4), 0.035, 0.05, 1.4, this.zaal);
     (this.pijpen ||= new Map()).set(id, { uit, o });
   }
+  /** een snaar van de vleugel: een tik van de hamer, en hoge tonen die eerder wegsterven dan lage; orgelUit dempt hem */
+  snaarAan(id, f) {
+    if (!this.c || !this.aan) return;
+    this.orgelUit(id);
+    const c = this.c,
+      t = c.currentTime,
+      uit = c.createGain(),
+      duur = Math.max(1.4, 5.2 - f / 260),
+      o = [];
+    uit.gain.value = 1;
+    uit.connect(this.uit);
+    for (let n = 1; n <= 8; n++) {
+      // snaren zijn stijf: de boventonen liggen net iets te hoog
+      const F = f * n * Math.sqrt(1 + 0.0004 * n * n);
+      if (F > 9000) break;
+      for (const vals of n < 3 ? [-0.0005, 0.0006] : [0]) {
+        const p = c.createOscillator(),
+          g = c.createGain(),
+          hard = (0.17 / n ** 1.35) * (n < 3 ? 0.55 : 1),
+          weg = duur / (1 + (n - 1) * 0.55);
+        p.frequency.value = F * (1 + vals);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(hard, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(hard * 0.35, t + weg * 0.22);
+        g.gain.exponentialRampToValueAtTime(0.0002, t + weg);
+        p.connect(g).connect(uit);
+        p.start(t);
+        p.stop(t + weg + 0.05);
+        o.push(p);
+      }
+    }
+    this.tikje(Math.min(2600, f * 3), 0.06, 0.03, 1.1, uit);
+    (this.pijpen ||= new Map()).set(id, { uit, o });
+  }
+  /** in het landhuis: brief, klok, slag, tik, dicht, boek, kist of haard */
+  landgoed(wat, hard = 1) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'tik') this.tikje(1900, 0.09 * hard, 0.03, 2.2);
+    else if (wat === 'brief') for (let i = 0; i < 3; i++) this.tikje(3600 - i * 500, 0.07, 0.09, 0.7, uit, i * 0.08);
+    else if (wat === 'klok') for (let i = 0; i < 9; i++) this.tikje(1300 + (i % 2) * 300, 0.13, 0.03, 2, uit, i * 0.09);
+    else if (wat === 'slag')
+      for (const [f, v, d] of [
+        [294, 0.17, 2.6],
+        [588, 0.08, 1.9],
+        [742, 0.05, 1.4],
+        [1190, 0.03, 0.8],
+      ])
+        this.toon(f, v, d);
+    else if (wat === 'dicht') {
+      this.tikje(700, 0.22, 0.04, 1.6);
+      this.tikje(520, 0.18, 0.05, 1.4, uit, 0.13);
+    } else if (wat === 'boek') {
+      this.tikje(1700, 0.3, 0.03, 2);
+      this.tikje(420, 0.35, 0.09, 1.2, uit, 0.12);
+      // de kast rolt open
+      for (let i = 0; i < 22; i++) this.tikje(150 + (i % 5) * 26, 0.16, 0.13, 1.1, uit, 0.4 + i * 0.1);
+    } else if (wat === 'kist') {
+      this.toon(190, 0.05, 0.7, 'sawtooth', uit, 0, 320);
+      [784, 988, 1175, 1568, 1976].forEach((f, i) => this.toon(f, 0.07, 0.7, 'sine', uit, 0.6 + i * 0.11));
+    } else if (wat === 'haard') {
+      this.toon(1450, 0.04, 0.25, 'triangle');
+      for (let i = 0; i < 14; i++)
+        this.tikje(
+          1500 + Math.random() * 2500,
+          0.05 + 0.12 * Math.random(),
+          0.025,
+          1.3,
+          uit,
+          0.15 + Math.random() * 1.6,
+        );
+    }
+  }
   orgelUit(id) {
     const p = this.pijpen?.get(id);
     if (!p) return;

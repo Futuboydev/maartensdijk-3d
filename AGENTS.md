@@ -203,6 +203,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wagenbouwbeeld.js`         | De wagenbouw van binnen in beeld: licht, vuil, verf, water en het bord                                             |
 | `wagenbouwbezoek.js`        | In en uit de wagenbouw lopen: knop, teksten, geluid en geld                                                        |
 | `wagenbouwerf.js`           | De wagenbouw van buiten: gevel met roldeuren, en het terrein vol wagens                                            |
+| `landgoed.js`              | Landhuis Eyckenstein van binnen, alleen rekenen: waar je loopt, de trap en de speurtocht naar de schat             |
+| `landgoedvorm.js`          | Hal, galerij, salon, bibliotheek en geheime kamer als vormen; de ramen zitten waar ze buiten ook zitten            |
+| `landgoedbeeld.js`         | Het landhuis van binnen in beeld: zon, kaarslicht, haardvuur, spiegels, klok en de draaiende kast (`Motor.zaal`)   |
+| `landgoedbezoek.js`        | In en uit het landhuis lopen: knop, teksten, geluid, de schat en de vleugel (het klavier van `orgelscherm.js`)     |
 | `bakwagen.js`               | De bakwagen die je zelf maakt: opbouw en kleur                                                                     |
 | `eigenwagens.js`            | Welke wagen een ander in je kamer ziet: brandweer of jouw bakwagen                                                 |
 | `brandwagen.js`             | De brandweerwagen waar je zelf mee rijdt: een uitvoering van de auto                                               |
@@ -522,6 +526,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
+- `node test/landgoed.mjs` rekent Eyckenstein van binnen na, loopt de speurtocht tot de schat en speelt op de vleugel. `REKEN=1` doet
+  alleen het rekenwerk, `MOB=1` een telefoon, en met `beeld` erachter komen er beelden in `werk/landgoed_*.jpg` (`beeld alles`: meer).
 - `node test/blussen.mjs` rekent aan vuur en water, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
