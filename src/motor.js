@@ -1156,6 +1156,7 @@ export class Motor {
     return new Terrein(I, {
       buiten: () => this.buiten,
       dek: () => this.dek,
+      tunnels: () => this.bilt?.tunnels,
       naam: (x, z) => (this.bilt?.grond?.heeft(x, z) && this.bilt.net.naam(x, z)) || this.wegennet?.naam(x, z),
       muurBij: (x, z, h) => this.muurBij?.(x, z, h),
       kroonhoogte: (x, z) => this.G?.kroonhoogte(x, z),

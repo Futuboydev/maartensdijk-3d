@@ -136,12 +136,14 @@ export class Tempo {
       // Op snelheid alvast remmen voor een obstakel dat vlak langs de zijkant komt.
       marge = klem((Math.abs(auto.v) - 2) * 0.02, 0, 0.1),
       draai = (Math.tan(auto.stuur) / auto.wat.basis) * KIJK * kant;
-    let { x, z, kijk } = auto;
+    let { x, z, kijk, h } = auto;
     for (let d = KIJK; d < ver; d += KIJK) {
       kijk += draai;
       x -= Math.sin(kijk) * KIJK * kant;
       z -= Math.cos(kijk) * KIJK * kant;
-      if (auto.vast(x, z, kijk, marge).length)
+      // de weg kan daar hoger of lager liggen, zoals op de helling naar een tunnel
+      h = auto.M?.ophoging?.(x, z, h) ?? h;
+      if (auto.vast(x, z, kijk, marge, h).length)
         return Math.max(KRUIP, Math.sqrt(1.3 * af * Math.max(0, d - KIJK - 0.3)));
     }
     return 99;

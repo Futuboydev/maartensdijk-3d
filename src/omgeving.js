@@ -333,8 +333,48 @@ export class Omgeving {
     this.U.uFoto.value = 1;
     this.klaar = true;
   }
+  /**
+   * openingen in de grond voor de tunnels van Bilthoven, elk als x, z, x, z ...
+   * Het grote vlak krijgt daar een rechthoekig gat, en daarin komt een eigen stuk grond met de echte vorm eruit.
+   */
+  open(vormen) {
+    const X = vormen.flatMap((v) => v.filter((_, i) => !(i % 2))),
+      Z = vormen.flatMap((v) => v.filter((_, i) => i % 2)),
+      [x0, z0, x1, z1] = (this.kuil = [
+        Math.floor(Math.min(...X)) - 20,
+        Math.floor(Math.min(...Z)) - 20,
+        Math.ceil(Math.max(...X)) + 20,
+        Math.ceil(Math.max(...Z)) + 20,
+      ]),
+      punt = (x, z) => new T.Vector2(x, z),
+      // een halve meter over de grond ernaast heen, dan zit er geen kier tussen
+      om = [
+        [x0 - 0.5, z0 - 0.5],
+        [x1 + 0.5, z0 - 0.5],
+        [x1 + 0.5, z1 + 0.5],
+        [x0 - 0.5, z1 + 0.5],
+      ].map((p) => punt(...p)),
+      gaten = vormen.map((v) => v.flatMap((_, i) => (i % 2 ? [] : [punt(v[i], v[i + 1])]))),
+      P = [om, ...gaten].flat(),
+      g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P.flatMap((p) => [p.x, HOOGTE, p.y])), 3));
+    g.setIndex(
+      T.ShapeUtils.triangulateShape(om, gaten).flatMap(([a, b, c]) => {
+        const k = (P[b].x - P[a].x) * (P[c].y - P[a].y) - (P[b].y - P[a].y) * (P[c].x - P[a].x);
+        return k < 0 ? [a, b, c] : [a, c, b];
+      }),
+    );
+    g.computeBoundingSphere();
+    this.grond(this.gaten);
+    const o = new T.Mesh(g, this.o.material);
+    o.matrixAutoUpdate = false;
+    o.renderOrder = 5;
+    this.sc.add(o);
+  }
   /** het grote grondvlak; gaten = [x0, z0, x1, z1] waar iets anders de grond tekent, zie kernland.js */
   grond(gaten = []) {
+    this.gaten = gaten;
+    if (this.kuil) gaten = [...gaten, this.kuil];
     // een raam om het dorp heen, fijner naarmate het dichterbij is
     const [x0, y0, x1, y1] = this.rand,
       as = (a, b, uit) => {

@@ -3,6 +3,8 @@
 import * as T from 'three';
 import { BiltGrond, WATER, GRAS, BOS, ASFALT, KLINKER, STOEP, MAAT } from './biltgrond.js';
 import { dichtbij, panden } from './buiten.js';
+import { Tunnelbeeld } from './tunnelbeeld.js';
+import { Tunnels } from './tunnels.js';
 import { Wegennet } from './wegennet.js';
 
 const BREED = 1536,
@@ -40,10 +42,18 @@ export class Bilt {
       data.vakken,
       await Promise.all(data.vakken.map(([x, y]) => M.L.bin('bilt/' + x + '_' + y + '.bin'))),
     );
+    // zonder dit bestand blijft de grond dicht
+    const bakken = await M.L.json('tunnels.json').catch(() => null);
     this.net = net;
     this.grond = grond;
     grond.kaart = (...a) => this.kaart(...a);
     await this.overzicht();
+    if (bakken) {
+      this.tunnels = new Tunnels(bakken);
+      this.tunnelbeeld = new Tunnelbeeld(M, this.tunnels);
+      M.O.open(bakken.flatMap((t) => t.gat));
+      M.kernland?.opnieuwPlaten();
+    }
     M.buiten.vlakten.push(grond);
     return true;
   }
@@ -88,6 +98,7 @@ export class Bilt {
       }
       return;
     }
+    this.tunnelbeeld?.bij(oog);
     const nu = performance.now(),
       { vakken } = this.grond;
     for (const q of vakken) q.nog = vooruit.ver((a, b) => afstand(q, a, b));
