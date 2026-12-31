@@ -234,19 +234,196 @@
 .dorpsvenster details p {
   margin: 8px 0;
 }
-#mundalijst[hidden] {
+/* Munda: kaarten met een foto, en een pand groot */
+#munda {
+  width: min(860px, 94vw);
+}
+#munda [hidden] {
   display: none;
 }
-#munda .kaal[data-verkoop],
-#munda section button {
-  margin: 4px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #dfece7;
+#munda header {
+  gap: 10px;
 }
-#munda section button:last-child {
+#munda header h2 {
+  flex: 1;
+}
+#munda .kas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+#munda .kas button,
+#mundapand button:not(.kleur) {
+  padding: 11px 16px;
+  border-radius: 8px;
   background: #075940;
-  color: white;
+  color: #fff;
+  font-weight: 700;
+}
+#munda .kas button:disabled,
+#mundapand button:not(.kleur):disabled {
+  background: #e0e6e9;
+  color: var(--grijs);
+  cursor: default;
+}
+#mundapand button.kaal:not(:disabled) {
+  background: #dfece7;
+  color: #0d4a36;
+}
+#munda .bericht {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #d7ecdf;
+  color: #15583b;
+  font-weight: 700;
+}
+#munda .bericht:empty {
+  display: none;
+}
+#munda .uitleg {
+  padding: 0;
+  color: var(--grijs);
+  font-size: 13px;
+}
+#mundalijst {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+}
+.pandkaart {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 2px 10px;
+  padding: 0 0 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f1f5f6;
+  color: inherit;
+  text-align: left;
+}
+.pandkaart:hover {
+  background: #e4ecee;
+}
+.pandkaart img {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.pandkaart b,
+.pandkaart span {
+  padding-left: 14px;
+}
+.pandkaart b {
+  grid-column: 1 / -1;
+  font-size: 17px;
+}
+.pandkaart span {
+  color: var(--grijs);
+}
+.pandkaart strong {
+  padding-right: 14px;
+  color: var(--bord);
+}
+.pandkaart i {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.94);
+  color: #1c3440;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
+.pandkaart.eigen i {
+  background: #075940;
+  color: #fff;
+}
+#mundapand > * + * {
+  margin-top: 14px;
+}
+#mundapand > img {
+  width: 100%;
+  height: auto;
+  max-height: 44vh;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+}
+#mundapand dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-bottom: 0;
+}
+#mundapand dt {
+  color: var(--grijs);
+  font-size: 13px;
+}
+#mundapand dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+#mundapand .rij {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+#mundapand .rij p {
+  flex-basis: 100%;
+  font-weight: 650;
+}
+.verbouw {
+  padding: 0;
+  list-style: none;
+}
+.verbouw li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px 0;
+  border-top: 1px solid #dbe3e6;
+}
+.verbouw b,
+.verbouw span {
+  display: block;
+}
+.verbouw span {
+  color: var(--grijs);
+}
+.verbouw .geld {
+  color: var(--bord);
+  font-weight: 650;
+}
+.kleuren {
+  display: flex;
+  gap: 10px;
+}
+.kleur {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--kleur);
+  box-shadow: 0 0 0 1px #9fb0b8;
+}
+.kleur[aria-pressed='true'] {
+  box-shadow: 0 0 0 4px #075940;
+}
+.kleur:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 /* smal of laag: alleen het bedrag, de kleur zegt wie het is */
 @media (max-width: 760px), (max-height: 560px) {
