@@ -29,7 +29,13 @@ export function werktuigStand(w, tijd) {
       kijk: w.kijk,
       neig: w.kiep || 0,
       vaart: w.opzij,
-      extra: [w.laag, w.toeren, w.soort === 'pers' ? w.klep : (w.vol ?? 0), w.poot, w.gelost || 0],
+      extra: [
+        w.inhoud === 'gras' ? 1 : w.laag,
+        w.toeren,
+        w.soort === 'pers' ? w.klep : (w.vol ?? 0),
+        w.poot,
+        w.gelost || 0,
+      ],
     }),
   ];
 }
@@ -63,6 +69,7 @@ class Gastwerktuig {
       // loopt hij leeg, dan komt er een hoop achter
       if (W.soort === 'kipper' && gelost > 0 && a < W.vol && (!W.hoop || !W.vlakbij())) W.leg();
       Object.assign(W, { kiep, vol: a, gelost });
+      if (W.soort === 'gelekipper') W.inhoud = laag > 0.5 ? 'gras' : 'mais';
       W.glijdt = kiep > 0 && a < (this.vol ?? a);
       this.vol = a;
     }

@@ -197,6 +197,17 @@ export const EN = {
     'The field is finished. Drive away and new maize will be standing here later.',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
   'De hakselaar rijdt terug naar zijn baan.': 'The harvester is driving back to its row.',
+  'De grasbek zit eraan. Rijd over de brug naar het hooiland en pak de zwaden op.':
+    'The grass header is on. Cross the bridge to the hay field and pick up the rows.',
+  'De maïsbek zit eraan. Je kunt weer maïs hakselen.': 'The maize header is on. You can harvest maize again.',
+  'Druk op E / RB of de grote knop voor de maïsbek': 'Press E / RB or the big button for the maize header',
+  'Druk op E / RB of de grote knop voor de grasbek': 'Press E / RB or the big button for the grass header',
+  'Gras hakselen': 'Chopping grass',
+  'Rijd over de brug naar het hooiland': 'Cross the bridge to the hay field',
+  'Je collega brengt de vracht weg en komt zo terug.': 'Your colleague is taking the load away and will be right back.',
+  'Rijd over een zwad gemaaid gras': 'Drive over a row of cut grass',
+  'De grasbek zit eraan. Stap zelf in de hakselaar met Q.':
+    'The grass header is on. Get in the harvester yourself with Q.',
   '{0} rijdt de hakselaar al.': '{0} is already driving the harvester.',
   'Jij rijdt de hakselaar. Rijd de maïs in, je collega rijdt met de kipper naast je.':
     'You are driving the harvester. Drive into the maize, your colleague drives the trailer alongside.',

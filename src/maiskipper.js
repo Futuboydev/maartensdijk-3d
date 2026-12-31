@@ -8,6 +8,7 @@ export class Maiskipper extends GeleKipper {
     this.vol = 0;
     this.opslag = 0;
     this.volGeladen = false;
+    this.inhoud = 'mais'; // of 'gras'
     // Nummer 19 is voor bewegende dingen zonder eigen bewegingsmatrix; deel nummer 52 niet met de gewone kipper.
     this.nr = this.W.nr = this.W.U.uNr.value = 19;
   }
@@ -17,8 +18,9 @@ export class Maiskipper extends GeleKipper {
     this.vol = vol;
   }
   /** er kwam zoveel van een vracht in de bak; geeft of hij vol is */
-  krijg(deel) {
+  krijg(deel, soort = 'mais') {
     if (!deel) return;
+    if (!this.vol) this.inhoud = soort;
     this.vol = Math.min(1, this.vol + deel);
     if (this.vol > 1 - 1e-6) {
       this.vol = 1;
