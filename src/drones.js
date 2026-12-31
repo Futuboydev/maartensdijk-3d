@@ -1,5 +1,5 @@
 // Drones onderscheppen met de F-35: de golven, hoe een drone vliegt en uitwijkt, het zoeken van een doel, raketten, het kanon en de
-// sterren. Weet niets van beeld, geluid of geld. Alleen drones kunnen geraakt worden; wat op de grond komt is gewoon weg.
+// sterren. Weet niets van beeld, geluid of geld. Wat een drone mist, geeft hij door als inslag; wat daar gebeurt zegt verdwaald.js.
 export const GOLVEN = [
   { drones: 4, tijd: 110, vaart: 45, wijkt: 0 },
   { drones: 6, tijd: 140, vaart: 55, wijkt: 0.5 },
@@ -24,6 +24,7 @@ const SPAN = 9, // zo dichtbij raak je hem met je eigen toestel, in meter
   TAAI = 5, // kogels
   PER_TEL = 30, // schoten
   SPREID = 0.005,
+  SALVO = 60, // zoveel kogels ernaast tellen als een inslag
   LOCK = 0.7, // zo lang moet een doel voor je neus blijven, in seconden
   DICHTBIJ = 700, // hier neemt het kanon het over
   PAUZE = 4,
@@ -52,6 +53,7 @@ export class Drones {
     this.raketten = [];
     this.kogels = [];
     this.neer = 0;
+    this.ernaast = 0; // kogels die niets raakten
     this.doel = null;
     this.lock = this.rond = this.pauze = this.tijd = 0;
     this.vast = false;
@@ -283,7 +285,7 @@ export class Drones {
         this.haalNeer(doel, uit);
       } else if (q.t > 9 || q.y < this.grond(q.x, q.z)) {
         q.af = true;
-        uit.push(['mis', q]);
+        uit.push(['inslag', { x: q.x, z: q.z, raket: true }]);
       }
     }
     this.raketten = this.raketten.filter((q) => !q.af);
@@ -292,7 +294,11 @@ export class Drones {
       k.x += k.vx * dt;
       k.y += k.vy * dt;
       k.z += k.vz * dt;
-      if (k.t > 1.3 || k.y < 0) k.af = true;
+      if (k.t > 1.3 || k.y < 0) {
+        k.af = true;
+        // losse kogels zijn niets, een heel salvo ernaast wel; ze vallen nog een eind door
+        if (++this.ernaast % SALVO === 0) uit.push(['inslag', { x: k.x + k.vx, z: k.z + k.vz, raket: false }]);
+      }
       for (const d of this.drones) {
         if (k.af || d.af || langs(k, d, dt) > KOGEL_RAAK) continue;
         k.af = true;

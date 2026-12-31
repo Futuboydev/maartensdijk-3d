@@ -2377,4 +2377,9 @@ export const EN = {
   'Zoek met een wagentje zes dingen van je lijstje in de supermarkt aan het Maertensplein, en betaal bij de kassa.':
     'Take a trolley, find six things from your list in the supermarket on Maertensplein, and pay at the checkout.',
   Supermarkt: 'Supermarket',
+  // brand door een gemist schot
+  'Een gemist schot geeft brand in het dorp!': 'A stray shot started a fire in the village!',
+  'Een gemist schot geeft brand in het bos!': 'A stray shot started a fire in the forest!',
+  'Boete: {0}. Blus de brand, dan krijg je die terug.': 'Fine: {0}. Put out the fire and you get it back.',
+  'Je krijgt je boete van {0} terug.': 'You get your fine of {0} back.',
 };

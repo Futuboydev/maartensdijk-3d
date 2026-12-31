@@ -64,6 +64,7 @@ import { Kerkgangers } from './kerkgangers.js';
 import { laadModel } from './voertuig.js';
 import { Bosklus } from './bosklus.js';
 import { Droneklus } from './droneklus.js';
+import { Verdwaald } from './verdwaald.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
@@ -1259,6 +1260,7 @@ function huizenAan() {
     stapIn: () => stapIn('auto', 'brandwagen'),
     bord: () => TS?.toon(),
     loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
+    terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
   }));
   HZ.push(blus);
   ZK = new Bosklus(M, S, G, {
@@ -1276,6 +1278,7 @@ function huizenAan() {
       M.belVers = true;
     },
     loon: (sterren) => (sandbox ? 0 : PR?.bosbrand(sterren)),
+    terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
   });
   DK = new Droneklus(M, S, G, {
     ...op(null),
@@ -1293,6 +1296,12 @@ function huizenAan() {
       M.belVers = true;
     },
     loon: (sterren) => (sandbox ? 0 : PR?.drones(sterren)),
+    verdwaald: new Verdwaald({
+      dorp: () => BL,
+      bos: () => ZK,
+      chinook: () => !PR || PR.mag('chinook'),
+      boete: (euro) => (sandbox ? 0 : (PR?.boete(euro) ?? 0)),
+    }),
   });
   $('#k_blus').onclick = () => {
     blus.doe();

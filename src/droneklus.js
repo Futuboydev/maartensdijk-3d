@@ -13,7 +13,8 @@ const $ = (q) => document.querySelector(q);
 export class Droneklus {
   /**
    * op = { R, melding, tik = bediening met je duim, pad() = met een controller, bezig() = race, ringen of rondvlucht,
-   * eigen() = heb je een F-35, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, missie(id) = kaartje in beeld }
+   * eigen() = heb je een F-35, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, missie(id) = kaartje in beeld,
+   * verdwaald = wat een gemist schot aanricht }
    */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
@@ -56,6 +57,7 @@ export class Droneklus {
       x = p.x,
       z = p.z + AFSTAND;
     this.gezegd = {};
+    this.op.verdwaald?.begin();
     this.uit = 0;
     this.vuur = false;
     v.motor = true;
@@ -162,11 +164,22 @@ export class Droneklus {
     else if (wat === 'lock') this.W.wapen !== 'kanon' && G.drone?.('lock');
     else if (wat === 'geenlock') this.eens('lock', t('Houd je neus op de drone tot de cirkel dicht is.'), 3600);
     else if (wat === 'leeg') op.melding(t('Alles is op. Land om bij te vullen, of wacht op de volgende golf.'), 3000);
+    else if (wat === 'inslag') this.inslag(d);
     else if (wat === 'weg') this.eens('weg' + this.W.golf, t('Er is een drone ontsnapt.'), 2600);
     else if (wat === 'golf') {
       G.drone?.('golf');
       op.melding(t('Golf {0}: {1} drones. Je bent bijgevuld.', d + 1, GOLVEN[d].drones), 4000);
     } else if (wat === 'klaar') this.klaar(d);
+  }
+  /** een schot ernaast: soms breekt er brand uit, en dat kost geld */
+  inslag(q) {
+    const w = this.op.verdwaald?.inslag(q);
+    if (!w) return;
+    const waar = t(
+        w.waar === 'dorp' ? 'Een gemist schot geeft brand in het dorp!' : 'Een gemist schot geeft brand in het bos!',
+      ),
+      boete = w.boete ? ' ' + t('Boete: {0}. Blus de brand, dan krijg je die terug.', bedrag(w.boete)) : '';
+    this.op.melding(waar + boete, 7000);
   }
   /** een tip hoor je per missie maar een keer */
   eens(wat, tekst, ms) {

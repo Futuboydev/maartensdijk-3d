@@ -238,6 +238,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bezorger.js`                    | Pakjes bezorgen: de rondes, de deuren, wat een pakje oplevert en wat er bewaard blijft                                                  |
 | `bezorgklus.js`                  | Pakjes bezorgen in het spel: ophalen, afgeven, het kaartje in beeld en de stippen op de kaart                                           |
 | `drones.js`                      | Drones onderscheppen: golven, vliegen, doel zoeken, raketten, kanon, sterren; weet niets van beeld of geluid                            |
+| `verdwaald.js`                   | Brand door een gemist schot van de F-35: waar, hoe vaak en de boete                                                                     |
 | `droneklus.js`                   | De missie met de drones: vuurknop, vizier in de helm, kaartje, stippen en beloning                                                      |
 | `dronebeeld.js`                  | De drones, de bewapening onder de F-35, lichtsporen en ontploffingen in beeld                                                           |
 | `bosbeeld.js`                    | De bosbrand en de waterzak in beeld                                                                                                     |

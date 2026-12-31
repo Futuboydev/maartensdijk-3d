@@ -34,7 +34,7 @@ export class Blusklus {
    * op = { R, knop, melding, vrij() = te voet en nergens binnen, bezig() = race of rondvlucht,
    * vrijRijden() = mag de wagen ook zonder brand mee, lever() = uitstappen en de wagen inleveren, stapIn(), uitVoertuig(),
    * bord() = het snelheidsbord bijwerken,
-   * missie(id) = kaartje in beeld, loon(sterren) = wat je verdient }
+   * missie(id) = kaartje in beeld, loon(sterren) = wat je verdient, terug(euro) = een boete terug }
    */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
@@ -71,6 +71,7 @@ export class Blusklus {
     return v && v === this.wagen ? v : null;
   }
   brand(nr) {
+    this.boete = null; // wat je betaalde omdat je deze brand zelf veroorzaakte, zie verdwaald.js
     const { W, M, S, op } = this;
     laadBrandwagen(M).catch((e) => console.error(e));
     M.laadDak?.()?.catch((e) => console.error(e));
@@ -259,9 +260,14 @@ export class Blusklus {
     W.slang = W.water = false;
     if (this.wagen) this.zetSirene(this.wagen, false);
     G.brandweer?.('klaar');
-    const geld = op.loon(sterren),
+    const eigen = this.boete !== null,
+      geld = eigen ? op.terug(this.boete) : op.loon(sterren),
       zin = '★'.repeat(sterren) + '☆'.repeat(3 - sterren) + ' ' + t('Brand meester!');
-    op.melding(geld ? zin + ' ' + t('Je verdient {0}.', bedrag(geld)) : zin, 6000);
+    this.boete = null;
+    op.melding(
+      geld ? zin + ' ' + t(eigen ? 'Je krijgt je boete van {0} terug.' : 'Je verdient {0}.', bedrag(geld)) : zin,
+      6000,
+    );
   }
   knopBij() {
     const { op } = this,

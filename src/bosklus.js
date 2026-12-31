@@ -19,7 +19,7 @@ const $ = (q) => document.querySelector(q);
 export class Bosklus {
   /**
    * op = { R, melding, tik = bediening met je duim, pad() = met een controller, bezig() = race, ringen of rondvlucht,
-   * eigen() = heb je een Chinook, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, missie(id) = kaartje in beeld }
+   * eigen() = heb je een Chinook, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, terug(euro) = een boete terug, missie(id) = kaartje in beeld }
    */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
@@ -60,6 +60,7 @@ export class Bosklus {
     this.beeld ||= new Bosbeeld(this.M, this.W, this.Z, (x, z) => this.M.hoogte(x, z));
   }
   brand(nr) {
+    this.boete = null; // wat je betaalde omdat je deze brand zelf veroorzaakte, zie verdwaald.js
     const { W, op, S } = this,
       { v } = this;
     this.maakBeeld();
@@ -239,9 +240,14 @@ export class Bosklus {
   klaar(sterren) {
     const { G, op } = this;
     G.brandweer?.('klaar');
-    const geld = op.loon(sterren),
+    const eigen = this.boete !== null,
+      geld = eigen ? op.terug(this.boete) : op.loon(sterren),
       zin = '★'.repeat(sterren) + '☆'.repeat(3 - sterren) + ' ' + t('De bosbrand is uit!');
-    op.melding(geld ? zin + ' ' + t('Je verdient {0}.', bedrag(geld)) : zin, 7000);
+    this.boete = null;
+    op.melding(
+      geld ? zin + ' ' + t(eigen ? 'Je krijgt je boete van {0} terug.' : 'Je verdient {0}.', bedrag(geld)) : zin,
+      7000,
+    );
   }
   /** de watermeter naast de snelheid, en de knop op je telefoon */
   meter(aan) {
