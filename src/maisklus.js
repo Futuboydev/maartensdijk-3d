@@ -77,8 +77,9 @@ export class Maisklus extends Kipklus {
     const { R, W, O } = this,
       { trekker } = W;
     if (!trekker || !O || R.wacht || R.uit) return false;
-    if (this.samen?.()) {
-      this.melding(t('In een kamer kun je nog niet wisselen.'), 3000);
+    const bezet = !this.zelf && this.samenwerk?.bezet;
+    if (bezet) {
+      this.melding(t('{0} rijdt de hakselaar al.', bezet), 3000);
       return true;
     }
     R.stapOver(this.zelf ? trekker : O);
@@ -93,6 +94,13 @@ export class Maisklus extends Kipklus {
       5500,
     );
     return true;
+  }
+  /** terug op je eigen trekker, omdat een ander de hakselaar al had */
+  terug(zin) {
+    this.R.stapOver(this.W.trekker);
+    this.overgestapt?.();
+    this.bijStuur();
+    this.melding(zin, 3500);
   }
   /** zit er iemand anders achter het stuur dan net? */
   bijStuur() {
@@ -141,6 +149,8 @@ export class Maisklus extends Kipklus {
   }
   meet() {
     super.meet();
+    // rijdt een ander de kipper naast je, dan zie je hoe vol die is
+    if (this.mais.opzij) this.teller.textContent = Math.ceil(this.mais.bak.vol * 100);
     const { kamerOpslag } = this.W;
     this.missie.textContent =
       (this.zelf ? this.zegZelf() : this.zegKipper()) +
@@ -152,9 +162,11 @@ export class Maisklus extends Kipklus {
     const { mais, hulpje, O } = this;
     if (mais.klaar) return t('De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.');
     if (mais.stroom) return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.veld.deel * 100));
-    if (hulpje.wat === 'heen') return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
-    if (hulpje.wat === 'lost') return t('Je collega lost de maïs op de kuilplaat.');
-    if (hulpje.wat === 'terug') return t('Je collega komt terug met de lege kipper.');
+    if (hulpje.wijk) {
+      // een ander in de kamer rijdt de kipper
+    } else if (hulpje.wat === 'heen') return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
+    else if (hulpje.wat === 'lost') return t('Je collega lost de maïs op de kuilplaat.');
+    else if (hulpje.wat === 'terug') return t('Je collega komt terug met de lege kipper.');
     if (hulpje.verdwaald) return t('Rijd naar de maïs op de kaart');
     if (!O.wil) return t('De bek is omhoog. Laat hem zakken met E / RB of de grote knop.');
     if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
