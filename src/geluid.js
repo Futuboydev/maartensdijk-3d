@@ -708,6 +708,19 @@ export class Geluid {
     else if (wat === 'vraag') this.toon(440, 0.05, 0.16, 'triangle');
     else this.tikje(210, 0.45, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de supermarkt: schuifdeur, wagentje, piep van de kassa en de poort */
+  supermarkt(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'piep') this.toon(1760, 0.07, 0.11, 'sine');
+    else if (wat === 'poort')
+      for (let i = 0; i < 5; i++) this.toon(i % 2 ? 990 : 1320, 0.09, 0.16, 'square', this.uit, i * 0.2);
+    else if (wat === 'betaal') [1319, 1760].forEach((f, i) => this.toon(f, 0.09, 0.4, 'sine', this.uit, i * 0.12));
+    else if (wat === 'wagen')
+      for (let i = 0; i < 6; i++) this.tikje(2300 + (i % 3) * 700, 0.14, 0.05, 1.6, this.uit, i * 0.055);
+    else if (wat === 'deur') this.tikje(420, 0.2, 0.5, 0.7, this.uit, 0, 'lowpass');
+    else if (wat === 'band') this.toon(92, 0.07, 1.1, 'sawtooth');
+    else if (wat === 'pak') for (const w of [0, 0.4]) this.tikje(w ? 700 : 1800, 0.16, 0.07, 1, this.uit, w);
+  }
   /** wat je in de slagerij hoort: water, staal, machines en een bel als iets klaar is; met een _ ervoor komt het steeds terug */
   slagerij(wat, k) {
     if (!this.c || !this.aan) return;

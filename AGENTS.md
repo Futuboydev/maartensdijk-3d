@@ -242,6 +242,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bakkervorm.js`                  | De vormen van de winkel, de oven, de kneder en het brood                                                                                |
 | `bakkerbeeld.js`                 | De bakkerij van binnen in beeld: licht, korst, damp, krijtbord en kassa                                                                 |
 | `bakkerbezoek.js`                | In en uit de bakkerij lopen: knop, teksten, geluid en geld                                                                              |
+| `supermarkt.js`                  | De supermarkt van binnen, alleen rekenen: schappen, lijstje, wagentje, kassa en klanten                                                 |
+| `supermarktvorm.js`              | De vormen van de schappen, de kassa's, het wagentje en elke soort verpakking                                                            |
+| `supermarktbeeld.js`             | De supermarkt van binnen in beeld: licht, etiketten, borden, klanten en de band                                                         |
+| `supermarktbezoek.js`            | In en uit de supermarkt lopen: knop, teksten, geluid en geld                                                                            |
 | `wagenbouw.js`                   | De wagenbouw van binnen, alleen rekenen: de opdracht, wassen, bouten, kraan en verf                                                     |
 | `wagenbouwvorm.js`               | De vormen van de hal, de kraan en het gereedschap                                                                                       |
 | `wagenbouwbeeld.js`              | De wagenbouw van binnen in beeld: licht, vuil, verf, water en het bord                                                                  |
@@ -602,6 +606,8 @@ Een huis aanpassen gaat zo:
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
 - `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
+- `node test/supermarkt.mjs` rekent de supermarkt na en doet in het spel boodschappen. `MOB=1` doet dat op een telefoon, en met `beeld`
+  erachter komen er beelden in `werk/supermarkt_*.jpg`.
 - `node test/bakker.mjs` rekent het werk in de bakkerij na, bakt in het spel een plaat vol en helpt een klant. `MOB=1` doet dat op een
   telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
