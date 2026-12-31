@@ -51,6 +51,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
+import { Bezorgklus } from './bezorgklus.js';
 import { Bosklus } from './bosklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
@@ -117,6 +118,7 @@ let M,
   AK, // ploegen, eggen en zaaien
   BL, // branden blussen met de brandweerwagen
   ZK, // bosbranden blussen met de waterzak onder de Chinook
+  BZ, // pakjes bezorgen, te voet
   LK, // loonwerk: klussen van andere boeren
   GS, // de grote stal waar je doorheen rijdt
   PR,
@@ -1565,7 +1567,7 @@ const K = new GroteKaart({
   wereld: () => M,
   plekken: () => P.plekken,
   // alle balen die ergens liggen, als stip
-  stippen: () => [...(BK?.stippen() || []), ...(ZK?.stippen() || [])],
+  stippen: () => [...(BK?.stippen() || []), ...(ZK?.stippen() || []), ...(BZ?.stippen() || [])],
   speler: () => S,
   begonnen: () => staat !== 'begin',
   open: openVenster,
@@ -2324,6 +2326,7 @@ function mini() {
   };
   BK?.mini(mk, plekje, 336);
   ZK?.mini(mk, plekje);
+  BZ?.mini(mk, plekje);
   if (SM?.aan)
     for (const p of SM.spelers.slice(1)) {
       if (p.x === undefined || p.soort === 'weg') continue;
@@ -2517,6 +2520,7 @@ function lus(nu) {
   if (R.v) schadeVoor(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ZK?.tik(dt);
+  BZ?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   keerOm();
   ringBij(dt);
@@ -3009,6 +3013,20 @@ async function robotsAan() {
       },
     });
     SM.gasten.vrij = () => RC.aan || RG.aan;
+    if (PR)
+      BZ = new Bezorgklus(M, S, G, {
+        melding,
+        gevolgd: () => MI?.volgt === 'bezorger' && staat === 'lopen',
+        vrij: () => !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen && !huis(),
+        voertuig: () => !!R.v || S.fiets,
+        naar: (p) => dorp?.naar({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: p.naam, recht: true }),
+        staat: PR.staat.bezorger,
+        betaal() {
+          const geld = PR.pakje();
+          winkel?.ververs();
+          return geld;
+        },
+      });
     const werk = new Missiewerk({
       M,
       R,
@@ -3036,6 +3054,7 @@ async function robotsAan() {
       LK: () => LK,
       BL: () => BL,
       ZK: () => ZK,
+      BZ: () => BZ,
       wagenbouw,
       bakker,
     });
@@ -3320,6 +3339,9 @@ async function robotsAan() {
       },
       get BA() {
         return bakker();
+      },
+      get BZ() {
+        return BZ;
       },
       get ZK() {
         return ZK;

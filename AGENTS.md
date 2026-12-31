@@ -210,6 +210,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `vuurvel.js`                   | Vuur, rook, stoom en vallend water als vlakjes, voor de brand in het dorp en in het bos                            |
 | `bosbrand.js`                  | Een bosbrand: plekken, plassen, hoe het vuur groeit en dooft, de sterren; weet niets van beeld of geluid           |
 | `waterzak.js`                  | De waterzak onder de Chinook: slingeren, vullen en lossen; alleen rekenen                                          |
+| `bezorgbeeld.js`               | De pakjes, de groene ringen en de stapel in je armen                                                               |
+| `bezorger.js`                  | Pakjes bezorgen: de rondes, de deuren, wat een pakje oplevert en wat er bewaard blijft                             |
+| `bezorgklus.js`                | Pakjes bezorgen in het spel: ophalen, afgeven, het kaartje in beeld en de stippen op de kaart                      |
 | `bosbeeld.js`                  | De bosbrand en de waterzak in beeld                                                                                |
 | `bosklus.js`                   | Bosbranden blussen in het spel: missie, knop, watermeter, stippen op de kaart en beloning                          |
 | `bakker.js`                    | De bakkerij van binnen, alleen rekenen: deeg, vormen, bakken, planken en klanten                                   |
@@ -573,6 +576,8 @@ Een huis aanpassen gaat zo:
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
+- `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
+  vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.
 - `node test/bezit.mjs` begint met niets en probeert elke weg naar een voertuig: races, ringen, rondvlucht, missies, toetsen en knoppen. Zonder
   eigen voertuig hoort de shop open te gaan. De andere tests spelen als iemand die alles al heeft; `browser({ leeg: true })` begint met niets.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
