@@ -55,6 +55,13 @@ export const MISSIES = {
   opraapwagen: { doel: 1, loon: 200 },
 };
 const WAARDE = 0.8; // deel van de prijs dat je bezit nog waard is
+/** de wagens die je zelf bouwde: per opbouw de kleur, de laatste achteraan. Welke er zijn weet bakwagen.js */
+const leesWagens = (oud) =>
+  Object.fromEntries(
+    Object.entries(oud && typeof oud === 'object' ? oud : {}).filter(
+      ([k, kleur]) => ['kast', 'kipper', 'laadbak'].includes(k) && /^(wit|rood|blauw|groen|geel|oranje)$/.test(kleur),
+    ),
+  );
 const aantal = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
 
 // Een kalenderdag in UTC. Een teruggezette klok mag geen extra huur opleveren.
@@ -94,6 +101,7 @@ export class Progressie {
         : null,
       beurs: leesBeurs(oud?.beurs),
     };
+    this.staat.wagens = leesWagens(oud?.wagens);
     this.staat.bank = leesBank(oud?.bank, (id) => this.bezitVastgoed(id));
     this.bank = new Bank(this);
     for (const id of this.staat.vastgoed) {
@@ -123,7 +131,26 @@ export class Progressie {
     if (soort === 'brandwagen' || soort === 'bakwagen') return true;
     // de hakselaar staat klaar op de akker voor wie een trekker heeft
     // en de taxi is een uitvoering van je eigen auto
+    if (soort === 'vrachtwagen' && this.eigenWagen()) return true;
     return this.eigen({ hakselaar: 'trekker', taxi: 'auto' }[soort] || soort);
+  }
+  /** de wagen die je zelf bouwde: die met deze opbouw, of de laatste; { opbouw, kleur } of niets */
+  eigenWagen(opbouw = Object.keys(this.staat.wagens).at(-1)) {
+    const kleur = this.staat.wagens[opbouw];
+    return kleur ? { opbouw, kleur } : null;
+  }
+  /** vrachten van 1906 rijd je met een dichte bak die je er zelf op zette */
+  get vracht() {
+    return this.sandbox || !!this.staat.wagens.kast;
+  }
+  /** hij is af en blijft van jou; geeft of je deze opbouw nog niet had */
+  kreegWagen(opbouw, kleur) {
+    const { wagens } = this.staat,
+      nieuw = !wagens[opbouw];
+    delete wagens[opbouw];
+    wagens[opbouw] = kleur;
+    this.bewaarNu();
+    return nieuw;
   }
   voltooid(id) {
     return !!this.staat.missies[id];
@@ -224,7 +251,7 @@ export class Progressie {
   /** failliet: alles weg, behalve je kleren en welke dag het is */
   opnieuw() {
     const { staat } = this;
-    Object.assign(staat, { geld: 0, voertuigen: [], vastgoed: [], verbouwd: {}, missies: {} });
+    Object.assign(staat, { geld: 0, voertuigen: [], vastgoed: [], verbouwd: {}, missies: {}, wagens: {} });
     for (const id of Object.keys(this.stand)) this.stand[id] = 0;
     this.afstand = 0;
     staat.bezorger = leesBezorger(null);

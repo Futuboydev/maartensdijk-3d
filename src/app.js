@@ -73,6 +73,7 @@ import { Kantinebezoek } from './kantinebezoek.js';
 import { PLEK as MASTPLEK } from './zendmast.js';
 import { Bakkerbezoek } from './bakkerbezoek.js';
 import { Supermarktbezoek } from './supermarktbezoek.js';
+import { EIGEN } from './bakwagen.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
@@ -628,10 +629,14 @@ async function springUit() {
     R.wacht = false;
   }
 }
-async function rijd(keuze) {
+/** welke = de opbouw, als je er zelf meer bouwde */
+async function rijd(keuze, welke) {
+  // bouwde je zelf een vrachtwagen, dan is dat de jouwe
+  const zelf = keuze === 'vrachtwagen' && PR?.eigenWagen(welke);
+  if (zelf) keuze = 'bakwagen';
   // de taxi is een uitvoering van je eigen auto: dezelfde knop
   if (keuze === 'auto' && (R.v?.variant === 'taxi' || TX?.aan)) keuze = 'taxi';
-  const soort = ['motorfiets', 'vrachtwagen', 'taxi'].includes(keuze) ? 'auto' : keuze;
+  const soort = ['motorfiets', 'vrachtwagen', 'bakwagen', 'taxi'].includes(keuze) ? 'auto' : keuze;
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
   const wissel = soort === 'auto' && R.v?.soort === 'auto' && keuze !== (R.v.variant || 'auto');
   if ((R.v?.soort !== soort || wissel) && !bezit(keuze)) return;
@@ -656,6 +661,7 @@ async function rijd(keuze) {
     if (r === 'remt' || zelfde) return;
   }
   RL.stop();
+  if (zelf) Object.assign(EIGEN, zelf, { klant: false });
   const v = await stapIn(soort, keuze);
   if (v && !v.lucht) BK.ingestapt();
   if (!v?.lucht) return;
@@ -1315,6 +1321,11 @@ function huizenAan() {
   erbij(Kantinebezoek, $('#k_kantine'));
   erbij(Wagenbouwbezoek, $('#k_wagen'), {
     loon: (sterren, soort) => (sandbox ? 0 : PR?.wagen(sterren, soort)),
+    mist: () => (PR && !PR.vracht ? 'kast' : null),
+    houd(opbouw, kleur) {
+      PR?.kreegWagen(opbouw, kleur);
+      winkel?.ververs();
+    },
     async rijd(plek) {
       const v = await stapIn('auto', 'bakwagen');
       if (!v) return;
@@ -1361,7 +1372,7 @@ function uitVoertuig() {
   }
   return true;
 }
-const PROEFRIT = 300; // zo ver mag je met de wagen die je zelf bouwde
+const PROEFRIT = 300; // zo ver mag je met de wagen van een klant
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   supermarkt = () => HZ.find((h) => h instanceof Supermarktbezoek),
@@ -2668,7 +2679,7 @@ function lus(nu) {
     );
   }
   if (PR && (R.v || S.fiets) && !RC.aan && !RG.aan && !RL.aan && !R.wacht && !$('dialog[open]')) {
-    if (R.v?.variant === 'bakwagen' && Math.hypot(R.v.x - WAGENBOUW.x, R.v.z - WAGENBOUW.z) > PROEFRIT)
+    if (R.v?.variant === 'bakwagen' && EIGEN.klant && Math.hypot(R.v.x - WAGENBOUW.x, R.v.z - WAGENBOUW.z) > PROEFRIT)
       wagenTerug(t('Dat was de proefrit. De wagen gaat naar de klant.'));
     if (R.v && R.v.soort !== 'parachute' && !PR.mag(R.v.variant || R.v.soort) && !R.uit) R.stapUit();
     if (S.fiets && !PR.eigen('fiets')) fiets(false);
@@ -3417,6 +3428,8 @@ async function robotsAan() {
         open: openVenster,
         melding,
         rijd,
+        bouwen: () => (MI.volg('wagen'), MI.begin('wagen')),
+        dicht: () => EIGEN.opbouw === 'kast' && !EIGEN.klant,
         spring,
         shop: () => winkel?.toon(),
         plekken: P.plekken,

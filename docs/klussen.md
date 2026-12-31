@@ -253,8 +253,13 @@ een geclaimde taak eruit:
   broden, bolletjes of croissants, bakt ze goudbruin en verkoopt ze aan klanten. Ook een missie, en een ingang op de kaart. Het
   interieur is bedacht, zonder naam of logo. Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`,
   `src/ingangen.js`, `src/missies.js`, `src/missiewerk.js`, `src/progressie.js`, `src/geluid.js` en `src/raadhuisbeeld.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/eigenwagen`, sinds 31-12-2026) **Je zelfgebouwde vrachtwagen bewaren, en daarmee de
-  ritten van 1906 vrijspelen.** Wens van Leendert (31-12-2026). Zie [#496](https://github.com/leendertvang-dot/maartensdijk-3d/issues/496).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Je zelfgebouwde vrachtwagen bewaren, en daarmee de ritten van 1906 vrijspelen.** Wens van
+  Leendert (31-12-2026). De wagen die je in de wagenbouw ombouwt of nieuw maakt is van jou, met de opbouw en de kleur die je erop
+  spoot, ook na herladen. Je krijgt hem met de knop Vracht. Een vracht van 1906 rijd je alleen met een dichte bak die je zelf bouwde;
+  een gekochte vrachtwagen of een open bak is niet genoeg, en dat staat bij Missies en bij het laadperron. Wie nog geen dichte bak
+  heeft, krijgt die in de wagenbouw als eerste. Een wagen die je alleen wast, gaat terug naar de klant. Sandbox mag alles; de robots
+  bouwen niet zelf en rijden met hun gekochte wagen. Test: `test/wagenbouw.mjs`. Zie
+  [#496](https://github.com/leendertvang-dot/maartensdijk-3d/issues/496).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het
   bedrijfspand aan de Koningin Wilhelminaweg staat op zijn echte plek, nu met roldeuren, een kantoor en een terrein vol wagens. Je
   loopt door de open deur naar binnen. Op het bureau ligt een opdracht: een wagen wassen, een kaal chassis opbouwen, of een oude

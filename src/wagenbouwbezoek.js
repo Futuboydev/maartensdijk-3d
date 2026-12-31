@@ -35,10 +35,11 @@ const KNOP = {
   };
 
 export class Wagenbouwbezoek {
-  /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop, vrij(), missie(id), loon(sterren, soort), rijd(plek) } */
+  /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop, vrij(), missie(id), loon(sterren, soort), rijd(plek),
+   * mist() = de opbouw die je nog nodig hebt, houd(opbouw, kleur) = deze wagen is van jou, geeft of hij nieuw is } */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
-    this.K = new Wagenbouw();
+    this.K = new Wagenbouw(Math.random, op.mist);
     this.erf = new Wagenbouwerf(M);
     M.leven.push(this.erf);
     this.klok = 0;
@@ -82,9 +83,15 @@ export class Wagenbouwbezoek {
     if (wat === 'stap') op.melding(ZIN[x](K), 4200);
     else if (wat === 'klaar') {
       G.wagenbouw?.('klaar');
-      const geld = op.loon(x, K.soort);
+      const geld = op.loon(x, K.soort),
+        jouw = K.soort !== 'wassen';
+      if (jouw) op.houd(K.opbouw, K.kleur);
       op.melding(
-        '★'.repeat(x) + ' ' + t('De wagen is klaar!') + (geld ? ' ' + t('Je verdient {0}.', '€' + geld) : ''),
+        '★'.repeat(x) +
+          ' ' +
+          t('De wagen is klaar!') +
+          (geld ? ' ' + t('Je verdient {0}.', '€' + geld) : '') +
+          (jouw ? ' ' + t('Hij is van jou.') : ''),
         5500,
       );
     }
@@ -94,7 +101,11 @@ export class Wagenbouwbezoek {
     const { K, op } = this;
     if (this.weg) return;
     this.weg = true;
-    Object.assign(EIGEN, { opbouw: K.opbouw, kleur: K.soort === 'wassen' ? K.van : K.kleur });
+    Object.assign(EIGEN, {
+      opbouw: K.opbouw,
+      kleur: K.soort === 'wassen' ? K.van : K.kleur,
+      klant: K.soort === 'wassen',
+    });
     this.naarBuiten();
     try {
       const [x, z] = naarDorp(-7.5, 0);

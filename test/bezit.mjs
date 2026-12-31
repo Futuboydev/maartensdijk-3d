@@ -150,10 +150,13 @@ await p.evaluate(() => {
 });
 await dicht('racevenster');
 // elke missie die een voertuig nodig heeft
-const MISSIE = { trekker: 11, auto: 1, heli: 1, vrachtwagen: 1, f35: 2, chinook: 1 };
+const MISSIE = { trekker: 11, auto: 1, heli: 1, f35: 2, chinook: 1 };
 const nodig = await p.evaluate(() => {
   __md.MI.menu();
-  const L = [...document.querySelectorAll('[data-missie]')].filter((li) => li.querySelector('.nodig'));
+  const L = [...document.querySelectorAll('[data-missie]')].filter(
+    // de vracht vraagt een wagen die je zelf bouwt, geen gekochte: zie wagenbouw.mjs
+    (li) => li.querySelector('.nodig') && li.dataset.missie !== 'vracht',
+  );
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   return L.map((li) => li.dataset.missie);
 });
@@ -195,7 +198,7 @@ assert.ok(!w.v && !w.zichtbaar.includes('auto'), 'de brandweerwagen blijft bij j
 await naarPlek();
 console.log('  goed: brandweerwagen');
 
-// de wagen die je zelf bouwde: een proefrit, en dan gaat hij naar de klant
+// een wagen die je alleen waste: een proefrit, en dan gaat hij naar de klant
 await doe(async () => {
   const { R, S } = __md;
   await R.neem('auto', 'bakwagen');

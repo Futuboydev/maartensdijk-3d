@@ -51,13 +51,13 @@ export class Missiewerk {
     if (id === 'boodschappen') return dorp?.naar(ingangen().find((q) => q.plek === SUPERMARKT));
     if (id === 'kerk') return dorp?.naar(ingangen().find((q) => q.plek === DORPSKERK));
     if (id === 'werk') return dorp?.naar(FABRIEK);
-    if (id !== 'vracht' || !dorp || dorp.rit || !app.bezit('vrachtwagen')) return;
-    const vrachtwagen = () => app.R.v?.variant === 'vrachtwagen';
+    if (id !== 'vracht' || !dorp || dorp.rit) return;
     dorp.naar(FABRIEK);
+    if (!dorp.PR.vracht) return setTimeout(() => dorp.loket(), 700);
     // eerst staan, dan instappen
     await new Promise((klaar) => setTimeout(klaar, 700));
-    if (!vrachtwagen()) await app.rijd('vrachtwagen');
-    if (vrachtwagen()) dorp.loket();
+    if (!dorp.past(app.R.v)) await app.rijd('vrachtwagen', 'kast');
+    if (dorp.past(app.R.v)) dorp.loket();
   }
   /** in de trekker, vanaf waar je ook bent. Geeft of dat gelukt is; er = staat de machine al klaar? */
   async inTrekker(er) {
@@ -160,9 +160,7 @@ export class Missiewerk {
         if (rit) return { zin: t('Breng de lading naar {0}.', rit.doel.naam), naar: plaats(rit.doel) };
         return {
           zin: t(
-            R.v?.variant === 'vrachtwagen'
-              ? 'Rijd naar 1906 en laad de vrachtwagen.'
-              : 'Stap bij 1906 in je vrachtwagen.',
+            this.app.dorp()?.past(R.v) ? 'Rijd naar 1906 en laad de vrachtwagen.' : 'Stap bij 1906 in je vrachtwagen.',
           ),
           naar: FABRIEKSDEUR,
         };
