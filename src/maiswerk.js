@@ -4,6 +4,7 @@
 import { wegen } from './dubins.js';
 import { Hakselweg, Maisveld } from './maisveld.js';
 import { inPerceel, MAIS } from './maisplek.js';
+import { VLAG } from './samenhaksel.js';
 
 const HAKSELT = 2, // m/s, ruim 7 km/u
   KEERT = 2.4,
@@ -20,6 +21,10 @@ export class Maiswerk {
     this.weg = new Hakselweg();
     this.stroom = this.klaar = this.keert = this.inDeWeg = false;
     this.zelf = null; // de oogster, als jij rijdt
+    this.bak = W; // de kipper die gevuld wordt
+    this.meer = () => []; // de kippers van anderen in de kamer, zie hakselploeg.js
+    this.opzij = false; // gaat jouw kipper opzij voor die van een ander?
+    this.leider = null; // rijdt hij bij een ander? Dan { q: stand, vlag, bak }
     this.terug = null; // de weg terug naar de baan
     H.ver = 400;
     H.toon(true);
@@ -47,9 +52,30 @@ export class Maiswerk {
     H.wil.stuur = -Math.atan(p.bocht * 3.05);
     return p;
   }
-  /** rijdt de kipper goed om in te laden? De pijp komt boven de bak; de kipper staat ernaast, niet erachter */
+  /** zit er iemand op de trekker van deze kipper? */
+  rijdt(W) {
+    return W === this.W ? !!W.trekker?.motor : !!W.mee;
+  }
+  get kippers() {
+    return this.opzij ? this.meer() : [this.W, ...this.meer()];
+  }
+  ver(W) {
+    return Math.hypot(W.x - this.H.x, W.z - this.H.z);
+  }
+  /** is iedereen met een kipper weg van het land? */
+  get alleen() {
+    return this.kippers.every((W) => this.ver(W) > WEG);
+  }
+  /** rijdt er een kipper goed om in te laden? Dan blijft hij die vullen tot hij vol is */
   naast() {
-    const { H, W } = this,
+    const L = this.kippers,
+      W = [this.bak, ...L].find((W) => L.includes(W) && this.past(W));
+    if (W) this.bak = W;
+    return !!W;
+  }
+  /** de pijp komt boven de bak; de kipper staat ernaast, niet erachter */
+  past(W) {
+    const { H } = this,
       [x, z] = W.mond,
       dx = x - H.x,
       dz = z - H.z,
@@ -58,7 +84,7 @@ export class Maiswerk {
       vooruit = -s * dx - c * dz,
       opzij = Math.abs(-c * dx + s * dz);
     return (
-      !!W.trekker?.motor &&
+      this.rijdt(W) &&
       W.vol < 1 &&
       !W.volGeladen &&
       !W.wil &&
@@ -89,19 +115,17 @@ export class Maiswerk {
   }
   /** snijden wat er onder de bek kwam, en dat in de kipper */
   haal(dt, voorMessen, kan) {
-    const { H, W, veld } = this,
+    const { H, bak, veld } = this,
       eraf = kan && H.haalt ? veld.snij(voorMessen, H.messen) : 0;
-    if (eraf) {
-      W.vol = Math.min(1, W.vol + eraf / VRACHT);
-      if (W.vol > 1 - 1e-6) {
-        W.vol = 1;
-        W.volGeladen = true;
-      }
-    }
+    if (eraf && bak === this.W) bak.krijg(eraf / VRACHT);
+    else if (eraf) this.geef(bak, eraf / VRACHT);
     // tussen twee vakjes door blijft het haksel stromen
     this.na = eraf ? 0.35 : Math.max(0, (this.na || 0) - dt);
     this.stroom = this.na > 0 && H.v > 0.2;
-    const [x, z, y] = W.mond;
+    this.mik();
+  }
+  mik() {
+    const [x, z, y] = this.bak.mond;
     this.doel = [x, y - 0.2, z];
   }
   /** staat er maïs vlak voor de messen? */
@@ -111,13 +135,13 @@ export class Maiswerk {
   }
   /** jij rijdt: de pijp richt zelf, en zonder kipper ernaast gaat hij de maïs niet in */
   rijdZelf(dt) {
-    const { H, zelf, veld, W } = this,
+    const { H, zelf, veld } = this,
       naast = this.naast();
     this.naastJe = naast;
     H.wil.laag = +!!zelf.wil;
     H.wil.toeren = +!!zelf.wil;
     H.wil.klep = 0.35;
-    if (!naast && Math.hypot(W.x - H.x, W.z - H.z) > 25) H.wil.pijp = 0;
+    if (!naast && this.ver(this.bak) > 25) H.wil.pijp = 0;
     const gericht = naast && Math.abs(hoek(H.pijp - H.wil.pijp)) < 0.35;
     this.haal(dt, this.vorigeMessen || H.messen, gericht);
     this.vorigeMessen = H.messen;
@@ -129,7 +153,7 @@ export class Maiswerk {
     }
     const [p, q] = inPerceel(H.x, H.z),
       buiten = p < MAIS.p - 4 || p > MAIS.p + MAIS.breed + 4 || q < MAIS.q - 5 || q > MAIS.q + MAIS.lang + 5;
-    if (this.klaar && buiten && Math.hypot(W.x - H.x, W.z - H.z) > WEG) this.begin();
+    if (this.klaar && buiten && this.alleen) this.begin();
   }
   /** terug naar de eerste baan waar nog maïs staat; geeft { s, punten } */
   zoekBaan() {
@@ -168,10 +192,10 @@ export class Maiswerk {
   }
   /** over de gevonden weg terug naar de baan; geeft of hij er nog mee bezig is */
   gaTerug(dt) {
-    const { H, W } = this;
+    const { H } = this;
     if (this.kwijt) {
       // hij begint pas als je met de kipper in de buurt bent
-      if (!W.trekker?.motor || Math.hypot(W.x - H.x, W.z - H.z) > WEG) {
+      if (!this.kippers.some((W) => this.rijdt(W) && this.ver(W) <= WEG)) {
         this.sta(dt);
         return true;
       }
@@ -210,13 +234,36 @@ export class Maiswerk {
     H.v = this.v = 0;
     H.tik(dt);
   }
+  /** hij rijdt bij een ander: hier staat hij waar die zegt */
+  volg(dt) {
+    const { H } = this,
+      { q, vlag, bak } = this.leider;
+    this.volgde = true;
+    for (const n in VLAG) this[n] = !!(vlag & VLAG[n]);
+    if (bak) this.bak = bak;
+    if (!q) return this.sta(dt);
+    const [, , x, , z, kijk, , , v, stuur, laag, toeren, pijp, klep] = q.s;
+    if (q.sprong || Math.hypot(x - H.x, z - H.z) > 30) H.sprong = true;
+    H.verzet({ x, z, kijk });
+    Object.assign(H, { v, stuur, laag, toeren, pijp, klep });
+    Object.assign(H.wil, { stuur, laag, toeren, pijp, klep });
+    H.tik(dt);
+    this.mik();
+  }
   tik(dt) {
-    const { H, W, weg } = this;
+    const { H, weg } = this;
+    if (this.leider && !this.zelf) return this.volg(dt);
+    if (this.volgde) {
+      // de ander is weg: vanaf hier zoekt het personeelslid de baan weer op
+      this.volgde = this.terug = this.keert = this.inDeWeg = false;
+      this.kwijt = true;
+      this.v = 0;
+    }
     if (this.zelf) return this.rijdZelf(dt);
     this.vorigeMessen = null;
     if (this.klaar) {
       this.sta(dt);
-      if (Math.hypot(W.x - H.x, W.z - H.z) > WEG) this.begin();
+      if (this.alleen) this.begin();
       return;
     }
     if (this.gaTerug(dt)) return;

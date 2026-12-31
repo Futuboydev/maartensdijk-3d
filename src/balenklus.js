@@ -84,7 +84,6 @@ export class Balenklus {
     this.KK = new Kipklus(app);
     this.GK = new Maisklus(app);
     Object.assign(this.GK, {
-      samen: () => !!this.lijn?.SM.aan,
       anders: () => {
         this.toon();
         if (this.GK.zelf) this.hulp('balen');
