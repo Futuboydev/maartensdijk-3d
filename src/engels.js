@@ -541,7 +541,6 @@ export const EN = {
   Buitengebied: 'Countryside',
   // voortgang en voertuigshop
   Voertuigshop: 'Vehicle shop',
-  'Voertuigshop · €{0}': 'Vehicle shop · €{0}',
   Voertuigen: 'Vehicles',
   Missies: 'Missions',
   'In bezit': 'Owned',
@@ -620,8 +619,8 @@ export const EN = {
   'Je was op tijd.': 'You were on time.',
   'Je was {0} seconden te laat.': 'You were {0} seconds late.',
   // startscherm
-  'Begin te voet. Loop 100 meter voor je eerste €40, en verdien meer bij 1906 of de bakker. Koop je voertuigen via Meer.':
-    'Start on foot. Walk 100 metres for your first €40, and earn more at 1906 or the bakery. Buy vehicles under More.',
+  'Loop 100 meter voor je eerste €40. Wat je verder kunt doen en kopen, staat onder Menu.':
+    'Walk 100 metres for your first €40. Everything else you can do and buy is under Menu.',
   'Het dorp laden': 'Loading the village',
   'Het dorp laden, {0}%': 'Loading the village, {0}%',
   Laden: 'Loading',
@@ -767,8 +766,8 @@ export const EN = {
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
-  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>Shift+R</kbd> motorfiets, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
-    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>Shift+R</kbd> motorcycle, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ring game, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
+  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. Alle toetsen staan onder Menu, bij Meer.':
+    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. All keys are listed under Menu, then More.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
   // film
@@ -1135,9 +1134,7 @@ export const EN = {
   Berg: 'Hill',
   flares: 'flares',
   'laag over de daken scheren': 'skim over the rooftops',
-  'Draai je telefoon een kwartslag, dan zie je meer van het dorp.':
-    'Turn your phone sideways to see more of the village.',
-  'Toch staand spelen': 'Keep playing upright',
+  'Draai je telefoon, dan zie je meer.': 'Turn your phone sideways to see more.',
   Handrem: 'Handbrake',
   Sluiten: 'Close',
   Terug: 'Back',

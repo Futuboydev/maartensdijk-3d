@@ -347,7 +347,7 @@ assert.equal(await p.evaluate(() => __md.PR.geld), 20);
 assert.match(await woning.textContent(), /Van jou/);
 assert.match(await p.locator('#munda [role=status]').textContent(), /van jou/);
 assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).vastgoed[0]), 'dorpswoning');
-assert.match(await p.locator('#shopknop').textContent(), /€20/);
+assert.match(await p.locator('#shopgeld').textContent(), /€20/);
 await p.getByRole('button', { name: 'Sluiten', exact: true }).click();
 await p.click('#k_munda');
 assert.equal(await p.locator('#munda [data-doe=koop]').count(), 0);
@@ -357,7 +357,7 @@ await innen.click();
 assert.equal(await p.evaluate(() => __md.PR.geld), 270);
 assert.ok(await innen.isDisabled());
 assert.match(await p.locator('#munda [role=status]').textContent(), /€250 huur/);
-assert.match(await p.locator('#shopknop').textContent(), /€270/);
+assert.match(await p.locator('#shopgeld').textContent(), /€270/);
 assert.match(
   await p.evaluate(() => JSON.parse(localStorage.getItem('md_progressie')).laatsteHuur),
   /^\d{4}-\d{2}-\d{2}$/,

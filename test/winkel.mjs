@@ -38,20 +38,18 @@ try {
     await p.goto(s.url);
     await wacht();
     await startscherm(p, mobiel, false);
-    await klik('#b_motorfiets');
-    assert.ok(await p.isVisible('#shop[open]'));
-    assert.match(await p.textContent('#shopbericht'), mobiel ? /€110 more.*Motorcycle/ : /€110 nodig.*Motorfiets/);
-    await klik('#shop .dicht');
-    assert.ok(await p.isVisible('#begin'));
-    await klik('#b_auto');
-    assert.ok(await p.isVisible('#shop'));
-    assert.equal(await p.locator('#shoplijst button:enabled').count(), 0);
-    assert.match(await p.textContent('#shopbericht'), mobiel ? /€180 more/ : /€180 nodig/);
-    await klik('#shop .dicht');
+    // wat je nog niet hebt staat alleen in de shop
+    for (const id of ['b_auto', 'b_motorfiets', 'b_f35']) assert.equal(await p.isVisible('#' + id), false, id);
     if (mobiel) await klik('#loop');
     else await p.press('#loop', 'Enter');
     await p.waitForTimeout(500);
     assert.ok(await p.evaluate(() => !__md.S.fiets && !__md.R.v));
+    await klik('#k_alles');
+    for (const id of ['vervoer', 'k_auto', 'k_ringen']) assert.equal(await p.isVisible('#' + id), false, id);
+    await klik('#k_shop');
+    assert.ok(await p.isVisible('#shop'));
+    assert.equal(await p.locator('#shoplijst button:enabled').count(), 0);
+    await klik('#shop .dicht');
     // De echte looplus op een kort vrij stukje weg. Kaartsprongen tellen niet mee.
     await p.evaluate(() => {
       const { S, M } = __md,
@@ -71,7 +69,7 @@ try {
     assert.equal((await lees()).geld, 40);
     if (mobiel) {
       await p.setViewportSize({ width: 667, height: 375 });
-      await klik('#k_fiets');
+      await klik('#k_shop');
     } else await p.keyboard.press('f');
     const fiets = '[data-voertuig="fiets"]';
     assert.ok(await p.isVisible('#shop'));
@@ -109,8 +107,7 @@ try {
     await klik('#k_fiets');
     assert.equal(await p.evaluate(() => __md.S.fiets), true);
     await klik('#k_fiets');
-    await klik('#k_menu');
-    await klik('#shopknop');
+    await klik('#k_shop');
     assert.match(await p.textContent(fiets), mobiel ? /Owned/ : /In bezit/);
     assert.equal((await lees()).geld, 0);
     {
@@ -118,14 +115,17 @@ try {
       await klik('#shop .dicht');
       if (mobiel) await p.setViewportSize({ width: 667, height: 375 });
       // zonder eigen trekker opent de shop
-      await klik('#k_trekker');
+      assert.equal(await p.isVisible('#k_trekker'), false);
+      if (!mobiel) await p.keyboard.press('x');
+      else await p.evaluate(() => document.querySelector('#k_trekker').click());
       assert.ok(await p.isVisible('#shop'));
       await p.evaluate(() => {
         document.querySelector('#shop').close();
         __md.PR.verdien(350);
         __md.PR.koop('trekker');
+        // buiten de shop om gekocht, dus de knop staat nog niet in het menu
+        document.querySelector('#k_trekker').click();
       });
-      await klik('#k_trekker');
       await p.waitForFunction(() => __md.R.v?.soort === 'trekker' && __md.BK.klaar, null, {
         polling: 100,
       });
@@ -169,8 +169,7 @@ try {
       await p.waitForFunction(() => __md.R.v.vorm === 'ultra', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'ultra');
       if (mobiel) {
-        await klik('#k_menu');
-        await klik('#shopknop');
+        await klik('#k_shop');
       } else await p.keyboard.press('Shift+g');
       assert.ok(await p.isVisible('#shop'));
       assert.equal(await p.inputValue('#trekkershop'), 'ultra');
@@ -189,18 +188,14 @@ try {
       assert.equal((await lees()).geld, 290);
       assert.deepEqual((await lees()).voertuigen, ['fiets', 'trekker', 'auto']);
     }
-    // Ook na een rit met de trein klopt het saldo op de menuknop al vóór je de winkel opent.
+    // Ook na een rit met de trein klopt het saldo meteen.
     await klik('#shop .dicht');
     const saldo = (await lees()).geld;
     await p.evaluate(() => __md.PR.trein(0, 3));
-    await klik('#k_menu');
     const bedrag = '€' + (saldo + 240);
-    assert.ok((await p.textContent('#shopknop')).endsWith(bedrag));
-    await klik('#shopknop');
+    await klik('#k_shop');
     assert.ok((await p.textContent('#shopgeld')).endsWith(bedrag));
     // De motor is naast de auto te koop en te besturen, ook zonder eigen auto.
-    await klik('#shop .dicht');
-    await klik('#k_motorfiets');
     await klik('[data-voertuig="motorfiets"]');
     await klik('#shopja');
     assert.equal((await lees()).geld, saldo + 240 - 110);

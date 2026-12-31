@@ -18,7 +18,7 @@ export async function startscherm(p, mobiel, plek) {
       assert.equal(await p.textContent('#looptekst'), teksten[taal]);
       const onbereikbaar = await p.evaluate(() => {
         const mis = [];
-        for (const knop of document.querySelectorAll('#begin button')) {
+        for (const knop of document.querySelectorAll('#begin button:not(.tekoop)')) {
           const r = knop.getBoundingClientRect();
           const midden = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           if (

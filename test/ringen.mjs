@@ -106,7 +106,7 @@ await p.locator('#rk_lijst button').first().click();
 await wacht(() => __md.RG.aan);
 await stap(3);
 assert.ok(await p.isVisible('#ringstand'));
-assert.ok(!(await p.isVisible('#taken')) && !(await p.isVisible('#k_alles')), 'De knoppen staan door de stand heen');
+assert.ok(!(await p.isVisible('#k_alles')), 'De knoppen staan door de stand heen');
 assert.equal(await p.textContent('#rg_ring'), 'Ring 1 van 6');
 
 // ---- de piloot: stuurt met dezelfde knoppen als een speler ----
@@ -239,7 +239,7 @@ if (MOB) {
   await stap(1);
   assert.ok(!(await p.isVisible('#ringstand')));
   assert.equal(await p.evaluate(() => __md.RG.beeld.lijst.length), 0, 'Er blijven ringen hangen na het stoppen');
-  assert.ok((await p.isVisible('#taken')) || (await p.isVisible('#k_alles')));
+  assert.ok(await p.isVisible('#k_alles'));
 
   // ---- alle levels zijn te halen, met het echte vlieggedrag ----
   for (let n = 0; n < 10; n++) {

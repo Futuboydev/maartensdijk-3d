@@ -121,6 +121,7 @@ export class Missiewerk {
     switch (id) {
       case 'lopen': {
         const nog = Math.ceil(100 - PR.stand.lopen);
+        if (nog > 0 && this.app.R.v) return null; // in een voertuig valt er niets te lopen
         return {
           zin:
             nog > 0
