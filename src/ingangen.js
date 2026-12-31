@@ -11,6 +11,7 @@ import { DEUR as schuur } from './schuur.js';
 import { DEUR as grotestal } from './grotestal.js';
 import { DEUR as slagerij, naarDorp as bijSlagerij } from './slagerij.js';
 import { DEUR as wagenbouw } from './wagenbouw.js';
+import { DEUR as bakker } from './bakker.js';
 import { BOER as boerderij } from './dorpswegerf.js';
 import { t } from './taal.js';
 
@@ -31,6 +32,7 @@ export function ingangen() {
     [grotestal, t('Grote stal')],
     [slagerij, FABRIEK.naam],
     [wagenbouw, t('Wagenbouw')],
+    [bakker, t('Bakkerij')],
     [boerderij, t('Boerderij aan de Dorpsweg')],
   ].map(([plek, naam]) => {
     const [a, b] = plek.u,

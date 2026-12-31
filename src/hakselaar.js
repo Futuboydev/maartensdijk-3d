@@ -41,8 +41,8 @@ export class Hakselaar {
       W = (this.W = new Voertuig(M, model, this.nr));
     M.voertuigen.add(W.g);
     this.sch.add(W.sch);
-    W.U.uLak.value.set(0.02, 0.14, 0.17); // blauwgroen
-    W.U.uLak2.value.set(0.62, 0.6, 0.54);
+    W.U.uLak.value.set(0.012, 0.135, 0.022); // landbouwgroen, met geel op de velgen en de streep
+    W.U.uLak2.value.set(0.83, 0.55, 0.004);
     W.deel('hakselaar');
     this.G = {
       pijp: groep(W.g, voet[0], 0, voet[1]),

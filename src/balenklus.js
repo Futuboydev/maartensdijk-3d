@@ -12,6 +12,7 @@ import { Maisklus } from './maisklus.js';
 import { Laadklus } from './laadklus.js';
 import { Maaiklus } from './maaiklus.js';
 import { Persklus } from './persklus.js';
+import { Raapklus } from './raapklus.js';
 import { t } from './taal.js';
 import { LOSPLEK } from './baalopslag.js';
 import { Baalplekken, blokkenVast, loon, PLEKKEN } from './baalplek.js';
@@ -91,6 +92,7 @@ export class Balenklus {
     });
     this.TK = new Gierklus(app);
     this.VK = new Laadklus({ ...app, B: this.B });
+    this.RK = new Raapklus(app);
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
     this.EK = new Erfklus(app, this); // kiezen op het erf
     this.lijn = null; // { SM, verstopt, melding } voor samen spelen, zie balenploeg.js
@@ -176,6 +178,8 @@ export class Balenklus {
         this.losgemaakt(t('De giertank staat los. Nog een keer koppelt hij aan.'), 'giertank');
       else if (werktuig === this.VK)
         this.losgemaakt(t('De voorlader staat los. Nog een keer koppelt hij aan.'), 'voorlader');
+      else if (werktuig === this.RK)
+        this.losgemaakt(t('De opraapwagen staat los. Nog een keer koppelt hij aan.'), 'opraapwagen');
       else if (werktuig === this.KK)
         this.losgemaakt(t('De kipper staat los. Nog een keer koppelt de maaier aan.'), 'maaier');
       else this.losgemaakt(t('De balenpers staat los. Nog een keer koppelt de balenwagen aan.'), 'balen');
@@ -187,10 +191,19 @@ export class Balenklus {
   /** een machine achter de trekker, met een naam uit MACHINES in erf.js */
   hangAan(wat) {
     const v = this.trekker,
-      { MK, HK, PK, KK, GK, TK, VK } = this;
+      { MK, HK, PK, KK, GK, TK, VK, RK } = this;
     if (wat === 'balen') return this.balenwagen();
     if (v.snelheid > 1.5) return this.zeg('stilstaan') || true;
-    const klus = { maaier: MK, hark: HK, pers: PK, kipper: KK, gelekipper: GK, giertank: TK, voorlader: VK }[wat];
+    const klus = {
+      maaier: MK,
+      hark: HK,
+      pers: PK,
+      kipper: KK,
+      gelekipper: GK,
+      giertank: TK,
+      voorlader: VK,
+      opraapwagen: RK,
+    }[wat];
     if (!klus?.klaar) return false;
     if (klus.koppel(v)) {
       // Laat de meter en het missiekaartje direct zien wat er achter de trekker hangt.
@@ -396,9 +409,10 @@ export class Balenklus {
         this.GK.laad().catch((e) => console.warn('maïsmissie niet geladen', e)),
         this.TK.laad().catch((e) => console.warn('giertank niet geladen', e)),
         this.VK.laad().catch((e) => console.warn('voorlader niet geladen', e)),
+        this.RK.laad().catch((e) => console.warn('opraapwagen niet geladen', e)),
       ]).then(
         () => {
-          for (const k of [this.GK, this.TK, this.VK]) if (k.klaar) this.klussen.push(k);
+          for (const k of [this.GK, this.TK, this.VK, this.RK]) if (k.klaar) this.klussen.push(k);
           B.werktuigen = this.klussen.map((k) => k.W);
           if (this.GK.klaar) B.werktuigen.push(this.GK.H);
           this.EK.begin();

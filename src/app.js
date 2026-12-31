@@ -56,6 +56,7 @@ import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
+import { Bakkerbezoek } from './bakkerbezoek.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
@@ -933,8 +934,8 @@ function werkGeluidBij() {
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
     deur: GS?.klank(c.x, c.z),
-    trein: leeft && V.trein.dichtbij(c.x, c.z),
-    bel: leeft && V.trein.bel(c.x, c.z),
+    trein: leeft && V.hier.dichtbij(c.x, c.z),
+    bel: leeft && V.hier.bel(c.x, c.z),
     plekken: V?.plekken,
     ganzen: leeft && V.vogels.ganzen(c),
   });
@@ -1088,6 +1089,7 @@ function huizenAan() {
       kerk: { binnen: () => KB.binnen, in: kerkIn, uit: kerkUit },
       plekken: uitzicht,
       trein: () => (V.klaar ? V.trein : null),
+      lijn: () => (V.klaar ? V.hier : null),
       open: openVenster,
       bewaar,
       verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),
@@ -1139,6 +1141,9 @@ function huizenAan() {
       R.R.begin(v);
     },
   });
+  erbij(Bakkerbezoek, $('#k_bakker'), {
+    loon: (stuks, vlug, ster) => (sandbox ? 0 : PR?.brood(stuks, vlug, ster)),
+  });
   erbij(Dorpswegerf, $('#k_erf'), { werk: () => LK?.menu() });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
@@ -1162,6 +1167,7 @@ function uitVoertuig() {
   return true;
 }
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
+  bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
   reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
 function huisUit() {
@@ -2936,6 +2942,7 @@ async function robotsAan() {
       LK: () => LK,
       BL: () => BL,
       wagenbouw,
+      bakker,
     });
     MI = new Missies({
       kas: PR,
@@ -2946,6 +2953,7 @@ async function robotsAan() {
         if (staat !== 'lopen' || W || KB.binnen) return null;
         const h = huis();
         if (h instanceof Wagenbouwbezoek) return id === 'wagen' ? h.stap() : null;
+        if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },
@@ -3212,6 +3220,9 @@ async function robotsAan() {
       },
       get WB() {
         return wagenbouw();
+      },
+      get BA() {
+        return bakker();
       },
       get BL() {
         return BL;

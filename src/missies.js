@@ -1,6 +1,6 @@
 // Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
-import { BAAL, BRAND, EERSTE, MISSIES, RACE, STER, WAGEN } from './progressie.js';
+import { BAAL, BAKKER, BRAND, EERSTE, MISSIES, RACE, STER, WAGEN } from './progressie.js';
 import { bedrag } from './saldobalk.js';
 import { LOON } from './slagerij.js';
 import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
@@ -12,6 +12,8 @@ const teken = {
   kipper: '<path d="M4 16L17 4l3 3.500-9 9zM3 20h18"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>',
   giertank:
     '<circle cx="7" cy="17" r="3"/><path d="M4 13V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H9M19 11h3M15 14v4m-3 0h6m-6 0v3m6-3v3"/>',
+  opraapwagen:
+    '<path d="M3 5v9h13V5M3 9h13M16 14l5-1M19.500 11V4M17 6.500 19.500 4 22 6.500"/><circle cx="7" cy="17.500" r="2.200"/><circle cx="12.500" cy="17.500" r="2.200"/>',
   gelekipper:
     '<path d="M12 21V8M12 8c0-3 1-5 3-6 1 3 0 5-3 6zM12 13c-3 0-5-1-6-4 3 0 5 1 6 4zM12 17c3 0 5-1 6-4-3 0-5 1-6 4z"/>',
   maaier: '<path d="M3 20h18M5 20c0-5 0-8-2-11M9 20c0-6 1-10 0-14M14 20c0-6-1-9 1-13M19 20c0-4 0-7 2-10"/>',
@@ -23,6 +25,7 @@ const teken = {
   akker: '<path d="M3 6l15 3M7 7c0 5-1 8-4 10M12 8c0 5-1 8-4 10M17 9c0 5-1 8-4 10M2 21h20"/>',
   brand:
     '<path d="M12 2.500c.6 3.600 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.300 1-3.700 2.300-5 .2 1.700 1 2.500 1.900 2.700C10 8.500 10.500 5 12 2.500zM12 19.500a2.300 2.300 0 0 0 2.300-2.300c0-1.500-1.300-2.200-2.300-3.700-1 1.500-2.300 2.200-2.300 3.700a2.300 2.300 0 0 0 2.300 2.300z"/>',
+  bakker: '<path d="M4 11c-2-1-2-5 2-5h12c4 0 4 4 2 5v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 6l2 4M13 6l2 4"/>',
   wagen:
     '<path d="M14.500 6.500a4 4 0 0 1 5-5L17 4l.5 2.500L20 7l2.500-2.500a4 4 0 0 1-5 5L9 18a2.100 2.100 0 0 1-3-3zM2 21h20"/>',
   werk: '<path d="M4 15c3 3 9 3 12-1s4-6 4-9M4 15c-1-1-1-3 1-3 6 0 8-3 9-6 1-2 4-3 6-1"/>',
@@ -67,6 +70,13 @@ const LIJST = [
       t(
         'Was in de wagenbouw in Groenekan een wagen, zet er met de kraan een andere bak op en spuit hem in de goede kleur.',
       ),
+  },
+  {
+    id: 'bakker',
+    groep: 0,
+    naam: () => t('Bak brood in de bakkerij'),
+    loon: () => t('{0} per brood', bedrag(BAKKER.stuk)),
+    uitleg: () => t('Maak deeg, bak het goudbruin en verkoop het in de winkel aan de Dorpsweg.'),
   },
   {
     id: 'brand',
@@ -116,6 +126,12 @@ const LIJST = [
     groep: 1,
     naam: () => t('Kiep een vracht gras'),
     uitleg: () => t('Breng een volle kipper naar het weiland en kiep hem leeg.'),
+  },
+  {
+    id: 'opraapwagen',
+    groep: 1,
+    naam: () => t('Breng een wagen gras naar de kuilplaat'),
+    uitleg: () => t('Raap met de opraapwagen de rijen op en los ze bij het erf, tussen de betonnen wanden.'),
   },
   {
     id: 'gelekipper',

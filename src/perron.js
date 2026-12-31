@@ -58,7 +58,7 @@ export function prent(M, doek, helder = 0, nr = 0) {
       `,
   });
 }
-function bord(tekst, b, h, letter) {
+export function bord(tekst, b, h, letter) {
   const d = document.createElement('canvas'),
     c = d.getContext('2d');
   d.width = b;
@@ -73,28 +73,15 @@ function bord(tekst, b, h, letter) {
   return d;
 }
 
-export class Perron {
-  /** lijnen = de twee sporen uit trein.js */
-  constructor(M, lijnen) {
-    this.M = M;
-    this.g = new T.Group();
-    this.L = PERRONS.map((p, b) => {
-      const l = lijnen[b],
-        s0 = l.bij(p.van[0], -p.van[1])[0],
-        s1 = l.bij(p.tot[0], -p.tot[1])[0],
-        m = l.op((s0 + s1) / 2, 3, {});
-      return { b, l, s0, s1, x: m.x, z: m.z, r: (s1 - s0) / 2, hok: s0 + p.hok };
-    });
-    const vloer = this.vloerMat(),
-      naam = prent(M, bord('Hollandsche Rading', 1024, 128, 84)),
-      stop = prent(M, bord('4', 128, 128, 104)),
-      vast = new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        uniforms: { ...M.U, uLamp: { value: new T.Vector4() }, uNr: { value: 0 } },
-        side: T.DoubleSide,
-        vertexShader:
-          KOP +
-          `
+/** voor lampen, hekken en palen: de soorten uit VAST_F */
+export function vastMat(M) {
+  return new T.RawShaderMaterial({
+    glslVersion: T.GLSL3,
+    uniforms: { ...M.U, uLamp: { value: new T.Vector4() }, uNr: { value: 0 } },
+    side: T.DoubleSide,
+    vertexShader:
+      KOP +
+      `
             in vec3 position,a_n;
             in float a_k;
             uniform mat4 viewMatrix,projectionMatrix;
@@ -107,8 +94,77 @@ export class Perron {
               gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
             }
           `,
-        fragmentShader: VAST_F,
-      });
+    fragmentShader: VAST_F,
+  });
+}
+/** betontegels met een ribbelstrook; a_q = [meters van het spoor, langs het spoor, 0 opzij, 1 bovenop, 2 onder een dak] */
+export function vloerMat(M) {
+  return new T.RawShaderMaterial({
+    glslVersion: T.GLSL3,
+    uniforms: M.U,
+    side: T.DoubleSide,
+    vertexShader:
+      KOP +
+      `
+          in vec3 position,a_n,a_q;
+          uniform mat4 viewMatrix,projectionMatrix;
+          out vec3 vP,vN,vQ;
+          void main(){
+            vP=position;
+            vN=a_n;
+            vQ=a_q;
+            gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));
+          }
+        `,
+    fragmentShader:
+      KOP +
+      LICHT +
+      VLAKTE +
+      JAAR +
+      `
+          in vec3 vP,vN,vQ;
+          out vec4 o;
+          void main(){
+            vec3 N=normalize(vN);
+            float dak=1.-.93*clamp(vQ.z-1.,0.,1.),n=texture(tRuis,vP.xz*.21).r,m=texture(tRuis,vP.xz*2.3).g,f=fwidth(vQ.x)+.002,fs=fwidth(vQ.y)+.002;
+            vec3 a=vec3(.30,.29,.27)*(.72+.4*n)*(.85+.3*m);
+            if(vQ.z>.5){
+              // betontegels van dertig bij dertig, een witte ribbelstrook en een lichte rand langs het spoor
+              vec2 t=abs(fract(vQ.xy/.3)-.5)*.3;
+              float voeg=max(smoothstep(.143-f,.147+f,t.x),smoothstep(.143-fs,.147+fs,t.y))*smoothstep(.12,.02,max(f,fs));
+              vec3 tegel=vec3(.205,.20,.19)*(.70+.4*n)*(.82+.36*m)*(1.-.4*voeg);
+              a=mix(a,tegel,smoothstep(${RAND + 0.3}-f,${RAND + 0.3}+f,vQ.x));
+              float wit=smoothstep(.15+f,.15-f,abs(vQ.x-${RAND + 0.95}));
+              wit*=mix(smoothstep(.27+fs,.27-fs,abs(fract(vQ.y/.6)-.5)*.6),.9,smoothstep(.1,.4,fs));
+              a=mix(a,vec3(.56,.56,.54)*(.8+.3*m),wit);
+              a=mix(a,SNEEUW,sneeuwdek(vP,N,.45));
+            } else a*=mix(.55,1.,smoothstep(0.,1.,vP.y));
+            vec4 l1,l2;
+            plek(vP,l1,l2);
+            vec3 c=a*(EZ*max(dot(N,uZon),0.)*zonlicht(vP,N)*dak+omgevingp(N,l1,l2)*(.35+.65*dak))*PI1;
+            o=vec4(klaar(c,vP),1.);
+          }
+        `,
+  });
+}
+
+export class Perron {
+  /** lijnen = de twee sporen uit trein.js */
+  constructor(M, lijnen) {
+    this.M = M;
+    this.g = new T.Group();
+    this.L = PERRONS.map((p, b) => {
+      const l = lijnen[b],
+        s0 = l.bij(p.van[0], -p.van[1])[0],
+        s1 = l.bij(p.tot[0], -p.tot[1])[0],
+        m = l.op((s0 + s1) / 2, 3, {});
+      return { b, l, s0, s1, x: m.x, z: m.z, r: (s1 - s0) / 2, hok: s0 + p.hok };
+    });
+    this.naam = 'Hollandsche Rading';
+    const vloer = vloerMat(M),
+      naam = prent(M, bord(this.naam, 1024, 128, 84)),
+      stop = prent(M, bord('4', 128, 128, 104)),
+      vast = vastMat(M);
     for (const p of this.L) {
       const g = (p.g = new T.Group());
       this.g.add(g);
@@ -184,55 +240,6 @@ export class Perron {
     g.setAttribute('a_q', new T.BufferAttribute(new Float32Array(Q), 3));
     g.setIndex(I);
     return new T.Mesh(g, mat);
-  }
-  vloerMat() {
-    return new T.RawShaderMaterial({
-      glslVersion: T.GLSL3,
-      uniforms: this.M.U,
-      side: T.DoubleSide,
-      vertexShader:
-        KOP +
-        `
-          in vec3 position,a_n,a_q;
-          uniform mat4 viewMatrix,projectionMatrix;
-          out vec3 vP,vN,vQ;
-          void main(){
-            vP=position;
-            vN=a_n;
-            vQ=a_q;
-            gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));
-          }
-        `,
-      fragmentShader:
-        KOP +
-        LICHT +
-        VLAKTE +
-        JAAR +
-        `
-          in vec3 vP,vN,vQ;
-          out vec4 o;
-          void main(){
-            vec3 N=normalize(vN);
-            float n=texture(tRuis,vP.xz*.21).r,m=texture(tRuis,vP.xz*2.3).g,f=fwidth(vQ.x)+.002,fs=fwidth(vQ.y)+.002;
-            vec3 a=vec3(.30,.29,.27)*(.72+.4*n)*(.85+.3*m);
-            if(vQ.z>.5){
-              // betontegels van dertig bij dertig, een witte ribbelstrook en een lichte rand langs het spoor
-              vec2 t=abs(fract(vQ.xy/.3)-.5)*.3;
-              float voeg=max(smoothstep(.143-f,.147+f,t.x),smoothstep(.143-fs,.147+fs,t.y))*smoothstep(.12,.02,max(f,fs));
-              vec3 tegel=vec3(.205,.20,.19)*(.70+.4*n)*(.82+.36*m)*(1.-.4*voeg);
-              a=mix(a,tegel,smoothstep(${RAND + 0.3}-f,${RAND + 0.3}+f,vQ.x));
-              float wit=smoothstep(.15+f,.15-f,abs(vQ.x-${RAND + 0.95}));
-              wit*=mix(smoothstep(.27+fs,.27-fs,abs(fract(vQ.y/.6)-.5)*.6),.9,smoothstep(.1,.4,fs));
-              a=mix(a,vec3(.56,.56,.54)*(.8+.3*m),wit);
-              a=mix(a,SNEEUW,sneeuwdek(vP,N,.45));
-            } else a*=mix(.55,1.,smoothstep(0.,1.,vP.y));
-            vec4 l1,l2;
-            plek(vP,l1,l2);
-            vec3 c=a*(EZ*max(dot(N,uZon),0.)*zonlicht(vP,N)+omgevingp(N,l1,l2))*PI1;
-            o=vec4(klaar(c,vP),1.);
-          }
-        `,
-    });
   }
   /** lampen, hekje, schuilhok en palen onder de borden; soorten uit VAST_F */
   spullen(p) {

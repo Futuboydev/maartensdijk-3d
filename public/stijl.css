@@ -548,16 +548,16 @@ a.kaal {
   font-weight: 600;
 }
 /* laadstand en de volgende stap van de baalmissie blijven samen, ook op een kleine telefoon */
-#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak) {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_raapvak, #m_voervak, #m_akkervak) {
   display: grid;
   grid-template-columns: auto auto;
   column-gap: 6px;
   row-gap: 3px;
 }
-#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak)[hidden] {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_raapvak, #m_voervak, #m_akkervak)[hidden] {
   display: none;
 }
-#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak) .baalmissie {
+#meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_raapvak, #m_voervak, #m_akkervak) .baalmissie {
   grid-column: 1 / -1;
   max-width: 22ch;
   font-size: 12px;
@@ -700,15 +700,17 @@ a.kaal {
     display: none;
   }
 }
-/* op een smal scherm twee rijen van vier, zonder de tellers */
+/* op een smal scherm twee rijen, van vijf en vier, zonder de tellers */
 @media (max-width: 560px) {
   #erfvak {
     flex-wrap: wrap;
     width: calc(100vw - 20px);
   }
   #erfvak button {
-    flex: 1 0 calc(25% - 1px);
-    font-size: 13px;
+    flex: 1 0 calc(20% - 1px);
+    min-width: 0;
+    padding-inline: 1px;
+    font-size: 12px;
   }
   #erfvak small {
     display: none;
@@ -722,7 +724,7 @@ a.kaal {
     transform: none;
   }
   #erfvak button {
-    width: clamp(62px, (100vw - 2 * var(--rand) - 104px) / 8, 92px);
+    width: clamp(58px, (100vw - 2 * var(--rand) - 104px) / 9, 92px);
     padding: 5px 2px 4px;
     font-size: 12.5px;
   }
@@ -1541,7 +1543,10 @@ a.kaal {
   }
 }
 /* met de stand van een klus erbij is de teller hoger: het besturingsvak schuift mee omhoog */
-body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak):not([hidden])) #rijhulp {
+body:has(
+    #meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_raapvak, #m_voervak, #m_akkervak):not([hidden])
+  )
+  #rijhulp {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px);
 }
 /* staand op een telefoon staat de teller van een klus onder de snelheid: naast elkaar past het niet bij het kaartje */
@@ -1551,6 +1556,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
       #m_baalvak,
       #m_maisvak,
       #m_giervak,
+      #m_raapvak,
       #m_voervak,
       #m_akkervak,
       #m_maaivak,
@@ -1565,10 +1571,12 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
   body:has(#meter:not([hidden]) :is(#m_maaivak, #m_harkvak, #m_persvak, #m_kipvak, #m_laadvak):not([hidden])) #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 100px);
   }
-  #meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak) .baalmissie {
+  #meter :is(#m_baalvak, #m_maisvak, #m_giervak, #m_raapvak, #m_voervak, #m_akkervak) .baalmissie {
     max-width: min(30ch, 100vw - 178px);
   }
-  body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak, #m_akkervak):not([hidden]))
+  body:has(
+      #meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_raapvak, #m_voervak, #m_akkervak):not([hidden])
+    )
     #rijhulp {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 140px);
   }
@@ -1593,6 +1601,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_maarten,
 #k_kantine,
 #k_wagen,
+#k_bakker,
 #k_erf,
 #k_grap,
 #k_trein,
@@ -1622,6 +1631,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_maarten kbd,
 #k_kantine kbd,
 #k_wagen kbd,
+#k_bakker kbd,
 #k_erf kbd,
 #k_grap kbd,
 #k_trein kbd,
@@ -1755,6 +1765,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
       #k_maarten,
       #k_kantine,
       #k_wagen,
+      #k_bakker,
       #k_erf,
       #k_grap,
       #k_trein,
@@ -1789,6 +1800,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 #k_maarten,
 #k_kantine,
 #k_wagen,
+#k_bakker,
 #k_erf,
 #k_grap {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px + var(--balk) * 0.3);
@@ -1864,7 +1876,19 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
 }
 /* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
 @media (pointer: coarse) {
-  :is(#k_stal, #k_klas, #k_sporthal, #k_toren, #k_brandweer, #k_blus, #k_maarten, #k_kantine, #k_wagen, #k_erf) {
+  :is(
+    #k_stal,
+    #k_klas,
+    #k_sporthal,
+    #k_toren,
+    #k_brandweer,
+    #k_blus,
+    #k_maarten,
+    #k_kantine,
+    #k_wagen,
+    #k_bakker,
+    #k_erf
+  ) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
   }
   #worpmeter {
@@ -1878,7 +1902,8 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
     z-index: 3;
   }
   /* lange teksten: niet over het kaartje heen */
-  #k_wagen {
+  #k_wagen,
+  #k_bakker {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
 }
@@ -1897,6 +1922,7 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
   #k_maarten,
   #k_kantine,
   #k_wagen,
+  #k_bakker,
   #k_erf,
   #k_grap,
   #k_trein,

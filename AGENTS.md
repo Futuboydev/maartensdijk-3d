@@ -206,6 +206,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `blusding.js`                  | Wat er in brand staat, en de straalpijp, als vormen                                                                |
 | `blusbeeld.js`                 | De brand in beeld: vlammen, rookpluim, slang, water en stoom                                                       |
 | `blusklus.js`                  | Branden blussen in het spel: melding, knop, sirene en beloning                                                     |
+| `bakker.js`                    | De bakkerij van binnen, alleen rekenen: deeg, vormen, bakken, planken en klanten                                   |
+| `bakkervorm.js`                | De vormen van de winkel, de oven, de kneder en het brood                                                           |
+| `bakkerbeeld.js`               | De bakkerij van binnen in beeld: licht, korst, damp, krijtbord en kassa                                            |
+| `bakkerbezoek.js`              | In en uit de bakkerij lopen: knop, teksten, geluid en geld                                                         |
 | `wagenbouw.js`                 | De wagenbouw van binnen, alleen rekenen: de opdracht, wassen, bouten, kraan en verf                                |
 | `wagenbouwvorm.js`             | De vormen van de hal, de kraan en het gereedschap                                                                  |
 | `wagenbouwbeeld.js`            | De wagenbouw van binnen in beeld: licht, vuil, verf, water en het bord                                             |
@@ -251,6 +255,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gierklus.js`                  | Vullen en bemesten op het scherm, op dezelfde manier als `maaiklus.js`                                             |
 | `gierland.js`                  | Het perceel van de giertank, het vulpunt en wanneer je mag bemesten; weet niets van beeld                          |
 | `gierbeeld.js`                 | De sleuven in het gras, de standpijp en de zuigslang in beeld                                                      |
+| `opraapwagen.js`               | De opraapwagen achter je trekker: rijen gras oprapen, en lossen op de kuilplaat                                    |
+| `raapklus.js`                  | De opraapwagen op het scherm, op dezelfde manier als `maaiklus.js`                                                 |
 | `voorlader.js`                 | De voorlader op je trekker: armen, een baal aanprikken, neerleggen en stapelen                                     |
 | `laadklus.js`                  | De voorlader op het scherm, op dezelfde manier als `maaiklus.js`                                                   |
 | `gelekipper.js`                | De grote gele silagekipper op twee assen, met een klep die omhoog zwaait; de maïsmissie gebruikt hem               |
@@ -290,6 +296,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `coupe.js`                     | Het rijtuig van binnen: banken, ramen, deuren en zon door het raam                                                 |
 | `reizigers.js`                 | De andere reizigers in het rijtuig                                                                                 |
 | `reisbezoek.js`                | Meerijden als reiziger: instappen, van kant wisselen, overstappen en uitstappen                                    |
+| `spoorlijn.js`                 | De spoorlijn over Bilthoven: doet hetzelfde als `trein.js`, met eigen wegen en een eigen station                   |
+| `eilandperron.js`              | Station Bilthoven: een perron tussen de sporen, met dak                                                            |
+| `spoorpalen.js`                | Stalen palen en draden van de bovenleiding over Bilthoven                                                          |
 | `perron.js`                    | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
 | `machinist.js`                 | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |
 | `cabine.js`                    | De cabine van binnen, met het scherm op het dashboard                                                              |
@@ -373,6 +382,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`                |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                |
 | `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                    |
+| `spoorlijn.py`                       | De spoorlijn over Bilthoven van ProRail, en het land daar vrij maken: na `bilt.py`              |
 | `bilt.py`, `winkelstraat.py`         | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt      |
 | `kernen.py`                          | Bouwt de drie andere dorpen: `huizen`, `land` en `plaats`, naar `public/data/kern`; zie onder   |
 | `kernbron.py`, `kernfoto.py`         | De open data en de luchtfoto van die dorpen; wat bij welk dorp hoort                            |
@@ -399,6 +409,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                             |
 | `trekker.py`                         | De trekker en de kipper                                                                         |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                     |
+| `opraapwagen.py`                     | De opraapwagen op twee assen                                                                    |
 | `giertank.py`                        | De giertank met zodenbemester en het vulpunt                                                    |
 | `voorlader.py`                       | De voorlader met balenklem, voor beide trekkers                                                 |
 | `gelekipper.py`                      | De grote gele silagekipper op twee assen                                                        |
@@ -442,7 +453,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/vrachtwagen.py`, `python bouw/motorfiets.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/opraapwagen.py`, `python bouw/voorlader.py`, `python bouw/vrachtwagen.py`, `python bouw/motorfiets.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -491,6 +502,8 @@ Een huis aanpassen gaat zo:
   beelden in `werk/harken_*.jpg`.
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
+- `node test/opraapwagen.mjs` raapt met elke trekker twee rijen op, rijdt over de kuil en lost, en doet het daarna als bezoeker.
+  `REKEN=1` doet alleen het rekenen, `MOB=1` neemt een telefoon.
 - `node test/gier.mjs` vult de giertank, bemest het hele perceel met beide trekkers en doet het daarna als bezoeker. `REKEN=1` doet
   alleen het rekenwerk. Met `beeld` erachter komen er beelden in `werk/gier_*.jpg`.
 - `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
@@ -540,6 +553,8 @@ Een huis aanpassen gaat zo:
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
 - `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
+- `node test/bakker.mjs` rekent het werk in de bakkerij na, bakt in het spel een plaat vol en helpt een klant. `MOB=1` doet dat op een
+  telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.
@@ -554,7 +569,9 @@ Een huis aanpassen gaat zo:
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `node test/reiziger.mjs` stapt in de trein, rijdt langs het dorp en terug, en stapt bij het station weer uit. `MOB=1` is de telefoon. Met
-  `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`.
+  `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`. `LIJN=1` doet het op station Bilthoven.
+- `node test/spoorlijn.mjs` kijkt naar de lijn over Bilthoven: het perron, de treinen, de slagbomen en of er niets op het spoor staat.
+  Met `beeld` erachter komen er beelden in `werk/lijn_*.jpg`.
 - `node test/halte.mjs` kijkt of de stoptrein op zijn plek stopt en of de reizigers in- en uitstappen. Met `beeld` erachter komen er
   beelden in `werk/halte_*.jpg`.
 - `node test/overweg.mjs` kijkt of het verkeer bij station Hollandsche Rading voor de trein wacht. Met `beeld` erachter komen er
@@ -697,7 +714,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   `test/beeld.mjs` wacht daar zelf op.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
-  voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
+  voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen (van de spoorlijn waar je het dichtst bij bent, zie `hier` in `leven.js`), 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
   32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker of de voorlader erop. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.

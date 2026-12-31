@@ -682,6 +682,32 @@ export class Geluid {
       [523, 659, 784, 1047].forEach((f, i) => this.toon(f, 0.09, 0.4, 'triangle', this.uit, i * 0.13));
     else this.tikje(1200, 0.2, 0.05, 1.5);
   }
+  /** de bakkerij: winkelbel, kneder, deeg, oven en kassa */
+  bakker(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel')
+      for (const [f, w] of [
+        [2093, 0],
+        [2637, 0.09],
+        [2093, 0.2],
+      ])
+        this.toon(f, 0.06, 0.7, 'sine', this.uit, w);
+    else if (wat === '_kneedt') {
+      this.toon(74, 0.07, 0.3, 'sawtooth');
+      this.tikje(300, 0.12, 0.14, 0.9, this.uit, 0.05, 'lowpass');
+    } else if (wat === 'ping') for (const w of [0, 0.45, 0.9]) this.toon(1568, 0.11, 0.6, 'sine', this.uit, w);
+    else if (wat === 'rook') for (let i = 0; i < 4; i++) this.toon(880, 0.08, 0.12, 'square', this.uit, i * 0.22);
+    else if (wat === 'reken') {
+      this.tikje(900, 0.3, 0.06, 1);
+      [1319, 1760].forEach((f, i) => this.toon(f, 0.09, 0.5, 'sine', this.uit, 0.1 + i * 0.09));
+    } else if (wat === 'erin' || wat === 'eruit' || wat === 'plaat') {
+      this.tikje(1500, 0.22, 0.16, 1.2);
+      for (const f of [430, 980]) this.toon(f, 0.05, 0.25, 'triangle', this.uit, 0.12);
+    } else if (wat === 'pak' || wat === 'plank')
+      for (let i = 0; i < 5; i++) this.tikje(2600 + i * 500, 0.09, 0.05, 0.8, this.uit, i * 0.04);
+    else if (wat === 'vraag') this.toon(440, 0.05, 0.16, 'triangle');
+    else this.tikje(210, 0.45, 0.12, 0.8, this.uit, 0, 'lowpass');
+  }
   /** wat je in de slagerij hoort: water, staal, machines en een bel als iets klaar is; met een _ ervoor komt het steeds terug */
   slagerij(wat, k) {
     if (!this.c || !this.aan) return;

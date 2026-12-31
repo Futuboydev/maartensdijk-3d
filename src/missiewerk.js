@@ -5,6 +5,7 @@ import { NODIG } from './akkerklus.js';
 import { start } from './akkerplek.js';
 import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK, ingangen } from './ingangen.js';
+import { DEUR as BAKKER } from './bakker.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
 import { t } from './taal.js';
@@ -18,7 +19,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 export class Missiewerk {
   /**
    * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
-   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, wagenbouw() }, tik = bediening met je duim
+   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, wagenbouw(), bakker() }, tik = bediening met je duim
    */
   constructor(app) {
     this.app = app;
@@ -39,6 +40,7 @@ export class Missiewerk {
     if (id === 'huur') return app.munda();
     if (id === 'brand') return app.BL()?.begin();
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
+    if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
     if (id === 'werk') return dorp?.naar(FABRIEK);
     if (id !== 'vracht' || !dorp || dorp.rit) return;
     const vrachtwagen = () => app.R.v?.variant === 'vrachtwagen';
@@ -125,6 +127,8 @@ export class Missiewerk {
         return this.app.BL()?.stap();
       case 'wagen':
         return this.app.wagenbouw()?.stap();
+      case 'bakker':
+        return this.app.bakker()?.stap();
       case 'huur':
         return { zin: t('Open Munda en koop een pand.') };
       case 'werk':
@@ -159,6 +163,7 @@ export class Missiewerk {
       return { zin: t('Haal de machine op het erf.'), naar: OP_HET_ERF };
     if (id === 'giertank') return { zin: BK.TK.missie.textContent };
     if (id === 'gelekipper') return { zin: BK.GK.missie.textContent };
+    if (id === 'opraapwagen') return BK.RK.stap();
     if (id === 'balen') {
       if (B.aantal) return { zin: t('Breng de balen naar de groene schuur en los ze daar.'), naar: LOSPLEK };
       const ver = (p) => Math.hypot(p.x - v.x, p.z - v.z),
