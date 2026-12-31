@@ -225,6 +225,8 @@ if (mob) {
   await stap(1);
   assert.equal(await p.evaluate(() => __md.S.snelheid), 0);
   await druk('Tab');
+  await focus('#k_camera');
+  await druk('Tab');
   await focus('#k_samen');
   await druk('Tab');
   await focus('#k_kaart');

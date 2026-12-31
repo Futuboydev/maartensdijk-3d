@@ -91,6 +91,8 @@ import { Loonklus } from './loonklus.js';
 import { Missies, svg as missieTeken } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
 import { beeldkeuze } from './beeldkeuze.js';
+import { Jezelf, keurig } from './jezelf.js';
+import { kleedscherm } from './kleedscherm.js';
 import { spelmenu, trekkerkeuze } from './spelmenu.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting } from './meting.js';
@@ -536,7 +538,6 @@ function toonRit() {
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
   $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
-  $('#k_camera').hidden = !s && !S?.fiets;
   $('#d_turbo').hidden = $('#m_turbovak').hidden = s !== 'auto';
   TB?.rit(s || (S?.fiets ? 'fiets' : null));
   // de F-35 heeft zijn eigen meters, in de helm
@@ -906,9 +907,35 @@ function camera(n, terug) {
     M.belVers = true;
     return;
   }
+  if (R && !R.v && !S.fiets && !W && !KB.binnen && !huis()) return zelfInBeeld(!derde);
   if (!R?.v) return;
   melding(t(R.camera(n, terug)), 1600);
   M.belVers = true;
+}
+// ---- jezelf in beeld ----
+let derde = bewaar.lees('derde', false), // van achteren meekijken als je loopt
+  ik = null, // jezelf, geladen als je er voor het eerst naar kijkt
+  ikLaadt = null,
+  uiterlijk = keurig(bewaar.lees('uiterlijk', null));
+function zelfInBeeld(a) {
+  bewaar.zet('derde', (derde = a));
+  melding(t(a ? 'Achter jezelf' : 'Door je eigen ogen'), 1600);
+  M.belVers = true;
+}
+kleedscherm($('#kleed'), uiterlijk, (u) => {
+  bewaar.zet('uiterlijk', (uiterlijk = u));
+  ik?.kleed(u);
+  if (!derde) zelfInBeeld(true); // anders zie je niet wat je kiest
+});
+/** waar de camera achter je staat, of niets als je door je eigen ogen kijkt */
+function achterMij(dt) {
+  if (!derde || S.fiets || KB.binnen || huis()) return null;
+  if (ik) return ik.tik(dt, S);
+  // lukt het laden niet, dan blijf je door je eigen ogen kijken
+  ikLaadt ||= Jezelf.laad(M, uiterlijk)
+    .then((j) => (ik = j))
+    .catch((e) => console.warn('jezelf niet geladen', e));
+  return null;
 }
 function waas() {
   const w = $('#waas');
@@ -1613,6 +1640,13 @@ $('#d_spring').onclick = () => {
   parachute();
   doek.focus();
 };
+{
+  // op de telefoon staat de cameraknop los in beeld, niet achter Menu
+  const smal = matchMedia('(max-width: 999px), (pointer: coarse)'),
+    plek = () => (smal.matches ? $('#k_uit').after($('#k_camera')) : $('#knoppen').prepend($('#k_camera')));
+  smal.addEventListener('change', plek);
+  plek();
+}
 $('#k_camera').onclick = () => {
   camera();
   doek.focus();
@@ -2501,6 +2535,7 @@ function lus(nu) {
     // de wereld staat stil, alleen de camera beweegt
     F.tik(dt, R.duim, S.pad);
     for (const v of M.vloot) v.vorig.copy(v.nu);
+    ik?.stil();
     V.zet();
     VB.zet();
     if (!F.bezig) F.teken();
@@ -2510,6 +2545,7 @@ function lus(nu) {
     }
     return;
   }
+  ik?.weg();
   tijdstip?.tik(dt);
   const seizoen = tijdstip && jaarloop?.tik(dt, tijdstip.klok, RC.aan || RG.aan || RL.aan);
   if (seizoen) {
@@ -2575,8 +2611,8 @@ function lus(nu) {
     kerkBij(dt);
     const c = Math.cos(S.kijk),
       s = Math.sin(S.kijk),
-      f = S.fiets && EF?.tik(dt, S, (...a) => R.R.ruimte(...a));
-    if (f) M.eigen = EF;
+      f = S.fiets ? EF?.tik(dt, S, (...a) => R.R.ruimte(...a)) : achterMij(dt);
+    if (f && S.fiets) M.eigen = EF;
     if (f) M.teken(f.x, f.y, f.z, f.kijk, f.hoogte, dt, f.o);
     else M.teken(S.x + c * S.dx, S.oog + S.dy + S.h, S.z - s * S.dx, S.kijk, S.hoogte, dt, huis()?.beeldhoek);
   }
@@ -3494,6 +3530,7 @@ async function robotsAan() {
       MT,
       G,
       fiets: () => EF,
+      ik: () => ik,
       KB,
       OS,
       RG,

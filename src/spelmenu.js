@@ -64,7 +64,7 @@ const TOETSEN = [
     ['Shift', 'rennen of doortrappen'],
     ['Shift G', 'voertuigshop en missies'],
     ['F', 'op en van de fiets'],
-    ['C', 'op de fiets: door je ogen of van achteren'],
+    ['C', 'door je eigen ogen of van achteren'],
     ['Spatie', 'schieten op het voetbalveld'],
   ],
   [

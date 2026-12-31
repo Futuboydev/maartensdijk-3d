@@ -42,14 +42,17 @@ const FIJN = 13, // zo dichtbij alle details
     [0.42, 0.225, 0.145],
     [0.2, 0.095, 0.052],
     [0.56, 0.35, 0.26],
+    [0.075, 0.034, 0.02], // alleen bij jezelf te kiezen, zie kleed()
   ],
   VACHT = [
     [0.3, 0.185, 0.085],
     [0.016, 0.014, 0.013],
     [0.13, 0.062, 0.028],
   ],
-  KLEUREN = [...JAS, ...BROEK, ...HAAR, ...HUID, ...VACHT],
-  VAN = { jas: 0, broek: 10, haar: 15, huid: 20, vacht: 24 };
+  KLEUREN = [...JAS, ...BROEK, ...HAAR, ...HUID, ...VACHT];
+/** kleuren om uit te kiezen, en waar elke soort begint in de lijst; ook voor jezelf.js */
+export const KLEDING = { jas: JAS, broek: BROEK, haar: HAAR, huid: HUID },
+  VAN = { jas: 0, broek: 10, haar: 15, huid: 20, vacht: 25 };
 
 const nr = (s) => stofNr(s);
 const vert =
@@ -235,8 +238,9 @@ export class Wandelbeeld {
     const { model: m, R } = this,
       { k, romp, hoofd, maat } = p.kleren,
       gaat = klem(p.v / 0.9, 0, 1),
+      ren = klem((p.v - 2.6) / 2, 0, 1), // alleen jij rent, zie jezelf.js
       f = (p.loop * PAS) / maat,
-      uit = 0.4 * klem(p.v / 1.25, 0, 1.25),
+      uit = 0.4 * klem(p.v / 1.25, 0, 1.25) + 0.25 * ren,
       adem = Math.sin(tijd * 1.7 + p.nr * 2),
       zit = p.zit, // hoe hoog de zitting is, in meters
       been = [1, -1].map((s) => {
@@ -246,8 +250,8 @@ export class Wandelbeeld {
         // het standbeen blijft bijna recht, het andere buigt terwijl het naar voren komt
         return {
           s,
-          a: Math.sin(w) * uit + 0.05 * gaat + 0.22 * gaat * c,
-          b: -(0.05 + gaat * (0.95 * c * c + 0.1 * Math.max(0, Math.sin(w)))),
+          a: Math.sin(w) * uit + 0.05 * gaat + (0.22 * gaat + 0.35 * ren) * c,
+          b: -(0.05 + gaat * (0.95 * c * c + 0.1 * Math.max(0, Math.sin(w)))) - ren * (0.25 + 0.65 * c),
         };
       }),
       // zo hoog dat het laagste been de grond net raakt
@@ -262,9 +266,16 @@ export class Wandelbeeld {
     O.scale.setScalar(maat);
     O.updateMatrix();
     gewricht(wortel, O.matrix, [0, 0, hoog], 0, 0, wieg);
-    gewricht(bak, wortel, [0, 0, m.heup[2]], zit ? 0.1 : -0.035 - 0.03 * gaat, Math.sin(f) * 0.09 * gaat, -wieg * 1.3);
+    gewricht(
+      bak,
+      wortel,
+      [0, 0, m.heup[2]],
+      zit ? 0.1 : -0.035 - 0.03 * gaat - 0.13 * ren,
+      Math.sin(f) * 0.09 * gaat,
+      -wieg * 1.3,
+    );
     this.bijD('romp' + romp, lod, bak, k);
-    gewricht(lid, bak, [0, 0, m.nek], 0.05 + 0.012 * adem, p.om - Math.sin(f) * 0.07 * gaat, 0);
+    gewricht(lid, bak, [0, 0, m.nek], 0.05 + 0.012 * adem + 0.1 * ren, p.om - Math.sin(f) * 0.07 * gaat, 0);
     this.bijD('hoofd' + hoofd, lod, lid, k);
     for (const { s, a, b } of been) {
       gewricht(lid, wortel, [0, m.heup[1] * s, m.heup[2]], a, 0, -s * 0.02);
@@ -276,7 +287,7 @@ export class Wandelbeeld {
       const vast = s < 0 && (hond || p.tas),
         zwaai = Math.sin(f + (s > 0 ? 0 : Math.PI)) * uit * (vast ? 0.25 : 0.95),
         a = zit ? 0.22 : vast && hond ? 0.38 + zwaai : zwaai + 0.02 * adem,
-        b = zit ? 1.05 : vast ? (hond ? 0.45 : 0.06) : 0.16 + 0.35 * Math.max(0, zwaai) + 0.18 * gaat;
+        b = zit ? 1.05 : vast ? (hond ? 0.45 : 0.06) : 0.16 + 0.35 * Math.max(0, zwaai) + 0.18 * gaat + 1.05 * ren;
       gewricht(
         lid,
         bak,
