@@ -30,8 +30,6 @@ export function eigenStand(tijd, { M, S, R, weg, toet }) {
     });
   }
   const { soort } = v;
-  // zelf hakselen kan nog niet samen: dan ben je voor de anderen even weg
-  if (soort === 'hakselaar') return maakStand('weg', tijd, { x: v.x, z: v.z, kijk: v.kijk });
   if (!v.lucht)
     return maakStand(soort, tijd, {
       x: v.x,
@@ -85,9 +83,13 @@ class Gast extends Medespeler {
     const { v, bord, p } = this,
       zichtbaar = !!v && ver < ZICHT;
     this.detail(zichtbaar, ver);
-    if (this.soort === 'weg' || !v) return (bord.hidden = true);
-    const hoog = LUCHT[this.soort]?.[2] || (this.soort === 'parachute' ? 2.2 : (this.v?.maten || MAAT[this.soort])[2]);
-    p.set(this.x, v.g.position.y + hoog + 0.35, this.z).project(cam);
+    // de hakselaar zelf tekent hakselploeg.js, hier hoort alleen het bordje erbij
+    const haksel = this.soort === 'hakselaar';
+    if (this.soort === 'weg' || (!v && !haksel)) return (bord.hidden = true);
+    const hoog = haksel
+      ? 3.9
+      : LUCHT[this.soort]?.[2] || (this.soort === 'parachute' ? 2.2 : (this.v?.maten || MAAT[this.soort])[2]);
+    p.set(this.x, (v ? v.g.position.y : this.y) + hoog + 0.35, this.z).project(cam);
     bord.hidden = p.z > 1 || p.z < -1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05;
     if (bord.hidden) return;
     bord.style.transform = `translate(${(((p.x + 1) / 2) * b).toFixed(1)}px,${(((1 - p.y) / 2) * h).toFixed(1)}px) translate(-50%,-100%)`;

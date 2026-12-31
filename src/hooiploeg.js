@@ -1,6 +1,7 @@
 // Samen op het hooiland: knoopt het gras en de werktuigen van de anderen aan de lijn van samen spelen.
 import { MACHINES, plek } from './erf.js';
 import { Gastwerktuigen, werktuigStand } from './gastwerktuig.js';
+import { Hakselploeg } from './hakselploeg.js';
 import { Samenland, WERKTUIGEN } from './samenland.js';
 import { Samenmais } from './samenmais.js';
 
@@ -17,10 +18,12 @@ export class Hooiploeg {
         const { wat, W, land } = klus(soort);
         return new wat.Soort(M, W.model, B.trekkermodel, land);
       },
-      gast: (id) => SM.gasten.G.get(id),
+      gast: (id) => this.X?.sleper(id) || SM.gasten.G.get(id),
       vrij: () => ploeg.W.vrij,
     });
     this.L = new Samenland(M.weiland, (id, soort) => this.W.werkte(id, soort, performance.now()));
+    // de maïs is er los van de rest
+    if (BK.GK?.klaar) this.X = new Hakselploeg(BK.GK, SM, this.W, verstopt);
     this.T = 0;
     // het verkeer remt voor allebei
     B.gasten = { hindernis: () => [...ploeg.W.hindernis(), ...this.W.hindernis()] };
@@ -35,6 +38,7 @@ export class Hooiploeg {
     L.eind();
     this.mais = null;
     this.BK.GK?.W?.samenOpslag(null);
+    this.X?.bijKamer(!!code, nu);
     if (code) L.begin(SM.id, nu);
   }
   hoor(id, d) {
@@ -49,7 +53,13 @@ export class Hooiploeg {
     if (d.m !== undefined) this.mais?.hoor(id, d.m);
     this.L.hoor(id, d, nu);
   }
+  hoorHaksel(id, d) {
+    const nu = performance.now();
+    this.bijKamer(nu);
+    this.X?.hoor(id, d, nu);
+  }
   weg(id) {
+    this.X?.weg(id);
     this.W.weg(id);
     this.L.weg(id);
     this.mais?.weg(id);
@@ -72,6 +82,7 @@ export class Hooiploeg {
   }
   stuur() {
     const nu = performance.now();
+    this.X?.stuur(nu);
     let b = this.L.bericht(nu, this.eigen);
     const m = this.mais?.bericht(nu);
     if (m !== undefined) {
@@ -92,6 +103,7 @@ export class Hooiploeg {
     }
     this.L.nu = nu;
     this.W.tik(dt, nu, this.verstopt());
+    this.X?.tik(dt, nu);
     this.T += dt;
     if (this.T < BEURT) return;
     this.T %= BEURT;
