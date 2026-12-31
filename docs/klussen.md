@@ -637,6 +637,7 @@ een geclaimde taak eruit:
   de stoep kratten met planten, tafeltjes, stoepborden en winkelwagens. Tien soorten winkels op het Maertensplein, langs de
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
+- `Aan het werk` (Claude voor Wim, branch `claude/gevels-voordeur`, sinds 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Deel van de klus hieronder: de 118 huizen uit `python test/gevels.py`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
   118 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 aanwijst voor controle; vaak zit de voordeur in het echt opzij. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
