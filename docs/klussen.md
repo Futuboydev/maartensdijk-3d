@@ -38,6 +38,11 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
+- `Aan het werk` (Claude voor Wim, branch `claude/opraapwagen`, sinds 31-12-2026) **Een opraapwagen, en een hakselaar in groen en geel.**
+  Een opraapwagen achter de trekker: raap de rijen gras op in het hooiland en los ze op de kuilplaat. De hakselaar krijgt de vorm en
+  kleuren van een moderne groene hakselaar met gele velgen, zonder naam of logo. Bestanden: `bouw/opraapwagen.py`,
+  `bouw/hakselaar.py`, `src/opraapwagen.js`, `src/raapklus.js`, `src/hakselaar.js`, `test/opraapwagen.mjs`, en een paar regels in
+  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `src/samenland.js` en `src/gastwerktuig.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/spoorlijn`, sinds 31-12-2026) **De spoorlijn over Bilthoven.** De twee sporen van
   Utrecht naar Den Dolder binnen de gemeente, met station Bilthoven, de overweg in de Groenekanseweg en rijdende treinen. De ligging
   komt van ProRail (service.pdok.nl). Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn*.js`, `public/data/bilt/`, `src/bilt*.js`,
