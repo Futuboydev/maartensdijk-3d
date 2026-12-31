@@ -327,6 +327,7 @@ een geclaimde taak eruit:
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
   (31-12-2026). Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/supermarkt`, sinds 31-12-2026) **De supermarkt aan het Maertensplein van binnen.** Deel van gebouwen betreden. Met een wagentje langs de schappen, een boodschappenlijst en een kassa. Verzonnen inrichting, zonder merken.
 - `Afgerond` (Claude) **De kantine bij het voetbalveld van binnen.** Deel van gebouwen betreden. Loop door de glazen deuren naar
   binnen, kijk door de ramen naar het veld, speel tafelvoetbal tegen rood en luid de bel aan de bar. De deur en de ramen zitten
   waar ze buiten ook zitten; de inrichting is verzonnen, zonder clubnaam en zonder reclame. Bestanden: `src/tafelvoetbal.js`,
