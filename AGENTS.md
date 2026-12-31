@@ -194,6 +194,18 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `brandweervorm.js`          | De hal, de brandweerwagen, het oefenhuis, de pakken en de straalpijp als vormen                                    |
 | `brandweerbeeld.js`         | De kazerne in beeld: vuur, zwaailichten, water, stoom en een natte vloer (`Motor.zaal`)                            |
 | `brandweerbezoek.js`        | In en uit lopen, de knop en het geluid van de kazerne                                                              |
+| `blus.js`                   | Een brand in het dorp: waar, hoe het vuur groeit, het water, de sterren; weet niets van beeld of geluid            |
+| `blusding.js`               | Wat er in brand staat, en de straalpijp, als vormen                                                                |
+| `blusbeeld.js`              | De brand in beeld: vlammen, rookpluim, slang, water en stoom                                                       |
+| `blusklus.js`               | Branden blussen in het spel: melding, knop, sirene en beloning                                                     |
+| `wagenbouw.js`              | De wagenbouw van binnen, alleen rekenen: de opdracht, wassen, bouten, kraan en verf                                |
+| `wagenbouwvorm.js`          | De vormen van de hal, de kraan en het gereedschap                                                                  |
+| `wagenbouwbeeld.js`         | De wagenbouw van binnen in beeld: licht, vuil, verf, water en het bord                                             |
+| `wagenbouwbezoek.js`        | In en uit de wagenbouw lopen: knop, teksten, geluid en geld                                                        |
+| `wagenbouwerf.js`           | De wagenbouw van buiten: gevel met roldeuren, en het terrein vol wagens                                            |
+| `bakwagen.js`               | De bakwagen die je zelf maakt: opbouw en kleur                                                                     |
+| `eigenwagens.js`            | Welke wagen een ander in je kamer ziet: brandweer of jouw bakwagen                                                 |
+| `brandwagen.js`             | De brandweerwagen waar je zelf mee rijdt: een uitvoering van de auto                                               |
 | `maartenskerk.js`           | De Sint-Maartenskerk: waar je loopt, kaarsjes, lampion en de klok als slinger; weet niets van beeld of geluid      |
 | `maartenvorm.js`            | De vijfhoek met kap, banken, altaar, kaarsenbak, klok en lampionnen als vormen                                     |
 | `maartenbeeld.js`           | De kerk in beeld: zon door gekleurd glas, lichtbundels, kaarslicht en avond (`Motor.zaal`)                         |
@@ -214,6 +226,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad                           |
 | `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                                 |
 | `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
+| `vierwieler.js`             | De trekker met vier even grote wielen en vierwielbesturing                                                         |
+| `kuilplaat.js`              | De kuilplaat waar je maïs en gras lost en aanrijdt                                                                 |
+| `kuilbeeld.js`              | Dezelfde kuilplaat in beeld                                                                                        |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
 | `dorpswegje.js`             | Twee oude stuwtjes in de sloot en zes leilinden langs de Dorpsweg                                                  |
@@ -240,6 +255,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `maiswerk.js`               | De hakselaar aan het werk: hakselen naast de kipper, blijven staan en keren op de kopakker                         |
 | `erf.js`, `erfklus.js`      | Het erf: de vaste plek van elke machine, kiezen welke erachter komt, en de tellers                                 |
 | `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
+| `mengwagen.js`              | De mengwagen: snijbord, vijzel, schuiven en waar het voer eruit komt                                               |
+| `voer*.js`                  | Koeien voeren: plek, rekenen, beeld, en de klus met knop, teller en uitleg                                         |
+| `akker*.js`                 | De akker: ploegen, eggen, zaaien, groeien en bewaren, het beeld, de plek en de klus                                |
+| `ploegtuig.js`              | Ploeg, rotorkopeg en zaaier in de hef van de trekker                                                               |
+| `aanhaak.js`                | Een klus met een eigen machine laten meedoen met de toetsen van balenklus.js                                       |
+| `loon*.js`                  | Loonwerk: klussen van andere boeren, met sterren en een tarief                                                     |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
@@ -371,6 +392,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `voorlader.py`                       | De voorlader met balenklem, voor beide trekkers                                                 |
 | `gelekipper.py`                      | De grote gele silagekipper op twee assen                                                        |
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                   |
+| `mengwagen.py`                       | De mengwagen om koeien te voeren                                                                |
+| `ploeg.py`                           | De wentelploeg, de rotorkopeg en de maïszaaier                                                  |
+| `vierwieler.py`                      | De zware trekker met vier even grote wielen                                                     |
+| `bakwagen.py`                        | De bakwagen met drie opbouwen: gesloten bak, zandkipper en open laadbak                         |
+| `brandwagen.py`                      | De brandweerwagen waar je zelf mee rijdt                                                        |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                            |
 | `grotestal.py`                       | De grote stal waar je doorheen rijdt: gevels, spanten, boxen, hooi en het licht binnen          |
 | `maaier.py`                          | De schijvenmaaier                                                                               |
@@ -405,7 +431,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -498,6 +524,10 @@ Een huis aanpassen gaat zo:
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
 - `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
+- `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
+  `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
+- `node test/blussen.mjs` rekent aan vuur en water, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
+  `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
   `beeld` erachter komen er beelden in `werk/maarten_*.jpg`.
 - `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als

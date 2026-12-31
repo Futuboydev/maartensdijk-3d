@@ -1,6 +1,6 @@
 // Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
-import { BAAL, EERSTE, MISSIES, RACE, STER } from './progressie.js';
+import { BAAL, BRAND, EERSTE, MISSIES, RACE, STER, WAGEN } from './progressie.js';
 import { bedrag } from './saldobalk.js';
 import { LOON } from './slagerij.js';
 import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
@@ -17,6 +17,14 @@ const teken = {
   maaier: '<path d="M3 20h18M5 20c0-5 0-8-2-11M9 20c0-6 1-10 0-14M14 20c0-6-1-9 1-13M19 20c0-4 0-7 2-10"/>',
   hark: '<path d="M12 21V8M5 8h14M5 8V4M8.500 8V4M12 8V4M15.500 8V4M19 8V4"/>',
   pers: '<rect x="3" y="7" width="12" height="9" rx="1.500"/><circle cx="19" cy="17" r="3"/><circle cx="7" cy="18.500" r="2"/>',
+  loonwerk: '<path d="M4 4h16v13H4zM4 21v-4M20 21v-4M7.500 8h4v5h-4zM14 8h3M14 10.500h3M14 13h3"/>',
+  voeren:
+    '<path d="M7 8c-2 0-4-1-4-3 2 0 3 .5 4 1.500M17 8c2 0 4-1 4-3-2 0-3 .5-4 1.500M7 7h10l-1 7c0 3-1 6-4 6s-4-3-4-6zM10 11h.01M14 11h.01M10.500 17h.01M13.500 17h.01"/>',
+  akker: '<path d="M3 6l15 3M7 7c0 5-1 8-4 10M12 8c0 5-1 8-4 10M17 9c0 5-1 8-4 10M2 21h20"/>',
+  brand:
+    '<path d="M12 2.500c.6 3.600 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.300 1-3.700 2.300-5 .2 1.700 1 2.500 1.900 2.700C10 8.500 10.500 5 12 2.500zM12 19.500a2.300 2.300 0 0 0 2.300-2.300c0-1.500-1.300-2.200-2.300-3.700-1 1.500-2.300 2.200-2.300 3.700a2.300 2.300 0 0 0 2.300 2.300z"/>',
+  wagen:
+    '<path d="M14.500 6.500a4 4 0 0 1 5-5L17 4l.5 2.500L20 7l2.500-2.500a4 4 0 0 1-5 5L9 18a2.100 2.100 0 0 1-3-3zM2 21h20"/>',
   werk: '<path d="M4 15c3 3 9 3 12-1s4-6 4-9M4 15c-1-1-1-3 1-3 6 0 8-3 9-6 1-2 4-3 6-1"/>',
   vracht:
     '<circle cx="7" cy="18" r="2.200"/><circle cx="17.500" cy="18" r="2.200"/><path d="M4.800 18H2V5h12.500v13H9.200M14.500 9H18l3.500 4v5h-1.800"/>',
@@ -26,7 +34,7 @@ const teken = {
     '<path d="M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M12 3v8M9 18l-2.500 3.500M15 18l2.500 3.500"/>',
   huur: '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500"/>',
 };
-const svg = (naam) => `<svg viewBox="0 0 24 24" aria-hidden="true">${teken[naam]}</svg>`;
+export const svg = (naam) => `<svg viewBox="0 0 24 24" aria-hidden="true">${teken[naam]}</svg>`;
 
 /** groep, naam, wat het oplevert en in een zin wat je doet; de volgorde is die van makkelijk naar moeilijk */
 const LIJST = [
@@ -49,6 +57,31 @@ const LIJST = [
     naam: () => t('Een vracht bezorgen'),
     loon: () => '€55 – €200',
     uitleg: () => t('Leen de vrachtwagen bij 1906 en breng de lading naar het dorp.'),
+  },
+  {
+    id: 'wagen',
+    groep: 0,
+    naam: () => t('Bouw een vrachtwagen'),
+    loon: () => `${bedrag(WAGEN.wassen)} – ${bedrag(WAGEN.ombouw * 3)}`,
+    uitleg: () =>
+      t(
+        'Was in de wagenbouw in Groenekan een wagen, zet er met de kraan een andere bak op en spuit hem in de goede kleur.',
+      ),
+  },
+  {
+    id: 'brand',
+    groep: 0,
+    naam: () => t('Blus een brand in het dorp'),
+    loon: () => t('{0} per ster', bedrag(BRAND)),
+    uitleg: () =>
+      t('Rijd met sirene en zwaailicht naar de brand en blus hem met de slang. Hoe sneller, hoe meer sterren.'),
+  },
+  {
+    id: 'loonwerk',
+    groep: 1,
+    naam: () => t('Loonwerk voor andere boeren'),
+    loon: () => t('per klus'),
+    uitleg: () => t('Kies een klus van een boer in de buurt. Hoe sneller je klaar bent, hoe meer sterren en geld.'),
   },
   {
     id: 'balen',
@@ -95,6 +128,20 @@ const LIJST = [
     groep: 1,
     naam: () => t('Bemest 1.000 m² gras'),
     uitleg: () => t('Vul de tank bij de mestsilo en bemest het bruine perceel in de lente of zomer.'),
+  },
+  {
+    id: 'voeren',
+    groep: 1,
+    naam: () => t('Voer de koeien'),
+    loon: () => t('{0} per ster', bedrag(STER)),
+    uitleg: () => t('Snij happen uit de kuil, laat de mengwagen mengen en rijd langs het voerhek.'),
+  },
+  {
+    id: 'akker',
+    groep: 1,
+    naam: () => t('Ploegen, eggen en maïs zaaien'),
+    loon: () => t('{0} per ster', bedrag(STER)),
+    uitleg: () => t('Drie werktuigen na elkaar over je eigen akker. Daarna zie je de maïs groeien.'),
   },
   {
     id: 'race',
@@ -232,7 +279,7 @@ export class Missies extends Dorpsvenster {
       toon = !!s.naar && ver > (s.dichtbij ? 1.3 : 9),
       stand = s.stap || this.stand(m.id),
       nu = [
-        m.naam(),
+        s.naam || m.naam(),
         s.zin,
         toon
           ? ver < 12
@@ -240,7 +287,7 @@ export class Missies extends Dorpsvenster {
             : ver < 995
               ? Math.round(ver / 5) * 5 + ' m'
               : (ver / 1000).toFixed(1) + ' km'
-          : '',
+          : s.tijd || '',
       ];
     if (toon) {
       // de pijl wijst zoals jij kijkt: recht omhoog is rechtdoor
