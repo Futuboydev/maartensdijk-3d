@@ -90,7 +90,7 @@ export class Taxiklus {
   }
   /** staat er iets waar de deur opendraait of waar je uitstapt? */
   ruimte(v) {
-    return [DEURPLEK, GATPLEK, [1.6, 0.9]].every((q) => !this.M.vast(...naast(v, q)));
+    return [DEURPLEK, GATPLEK, [1.4, 0.7], [1.85, 0.9]].every((q) => !this.M.vast(...naast(v, q)));
   }
   /** lopen om de auto heen */
   weg(v, van, tot) {
