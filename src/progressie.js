@@ -88,7 +88,7 @@ export class Progressie {
     return soort === 'trekker' || soort === 'hakselaar';
   }
   mag(soort) {
-    if (soort === 'vrachtwagen' || soort === 'brandwagen') return true;
+    if (soort === 'vrachtwagen' || soort === 'brandwagen' || soort === 'bakwagen') return true;
     return this.eigen(soort) || this.leenbaar(soort);
   }
   voltooid(id) {

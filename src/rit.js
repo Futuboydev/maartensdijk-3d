@@ -8,7 +8,7 @@ import { F35 } from './f35.js';
 import { Chinook } from './chinook.js';
 import { Springer, LAAGSTE } from './parachute.js';
 import { Regie, BINNEN } from './camera.js';
-import { laadBrandwagen } from './brandwagen.js';
+import { laadWagen } from './eigenwagens.js';
 import { Klokken } from './klokken.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -230,7 +230,7 @@ export class Rit {
   async neem(soort, variant = 'auto') {
     const v = await this.haal(soort);
     if (soort === 'auto' && variant !== (v.variant || 'auto')) {
-      if (variant === 'brandwagen') await laadBrandwagen(this.M);
+      await laadWagen(this.M, variant);
       v.wisselAuto(variant);
       v.toon(false);
     }
