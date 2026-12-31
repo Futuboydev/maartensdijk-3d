@@ -94,6 +94,7 @@ const TOETSEN = [
   [
     'Trekker',
     ['X', 'instappen en uitstappen'],
+    ['Y', 'andere trekker'],
     ['B', 'balenwagen aan- en afkoppelen'],
     ['E', 'baal laden met de kraan'],
     ['Q', 'kiepen en lossen'],
