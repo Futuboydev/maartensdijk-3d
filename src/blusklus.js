@@ -31,7 +31,8 @@ const KNOP = {
 
 export class Blusklus {
   /**
-   * op = { R, knop, melding, vrij() = te voet en nergens binnen, bezig() = race of rondvlucht, stapIn(), uitVoertuig(),
+   * op = { R, knop, melding, vrij() = te voet en nergens binnen, bezig() = race of rondvlucht,
+   * vrijRijden() = mag de wagen ook zonder brand mee, lever() = uitstappen en de wagen inleveren, stapIn(), uitVoertuig(),
    * bord() = het snelheidsbord bijwerken,
    * missie(id) = kaartje in beeld, loon(sterren) = wat je verdient }
    */
@@ -79,6 +80,13 @@ export class Blusklus {
     this.beeld?.zet();
     this.wacht = this.over(DAARNA);
     if (this.wagen) this.zetSirene(this.wagen, false);
+    this.leverIn();
+  }
+  /** is er geen brand meer, dan gaat de wagen terug: je mag er niet mee blijven rondrijden */
+  leverIn() {
+    if (this.op.vrijRijden()) return;
+    if (this.rijdt) this.op.lever();
+    else this.wagen?.toon(false);
   }
   /** wat de knop hier doet */
   kan() {
@@ -88,7 +96,8 @@ export class Blusklus {
     if (rijdt) return W.brandt && Math.abs(rijdt.v) < 1.2 && W.ver(rijdt.x, rijdt.z) < BLUSBAAR ? 'slang' : null;
     if (!op.vrij()) return null;
     const bij = wagen && this.vanWagen(wagen) < BIJ;
-    if (bij) return W.brandt && W.ver(wagen.x, wagen.z) < BLUSBAAR ? 'slang' : 'instap';
+    if (bij)
+      return W.brandt && W.ver(wagen.x, wagen.z) < BLUSBAAR ? 'slang' : W.brandt || op.vrijRijden() ? 'instap' : null;
     return W.brandt && Math.hypot(S.x - DEUR.x, S.z - DEUR.z) < BIJ_KAZERNE ? 'neem' : null;
   }
   /** hoe ver sta je van de zijkant van de wagen? */
@@ -179,6 +188,7 @@ export class Blusklus {
     const { W, S, G, op } = this,
       v = op.R.v;
     if (!W.plek) {
+      if (this.rijdt) this.leverIn();
       if (this.kapot || op.bezig() || !(op.vrij() || v)) return;
       this.wacht -= dt;
       if (this.wacht < 0 && op.R.vloot.auto) this.brand();

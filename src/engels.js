@@ -1586,6 +1586,9 @@ export const EN = {
     'You are flying yourself now. Choose Next to resume the tour.',
   'Dat was de rondvlucht. Je vliegt nu zelf.': 'That was the tour. You are flying yourself now.',
   'Dat was de rondleiding.': 'That was the tour.',
+  'Je staat weer waar je begon.': 'You are back where you started.',
+  'De brandweerwagen gaat terug naar de kazerne.': 'The fire engine goes back to the station.',
+  'Dat was de proefrit. De wagen gaat naar de klant.': 'That was the test drive. The truck goes to the customer.',
   'Een dijk door het veen': 'A dyke through the peat',
   'De Dorpsweg begon als dijk, bij het ontginnen van het veen. Het kapittel van de Dom in Utrecht noemde hem naar zijn beschermheilige: de Sint Maartensdijk. Zo kwam het dorp aan zijn naam.':
     'The Dorpsweg began as a dyke, built when the peat was reclaimed. The chapter of Utrecht cathedral named it after its patron saint: Sint Maartensdijk, Saint Martin’s dyke. That is how the village got its name.',
