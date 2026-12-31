@@ -691,10 +691,10 @@ opzoeken, dan bouwen.
 
 ## Verbeteren
 
-- `Aan het werk` (Claude voor Wim, branch `claude/carport`, sinds 31-12-2026) **Het muurtje langs de carport houdt je niet meer tegen.** `node test/voortuin.mjs` meldt sinds 30 december een gat bij het
-  stenen huis tegenover het Maertensplein. `bouw/voortuin.py` tekent het muurtje nog wel. Kijk of `public/data` met de laatste
-  bronnen is gebouwd. Het stenen huis zit
-  wel in de bouwcode maar niet in `public/data`, dus het dorp wordt opnieuw gebouwd. Bestanden: `public/data`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Het muurtje langs de carport houdt je weer tegen.** Het stenen huis tegenover het
+  Maertensplein zat wel in de bouwcode, maar was bij een samenvoeging op 30 december niet in `public/data` terechtgekomen. Het dorp
+  is opnieuw gebouwd: de carport, het muurtje met bloembakken, de garagedeur, de ramen en de tuin staan er nu. Test:
+  `node test/voortuin.mjs`.
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
 - `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is
