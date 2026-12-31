@@ -56,8 +56,8 @@ const STOF = {
   // zwaailicht van de brandweer: uFlits 1 = links aan, 2 = rechts aan, 3 = allebei
   blauw: [[0.012, 0.05, 0.34], 0.2, 0, 1, 1, 21],
 };
-const SOORTEN = Object.values(STOF),
-  N = SOORTEN.length;
+export const SOORTEN = Object.values(STOF);
+const N = SOORTEN.length;
 /** plek van een stof in uMa en uMb, voor vormen die in code gemaakt worden */
 export const stofNr = (naam) => Object.keys(STOF).indexOf(naam);
 
