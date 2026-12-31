@@ -11,6 +11,7 @@ import { Terrein } from './terrein.js';
 import { Wereld } from './wereld.js';
 import { Groen } from './groen.js';
 import { Bakens } from './bakens.js';
+import { Zendmast } from './zendmast.js';
 import { Torenklok } from './torenklok.js';
 import { AUTO_MAAT, Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
@@ -585,6 +586,7 @@ export class Motor {
     }
     await this.laadBuiten();
     this.bakens = new Bakens(this, await this.L.json('bakens.json'));
+    this.zendmast = new Zendmast(this);
     // zonder wijzers blijft de toren gewoon staan
     this.torenklok = await this.L.json('klank.json').then(
       (k) => new Torenklok(this, k.wijzers),

@@ -1051,6 +1051,7 @@ export const EN = {
   'Loop eerst de kerk uit.': 'Walk out of the church first.',
   'De toren op': 'Climb the tower',
   Domtoren: 'Dom Tower',
+  'Zendmast Lopik': 'Lopik transmitter mast',
   'Geef de klok een zet': 'Push the bell',
   'Wind het uurwerk op': 'Wind the clock',
   Verrekijker: 'Binoculars',
