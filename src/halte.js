@@ -11,6 +11,10 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   LAATST = 48, // wie dan nog niet binnen is, neemt de volgende
   STAPPERS = 2, // zoveel mensen stappen er per perron uit
   UITGANG = 2.7; // zo ver van het spoor loop je naar de uitgang
+/** ligt het perron rechts (1) of links (-1) van het spoor */
+const kant = (p) => p.kant || 1,
+  /** hier loop je de helling af, gerekend langs het spoor */
+  uitgang = (p) => p.uit ?? p.s0 - LOOP + 1;
 /** alleen de korte trein stopt hier, de lange rijdt door */
 export const stopt = (t) => t.soort === 1;
 
@@ -51,14 +55,14 @@ export class Halte {
   }
   /** van langs en naast het spoor naar een plek in het dorp */
   zet(p, m, draai) {
-    const u = p.l.op(m.s, m.o, {});
+    const u = p.l.op(m.s, m.o * kant(p), {});
     m.x = u.x;
     m.z = u.z;
     // in de deuropening staat hij op de vloer van de trein
     m.y = m.o < RAND ? HOOG : 0;
     m.weg = m.fase === 'weg';
     if (m.fase === 'staat') {
-      const wil = Math.atan2(u.dz, -u.dx) + Math.PI + m.thuis[2];
+      const wil = Math.atan2(u.dz, -u.dx) + (kant(p) > 0 ? Math.PI : 0) + m.thuis[2];
       m.kijk += Math.atan2(Math.sin(wil - m.kijk), Math.cos(wil - m.kijk)) * (draai ? klem(draai * 4, 0, 1) : 1);
     }
     return m;
@@ -140,7 +144,7 @@ export class Halte {
         'uit',
         [
           [d, 2.4],
-          [p.s0 - LOOP + 1, UITGANG + 0.5 * (i % 2)],
+          [uitgang(p), UITGANG + 0.5 * (i % 2)],
         ],
         (i % STAPPERS) * 1.2,
       );
@@ -159,8 +163,8 @@ export class Halte {
   }
   /** iemand anders komt de helling op, als je daar net niet kijkt */
   terug(m, p) {
-    const s = p.s0 - LOOP + 1,
-      u = p.l.op(s, UITGANG, {});
+    const s = uitgang(p),
+      u = p.l.op(s, UITGANG * kant(p), {});
     if (this.ziet(u.x, u.z)) return void (m.rust = 2);
     Object.assign(m, { s, o: UITGANG });
     this.ga(m, 'komt', [[m.thuis[0], UITGANG], m.thuis]);
@@ -171,8 +175,9 @@ export class Halte {
       d_o = o - m.o,
       d = Math.hypot(ds, d_o),
       u = p.l.op(m.s, 0, {}),
-      vx = u.dx * ds - u.dz * d_o,
-      vz = u.dz * ds + u.dx * d_o;
+      opzij = d_o * kant(p),
+      vx = u.dx * ds - u.dz * opzij,
+      vz = u.dz * ds + u.dx * opzij;
     // niet door jou heen
     if (jij) {
       const jx = jij.x - m.x,

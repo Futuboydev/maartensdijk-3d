@@ -38,10 +38,9 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
-- `Aan het werk` (Claude voor Wim, branch `claude/spoorlijn`, sinds 31-12-2026) **De spoorlijn over Bilthoven.** De twee sporen van
-  Utrecht naar Den Dolder binnen de gemeente, met station Bilthoven, de overweg in de Groenekanseweg en rijdende treinen. De ligging
-  komt van ProRail (service.pdok.nl). Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn*.js`, `public/data/bilt/`, `src/bilt*.js`,
-  `test/spoorlijn.mjs`, en een paar regels in `src/trein.js` en `src/app.js`.
+- `Nieuw` **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
+  een tunnel onder het station. Het land in het spel is vlak, dus daar zijn nu overwegen met slagbomen en een helling naar het perron.
+  Een echte tunnel vraagt een gat in de grond van `src/omgeving.js` en diepte in `ophoging()`.
 - `Nieuw` **Gemeente De Bilt: wat nog ontbreekt.** In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
   gelezen. Langs de straten van de nieuwe dorpen staan alleen auto's op parkeervakken. De smalle sloten rond Maartensdijk zelf zijn van
   dichtbij niet meer dan een donkere streep. In het nieuwe land zijn ze een halve meter breder getekend, dan zie je het water. Dat kan in
@@ -657,6 +656,11 @@ opzoeken, dan bouwen.
   een stapt met Q op de hakselaar, de ander rijdt met de VGM-kipper ernaast, en je kunt omwisselen. Het personeelslid op je eigen
   kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Met maïs en met gras. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
   `src/maisveld.js`, `src/maisklus.js`. Test: `test/samenhaksel.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De spoorlijn over Bilthoven.** Ruim zes kilometer dubbel spoor van Groenekan tot de grens met Den Dolder,
+  met een zijspoor, stalen palen en draden, station Bilthoven met zijn lange dak, en overwegen in de Groenekanseweg, de Leyenseweg en
+  de Soestdijkseweg Noord. De stoptrein stopt en je kunt instappen en meerijden. Het spoor staat ook op de kaart. De ligging komt van ProRail
+  (CC BY 4.0). Zelf de trein rijden kan hier nog niet. Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn.js`, `src/eilandperron.js`,
+  `src/spoorpalen.js`, `src/leven.js`, `src/trein.js`. Tests: `test/spoorlijn.mjs` en `LIJN=1 node test/reiziger.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een opraapwagen.** De negende machine op het erf. Raap met E de rijen gras op in het
   hooiland; na ruim een rij is hij vol. Los op de kuilplaat, in het vak met gras: de klep gaat open en de bodemketting schuift het
   gras eruit. Er hoort een missie bij van €200. In een kamer telt de graskuil alleen voor jezelf. Eigen ontwerp zonder merk.
