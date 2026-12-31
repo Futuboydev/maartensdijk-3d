@@ -169,11 +169,13 @@ function kamer({ zaad = 7, geld = 1240, aantal = 2, opslag = null, V = null, vri
   assert.ok(k.chat.length > 4 && k.chat.length < 120, k.chat.length + ' berichten in een half uur');
   // wat ze hebben, hebben ze de volgende keer nog
   const rijk = k.RO.R.map((r) => r.vermogen),
+    eerste = k.RO.R.map((r) => r.PR.huurBeschikbaar()),
     later = kamer({ aantal: 3, opslag: k.opslag });
   later.speel(0.1);
   assert.deepEqual(
     later.RO.R.map((r) => r.vermogen),
-    rijk,
+    // wie net een pand kocht int nu meteen zijn eerste huur
+    rijk.map((n, i) => n + (eerste[i] || 0)),
   );
   later.lijn.sluit();
   // minder en meer robots

@@ -22,10 +22,7 @@
       <h1 class="kom">
         <span>Gemeente<br />De Bilt</span><small>in 3D</small>
       </h1>
-      <p class="uitleg">
-        Begin te voet. Loop 100 meter voor je eerste €40, en verdien meer bij 1906 of de bakker. Koop je voertuigen via
-        Meer.
-      </p>
+      <p class="uitleg">Loop 100 meter voor je eerste €40. Wat je verder kunt doen en kopen, staat onder Menu.</p>
       <div class="keuze">
         <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
         <div id="anders" hidden>
@@ -147,14 +144,14 @@
       <button id="k_uit" hidden>
         <svg viewBox="0 0 24 24"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4" /></svg><b>Uitstappen</b>
       </button>
+      <button id="k_camera" title="Andere camera (C)" aria-label="Andere camera" aria-keyshortcuts="C">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z" />
+          <circle cx="12" cy="13" r="3.600" /></svg
+        ><b>Camera</b>
+      </button>
       <div id="boven">
         <nav id="knoppen" class="balk" aria-label="Bediening">
-          <button id="k_camera" title="Andere camera (C)" aria-label="Andere camera" aria-keyshortcuts="C">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z" />
-              <circle cx="12" cy="13" r="3.600" /></svg
-            ><b>Camera</b>
-          </button>
           <button
             id="k_samen"
             title="Samen spelen (U)"
@@ -616,8 +613,10 @@
           <rect x="8" y="2.500" width="10" height="17" rx="2" />
           <path d="M3 14a7 7 0 0 0 7 7M10 21l-2.700.8M10 21l-.8-2.700" />
         </svg>
-        <p>Draai je telefoon een kwartslag, dan zie je meer van het dorp.</p>
-        <button class="kaal">Toch staand spelen</button>
+        <p>Draai je telefoon, dan zie je meer.</p>
+        <button aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
     </div>
 
@@ -851,8 +850,6 @@
       >
       <label class="vink"><input type="checkbox" id="leven" checked /><span>Verkeer, vogels en eenden</span></label>
       <div class="rij">
-        <button id="treinknop" class="kaal">Zelf de trein rijden</button>
-        <button id="shopknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+G">Voertuigshop</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
         <a id="werkplaatsknop" class="kaal" href="dev/" hreflang="nl">Werkplaats</a>

@@ -61,7 +61,7 @@
 }
 #vracht {
   position: fixed;
-  bottom: calc(max(30px, env(safe-area-inset-bottom)) + var(--balk) + 68px);
+  bottom: calc(max(30px, env(safe-area-inset-bottom)) + 68px);
   left: 50%;
   translate: -50%;
   max-width: 44vw;
@@ -479,7 +479,7 @@
 #k_slagerij {
   position: fixed;
   left: 50%;
-  bottom: calc(max(30px, env(safe-area-inset-bottom)) + var(--balk) + 68px);
+  bottom: calc(max(30px, env(safe-area-inset-bottom)) + 68px);
   translate: -50%;
   background: var(--bord);
   color: var(--wit);

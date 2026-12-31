@@ -105,7 +105,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `robotweg.js`                    | De route van een robot over de straten, om geparkeerde auto's heen, en te voet naar een deur; weet niets van beeld                      |
 | `robotrace.js`                   | Robots in een race via de kamer, met het rijgedrag van `race.js` en `luchtrace.js`                                                      |
 | `saldobalk.js`                   | Bovenaan in beeld: ieders saldo, met een kroontje voor wie voor staat                                                                   |
-| `taakbalk.js`                    | De knoppen onderin op de computer, en het uitklapmenu op de telefoon                                                                    |
+| `taakbalk.js`                    | Het uitklapmenu met alle knoppen, en de losse knop om uit te stappen                                                                    |
 | `missies.js`                     | Het venster met alle missies en het kaartje van de missie die je volgt                                                                  |
 | `missiewerk.js`                  | Per missie: je naar het begin brengen, en wat je nu moet doen en waarheen                                                               |
 | `samenrace.js`                   | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld                      |

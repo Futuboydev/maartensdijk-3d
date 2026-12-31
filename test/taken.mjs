@@ -1,5 +1,4 @@
-// De taakbalk en de missies. Alles wat je kunt doen heeft een knop met een naam: op de computer in een balk, op de telefoon in een
-// menu dat uitklapt. Niets valt over iets anders heen, en een missie brengt je naar het begin en zegt wat je moet doen.
+// Het menu en de missies. Alles wat je kunt doen heeft een knop met een naam, in een menu dat uitklapt. Niets valt over iets anders heen, en een missie brengt je naar het begin en zegt wat je moet doen.
 // BEELD=1 maakt plaatjes in werk/.
 import assert from 'node:assert/strict';
 import path from 'path';
@@ -96,11 +95,16 @@ try {
   // ---- computer ----
   {
     const p = await pagina({ viewport: { width: 1200, height: 675 } });
+    // alles zit achter Menu, op Camera na
+    assert.equal(await p.isVisible('#boven'), false);
+    assert.ok(await p.isVisible('#k_camera'));
+    await p.click('#k_alles');
     for (const id of [...Object.keys(OPENT), 'k_voetbal', 'k_gids']) {
       assert.ok(await p.isVisible('#' + id), id + ' is niet te zien');
       assert.ok((await p.innerText('#' + id)).trim().length > 2, id + ' heeft geen naam');
     }
-    assert.equal(await p.isVisible('#k_alles'), false);
+    await p.keyboard.press('Escape');
+    assert.equal(await p.isVisible('#boven'), false);
     for (const [id, venster] of Object.entries(OPENT)) {
       await p.click('#' + id);
       assert.ok(await p.isVisible(venster), `${id} opent ${venster} niet`);
