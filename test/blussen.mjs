@@ -53,6 +53,52 @@ const MOB = !!process.env.MOB,
     assert.equal(klaar[1], 3);
     assert.ok(!W.brandt && W.branden === 0);
   }
+  // wie op tijd is ziet het gras niet branden; wie laat is wel, tot een grens, en ook dan is het te blussen
+  for (const [nr, { soort }] of PLEKKEN.entries()) {
+    W.steekAan(null, nr);
+    const eerst = W.vuur.length,
+      wacht = (tel) => {
+        for (let i = 0; i < tel / 0.05; i++) W.tik(0.05, { x: 0, z: 0 });
+      };
+    wacht(W.ruim * 0.8);
+    assert.equal(W.vuur.length, eerst, soort + ': het vuur breidt te vroeg uit');
+    wacht(60);
+    const half = W.vuur.length;
+    assert.ok(half > eerst + 2, soort + ': het vuur breidt niet uit');
+    // water houdt het tegen
+    for (let i = 0; i < 400; i++) {
+      W.groei.water();
+      W.tik(0.05, { x: 0, z: 0 });
+    }
+    assert.equal(W.vuur.length, half, soort + ': water houdt het niet tegen');
+    wacht(600);
+    const gras = W.vuur.filter((f) => f.gras);
+    assert.ok(gras.length > 8 && gras.length <= 14, soort + ': ' + gras.length);
+    assert.ok(gras.every((f) => Math.hypot(f.x, f.z) < 7 && !W.raak(...W.uit(f.x, f.z)) && f.zwart > 0.5));
+    // rondom blussen
+    const hoek = (q) => W.uit(Math.sin(q) * 11, Math.cos(q) * 11);
+    W.slang = W.water = true;
+    let klaar = null,
+      tijd = 0;
+    for (; !klaar && tijd < 240; tijd += 0.05) {
+      const [x, z] = hoek(tijd * 0.12),
+        af = (f) => Math.hypot(W.uit(f.x, f.z)[0] - x, W.uit(f.x, f.z)[1] - z),
+        f = W.vuur.filter((v) => v.k > 0).sort((a, b) => af(a) - af(b))[0],
+        d = af(f),
+        [fx, fz] = W.uit(f.x, f.z);
+      klaar = W.tik(
+        0.05,
+        { x, z, kijk: Math.atan2(x - fx, z - fz), hoogte: Math.atan2(f.y - 1.6 + 0.012 * d * d, d), oog: 1.64, h: 0 },
+        { x, z },
+      ).find((w) => w[0] === 'klaar');
+    }
+    assert.ok(klaar && klaar[1] === 1, `${soort}: te laat is ook nog te blussen, voor een ster: ${klaar} ${W.branden}`);
+  }
+  // waar het niet mag branden komt het vuur niet
+  const kaal = new Blus(kans, () => false);
+  kaal.steekAan(null, 0);
+  for (let i = 0; i < 12000; i++) kaal.tik(0.05, { x: 0, z: 0 });
+  assert.ok(!kaal.vuur.some((f) => f.gras));
   // de slang is niet eindeloos
   W.steekAan(null, 0);
   W.slang = true;
@@ -124,6 +170,36 @@ let w = await p.evaluate(() => {
 assert.equal(w.zin, 'Haal de brandweerwagen bij de kazerne.');
 assert.match(w.tekst, /een stapel hout/);
 assert.ok(w.vel && w.dicht && w.knop, JSON.stringify(w));
+
+// het gras kan op de meeste plekken vlam vatten, en nooit vlak bij een huis, op straat of op een erf
+const groei = await p.evaluate(async (n) => {
+  const { BL, M } = __md,
+    { W } = BL,
+    uit = [];
+  await M.laadDak();
+  for (let nr = 0; nr < n; nr++) {
+    W.steekAan(null, nr);
+    for (let i = 0; i < 6000; i++) W.tik(0.1, { x: 0, z: 0 });
+    const G = W.vuur.filter((f) => f.gras).map((f) => W.uit(f.x, f.z)),
+      fout = G.filter(
+        ([x, z]) =>
+          [1, 7, 9].includes(M.bodem(x, z)) ||
+          M.vast(x, z) ||
+          [0, 1, 2, 3, 4, 5, 6, 7].some(
+            (i) => M.dakhoogte(x + Math.cos(i * 0.785) * 7, z + Math.sin(i * 0.785) * 7) > 0,
+          ),
+      );
+    uit.push([nr, G.length, fout.length]);
+  }
+  BL.brand(2);
+  return uit;
+}, PLEKKEN.length);
+console.log(JSON.stringify(groei));
+assert.ok(
+  // op bestrating of vlak bij huizen blijft het bij het ding zelf
+  groei.every(([, n, fout]) => n <= 14 && !fout) && groei.filter(([, n]) => n >= 6).length >= 6,
+  JSON.stringify(groei),
+);
 
 // bij de kazerne staat de wagen klaar
 w = await p.evaluate(async () => {

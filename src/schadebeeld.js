@@ -7,7 +7,9 @@ import { Schade } from './schade.js';
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   STUKKEN = 60,
   PLAT = 1.5, // zo ver kantelt een paal, in radialen
-  ROOK = 0.6; // vanaf zoveel schade
+  ROOK = 0.6, // vanaf zoveel schade
+  VERS = 6, // zie schade.js
+  BLIK = 8; // meer past er niet in dingen.js
 
 const vert =
     KOP +
@@ -127,6 +129,8 @@ export class Schadebeeld {
     this.M = M;
     this.om = new Map();
     this.blik = []; // deuken in geparkeerde auto's
+    this.anders = new Map(); // nummer van een andere speler -> zijn deuken in geparkeerde auto's
+    this.nieuw = false; // jij hebt net iets geraakt, zie samenschade.js
     this.wolk = new Flares(M);
     this.stukken = new Stukken(M);
     this.tegoed = 0;
@@ -144,8 +148,11 @@ export class Schadebeeld {
     // zijn schaduw hoort bij de vaste dingen
     this.M.schp = null;
     if (!k) return;
-    this.om.set(q, { k, hoek: 0.02, v: klem(vaart * 0.45, 2, 7), t: 0 });
-    this.stof(q.i[0], q.i[1], 5, 0.35);
+    // wat een ander al een tijd geleden omreed, ligt er meteen
+    const oud = q.om.t > VERS;
+    if (q.om.van === undefined) this.nieuw = true;
+    this.om.set(q, { k, hoek: oud ? PLAT : 0.02, v: oud ? 0 : klem(vaart * 0.45, 2, 7), t: oud ? 2.9 : 0 });
+    if (!oud) this.stof(q.i[0], q.i[1], 5, 0.35);
     if (q.soort !== 'lamp') return;
     // een lantaarn die om ligt, geeft geen licht meer
     const L = this.M.D.lampen,
@@ -165,6 +172,7 @@ export class Schadebeeld {
     alle.forEach((g, i) => U.uGat.value[i].set(g.x, g.z, g.lx, g.lz));
     U.uGaten.value = alle.length;
     if (!gat) return;
+    if (gat.van === undefined) this.nieuw = true;
     this.stof(gat.x, gat.z, 8, 0.6);
     const r = Math.random;
     for (let i = 0; i < 9; i++) {
@@ -189,13 +197,29 @@ export class Schadebeeld {
     }
   }
   auto(x, y, z, k) {
-    const U = this.M.D.mat.uniforms;
     this.blik.push([x, y, z, klem(k * 0.3, 0.05, 0.2)]);
-    if (this.blik.length > 8) this.blik.shift();
-    this.blik.forEach((b, i) => U.uDeuk.value[i].set(...b));
-    U.uDeuken.value = this.blik.length;
+    if (this.blik.length > BLIK) this.blik.shift();
+    this.nieuw = true;
+    this.blikBij();
+  }
+  /** wat een andere speler in geparkeerde auto's heeft gereden */
+  blikVan(id, L) {
+    if (!L.length && !this.anders.get(id)?.length) return;
+    this.anders.set(id, L);
+    this.blikBij();
+  }
+  /** die van jou gaan voor */
+  blikBij() {
+    const U = this.M.D.mat.uniforms,
+      L = [...[...this.anders.values()].flat(), ...this.blik].slice(-BLIK);
+    L.forEach((b, i) => U.uDeuk.value[i].set(...b));
+    U.uDeuken.value = L.length;
   }
   deuk(v) {
+    this.nieuw = true;
+    this.deukBij(v);
+  }
+  deukBij(v) {
     v.deuken.forEach((d, i) => v.U.uDeuk.value[i].set(...d));
     v.U.uDeuken.value = v.deuken.length;
   }
@@ -215,11 +239,15 @@ export class Schadebeeld {
   }
   /** total loss: een grote wolk, en daarna blijft hij nog even walmen */
   crash(v) {
-    this.wrak = { v, t: 45 };
-    const y = v.lucht ? v.pos.y : v.h || 0,
-      r = () => Math.random() - 0.5;
+    const y = v.lucht ? v.pos.y : v.h || 0;
+    this.wrak = { v, t: 45, oud: 0, plek: { x: v.x, y, z: v.z } };
+    this.nieuw = true;
+    this.wolkBij(v.x, y, v.z);
+  }
+  wolkBij(x, y, z) {
+    const r = () => Math.random() - 0.5;
     for (let i = 0; i < 26; i++)
-      this.wolk.puf(v.x + r() * 3, y + 0.5 + Math.random() * 1.5, v.z + r() * 3, {
+      this.wolk.puf(x + r() * 3, y + 0.5 + Math.random() * 1.5, z + r() * 3, {
         vx: r() * 7,
         vy: 1 + Math.random() * 3,
         vz: r() * 7,
@@ -230,17 +258,21 @@ export class Schadebeeld {
         stof: 0.3,
       });
   }
+  /** met veel schade rookt hij; wie = waar het tegoed in staat, want een andere speler rookt voor zichzelf */
+  rook(dt, v, schade, wie) {
+    if (v.motor && schade > ROOK) this.walm(dt, v, 4 + 20 * (schade - ROOK), wie);
+  }
   /** rook, n pufjes per tel: bij een auto onder de motorkap vandaan, bij een vliegtuig achter de motor */
-  walm(dt, v, n) {
-    this.tegoed += dt * n;
+  walm(dt, v, n, wie = this) {
+    wie.tegoed = (wie.tegoed || 0) + dt * n;
     const s = Math.sin(v.kijk),
       c = Math.cos(v.kijk),
       l = v.voet[1] * (v.lucht ? -0.4 : 0.75),
       y = v.lucht ? v.pos.y + 2 : (v.h || 0) + 0.95,
       [vx, vz] = v.lucht ? [v.v.x * 0.5, v.v.z * 0.5] : [-s * v.v * 0.6, -c * v.v * 0.6],
       groot = v.lucht ? 1.8 : 1;
-    while (this.tegoed > 1) {
-      this.tegoed--;
+    while (wie.tegoed > 1) {
+      wie.tegoed--;
       this.wolk.puf(v.x - s * l + (Math.random() - 0.5) * 0.6, y, v.z - c * l, {
         vx,
         vy: 1,
@@ -268,8 +300,9 @@ export class Schadebeeld {
       o.k.val(o.hoek, o.t > 2.9 ? 0 : 19);
     }
     this.stukken.tik(dt);
-    if (v?.motor && (v.schade || 0) > ROOK) this.walm(dt, v, 4 + 20 * (v.schade - ROOK));
+    if (v) this.rook(dt, v, v.schade || 0);
     if (this.wrak?.v === v) this.wrak = null;
+    if (this.wrak) this.wrak.oud += dt;
     if (this.wrak && (this.wrak.t -= dt) > 0) this.walm(dt, this.wrak.v, 6 + this.wrak.t * 0.6);
     if (this.wolk.pufjes.length || this.wolk.rook.visible) this.wolk.tik(dt);
   }
