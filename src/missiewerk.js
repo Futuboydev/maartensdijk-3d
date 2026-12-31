@@ -6,6 +6,7 @@ import { start } from './akkerplek.js';
 import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK, ingangen } from './ingangen.js';
 import { DEUR as BAKKER } from './bakker.js';
+import { DEUR as BLOEMIST } from './bloemist.js';
 import { DEUR as SUPERMARKT } from './supermarkt.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
@@ -48,6 +49,7 @@ export class Missiewerk {
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
+    if (id === 'bloemist') return dorp?.naar(ingangen().find((q) => q.plek === BLOEMIST));
     if (id === 'boodschappen') return dorp?.naar(ingangen().find((q) => q.plek === SUPERMARKT));
     if (id === 'kerk') return dorp?.naar(ingangen().find((q) => q.plek === DORPSKERK));
     if (id === 'werk') return dorp?.naar(FABRIEK);
@@ -150,6 +152,8 @@ export class Missiewerk {
         return this.app.wagenbouw()?.stap();
       case 'bakker':
         return this.app.bakker()?.stap();
+      case 'bloemist':
+        return this.app.bloemist()?.stap();
       case 'boodschappen':
         return this.app.supermarkt()?.stap();
       case 'huur':

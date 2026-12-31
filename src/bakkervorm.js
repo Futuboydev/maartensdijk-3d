@@ -58,7 +58,7 @@ export const OVENS = [0.42, 0.92, 1.42],
   JOUW = OVENS[2];
 export const KOM = [5.12, 0.62, -2.0]; // de kneedkom
 
-const vloer = (v, a, b, c, d, y, n, k) => {
+export const vloer = (v, a, b, c, d, y, n, k) => {
   v.vlak(
     [
       [a, y, c],
@@ -71,11 +71,11 @@ const vloer = (v, a, b, c, d, y, n, k) => {
   );
 };
 /** muur dwars op x of z, met gaten [van, tot, onder, boven] */
-function muur(v, as, plek, kant, van, tot, gaten, k = K.MUUR) {
+export function muur(v, as, plek, kant, van, tot, gaten, k = K.MUUR, hoog = Y) {
   const p = (s, y) => (as ? [s, y, plek] : [plek, y, s]),
     n = as ? [0, 0, kant] : [kant, 0, 0],
     ss = [...new Set([van, tot, ...gaten.flatMap((g) => g.slice(0, 2))])].sort((a, b) => a - b),
-    ys = [...new Set([0, Y, ...gaten.flatMap((g) => g.slice(2))])].sort((a, b) => a - b);
+    ys = [...new Set([0, hoog, ...gaten.flatMap((g) => g.slice(2))])].sort((a, b) => a - b);
   for (let i = 0; i + 1 < ss.length; i++)
     for (let j = 0; j + 1 < ys.length; j++) {
       const s = (ss[i] + ss[i + 1]) / 2,

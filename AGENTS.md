@@ -250,6 +250,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bakkervorm.js`                  | De vormen van de winkel, de oven, de kneder en het brood                                                                                |
 | `bakkerbeeld.js`                 | De bakkerij van binnen in beeld: licht, korst, damp, krijtbord en kassa                                                                 |
 | `bakkerbezoek.js`                | In en uit de bakkerij lopen: knop, teksten, geluid en geld                                                                              |
+| `bloemist.js`                    | De bloemenwinkel van binnen, alleen rekenen: bestellingen, emmers, snijden, binden, inpakken en klanten                                 |
+| `bloemistvorm.js`                | De vormen van de winkel, zeven soorten bloemen, de potplanten, touw en papier                                                           |
+| `bloemistbeeld.js`               | De bloemenwinkel van binnen in beeld: licht, doorschijnende bladen, het boeket, kaartjes en kassa                                       |
+| `bloemistbezoek.js`              | In en uit de bloemenwinkel lopen: knop, teksten, geluid en geld                                                                         |
 | `supermarkt.js`                  | De supermarkt van binnen, alleen rekenen: schappen, lijstje, wagentje, kassa en klanten                                                 |
 | `supermarktvorm.js`              | De vormen van de schappen, de kassa's, het wagentje en elke soort verpakking                                                            |
 | `supermarktbeeld.js`             | De supermarkt van binnen in beeld: licht, etiketten, borden, klanten en de band                                                         |
@@ -625,6 +629,8 @@ Een huis aanpassen gaat zo:
   erachter komen er beelden in `werk/supermarkt_*.jpg`.
 - `node test/bakker.mjs` rekent het werk in de bakkerij na, bakt in het spel een plaat vol en helpt een klant. `MOB=1` doet dat op een
   telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
+- `node test/bloemist.mjs` rekent dertig boeketten na en bindt en verkoopt er in het spel een. `MOB=1` doet dat op een telefoon, en met
+  `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.
