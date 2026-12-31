@@ -286,6 +286,12 @@ a.kaal {
   font-size: 16px;
   line-height: 1.1;
 }
+/* op een telefoon rechtop komt een tweede rij saldo's naast de knop Uitstappen */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  body:has(#k_uit:not([hidden])) #saldi {
+    max-width: calc(100vw - var(--rand) - 108px);
+  }
+}
 #saldi .speler {
   position: relative;
   display: flex;
@@ -724,6 +730,20 @@ a.kaal {
     display: none;
   }
 }
+/* tot vier regels uitleg op het kaartje: dan staan de machines lager, en op een laag scherm is er geen plek voor de besturing */
+@media (max-width: 740px) and (max-height: 560px) and (pointer: coarse) {
+  body:has(#missie:not([hidden])) #erfvak {
+    top: calc(var(--top) + 100px);
+  }
+  #erfvak button {
+    font-size: 11.5px;
+  }
+}
+@media (max-height: 700px) and (pointer: coarse) {
+  body:has(#erfvak:not([hidden])) #rijhulp {
+    display: none;
+  }
+}
 /* de melding komt onder de knoppen van het erf, en staand schuiven die onder het straatnaambord */
 @media (pointer: coarse) {
   body:has(#erfvak:not([hidden])) #melding {
@@ -738,6 +758,14 @@ a.kaal {
 @media (pointer: coarse) and (max-height: 560px) {
   body:has(#erfvak:not([hidden])) #melding {
     top: calc(max(16px, env(safe-area-inset-top)) + 138px);
+  }
+}
+@media (pointer: coarse) and (max-height: 560px) and (max-width: 740px) {
+  body:has(#erfvak:not([hidden])) #melding {
+    top: calc(var(--top) + 172px);
+    left: var(--rand);
+    transform: none;
+    max-width: calc(100vw - 320px);
   }
 }
 /* trekker met balenwagen: laden zit het dichtst bij je duim */
@@ -2131,6 +2159,11 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
     right: calc(max(14px, env(safe-area-inset-right)) + 64px);
     width: min(330px, calc(100vw - 420px));
   }
+  /* links van de knop Uitstappen, die onder het menu staat */
+  body:has(#k_uit:not([hidden])) #missie {
+    right: calc(max(14px, env(safe-area-inset-right)) + 88px);
+    width: min(330px, calc(100vw - 440px));
+  }
   #missie b {
     display: none;
   }
@@ -3311,9 +3344,15 @@ summary {
     bottom: max(16px, env(safe-area-inset-bottom));
   }
 }
+/* op een tablet is het kaartje groter: de knoppen staan erboven */
+@media (pointer: coarse) and (min-width: 761px) and (min-height: 561px) {
+  #duim {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 188px);
+  }
+}
 /* kleine telefoon liggend: naast de teller passen geen vier knoppen op een rij */
 @media (pointer: coarse) and (max-height: 560px) and (max-width: 740px) {
-  .boert #duim {
+  :is(.boert, .straalt) #duim {
     grid-auto-flow: row;
   }
 }

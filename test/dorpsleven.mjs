@@ -7,6 +7,7 @@ import { Progressie } from '../src/progressie.js';
 import { FABRIEK, ingangen } from '../src/ingangen.js';
 import { maakToestel } from '../src/rit.js';
 import { Dorp } from '../src/dorp.js';
+import { kleed, laadWegmodel } from '../src/wegmodellen.js';
 
 const kas = new Progressie({ sandbox: true });
 assert.ok(kas.koopVastgoed('studio'));
@@ -18,7 +19,8 @@ const M = await buitenom(dorp());
 for (const p of [...ingangen(), FABRIEK]) assert.ok(!M.vast(p.x, -p.y), p.naam);
 const v = await maakToestel(M, 'auto', 0);
 for (const soort of ['motorfiets', 'vrachtwagen', 'auto']) {
-  v.wisselAuto(soort);
+  await laadWegmodel(M.L, soort);
+  kleed(v, soort);
   v.neerzetten(-1124.5, -418, -4.93);
   v.motor = true;
   v.in.gas = 1;
@@ -142,16 +144,17 @@ try {
   await p.evaluate(() => __md.PR.verdien(200));
   await klik('#k_munda');
   await klik('[data-vastgoed=studio]');
+  await klik('[data-doe=koop]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
   assert.equal(await geld(), 0);
-  await p.getByRole('button', { name: 'Huur innen', exact: true }).click();
+  await klik('#mundahuur');
   assert.equal(await geld(), 15);
-  assert.ok(await p.getByRole('button', { name: 'Huur innen', exact: true }).isDisabled());
+  assert.ok(await p.locator('#mundahuur').isDisabled());
   assert.equal(await p.evaluate(() => __md.PR.huurinkomsten()), 0);
   assert.equal(await geld(), 15);
-  await klik('[data-verkoop=studio]');
+  await klik('[data-doe=verkoop]');
   await p.getByRole('button', { name: 'Verkopen', exact: true }).click();
-  await klik('#munda header button');
+  await p.locator('#munda header').getByRole('button', { name: 'Sluiten', exact: true }).click();
   assert.equal(await geld(), 175);
   console.log('Slagerij in en uit, kopen, verhuren en verkopen goed');
   await klik('#vracht');
@@ -238,6 +241,7 @@ try {
   assert.ok(await p.evaluate(() => !__md.R.v));
   await klik('#k_munda');
   await klik('[data-vastgoed=landhuis]');
+  await klik('[data-doe=koop]');
   await p.getByRole('button', { name: 'Kopen', exact: true }).click();
   assert.equal(await geld(), 0);
   assert.equal(await p.evaluate(() => localStorage.getItem('md_progressie')), normaal);

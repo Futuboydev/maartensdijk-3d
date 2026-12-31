@@ -1,5 +1,6 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { inPanden } from './pand.js';
 import { Zon } from './zon.js';
 import { SEIZOENEN } from './seizoen.js';
 import { struiken, VAK } from './struiken.js';
@@ -24,7 +25,7 @@ import { Kernland } from './kernland.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
-import { zuiver } from './tegelrand.js';
+import { randen, zuiver } from './tegelrand.js';
 // uit: beeldpunten op het scherm (miljoen), in: aandeel dat echt berekend wordt
 // kub: zijden van de spiegeling op het eigen voertuig die elk beeld worden ververst
 // fijn, grof: tot hoeveel meter een blok alle details en de gewone vorm houdt; omg: aandeel van de bomen buiten het dorp
@@ -290,7 +291,7 @@ export class Motor {
       for (let i = 0; i < N; i++) {
         const d = tegel(k, i),
           e = tegel(h, i);
-        if (i < 32) zuiver(d, S, S >> 7);
+        if (i < 32) zuiver(d, S, ...randen(i, S));
         for (let j = 3; j < d.length; j += 4) d[j] = e[j - 3];
         gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer));
       }
@@ -456,6 +457,7 @@ export class Motor {
     terrein.straat = new Uint8Array(await p.str);
     this.O = new Omgeving(this.sc, U, I);
     this.W = new Wereld(this.sc, U, I);
+    this.W.houdt = inPanden;
     const ding = await p.ding,
       plj = await p.plj,
       moj = await p.moj;

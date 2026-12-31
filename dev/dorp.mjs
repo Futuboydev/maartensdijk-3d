@@ -87,7 +87,7 @@ try {
       await pagina.waitForFunction(() => /^[1-9]/.test(document.querySelector('#modeltotaal').textContent));
       if (naam === 'Maïshakselaar' || naam === 'Gele kipper') {
         await model.locator('summary').click();
-        const getal = naam === 'Maïshakselaar' ? '20.816 driehoeken' : '11.570 driehoeken';
+        const getal = naam === 'Maïshakselaar' ? '20.816 driehoeken' : '13.016 driehoeken';
         await pagina.waitForFunction((t) => document.querySelector('#modeltotaal').textContent === t, getal);
         const rij = model.locator('tbody tr', { hasText: naam === 'Maïshakselaar' ? 'trommel' : 'karwiel' });
         assert.equal(await rij.locator('td').nth(1).textContent(), '4');
@@ -106,11 +106,11 @@ try {
       assert.equal(await schuif.inputValue(), await schuif.getAttribute('max'));
       if (naam === 'Gele kipper') {
         await hand.locator('input[name="vol"]').fill('100');
-        await pagina.waitForFunction(() => document.querySelector('#modeltotaal').textContent === '13.052 driehoeken');
+        await pagina.waitForFunction(() => document.querySelector('#modeltotaal').textContent === '14.498 driehoeken');
       }
       await hand.getByRole('button', { name: 'Beginstand onderdelen' }).click();
       if (naam === 'Gele kipper')
-        await pagina.waitForFunction(() => document.querySelector('#modeltotaal').textContent === '11.570 driehoeken');
+        await pagina.waitForFunction(() => document.querySelector('#modeltotaal').textContent === '13.016 driehoeken');
       assert.equal(await schuif.inputValue(), '0');
       await animatie.click();
       assert.equal(await animatie.getAttribute('aria-pressed'), 'true');

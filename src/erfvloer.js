@@ -1,6 +1,7 @@
 // De vloer van het erf achter de boerderij: betonplaten, zoals op de luchtfoto. In de basiskaart is het een gewoon erf, en daar
 // groeien in het spel gras en struiken. Waar het erf ligt weet erf.js.
 import * as T from 'three';
+import { opVloer, PLEKKEN } from './baalplek.js';
 import { naar, uit } from './erf.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 
@@ -18,18 +19,26 @@ const VLAKKEN = [
 /** ligt hier beton? */
 export function beton(x, z) {
   const [a, b] = naar(x, z);
-  return VLAKKEN.some(([w, o, n, zuid]) => a > w && a < o && b > n && b < zuid);
+  return VLAKKEN.some(([w, o, n, zuid]) => a > w && a < o && b > n && b < zuid) || opVloer(x, z, 0.6) >= 0;
 }
 /** maak van de tuingrond op het erf verharding: geen gras, geen zachte grond. G = grond.bin, twee vakjes per meter */
 export function verhard(G, [x0, y0], breed) {
-  const H = VLAKKEN.flatMap(([w, o, n, z]) => [uit(w, n), uit(o, n), uit(o, z), uit(w, z)]),
-    X = H.map((h) => h[0]),
-    Z = H.map((h) => h[1]);
-  for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.5)
-    for (let x = Math.min(...X); x < Math.max(...X); x += 0.5) {
-      const k = Math.floor((-z - y0) * 2) * breed + Math.floor((x - x0) * 2);
-      if (beton(x, z) && (GROEN.includes(G[k]) || (G[k] === WEI && naar(x, z)[0] < -20))) G[k] = VERHARD;
-    }
+  const erf = VLAKKEN.flatMap(([w, o, n, z]) => [uit(w, n), uit(o, n), uit(o, z), uit(w, z)]),
+    // en de vloeren waar je balen inlevert, zie baalplek.js
+    plekken = PLEKKEN.map((p) => [
+      [p.x - 7, p.z - 7],
+      [p.x + 7, p.z + 7],
+    ]);
+  for (const H of [erf, ...plekken]) {
+    const X = H.map((h) => h[0]),
+      Z = H.map((h) => h[1]);
+    for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.5)
+      for (let x = Math.min(...X); x < Math.max(...X); x += 0.5) {
+        const k = Math.floor((-z - y0) * 2) * breed + Math.floor((x - x0) * 2),
+          wei = G[k] === WEI && (H !== erf || naar(x, z)[0] < -20);
+        if (beton(x, z) && (GROEN.includes(G[k]) || wei)) G[k] = VERHARD;
+      }
+  }
 }
 
 const vert =
