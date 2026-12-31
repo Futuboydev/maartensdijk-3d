@@ -1,4 +1,5 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
+import { beurswaarde, handel, leesBeurs, tikNu, verreken } from './beurs.js';
 import { lees as leesBezorger, perPakje } from './bezorger.js';
 import { geldig, keuzes, VERBOUW } from './pand.js';
 
@@ -88,6 +89,7 @@ export class Progressie {
       garderobe: Array.isArray(oud?.garderobe)
         ? [...new Set(oud.garderobe.filter((k) => typeof k === 'string' && /^[a-z]{2,8}\d{1,2}$/.test(k)))]
         : null,
+      beurs: leesBeurs(oud?.beurs),
     };
     for (const id of this.staat.vastgoed) {
       const wat = geldig(id, oud?.verbouwd?.[id]);
@@ -174,14 +176,15 @@ export class Progressie {
     return Math.floor((prijs + werk) * WAARDE);
   }
   /**
-   * Alles bij elkaar: je geld, en wat je panden en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een voertuig
-   * voor hetzelfde deel van de prijs. Schulden bestaan in het spel niet.
+   * Alles bij elkaar: je geld, en wat je panden, aandelen en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een
+   * voertuig voor hetzelfde deel van de prijs. Schulden bestaan in het spel niet.
    */
   get vermogen() {
     return (
       this.geld +
       this.staat.voertuigen.reduce((s, k) => s + Math.floor(VOERTUIGEN[k].prijs * WAARDE), 0) +
-      this.staat.vastgoed.reduce((s, id) => s + this.verkoopprijs(id), 0)
+      this.staat.vastgoed.reduce((s, id) => s + this.verkoopprijs(id), 0) +
+      (this.sandbox ? 0 : beurswaarde(this.staat.beurs))
     );
   }
   /** Wat er in de collectezak zou gaan. Bezit wordt nooit verkocht: is er te weinig geld, dan is het wat je hebt, zonder schuld. */
@@ -242,6 +245,27 @@ export class Progressie {
     this.staat.laatsteHuur = huurdag(datum);
     this.bewaarNu();
     return bedrag;
+  }
+  /** het dividend sinds de vorige keer; geeft hoeveel euro erbij kwam */
+  dividend(tik = tikNu()) {
+    const { beurs } = this.staat,
+      was = beurs.tot,
+      euro = verreken(beurs, tik),
+      bij = this.sandbox || !Number.isSafeInteger(this.geld + euro) ? 0 : euro;
+    this.staat.geld += bij;
+    // Zonder aandelen valt er niets te bewaren.
+    if (beurs.tot !== was && Object.keys(beurs.bezit).length) this.bewaarNu();
+    return bij;
+  }
+  /** Aandelen kopen, of verkopen met n onder nul; geeft wat er bij je geld komt, of niets als het niet kan. */
+  handel(id, n, tik = tikNu()) {
+    // eerst het dividend over wat je had, zodat kopen vlak erna niets extra's oplevert
+    this.dividend(tik);
+    const euro = handel(this.staat.beurs, id, n, this.sandbox ? Infinity : this.geld, tik);
+    if (euro === null) return null;
+    if (!this.sandbox) this.staat.geld += euro;
+    this.bewaarNu();
+    return this.sandbox ? 0 : euro;
   }
   // De teller van de balen begint elk bezoek opnieuw. Alleen wat erbij komt telt mee.
   // Ook een halve eerste lading blijft bewaard als je het spel tussendoor sluit.
