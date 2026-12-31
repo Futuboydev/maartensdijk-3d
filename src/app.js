@@ -53,6 +53,7 @@ import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
+import { Bakkerbezoek } from './bakkerbezoek.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Machinistbezoek } from './machinistbezoek.js';
@@ -1180,6 +1181,9 @@ function huizenAan() {
       R.R.begin(v);
     },
   });
+  erbij(Bakkerbezoek, $('#k_bakker'), {
+    loon: (stuks, vlug, ster) => (sandbox ? 0 : PR?.brood(stuks, vlug, ster)),
+  });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));
@@ -1202,6 +1206,7 @@ function uitVoertuig() {
   return true;
 }
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
+  bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
   reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
 function huisUit() {
@@ -3080,6 +3085,7 @@ async function robotsAan() {
       LK: () => LK,
       BL: () => BL,
       wagenbouw,
+      bakker,
     });
     MI = new Missies({
       kas: PR,
@@ -3090,6 +3096,7 @@ async function robotsAan() {
         if (staat !== 'lopen' || W || KB.binnen) return null;
         const h = huis();
         if (h instanceof Wagenbouwbezoek) return id === 'wagen' ? h.stap() : null;
+        if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },
@@ -3352,6 +3359,9 @@ async function robotsAan() {
       },
       get WB() {
         return wagenbouw();
+      },
+      get BA() {
+        return bakker();
       },
       get BL() {
         return BL;
