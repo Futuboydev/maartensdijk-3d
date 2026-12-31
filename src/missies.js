@@ -1,6 +1,6 @@
 // Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
-import { BAAL, EERSTE, MISSIES, RACE, STER } from './progressie.js';
+import { BAAL, BRAND, EERSTE, MISSIES, RACE, STER, WAGEN } from './progressie.js';
 import { bedrag } from './saldobalk.js';
 import { LOON } from './slagerij.js';
 import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
@@ -21,6 +21,10 @@ const teken = {
   voeren:
     '<path d="M7 8c-2 0-4-1-4-3 2 0 3 .5 4 1.500M17 8c2 0 4-1 4-3-2 0-3 .5-4 1.500M7 7h10l-1 7c0 3-1 6-4 6s-4-3-4-6zM10 11h.01M14 11h.01M10.500 17h.01M13.500 17h.01"/>',
   akker: '<path d="M3 6l15 3M7 7c0 5-1 8-4 10M12 8c0 5-1 8-4 10M17 9c0 5-1 8-4 10M2 21h20"/>',
+  brand:
+    '<path d="M12 2.500c.6 3.600 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.300 1-3.700 2.300-5 .2 1.700 1 2.500 1.900 2.700C10 8.500 10.500 5 12 2.500zM12 19.500a2.300 2.300 0 0 0 2.300-2.300c0-1.500-1.300-2.200-2.300-3.700-1 1.500-2.300 2.200-2.300 3.700a2.300 2.300 0 0 0 2.300 2.300z"/>',
+  wagen:
+    '<path d="M14.500 6.500a4 4 0 0 1 5-5L17 4l.5 2.500L20 7l2.500-2.500a4 4 0 0 1-5 5L9 18a2.100 2.100 0 0 1-3-3zM2 21h20"/>',
   werk: '<path d="M4 15c3 3 9 3 12-1s4-6 4-9M4 15c-1-1-1-3 1-3 6 0 8-3 9-6 1-2 4-3 6-1"/>',
   vracht:
     '<circle cx="7" cy="18" r="2.200"/><circle cx="17.500" cy="18" r="2.200"/><path d="M4.800 18H2V5h12.500v13H9.200M14.500 9H18l3.500 4v5h-1.800"/>',
@@ -53,6 +57,24 @@ const LIJST = [
     naam: () => t('Een vracht bezorgen'),
     loon: () => '€55 – €200',
     uitleg: () => t('Leen de vrachtwagen bij 1906 en breng de lading naar het dorp.'),
+  },
+  {
+    id: 'wagen',
+    groep: 0,
+    naam: () => t('Bouw een vrachtwagen'),
+    loon: () => `${bedrag(WAGEN.wassen)} – ${bedrag(WAGEN.ombouw * 3)}`,
+    uitleg: () =>
+      t(
+        'Was in de wagenbouw in Groenekan een wagen, zet er met de kraan een andere bak op en spuit hem in de goede kleur.',
+      ),
+  },
+  {
+    id: 'brand',
+    groep: 0,
+    naam: () => t('Blus een brand in het dorp'),
+    loon: () => t('{0} per ster', bedrag(BRAND)),
+    uitleg: () =>
+      t('Rijd met sirene en zwaailicht naar de brand en blus hem met de slang. Hoe sneller, hoe meer sterren.'),
   },
   {
     id: 'loonwerk',
