@@ -12,6 +12,8 @@ const teken = {
   kipper: '<path d="M4 16L17 4l3 3.500-9 9zM3 20h18"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>',
   giertank:
     '<circle cx="7" cy="17" r="3"/><path d="M4 13V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H9M19 11h3M15 14v4m-3 0h6m-6 0v3m6-3v3"/>',
+  opraapwagen:
+    '<path d="M3 5v9h13V5M3 9h13M16 14l5-1M19.500 11V4M17 6.500 19.500 4 22 6.500"/><circle cx="7" cy="17.500" r="2.200"/><circle cx="12.500" cy="17.500" r="2.200"/>',
   gelekipper:
     '<path d="M12 21V8M12 8c0-3 1-5 3-6 1 3 0 5-3 6zM12 13c-3 0-5-1-6-4 3 0 5 1 6 4zM12 17c3 0 5-1 6-4-3 0-5 1-6 4z"/>',
   maaier: '<path d="M3 20h18M5 20c0-5 0-8-2-11M9 20c0-6 1-10 0-14M14 20c0-6-1-9 1-13M19 20c0-4 0-7 2-10"/>',
@@ -124,6 +126,12 @@ const LIJST = [
     groep: 1,
     naam: () => t('Kiep een vracht gras'),
     uitleg: () => t('Breng een volle kipper naar het weiland en kiep hem leeg.'),
+  },
+  {
+    id: 'opraapwagen',
+    groep: 1,
+    naam: () => t('Breng een wagen gras naar de kuilplaat'),
+    uitleg: () => t('Raap met de opraapwagen de rijen op en los ze bij het erf, tussen de betonnen wanden.'),
   },
   {
     id: 'gelekipper',

@@ -11,6 +11,7 @@ import { Race } from '../src/race.js';
 // ---- rekenwerk ----
 assert.ok(doppler(-40) > 1.1 && doppler(40) < 0.92 && doppler(0) === 1);
 for (const v of [0, 5, 20, 40, 80]) assert.ok(toerenBij('auto', v) >= 950 && toerenBij('auto', v) < 7000);
+for (const v of [0, 5, 20, 30]) assert.ok(toerenBij('vrachtwagen', v) >= 620 && toerenBij('vrachtwagen', v) < 2500);
 assert.ok(toerenBij('auto', 21) < toerenBij('auto', 18), 'hij schakelt niet');
 {
   const oor = { x: 0, y: 1.6, z: 0 },

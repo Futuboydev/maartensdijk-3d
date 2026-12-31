@@ -29,8 +29,19 @@ const M = dorp();
     gelekipper: 0,
     giertank: 0,
     voorlader: 0,
+    opraapwagen: 0,
   });
-  const nu = { balen: 6, kipper: 0, maaier: 10, hark: 0, pers: 0, gelekipper: 0, giertank: 0, voorlader: 0 };
+  const nu = {
+    balen: 6,
+    kipper: 0,
+    maaier: 10,
+    hark: 0,
+    pers: 0,
+    gelekipper: 0,
+    giertank: 0,
+    voorlader: 0,
+    opraapwagen: 0,
+  };
   assert.equal(E.tel(nu), false);
   assert.equal(E.tel({ ...nu, balen: 8 }), true);
   assert.equal(E.tel({ ...nu, balen: 0 }), false);
@@ -141,7 +152,7 @@ async function proef(vorm) {
   // elke machine erachter, meteen na elkaar, en er een stuk mee rijden
   assert.equal(await p.textContent('#erfvak button:nth-child(7) b'), 'Giertank');
   const soorten = ['balenwagen', ...MACHINES.slice(1)];
-  for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 2, 0]) {
+  for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 2, 0]) {
     await kies(n);
     assert.deepEqual(await achter(), [soorten[n], true], `${vorm}: machine ${n + 1} komt er niet achter`);
     const r = await p.evaluate((n) => {

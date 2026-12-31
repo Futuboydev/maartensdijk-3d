@@ -211,13 +211,13 @@ export class Coupe {
     this.deuren = DEUR.flatMap((d) => [-1, 1].flatMap((kant) => [-1, 1].map((s) => ({ o: mesh(blad), d, kant, s }))));
     M.voertuigen.add(this.g);
   }
-  /** k = de bak uit trein.js, nr = nummer voor de beweging, open = hoe ver de deuren aan de kant van het perron open zijn */
-  zet(k, nr, open) {
+  /** k = de bak uit trein.js, nr = nummer voor de beweging, open = hoe ver de deuren aan de kant van het perron open zijn, perron = 1 rechts, -1 links */
+  zet(k, nr, open, perron = 1) {
     this.U.uNr.value = nr;
     this.U.uDraai.value.set(Math.cos(k.r), Math.sin(k.r));
     this.g.position.set(k.x, 0, k.z);
     this.g.rotation.y = k.r;
     for (const { o, d, kant, s } of this.deuren)
-      o.position.set(d + s * (OPENING / 2 + (kant > 0 ? open * 0.62 : 0)), 0, kant * (WAND + 0.045));
+      o.position.set(d + s * (OPENING / 2 + (kant === perron ? open * 0.62 : 0)), 0, kant * (WAND + 0.045));
   }
 }
