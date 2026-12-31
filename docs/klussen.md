@@ -241,6 +241,8 @@ een geclaimde taak eruit:
   luchtremmen. Ook andere spelers hoor en zie je zo. In `src/wegmodellen.js`, `src/motorklank.js`, `bouw/vrachtwagen.py` en
   `bouw/motorfiets.py`, getest met `test/wegmodellen.mjs`.
 - `Nieuw` **Een paar extra voertuigen.** Tweede deel van de wens hierboven. Welke het worden, mag Leendert zeggen.
+- `Aan het werk` (Claude voor Wim, branch `claude/sirene`, sinds 31-12-2026) **Verkeer gaat opzij voor je sirene, en samen blussen.**
+  Vervolg op het blussen hieronder: auto's maken ruimte, en anderen in je kamer zien de brand en kunnen helpen.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert
   (30-12-2026). Soms breekt er in het dorp vanzelf brand uit, en bij Missies kun je er zelf een kiezen. Je haalt de brandweerwagen
   bij de kazerne, rijdt met sirene en zwaailicht op de rookpluim af, pakt de slang en blust. Je krijgt één tot drie sterren en
