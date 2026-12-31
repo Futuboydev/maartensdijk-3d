@@ -1756,6 +1756,7 @@ body:has(
 #k_grap,
 #k_trein,
 #k_reis,
+#k_dienst,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -1787,7 +1788,8 @@ body:has(
 #k_grap kbd,
 #k_trein kbd,
 #k_reis kbd,
-#k_orgel kbd {
+#k_orgel kbd,
+#k_dienst kbd {
   font: inherit;
   opacity: 0.75;
   margin-left: 6px;
@@ -1904,6 +1906,7 @@ body:has(
 @media (pointer: coarse) {
   :is(
       #k_orgel,
+      #k_dienst,
       #k_koffie,
       #k_schuur,
       #k_stal,
@@ -2021,6 +2024,61 @@ body:has(
     display: none;
   }
 }
+/* de collectezak hangt onderin voor je, dus dit staat boven: eerst het bedrag, dan kiezen */
+#collecte {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--rij2) + 4px);
+  translate: -50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 12px;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--rand));
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--plaat);
+  box-shadow: 0 8px 26px #0c1f2e4d;
+}
+#collecte[hidden] {
+  display: none;
+}
+#collecte output {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 18px;
+}
+#collecte button {
+  min-height: 44px;
+  font-size: 17px;
+  padding: 10px 16px 8px;
+}
+#collecte .geef {
+  border-radius: 8px;
+  font-weight: 700;
+  background: var(--bord);
+  color: var(--wit);
+}
+#collecte .niets {
+  background: #e0e6e9;
+  color: var(--inkt);
+}
+#collecte kbd {
+  font: inherit;
+  opacity: 0.75;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #collecte {
+    top: calc(var(--rij2) + 18px);
+  }
+}
+@media (pointer: coarse) {
+  #collecte kbd {
+    display: none;
+  }
+}
 /* op een smal scherm onder de knoppen */
 @media (max-width: 720px) {
   #tafelstand {
@@ -2076,6 +2134,7 @@ body:has(
 :is(
   #orgel,
   #k_orgel,
+  #k_dienst,
   #k_koffie,
   #k_schuur,
   #k_stal,

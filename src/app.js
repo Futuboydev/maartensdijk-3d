@@ -57,6 +57,9 @@ import { Bezorgklus } from './bezorgklus.js';
 import { Taxiklus } from './taxiklus.js';
 import { Rondklus } from './rondklus.js';
 import { Verteller } from './verteller.js';
+import { Kerkdienst } from './kerkdienst.js';
+import { Kerkgangers } from './kerkgangers.js';
+import { laadModel } from './voertuig.js';
 import { Bosklus } from './bosklus.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
@@ -128,6 +131,7 @@ let M,
   BL, // branden blussen met de brandweerwagen
   ZK, // bosbranden blussen met de waterzak onder de Chinook
   BZ, // pakjes bezorgen, te voet
+  KD, // de kerkdienst op zondag
   TX, // taxiritten met je eigen auto
   RV, // betaalde rondvluchten met je eigen helikopter
   LK, // loonwerk: klussen van andere boeren
@@ -1111,6 +1115,7 @@ function kerkUit() {
   huisUit();
   if (!KB.binnen) return;
   orgelStop();
+  KD?.uit();
   KB.binnen = false;
   M.zaal = S.zaal = null;
   M.belVers = true;
@@ -1133,7 +1138,7 @@ function kerkBij(dt) {
     kerkUit();
     kerkDeur(false);
   }
-  $('#k_orgel').hidden = !KB.bijOrgel(S.x, S.z);
+  $('#k_orgel').hidden = !!KD?.zit || !KB.bijOrgel(S.x, S.z);
   if (!kerkGezien && KB.dichtbij(S.x, S.z)) {
     kerkGezien = true;
     melding(t('Loop door de groene deur de kerk in.'), 4200);
@@ -1160,6 +1165,10 @@ function orgelStop() {
   doek.focus();
 }
 $('#k_orgel').onclick = orgelBegin;
+$('#k_dienst').onclick = () => {
+  KD?.doe();
+  doek.focus();
+};
 // ---- op de koffie en de schuur in ----
 let ZICHTPLEK = null;
 /** wat je vanaf de kerktoren kunt aanwijzen */
@@ -1750,7 +1759,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyE' && !$('dialog[open]') && GA?.doe()) return;
   if (!RC.aan && (ZK?.toets(e.code) || BK?.toets(e.code))) return;
   if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
-  if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
+  if (!$('dialog[open]') && KD?.toets(e.code)) return;
+  if (e.code === 'KeyE' && (KD?.doe() || orgelBegin() || HZ.some((h) => h.doe()))) return;
   if (TS?.toets(e.code)) return;
   if (RG.aan) {
     if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
@@ -2214,7 +2224,7 @@ const PAD = new Pad({
     const e = document.activeElement;
     if ($('dialog[open]') || OS?.open || staat === 'film') e?.click?.();
     else if (staat === 'lopen' && !$('#vracht').hidden) dorp?.loket();
-    else if (KB.binnen && orgelBegin()) return;
+    else if (KB.binnen && (KD?.doe() || orgelBegin())) return;
     else if (staat === 'lopen' && HZ.some((h) => h.doe())) return;
     else if (staat === 'begin') (e?.tagName === 'BUTTON' ? e : $('#loop')).click();
     else if (F?.aan) maakFoto();
@@ -2282,6 +2292,8 @@ for (const r of document.querySelectorAll('[name=jaar]')) {
   };
 }
 let tijdstip, weer; // daglicht en neerslag
+const dagBij = () => KD && ($('#dagnaam').textContent = t(KD.week.naam));
+bijTaal(dagBij);
 for (const r of document.querySelectorAll('[name=weer]')) {
   r.checked = r.value === bewaar.lees('weer', 'droog');
   r.onchange = () => {
@@ -2576,6 +2588,7 @@ function lus(nu) {
   ZK?.tik(dt);
   BZ?.tik(dt);
   TX?.tik(dt);
+  KD?.tik(dt);
   RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   keerOm();
@@ -2596,6 +2609,9 @@ function lus(nu) {
     kerkBij(dt);
     const q = KB.opBank();
     M.teken(q.x, q.y, q.z, q.kijk, q.hoogte, dt);
+  } else if (KD?.zit) {
+    const q = KD.opStoel();
+    M.teken(q.x, q.y, q.z, S.kijk, S.hoogte, dt);
   } else if (huis()?.zit) {
     const q = huis().K.opStoel();
     M.teken(q.x, q.y, q.z, S.kijk, S.hoogte, dt);
@@ -3157,6 +3173,7 @@ async function robotsAan() {
         return geld;
       },
     });
+    const gids = new Verteller($('#verteller'), { bewaar, geluid: () => G.aan, zacht: (aan) => G.zacht(aan) });
     RV = new Rondklus(M, S, G, {
       melding,
       gevolgd: () => MI?.volgt === 'rondvlucht' && staat === 'lopen',
@@ -3169,7 +3186,25 @@ async function robotsAan() {
         winkel?.ververs();
         return geld;
       },
-      verteller: new Verteller($('#verteller'), { bewaar, geluid: () => G.aan, zacht: (aan) => G.zacht(aan) }),
+      verteller: gids,
+    });
+    KD = new Kerkdienst({
+      bewaar,
+      kas: PR,
+      gids,
+      G,
+      S,
+      melding,
+      klok: () => tijdstip.klok,
+      dag: dagBij,
+      stil: () => $('#melding').classList.remove('aan'),
+      binnen: () => KB.binnen,
+      rustig: () => staat === 'lopen' && !OS.open,
+      mensen: async () => new Kerkgangers(M, kerkBeeld, await laadModel(M.L, 'speler'), tik ? 46 : 74),
+      missies: () => MI,
+      ververs: () => winkel?.ververs(),
+      balk: $('#collecte'),
+      knop: $('#k_dienst'),
     });
     const werk = new Missiewerk({
       M,
@@ -3201,6 +3236,7 @@ async function robotsAan() {
       BZ: () => BZ,
       TX: () => TX,
       RV: () => RV,
+      KD: () => KD,
       wagenbouw,
       bakker,
     });
@@ -3403,6 +3439,9 @@ async function robotsAan() {
     );
     window.__md = {
       dorp,
+      get KD() {
+        return KD;
+      },
       get CO() {
         return CO;
       },

@@ -38,11 +38,11 @@ export class Verteller {
     u.volume = 0;
     spraak().speak(u);
   }
-  /** begin een verhaal: { naam, tekst, bron } */
+  /** begin een verhaal: { naam, tekst, bron }; duur = eventueel zelf hoeveel seconden het duurt */
   vertel(halte) {
     this.stil();
     this.halte = halte;
-    this.over = duur(t(halte.tekst));
+    this.over = halte.duur ?? duur(t(halte.tekst));
     this.toon();
     if (this.stemAan) this.zeg(halte);
   }
@@ -95,10 +95,11 @@ export class Verteller {
     if (!h) return;
     e.naam.textContent = t(h.naam);
     e.tekst.textContent = t(h.tekst);
-    e.tekst.hidden = e.bron.hidden = !lees;
+    e.tekst.hidden = !lees;
+    e.bron.hidden = !lees || !h.bron;
     e.bron.replaceChildren(
       t('Bron') + ': ',
-      ...h.bron.flatMap(([naam, href], i) => {
+      ...(h.bron || []).flatMap(([naam, href], i) => {
         const a = Object.assign(document.createElement('a'), {
           href,
           target: '_blank',

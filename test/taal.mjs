@@ -85,6 +85,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('const PLEKKEN = [', '\n];');
     lijst('STAND_NAAM = {', '}');
   }
+  if (f === 'zondag.js') lijst('export const DAGEN = [', '];');
   if (f === 'rondleiding.js') lijst('export const HALTES = [', '\n];');
 }
 // namen en afkortingen die in elke taal hetzelfde zijn
