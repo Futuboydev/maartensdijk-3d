@@ -32,6 +32,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
   BRAND = 80, // per ster voor een brand die je blust
   BOSBRAND = 150, // en voor een bosbrand
+  DRONES = 200, // en voor drones neerhalen met de F-35
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
   BOODSCHAP = { stuk: 7, vlug: 18 }, // per ding van je lijstje, en extra als je vlug bent
@@ -128,6 +129,15 @@ export class Progressie {
     if (!Number.isSafeInteger(bedrag) || bedrag <= 0 || !Number.isSafeInteger(this.geld + bedrag)) return;
     this.staat.geld += bedrag;
     this.bewaarNu();
+  }
+  /** Een boete: nooit meer dan je hebt, je komt niet in de schuld. Geeft wat er betaald is. */
+  boete(bedrag) {
+    if (this.sandbox || !Number.isSafeInteger(bedrag) || bedrag <= 0) return 0;
+    const n = Math.min(bedrag, this.geld);
+    if (!n) return 0;
+    this.staat.geld -= n;
+    this.bewaarNu();
+    return n;
   }
   koop(soort) {
     if (typeof soort !== 'string' || !Object.hasOwn(VOERTUIGEN, soort)) return false;
@@ -338,6 +348,10 @@ export class Progressie {
   /** een bosbrand geblust met de Chinook */
   bosbrand(sterren) {
     return this.beloon(sterren * BOSBRAND, 'bosbrand');
+  }
+  /** drones neergehaald met de F-35 */
+  drones(sterren) {
+    return this.beloon(sterren * DRONES, 'drones');
   }
   /** een wagen klaar in de wagenbouw */
   wagen(sterren, soort) {

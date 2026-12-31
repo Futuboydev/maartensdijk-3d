@@ -21,7 +21,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 export class Missiewerk {
   /**
    * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), bezit(soort) = heb je dat voertuig, anders de shop, rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
-   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, ZK() = bosbranden, BZ() = pakjes bezorgen, TX() = taxiritten, RV() = rondvluchten, KD() = de kerkdienst, wagenbouw(), bakker(), supermarkt() }, tik = bediening met je duim
+   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, ZK() = bosbranden, DK() = drones, BZ() = pakjes bezorgen, TX() = taxiritten, RV() = rondvluchten, KD() = de kerkdienst, wagenbouw(), bakker(), supermarkt() }, tik = bediening met je duim
    */
   constructor(app) {
     this.app = app;
@@ -42,6 +42,7 @@ export class Missiewerk {
     if (id === 'huur') return app.munda();
     if (id === 'brand') return app.BL()?.begin();
     if (id === 'bosbrand') return app.ZK()?.begin();
+    if (id === 'drones') return app.DK()?.begin();
     if (id === 'bezorger') return app.BZ()?.begin();
     if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
@@ -142,6 +143,8 @@ export class Missiewerk {
         return this.app.BZ()?.stap();
       case 'bosbrand':
         return this.app.ZK()?.stap();
+      case 'drones':
+        return this.app.DK()?.stap();
       case 'kerk':
         return this.app.KD()?.stap();
       case 'wagen':

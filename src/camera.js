@@ -103,7 +103,8 @@ export class Regie {
         y = p.y + dy * t,
         z = p.z + dz * t,
         h = heli ? M.hoogte(x, z) : M.dakhoogte(x, z, y);
-      if (y < h + 0.25 || y < 0.35) return Math.max(heli || 1.6, t - 0.7);
+      // onder nul kan alleen in een tunnel
+      if (y < h + 0.25 || (y < 0.35 && !(h < 0))) return Math.max(heli || 1.6, t - 0.7);
     }
     return ver;
   }

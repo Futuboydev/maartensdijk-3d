@@ -1,14 +1,18 @@
 // De spoorlijn van Utrecht naar Den Dolder, met station Bilthoven. Hij doet hetzelfde als het spoor langs de A27 uit trein.js, met
 // een eigen station, eigen palen en andere overwegen. De ligging komt van ProRail, zie bouw/spoorlijn.py.
-// In het echt gaan de Soestdijkseweg en de Leyenseweg onder het spoor door. Het land in het spel is vlak: daar staan nu slagbomen.
+// De Soestdijkseweg, de Leyenseweg en de fietsers bij het station gaan onder het spoor door, zie tunnels.js.
 import { Eilandperron } from './eilandperron.js';
 import { Spoorpalen } from './spoorpalen.js';
 import { Trein } from './trein.js';
 
 const WEGEN = [
     [-1371, 4300], // Groenekanseweg
+  ],
+  // hier gaat een weg eronderdoor, zie tunnels.js: daar staat geen paal
+  ONDERDOOR = [
     [552, 3475], // Leyenseweg
-    [1242, 3180], // Soestdijkseweg Noord
+    [1242, 3170], // Soestdijkseweg Noord
+    [1416, 3097], // de fietstunnel bij het station
   ],
   // van west naar oost, om te weten of je in de buurt bent
   LIJN = [
@@ -38,7 +42,7 @@ export class Spoorlijn extends Trein {
     return new Eilandperron(this.M, this.lijn);
   }
   maakLeiding() {
-    return new Spoorpalen(this.M, this.lijn, this.los, WEGEN, this.perron.s0);
+    return new Spoorpalen(this.M, this.lijn, this.los, [...WEGEN, ...ONDERDOOR], this.perron.s0);
   }
   /** dan is het perron er nog niet */
   eerste() {

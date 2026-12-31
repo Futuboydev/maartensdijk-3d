@@ -353,7 +353,10 @@ class Vak:
 
         for x, y in self.punten():
             i, j = int(x - self.west), int(self.noord - y)
-            if not (0 <= i < B and 0 <= j < B) or self.huis2[j * 2, i * 2] or self.water2[j * 2, i * 2]:
+            if not (0 <= i < B and 0 <= j < B) or self.huis2[j * 2, i * 2]:
+                continue
+            # een vakje van het spel is vier van deze hokjes: in geen daarvan water, anders staat de stam in de sloot
+            if self.water2[j * 2 : j * 2 + 2, i * 2 : i * 2 + 2].any():
                 continue
             # hoe groot de kroon is laat de foto zien; een jonge boom zie je daar niet
             t = dt[max(0, j - 2) : j + 3, max(0, i - 2) : i + 3].max()

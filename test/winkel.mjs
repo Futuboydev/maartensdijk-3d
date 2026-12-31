@@ -69,7 +69,7 @@ try {
     assert.equal((await lees()).geld, 40);
     if (mobiel) {
       await p.setViewportSize({ width: 667, height: 375 });
-      await klik('#k_fiets');
+      await klik('#k_shop');
     } else await p.keyboard.press('f');
     const fiets = '[data-voertuig="fiets"]';
     assert.ok(await p.isVisible('#shop'));

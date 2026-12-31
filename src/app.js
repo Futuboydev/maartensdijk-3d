@@ -58,10 +58,13 @@ import { Bezorgklus } from './bezorgklus.js';
 import { Taxiklus } from './taxiklus.js';
 import { Rondklus } from './rondklus.js';
 import { Verteller } from './verteller.js';
+import { Makers } from './makers.js';
 import { Kerkdienst } from './kerkdienst.js';
 import { Kerkgangers } from './kerkgangers.js';
 import { laadModel } from './voertuig.js';
 import { Bosklus } from './bosklus.js';
+import { Droneklus } from './droneklus.js';
+import { Verdwaald } from './verdwaald.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
@@ -134,6 +137,7 @@ let M,
   VK, // koeien voeren met de mengwagen
   AK, // ploegen, eggen en zaaien
   BL, // branden blussen met de brandweerwagen
+  DK, // drones onderscheppen met de F-35
   ZK, // bosbranden blussen met de waterzak onder de Chinook
   BZ, // pakjes bezorgen, te voet
   KD, // de kerkdienst op zondag
@@ -426,6 +430,7 @@ HULP.f35 = tik
       ['Pijlen', 'omhoog en omlaag'],
       ['Links slepen', 'gas, rem en sturen'],
       ['Helemaal naar voren', 'naverbrander'],
+      ['Vizier', 'schieten op drones'],
       ['Ster', 'flares'],
       ['Berg', 'laag over de daken scheren'],
       ...HULP.heli.slice(2),
@@ -438,6 +443,7 @@ HULP.f35 = tik
       ['A D', 'draaien'],
       ['L', 'laag over de daken scheren'],
       ['T', 'flares'],
+      ['B', 'drones onderscheppen, schieten'],
       ['C', 'andere camera'],
       ['I', 'ringenspel'],
       ['J', 'landen en uitstappen'],
@@ -447,6 +453,7 @@ HULP.f35Pad = [
   ['Linker stick', 'gas, rem en sturen'],
   ['Helemaal naar voren', 'naverbrander'],
   ['X', 'flares'],
+  ['RB', 'drones onderscheppen, schieten'],
   ['B', 'laag over de daken scheren'],
   ['Y', 'andere camera'],
   ['Kruisje rechts', 'ringenspel'],
@@ -901,7 +908,8 @@ function helmBij(dt) {
   $('#helm').hidden = !aan;
   if (!aan) return;
   helm ||= new Helm($('#helm'), M);
-  helm.teken(v, ['cockpit', 'neus'].includes(R.R.stand.f35), RG.doel);
+  helm.teken(v, ['cockpit', 'neus'].includes(R.R.stand.f35), RG.doel || DK?.doel);
+  DK?.helm(helm);
   $('#d_laag').setAttribute('aria-pressed', v.laag);
   alarmT = v.gevaar ? alarmT - dt : 0;
   if (v.gevaar && alarmT <= 0) {
@@ -1252,6 +1260,7 @@ function huizenAan() {
     stapIn: () => stapIn('auto', 'brandwagen'),
     bord: () => TS?.toon(),
     loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
+    terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
   }));
   HZ.push(blus);
   ZK = new Bosklus(M, S, G, {
@@ -1269,6 +1278,30 @@ function huizenAan() {
       M.belVers = true;
     },
     loon: (sterren) => (sandbox ? 0 : PR?.bosbrand(sterren)),
+    terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
+  });
+  DK = new Droneklus(M, S, G, {
+    ...op(null),
+    R,
+    tik,
+    pad: () => pad,
+    bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || !!W || staat !== 'lopen',
+    // een foto maken stopt de missie niet, iets anders gaan doen wel
+    anders: () => RC?.aan || RG?.aan || RL?.aan || !!W,
+    eigen: () => !PR || PR.mag('f35'),
+    mag: () => bezit('f35'),
+    stapIn: () => stapIn('f35'),
+    klaargezet() {
+      waas();
+      M.belVers = true;
+    },
+    loon: (sterren) => (sandbox ? 0 : PR?.drones(sterren)),
+    verdwaald: new Verdwaald({
+      dorp: () => BL,
+      bos: () => ZK,
+      chinook: () => !PR || PR.mag('chinook'),
+      boete: (euro) => (sandbox ? 0 : (PR?.boete(euro) ?? 0)),
+    }),
   });
   $('#k_blus').onclick = () => {
     blus.doe();
@@ -1646,6 +1679,7 @@ const K = new GroteKaart({
   stippen: () => [
     ...(BK?.stippen() || []),
     ...(ZK?.stippen() || []),
+    ...(DK?.stippen() || []),
     ...(BZ?.stippen() || []),
     ...(TX?.stippen() || []),
     ...(RV?.stippen() || []),
@@ -1669,6 +1703,7 @@ document.querySelectorAll('dialog').forEach((d) =>
 );
 // De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
 $('#plekken').onmousedown = (e) => e.preventDefault();
+const MB = new Makers(openVenster);
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
 const menu = spelmenu({ bewaar, rustig, openVenster, ververs: () => winkel?.ververs() });
 $('#k_fiets').onclick = () => fiets(!S.fiets);
@@ -1784,7 +1819,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyE' && !$('#vracht').hidden) return dorp.loket();
   if (e.code === 'KeyE' && !$('dialog[open]') && GA?.doe()) return;
-  if (!RC.aan && (ZK?.toets(e.code) || BK?.toets(e.code))) return;
+  if (!RC.aan && (ZK?.toets(e.code) || DK?.toets(e.code) || BK?.toets(e.code))) return;
   if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (!$('dialog[open]') && KD?.toets(e.code)) return;
   if (e.code === 'KeyE' && (KD?.doe() || orgelBegin() || HZ.some((h) => h.doe()))) return;
@@ -1826,9 +1861,11 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   if (e.code === 'KeyT') toeter(false);
+  DK?.toetsUit(e.code);
   OS?.toetsUit(e.code);
 });
 addEventListener('blur', () => {
+  DK?.trekker(false);
   toeter(false);
   OS?.losAlles();
 });
@@ -2288,13 +2325,14 @@ const PAD = new Pad({
     !RC.aan &&
     (R.v?.soort === 'f35' ? ringspel() : R.v?.soort === 'auto' ? racen() : BK?.wagen() || fiets(!S.fiets)),
   rb: (in_) =>
+    (in_ || DK?.trekker(false)) &&
     in_ &&
     staat === 'lopen' &&
     !W &&
     !RG.aan &&
     !RC.aan &&
     !$('dialog[open]') &&
-    (ZK?.toets('KeyB') || BK?.toets('KeyE') || TS?.toets('KeyE')),
+    (ZK?.toets('KeyB') || DK?.toets('KeyB') || BK?.toets('KeyE') || TS?.toets('KeyE')),
   lb: (in_) =>
     in_ &&
     staat === 'lopen' &&
@@ -2413,6 +2451,7 @@ function mini() {
   };
   BK?.mini(mk, plekje, 336);
   ZK?.mini(mk, plekje);
+  DK?.mini(mk, plekje);
   BZ?.mini(mk, plekje);
   TX?.mini(mk, plekje);
   RV?.mini(mk, plekje);
@@ -2613,6 +2652,7 @@ function lus(nu) {
   GA?.tik(R.v);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ZK?.tik(dt);
+  DK?.tik(dt);
   BZ?.tik(dt);
   TX?.tik(dt);
   KD?.tik(dt);
@@ -3264,6 +3304,7 @@ async function robotsAan() {
       LK: () => LK,
       BL: () => BL,
       ZK: () => ZK,
+      DK: () => DK,
       BZ: () => BZ,
       TX: () => TX,
       RV: () => RV,
@@ -3472,6 +3513,7 @@ async function robotsAan() {
     );
     window.__md = {
       dorp,
+      MB,
       get KD() {
         return KD;
       },
@@ -3581,6 +3623,9 @@ async function robotsAan() {
       },
       get BZ() {
         return BZ;
+      },
+      get DK() {
+        return DK;
       },
       get ZK() {
         return ZK;

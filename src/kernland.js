@@ -97,7 +97,10 @@ export class Kernland {
     const { west, noord, maat } = this.grond,
       x = west + i * maat,
       z = j * maat - noord;
-    return buitenom([x, z, x + maat, z + maat], OUD).flatMap((v) => buitenom(v, NOORD));
+    const { kuil } = this.M.O; // daar ligt de grond om de tunnels van Bilthoven, zie omgeving.js
+    return buitenom([x, z, x + maat, z + maat], OUD)
+      .flatMap((v) => buitenom(v, NOORD))
+      .flatMap((v) => (kuil ? buitenom(v, kuil) : [v]));
   }
   /** waar de grove foto ligt: overal waar geen vak geladen is */
   grof() {
@@ -105,6 +108,16 @@ export class Kernland {
     return Array.from({ length: breed * hoog }, (_, n) =>
       rooster[n]?.lap ? [] : this.platen(n % breed, Math.floor(n / breed)),
     ).flat();
+  }
+  /** er is een stuk grond uitgehaald: maak de vlakken die er al liggen opnieuw */
+  opnieuwPlaten() {
+    if (!this.ver) return;
+    for (const q of this.grond.vakken)
+      if (q.lap) {
+        q.lap.geometry.dispose();
+        q.lap.geometry = this.M.O.platen(this.platen(q.i, q.j));
+      }
+    this.verdeel();
   }
   verdeel() {
     this.ver.geometry.dispose();

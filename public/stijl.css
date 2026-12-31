@@ -247,6 +247,96 @@ a.kaal {
   gap: 8px;
   padding-block: 9px;
 }
+#begin:has(#makersknop) #plekstart,
+#anders #makersknop {
+  grid-column: span 2;
+}
+#anders #makersknop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-block: 9px;
+}
+/* wie er meebouwt: op een groot scherm rechtsonder, anders in een venster */
+#makers {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(26px, env(safe-area-inset-bottom));
+  display: none;
+  width: 340px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--plaat);
+  box-shadow: 0 8px 26px #0c1f2e4d;
+  line-height: 1.38;
+}
+#makers h2 {
+  font-size: 21px;
+  margin-bottom: 2px;
+}
+:is(#makers, #makersvenster) :is(p, small) {
+  color: var(--grijs);
+  font-size: 14.5px;
+}
+:is(#makers, #makersvenster) ol {
+  list-style: none;
+  margin: 8px 0 6px;
+  padding: 0;
+}
+:is(#makers, #makersvenster) li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0 5px;
+  border-bottom: 1px solid var(--lijn);
+}
+:is(#makers, #makersvenster) li i {
+  min-width: 18px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--bord);
+}
+:is(#makers, #makersvenster) li a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--inkt);
+}
+:is(#makers, #makersvenster) h3 {
+  margin: 14px 0 7px;
+  font-size: 16px;
+}
+:is(#makers, #makersvenster) code {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: #e0e6e9;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+:is(#makers, #makersvenster) .kopieer {
+  margin-top: 10px;
+  min-height: 44px;
+  padding: 11px 16px 8px;
+  border-radius: 8px;
+  background: var(--bord);
+  color: var(--wit);
+  font-weight: 700;
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  #begin.klaar:not([hidden]) ~ #makers {
+    display: block;
+  }
+  #anders #makersknop {
+    display: none;
+  }
+  #begin:has(#makersknop) #plekstart {
+    grid-column: 1 / -1;
+  }
+}
 #taalknop {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
@@ -2648,6 +2738,7 @@ body:has(
     #gids,
     #verteller,
     #d_flare,
+    #d_vuur,
     #d_laag,
     #d_spring,
     #d_zak,

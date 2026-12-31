@@ -112,6 +112,13 @@
           <button id="plekstart" class="kaal" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg>Kies een plek
           </button>
+          <button id="makersknop" class="kaal" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M14 6l4 4M3 21l3.500-1L18 8.500 15.500 6 4 17.500zM5 4v5M2.500 6.500h5M19 15v5M16.500 17.500h5"
+              /></svg
+            >Meebouwen
+          </button>
         </div>
       </div>
       <div class="laadlijn" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100">
@@ -123,6 +130,7 @@
         ><button id="taalknop" class="kaal" lang="en">English</button>
       </div>
     </main>
+    <aside id="makers" aria-label="Wie bouwt mee?"></aside>
 
     <section id="film" aria-label="Film" hidden>
       <div class="zwart"></div>
@@ -378,6 +386,12 @@
         <button id="d_flare" aria-label="Flares">
           <svg viewBox="0 0 24 24">
             <path d="M12 3v5M9 12l-5 6M15 12l5 6M12 13v7M7 8l-2.500-2.500M17 8l2.500-2.500" />
+          </svg>
+        </button>
+        <button id="d_vuur" aria-label="Schieten" hidden>
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2v6M12 16v6M2 12h6M16 12h6" />
+            <circle cx="12" cy="12" r="7" />
           </svg>
         </button>
         <button id="d_laag" aria-label="Laagvliegen" aria-pressed="false">

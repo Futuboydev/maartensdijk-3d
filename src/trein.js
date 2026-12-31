@@ -9,6 +9,7 @@ import { Schaduwen } from './verkeer.js';
 import { Halte } from './halte.js';
 import { Perron } from './perron.js';
 
+const LAAG = -1.2; // wie dieper is, loopt in een tunnel onder het spoor
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 export const SPOOR = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
   BAK = 25, // lengte van een bak
@@ -359,11 +360,15 @@ export class Trein {
       voor = M.ophoging.bind(M);
     this.leiding = this.maakLeiding(spoor);
     this.g.add(this.leiding.g);
+    // onder het spoor door, zie tunnels.js: daar telt het perron erboven niet mee
+    const onder = (x, z, h) => M.terrein.tunnels?.hoogte(x, z, h);
     M.ophoging = (x, z, h) =>
-      M.dek?.hoogte(x, z, h) ?? this.overwegen.reduce((n, w) => n + w.hoogte(x, z), voor(x, z, h) + P.hoogte(x, z));
+      M.dek?.hoogte(x, z, h) ??
+      onder(x, z, h) ??
+      this.overwegen.reduce((n, w) => n + w.hoogte(x, z), voor(x, z, h) + P.hoogte(x, z));
     // het perron ligt over struiken en bermen heen die op de kaart dicht zijn
     const vast = M.vast.bind(M);
-    M.vast = (x, z, h) => !P.op(x, z, 0, 4) && vast(x, z, h);
+    M.vast = (x, z, h) => (h < LAAG || !P.op(x, z, 0, 4)) && vast(x, z, h);
     this.g.add(P.g);
     // dichtbij en voor je neus: dan mag daar niemand zomaar verschijnen
     this.halte = new Halte(P, TOP, (x, z) => {
@@ -568,6 +573,7 @@ export class Trein {
   }
   /** jij en stil zoals in leven.js; verkeer om te zien of er nog iemand op de overweg staat */
   tik(dt, jij, stil = [], verkeer, buiten) {
+    if (jij?.h < LAAG) jij = null; // onder het spoor door sta je niet in de weg
     if (!this.aan) return;
     this.tijd += dt;
     const W = this.overweg,
@@ -696,8 +702,8 @@ export class Trein {
     return this.aan && !this.ver ? this.terug.map((m, i) => [NR + i, this.nul, m]) : [];
   }
   /** staat hier een trein, een dichte slagboom of de voet van een portaal? */
-  raak(x, z) {
-    if (!this.aan) return null;
+  raak(x, z, h) {
+    if (!this.aan || h < LAAG) return null;
     for (const t of this.stellen)
       for (const k of t.bak) {
         const dx = x - k.x,
