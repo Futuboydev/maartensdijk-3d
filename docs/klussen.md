@@ -38,8 +38,16 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
-- `Nieuw` **Gemeente De Bilt: wat nog ontbreekt.** De spoorlijn van Utrecht over Bilthoven naar Den Dolder ligt er nog niet, je ziet er
-  alleen de luchtfoto. In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
+- `Aan het werk` (Claude voor Wim, branch `claude/opraapwagen`, sinds 31-12-2026) **Een opraapwagen, en een hakselaar in groen en geel.**
+  Een opraapwagen achter de trekker: raap de rijen gras op in het hooiland en los ze op de kuilplaat. De hakselaar krijgt de vorm en
+  kleuren van een moderne groene hakselaar met gele velgen, zonder naam of logo. Bestanden: `bouw/opraapwagen.py`,
+  `bouw/hakselaar.py`, `src/opraapwagen.js`, `src/raapklus.js`, `src/hakselaar.js`, `test/opraapwagen.mjs`, en een paar regels in
+  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `src/samenland.js` en `src/gastwerktuig.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/spoorlijn`, sinds 31-12-2026) **De spoorlijn over Bilthoven.** De twee sporen van
+  Utrecht naar Den Dolder binnen de gemeente, met station Bilthoven, de overweg in de Groenekanseweg en rijdende treinen. De ligging
+  komt van ProRail (service.pdok.nl). Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn*.js`, `public/data/bilt/`, `src/bilt*.js`,
+  `test/spoorlijn.mjs`, en een paar regels in `src/trein.js` en `src/app.js`.
+- `Nieuw` **Gemeente De Bilt: wat nog ontbreekt.** In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
   gelezen. Langs de straten van de nieuwe dorpen staan alleen auto's op parkeervakken. De smalle sloten rond Maartensdijk zelf zijn van
   dichtbij niet meer dan een donkere streep. In het nieuwe land zijn ze een halve meter breder getekend, dan zie je het water. Dat kan in
   `vlakken()` van `bouw/buiten.py` ook.
@@ -110,6 +118,10 @@ een geclaimde taak eruit:
   je wagen met zwaailicht, maar de brand zelf nog niet. Het verkeer gaat nog niet voor je opzij. De wagen is een eigen ontwerp
   zonder wapen, nummer en kenteken. Bestanden: `bouw/brandwagen.py`, `src/blus*.js`, `src/brandwagen.js`, `test/blussen.mjs`, en
   een paar regels in onder meer `src/app.js`, `src/auto.js`, `src/rit.js`, `src/wegmodellen.js` en `src/missies.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De bakkerij aan de Dorpsweg van binnen.** Je loopt de winkel in, maakt deeg, vormt zes
+  broden, bolletjes of croissants, bakt ze goudbruin en verkoopt ze aan klanten. Ook een missie, en een ingang op de kaart. Het
+  interieur is bedacht, zonder naam of logo. Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`,
+  `src/ingangen.js`, `src/missies.js`, `src/missiewerk.js`, `src/progressie.js`, `src/geluid.js` en `src/raadhuisbeeld.js`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het
   bedrijfspand aan de Koningin Wilhelminaweg staat op zijn echte plek, nu met roldeuren, een kantoor en een terrein vol wagens. Je
   loopt door de open deur naar binnen. Op het bureau ligt een opdracht: een wagen wassen, een kaal chassis opbouwen, of een oude
@@ -134,9 +146,10 @@ een geclaimde taak eruit:
   `dev/bouw.mjs`, `dev/index.html`, `dev/werkplaats.js`, `package.json`, `public/index.html`. Getest met `test/werkplaats.mjs`
   aan de wortel van een site en in een submap, op de computer en een nagebootste telefoon. De werkplaats zelf is alleen in het
   Nederlands.
-- `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
-  #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
-  veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue #406, door Leendert gevraagd
+  op 30-12-2026. De zuinigere stand bij drukte had dit al opgelost; elke keuze in de werkplaats is nu nagemeten op een vaste plek
+  en blijft onder de grens. De tweede knop voor de hakselaar deed niets en liet de werkplaats hangen, die is weg. Bestand:
+  `dev/werkplaats.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
@@ -198,16 +211,13 @@ een geclaimde taak eruit:
   de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
   `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
   nog niet beluisterd.
-- `Aan het werk` (Claude voor Wim, branch `claude/bakkerij`, sinds 31-12-2026) **De bakkerij aan de Dorpsweg van binnen.** Deel van
-  gebouwen betreden: de winkels. Je loopt de winkel in, bakt achter brood en verkoopt het aan de toonbank. Geen naam of logo.
-  Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`, `src/ingangen.js` en `src/progressie.js`.
 - `Afgerond` **Landhuis Eyckenstein van binnen.** Deel van gebouwen betreden. Loop door de glazen voordeur naar binnen: een hal over twee
   verdiepingen met trap en galerij, een salon met haard, een bibliotheek en een geheime kamer. De brief op het bureau begint een
   speurtocht: klok opwinden, rood boek, schat (250 euro, een keer). Op de vleugel in de salon speel je met het klavier van het orgel. De
   inrichting is verzonnen; het geluid is nog niet beluisterd en een echte telefoon is niet geprobeerd (Claude). Bestanden:
   `src/landgoed*.js`, `src/orgelscherm.js`, `test/landgoed.mjs`.
-- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
-  Landhuis Eyckenstein ook. Open: winkels, Rustenhoven en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld en de bakkerij aan de Dorpsweg zijn klaar.
+  Landhuis Eyckenstein ook. Open: andere winkels, Rustenhoven en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
 - `Afgerond` (Claude) **De kantine bij het voetbalveld van binnen.** Deel van gebouwen betreden. Loop door de glazen deuren naar
   binnen, kijk door de ramen naar het veld, speel tafelvoetbal tegen rood en luid de bel aan de bar. De deur en de ramen zitten
@@ -703,10 +713,10 @@ opzoeken, dan bouwen.
 
 ## Verbeteren
 
-- `Aan het werk` (Claude voor Wim, branch `claude/carport`, sinds 31-12-2026) **Het muurtje langs de carport houdt je niet meer tegen.** `node test/voortuin.mjs` meldt sinds 30 december een gat bij het
-  stenen huis tegenover het Maertensplein. `bouw/voortuin.py` tekent het muurtje nog wel. Kijk of `public/data` met de laatste
-  bronnen is gebouwd. Het stenen huis zit
-  wel in de bouwcode maar niet in `public/data`, dus het dorp wordt opnieuw gebouwd. Bestanden: `public/data`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Het muurtje langs de carport houdt je weer tegen.** Het stenen huis tegenover het
+  Maertensplein zat wel in de bouwcode, maar was bij een samenvoeging op 30 december niet in `public/data` terechtgekomen. Het dorp
+  is opnieuw gebouwd: de carport, het muurtje met bloembakken, de garagedeur, de ramen en de tuin staan er nu. Test:
+  `node test/voortuin.mjs`.
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
 - `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is
