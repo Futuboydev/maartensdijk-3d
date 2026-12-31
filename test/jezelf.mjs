@@ -42,7 +42,7 @@ await p.addInitScript(
       M.teken = teken;
     };
     if (!localStorage.getItem('md_kw')) {
-      localStorage.setItem('md_progressie', JSON.stringify({ voertuigen: ['fiets'] }));
+      localStorage.setItem('md_progressie', JSON.stringify({ voertuigen: ['fiets'], garderobe: ['jas3'] }));
       localStorage.setItem('md_kw', JSON.stringify(kw));
       localStorage.setItem('md_geluid', 'false');
     }

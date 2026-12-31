@@ -189,6 +189,12 @@ const [kx, ky, vx, vy] = await inBeeld();
 console.log('je hoofd en voeten in het vrije beeld', [kx, ky, vx, vy].map((n) => n.toFixed(2)).join(' '));
 assert.ok(Math.abs(kx - 0.5) < 0.12 && Math.abs(vx - 0.5) < 0.12, 'je staat niet midden naast het venster');
 assert.ok(ky > 0.02 && vy < 1 && vy - ky > 0.4, 'je staat er niet helemaal op');
+// en de pagina toont het spel ook echt: rechtop liet Chromium het canvas weg achter een lijst die scrolt
+const vol = (await p.screenshot({ type: 'jpeg', quality: 90, timeout: 120000 })).length;
+await p.evaluate(() => (document.querySelector('#doek').style.visibility = 'hidden'));
+const leeg = (await p.screenshot({ type: 'jpeg', quality: 90, timeout: 120000 })).length;
+await p.evaluate(() => (document.querySelector('#doek').style.visibility = ''));
+assert.ok(vol > leeg * 1.15, `je ziet jezelf niet: ${vol} om ${leeg}`);
 // passen kost niets, en je ziet het meteen
 for (const [soort, i] of [
   ['rug', 1],

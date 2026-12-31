@@ -3267,9 +3267,15 @@ dialog#passen {
   border-radius: 0;
   overflow: auto;
   box-shadow: -6px 0 24px #0c1f2e44;
+  /* net niet dicht: anders tekent Chromium het spel erachter niet als de lijst rechtop scrolt */
+  background: #f6f8f6fe;
 }
 dialog#passen::backdrop {
   background: none;
+}
+/* niets voor je neus terwijl je past */
+body:has(#passen[open]) :is(#draai, #missie) {
+  visibility: hidden;
 }
 #passen .inhoud {
   background: inherit;
@@ -3322,7 +3328,7 @@ dialog#passen::backdrop {
   gap: 8px 12px;
   margin-top: 16px;
   padding: 10px 0;
-  background: inherit;
+  background: #f6f8f6;
 }
 #passen .ja {
   min-height: 46px;
