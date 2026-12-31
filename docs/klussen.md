@@ -73,9 +73,10 @@ een geclaimde taak eruit:
   snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
   de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
   `test/slagerij.mjs`.
-- `Nieuw` **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
+- `Aan het werk` (Claude voor Wim, branch `claude/munda`, sinds 31-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
   Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
-  huizen (30-12-2026). Namen van bewoners komen er niet in.
+  huizen (30-12-2026). Namen van bewoners komen er niet in. Bestanden: `src/munda*.js`, `src/pand*.js`,
+  `test/munda.mjs`, en een paar regels in `src/progressie.js` en `src/app.js`.
 - `Afgerond` (Claude, 30-12-2026) **Missies duidelijk maken.** Wens van Leendert (30-12-2026). Een venster met alles waar je geld
   mee verdient: wat je doet, wat het oplevert en hoe ver je bent. Begin brengt je er meteen heen, en een kaartje in beeld zegt
   steeds wat je nu moet doen, welke kant op en hoe ver. Bestanden: `src/missies.js` en `src/missiewerk.js`. Test: `test/taken.mjs`.
@@ -134,7 +135,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
   #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
   veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
-- `Nieuw` **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
+- `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
   Bestanden: `public/stijl.css`, `test/ui.mjs`. De balk bovenin valt buiten deze taak.
@@ -460,7 +461,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
   verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
   Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
-- `Nieuw` **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
+- `Aan het werk` (Claude voor Wim, branch `claude/startverschil`, sinds 31-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
   lag er 502 ms tussen de twee berekende startmomenten nadat de tweede speler een traag eerste beeld kreeg. De grens is
   400 ms. Controleer bij herhaald spelen op de computer en de telefoon of de klokken tijdens het aftellen gelijklopen en
   of de test het verschil goed meet. Behoud de grens. Bestanden: `test/samenrace.mjs`, `src/samenrace.js`, `src/samenspel.js`.
