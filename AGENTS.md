@@ -206,10 +206,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wagenbouwbeeld.js`         | De wagenbouw van binnen in beeld: licht, vuil, verf, water en het bord                                             |
 | `wagenbouwbezoek.js`        | In en uit de wagenbouw lopen: knop, teksten, geluid en geld                                                        |
 | `wagenbouwerf.js`           | De wagenbouw van buiten: gevel met roldeuren, en het terrein vol wagens                                            |
-| `landgoed.js`              | Landhuis Eyckenstein van binnen, alleen rekenen: waar je loopt, de trap en de speurtocht naar de schat             |
-| `landgoedvorm.js`          | Hal, galerij, salon, bibliotheek en geheime kamer als vormen; de ramen zitten waar ze buiten ook zitten            |
-| `landgoedbeeld.js`         | Het landhuis van binnen in beeld: zon, kaarslicht, haardvuur, spiegels, klok en de draaiende kast (`Motor.zaal`)   |
-| `landgoedbezoek.js`        | In en uit het landhuis lopen: knop, teksten, geluid, de schat en de vleugel (het klavier van `orgelscherm.js`)     |
+| `landgoed.js`               | Landhuis Eyckenstein van binnen, alleen rekenen: waar je loopt, de trap en de speurtocht naar de schat             |
+| `landgoedvorm.js`           | Hal, galerij, salon, bibliotheek en geheime kamer als vormen; de ramen zitten waar ze buiten ook zitten            |
+| `landgoedbeeld.js`          | Het landhuis van binnen in beeld: zon, kaarslicht, haardvuur, spiegels, klok en de draaiende kast (`Motor.zaal`)   |
+| `landgoedbezoek.js`         | In en uit het landhuis lopen: knop, teksten, geluid, de schat en de vleugel (het klavier van `orgelscherm.js`)     |
 | `bakwagen.js`               | De bakwagen die je zelf maakt: opbouw en kleur                                                                     |
 | `eigenwagens.js`            | Welke wagen een ander in je kamer ziet: brandweer of jouw bakwagen                                                 |
 | `brandwagen.js`             | De brandweerwagen waar je zelf mee rijdt: een uitvoering van de auto                                               |

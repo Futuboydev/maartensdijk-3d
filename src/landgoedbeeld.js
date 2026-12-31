@@ -340,7 +340,7 @@ const frag =
         glans=.62;ruw=44.;
         if(vK==${K.MUNT}){
           // zo vlak bij het licht mag het goud niet wit worden
-          o=uit(min(huislicht(p,n,V,k*.55,.16,30.,1.)+k*vec3(1.,.72,.30)*uGoud*(.08+.5*pow(max(R.y,0.),6.)),vec3(2.3,1.45,.42)*(.55+.6*max(dot(n,V),0.))));
+          o=uit(min(huislicht(p,n,V,k*.55,.16,30.,1.)+k*vec3(1.,.72,.30)*uGoud*(.08+.5*pow(max(R.y,0.),6.)),vec3(1.25,.70,.11)*(.55+.6*max(dot(n,V),0.))));
           return;
         }
       } else if(vK==${K.GORDIJN}){
