@@ -17,6 +17,12 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Afgerond` (Claude voor Wim, 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Een missie voor wie een F-35 heeft: drie
+  golven met samen 18 zelfbedachte drones zonder piloot, die na een tijd wegvliegen. Een knop (B, RB of het vizier op je telefoon)
+  doet alles; het toestel kiest zelf tussen AIM-120, AIM-9X en GAU-22/A. Die hangen zichtbaar onder de vleugels en de romp. In de
+  helm zie je de drones, of je doel vast is en wat je nog hebt. Alleen drones kunnen geraakt worden, brokstukken branden op in de
+  lucht. Elke golf en elke landing vult je bij. €200 per ster. Andere spelers zien jouw drones niet. `src/drones.js`,
+  `src/droneklus.js`, `src/dronebeeld.js`, `test/drones.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Beleggen op de dorpsbeurs.** Munda heeft een tweede tabblad: tien plekken uit het spel met verzonnen koersen die voor iedereen gelijk zijn, een grafiek per uur, dag, week of maand, kopen en verkopen, winst en verlies, en dividend dat niet elke dag komt. Bestanden: `src/beurs.js`, `src/beursscherm.js` en `src/munda.js`. Test: `test/beurs.mjs`. Zie [#512](https://github.com/leendertvang-dot/maartensdijk-3d/issues/512).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zendmast Lopik (Gerbrandytoren) aan de horizon.** Hij staat op de echte plek bij IJsselstein, bijna 19 kilometer van het dorp, en is even groot in beeld als in het echt: ruim één graad hoog. Je ziet hem vanaf open land, vanaf de kerktoren en uit de lucht, maar niet in dichte regen. In de winter branden 's avonds 120 lampen langs twaalf kabels, met een piek en voetlichten. De stand van de drie blokken om de toren is geschat. Wens van Leendert (31-12-2026). Bestand: `src/zendmast.js`.
 
@@ -97,9 +103,6 @@ een geclaimde taak eruit:
   `src/garagebezoek.js`, getest met `test/reparatie.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Betaalde helikopterrondvluchten.** Met je eigen helikopter haal je twee mensen op bij een weiland. Ze stappen elk door hun eigen deur in en zitten zichtbaar achterin. Er zijn drie tochten: boven het dorp, langs de landgoederen, en langs twee molens en Fort Ruigenhoek. Bij elke plek vertelt de gids iets, met de stem van je eigen apparaat en als tekst met bron. Je krijgt geld als ze weer zijn uitgestapt, en meer als je rustig vliegt. Wens van Leendert (31-12-2026). Bestanden: `src/rondvlucht.js`, `src/rondklus.js`, `src/verteller.js` en `bouw/helikopter.py`. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
-- `Aan het werk` (Claude voor Wim, branch `claude/drones`, sinds 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
-  Bestanden: `src/drones.js`, `src/dronebeeld.js`, `src/droneklus.js`, `test/drones.mjs`, en een paar regels in `src/f35.js`,
-  `src/missies.js`, `src/progressie.js`, `src/geluid.js` en `src/app.js`.
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Dynamische brandverspreiding.** Wie op tijd blust, merkt er niets van. Kom je laat, dan gaat het vuur stuk voor stuk verder, liefst met de wind mee: in het dorp door het gras, in het bos naar de bomen ernaast. Je krijgt een melding, en water zet het stil. Er zit een grens op (14 stukken gras, 12 extra haarden in het bos), dus de brand is altijd nog uit te krijgen. In het dorp blijft het vuur negen meter van elk gebouw en komt het niet op straat, op een erf of op het water: echte huizen laten we niet branden. Op vier van de elf plekken is er daardoor weinig of niets om op over te slaan. Geldt voor de brandweerwagen en voor de Chinook. Wens van Leendert (31-12-2026). Bestanden: `src/brandgroei.js`, `src/blus.js`, `src/bosbrand.js`. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
