@@ -646,9 +646,9 @@ een geclaimde taak eruit:
   de stoep kratten met planten, tafeltjes, stoepborden en winkelwagens. Tien soorten winkels op het Maertensplein, langs de
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
-- `Aan het werk` (Claude voor Wim, branch `claude/gevels-voordeur`, sinds 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Deel van de klus hieronder: de 118 huizen uit `python test/gevels.py`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Bij 60 huizen ontbrak de voordeur, omdat de achterdeur werd meegeteld. Die hebben nu een deur, meestal opzij, met een pad ernaartoe. Welke kant klopt, is een aanname. `python test/gevels.py` wijst nog 32 huizen aan in plaats van 118: de meeste horen zo, zoals een schuur of een garage onder het huis, en bij de rest is een foto nodig. Bestanden: `bouw/los.py`, `bouw/bijzonder.py`, `bouw/tuin.py`, `test/gevels.py`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
-  118 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 aanwijst voor controle; vaak zit de voordeur in het echt opzij. Maak het
+  32 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 nog aanwijst. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
 - `Afgerond` (Claude en Codex, 31-12-2026) **Huistypen per straat integreren.** De aanpassingen uit #404
