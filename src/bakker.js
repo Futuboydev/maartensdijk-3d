@@ -1,9 +1,9 @@
 // De bakkerij aan de Dorpsweg, alleen rekenen: waar je loopt, deeg maken, vormen, bakken en klanten helpen. Weet niets van beeld,
-// geluid of knoppen. De plek en de breedte komen van het pand; alles binnen, het werk en de klanten zijn verzonnen.
+// geluid of knoppen. De plek en de deur komen van het pand; alles binnen, het werk en de klanten zijn verzonnen.
 
-const n = Math.hypot(0.306, 0.952);
+const n = Math.hypot(0.133, 0.991);
 /** midden van de winkeldeur, en de richting recht naar binnen (X en Z van three.js) */
-export const DEUR = { x: -355.165, z: -4.235, u: [-0.306 / n, 0.952 / n] };
+export const DEUR = { x: -421.199, z: -12.754, u: [-0.133 / n, 0.991 / n] };
 /** kijkrichting recht naar binnen */
 export const KIJK = Math.atan2(-DEUR.u[0], -DEUR.u[1]);
 
@@ -19,7 +19,7 @@ export function naarDorp(l, r) {
   return [DEUR.x + l * a - r * b, DEUR.z + l * b + r * a];
 }
 
-export const ZAAL = { diep: 9, half: 2.5, hoog: 2.85, deur: 0.5, deurhoog: 2.55 };
+export const ZAAL = { diep: 9, half: 2.5, hoog: 2.85, deur: 0.5, deurhoog: 2.15 };
 /** de muur tussen winkel en bakkerij, met een doorgang */
 export const WAND = { l: 4.42, dik: 0.14, gat: [1.15, 2.2], hoog: 2.15 };
 /** meubels waar je tegenaan loopt: van en tot in de diepte, van en tot naar rechts */

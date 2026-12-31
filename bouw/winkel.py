@@ -189,7 +189,9 @@ def pui(
         if licht is not None:
             lampen(g, s0, s1, z + hoog + 0.05, licht)
         if zon:
-            zonwering(g, s0 + 0.05, s1 - 0.05, z + 0.02, 1.25 if zon is True else zon, DOEK.get(soort, DOEK["kleding"]))
+            # bij een lage pui hoger aan de gevel, anders hangt het doek voor je neus
+            boven = max(z + 0.02, min(z + hoog, 2.69))
+            zonwering(g, s0 + 0.05, s1 - 0.05, boven, 1.25 if zon is True else zon, DOEK.get(soort, DOEK["kleding"]))
     return kamer
 
 
