@@ -251,6 +251,8 @@ if (mob) {
   await druk('Tab');
   await focus('#trekkermenu');
   await druk('Tab');
+  await focus('#weghulp');
+  await druk('Tab');
   await focus('#kwal input:checked');
   await druk('Tab');
   await focus('#jaar input:checked');
