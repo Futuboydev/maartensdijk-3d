@@ -12,6 +12,7 @@ const { sin, cos, hypot, atan2, abs, min, max } = Math,
   DRAAI = 5.6, // draaicirkel
   STROOK = 2.8, // hier rijdt hij langs de maïs, gemeten vanaf de westkant van het perceel
   HARD = 11.5, // m/s over het land en het erf
+  WACHT = 35, // zo ver van de kuilplaat wacht hij als een ander de kipper rijdt
   VAST = 5, // zo lang komt hij niet vooruit voor we hem een stukje verder zetten
   // over het erf: door de opening in de sloot, achter de grote schuur langs en van het westen af over de kuil
   HEEN = [
@@ -75,6 +76,7 @@ export class Bijrijder {
   /** W = de kipper, H = de hakselaar, A = het werk op de akker (maiswerk.js) */
   constructor(M, W, H, A) {
     Object.assign(this, { M, W, H, A });
+    this.wijk = false; // rijdt er in de kamer al iemand met een kipper? Dan wacht hij bij het erf
     this.stop();
   }
   /** jij rijdt weer zelf, of je bent uitgestapt */
@@ -319,7 +321,7 @@ export class Bijrijder {
     if (!t) return;
     t.motor = true;
     Object.assign(t.in, { gas: 0, rem: 0, hand: 0, turbo: 0 });
-    if (this.wat === 'mee' && W.volGeladen) this.volg(this.naarKuil(), 'heen');
+    if (this.wat === 'mee' && (W.volGeladen || this.wijk)) this.volg(this.naarKuil(), 'heen');
     if (this.wat === 'mee') return this.mee(dt);
     if (this.wat === 'heen') {
       // boven de kuilplaat: stoppen zodra de achterkant er goed voor staat
@@ -340,6 +342,7 @@ export class Bijrijder {
       if (this.stil > 3) this.opKuil();
       return;
     }
+    if (this.wijk && this.i > WACHT) return this.sta();
     if (this.langs(dt)) {
       this.wat = 'mee';
       this.lijn = null;

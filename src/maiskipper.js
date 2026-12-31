@@ -15,6 +15,15 @@ export class Maiskipper extends GeleKipper {
     super.koppel(trekker);
     this.vol = vol;
   }
+  /** er kwam zoveel van een vracht in de bak; geeft of hij vol is */
+  krijg(deel) {
+    if (!deel) return;
+    this.vol = Math.min(1, this.vol + deel);
+    if (this.vol > 1 - 1e-6) {
+      this.vol = 1;
+      this.volGeladen = true;
+    }
+  }
   get bijKuil() {
     return !!this.M.kuilplaat?.boven('mais', ...this.uit(this.los, 0));
   }

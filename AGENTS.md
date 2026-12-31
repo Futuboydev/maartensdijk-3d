@@ -111,6 +111,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gastwagen.js`              | De balenwagens van de andere spelers in beeld                                                                      |
 | `samenland.js`              | Samen op het hooiland: ieders streken nadoen en het land gelijk houden; weet niets van beeld                       |
 | `hooiploeg.js`              | Knoopt samen hooien aan de lijn van samen spelen                                                                   |
+| `samenhaksel.js`            | Samen hakselen: wie de hakselaar rijdt, een gelijke akker en hoeveel er in wiens kipper ging; weet niets van beeld |
+| `hakselploeg.js`            | Knoopt samen hakselen aan de lijn, met de trekker van andermans personeelslid in beeld                             |
 | `gastwerktuig.js`           | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                 |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
 | `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
@@ -561,6 +563,7 @@ Een huis aanpassen gaat zo:
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
 - `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
+- `node test/samenhaksel.mjs` laat drie spelers op een slechte lijn samen hakselen, en dan twee bezoekers omwisselen tussen hakselaar en kipper.
   `REKEN=1` doet alleen het rekenwerk.
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
