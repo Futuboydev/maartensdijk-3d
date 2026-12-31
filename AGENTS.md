@@ -287,6 +287,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `coupe.js`                  | Het rijtuig van binnen: banken, ramen, deuren en zon door het raam                                                 |
 | `reizigers.js`              | De andere reizigers in het rijtuig                                                                                 |
 | `reisbezoek.js`             | Meerijden als reiziger: instappen, van kant wisselen, overstappen en uitstappen                                    |
+| `spoorlijn.js`              | De spoorlijn over Bilthoven: doet hetzelfde als `trein.js`, met eigen wegen en een eigen station                   |
+| `eilandperron.js`           | Station Bilthoven: een perron tussen de sporen, met dak                                                            |
+| `spoorpalen.js`             | Stalen palen en draden van de bovenleiding over Bilthoven                                                          |
 | `perron.js`                 | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
 | `machinist.js`              | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |
 | `cabine.js`                 | De cabine van binnen, met het scherm op het dashboard                                                              |
@@ -370,6 +373,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`                |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                |
 | `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                    |
+| `spoorlijn.py`                       | De spoorlijn over Bilthoven van ProRail, en het land daar vrij maken: na `bilt.py`              |
 | `bilt.py`, `winkelstraat.py`         | Na gemeentebron.py. Bouwt terrein, gebouwen, winkelstraten en de kaart in public/data/bilt      |
 | `kernen.py`                          | Bouwt de drie andere dorpen: `huizen`, `land` en `plaats`, naar `public/data/kern`; zie onder   |
 | `kernbron.py`, `kernfoto.py`         | De open data en de luchtfoto van die dorpen; wat bij welk dorp hoort                            |
@@ -547,7 +551,9 @@ Een huis aanpassen gaat zo:
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `node test/reiziger.mjs` stapt in de trein, rijdt langs het dorp en terug, en stapt bij het station weer uit. `MOB=1` is de telefoon. Met
-  `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`.
+  `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`. `LIJN=1` doet het op station Bilthoven.
+- `node test/spoorlijn.mjs` kijkt naar de lijn over Bilthoven: het perron, de treinen, de slagbomen en of er niets op het spoor staat.
+  Met `beeld` erachter komen er beelden in `werk/lijn_*.jpg`.
 - `node test/halte.mjs` kijkt of de stoptrein op zijn plek stopt en of de reizigers in- en uitstappen. Met `beeld` erachter komen er
   beelden in `werk/halte_*.jpg`.
 - `node test/overweg.mjs` kijkt of het verkeer bij station Hollandsche Rading voor de trein wacht. Met `beeld` erachter komen er
@@ -687,7 +693,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   `test/beeld.mjs` wacht daar zelf op.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
-  voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
+  voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen (van de spoorlijn waar je het dichtst bij bent, zie `hier` in `leven.js`), 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
   32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker of de voorlader erop. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.

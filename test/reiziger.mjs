@@ -1,12 +1,14 @@
 // Meerijden in de trein: instappen op het perron, aan het andere raam zitten, bij het eindpunt overstappen en weer uitstappen.
 //   node test/reiziger.mjs          alles, zonder plaatjes
 //   node test/reiziger.mjs beeld    ook plaatjes in werk/reiziger_*.jpg;  MOB=1 als telefoon
+//   LIJN=1 node test/reiziger.mjs   op station Bilthoven
 import assert from 'node:assert/strict';
 import path from 'path';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const beeld = process.argv.includes('beeld'),
   mob = !!process.env.MOB,
+  bilthoven = !!process.env.LIJN,
   s = await server(),
   b = await browser(),
   c = await b.newContext(
@@ -47,23 +49,40 @@ const stap = (n, blind = true) => p.evaluate(([n, b]) => __stap(n, b), [n, blind
     await p.waitForTimeout(1500);
     await stap(2, false);
     await p.evaluate(() => __md.M.R.getContext().finish());
-    await p.screenshot({ path: path.join(WERK, `reiziger_${naam}${mob ? '_mob' : ''}.jpg`), type: 'jpeg' });
+    await p.screenshot({
+      path: path.join(WERK, `reiziger_${bilthoven ? 'b_' : ''}${naam}${mob ? '_mob' : ''}.jpg`),
+      type: 'jpeg',
+    });
   };
 await p.goto(s.url);
 await p.click('#loop');
 await p.waitForFunction(() => window.__md?.V?.klaar && __md.REIS, null, { polling: 200 });
 await stap(1, false);
+if (bilthoven) {
+  await p.waitForFunction(() => __md.M.buitenKlaar, null, { polling: 200 });
+  await p.evaluate(async () => {
+    const { M, S, V } = __md;
+    await M.rondom(1340, 3130);
+    await V.laadSpoor();
+    S.zet(1340, 3140, 0);
+  });
+  // de camera gaat pas mee als er getekend wordt
+  await stap(1, false);
+  await stap(3);
+  assert.equal(await p.evaluate(() => __md.V.hier.perron.naam), 'Bilthoven');
+}
 /** de stoptrein komt eraan, en jij staat op het perron */
 await p.evaluate(() => {
   const { V, S } = __md,
-    T = V.trein,
+    T = V.hier,
     t = T.stellen[0],
     q = T.perron.L[0];
   t.vorige = 0;
   T.begin(t);
   Object.assign(t, { s: T.perron.doel(q, 4) - 160, v: 12 });
-  const u = q.l.op(q.s0 + 110, 3.4, {});
-  S.zet(u.x, u.z, Math.atan2(u.dz, -u.dx) + Math.PI);
+  const k = q.kant || 1,
+    u = q.l.op(q.s0 + 110, 3.4 * k, {});
+  S.zet(u.x, u.z, Math.atan2(k * u.dz, -k * u.dx) + Math.PI);
   __md.M.belVers = true;
 });
 await stap(2);
@@ -83,7 +102,7 @@ const wacht = (als, sec = 120) =>
     },
     [als, sec],
   );
-await wacht('V.trein.stellen[0].deur === 1');
+await wacht('V.hier.stellen[0].deur === 1');
 await stap(2);
 await p.waitForSelector('#k_reis:not([hidden])');
 assert.equal(await p.locator('#k_trein:not([hidden])').count(), 0, 'twee knoppen over elkaar');
@@ -105,14 +124,14 @@ const zit = () =>
       opzij: dx * Math.cos(k.kijk) - dz * Math.sin(k.kijk),
       coupe: RS.coupe.g.visible,
       // de andere reizigers: hoe ver van het midden van het rijtuig, en is jouw plek vrij?
-      mensen: V.trein.halte.reizigers.weg ? [] : V.trein.halte.reizigers.L.map((p) => Math.hypot(p.x - k.x, p.z - k.z)),
-      vrij: Math.min(...V.trein.halte.reizigers.L.map((p) => Math.hypot(p.x - S.x, p.z - S.z))),
+      mensen: V.hier.halte.reizigers.weg ? [] : V.hier.halte.reizigers.L.map((p) => Math.hypot(p.x - k.x, p.z - k.z)),
+      vrij: Math.min(...V.hier.halte.reizigers.L.map((p) => Math.hypot(p.x - S.x, p.z - S.z))),
       // is de vorm heel? een getal dat mist geeft geen fout, alleen een rijtuig dat er niet is
       heel: RS.coupe.g.children.every((o) =>
         Object.values(o.geometry.attributes).every((a) => a.array.every(isFinite)),
       ),
       deur: RS.t.deur,
-      perron: !!V.trein.perron.op(S.x, S.z),
+      perron: !!V.hier.perron.op(S.x, S.z),
     };
   });
 let z = await zit();
@@ -130,7 +149,7 @@ assert.ok(z.vrij > 0.5, 'er zit al iemand op jouw plek');
 await foto('spoor');
 await p.evaluate(() => document.querySelector('#rs_kant').click());
 // hij rijdt weg met jou erin, langs het dorp
-await wacht('RS.t.s > V.trein.overweg.kruis[0] - 330', 200);
+await wacht(bilthoven ? 'RS.t.s > RS.T.perron.L[0].s1 + 1300' : 'RS.t.s > V.hier.overweg.kruis[0] - 330', 200);
 await stap(2);
 z = await zit();
 assert.ok(z.v > 25 && Math.abs(z.opzij - 0.92) < 0.1 && z.deur === 0, JSON.stringify(z));
@@ -154,7 +173,7 @@ await wacht('RS.perron', 400);
 await stap(3);
 z = await zit();
 assert.ok(z.b === 1 && z.v === 0 && z.deur > 0.6, JSON.stringify(z));
-assert.match(await p.textContent('#melding'), /Hollandsche Rading/);
+assert.match(await p.textContent('#melding'), bilthoven ? /Bilthoven/ : /Hollandsche Rading/);
 if (mob) await p.evaluate(() => document.querySelector('#rs_stop').click());
 else await p.keyboard.press('KeyE');
 await stap(3);
@@ -162,12 +181,12 @@ await p.waitForSelector('#reisstand', { state: 'hidden' });
 const op = await p.evaluate(() => {
   const { S, M, V, REIS: RS } = __md;
   return {
-    perron: V.trein.perron.op(S.x, S.z)?.[0].b,
+    perron: V.hier.perron.op(S.x, S.z)?.[0].b,
     vast: !!M.vast(S.x, S.z, 0) || !!M.hinder(S.x, S.z, S),
     binnen: RS.binnen,
-    trein: V.trein.stellen.some((t) => t.binnen),
+    trein: V.hier.stellen.some((t) => t.binnen),
     coupe: RS.coupe.g.visible,
-    mensen: !V.trein.halte.reizigers.weg,
+    mensen: !V.hier.halte.reizigers.weg,
   };
 });
 assert.deepEqual(op, { perron: 1, vast: false, binnen: false, trein: false, coupe: false, mensen: false });
