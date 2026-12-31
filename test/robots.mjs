@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { WERK, WORTEL, browser, luister, server } from './gereedschap.mjs';
+import { VASTGOED } from '../src/progressie.js';
 import { buitenom, dorp, json } from './dorp.mjs';
 
 // peerjs is er alleen voor de browser: zonder internet is een lege huls genoeg
@@ -167,8 +168,11 @@ function kamer({ zaad = 7, geld = 1240, aantal = 2, opslag = null, V = null, vri
     assert.equal(k.saldi.get(r.id).robot, true);
   }
   assert.ok(k.chat.length > 4 && k.chat.length < 120, k.chat.length + ' berichten in een half uur');
-  // wat ze hebben, hebben ze de volgende keer nog
-  const rijk = k.RO.R.map((r) => r.vermogen),
+  // wat ze hebben, hebben ze de volgende keer nog, met de huur die ze vandaag nog niet kregen
+  const rijk = k.RO.R.map(
+      (r) =>
+        r.vermogen + (r.PR.staat.laatsteHuur ? 0 : r.PR.staat.vastgoed.reduce((som, id) => som + VASTGOED[id].huur, 0)),
+    ),
     later = kamer({ aantal: 3, opslag: k.opslag });
   later.speel(0.1);
   assert.deepEqual(
