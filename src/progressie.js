@@ -1,4 +1,6 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
+import { geldig, keuzes, VERBOUW } from './pand.js';
+
 export const VOERTUIGEN = {
   fiets: { naam: 'Fiets', prijs: 40 },
   motorfiets: { naam: 'Motorfiets', prijs: 110 },
@@ -9,15 +11,15 @@ export const VOERTUIGEN = {
   chinook: { naam: 'Chinook', prijs: 3000 },
 };
 
-// Verzonnen woningen en spelprijzen, niet gekoppeld aan echte bewoners.
+// Zeven panden uit het dorp, zie pand.js. Prijs en huur zijn verzonnen en er staat niets over wie er woont.
 export const VASTGOED = {
-  studio: { naam: 'Studio', buurt: 'Maertensplein', prijs: 200, huur: 15 },
-  loods: { naam: 'Bedrijfsloods', buurt: 'Industrieweg', prijs: 650, huur: 55 },
+  studio: { naam: 'Wit huisje', buurt: 'Dorpsweg', prijs: 200, huur: 15 },
+  loods: { naam: 'Bedrijfspand', buurt: 'Industrieweg', prijs: 650, huur: 55 },
   winkel: { naam: 'Winkelpand', buurt: 'Dorpsweg', prijs: 2000, huur: 190 },
   dorpswoning: { naam: 'Dorpswoning', buurt: 'Dorpsweg', prijs: 25000, huur: 250 },
-  rijtjeshuis: { naam: 'Rijtjeshuis', buurt: 'Tolakkerweg', prijs: 35000, huur: 350 },
-  vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Maartensdijk', prijs: 75000, huur: 750 },
-  landhuis: { naam: 'Landhuis', buurt: 'Buitengebied', prijs: 150000, huur: 1500 },
+  rijtjeshuis: { naam: 'Hoekhuis', buurt: 'Prins Willem-Alexanderplantsoen', prijs: 35000, huur: 350 },
+  vrijstaand: { naam: 'Vrijstaande woning', buurt: 'Dorpsweg', prijs: 75000, huur: 750 },
+  landhuis: { naam: 'Rieten boerderij', buurt: 'Dorpsweg', prijs: 150000, huur: 1500 },
 };
 
 export const MISSIE = { balen: 8, geld: 250 },
@@ -65,10 +67,15 @@ export class Progressie {
       vastgoed: Array.isArray(oud?.vastgoed)
         ? [...new Set(oud.vastgoed.filter((id) => typeof id === 'string' && Object.hasOwn(VASTGOED, id)))]
         : [],
+      verbouwd: {}, // per pand wat je eraan veranderde
       laatsteHuur: bewaardeHuurdag(oud?.laatsteHuur),
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
     };
+    for (const id of this.staat.vastgoed) {
+      const wat = geldig(id, oud?.verbouwd?.[id]);
+      if (Object.keys(wat).length) this.staat.verbouwd[id] = wat;
+    }
     this.stand = this.staat.stand;
     for (const id of Object.keys(MISSIES)) this.stand[id] = aantal(oud?.stand?.[id]);
     if (this.voltooid('balen')) this.stand.balen = MISSIE.balen;
@@ -109,15 +116,47 @@ export class Progressie {
   }
   verkoopVastgoed(id) {
     if (!this.bezitVastgoed(id)) return false;
-    const na = this.geld + (this.sandbox ? 0 : Math.floor(VASTGOED[id].prijs * 0.8));
+    const na = this.geld + this.verkoopprijs(id);
     if (!Number.isSafeInteger(na)) return false;
     this.staat.vastgoed.splice(this.staat.vastgoed.indexOf(id), 1);
+    delete this.staat.verbouwd[id];
     this.staat.geld = na;
     this.bewaarNu();
     return true;
   }
   get huur() {
-    return this.sandbox ? 0 : this.staat.vastgoed.reduce((som, k) => som + VASTGOED[k].huur, 0);
+    return this.sandbox ? 0 : this.staat.vastgoed.reduce((som, k) => som + this.huurVan(k), 0);
+  }
+  /** een verbouwd pand brengt meer huur op */
+  huurVan(id) {
+    const { huur } = VASTGOED[id];
+    return Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(huur * VERBOUW[w].huur), huur);
+  }
+  /** een keer betalen, daarna is een andere kleur gratis */
+  verbouwprijs(id, wat) {
+    if (this.sandbox || this.staat.verbouwd[id]?.[wat]) return 0;
+    return Math.ceil(VASTGOED[id].prijs * VERBOUW[wat].prijs);
+  }
+  /** 80% van wat je erin stak */
+  verkoopprijs(id) {
+    if (this.sandbox) return 0;
+    const { prijs } = VASTGOED[id],
+      werk = Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), 0);
+    return Math.floor((prijs + werk) * 0.8);
+  }
+  /** geeft of het gelukt is */
+  verbouw(id, wat, keus) {
+    if (!this.bezitVastgoed(id) || !keuzes(id)[wat]?.includes(keus)) return false;
+    const prijs = this.verbouwprijs(id, wat);
+    if (this.geld < prijs) return false;
+    this.staat.geld -= prijs;
+    (this.staat.verbouwd[id] ||= {})[wat] = keus;
+    this.bewaarNu();
+    return true;
+  }
+  /** alles wat van jou is, met wat je eraan verbouwde */
+  get panden() {
+    return Object.fromEntries(this.staat.vastgoed.map((id) => [id, { ...this.staat.verbouwd[id] }]));
   }
   bezitVastgoed(id) {
     return this.staat.vastgoed.includes(id);

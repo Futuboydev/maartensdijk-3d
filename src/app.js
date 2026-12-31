@@ -82,6 +82,8 @@ import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
 import { Munda } from './munda.js';
+import { PANDEN, plekBij, uitPand } from './pand.js';
+import { Pandbeeld } from './pandbeeld.js';
 import { Progressie, VOERTUIGEN } from './progressie.js';
 import { startproef } from './startproef.js';
 const $ = (s) => document.querySelector(s),
@@ -141,6 +143,7 @@ let M,
   TB, // de taakbalk, of het menu op de telefoon
   MI, // missies: kiezen en volgen
   MU, // Munda: huizen kopen
+  PB, // en die huizen in het dorp
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
   $('#hulp').innerHTML = t(
@@ -2726,7 +2729,14 @@ async function robotsAan() {
       console.warn('Winkel niet geladen', e);
     }
     try {
-      MU = new Munda(PR, openVenster, () => winkel?.ververs());
+      PB = new Pandbeeld(M);
+      M.leven.push(PB);
+      PB.zet(PR.panden);
+      MU = new Munda(PR, openVenster, {
+        gekocht: () => winkel?.ververs(),
+        veranderd: () => PB.zet(PR.panden),
+        naar: (id) => dorp?.naar(plekBij(id)),
+      });
     } catch (e) {
       console.warn('Munda of industrie niet geladen', e);
     }
@@ -3254,6 +3264,11 @@ async function robotsAan() {
       },
       get TM() {
         return machinist();
+      },
+      PANDEN,
+      uitPand,
+      get PB() {
+        return PB;
       },
       get PR() {
         return PR;
