@@ -121,7 +121,7 @@ const rit = await p.evaluate(async () => {
   return {
     straten: [...straten],
     land: M.land,
-    ruim: [M.opLand(-600, -1730, 20), M.opLand(-600, -1731, 20), M.opLand(-1500, -1900), M.opLand(2000, -1700, 0)],
+    ruim: [M.opLand(-600, -1730, 20), M.opLand(-600, -1731, 20), M.opLand(-1500, -1900), M.opLand(3400, -1700, 0)],
     naar: M.naarLand(5000, -7000, 90),
     rand,
     plek: M.wegennet.plekken(-600, -2000, 40, 340, false).length,
@@ -131,7 +131,7 @@ const rit = await p.evaluate(async () => {
 console.log(rit.straten.length, 'straten in het noorden bereikbaar');
 for (const n of ['Tolakkerweg', 'Utrechtseweg', 'Vuursche Dreef', 'Dorpsstraat'])
   assert.ok(rit.straten.includes(n), `je kunt niet naar de ${n} rijden`);
-assert.deepEqual(rit.land, [-6420, -6422, 2806, 5786]);
+assert.deepEqual(rit.land, [-6420, -8163, 3146, 5786]);
 assert.deepEqual(rit.ruim, [true, true, true, false]);
 assert.deepEqual(rit.naar, [2806 - 90, -5786 + 90]);
 assert.ok(rit.plek > 3 && rit.wind, 'er is geen plek voor verkeer');
