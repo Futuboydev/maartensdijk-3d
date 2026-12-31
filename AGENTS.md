@@ -198,6 +198,13 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `blusding.js`               | Wat er in brand staat, en de straalpijp, als vormen                                                                |
 | `blusbeeld.js`              | De brand in beeld: vlammen, rookpluim, slang, water en stoom                                                       |
 | `blusklus.js`               | Branden blussen in het spel: melding, knop, sirene en beloning                                                     |
+| `wagenbouw.js`              | De wagenbouw van binnen, alleen rekenen: de opdracht, wassen, bouten, kraan en verf                                |
+| `wagenbouwvorm.js`          | De vormen van de hal, de kraan en het gereedschap                                                                  |
+| `wagenbouwbeeld.js`         | De wagenbouw van binnen in beeld: licht, vuil, verf, water en het bord                                             |
+| `wagenbouwbezoek.js`        | In en uit de wagenbouw lopen: knop, teksten, geluid en geld                                                        |
+| `wagenbouwerf.js`           | De wagenbouw van buiten: gevel met roldeuren, en het terrein vol wagens                                            |
+| `bakwagen.js`               | De bakwagen die je zelf maakt: opbouw en kleur                                                                     |
+| `eigenwagens.js`            | Welke wagen een ander in je kamer ziet: brandweer of jouw bakwagen                                                 |
 | `brandwagen.js`             | De brandweerwagen waar je zelf mee rijdt: een uitvoering van de auto                                               |
 | `maartenskerk.js`           | De Sint-Maartenskerk: waar je loopt, kaarsjes, lampion en de klok als slinger; weet niets van beeld of geluid      |
 | `maartenvorm.js`            | De vijfhoek met kap, banken, altaar, kaarsenbak, klok en lampionnen als vormen                                     |
@@ -386,6 +393,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `mengwagen.py`                       | De mengwagen om koeien te voeren                                                                |
 | `ploeg.py`                           | De wentelploeg, de rotorkopeg en de maïszaaier                                                  |
 | `vierwieler.py`                      | De zware trekker met vier even grote wielen                                                     |
+| `bakwagen.py`                        | De bakwagen met drie opbouwen: gesloten bak, zandkipper en open laadbak                         |
 | `brandwagen.py`                      | De brandweerwagen waar je zelf mee rijdt                                                        |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                            |
 | `grotestal.py`                       | De grote stal waar je doorheen rijdt: gevels, spanten, boxen, hooi en het licht binnen          |
@@ -421,7 +429,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -512,6 +520,8 @@ Een huis aanpassen gaat zo:
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
 - `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
+- `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
+  `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/blussen.mjs` rekent aan vuur en water, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met

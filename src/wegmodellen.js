@@ -3,12 +3,13 @@
 import * as T from 'three';
 import { stofNr } from './voertuig.js';
 export const WEGMODELLEN = ['auto', 'motorfiets', 'vrachtwagen'];
-/** alles waar de auto in kan veranderen; de brandweerwagen kies je niet in het menu, die staat bij de kazerne */
-export const AUTOS = [...WEGMODELLEN, 'brandwagen'];
+/** alles waar de auto in kan veranderen; de laatste twee kies je niet in het menu, die staan bij de kazerne en de wagenbouw */
+const GELADEN = ['brandwagen', 'bakwagen'];
+export const AUTOS = [...WEGMODELLEN, ...GELADEN];
 const modellen = new Map();
 /** een model uit public/data erbij, zie brandwagen.js */
 export const legModel = (soort, model) => modellen.set(soort, model);
-export const heeftModel = (soort) => soort !== 'brandwagen' || modellen.has(soort);
+export const heeftModel = (soort) => !GELADEN.includes(soort) || modellen.has(soort);
 export function wegmodel(soort) {
   if (!modellen.has(soort)) modellen.set(soort, soort === 'motorfiets' ? motorfiets() : vrachtwagen());
   return modellen.get(soort);

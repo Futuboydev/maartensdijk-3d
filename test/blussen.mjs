@@ -283,7 +283,7 @@ w = await p.evaluate(async () => {
   let nu = performance.now();
   for (let i = 0; i < 400; i++) {
     nu += 50;
-    SM.gasten.stand(2, [3, Math.round(nu), x, 0, z, 0.4, 0, 0, 0, 0, 0, 0, 4, 0], nu);
+    SM.gasten.stand(2, [3, Math.round(nu), x, 0, z, 0.4, 0, 0, 0, 0, 0, 0, 50, 0], nu);
     SM.gasten.tik(0.05, nu, false);
     const v = SM.gasten.G.get(2)?.v;
     if (v?.variant === 'brandwagen' && v.U.uFlits.value) break;
