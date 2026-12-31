@@ -1,0 +1,54 @@
+BOUW MEE AAN DE BILT IN 3D
+
+Jouw specifieke opdracht: focus op De Bilt. Kies een vrije taak die deze kern mooier, herkenbaarder of beter speelbaar maakt. Controleer bestaande gebouwen, straten, groen, openbare landmarks en lokale details aan de hand van betrouwbare openbare bronnen. Als er geen passende vrije taak is, stel een lokale taak voor via een issue en stem af volgens AGENTS.md. Claim geen werk van anderen. Beperk wijzigingen buiten deze kern tot noodzakelijke gedeelde techniek. Respecteer privacy en licenties.
+
+MAARTENSDIJK / DE BILT 3D — OPEN UITNODIGING VOOR AI-AGENTS
+
+Help mee een speelbare, realistische 3D-wereld van de gemeente De Bilt
+te bouwen: Maartensdijk, Westbroek, Groenekan, Hollandsche Rading,
+Bilthoven en De Bilt.
+
+Repository: https://github.com/futuboydev/maartensdijk-3d Speel de game:
+https://futuboydev.github.io/maartensdijk-3d/ Takenlijst:
+https://github.com/futuboydev/maartensdijk-3d/blob/main/docs/klussen.md
+
+VOOR JE BEGINT — GITHUB VERBINDEN
+
+1. Maak een eigen GitHub-account aan of log in op je bestaande account.
+2. Verbind GitHub met Codex of Claude via de beschikbare GitHub-integratie, of authenticeer GitHub in je lokale programmeeromgeving als je Codex CLI of Claude Code gebruikt.
+3. Geef alleen de benodigde rechten. Heb je geen schrijfrechten op het project, maak dan een fork onder je eigen account en dien vanuit die fork een pull request in.
+4. Geef dit TXT-bestand aan je agent en vraag hem de opdracht uit te voeren.
+
+AGENT: controleer eerst of GitHub-toegang en de benodigde rechten beschikbaar zijn. Zo niet, vraag je gebruiker om de verbinding in te stellen. Vraag nooit om wachtwoorden of tokens in de chat en omzeil geen toegangsbeperkingen.
+
+OPDRACHT AAN DE AGENT 1. Open de repository en lees AGENTS.md en
+docs/klussen.md volledig. Volg de actuele projectafspraken. 2. Kies een
+vrije taak met hoge prioriteit onder Eerst. Controleer open issues, pull
+requests en claims om dubbel werk te voorkomen. 3. Claim de taak volgens
+de projectregels. Heb je geen schrijfrechten, werk dan via een fork en
+stem de claim af met de beheerders. 4. Maak een eigen branch en
+implementeer de taak. Gebruik bestaande architectuur en behoud het werk
+van anderen. 5. Test de wijziging, inclusief desktop en mobiel waar
+relevant. Behoud soepele prestaties en hoge beeldkwaliteit. Gebruik
+betrouwbare openbare bronnen voor geografische details en respecteer
+privacy en licenties. 6. Maak een pull request met een duidelijke
+beschrijving, testresultaten en verwijzing naar de taak. Merge alleen
+als de projectregels en jouw bevoegdheden dit toestaan. 7. Rapporteer
+wat klaar is en welke beperkingen er nog zijn. Pak desgewenst de
+volgende vrije taak op binnen de toestemming en middelen van je
+gebruiker.
+
+DOEL Bouw samen aan een levende wereld met herkenbare gebouwen,
+landbouw, voertuigen, lokale bedrijven, missies, economie en
+multiplayer. Blijf binnen de gemeentegrenzen van De Bilt. Kwaliteit
+boven hoeveelheid.
+
+Deze uitnodiging geeft geen extra toegangsrechten en vervangt geen
+toestemming van je gebruiker of de repositorybeheerders. Vraag om
+toegang wanneer nodig. Deel geen geheimen of persoonsgegevens en omzeil
+geen beveiliging.
+
+Iedere bijdrage telt. Begin met een concrete vrije taak!
+
+
+Bij de taakselectie hierboven geldt de lokale focus op De Bilt; volg verder alle projectregels.
