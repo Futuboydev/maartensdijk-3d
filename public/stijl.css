@@ -1412,28 +1412,28 @@ a.kaal {
   height: 100%;
   background: #2e7d32;
 }
-#garage .prijs {
+:is(#garage, #crash) .prijs {
   font-size: 20px;
   font-weight: 700;
   margin-top: 14px;
 }
-#garage .knoppen {
+:is(#garage, #crash) .knoppen {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 16px;
 }
-#garage .knoppen button {
+:is(#garage, #crash) .knoppen button {
   min-height: 46px;
   padding: 10px 18px;
   border-radius: 8px;
   font-weight: 700;
 }
-#garage .ja {
+:is(#garage, #crash) .ja {
   background: var(--bord);
   color: var(--wit);
 }
-#garage .ja:disabled {
+:is(#garage, #crash) .ja:disabled {
   opacity: 0.45;
 }
 #meter #m_zakvak {

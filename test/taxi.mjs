@@ -289,6 +289,17 @@ await p.evaluate(() => {
 w = await stand();
 assert.deepEqual([w.geld, w.fase, w.lijn], [punten, 'wacht', 0]);
 
+// ---- total loss met een passagier achterin: de rit is voorbij, de auto weg en niemand blijft in het wrak zitten ----
+await rijNaar();
+await tot('rijdt');
+await p.evaluate(() => {
+  __md.R.v.total = true;
+  __frame(3);
+});
+w = await stand();
+assert.deepEqual([w.geld, w.fase, w.soort ?? null], [punten, 'wacht', null]);
+assert.equal(await p.evaluate(() => !!__md.TX.auto), false);
+
 // ---- opnieuw laden: het geld blijft, de rit niet ----
 await p.evaluate(() => dispatchEvent(new Event('pagehide')));
 await open();

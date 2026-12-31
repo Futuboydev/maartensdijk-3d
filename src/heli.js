@@ -378,7 +378,7 @@ export class Heli extends Voertuig {
         pos.y = this.grond;
         if (klap > 2.6) {
           v.y = klap * 0.22;
-          this.stoot(klap / 7);
+          this.stoot(klap / 7, false, klap * 3);
         } else if (hef <= 0) {
           this.staat = this.snelheid < 2.5 || kracht < 0.9;
           v.y = 0;
@@ -446,13 +446,14 @@ export class Heli extends Voertuig {
     if (in_ < 0) {
       v.x -= nx * in_ * 1.35;
       v.z -= nz * in_ * 1.35;
-      if (in_ < -2) this.stoot(Math.min(1, -in_ / 14));
+      if (in_ < -2) this.stoot(Math.min(1, -in_ / 14), false, -in_);
     }
   }
-  /** los = je voelt het wel, maar er gaat niets van stuk */
-  stoot(k, los = false) {
+  /** los = je voelt het wel, maar er gaat niets van stuk; vaart = hoe hard je iets raakt, recht erop. Op de grond telt die zwaarder */
+  stoot(k, los = false, vaart = 0) {
     if (k > this.schok) {
       this.schok = k;
+      this.raakvaart = vaart;
       this.opStoot?.(k, los);
     }
   }

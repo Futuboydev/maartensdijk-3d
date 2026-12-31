@@ -213,6 +213,46 @@ export class Schadebeeld {
         stof: 1,
       });
   }
+  /** total loss: een grote wolk, en daarna blijft hij nog even walmen */
+  crash(v) {
+    this.wrak = { v, t: 45 };
+    const y = v.lucht ? v.pos.y : v.h || 0,
+      r = () => Math.random() - 0.5;
+    for (let i = 0; i < 26; i++)
+      this.wolk.puf(v.x + r() * 3, y + 0.5 + Math.random() * 1.5, v.z + r() * 3, {
+        vx: r() * 7,
+        vy: 1 + Math.random() * 3,
+        vz: r() * 7,
+        van: 0.5,
+        tot: 3.2,
+        duur: 2.6,
+        dek: 0.55,
+        stof: 0.3,
+      });
+  }
+  /** rook, n pufjes per tel: bij een auto onder de motorkap vandaan, bij een vliegtuig achter de motor */
+  walm(dt, v, n) {
+    this.tegoed += dt * n;
+    const s = Math.sin(v.kijk),
+      c = Math.cos(v.kijk),
+      l = v.voet[1] * (v.lucht ? -0.4 : 0.75),
+      y = v.lucht ? v.pos.y + 2 : (v.h || 0) + 0.95,
+      [vx, vz] = v.lucht ? [v.v.x * 0.5, v.v.z * 0.5] : [-s * v.v * 0.6, -c * v.v * 0.6],
+      groot = v.lucht ? 1.8 : 1;
+    while (this.tegoed > 1) {
+      this.tegoed--;
+      this.wolk.puf(v.x - s * l + (Math.random() - 0.5) * 0.6, y, v.z - c * l, {
+        vx,
+        vy: 1,
+        vz,
+        van: 0.16 * groot,
+        tot: 1.2 * groot,
+        duur: 1.5,
+        dek: 0.4,
+        stof: 0.35,
+      });
+    }
+  }
   /** v is waar je in zit, x en z waar je bent */
   tik(dt, v, x, z) {
     this.S.tik(dt, x, z);
@@ -228,29 +268,9 @@ export class Schadebeeld {
       o.k.val(o.hoek, o.t > 2.9 ? 0 : 19);
     }
     this.stukken.tik(dt);
-    if (v?.motor && (v.schade || 0) > ROOK) {
-      this.tegoed += dt * (4 + 20 * (v.schade - ROOK));
-      const s = Math.sin(v.kijk),
-        c = Math.cos(v.kijk),
-        // bij een auto onder de motorkap vandaan, bij een vliegtuig achter de motor
-        l = v.voet[1] * (v.lucht ? -0.4 : 0.75),
-        y = v.lucht ? v.pos.y + 2 : (v.h || 0) + 0.95,
-        [vx, vz] = v.lucht ? [v.v.x * 0.5, v.v.z * 0.5] : [-s * v.v * 0.6, -c * v.v * 0.6],
-        groot = v.lucht ? 1.8 : 1;
-      while (this.tegoed > 1) {
-        this.tegoed--;
-        this.wolk.puf(v.x - s * l + (Math.random() - 0.5) * 0.6, y, v.z - c * l, {
-          vx,
-          vy: 1,
-          vz,
-          van: 0.16 * groot,
-          tot: 1.2 * groot,
-          duur: 1.5,
-          dek: 0.4,
-          stof: 0.35,
-        });
-      }
-    }
+    if (v?.motor && (v.schade || 0) > ROOK) this.walm(dt, v, 4 + 20 * (v.schade - ROOK));
+    if (this.wrak?.v === v) this.wrak = null;
+    if (this.wrak && (this.wrak.t -= dt) > 0) this.walm(dt, this.wrak.v, 6 + this.wrak.t * 0.6);
     if (this.wolk.pufjes.length || this.wolk.rook.visible) this.wolk.tik(dt);
   }
 }
