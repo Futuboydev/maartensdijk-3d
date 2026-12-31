@@ -1,5 +1,6 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { inPanden } from './pand.js';
 import { Zon } from './zon.js';
 import { SEIZOENEN } from './seizoen.js';
 import { struiken, VAK } from './struiken.js';
@@ -456,6 +457,7 @@ export class Motor {
     terrein.straat = new Uint8Array(await p.str);
     this.O = new Omgeving(this.sc, U, I);
     this.W = new Wereld(this.sc, U, I);
+    this.W.houdt = inPanden;
     const ding = await p.ding,
       plj = await p.plj,
       moj = await p.moj;
