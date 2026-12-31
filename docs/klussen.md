@@ -47,7 +47,7 @@ een geclaimde taak eruit:
   je gewoon, en in Sandbox verandert er niets. De gewone trekker en de vrachtwagen van de fabriek kun je nog lenen; dat hoort bij
   [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Bestanden: `src/app.js`, `src/blusklus.js`, `src/heli.js`,
   `test/geenvrij.mjs`.
-- `Nieuw` **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Aan het werk` (Claude voor Wim, branch `claude/bezorger`, sinds 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026). Harde landingen en extreme botsingen; verlies persistent, opnieuw kopen. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
 - `Aan het werk` (Claude voor Wim, branch `claude/reparatie`, sinds 31-12-2026) **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026). Schade stapelt op; garage en luchtvaartonderhoud; uitstappen repareert niet automatisch. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
