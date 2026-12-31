@@ -580,7 +580,7 @@ export class Kapperbeeld extends Winkelbeeld {
     }
     const w = this.veeg || 0;
     this.bezem.visible = w > 0;
-    if (w) zet(this.bezem.matrix, [4.45 + 0.2 * w, 0, -1.0 + 0.13 * Math.sin(w * 19)], -0.75 + 0.2 * Math.sin(w * 19));
+    if (w) zet(this.bezem.matrix, [4.7 + 0.2 * w, 0, -1.25 + 0.13 * Math.sin(w * 19)], -0.75 + 0.2 * Math.sin(w * 19));
     L.forEach((o, i) => {
       if (o.p[1] > 0.006) {
         o.v[1] = Math.max(-1.1, o.v[1] - 5 * dt);
@@ -589,8 +589,8 @@ export class Kapperbeeld extends Winkelbeeld {
         if (o.p[1] <= 0.006) o.p[1] = 0.002 + 0.004 * toeval(i, 3);
       }
       // bij elkaar geveegd
-      const x = o.p[0] + (4.65 - o.p[0]) * zacht(w * 1.3),
-        z = o.p[2] + (-1.0 - o.p[2]) * zacht(w * 1.3),
+      const x = o.p[0] + (4.92 - o.p[0]) * zacht(w * 1.3),
+        z = o.p[2] + (-1.32 - o.p[2]) * zacht(w * 1.3),
         m = o.m * (1 - zacht(w * 5 - 4));
       q.setMatrixAt(i, X.compose(P.set(x, o.p[1], z), Q.setFromEuler(E.set(0, o.h, 0)), SC.set(m, m, m)));
       C.setXYZ(i, ...o.k);
