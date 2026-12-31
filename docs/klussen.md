@@ -30,7 +30,15 @@ een geclaimde taak eruit:
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
 - `Aan het werk` (Claude voor Wim, branch `claude/vloeiend-vliegen`, sinds 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen grijze vlakken of zichtbare aangroei; behoud zeer hoge kwaliteit. Zie [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504).
-- `Aan het werk` (Claude voor Wim, branch `claude/bezit`, sinds 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
+  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Je begint lopend, en rijden, vliegen, racen, ringen vliegen,
+  boerenwerk en vracht bezorgen kan pas met een voertuig dat je zelf hebt gekocht. Dat geldt voor elke knop, toets, missie, het
+  startscherm en een uitnodiging van een ander; steeds gaat de shop open. Ook de gewone trekker moet je kopen (€350). De vrachtwagen
+  staat nu in de shop (€250). De hakselaar hoort bij je trekker. Bij Missies zie je wat je nodig hebt en wat het kost. Te voet
+  verdien je genoeg: 100 meter lopen is een fiets, drie dozen worst bij 1906 minstens €480. De robots volgen dezelfde regel voor
+  vracht en gras. De brandweerwagen en de proefrit van de wagenbouw blijven bij hun klus horen, en in Sandbox mag alles. De
+  loopbezorger en de Vierklank uit #503 staan hieronder nog open. Bestanden: `src/app.js`, `src/progressie.js`, `src/missies.js`,
+  `src/missiewerk.js`, `src/racescherm.js`, `src/winkel.js`, `src/dorp.js`, `test/bezit.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502). Een voertuig dat je alleen voor een race, het ringenspel of een
   rondvlucht kreeg, verdwijnt na afloop, en je staat te voet waar je begon. Dat geldt ook als je halverwege stopt. De geleende
@@ -42,7 +50,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026). Harde landingen en extreme botsingen; verlies persistent, opnieuw kopen. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
-- `Nieuw` **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026). Schade stapelt op; garage en luchtvaartonderhoud; uitstappen repareert niet automatisch. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+- `Aan het werk` (Claude voor Wim, branch `claude/reparatie`, sinds 31-12-2026) **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026). Schade stapelt op; garage en luchtvaartonderhoud; uitstappen repareert niet automatisch. Zie [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+  Zonder total loss, dat is de taak hierboven. Bestanden: `src/conditie.js`, `src/garage.js`, `src/schade.js`,
+  `src/schadebeeld.js`, `test/reparatie.mjs`, en een paar regels in `src/app.js` en `src/kaart.js`.
 - `Nieuw` **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
 - `Nieuw` **Betaalde helikopterrondvluchten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers, landmarks en gecontroleerde gesproken weetjes. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
 - `Nieuw` **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).

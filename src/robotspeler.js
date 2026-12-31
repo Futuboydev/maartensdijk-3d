@@ -236,7 +236,13 @@ export class Robotspeler {
     const wij = this.vermogen + 60,
       jij = this.rijkste + 60,
       werkt = this.PR.sandbox ? 0 : klem(1.05 - 0.45 * (wij / jij), 0.2, 0.85);
-    if (this.kans(werkt)) return this.kies(this.W.kanWerken ? ['fabriek', 'vracht', 'fabriek', 'gras'] : ['gras']);
+    // net als bij jou: een vracht of gras rijden kan pas met een eigen wagen
+    const werk = [
+      ...(this.W.kanWerken ? ['fabriek', 'fabriek'] : []),
+      ...(this.W.kanWerken && this.PR.mag('vrachtwagen') ? ['vracht'] : []),
+      ...(this.PR.mag('trekker') ? ['gras'] : []),
+    ];
+    if (werk.length && this.kans(werkt)) return this.kies(werk);
     return this.kies(['wandel', 'ritje', 'wandel']);
   }
   /** wat de rijkste mens in de kamer heeft, met zijn panden erbij */

@@ -32,7 +32,7 @@ const OVER = 0.1, // zo veel van het land moet er meer liggen dan de boer vraagt
 export class Loonklus extends Dorpsvenster {
   /**
    * app = { M, BK, VK, AK, PR, open, bewaar, melding, beeld(soort) = het tekentje, volg() = kaartje in beeld,
-   * begin(soort) = breng me erheen, stap(soort) = { zin, naar } }
+   * mag() = heb je een trekker, anders de shop, begin(soort) = breng me erheen, stap(soort) = { zin, naar } }
    */
   constructor(app) {
     super(app.open);
@@ -119,6 +119,7 @@ export class Loonklus extends Dorpsvenster {
     if (!app.PR.sandbox) tekst(r, 'strong', bedrag(k.loon) + ' – ' + bedrag(Math.round((k.loon * 1.5) / 5) * 5));
     tekst(r, 'button', t(bezig ? 'Ga verder' : 'Aannemen')).onclick = () => {
       this.d.close();
+      if (!app.mag()) return;
       if (!bezig) L.begin(k, this.teller(k.soort));
       app.volg();
       app.begin(k.soort);
