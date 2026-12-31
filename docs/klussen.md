@@ -94,17 +94,19 @@ een geclaimde taak eruit:
   je raakt: palen, borden, hekken en geparkeerde auto's. `src/auto.js` en `src/boer.js` veranderen niet, want daar werkt de taak
   van de vierwieler in. Bestanden: `src/rijhulp.js`, `src/schade.js`, `src/schadebeeld.js`, `src/rit.js`, `src/dingen.js`,
   `src/voertuig.js`, `test/schade.mjs`, en een paar regels in `src/app.js` en `public/`.
-- `Nieuw` **Een mooie vrachtwagen en motorfiets, en een paar extra voertuigen (hoge prioriteit).** Wens van
-  Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
-  bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij de taak over de productieslagerij. Bestanden: `src/wegmodellen.js`,
-  `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
+- `Aan het werk` (Claude voor Wim, branch `claude/vrachtwagen`, sinds 31-12-2026) **Een mooie vrachtwagen en motorfiets, en een
+  paar extra voertuigen (hoge prioriteit).** Wens van Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van
+  losse blokken gemaakt. Ze krijgen een eigen model, met bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij
+  de taak over de productieslagerij, en `src/auto.js` verandert niet. Bestanden: `src/wegmodellen.js`, `src/motorklank.js`,
+  `bouw/vrachtwagen.py`, `bouw/motorfiets.py`, `test/wegmodellen.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/branden`, sinds 31-12-2026) **Branden blussen met de brandweerwagen (hoge
   prioriteit).** Wens van Leendert (30-12-2026). Er breekt ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene
   en zwaailicht naar de brand en blust hem. De kazerne van binnen verandert niet. Bestanden: `src/blus*.js`, `src/brandwagen.js`,
   `test/blussen.mjs`, en een paar regels in `src/app.js`, `src/rit.js` en `src/progressie.js`.
-- `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
+- `Aan het werk` (Claude voor Wim, branch `claude/wagenbouw`, sinds 31-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
-  zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
+  zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading. In het spel komt er geen naam of logo op. Bestanden: `src/wagenbouw*.js`, `test/wagenbouw.mjs`, en een paar regels in
+  `src/app.js` en `src/progressie.js`.
 - `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
   tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
   trekkers en de anderen zien het. Balen op de balenwagen leggen kan er nog niet mee. Op een echte telefoon is het niet
