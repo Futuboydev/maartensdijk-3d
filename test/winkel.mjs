@@ -82,6 +82,8 @@ try {
         return d.scrollWidth === d.clientWidth && d.offsetWidth <= innerWidth && d.offsetHeight <= innerHeight;
       }),
     );
+    for (const vorm of ['akkerpro', 'ultra', 'vierwieler'])
+      assert.ok(await p.isDisabled('#trekkershop option[value="' + vorm + '"]'));
     await klik(fiets);
     assert.ok(await p.isVisible('#shopvraag'));
     assert.equal((await lees()).geld, 40);
@@ -145,6 +147,10 @@ try {
         __md.R.v.v = 0;
       });
       const wissel = () => (mobiel ? klik('#d_vorm') : p.keyboard.press('y'));
+      await p.evaluate(() => (__md.R.v.v = 4));
+      await wissel();
+      assert.equal(await p.evaluate(() => __md.R.v.vorm), 'groot', 'niet wisselen tijdens het rijden');
+      await p.evaluate(() => (__md.R.v.v = 0));
       await wissel();
       await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
@@ -167,6 +173,13 @@ try {
         await klik('#shopknop');
       } else await p.keyboard.press('Shift+g');
       assert.ok(await p.isVisible('#shop'));
+      assert.equal(await p.inputValue('#trekkershop'), 'ultra');
+      await p.selectOption('#trekkershop', 'akkerpro');
+      await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro' && !__md.R.wacht, null, { polling: 100 });
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
+      await p.selectOption('#trekkershop', 'ultra');
+      await p.waitForFunction(() => __md.R.v.vorm === 'ultra' && !__md.R.wacht, null, { polling: 100 });
+      assert.equal((await lees()).geld, 470);
       assert.match(
         await p.textContent('#shopmissies'),
         mobiel ? /Ultra tractor available/ : /Ultra-trekker beschikbaar/,
@@ -203,6 +216,15 @@ try {
     assert.ok(await p.evaluate(() => !__md.R.v));
     assert.equal(await p.getAttribute('#k_motorfiets', 'aria-pressed'), 'false');
     assert.equal(await p.isVisible('#shop'), false);
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await wacht();
+    assert.equal(await p.evaluate(() => __md.R.vorm), 'ultra');
+    await klik('#loop');
+    await klik('#k_menu');
+    assert.equal(await p.inputValue('#trekkermenu'), 'ultra');
+    await p.selectOption('#trekkermenu', 'akkerpro');
+    await p.waitForFunction(() => __md.R.vorm === 'akkerpro' && !__md.R.wacht, null, { polling: 100 });
+    assert.ok(await p.evaluate(() => !__md.R.v));
     assert.deepEqual(fouten, []);
     await p.close();
     console.log(mobiel ? 'Telefoon: goed' : 'Computer: goed');

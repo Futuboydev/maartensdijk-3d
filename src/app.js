@@ -84,7 +84,7 @@ import { Loonklus } from './loonklus.js';
 import { Missies, svg as missieTeken } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
 import { beeldkeuze } from './beeldkeuze.js';
-import { spelmenu } from './spelmenu.js';
+import { spelmenu, trekkerkeuze } from './spelmenu.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
@@ -643,28 +643,33 @@ const komt = (soort) =>
     chinook: t('De Chinook komt eraan'),
   })[soort];
 /** overstappen op de andere trekker, op dezelfde plek; je keuze blijft bewaard */
-async function wisselTrekker() {
-  const { v } = R;
-  if (v?.soort !== 'trekker' || R.wacht || RC?.aan) return;
-  if (BK.hangt) return melding(t('Koppel eerst de wagen af.'), 2600);
-  if (Math.abs(v.v) > 0.8) return melding(t('Zet de trekker eerst stil.'), 2000);
-  const vorm = volgendeTrekker(v.vorm, PR);
+async function wisselTrekker(keuze, fout = melding) {
+  const v = R.vloot.trekker,
+    zit = !!v && R.v === v;
+  if ((!keuze && !zit) || R.wacht || RC?.aan) return;
+  const vorm = keuze ?? volgendeTrekker(v.vorm, PR);
+  if (!trekkerVrij(vorm, PR) || vorm === R.vorm) return;
+  if (v?.voorop) return fout(t('Koppel eerst de voorlader af.'), 2600);
+  if (v?.aan || BK.hangt) return fout(t('Koppel eerst de wagen af.'), 2600);
+  if (v && Math.abs(v.v) > 0.8) return fout(t('Zet de trekker eerst stil.'), 2000);
   R.wacht = true;
   try {
-    if (!(await R.wissel(vorm))) return melding(t('Hier is te weinig ruimte. Rijd een stukje verder.'), 2600);
+    if (!(await R.wissel(vorm))) return fout(t('Hier is te weinig ruimte. Rijd een stukje verder.'), 2600);
     bewaar.zet('trekker', vorm);
-    R.R.begin(v);
-    waas();
+    if (zit) {
+      R.R.begin(v);
+      waas();
+    }
     M.belVers = true;
-    melding(t(TREKKERNAMEN[vorm]), 1800);
+    if (!keuze) melding(t(TREKKERNAMEN[vorm]), 1800);
   } catch (e) {
     console.error(e);
-    melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
+    fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
   } finally {
     R.wacht = false;
   }
 }
-$('#d_vorm').onclick = wisselTrekker;
+$('#d_vorm').onclick = () => wisselTrekker();
 async function stapIn(soort, variant) {
   if (S.fiets) fiets(false);
   R.wacht = true;
@@ -979,6 +984,11 @@ function anderen() {
   return L;
 }
 function openVenster(d) {
+  const vak = d.querySelector('.trekkerkeuze');
+  if (vak) {
+    vak.hidden = !PR || !R || !BK || !!RC?.aan;
+    if (!vak.hidden) trekkerkeuze(vak, PR, R, wisselTrekker);
+  }
   document.exitPointerLock?.();
   S.stop();
   toeter(false);

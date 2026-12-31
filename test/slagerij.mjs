@@ -334,6 +334,8 @@ const maak = async (i) => {
     }
     q = await lees();
     const loopt = ['mengt', 'vult', 'rookt'].includes(q.fase);
+    if (q.fase === 'stort' || q.fase === 'start') assert.match(q.knop, /Tumbler/);
+    if (q.fase === 'mengt') assert.match(q.balk, /Tumbler/);
     assert.equal(!!q.balk, loopt, 'de meter hoort alleen te staan als er iets loopt: ' + q.fase);
     if (loopt) {
       // wachten tot de wijzer in het groen staat
