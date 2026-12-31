@@ -933,8 +933,8 @@ function werkGeluidBij() {
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
     deur: GS?.klank(c.x, c.z),
-    trein: leeft && V.trein.dichtbij(c.x, c.z),
-    bel: leeft && V.trein.bel(c.x, c.z),
+    trein: leeft && V.hier.dichtbij(c.x, c.z),
+    bel: leeft && V.hier.bel(c.x, c.z),
     plekken: V?.plekken,
     ganzen: leeft && V.vogels.ganzen(c),
   });
@@ -1088,6 +1088,7 @@ function huizenAan() {
       kerk: { binnen: () => KB.binnen, in: kerkIn, uit: kerkUit },
       plekken: uitzicht,
       trein: () => (V.klaar ? V.trein : null),
+      lijn: () => (V.klaar ? V.hier : null),
       open: openVenster,
       bewaar,
       verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),

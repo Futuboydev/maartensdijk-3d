@@ -480,12 +480,9 @@ export const EN = {
   'Goede reis! Met C ga je bij het andere raam zitten, met Q stap je uit.':
     'Have a good trip! Press C for the other window, Q to get off.',
   'De trein wil nu niet mee. Probeer het later nog eens.': 'The train will not cooperate right now. Try again later.',
-  'Station Hollandsche Rading. Druk op Uitstappen, of blijf zitten.':
-    'Hollandsche Rading station. Press Get off, or stay seated.',
-  'Station Hollandsche Rading. Druk op E om uit te stappen, of blijf zitten.':
-    'Hollandsche Rading station. Press E to get off, or stay seated.',
-  'Eindpunt. Je zit nu in de trein terug naar Hollandsche Rading.':
-    'End of the line. You are now on the train back to Hollandsche Rading.',
+  'Station {0}. Druk op Uitstappen, of blijf zitten.': '{0} station. Press Get off, or stay seated.',
+  'Station {0}. Druk op E om uit te stappen, of blijf zitten.': '{0} station. Press E to get off, or stay seated.',
+  'Eindpunt. Je zit nu in de trein terug naar {0}.': 'End of the line. You are now on the train back to {0}.',
   // zelf de trein rijden
   Fluit: 'Horn',
   Uitstappen: 'Get off',
