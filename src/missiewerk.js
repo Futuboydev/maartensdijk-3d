@@ -4,7 +4,8 @@ import { LOSPLEK } from './baalopslag.js';
 import { NODIG } from './akkerklus.js';
 import { start } from './akkerplek.js';
 import { START as ERF, MACHINES } from './erf.js';
-import { FABRIEK } from './ingangen.js';
+import { FABRIEK, ingangen } from './ingangen.js';
+import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
 import { t } from './taal.js';
 import { STAL, VOERPLEK } from './voerplek.js';
@@ -17,7 +18,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 export class Missiewerk {
   /**
    * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
-   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf }, tik = bediening met je duim
+   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, wagenbouw() }, tik = bediening met je duim
    */
   constructor(app) {
     this.app = app;
@@ -36,6 +37,8 @@ export class Missiewerk {
       return this.naarWerk(AK, AK.tuigen?.[i], start(AK.akker));
     }
     if (id === 'huur') return app.munda();
+    if (id === 'brand') return app.BL()?.begin();
+    if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'werk') return dorp?.naar(FABRIEK);
     if (id !== 'vracht' || !dorp || dorp.rit) return;
     const vrachtwagen = () => app.R.v?.variant === 'vrachtwagen';
@@ -118,6 +121,10 @@ export class Missiewerk {
         return { zin: t('Kies een rit en vertrek op tijd.') };
       case 'loonwerk':
         return this.app.LK()?.stap();
+      case 'brand':
+        return this.app.BL()?.stap();
+      case 'wagen':
+        return this.app.wagenbouw()?.stap();
       case 'huur':
         return { zin: t('Open Munda en koop een pand.') };
       case 'werk':
