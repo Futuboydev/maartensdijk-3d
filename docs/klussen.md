@@ -633,7 +633,9 @@ opzoeken, dan bouwen.
   kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Alleen met maïs; gras volgt bij de
   grasbek. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
   `src/maisveld.js`, `src/maisklus.js`. Test: `test/samenhaksel.mjs`.
-- `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
+- `Aan het werk` (Claude voor Wim, branch `claude/grasbek`, sinds 31-12-2026) **Maïsbek en grasbek.** Wissel de bek van de
+  hakselaar. Met de grasbek pak je de zwaden van het hooiland op en gaat het gras in de kipper. De kuilplaat zelf verandert niet.
+  Bestanden: `bouw/hakselaar.py`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`, `src/oogster.js`, `test/grasbek.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/kuilplaat`, sinds 31-12-2026) **Een serieuze kuilplaat.** Met betonnen wanden,
   voor maïs en voor gras. De kuil groeit met elke vracht en je rijdt eroverheen. De maïsklus, de hakselaar en de gedeelde kuil in
   een kamer blijven werken zoals ze doen. Bestanden: `src/kuil*.js`, `test/kuil.mjs`, en een paar regels in `src/maisplek.js`,
