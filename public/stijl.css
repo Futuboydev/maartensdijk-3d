@@ -1845,6 +1845,10 @@ body:has(#meter:not([hidden]) :is(#m_baalvak, #m_maisvak, #m_giervak, #m_voervak
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 300px);
     z-index: 3;
   }
+  /* lange teksten: niet over het kaartje heen */
+  #k_wagen {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
+  }
 }
 :is(
   #orgel,
