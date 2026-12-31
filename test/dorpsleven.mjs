@@ -194,7 +194,7 @@ try {
     document.querySelector('#rijhulp details').open = false;
   });
   await klik('#rijhulp summary');
-  assert.ok(await p.isVisible('#rijhulp p:first-child'));
+  assert.ok(await p.locator('#rijhulp p').first().isVisible());
   assert.equal(await geld(), 65);
   console.log('Voertuigen en bediening goed');
   await p.evaluate(() => {
