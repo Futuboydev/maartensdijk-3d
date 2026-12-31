@@ -25,7 +25,7 @@ export const EN = {
   'Groepschat, nieuw bericht': 'Group chat, new message',
   'Wat kun je doen': 'Things to do',
   'Missies (Q)': 'Missions (Q)',
-  'Munda, huizen kopen en beleggen': 'Munda, buy houses and invest',
+  'Munda, huizen kopen, beleggen en lenen': 'Munda, buy houses, invest and borrow',
   'Voertuigshop (Shift G)': 'Vehicle shop (Shift G)',
   'Werken bij 1906': 'Work at 1906',
   'Gebouwen waar je naar binnen kunt': 'Buildings you can enter',
@@ -2274,7 +2274,59 @@ export const EN = {
   'Koersen als tabel': 'Prices as a table',
   Koers: 'Price',
   'Sandbox: aandelen zijn gratis en leveren niets op.': 'Sandbox: shares are free and earn nothing.',
-  'Huizen of beleggen': 'Houses or investing',
+  'Huizen, beleggen of bank': 'Houses, investing or bank',
+  Bank: 'Bank',
+  'In Sandbox is alles gratis. Je hoeft niets te lenen.': 'Everything is free in Sandbox. You do not need to borrow.',
+  'Je schuld': 'Your debt',
+  'Per speldag': 'Per game day',
+  'Nu te leen': 'You can borrow',
+  'Een speldag telt hier als een maand en duurt een kwartier spelen. Betaal je {0} keer niet, dan verkoopt de bank je bezit. Is dat niet genoeg, dan ben je failliet en begin je opnieuw.':
+    'A game day counts as a month here and takes a quarter of an hour of playing. Miss {0} payments and the bank sells what you own. If that is not enough, you are bankrupt and start again.',
+  'Hypotheek: {0}': 'Mortgage: {0}',
+  Hypotheek: 'Mortgage',
+  'Van {0}': "{0}'s",
+  Eigenaar: 'Owner',
+  'Dit pand is van {0}. Verkoopt die het, dan kun jij het kopen.':
+    'This property belongs to {0}. If they sell it, you can buy it.',
+  '{0} kocht {1} net eerder. Je krijgt je geld terug.': '{0} bought {1} just before you. You get your money back.',
+  Lening: 'Loan',
+  'Nog {0}, {1} per speldag, {2} keer.': '{0} left, {1} per game day, {2} times.',
+  'Je loopt achter: er staat {0} open.': 'You are behind: {0} is overdue.',
+  'Los af voor {0}': 'Pay off for {0}',
+  'Afgelost! Je hebt nu geen schuld meer voor: {0}.': 'Paid off! You have no more debt for: {0}.',
+  'Je was failliet. Over {0} speldagen kun je weer lenen.': 'You went bankrupt. You can borrow again in {0} game days.',
+  'Je hebt al een lening. Los die eerst af, dan kun je daarna meer lenen.':
+    'You already have a loan. Pay it off first, then you can borrow again.',
+  'Je loopt achter met betalen. Eerst dat, dan pas weer lenen.':
+    'You are behind on payments. Catch up before you borrow again.',
+  'Hoeveel wil je lenen?': 'How much do you want to borrow?',
+  'Leen dit bedrag': 'Borrow this amount',
+  '{0} per speldag, {1} keer. Samen {2}, met {3} rente per jaar.':
+    '{0} per game day, {1} times. {2} in total, with {3} interest per year.',
+  'Je hebt {0} geleend. Morgen betaal je de eerste termijn.': 'You borrowed {0}. The first payment is tomorrow.',
+  'Een huis kopen? Kies het pand bij Huizen, daar kun je een hypotheek nemen.':
+    'Buying a house? Pick it under Houses, where you can take a mortgage.',
+  'aandelen {0}': 'shares in {0}',
+  'Bank: {0} betaald.': 'Bank: {0} paid.',
+  '{0} is helemaal afgelost!': '{0} is fully paid off!',
+  'Je kon de bank niet betalen. Lukt het morgen weer niet, dan verkoopt de bank je bezit.':
+    'You could not pay the bank. If you miss tomorrow too, the bank sells what you own.',
+  'Je kon de bank niet betalen. Verdien geld, je hebt nog {0} dagen.':
+    'You could not pay the bank. Earn some money, you have {0} days left.',
+  'De bank verkocht: {0}.': 'The bank sold: {0}.',
+  'Game over': 'Game over',
+  'Je bent failliet. Je kon de bank niet betalen, en je bezit was niet genoeg.':
+    'You are bankrupt. You could not pay the bank, and what you owned was not enough.',
+  'Je begint opnieuw, zonder geld, voertuigen, panden en schuld. Je kleren mag je houden.':
+    'You start again, without money, vehicles, properties or debt. You can keep your clothes.',
+  'Opnieuw beginnen': 'Start again',
+  'Verkopen voor {0}? Daar gaat {1} hypotheek van af. Wat je verbouwde is dan ook weg.':
+    'Sell for {0}? {1} of mortgage is taken off that. Your improvements go too.',
+  'Koop met hypotheek': 'Buy with a mortgage',
+  'Je legt zelf {0} in.': 'You put in {0} yourself.',
+  'Je betaalt nu {0} en leent {1}. Let op: een speldag is een kwartier spelen, en huur krijg je maar een keer per echte dag. Hoe wil je het terugbetalen?':
+    'You pay {0} now and borrow {1}. Note: a game day is a quarter of an hour of playing, and rent comes only once per real day. How do you want to pay it back?',
+  '{0} speldagen, {1} per speldag': '{0} game days, {1} per game day',
   Huizen: 'Houses',
   Beleggen: 'Investing',
   'De grote koeienstal': 'The big cowshed',

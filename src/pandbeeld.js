@@ -77,15 +77,16 @@ const frag =
 /** ramen (64 en hoger) hebben de kleur van hun kozijn; een raam zonder eigen kleur is een plaatje en blijft zo */
 const isKozijn = (laag, [r, g, b]) => laag > 63 && laag !== 71 && laag < 184 && !(r === 128 && g === 128 && b > 120);
 
-/** het bord: een huisje, en dat het van jou is */
-function plaat() {
+/** het bord: een huisje, en van wie het is; wie = { naam, kleur }, of niets als het van jou is */
+function plaat(wie) {
   const c = document.createElement('canvas'),
     x = c.getContext('2d');
   c.width = 384;
   c.height = 256;
-  x.fillStyle = '#0b5a3c';
+  x.fillStyle = wie?.kleur || '#0b5a3c';
   x.fillRect(0, 0, 384, 256);
-  x.strokeStyle = x.fillStyle = '#fff';
+  // op geel en oranje is wit niet te lezen
+  x.strokeStyle = x.fillStyle = ['Geel', 'Oranje'].includes(wie?.naam) ? '#101418' : '#fff';
   x.lineWidth = 7;
   x.strokeRect(13, 13, 358, 230);
   x.lineWidth = 13;
@@ -102,7 +103,7 @@ function plaat() {
   x.fillRect(182, 108, 20, 34);
   x.font = '700 52px sans-serif';
   x.textAlign = 'center';
-  x.fillText(t('Van jou'), 192, 214, 320);
+  x.fillText(wie ? t('Van {0}', t(wie.naam)) : t('Van jou'), 192, 214, 320);
   const p = new T.CanvasTexture(c);
   p.colorSpace = T.NoColorSpace;
   return p;
@@ -114,14 +115,17 @@ export class Pandbeeld {
     this.delen = {}; // per pand: welke hoekpunten van welk blok bij de muur, het dak en de kozijnen horen
     this.los = {}; // per pand wat er los bij staat
     this.vorig = '';
+    this.borden = {}; // per eigenaar
+    this.anderen = {};
     bijTaal(() => {
-      this.bordplaat?.dispose();
-      this.bordplaat = null;
-      for (const g of Object.values(this.los)) g.mat.uniforms.tBord.value = this.bord;
+      for (const b of Object.values(this.borden)) b.dispose();
+      this.borden = {};
+      for (const [id, g] of Object.entries(this.los))
+        g.mat.uniforms.tBord.value = this.bord(this.staat[id] ? null : this.anderen[id]);
     });
   }
-  get bord() {
-    return (this.bordplaat ||= plaat());
+  bord(wie) {
+    return (this.borden[wie?.naam || ''] ||= plaat(wie));
   }
   blokken(id) {
     const { W } = this.M,
@@ -199,9 +203,10 @@ export class Pandbeeld {
     }
     return beste;
   }
-  /** staat = { id: { gevel, dak, kozijn, zon, tuin } } voor elk pand dat van jou is */
-  zet(staat) {
+  /** staat = { id: { gevel, dak, kozijn, zon, tuin } } voor elk pand dat van jou is; anderen = { id: { naam, kleur } } */
+  zet(staat, anderen = this.anderen) {
     this.staat = staat;
+    this.anderen = anderen;
     this.vorig = null;
   }
   /** elk beeld: kijk of er iets veranderd is, of een blok nu pas binnen is */
@@ -211,8 +216,10 @@ export class Pandbeeld {
       g.o.visible = Math.hypot(oog.x - x, oog.z - z, oog.y) < VER;
     }
     if (!this.staat || (this.nr = (this.nr || 0) + 1) % 20) return;
-    const er = Object.keys(this.staat).filter((id) => this.zoek(id)),
-      nu = JSON.stringify([er, this.staat]);
+    // van een ander zie je alleen het bord
+    this.alle = { ...Object.fromEntries(Object.keys(this.anderen).map((id) => [id, {}])), ...this.staat };
+    const er = Object.keys(this.alle).filter((id) => PANDEN[id] && this.zoek(id)),
+      nu = JSON.stringify([er, this.staat, er.map((id) => !this.staat[id] && this.anderen[id].naam)]);
     if (nu === this.vorig) return;
     this.vorig = nu;
     this.verf(er);
@@ -233,7 +240,7 @@ export class Pandbeeld {
       };
     for (const id of er)
       for (const [o, deel] of this.delen[id].uit) {
-        const w = this.staat[id];
+        const w = this.alle[id];
         if (MUUR[w.gevel]) for (const j of deel.gevel) van(o).set([...MUUR[w.gevel], STUC], j * 4);
         if (DAKPAN[w.dak]) {
           const [laag, ...kleur] = DAKPAN[w.dak];
@@ -262,7 +269,7 @@ export class Pandbeeld {
   bouw(id) {
     const { M } = this,
       v = new Vorm(),
-      w = this.staat[id],
+      w = this.alle[id],
       p = PANDEN[id],
       kijk = naarHuis(id),
       // langs = van links naar rechts, in = naar het huis toe
@@ -314,7 +321,7 @@ export class Pandbeeld {
         side: T.DoubleSide,
         uniforms: {
           ...M.U,
-          tBord: { value: this.bord },
+          tBord: { value: this.bord(this.staat[id] ? null : this.anderen[id]) },
           uBord: { value: new T.Vector4(...bord, 0) },
           uKant: { value: new T.Vector3(...langs) },
         },

@@ -118,10 +118,17 @@ een geclaimde taak eruit:
   `bouw/winkel.py`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 1: jezelf zien lopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Met C of de cameraknop, die op de telefoon nu altijd in beeld staat, kijk je van achteren mee als je loopt. Je draait mee met waar je heen gaat en je rent echt. De camera blijft uit gebouwen; is er geen plek, dan kijk je door je eigen ogen. In het menu onder Jezelf kies je kleren, haar en huid. Medespelers zien je keuze nog niet, dat hoort bij deel 2.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Voor de deur van de drie kappers en twee kledingwinkels pas je met de camera voor je, en koop je met speelgeld: kleuren, een lange jas, muts, staart, krullen, geverfd haar, zonnebril, rugzak en hardloopschoenen waarmee je iets harder rent. Wat van jou is, hangt in het menu onder Jezelf. Medespelers zien wat je draagt, ook op de fiets. Je gaat niet naar binnen.
-- `Aan het werk` (Claude voor Wim, branch `claude/bank`, sinds 31-12-2026) **Bank in Munda: lenen, hypotheek en faillissement.** Eerste deel van
-  [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528), met de prijzen van nu. Er wordt van niemand iets gewist.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Bank in Munda: lenen, hypotheek en faillissement.** Eerste deel van
+  [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528), met de prijzen van nu. Lenen naar wat je bezit (9% rente), een
+  hypotheek met het pand als onderpand (4%, een kwart zelf). Een speldag telt als een maand en loopt alleen als je speelt. Drie keer niet
+  betalen: de bank verkoopt je bezit, en is dat niet genoeg, dan is het game over en begin je opnieuw. Sandbox heeft geen bank en bots
+  lenen niet. Van niemand is iets gewist. Bestanden: `src/bank.js` en `src/bankscherm.js`. Test: `test/bank.mjs`.
 - `Nieuw` **Realistische economie en eenmalig opnieuw beginnen (prioriteit 1).** Tweede deel van #528, na de bank. Wens van Leendert (31-12-2026). Begint met het eenmalig wissen van alle geld en bezit van iedereen: spreek eerst met Leendert en Wim af wanneer. Zie [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528).
-- `Nieuw` **Elk pand een eigenaar bij samen spelen.** Wens van Leendert (31-12-2026). Hoort bij Munda; let op regel 2 van AGENTS.md: niets over bewoners. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Elk pand een eigenaar bij samen spelen.** Heeft een ander in de kamer een pand op Munda, dan
+  staat dat er met zijn kleur bij, ook op het bord voor het huis, en kun je het niet kopen. Kopen er twee tegelijk, dan houdt wie het eerst in
+  de kamer was het, en een mens gaat voor een robot; de ander krijgt alles terug. Er is geen spelserver: iedereen neemt zijn eigen
+  spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
+  `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Aan het werk` (Claude voor Wim, branch `claude/less-is-more`, sinds 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
@@ -246,6 +253,8 @@ een geclaimde taak eruit:
   broden, bolletjes of croissants, bakt ze goudbruin en verkoopt ze aan klanten. Ook een missie, en een ingang op de kaart. Het
   interieur is bedacht, zonder naam of logo. Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`,
   `src/ingangen.js`, `src/missies.js`, `src/missiewerk.js`, `src/progressie.js`, `src/geluid.js` en `src/raadhuisbeeld.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/eigenwagen`, sinds 31-12-2026) **Je zelfgebouwde vrachtwagen bewaren, en daarmee de
+  ritten van 1906 vrijspelen.** Wens van Leendert (31-12-2026). Zie [#496](https://github.com/leendertvang-dot/maartensdijk-3d/issues/496).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het
   bedrijfspand aan de Koningin Wilhelminaweg staat op zijn echte plek, nu met roldeuren, een kantoor en een terrein vol wagens. Je
   loopt door de open deur naar binnen. Op het bureau ligt een opdracht: een wagen wassen, een kaal chassis opbouwen, of een oude
