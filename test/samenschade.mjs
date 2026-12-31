@@ -231,7 +231,15 @@ await A.p.evaluate(() => {
 });
 await tot(
   B,
-  () => __md.SD.wolk.pufjes.length > 4 && __md.M.D.mat.uniforms.uDeuken.value === 1,
+  () => {
+    // onderweg kan A ook al een andere auto hebben geraakt
+    const { M, SD } = __md,
+      [x, z] = M.D.alle('auto')[0],
+      { uDeuk, uDeuken } = M.D.mat.uniforms;
+    return (
+      SD.wolk.pufjes.length > 4 && uDeuk.value.slice(0, uDeuken.value).some((d) => Math.hypot(d.x - x, d.z - z) < 0.1)
+    );
+  },
   'B ziet geen rook of geen deuk',
 );
 await samen(1500);
