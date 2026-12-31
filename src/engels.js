@@ -63,6 +63,47 @@ export const EN = {
   'Een wandeling door het dorp. Goed om mee te beginnen.': 'A walk through the village. A good way to start.',
   'Worst maken bij 1906': 'Make sausage at 1906',
   'Een vracht bezorgen': 'Deliver a load',
+  // rondvluchten
+  Bron: 'Source',
+  Rondvluchten: 'Sightseeing flights',
+  '{0} – {1} per vlucht': '{0} – {1} per flight',
+  'Laat twee mensen het dorp zien vanuit je eigen helikopter. Rustig vliegen geeft fooi.':
+    'Show two people the village from your own helicopter. Flying gently earns a tip.',
+  Stem: 'Voice',
+  Tekst: 'Text',
+  'De rondvlucht is afgebroken. Je krijgt er niets voor.': 'The flight was cut short. You get nothing for it.',
+  'Hier kunnen je passagiers niet bij de deur. Land iets verder naar het midden.':
+    'Your passengers cannot reach the door here. Land closer to the middle.',
+  '{0}. Iedereen zit, stijg rustig op.': '{0}. Everyone is seated, take off gently.',
+  'Vlieg wat lager, dan zien je passagiers meer.': 'Fly a little lower, so your passengers can see more.',
+  'Je krijgt {0}. Vlieg rustiger voor een fooi.': 'You get {0}. Fly more gently for a tip.',
+  'Je passagiers zijn weer terug.': 'Your passengers are back.',
+  'Kies Start om in je helikopter te stappen.': 'Choose Start to get into your helicopter.',
+  'Stap in je helikopter: kies deze missie nog een keer.': 'Get into your helicopter: choose this mission again.',
+  'Er wachten twee mensen bij {0}. Land in de groene ring.': 'Two people are waiting at {0}. Land in the green ring.',
+  'Blijf staan, je passagiers stappen in.': 'Stay put, your passengers are getting in.',
+  'Je passagiers stappen uit.': 'Your passengers are getting out.',
+  'Land even, je passagiers stappen uit.': 'Land for a moment, your passengers are getting out.',
+  'Je passagiers wachten achterin. Stap weer in.': 'Your passengers are waiting in the back. Get in again.',
+  'Volgende: {0} ({1} van {2}).': 'Next: {0} ({1} of {2}).',
+  'Alles gezien. Land weer bij {0}.': 'You have seen it all. Land at {0} again.',
+  'het weiland aan de noordkant': 'the meadow on the north side',
+  'het weiland bij de Bantamlaan': 'the meadow near the Bantamlaan',
+  'het weiland bij de Tolakkerweg': 'the meadow near the Tolakkerweg',
+  'Langs de landgoederen': 'Along the country estates',
+  'Molens en een fort': 'Windmills and a fort',
+  'Molen De Kraai': 'De Kraai windmill',
+  'Molen Geesina': 'Geesina windmill',
+  'Dit landhuis is uit 1731. In de twintigste eeuw is het aan de achterkant een stuk groter gemaakt, in oude stijl. Het koetshuis is ook uit die tijd.':
+    'This country house dates from 1731. In the twentieth century it was made much larger at the back, in an old style. The coach house is from that time too.',
+  'Het witte landhuis kreeg zijn vorm in het begin van de negentiende eeuw. Het voorbeeld waren villa’s in Italië. Vanuit de lucht zie je goed hoe het park eromheen is aangelegd.':
+    'The white country house got its shape in the early nineteenth century, modelled on villas in Italy. From the air you can clearly see how the park around it was laid out.',
+  'Deze korenmolen in Westbroek is gebouwd in 1880. Hij is achtkantig en heeft een stelling: een rand rondom waar de molenaar op loopt.':
+    'This corn mill in Westbroek was built in 1880. It has eight sides and a stage: a gallery around it that the miller walks on.',
+  'Dit fort is gebouwd in 1869 en 1870. Het hoort bij de Nieuwe Hollandse Waterlinie en moest de vijand tegenhouden op de Ruigenhoeksedijk. Nu zorgt Staatsbosbeheer ervoor.':
+    'This fort was built in 1869 and 1870. It is part of the New Dutch Waterline and had to stop the enemy on the Ruigenhoeksedijk. Staatsbosbeheer, the state forestry service, now looks after it.',
+  'Deze korenmolen in Groenekan heette vroeger De Groene Kan. In 1941 kreeg hij de naam van de vrouw van de molenaar: Geesina.':
+    "This corn mill in Groenekan used to be called De Groene Kan. In 1941 it was named after the miller's wife: Geesina.",
   // taxiritten
   Taxiritten: 'Taxi rides',
   '{0} – {1} per rit': '{0} – {1} per ride',
@@ -2038,4 +2079,12 @@ export const EN = {
   Vliegtuigonderhoud: 'Aircraft maintenance',
   Brandweerwagen: 'Fire engine',
   Hakselaar: 'Forage harvester',
+  'Total loss': 'Total loss',
+  'Pas op: nog {0}% heel. Nog een klap en hij is total loss! Op de kaart: {1}.':
+    'Careful: only {0}% intact. One more hit and it is a total loss! On the map: {1}.',
+  'Met jou gaat het goed. Je voertuig is niet meer te maken: {0}.': 'You are fine. Your vehicle is beyond repair: {0}.',
+  'In Sandbox staat er meteen een nieuwe voor je klaar.': 'In Sandbox a new one is ready for you right away.',
+  'Een nieuwe kost {0}. Je hebt {1}.': 'A new one costs {0}. You have {1}.',
+  'Trekkers die je had vrijgespeeld, krijg je er dan weer bij.': 'You then get your unlocked tractors back as well.',
+  'Verder lopen': 'Continue on foot',
 };

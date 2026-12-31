@@ -122,6 +122,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rijhulp.js`                   | Hulp bij het rijden: rustiger sturen, op de weg blijven en remmen voor wat er staat; weet niets van beeld          |
 | `schade.js`                    | Schade na een botsing: palen, borden en hekken om, en deuken; weet niets van beeld                                 |
 | `conditie.js`                  | Hoe heel je eigen voertuigen zijn, bewaard per voertuig, en wat repareren kost; weet niets van beeld               |
+| `crash.js`                     | Total loss: het voertuig weg, jij veilig ernaast, en het venster met de weg naar de shop                           |
 | `garage.js`                    | Waar een voertuig gemaakt kan worden, welk voertuig waar, en wat daar vast staat; weet niets van beeld             |
 | `garagebeeld.js`               | De garage, het onderhoudsveld voor vliegtuigen en de borden met een steeksleutel                                   |
 | `garagebezoek.js`              | De knop, de offerte en het betalen bij een garage                                                                  |
@@ -215,6 +216,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bosbrand.js`                  | Een bosbrand: plekken, plassen, hoe het vuur groeit en dooft, de sterren; weet niets van beeld of geluid           |
 | `waterzak.js`                  | De waterzak onder de Chinook: slingeren, vullen en lossen; alleen rekenen                                          |
 | `bezorgbeeld.js`               | De pakjes, de groene ringen en de stapel in je armen                                                               |
+| `rondvlucht.js`                | Betaalde rondvluchten: de velden, de tochten met tekst en bron, hoe rustig je vliegt en wat het oplevert           |
+| `rondklus.js`                  | Betaalde rondvluchten in het spel: twee passagiers, hun deuren, de ringen, de route en betalen                     |
+| `rondheli.js`                  | De helikopter met achterdeuren die opengaan; hij blijft staan zolang er iemand instapt                             |
+| `verteller.js`                 | De gids van de rondvlucht: voorlezen met de stem van het apparaat en tekst in beeld, allebei uit te zetten         |
 | `taxi.js`                      | Taxiritten: de haltes langs de stoep, welke rit, hoe netjes je rijdt en wat het oplevert                           |
 | `taxiklus.js`                  | Taxiritten in het spel: de klant, de deur, de route op de kaart en betalen                                         |
 | `passagier.js`                 | Het poppetje dat loopt, instapt, achterin zit en weer uitstapt                                                     |
@@ -549,6 +554,8 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/schade.mjs` rijdt met en zonder rijhulp, en botst tegen een bord, een lantaarn, een auto en een schutting. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
+- `node test/crash.mjs` kijkt wanneer een voertuig total loss is en wat je dan kwijt bent, en vliegt met de helikopter tegen een
+  gevel. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` komen er beelden in `werk/crash_*.jpg`.
 - `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt
   dan de garage in. `BEELD=0` rekent alleen, `MOB=1` als telefoon, `STAAND=1` erbij rechtop. Met `beeld` komen er beelden in
   `werk/reparatie_*.jpg`.
@@ -587,6 +594,7 @@ Een huis aanpassen gaat zo:
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
+- `node test/rondvlucht.mjs` (ook met `MOB=1`) vliegt een hele betaalde rondvlucht: landen op het veld, instappen door twee deuren, langs elke plek met verhaal, uitstappen en betalen. Kijkt ook of er op elk veld plek is, of te hoog vliegen niet telt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/taxi.mjs` (ook met `MOB=1`) doet een hele taxirit: de klant op de stoep, instappen, meerijden, uitstappen en betalen. Kijkt of niemand ergens heen springt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
   vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.

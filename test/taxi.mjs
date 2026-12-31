@@ -124,6 +124,7 @@ const tot = (fase) =>
       F = [TX.fase];
     let sprong = 0,
       dicht = 9,
+      deur = 0,
       o = null;
     const w = TX.wie;
     for (let i = 0; i < 900 && TX.fase !== fase; i++) {
@@ -132,9 +133,11 @@ const tot = (fase) =>
       o = [w.x, w.z];
       if (F.at(-1) !== TX.fase) F.push(TX.fase);
       const v = __md.R.vloot.auto;
+      // zo ver steekt de achterkant van de deur opzij, vanaf het midden van de auto
+      if (v.deurOpen === 1) deur = v.deur.position.x + Math.sin(v.deur.rotation.y) * 1.05;
       if (TX.fase === 'rijdt') dicht = Math.hypot(w.x - v.x, w.z - v.z);
     }
-    return { F, sprong, dicht };
+    return { F, sprong, dicht, deur };
   }, fase);
 
 // ---- zonder eigen auto geen taxi ----
@@ -188,6 +191,7 @@ await rijNaar();
 let q = await tot('rijdt');
 assert.deepEqual(q.F.slice(-5), ['komt', 'open', 'in', 'dicht', 'rijdt'], q.F.join());
 assert.ok(q.sprong < 0.16, 'hij springt ' + q.sprong);
+assert.ok(q.deur > 1.5, 'de deur gaat naar buiten open, niet door de bank: ' + q.deur);
 w = await stand();
 assert.ok(q.dicht < 1.6, 'hij zit in de auto');
 assert.deepEqual([w.auto[2], w.geld, w.stippen], [0, 0, 1]);
@@ -284,6 +288,17 @@ await p.evaluate(() => {
 });
 w = await stand();
 assert.deepEqual([w.geld, w.fase, w.lijn], [punten, 'wacht', 0]);
+
+// ---- total loss met een passagier achterin: de rit is voorbij, de auto weg en niemand blijft in het wrak zitten ----
+await rijNaar();
+await tot('rijdt');
+await p.evaluate(() => {
+  __md.R.v.total = true;
+  __frame(3);
+});
+w = await stand();
+assert.deepEqual([w.geld, w.fase, w.soort ?? null], [punten, 'wacht', null]);
+assert.equal(await p.evaluate(() => !!__md.TX.auto), false);
 
 // ---- opnieuw laden: het geld blijft, de rit niet ----
 await p.evaluate(() => dispatchEvent(new Event('pagehide')));

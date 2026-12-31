@@ -65,8 +65,8 @@ function bouw(v, model) {
       v.wielen.push({ n, w: v.deel('wiel', kant), s, voor: !i, straal: model.straal });
     }
 }
-/** elk beeld, als hij op zijn plek staat; deurOpen loopt van 0 tot 1 */
-const tik = (v) => void (v.deur.rotation.y = -OPEN * v.deurOpen);
+/** elk beeld, als hij op zijn plek staat; deurOpen loopt van 0 tot 1. De deur zit rechts en draait om zijn voorkant naar buiten */
+const tik = (v) => void (v.deur.rotation.y = OPEN * v.deurOpen);
 
 let bezig = null;
 /** het model ophalen en klaarzetten voor Auto.wisselAuto */

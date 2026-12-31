@@ -236,43 +236,83 @@ def bouw(h=0.009, hb=0.012):
     N = norm(R, gaussian_filter(g, 0.009 / h), V)
     Nb = norm(R, gaussian_filter(g, 0.022 / h), V)  # de bekleding is zachter dan het plaatwerk
     b = R.lees(buiten, V) + 0.018
+
+    def losse_deur(v, f, *A):
+        """splitst een net in wat vast zit en de twee achterdeuren, rechts en links"""
+        d = np.where(np.abs(v[:, 1]) > 0.3, afst(DEUR2, v[:, [0, 2]]), 1.0)
+        yield "romp", knip(v, f, -d, *A)
+        w, g_, *B = knip(v, f, d, *A)
+        for naam, k in (("deurr", -1), ("deurl", 1)):
+            yield naam, knip(w, g_, -k * w[:, 1], *B)
+
     # binnenkant: bekleding boven, tapijt onder; doorgesneden langs een nette lijn in de dagkant van de ruiten
     v, f, n = knip(V, T, b, Nb)
-    x, y, z = v.T
-    in_ = (x > -1.05) & (z < 2.0)
-    M.bij(
-        "romp",
-        v,
-        f,
-        n,
-        np.where(in_, MAT["tapijt"], MAT["kunststof"]),
-        np.where(in_, MAT["hemel"], MAT["kunststof"]),
-        vlak=1.02 - z,
-        binnen=in_,
-    )
+    for deel, (v_, f_, n_) in losse_deur(v, f, n):
+        x, y, z = v_.T
+        in_ = (x > -1.05) & (z < 2.0)
+        M.bij(
+            deel,
+            v_,
+            f_,
+            n_,
+            np.where(in_, MAT["tapijt"], MAT["kunststof"]),
+            np.where(in_, MAT["hemel"], MAT["kunststof"]),
+            vlak=1.02 - z,
+            binnen=in_,
+        )
     # buitenkant
-    v, f, n = knip(V, T, -b, N)
-    x, y, z = v.T
-    ay = np.abs(y)
-    zij = ay > 0.36
-    naad = np.where(zij & (z < 1.96), dichtst(afst(DEUR1, k2(x, z)), afst(DEUR2, k2(x, z))), 1.0)
-    # panelen op de motorkap en de staart
-    naad = np.where((z > 2.06) & (x < 0.45), dichtst(x + 1.55, x + 0.70, z - 2.10 - 0.02 * (x + 0.6)), naad)
-    naad = np.where((x < -1.4) & (z < 2.06), dichtst(x + 2.35, x + 5.72), naad)
-    z1 = np.minimum.reduce([fn(x, ay, z) for fn in ruiten]) - 0.015
-    z1 = np.minimum(
-        z1,
-        np.where(
-            (ay > 0.25) & (z > 2.05),
-            afst(rond([(-0.07, 2.115), (-0.07, 2.275), (-0.53, 2.275), (-0.53, 2.115)], 0.05), k2(x, z)) - 0.012,
-            1,
-        ),
-    )
-    # onderkant in de tweede kleur met een oplopende lijn naar de staart
-    zl = np.interp(
-        x, [-6.4, -5.0, -3.4, -2.2, -1.2, 0.0, 1.0, 1.8, 2.2], [1.86, 1.72, 1.52, 1.30, 1.09, 0.955, 0.93, 0.98, 1.03]
-    )
-    M.bij("romp", v, f, n, "lak", "pianolak", naad, z1, bies=z - zl)
+    for deel, (v, f, n) in losse_deur(*knip(V, T, -b, N)):
+        x, y, z = v.T
+        ay = np.abs(y)
+        zij = ay > 0.36
+        naad = np.where(zij & (z < 1.96), dichtst(afst(DEUR1, k2(x, z)), afst(DEUR2, k2(x, z))), 1.0)
+        # panelen op de motorkap en de staart
+        naad = np.where((z > 2.06) & (x < 0.45), dichtst(x + 1.55, x + 0.70, z - 2.10 - 0.02 * (x + 0.6)), naad)
+        naad = np.where((x < -1.4) & (z < 2.06), dichtst(x + 2.35, x + 5.72), naad)
+        z1 = np.minimum.reduce([fn(x, ay, z) for fn in ruiten]) - 0.015
+        z1 = np.minimum(
+            z1,
+            np.where(
+                (ay > 0.25) & (z > 2.05),
+                afst(rond([(-0.07, 2.115), (-0.07, 2.275), (-0.53, 2.275), (-0.53, 2.115)], 0.05), k2(x, z)) - 0.012,
+                1,
+            ),
+        )
+        # onderkant in de tweede kleur met een oplopende lijn naar de staart
+        zl = np.interp(
+            x,
+            [-6.4, -5.0, -3.4, -2.2, -1.2, 0.0, 1.0, 1.8, 2.2],
+            [1.86, 1.72, 1.52, 1.30, 1.09, 0.955, 0.93, 0.98, 1.03],
+        )
+        M.bij(deel, v, f, n, "lak", "pianolak", naad, z1, bies=z - zl)
+
+    # de dagkant: een strook van het plaatwerk naar de binnenkant, aan de deur en aan de opening
+    P = np.vstack([DEUR2, DEUR2[:1]])
+    l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    t = np.linspace(0, l[-1], 131)[:-1]
+    P = np.stack([np.interp(t, l, P[:, i]) for i in range(2)], 1)
+    ys = np.linspace(0.92, 0.30, 700)
+    K = []
+    for x_, z_ in P:
+        w = R.lees(buiten, np.stack([ys * 0 + x_, ys, ys * 0 + z_], 1))
+        uit, in_ = ys[np.argmax(w < 0)], ys[np.argmax(w < -0.029)]
+        K.append([(x_, uit + (in_ - uit) * q, z_) for q in (0.02, 1)])
+    K = np.array(K).reshape(-1, 3)
+    i = np.arange(len(P))
+    j = (i + 1) % len(P)
+    f = np.vstack([np.stack([i * 2, j * 2, j * 2 + 1], 1), np.stack([i * 2, j * 2 + 1, i * 2 + 1], 1)])
+    ra = np.roll(P, -1, 0) - np.roll(P, 1, 0)
+    ra /= np.linalg.norm(ra, axis=1)[:, None]
+    naar = np.stack([ra[:, 1], 0 * i, -ra[:, 0]], 1)  # loodrecht op de omtrek, naar buiten
+    if afst(DEUR2, P[40:41] + naar[40:41][:, [0, 2]] * 0.01)[0] < 0:
+        naar = -naar
+    naar = np.repeat(naar, 2, 0)
+    if np.cross(K[f[0, 1]] - K[f[0, 0]], K[f[0, 2]] - K[f[0, 0]]) @ naar[f[0, 0]] < 0:
+        f = f[:, ::-1]
+    for deel, k in (("deurl", 1), ("deurr", -1)):
+        g_ = f[:, ::k]
+        M.bij(deel, K * [1, k, 1], g_, naar, "lak", ao=0.75)
+        M.bij("romp", K * [1, k, 1], g_[:, ::-1], -naar, "lak", ao=0.6)
     # ---- ruiten ----
     Vg, Tg = huid(R, buiten + 0.005, 9000)
     Ng = R.normaal(zacht, Vg)
@@ -280,10 +320,14 @@ def bouw(h=0.009, hb=0.012):
         v, f, n = knip(Vg, Tg, fn(*Vg.T) - 0.008, Ng)
         v, f, n = heel(v, f, n)
         n[len(n) - (np.abs(v[:, 1]) > 1e-7).sum() // 2 :] *= [1, -1, 1]
+        if fn is ar:
+            for deel, k in (("glasl", 1), ("glasr", -1)):
+                M.bij(deel, *knip(v, f, -k * v[:, 1], n), "stof")
+            continue
         M.bij("glas", v, f, n, "stof" if fn is not tr else "groen")
 
     # rubber rond elke ruit, aan de binnenkant: een strakke rand waar je vanuit de stoel tegenaan kijkt
-    def rubber(P, as_, van, tot):
+    def rubber(P, as_, van, tot, delen=("romp", "romp")):
         P = np.vstack([P, P[:1]])
         l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
         t = np.linspace(0, l[-1], int(l[-1] / 0.055) + 1)
@@ -300,11 +344,12 @@ def bouw(h=0.009, hb=0.012):
             Q[k] = q
         Q -= R.normaal(zacht, Q) * 0.027
         v, f, n = buis(Q, 0.0085, 6, False)
-        M.spiegel("romp", v, f, n, "stof", binnen=1)
+        M.bij(delen[0], v, f, n, "stof", binnen=1)
+        M.bij(delen[1], v * [1, -1, 1], f[:, ::-1], n * [1, -1, 1], "stof", binnen=1)
 
     rubber(VOORRUIT, 0, 2.2, 0.5)
     rubber(DEURRUIT, 1, 0.9, 0.3)
-    rubber(ACHTERRUIT, 1, 0.9, 0.3)
+    rubber(ACHTERRUIT, 1, 0.9, 0.3, ("deurl", "deurr"))
     rubber(DAKRUIT, 2, 2.4, 1.7)
     print("romp", round(time.time() - t0, 1))
 
@@ -425,7 +470,7 @@ def bouw(h=0.009, hb=0.012):
         w = R.lees(buiten, np.stack([ys * 0 + x_, ys, ys * 0 + z_], 1))
         return ys[np.argmax(w < -d)]
 
-    for x_ in (0.30, -0.02):
+    for x_ in (0.30, -0.80):
         y_ = flank(x_, 0.96)
         v, f, n = buis(
             kromme(
@@ -440,7 +485,9 @@ def bouw(h=0.009, hb=0.012):
             0.0075,
             6,
         )
-        M.spiegel("romp", v, f, n, "velg")
+        delen = ("romp", "romp") if x_ > 0 else ("deurl", "deurr")
+        M.bij(delen[0], v, f, n, "velg")
+        M.bij(delen[1], v * [1, -1, 1], f[:, ::-1], n * [1, -1, 1], "velg")
     v, f, n = buis([(-1.55, 0, 2.28), (-1.98, 0, 2.375)], [0.135, 0.122], 26, False)
     M.bij("romp", v, f, n, "velg")
     v2, f2 = v.copy(), f[:, ::-1]
@@ -722,7 +769,7 @@ def bouw(h=0.009, hb=0.012):
     b_ = np.full(len(ii), 1e3, np.float32)
     b_[kk] = R2.lees(np.ascontiguousarray(f_, np.float32), ii[kk])
     alles = np.ascontiguousarray(np.minimum(g, b_.reshape(R.n)), np.float32)
-    for d in ("romp", "binnen"):
+    for d in ("romp", "deurl", "deurr", "binnen"):
         for w in M.delen[d]:
             a = zicht(R, alles, w["V"], w["N"], 80, 2.5)
             q = R.lees(buiten, w["V"]) < -0.02
@@ -750,6 +797,9 @@ EXTRA = dict(
     straal=STRAAL,
     vin=[VIN[0], 0, VIN[1]],
     oog=OOG,
+    # de achterdeuren draaien om hun voorkant: x en halve breedte; en waar je achterin zit, met de heup
+    scharnier=[0.150, 0.772],
+    bank=[-0.76, 0.27, 1.13],
     knuppels=[[0.86, 0.36, 0.665], [0.86, -0.36, 0.665]],
 )
 

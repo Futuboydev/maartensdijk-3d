@@ -504,6 +504,7 @@ export class Auto extends Voertuig {
           this.v *= 1 - kr * klap;
           if (kr > this.schok) {
             this.schok = kr;
+            this.raakvaart = -in_;
             this.opStoot?.(kr);
           }
         }

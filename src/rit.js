@@ -2,7 +2,7 @@
 import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Auto } from './auto.js';
-import { Heli } from './heli.js';
+import { Rondheli } from './rondheli.js';
 import { Boer, VORMEN } from './boer.js';
 import { F35 } from './f35.js';
 import { Chinook } from './chinook.js';
@@ -87,7 +87,7 @@ export async function maakToestel(M, soort, nr, vorm = 'klein') {
   const model = (naam) => laadModel(M.L, naam);
   if (soort === 'parachute') return new Springer(M, await model('speler'), nr);
   const [Soort, naam] = {
-    heli: [Heli, 'helikopter'],
+    heli: [Rondheli, 'helikopter'],
     f35: [F35, 'f35'],
     chinook: [Chinook, 'chinook'],
     auto: [Auto, 'sportwagen'],
