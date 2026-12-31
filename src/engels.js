@@ -1,6 +1,10 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  // het bord op het startscherm
+  Gemeente: 'Municipality',
+  'De Bilt': 'De Bilt',
+  'in 3D': 'in 3D',
   'Akkerpro-trekker': 'Field Pro tractor',
   'Ultra-trekker': 'Ultra tractor',
   'Missie voltooid! +€{0}. {1} vrijgespeeld. Koppel af, sta stil en kies een andere trekker.':
