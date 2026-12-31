@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { KEUS, keurig } from '../src/jezelf.js';
+import { KEUS, keurig } from '../src/garderobe.js';
 
 // wat er ook in de opslag staat, je hebt altijd geldige kleren aan
 assert.deepEqual(keurig(null), keurig({ jas: 99, broek: -1, haar: 'x', kapsel: 1.5, huid: null }));

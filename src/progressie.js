@@ -84,6 +84,10 @@ export class Progressie {
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
       bezorger: leesBezorger(oud?.bezorger),
+      // gekochte kleren, zie garderobe.js; null = nog nooit in de garderobe geweest
+      garderobe: Array.isArray(oud?.garderobe)
+        ? [...new Set(oud.garderobe.filter((k) => typeof k === 'string' && /^[a-z]{2,8}\d{1,2}$/.test(k)))]
+        : null,
     };
     for (const id of this.staat.vastgoed) {
       const wat = geldig(id, oud?.verbouwd?.[id]);

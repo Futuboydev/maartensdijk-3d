@@ -2,7 +2,8 @@
 // wandelbeeld.js die je eigen stappen zet. Weet niets van toetsen of van de pagina.
 import * as T from 'three';
 import { laadModel } from './voertuig.js';
-import { KLEDING, VAN, Wandelbeeld } from './wandelbeeld.js';
+import { KEUS } from './garderobe.js';
+import { VAN, Wandelbeeld } from './wandelbeeld.js';
 
 // nummer voor de bewegingsvector, zie beeld.js: dat van de parachute, want wie daaraan hangt loopt niet
 const NR = 45,
@@ -13,26 +14,32 @@ const NR = 45,
   naar = (dt, k) => 1 - Math.exp(-dt * k),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** waar je uit kunt kiezen; kleuren zijn lineair, zoals de wandelaars ze dragen */
-export const KEUS = {
-  jas: KLEDING.jas,
-  broek: KLEDING.broek,
-  haar: KLEDING.haar,
-  huid: KLEDING.huid,
-  model: ['Trui', 'Jas', 'Lange jas'],
-  kapsel: ['Kort haar', 'Lang haar', 'Muts'],
-};
-const BEGIN = { jas: 6, broek: 0, haar: 1, huid: 0, model: 1, kapsel: 0 };
-/** maakt van iets uit de opslag altijd een geldige keuze */
-export const keurig = (u) =>
-  Object.fromEntries(
-    Object.entries(BEGIN).map(([k, v]) => [k, Number.isInteger(u?.[k]) && KEUS[k][u[k]] !== undefined ? u[k] : v]),
-  );
+/** de pop van de wandelaars, met erbij wat alleen in de winkel te koop is */
+async function pop(L) {
+  const [mensen, spullen] = await Promise.all([laadModel(L, 'mensen'), laadModel(L, 'spullen')]);
+  return { ...mensen, delen: { ...mensen.delen, ...spullen.delen } };
+}
+/** van een keuze uit garderobe.js naar wat wandelbeeld.js tekent */
+const kleren = (u) => ({
+  romp: u.model,
+  hoofd: u.kapsel,
+  bril: u.bril,
+  rug: u.rug,
+  schoen: u.schoen,
+  maat: 1,
+  // de kleur van de muts en de tas zit achter de komma
+  k: [
+    VAN.jas + u.jas + ((u.jas + 3) % KEUS.jas.length) / 100,
+    VAN.broek + u.broek,
+    VAN.haar + u.haar,
+    VAN.huid + u.huid,
+  ],
+});
 
 export class Jezelf {
   static async laad(M, uiterlijk) {
     // zonder de daken weet de camera niet waar de huizen staan
-    const [model] = await Promise.all([laadModel(M.L, 'mensen'), M.laadDak()]);
+    const [model] = await Promise.all([pop(M.L), M.laadDak()]);
     return new Jezelf(M, model, uiterlijk);
   }
   constructor(M, model, uiterlijk) {
@@ -49,28 +56,26 @@ export class Jezelf {
     M.leven.push(this);
   }
   kleed(u) {
-    this.p.kleren = {
-      romp: u.model,
-      hoofd: u.kapsel,
-      maat: 1,
-      // de kleur van de muts zit achter de komma
-      k: [
-        VAN.jas + u.jas + ((u.jas + 3) % KEUS.jas.length) / 100,
-        VAN.broek + u.broek,
-        VAN.haar + u.haar,
-        VAN.huid + u.huid,
-      ],
-    };
+    this.p.kleren = kleren(u);
   }
   /** voor elk beeld, tik() zet hem weer aan; was hij er vorig beeld ook al niet, dan begint hij straks opnieuw */
   weg() {
     if (!this.beeld.aan) this.nieuw = true;
     this.beeld.aan = false;
   }
+  toon() {
+    const { p, nu, vorig } = this;
+    this.beeld.aan = true;
+    vorig.copy(nu);
+    nu.makeRotationY(p.kijk).setPosition(p.x, p.y, p.z);
+    if (this.nieuw) vorig.copy(nu);
+    this.nieuw = false;
+  }
   /** elk beeld dat je loopt; geeft waar de camera staat, of niets als daar geen plek voor is */
   tik(dt, S) {
     const { p, a, uit } = this;
-    if (Math.hypot(S.x - p.x, S.z - p.z) > 3) this.nieuw = true;
+    if (Math.hypot(S.x - p.x, S.z - p.z) > 3 || this.pas) this.nieuw = true;
+    this.pas = false;
     const { nieuw } = this,
       v = Math.hypot(S.vx, S.vz);
     if (nieuw) {
@@ -98,11 +103,7 @@ export class Jezelf {
       this.weg();
       return null;
     }
-    this.beeld.aan = true;
-    this.nieuw = false;
-    this.vorig.copy(this.nu);
-    this.nu.makeRotationY(p.kijk).setPosition(p.x, p.y, p.z);
-    if (nieuw) this.vorig.copy(this.nu);
+    this.toon();
     Object.assign(uit, {
       x: a.x + s * Math.cos(h) * this.afst,
       y: Math.max(a.y - Math.sin(h) * this.afst, p.y + 0.3),
@@ -111,6 +112,37 @@ export class Jezelf {
       hoogte: h,
     });
     return uit;
+  }
+  /**
+   * In de winkel: je draait je naar de camera, met de winkel achter je. uit = de richting de straat op, vak = [breed, hoog] het deel
+   * van het beeld rechts en onderaan waar het venster staat
+   */
+  spiegel(dt, S, [a, b], [breed, hoog]) {
+    const { p, uit } = this,
+      { cam } = this.M,
+      half = Math.tan((cam.fov * Math.PI) / 360),
+      ver = Math.max(2.5, 1.02 / (half * (1 - hoog))),
+      midden = p.y + 0.93;
+    if (Math.hypot(S.x - p.x, S.z - p.z) > 3 || !this.pas) {
+      Object.assign(p, { kijk: Math.atan2(-a, -b), y: S.h, v: 0 });
+      this.nieuw = true;
+    }
+    this.pas = true;
+    [p.x, p.z] = [S.x, S.z];
+    p.v = 0;
+    p.om = 0.22 * Math.sin((this.tijd = (this.tijd || 0) + dt) * 0.7);
+    this.toon();
+    const d = this.ruimte(this.a.set(p.x, midden + 0.4, p.z), a, 0, b, ver),
+      // zo ver opzij en zo ver omlaag dat je midden in het vrije deel staat
+      opzij = d * half * cam.aspect * breed,
+      zak = Math.atan(half * hoog);
+    return Object.assign(uit, {
+      x: p.x + a * d + b * opzij,
+      y: midden + d * Math.tan(0.06),
+      z: p.z + b * d - a * opzij,
+      kijk: Math.atan2(a, b),
+      hoogte: -0.06 - zak,
+    });
   }
   /** hoe ver de camera die kant op kan zonder in een gebouw te komen; onder een dakrand of over een heg mag wel */
   ruimte(p, dx, dy, dz, ver) {
@@ -132,5 +164,50 @@ export class Jezelf {
   }
   dingen() {
     return this.beeld.aan ? [[NR, this.nu, this.vorig]] : [];
+  }
+}
+
+/** iemand anders te voet in de kleren die hij koos; doet zich voor als een toestel van medespeler.js */
+export class Gekleed {
+  static async laad(M, nr, uiterlijk) {
+    return new Gekleed(M, await pop(M.L), nr, uiterlijk);
+  }
+  constructor(M, model, nr, uiterlijk) {
+    this.nr = nr;
+    this.model = { delen: {} }; // ver weg minder detail regelt wandelbeeld.js zelf
+    // de schaduw onder hem komt al van gasten.js
+    this.p = { x: 0, y: 0, z: 0, kijk: 0, om: 0, v: 0, loop: 0, nr, trein: nr, zonder: true };
+    this.s = {};
+    this.g = new T.Group();
+    this.nu = new T.Matrix4();
+    this.vorig = new T.Matrix4();
+    this.beeld = new Wandelbeeld(M, { G: [{ L: [this.p] }] }, model);
+    this.beeld.grond = () => this.p.y;
+    this.kleed(uiterlijk);
+    M.leven.push(this);
+  }
+  kleed(u) {
+    this.p.kleren = kleren(u);
+  }
+  toon(aan) {
+    this.aan = aan;
+  }
+  /** zelfde als bij de voetballers in spelers.js */
+  beweeg(x, z, y, _, dt) {
+    const { p, s, g, nu, vorig } = this;
+    Object.assign(p, { x, z, y: this.sprong ? y : p.y + (y - p.y) * naar(dt, 14), kijk: s.kijk, v: s.v });
+    p.loop += (s.v * dt) / (1 + 0.36 * Math.max(0, s.v - 1.3));
+    g.position.set(x, p.y, z);
+    vorig.copy(nu);
+    nu.makeRotationY(p.kijk).setPosition(x, p.y, z);
+    if (this.sprong) vorig.copy(nu);
+    this.sprong = false;
+  }
+  bij(oog, f) {
+    this.beeld.aan = this.aan && this.g.visible;
+    this.beeld.bij(oog, f);
+  }
+  dingen() {
+    return []; // staat al in de lijst van gasten.js
   }
 }
