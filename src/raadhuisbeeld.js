@@ -287,7 +287,7 @@ const frag =
       o=uit(zaallicht(p,n,V,k,glans,ruw,ao));
     }
   `;
-const mensVert =
+export const mensVert =
   KOP +
   `
     in vec4 a_p,a_n,a_m,c_trui,c_broek,c_haar,c_huid;
@@ -314,10 +314,11 @@ const mensVert =
       gl_Position=projectionMatrix*(viewMatrix*w);
     }
   `;
-const mensFrag = (n) =>
+/** n = aantal soorten stof, glsl = het licht van de zaal, met zaallicht() en uit() */
+export const mensFrag = (n, glsl = GLSL) =>
   KOP +
   LICHT +
-  GLSL +
+  glsl +
   `
     in vec3 vL,vN,vE;in float vA;flat in float vM;
     flat in vec4 vT,vB;flat in vec3 vHaar,vHuid;
