@@ -127,7 +127,7 @@ const frag = (puien) =>
       else if(vS>5.5)a*=.9+.2*vlek;
       else if(vS>4.5){
         // een heg: blad uit het dorp, onderin donker
-        a=echtgroen(a)*.72*mix(vec3(1.),stof(vU*.625,23.),.9)*(.8+.4*vlek);
+        a=echtgroen(a)*.34*mix(vec3(1.),stof(vU*.625,23.),.9)*(.8+.4*vlek);
         ao=N.y>.5?1.:mix(.45,1.,smoothstep(-.1,1.,vP.y));
       }
       else{

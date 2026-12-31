@@ -22,6 +22,7 @@ import { landhuizen } from './landhuis.js';
 import { Bilt } from './bilt.js';
 import { Kernen } from './kernen.js';
 import { Kernland } from './kernland.js';
+import { Erven } from './erven.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
@@ -511,8 +512,9 @@ export class Motor {
   /** land en huizen rond een plek buiten het dorp ophalen; klaar als alles er staat, false als er iets niet kwam */
   async rondom(x, z) {
     await this.eerst(x, z);
-    const { bilt, kernen, kernland, noord } = this,
+    const { bilt, erven, kernen, kernland, noord } = this,
       stukken = [kernen?.rondom(x, z)];
+    if (erven) stukken.push(erven.rondom(x, z));
     if (kernland?.bij(x, z)) stukken.push(kernland.rondom(x, z));
     if (z > 1600 || (x > 1120 && z > -1730)) stukken.push(bilt?.rondom(x, z));
     if (z < -1400) stukken.push(noord?.laad().then(() => noord.klaar));
@@ -544,6 +546,7 @@ export class Motor {
     if (this.buiten) this.bilt = new Bilt(this);
     if (this.buiten) this.kernen = new Kernen(this);
     if (this.buiten) this.kernland = new Kernland(this);
+    if (this.buiten) this.erven = new Erven(this);
     if (this.buiten)
       this.G.wild = (i, j) => {
         const land = this.buiten.geladen((i + 0.5) * VAK, (j + 0.5) * VAK);
@@ -966,6 +969,7 @@ export class Motor {
     this.bilt?.tik(cam.position, this.verBlok);
     this.kernen?.tik(cam.position, this.verBlok);
     this.kernland?.tik(cam.position, this.verBlok);
+    this.erven?.tik(cam.position, this.verBlok);
     this.dag.lampen(cam.position, this.D.lampen, this.eigen);
     this.tekenVoertuig();
     const l = this.laatst,

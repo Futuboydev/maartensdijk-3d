@@ -41,10 +41,11 @@ een geclaimde taak eruit:
 - `Nieuw` **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
   een tunnel onder het station. Het land in het spel is vlak, dus daar zijn nu overwegen met slagbomen en een helling naar het perron.
   Een echte tunnel vraagt een gat in de grond van `src/omgeving.js` en diepte in `ophoging()`.
-- `Aan het werk` (Claude voor Wim, branch `claude/debilt-rest`, sinds 31-12-2026) **Gemeente De Bilt: wat nog ontbreekt.** In de tuinen van Hollandsche Rading staan geen heggen, want voor het oude land zijn die niet van de luchtfoto
-  gelezen. Langs de straten van de nieuwe dorpen staan alleen auto's op parkeervakken. De smalle sloten rond Maartensdijk zelf zijn van
-  dichtbij niet meer dan een donkere streep. In het nieuwe land zijn ze een halve meter breder getekend, dan zie je het water. Dat kan in
-  `vlakken()` van `bouw/buiten.py` ook.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Gemeente De Bilt: heggen, auto's en sloten.** In Hollandsche Rading staan 876 heggen op de plek waar de
+  luchtfoto ze laat zien. Bij de huizen in Westbroek, Groenekan en Hollandsche Rading staan auto's op de oprit, en in Bilthoven en De Bilt
+  langs de straat; welke auto waar staat is verzonnen. De smalle sloten rond Maartensdijk zijn aan elke kant een halve meter breder. Van
+  dichtbij is de kopse kant van een heg niet meer fel lichtgroen. Bestanden: `bouw/erven.py`, `bouw/radingheg.py`, `bouw/grondkaart.py`,
+  `bouw/buiten.py`, `src/erven.js`. Test: `test/erven.mjs`.
 
 - `Afgerond` (Codex, 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Wie blijft zitten, houdt zijn plek als iemand anders opstaat. Iedere gast heeft een eigen kopje, schoteltje, vork en drie stukjes gebak. De gastheer loopt achter de stoelen langs.
   Bestanden: `src/koffievisite.js`, `src/koffiebeeld.js`, `src/koffie.js`, `src/koffiekamer.js` en `src/koffiehuis.js`. De browserproef in `test/koffie.mjs` controleert vijf gasten, wisseling van spelers en de beweging van de handen op computer en telefoon.

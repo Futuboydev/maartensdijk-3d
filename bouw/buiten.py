@@ -4,6 +4,7 @@ python bouw/buiten.py haal      open data ophalen (PDOK TOP10NL en 3D BAG) naar 
 python bouw/buiten.py wegen     hetzelfde voor het wegenbestand (NWB) alleen: straatnamen en kruispunten
 python bouw/buiten.py paden     hetzelfde voor onverharde paden en greppels; draai daarna omgeving.py land
 python bouw/buiten.py dingen    hetzelfde voor lantaarns, borden en heggen, zie buitendingen.py
+python bouw/buiten.py sloten    alleen de sloten opnieuw: buiten_vlak.webp, en waar je in het water loopt in buiten_grond.bin; bomen gaan naar de kant
 python bouw/buiten.py kaart     alleen het plaatje voor de grote kaart: public/data/buiten_kaart.webp
 python bouw/buiten.py           maakt public/data/buiten.bin, buiten_grond.bin, buiten_vlak.webp, buiten_zon.webp en de kaart
 
@@ -560,7 +561,10 @@ def vlakken(D, fijn):
     m = np.zeros((MAAT * fijn, MAAT * fijn), np.uint8)
     for q in D["water"] + [["Polygon", [[[x * 100, y * 100] for x, y in zuidrand.VIJVER.exterior.coords]]]]:
         teken(m, q[0], q[1], fijn, q[2] if len(q) > 2 else 0)
-    kaart["water"] = m
+    # een smalle sloot is van dichtbij niet meer dan een donkere streep: die wordt aan weerskanten een halve meter breder
+    rond = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (fijn + 1,) * 2)
+    smal = m & (1 - cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((round(2.5 * fijn),) * 2, np.uint8)))
+    kaart["water"] = m | cv2.dilate(smal, rond)
     kaart["weg"] = (wegsoort.teken(WEST, NOORD, fijn) > 0).astype(np.uint8)
     # een weg die in de BGT ontbreekt komt van de lijn uit het wegenbestand
     m = np.zeros_like(kaart["weg"])
@@ -695,6 +699,37 @@ def maak():
         print(n, os.path.getsize(f"{SITE}/{n}") // 1000, "kB")
 
 
+def sloten():
+    """alleen het water opnieuw, zonder de rest van het land te veranderen; niet in het dorp zelf en niet door een huis"""
+    import grondkaart
+
+    kaart = vlakken(json.load(gzip.open(NAAM, "rt")), 2)
+    w = 0.5 + 0.5 * (rand(kaart["weg"], 2) - rand(kaart["water"], 2))
+    cv2.imwrite(SITE + "/buiten_vlak.webp", (w * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
+    b, n = grondkaart.pak("buiten_grond.bin"), MAAT * MAAT // 2
+    vast, soort = grondkaart.bits(b[:n], MAAT).copy(), grondkaart.soorten(b[n:], MAAT).copy()
+    nat = (kaart["water"] > 0) & (grondkaart.dubbel(soort) == 0)
+    west, zuid, oost, noord = RAND
+    nat[int((NOORD - noord) * 2) : int((NOORD - zuid) * 2), int((west - WEST) * 2) : int((oost - WEST) * 2)] = False
+    print("erbij", int((nat & (vast == 0)).sum()) // 4, "vierkante meter water")
+    vast[nat] = 1
+    soort[nat[1::2, 1::2]] = grondkaart.WATER
+    # een boom die nu in het water zou staan, schuift naar de kant
+    A = bomen()
+    nieuw = uit_het_water(A, dict(kaart, weg=kaart["weg"] | (grondkaart.dubbel(soort) == grondkaart.HUIS)), 2)
+    if len(nieuw) == len(A):
+        m = (A["x"] != nieuw["x"]) | (A["y"] != nieuw["y"])
+        for B, vol in ((A[m], False), (nieuw[m], True)):
+            i, j = ((B["x"] / 8 - WEST) * 2).astype(int), ((NOORD - B["y"] / 8) * 2).astype(int)
+            # waar hij eerst stond kun je weer lopen, behalve in het water
+            vast[j, i] = vol | (kaart["water"][j, i] > 0)
+        A = nieuw
+    grondkaart.bewaar("omg_bomen.bin", A.tobytes())
+    s = soort.reshape(MAAT, -1, 4)
+    s = s[..., 0] | s[..., 1] << 2 | s[..., 2] << 4 | s[..., 3] << 6
+    grondkaart.bewaar("buiten_grond.bin", np.packbits(vast, axis=1, bitorder="little").tobytes() + s.tobytes())
+
+
 if __name__ == "__main__":
     if "haal" in sys.argv:
         haal()
@@ -706,6 +741,8 @@ if __name__ == "__main__":
         bewaar("ding", buitendingen.haal(WEST, NOORD, MAAT, RAND))
     if {"haal", "wegen", "paden", "dingen"} & set(sys.argv):
         pass
+    elif "sloten" in sys.argv:
+        sloten()
     elif "kaart" in sys.argv:
         D = json.load(gzip.open(NAAM, "rt"))
         plattegrond(D, vlakken(D, 2), 2, bomen())
