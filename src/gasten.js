@@ -164,7 +164,15 @@ export class Gasten {
   get klank() {
     return [...this.G]
       .filter(([, g]) => g.v)
-      .map(([id, { soort, x, y, z, vaart, toeter }]) => ({ id: 'g' + id, soort, x, y, z, v: vaart, toeter }));
+      .map(([id, { soort, v, x, y, z, vaart, toeter }]) => ({
+        id: 'g' + id,
+        soort: (soort === 'auto' && v.variant) || soort,
+        x,
+        y,
+        z,
+        v: vaart,
+        toeter,
+      }));
   }
   /** Lokale botsing met een zichtbare medespeler; geen botsingen door verdiepingen of in gebouwen. */
   raak(x, z, h) {

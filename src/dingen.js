@@ -17,7 +17,10 @@ const vert =
     in vec4 i_a;
     in vec4 i_b;
     uniform mat4 projectionMatrix,viewMatrix;
+    uniform vec4 uDeuk[8];
+    uniform int uDeuken;
     out vec3 vP,vN,vK;
+    out float vD;
     out vec2 vU;
     flat out float vM;
     flat out vec3 vT;
@@ -33,6 +36,14 @@ const vert =
       vN=n;
       vK=a_k.rgb;
       vM=floor(a_k.a*255.+.5);
+      vD=0.;
+      // deuken in een geparkeerde auto, zie schade.js: het blik gaat naar het midden van de auto toe
+      if(uDeuken>0&&vM>9.5&&vM<13.5)for(int i=0;i<uDeuken;i++){
+        if(distance(uDeuk[i].xz,i_a.xy)>3.4)continue;
+        float d=smoothstep(.85,.05,distance(vP,uDeuk[i].xyz));
+        vP.xz+=normalize(i_a.xy-vP.xz+.001)*d*uDeuk[i].w;
+        vD=max(vD,d);
+      }
       vU=a_u;
       vT=i_b.rgb;
       vS=floor(i_b.a*255.+.5);
@@ -51,6 +62,7 @@ const frag =
   JAAR +
   `
     in vec3 vP,vN,vK;
+    in float vD;
     in vec2 vU;
     flat in float vM;
     flat in vec3 vT;
@@ -108,6 +120,14 @@ const frag =
         ru=mix(smoothstep(.1,.6,t.g),1.,lak);
         fg=mix(.046,.082,gs);
         klr=(.05+uRem*1.8)*smoothstep(.8,1.,t.a)*t.b*gs;
+        if(vD>.01){
+          // gekreukt blik en krassen tot op het metaal
+          vec4 r=texture(tRuis,(vP.xy+vP.zz)*.9),r2=texture(tRuis,vec2((vP.x+vP.z)*.6,vP.y*9.));
+          N=normalize(N+(r.rgb-.5)*1.5*vD);
+          float kras=smoothstep(.60,.70,r2.g*.55+r.r*.3+vD*.22);
+          a=mix(a,vec3(.16,.155,.15),kras*vD);
+          gl*=1.-.7*vD;
+        }
       }
       // koe: vlek (r), licht (g), roze (b), donker (u) en roodbont (v), zie bouw/koe.py; de rand van een vlek is wat harig
       if(vM>14.5){
@@ -183,6 +203,15 @@ const vertRij = vert
   .replace('position*.001*i_a.w', `position*${(0.001 * AUTO_MAAT).toFixed(5)}`)
   .replace('i_a.x,.02,i_a.y', 'i_a.x,i_a.w,i_a.y')
   .replace('a_u*224.', '(mat2(cos(uRol),sin(uRol),-sin(uRol),cos(uRol))*(a_u-.5)+.5)*224.');
+// wat omvalt draait om een as over de grond; uVal = richting x, hoek, richting z
+const vertVal = vert.replace('uniform mat4', 'uniform vec3 uVal;uniform mat4').replace(
+  'vP=l+vec3(i_a.x,.02,i_a.y);',
+  `vec3 as=vec3(uVal.z,0.,-uVal.x);
+      float cv=cos(uVal.y),sv=sin(uVal.y);
+      l=l*cv+cross(as,l)*sv+as*dot(as,l)*(1.-cv);
+      n=n*cv+cross(as,n)*sv+as*dot(as,n)*(1.-cv);
+      vP=l+vec3(i_a.x,.02+.05*sv,i_a.y);`,
+);
 const diepV =
     KOP +
     `
@@ -380,7 +409,14 @@ export class Dingen {
     this.mat = RUW(
       vert,
       frag,
-      { ...U, uNaam: { value: new T.Vector2(...meta.namen) }, uNr: nul(), uRem: nul() },
+      {
+        ...U,
+        uNaam: { value: new T.Vector2(...meta.namen) },
+        uNr: nul(),
+        uRem: nul(),
+        uDeuk: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
+        uDeuken: nul(),
+      },
       { side: T.DoubleSide },
     );
     this.diep = RUW(diepV, diepF, {}, { side: T.DoubleSide });
@@ -472,7 +508,14 @@ export class Dingen {
     return RUW(
       vertRij,
       fragRij,
-      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 }, uDicht: { value: 0 } },
+      {
+        ...this.mat.uniforms,
+        uNr: { value: nr },
+        uRol: { value: 0 },
+        uRem: { value: 0 },
+        uDicht: { value: 0 },
+        uDeuken: { value: 0 },
+      },
       { side: T.DoubleSide },
     );
   }
@@ -539,6 +582,41 @@ export class Dingen {
       q.g.instanceCount = v;
       if (anders) this.stuur(q);
     }
+  }
+  /** een ding is opgeschoven, weg of weer terug; x en z zijn waar het stond */
+  ververs(i, x = i[0], z = i[1]) {
+    for (const q of this.L)
+      if (q.n && q.l.includes(i))
+        for (let j = 0; j < q.n * 4; j += 4)
+          if (q.A[j] === Math.fround(x) && q.A[j + 1] === Math.fround(z)) {
+            q.A.set([i[0], i[1], i[2], i[3]], j);
+            this.stuur(q);
+          }
+  }
+  /** een paal of bord als los ding dat kan omvallen: val(hoek) kantelt hem om zijn voet, in richting dx, dz */
+  kantel(naam, i, schaal, dx, dz) {
+    const uVal = { value: new T.Vector3(dx, 0, dz) },
+      uNr = { value: 0 },
+      mat = RUW(vertVal, frag, { ...this.mat.uniforms, uVal, uNr }, { side: T.DoubleSide }),
+      soort = TEKST.test(naam) ? 0 : i[4],
+      q = this.stel(`${naam}${soort}_0`, 1, mat);
+    if (!q) return null;
+    q.IA.array.set([i[0], i[1], i[2], schaal]);
+    const c = LAK[i[5] % 12] || LAK[0];
+    q.IB.array.set(TEKST.test(naam) ? [i[4] >> 8, 0, 0, i[4]] : [...c.map((v) => v * 255), i[4]]);
+    q.g.instanceCount = 1;
+    this.g.add(q.o);
+    return {
+      val: (hoek, nr) => {
+        uVal.value.y = hoek;
+        uNr.value = nr;
+      },
+      weg: () => {
+        this.g.remove(q.o);
+        q.g.dispose();
+        mat.dispose();
+      },
+    };
   }
   /** een ding uit de lijst staat een andere kant op: meteen bijwerken, zonder de hele lijst opnieuw te kiezen */
   draai(i) {

@@ -30,7 +30,7 @@ const uit = await p.evaluate(async (SR) => {
       [9, 5800, 2600, 0, 22],
       [10, 2600, 2600, 0.3, 20],
     ],
-    rij = async (binnen) => {
+    rij = async (binnen, soort, deel = 1) => {
       const c = new OfflineAudioContext(1, SR * 10, SR),
         G = new Geluid();
       const t0 = performance.now();
@@ -47,7 +47,18 @@ const uit = await p.evaluate(async (SR) => {
         const [tot, a, e, gas, v] = RIT[i],
           van = i ? RIT[i - 1][0] : 0,
           f = (t - van) / (tot - van);
-        G.tikAuto({ toeren: a + (e - a) * f, gas, v, slip: 0, x: 0, z: 0, zit: true, binnen, los: false });
+        G.tikAuto({
+          soort,
+          toeren: (a + (e - a) * f) * deel,
+          gas,
+          v,
+          slip: 0,
+          x: 0,
+          z: 0,
+          zit: true,
+          binnen,
+          los: false,
+        });
       };
       for (let t = 0.02; t < 9.99; t += 1 / 50)
         c.suspend(t).then(() => {
@@ -79,6 +90,10 @@ const uit = await p.evaluate(async (SR) => {
   };
   return {
     ritten: { buiten: await rij(false), binnen: await rij(true) },
+    weg: {
+      motorfiets: await rij(false, 'motorfiets', 8200 / 7000),
+      vrachtwagen: await rij(false, 'vrachtwagen', 2500 / 7000),
+    },
     oud: await boer(false),
     groot: await boer(true),
   };
@@ -97,7 +112,7 @@ const stuk = (d, a, e) => d.slice(a * SR, e * SR).map((x) => x / 32767),
     });
     return Math.hypot(re, im) / q.length;
   };
-for (const [naam, { d, klaar }] of Object.entries(uit.ritten)) {
+for (const [naam, { d, klaar }] of Object.entries({ ...uit.ritten, ...uit.weg })) {
   const top = d.reduce((m, x) => Math.max(m, Math.abs(x)), 0) / 32767,
     stil = hard(stuk(d, 1.6, 2.4)),
     gas = hard(stuk(d, 3.5, 4.4)),
@@ -130,6 +145,18 @@ for (const [naam, { d, klaar }] of Object.entries(uit.ritten)) {
 // bij 2600 toeren vuurt hij 173 keer per tel: die toon hoort erin te zitten, een toon ernaast niet
 const q = stuk(uit.ritten.buiten.d, 9.2, 9.9);
 assert.ok(toon(q, (2600 / 120) * 8) > 3 * toon(q, (2600 / 120) * 8 + 9), 'de toon past niet bij de toeren');
+// de motorfiets heeft twee cilinders en de vrachtwagen zes: elk heeft zijn eigen klappen
+for (const [naam, top, cilinders] of [
+  ['motorfiets', 8200, 2],
+  ['vrachtwagen', 2500, 6],
+]) {
+  const w = stuk(uit.weg[naam].d, 9.2, 9.9),
+    slag = ((2600 / 7000) * top) / 120;
+  console.log(
+    `${naam}: klappen ${toon(w, slag * cilinders).toFixed(4)} tegen ${toon(w, slag * cilinders + 7).toFixed(4)}`,
+  );
+  assert.ok(toon(w, slag * cilinders) > 3 * toon(w, slag * cilinders + 7), `${naam}: de toon past niet bij de toeren`);
+}
 // de oude trekker heeft vier cilinders en de grote zes, en alleen de grote heeft een turbo die fluit
 const klappen = { oud: 60, groot: 90 };
 for (const naam of ['oud', 'groot']) {

@@ -33,6 +33,19 @@ def flank(z):
     return np.minimum(1.266, 1.21 - 0.30 * (np.asarray(z, float) - 2.25))
 
 
+def lap(M, onder, boven, mat, uit):
+    """strook op de zijkant van de motorkap, tussen twee lijnen (x, z); hij volgt de bolling en ligt er zo ver bovenop"""
+    P = np.array([*onder, *boven], float)
+    n = len(onder)
+    V = np.column_stack([P[:, 0], flank(P[:, 1]) + uit, P[:, 1]])
+    i = np.arange(n - 1)
+    T = np.vstack([np.column_stack([i, i + n + 1, i + 1]), np.column_stack([i, i + n, i + n + 1])])
+    if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] < 0:
+        T = T[:, ::-1]
+    N = np.tile(np.array([0, 1, 0.12]) / np.hypot(1, 0.12), (len(V), 1))
+    M.spiegel(D, V, T, N, mat, ao=0.95)
+
+
 def romp(M):
     # motorkap: hoog en breed, naar achteren aflopend, met een vouw opzij
     R = Rooster((-4.45, 0, 1.10), (-0.42, 1.42, 3.12), 0.022)
@@ -44,27 +57,24 @@ def romp(M):
     # uitsparing boven de voorwielen
     k = smax(k, RA + 0.16 - np.sqrt(R.x**2 + (R.z - RA) ** 2), 0.05)
     stel(M, D, R, recht(k, R.h), 1500, "lak")
-    # zwarte band met luchtsleuven opzij, en een groot rooster voor de koeling
-    for x0, x1, z0, z1 in ((-3.95, -2.55, 1.66, 2.36),):
-        P = rond([(x0, z0), (x1, z0), (x1 + 0.10, z1), (x0 + 0.10, z1)], 0.06, 4)
-        V, T, N = plat(P, 0.012, "y", 0.0)
-        V[:, 1] += flank(V[:, 2])
-        M.spiegel(D, V, T, N, "kunststof", ao=0.7)
-        for i in range(15):
-            z = z0 + 0.045 + i * 0.043
-            y = flank(z) + 0.022
-            blok(M, D, (x0 + 0.07, y - 0.016, z), (x1 - 0.03, y + 0.008, z + 0.017), "metaal", True)
-        for i in range(1, 4):
-            x = x0 + (x1 - x0) * i / 4 + 0.03
-            blok(M, D, (x - 0.012, 1.18, z0 + 0.03), (x + 0.012, 1.285, 2.06), "kunststof", True)
+    # groot zwart zijpaneel met een schuine voorkant en luchtsleuven erin
+    voor = lambda z: -1.62 - 0.62 * (z - 1.50)  # hier begint het paneel op deze hoogte
+    boven = lambda x: 2.20 + 0.055 * (x + 4.0)
+    X = np.linspace(-3.93, -1.62, 12)
+    lap(M, [(x, 1.50) for x in X], [(min(x, voor(2.26)), boven(x)) for x in X], "pianolak", 0.026)
+    for i in range(9):
+        z = 1.60 + i * 0.066
+        y = flank(z) + 0.030
+        blok(M, D, (-3.80, y - 0.016, z), (voor(z) - 0.22, y + 0.012, z + 0.024), "metaal", True)
+    # gele streep die van de achterlamp naar de cabine omhoog zwaait en daar uitloopt
+    X = np.linspace(-3.96, -0.98, 15)
+    u = (X + 3.96) / 2.98
+    onder = 2.225 + 0.10 * u + 0.17 * u**3
+    lap(M, list(zip(X, onder)), list(zip(X, onder + 0.045 + 0.085 * np.sin(np.pi * u**1.6) ** 0.8)), "lak2", 0.028)
     # naden en grepen van de luiken
-    for x in (-2.42, -1.42):
-        blok(M, D, (x - 0.006, 1.205, 1.60), (x + 0.006, 1.270, 2.04), "kunststof", True)
-    blok(M, D, (-2.30, 1.215, 1.82), (-2.12, 1.285, 1.86), "chroom", True)
-    # lichte lijn over de hele lengte
-    V, T, N = plat([(-2.36, 2.02), (-1.48, 2.02), (-1.40, 2.10), (-2.36, 2.10)], 0.006, "y", 0.0)
-    V[:, 1] += flank(V[:, 2]) + 0.004
-    M.spiegel(D, V, T, N, "lak2")
+    for x in (-1.42,):
+        blok(M, D, (x - 0.006, 1.205, 1.52), (x + 0.006, 1.270, 2.04), "kunststof", True)
+    blok(M, D, (-1.36, 1.215, 1.74), (-1.20, 1.285, 1.78), "chroom", True)
     # achterkant: rooster, lampen en trekhaak
     for i in range(11):
         z = 1.62 + i * 0.062
@@ -206,7 +216,7 @@ def cabine(M):
         omwenteling_op(
             M, D, (-0.36, y, 3.64), [(0.0, 0.135), (0.03, 0.13), (0.065, 0.1), (0.07, 0.0), (0.0, 0.0)], "knipper"
         )
-    omwenteling_op(M, D, (1.05, 0, 3.66), [(0.0, 0.11), (0.03, 0.11), (0.09, 0.08), (0.1, 0.0), (0.0, 0.0)], "velg")
+    omwenteling_op(M, D, (1.05, 0, 3.66), [(0.0, 0.11), (0.03, 0.11), (0.09, 0.08), (0.1, 0.0), (0.0, 0.0)], "lak2")
     # koplampen onder de voorruit
     for y in (0.40, 0.62):
         blok(M, D, (1.60 - 0.20 * (y - 0.40), y, 1.56), (1.70 - 0.30 * (y - 0.40), y + 0.17, 1.66), "koplamp", True)
@@ -372,7 +382,7 @@ def maisbek(M):
         g = np.sqrt((R.y / br) ** 2 + ((R.z + 0.84 - ho * 0.42) / (ho * 0.62)) ** 2) - 1
         g = smax(g * np.minimum(br, ho) * 0.8, -0.86 - R.z, 0.02)
         g = smax(smax(g, R.x - L, 0.02), 0.76 - R.x, 0.02)
-        q = stel(M, d, R, g, 90, "lak2" if not buiten else "lak")
+        q = stel(M, d, R, g, 90, "lak")
         q["V"][:, 1] += y
     # zijborden
     for s in (1, -1):
@@ -405,6 +415,7 @@ def trommel(M):
     if (N * uit).sum() < 0:
         N, T = -N, T[:, ::-1]
     M.bij("trommel", V, T, N, np.where(V[:, 2] < -0.70, MAT["metaal"], MAT["kunststof"]), ao=0.85)
+    pijp(M, "trommel", [(0, 0, 0.12), (0, 0, 0.15)], 0.21, "lak2", 16)
     for z, r in ((-0.55, 0.47), (-0.36, 0.45), (-0.16, 0.43), (0.02, 0.41)):
         for i in range(12):
             a, w, c = i * np.pi / 6 + z, 0.13, 0.28

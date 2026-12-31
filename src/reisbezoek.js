@@ -29,8 +29,8 @@ export class Reisbezoek {
   /** de trein die hier met open deuren staat, als je er op het perron naast staat */
   bij() {
     const { S, op } = this,
-      T = op.trein();
-    if (this.binnen || !T?.aan || !op.vrij() || !op.rustig() || Math.abs(S.z + 2200) > 300) return null;
+      T = op.lijn();
+    if (this.binnen || !T?.aan || !op.vrij() || !op.rustig()) return null;
     const q = T.perron.op(S.x, S.z),
       trein = q && T.stellen[q[0].b];
     if (!trein || trein.rijd || trein.v > 0 || !(trein.deur > 0.6)) return null;
@@ -62,6 +62,7 @@ export class Reisbezoek {
     if (!this.binnen) this.terug = { x: S.x, z: S.z, kijk: S.kijk };
     this.los();
     this.t = trein;
+    this.T = this.T && this.T.stellen.includes(trein) ? this.T : op.lijn(); // de spoorlijn van deze trein
     trein.binnen = true;
     trein.zitBak = WAGEN;
     this.gezien = trein.deur > 0;
@@ -74,7 +75,7 @@ export class Reisbezoek {
     document.body.classList.add('treint');
     $('#reisstand').hidden = false;
     this.coupe.g.visible = true;
-    op.trein().halte.reizigers.weg = false;
+    this.T.halte.reizigers.weg = false;
     op.knop.hidden = true;
     this.plaats();
   }
@@ -107,7 +108,7 @@ export class Reisbezoek {
     if (!this.binnen) return;
     this.los();
     this.coupe.g.visible = false;
-    this.op.trein().halte.reizigers.weg = true;
+    this.T.halte.reizigers.weg = true;
     document.body.classList.remove('treint');
     $('#reisstand').hidden = true;
     this.M.belVers = true;
@@ -116,13 +117,14 @@ export class Reisbezoek {
   naarBuiten() {
     if (!this.binnen) return;
     const { t: trein, perron } = this,
-      T = this.op.trein(),
+      T = this.T,
       p = T.perron.L[trein.b],
+      kant = p.kant || 1, // links of rechts van het spoor
       // de deur achter in het rijtuig, waar je het dichtst bij zit
-      u = perron && p.l.op(trein.s - (WAGEN + 0.5) * BAK + 5.7, 2.6, {});
+      u = perron && p.l.op(trein.s - (WAGEN + 0.5) * BAK + 5.7, 2.6 * kant, {});
     this.uit();
     this.op.melding('', 1);
-    this.op.deur(perron ? { x: u.x, z: u.z, kijk: Math.atan2(u.dz, -u.dx) } : this.terug, false);
+    this.op.deur(perron ? { x: u.x, z: u.z, kijk: Math.atan2(kant * u.dz, -kant * u.dx) } : this.terug, false);
   }
   tik(dt) {
     const { op, S } = this;
@@ -131,7 +133,7 @@ export class Reisbezoek {
       if (op.knop.hidden === mag) op.knop.hidden = !mag;
       return;
     }
-    const T = op.trein();
+    const { T } = this;
     if (!T.aan) return this.naarBuiten();
     if (this.t.s > this.t.l.lang - KEER) this.overstappen(T);
     if (S.pad?.rx || S.pad?.ry) {
@@ -143,8 +145,8 @@ export class Reisbezoek {
       this.gezien = true;
       op.melding(
         this.duim
-          ? t('Station Hollandsche Rading. Druk op Uitstappen, of blijf zitten.')
-          : t('Station Hollandsche Rading. Druk op E om uit te stappen, of blijf zitten.'),
+          ? t('Station {0}. Druk op Uitstappen, of blijf zitten.', T.perron.naam)
+          : t('Station {0}. Druk op E om uit te stappen, of blijf zitten.', T.perron.naam),
         9000,
       );
     }
@@ -160,7 +162,7 @@ export class Reisbezoek {
     t2.s = KEER;
     T.tik(0);
     this.in(t2);
-    this.op.melding(t('Eindpunt. Je zit nu in de trein terug naar Hollandsche Rading.'), 6000);
+    this.op.melding(t('Eindpunt. Je zit nu in de trein terug naar {0}.', T.perron.naam), 6000);
   }
   /** jij en het rijtuig schuiven mee met de bak */
   plaats() {
@@ -177,7 +179,7 @@ export class Reisbezoek {
     S.x = oog.x;
     S.z = oog.z;
     S.h = 0;
-    this.coupe.zet(k, this.t.nr, this.t.deur || 0);
-    schuif(this.op.trein().halte.reizigers, k, this.t.nr, ZITTING, performance.now() / 1000);
+    this.coupe.zet(k, this.t.nr, this.t.deur || 0, this.T.perron.L[this.t.b].kant);
+    schuif(this.T.halte.reizigers, k, this.t.nr, ZITTING, performance.now() / 1000);
   }
 }

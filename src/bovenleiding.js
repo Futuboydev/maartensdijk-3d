@@ -6,10 +6,10 @@ import { KOP } from './glsl.js';
 import { inStukken } from './inbeeld.js';
 import { Vorm, VAST_F, draadMat } from './vorm.js';
 
-const RAIL = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
+export const RAIL = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
   DRAAD = 5.5 + RAIL,
-  KABEL = 8.5 + RAIL,
-  ZAK = 1.05, // zoveel hangt de draagkabel door
+  KABEL = 8.5 + RAIL;
+const ZAK = 1.05, // zoveel hangt de draagkabel door
   VOET = 4.9,
   DIK = 0.15, // halve dikte in de rijrichting
   DICHTBIJ = 170,
@@ -102,6 +102,69 @@ function portaal(soort, ver) {
   return V.klaar(new T.InstancedBufferGeometry());
 }
 
+/**
+ * draagkabel, rijdraad en de hangers ertussen
+ * hangt = per spoor waar er een paal staat, onder(x, z) = viaducten hier, hangers(s, b) = zie je ze daar van dichtbij?
+ */
+export function draden(M, lijnen, hangt, onder, hangers) {
+  const P = [],
+    R = [],
+    S = [],
+    I = [],
+    u = {},
+    punt = (y, dx, dy, dz, dik) => {
+      for (const z of [-1, 1]) {
+        P.push(u.x, y, u.z);
+        R.push(dx, dy, dz);
+        S.push(z * dik);
+      }
+      return S.length;
+    },
+    lap = (n) => I.push(n - 4, n - 3, n - 2, n - 2, n - 3, n - 1);
+  lijnen.forEach((l, b) => {
+    const H = hangt[b];
+    for (let i = 1; i < H.length; i++) {
+      const van = H[i - 1],
+        vak = H[i] - van,
+        y = (t) => KABEL - ZAK * 4 * t * (1 - t);
+      for (const kabel of [true, false])
+        for (let k = 0; k <= 10; k++) {
+          const t = k / 10;
+          l.op(van + t * vak, 0, u);
+          const n = kabel
+            ? punt(
+                Math.min(y(t), ...onder(u.x, u.z).map((q) => 6.2 + Math.max(0, q.d - q.b) * 0.15)),
+                u.dx,
+                (-ZAK * 4 * (1 - 2 * t)) / vak,
+                u.dz,
+                0.012,
+              )
+            : punt(DRAAD, u.dx, 0, u.dz, 0.012);
+          if (k) lap(n);
+        }
+      // hangers alleen waar je er onderdoor kunt kijken
+      if (!hangers(van, b)) continue;
+      for (let k = 1; k < 9; k++) {
+        l.op(van + (k / 9) * vak, 0, u);
+        if (onder(u.x, u.z).length) continue;
+        punt(DRAAD, 0, 1, 0, 0.005);
+        lap(punt(y(k / 9), 0, 1, 0, 0.005));
+      }
+    }
+  });
+  const d = new T.BufferGeometry();
+  d.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
+  d.setAttribute('a_r', new T.BufferAttribute(new Float32Array(R), 3));
+  d.setAttribute('a_s', new T.BufferAttribute(new Float32Array(S), 1));
+  d.setIndex(I);
+  const mat = draadMat(M.U);
+  return inStukken(d, 400, 1).map((g) => {
+    const draad = new T.Mesh(g, mat);
+    draad.renderOrder = 8;
+    return draad;
+  });
+}
+
 export class Bovenleiding {
   /** lijnen = de twee sporen, portalen = [x, y, soort] uit spoor.json */
   constructor(M, lijnen, portalen, overweg) {
@@ -147,7 +210,8 @@ export class Bovenleiding {
         return { g, A, o, n: 0 };
       }),
     );
-    this.maakDraden(M, lijnen, overweg);
+    const H = lijnen.map((_, b) => this.P.map((p) => (b ? p.t : p.s)).sort((p, q) => p - q));
+    this.g.add(...draden(M, lijnen, H, this.onder, (s, b) => Math.abs(s - overweg.kruis[b]) < 1000));
   }
   /** de echte portalen in het dorp; daarbuiten gaat de rij door met dezelfde afstand */
   plekken([a, b], portalen) {
@@ -169,65 +233,6 @@ export class Bovenleiding {
     for (let s = P[0].s - 62; s > 5; s -= 62) P.push(zet(s, 0));
     for (let s = P[n - 1].s + 70; s < a.lang - 5; s += 70) P.push(zet(s, 0));
     return P.sort((p, q) => p.s - q.s);
-  }
-  /** draagkabel, rijdraad en de hangers ertussen */
-  maakDraden(M, lijnen, overweg) {
-    const P = [],
-      R = [],
-      S = [],
-      I = [],
-      u = {},
-      punt = (y, dx, dy, dz, dik) => {
-        for (const z of [-1, 1]) {
-          P.push(u.x, y, u.z);
-          R.push(dx, dy, dz);
-          S.push(z * dik);
-        }
-        return S.length;
-      },
-      lap = (n) => I.push(n - 4, n - 3, n - 2, n - 2, n - 3, n - 1);
-    lijnen.forEach((l, b) => {
-      const H = this.P.map((p) => (b ? p.t : p.s)).sort((p, q) => p - q);
-      for (let i = 1; i < H.length; i++) {
-        const van = H[i - 1],
-          vak = H[i] - van,
-          y = (t) => KABEL - ZAK * 4 * t * (1 - t);
-        for (const kabel of [true, false])
-          for (let k = 0; k <= 10; k++) {
-            const t = k / 10;
-            l.op(van + t * vak, 0, u);
-            const n = kabel
-              ? punt(
-                  Math.min(y(t), ...this.onder(u.x, u.z).map((q) => 6.2 + Math.max(0, q.d - q.b) * 0.15)),
-                  u.dx,
-                  (-ZAK * 4 * (1 - 2 * t)) / vak,
-                  u.dz,
-                  0.012,
-                )
-              : punt(DRAAD, u.dx, 0, u.dz, 0.012);
-            if (k) lap(n);
-          }
-        // hangers alleen waar je er onderdoor kunt kijken
-        if (Math.abs(van - overweg.kruis[b]) > 1000) continue;
-        for (let k = 1; k < 9; k++) {
-          l.op(van + (k / 9) * vak, 0, u);
-          if (this.onder(u.x, u.z).length) continue;
-          punt(DRAAD, 0, 1, 0, 0.005);
-          lap(punt(y(k / 9), 0, 1, 0, 0.005));
-        }
-      }
-    });
-    const d = new T.BufferGeometry();
-    d.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
-    d.setAttribute('a_r', new T.BufferAttribute(new Float32Array(R), 3));
-    d.setAttribute('a_s', new T.BufferAttribute(new Float32Array(S), 1));
-    d.setIndex(I);
-    const mat = draadMat(M.U);
-    for (const g of inStukken(d, 400, 1)) {
-      const draad = new T.Mesh(g, mat);
-      draad.renderOrder = 8;
-      this.g.add(draad);
-    }
   }
   /** kiest per portaal het net, en alleen wat in beeld valt */
   bij(oog, f) {

@@ -66,7 +66,19 @@ export const wereldFrag =
     ` +
   WINKEL +
   `
+    uniform vec4 uGat[6];
+    uniform int uGaten;
     void main(){
+      // een gat in een hek of schutting waar iemand doorheen gereden is, zie schade.js; de rand is versplinterd
+      if(uGaten>0&&vP.y<2.3&&vP.y>.06&&abs(vN.y)<.98&&(abs(vL-7.)<.5||abs(vL-5.)<.5&&vP.y<1.45)){
+        for(int i=0;i<uGaten;i++){
+          vec2 q=vP.xz-uGat[i].xy;
+          if(dot(q,q)>9.)continue;
+          float l=dot(q,uGat[i].zw),n=dot(q,vec2(-uGat[i].w,uGat[i].z)),
+                tand=texture(tRuis,vec2(vP.y*.23,floor(l*7.)*.137)).r;
+          if(abs(n)<.9&&abs(l)<.75+tand*.7&&vP.y>.05+.35*tand*smoothstep(.2,1.1,abs(l)))discard;
+        }
+      }
       vec3 N=normalize(vN);
       vec3 V=uOog-vP;
       float ds=length(V);
@@ -412,6 +424,10 @@ export class Wereld {
       mt[info.plek?.[n] ?? (i < 27 ? i : i - 5)].set(m[0], m[1], q[0], q[1]);
     });
     U.uMat = { value: mt };
+    U.uGat = { value: Array.from({ length: 6 }, () => new T.Vector4()) }; // x, z en de richting van het hek
+    U.uGaten = { value: 0 };
+    this.gestuct = new Set(); // in deze vakken staat een witte muur van een huis: die is niet van hout
+    this.hekken = new Map(); // waar een schutting of hekje staat, per vak van twee meter
     this.stof = (c) =>
       new T.RawShaderMaterial({
         glslVersion: T.GLSL3,
@@ -453,7 +469,55 @@ export class Wereld {
   spiegel(p) {
     return this.even(p, (u, d) => (d < 40 ? u.nl : d < LAKVER ? u.nver : 0));
   }
+  /** onthoud van een blok waar de schuttingen en hekjes staan; het net zelf gaat na het laden naar de videokaart */
+  leesHekken(b) {
+    const P = new Int16Array(b.p),
+      K = new Uint8Array(b.k),
+      N = new Int8Array(b.n);
+    for (let i = 0; i < K.length / 4; i++) {
+      const l = K[i * 4 + 3];
+      if ((l !== 5 && l !== 7) || Math.abs(N[i * 4 + 1]) > 40) continue;
+      const y = P[i * 4 + 1] * 0.01;
+      if (l === 5 && y > 1.7)
+        this.gestuct.add(Math.floor((P[i * 4] * 0.01 + b.cx) / 2) + ',' + Math.floor((P[i * 4 + 2] * 0.01 - b.cy) / 2));
+      if (y < (l === 7 ? 1.2 : 0.6) || y > (l === 7 ? 2.2 : 1.4)) continue;
+      const x = P[i * 4] * 0.01 + b.cx,
+        z = P[i * 4 + 2] * 0.01 - b.cy,
+        k = Math.floor(x / 2) + ',' + Math.floor(z / 2);
+      if (!this.hekken.has(k)) this.hekken.set(k, []);
+      this.hekken.get(k).push(x, z, l);
+    }
+  }
+  /** staat er binnen ruim meter een schutting of hekje? Geeft het dichtstbijzijnde punt, de richting en of het laag is */
+  hekBij(x, z, ruim) {
+    let muur = false;
+    const L = [],
+      a = Math.floor(x / 2),
+      b = Math.floor(z / 2);
+    for (let i = a - 2; i <= a + 2; i++)
+      for (let j = b - 2; j <= b + 2; j++) {
+        const q = this.hekken.get(i + ',' + j) || [];
+        muur ||= Math.abs(i - a) < 2 && Math.abs(j - b) < 2 && this.gestuct.has(i + ',' + j);
+        for (let k = 0; k < q.length; k += 3) L.push([q[k], q[k + 1], q[k + 2]]);
+      }
+    if (muur) return null;
+    // een lang stuk schutting heeft alleen punten aan de uiteinden: zoek twee punten met de botsing ertussenin
+    let beste = null;
+    for (const p of L)
+      for (const q of L) {
+        const ux = q[0] - p[0],
+          uz = q[1] - p[1],
+          l = Math.hypot(ux, uz);
+        if (l < 0.3 || l > 5 || p[2] !== q[2]) continue;
+        const t = Math.max(0, Math.min(1, ((x - p[0]) * ux + (z - p[1]) * uz) / (l * l))),
+          e = Math.hypot(p[0] + ux * t - x, p[1] + uz * t - z);
+        if (e < ruim && (!beste || e < beste.e - 0.02 || (e < beste.e + 0.02 && l > beste.l)))
+          beste = { e, l, p: [p[0] + ux * t, p[1] + uz * t, ux / l, uz / l, p[2] === 5] };
+      }
+    return beste?.p || null;
+  }
   voegToe(b, ng) {
+    this.leesHekken(b);
     const g = new T.BufferGeometry();
     g.setAttribute('a_p', new T.BufferAttribute(new Int16Array(b.p), 4));
     g.setAttribute('a_n', new T.BufferAttribute(new Int8Array(b.n), 4, true));

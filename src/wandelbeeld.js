@@ -175,6 +175,11 @@ export class Wandelbeeld {
       (g, i) => (g.hond.k = [VAN.jas, VAN.broek, VAN.vacht + (i % VACHT.length), VAN.huid]),
     );
   }
+  /** andere mensen op het perron, want je bent bij een ander station; het moeten er evenveel zijn */
+  wissel(groepen) {
+    this.G = [...this.W.G, ...groepen];
+    for (const g of groepen) for (const p of g.L) p.kleren ||= this.kleed(p.nr);
+  }
   /** wie draagt wat; elk nummer heeft vaste kleren */
   kleed(i) {
     const k = (n, stap) => (i * stap + (i >> 2)) % n,
