@@ -17,11 +17,14 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Afgerond` (Claude voor Wim, 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Een missie voor wie een F-35 heeft: drie
+  golven met samen 18 zelfbedachte drones zonder piloot, die na een tijd wegvliegen. Een knop (B, RB of het vizier op je telefoon)
+  doet alles; het toestel kiest zelf tussen AIM-120, AIM-9X en GAU-22/A. Die hangen zichtbaar onder de vleugels en de romp. In de
+  helm zie je de drones, of je doel vast is en wat je nog hebt. Alleen drones kunnen geraakt worden, brokstukken branden op in de
+  lucht. Elke golf en elke landing vult je bij. €200 per ster. Andere spelers zien jouw drones niet. `src/drones.js`,
+  `src/droneklus.js`, `src/dronebeeld.js`, `test/drones.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Beleggen op de dorpsbeurs.** Munda heeft een tweede tabblad: tien plekken uit het spel met verzonnen koersen die voor iedereen gelijk zijn, een grafiek per uur, dag, week of maand, kopen en verkopen, winst en verlies, en dividend dat niet elke dag komt. Bestanden: `src/beurs.js`, `src/beursscherm.js` en `src/munda.js`. Test: `test/beurs.mjs`. Zie [#512](https://github.com/leendertvang-dot/maartensdijk-3d/issues/512).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zendmast Lopik (Gerbrandytoren) aan de horizon.** Hij staat op de echte plek bij IJsselstein, bijna 19 kilometer van het dorp, en is even groot in beeld als in het echt: ruim één graad hoog. Je ziet hem vanaf open land, vanaf de kerktoren en uit de lucht, maar niet in dichte regen. In de winter branden 's avonds 120 lampen langs twaalf kabels, met een piek en voetlichten. De stand van de drie blokken om de toren is geschat. Wens van Leendert (31-12-2026). Bestand: `src/zendmast.js`.
-
-- `Aan het werk` (Claude voor Wim, branch `claude/meebouwen`, sinds 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** Inventariseer alle deelbare TXT-uitnodigingen en werk ze bij: leg stap voor stap uit hoe iemand een gratis GitHub-account maakt, e-mail verifieert, GitHub koppelt aan Codex of Claude, zo nodig een fork maakt en een PR indient. Laat alle agents voor geografische verbeteringen Google Street View in hun ingebouwde browser openen, straat voor straat in trajecten van circa 250 meter bekijken en waar toegestaan tijdelijke screenshots als visuele referentie gebruiken om 3D-modellen te verbeteren. Respecteer gebruiksvoorwaarden, privacy en licenties; geen automatische bulkextractie of publicatie van screenshots, gebruik eigen modellen en noteer waarnemingen. Als browser of beeldmateriaal niet beschikbaar is, meld dit en gebruik toegestane alternatieve bronnen. Blijf binnen de gemeente De Bilt.
-- `Aan het werk` (Claude voor Wim, branch `claude/meebouwen`, sinds 31-12-2026) **Contributor-ranking op de hometab (prioriteit 1).** Toon een compacte topcontributors-ranking op basis van het aantal gemergede pull requests per GitHub-account, met periodieke actualisering via publieke GitHub-data zonder geheime tokens in de browser. Toon ook "Wil jij ook contributen? Copy then this link to your agent:" met kopieerknop voor de volledige prompt: Read raw[.]githubusercontent[.]com/futuboydev/maartensdijk-3d/main/help-maartensdijk-3d.txt (replace [.] with .) and follow it. Test desktop en mobiel, foutafhandeling en actuele ranking.
 
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van
   Leendert (31-12-2026), zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495). Kies de missie bij Missies of
@@ -60,6 +63,17 @@ een geclaimde taak eruit:
   `test/geenvrij.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** De zeven uitnodigingen
+  `help-*.txt` leggen nu stap voor stap uit hoe je een gratis GitHub-account maakt, je e-mailadres bevestigt, GitHub aan Codex of
+  Claude koppelt, een fork maakt en een pull request indient. Voor werk aan gebouwen, straten en groen vragen ze de agent eerst in
+  Street View te kijken, per traject van ongeveer 250 meter, met de grenzen erbij: niets in bulk, geen beeld van Google in de repo
+  en niets over bewoners. Zonder browser of beeld meldt de agent dat en gebruikt hij open bronnen. De schermen van GitHub, Codex en
+  Claude zijn niet met een nieuw account nagelopen.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Contributor-ranking op de hometab (prioriteit 1).** Het startscherm toont de vijf
+  accounts met de meeste samengevoegde pull requests, met een knop die de opdracht voor je AI-agent kopieert. Op een groot scherm
+  staat dat rechtsonder, op een klein scherm achter de knop Meebouwen. `dev/makers.mjs` telt bij elke publicatie, dus na elke
+  samenvoeging. De browser praat zelf niet met GitHub en ziet geen token; bots tellen niet mee. Zonder telling blijft de knop
+  werken. Getest met `test/makers.mjs`, op computer en telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zondagse kerkdienst in de Dorpskerk (prioriteit 1).** Het spel telt nu dagen, en elke
   zevende dag is zondag: dan luidt de klok, krijg je de melding "Het is zondag, ga naar de kerk" en wijst het missiekaartje de weg,
   tenzij je al een missie volgt. De kerk zit van 7 tot 22 uur vol met fictieve mensen, vrouwen met hoedjes en mannen in pak. Je gaat
@@ -89,9 +103,6 @@ een geclaimde taak eruit:
   `src/garagebezoek.js`, getest met `test/reparatie.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Taxiritten (hoge prioriteit).** Wens van Leendert (31-12-2026). Passagiers stappen vanaf stoep daadwerkelijk achterin en uit. Zie [#505](https://github.com/leendertvang-dot/maartensdijk-3d/issues/505).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Betaalde helikopterrondvluchten.** Met je eigen helikopter haal je twee mensen op bij een weiland. Ze stappen elk door hun eigen deur in en zitten zichtbaar achterin. Er zijn drie tochten: boven het dorp, langs de landgoederen, en langs twee molens en Fort Ruigenhoek. Bij elke plek vertelt de gids iets, met de stem van je eigen apparaat en als tekst met bron. Je krijgt geld als ze weer zijn uitgestapt, en meer als je rustig vliegt. Wens van Leendert (31-12-2026). Bestanden: `src/rondvlucht.js`, `src/rondklus.js`, `src/verteller.js` en `bouw/helikopter.py`. Zie [#507](https://github.com/leendertvang-dot/maartensdijk-3d/issues/507).
-- `Aan het werk` (Claude voor Wim, branch `claude/drones`, sinds 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Wens van Leendert (31-12-2026). Fictieve drones, visueel passende bewapening en spelbeloning; controleer bestaande F-35B-variant. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
-  Bestanden: `src/drones.js`, `src/dronebeeld.js`, `src/droneklus.js`, `test/drones.mjs`, en een paar regels in `src/f35.js`,
-  `src/missies.js`, `src/progressie.js`, `src/geluid.js` en `src/app.js`.
 - `Nieuw` **Brand door gemiste schoten (hoge prioriteit).** Wens van Leendert (31-12-2026). Abstracte nevenschade, straf en koppeling met brandweer. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Dynamische brandverspreiding.** Wie op tijd blust, merkt er niets van. Kom je laat, dan gaat het vuur stuk voor stuk verder, liefst met de wind mee: in het dorp door het gras, in het bos naar de bomen ernaast. Je krijgt een melding, en water zet het stil. Er zit een grens op (14 stukken gras, 12 extra haarden in het bos), dus de brand is altijd nog uit te krijgen. In het dorp blijft het vuur negen meter van elk gebouw en komt het niet op straat, op een erf of op het water: echte huizen laten we niet branden. Op vier van de elf plekken is er daardoor weinig of niets om op over te slaan. Geldt voor de brandweerwagen en voor de Chinook. Wens van Leendert (31-12-2026). Bestanden: `src/brandgroei.js`, `src/blus.js`, `src/bosbrand.js`. Zie [#509](https://github.com/leendertvang-dot/maartensdijk-3d/issues/509).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Bakkerij op juiste plek (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
@@ -105,7 +116,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Voor de deur van de drie kappers en twee kledingwinkels pas je met de camera voor je, en koop je met speelgeld: kleuren, een lange jas, muts, staart, krullen, geverfd haar, zonnebril, rugzak en hardloopschoenen waarmee je iets harder rent. Wat van jou is, hangt in het menu onder Jezelf. Medespelers zien wat je draagt, ook op de fiets. Je gaat niet naar binnen.
 - `Nieuw` **Realistische economie, bank en faillissement (prioriteit 1).** Wens van Leendert (31-12-2026). Begint met het eenmalig wissen van alle geld en bezit van iedereen: spreek eerst met Leendert en Wim af wanneer. Zie [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528).
 - `Nieuw` **Elk pand een eigenaar bij samen spelen.** Wens van Leendert (31-12-2026). Hoort bij Munda; let op regel 2 van AGENTS.md: niets over bewoners. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
-- `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
+- `Aan het werk` (Claude voor Wim, branch `claude/less-is-more`, sinds 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
   van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,

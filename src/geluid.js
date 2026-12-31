@@ -370,6 +370,24 @@ export class Geluid {
     }
     this.tikje(4200, 0.07 * k, 1.1, 0.5, this.uit, 0.05);
   }
+  /** drones onderscheppen: zoeken, doel vast, raket weg, het kanon, en wat er raak is op d meter */
+  drone(wat, d = 0) {
+    if (!this.c || !this.aan) return;
+    const k = 1 / (1 + d / 350);
+    if (wat === 'zoek') this.toon(620, 0.035, 0.07, 'square');
+    else if (wat === 'lock') for (const w of [0, 0.09, 0.18]) this.toon(1320, 0.05, 0.07, 'square', this.uit, w);
+    else if (wat === 'golf') for (const w of [0, 0.32]) this.toon(740, 0.07, 0.26, 'square', this.uit, w, 980);
+    else if (wat === 'raket') {
+      this.tikje(180, 1.1, 0.5, 0.6, this.uit, 0, 'lowpass');
+      this.tikje(1400, 0.4, 1.3, 0.4, this.uit, 0.3);
+    } else if (wat === 'schot') this.tikje(420, 0.5, 0.05, 0.8, this.uit, 0, 'lowpass');
+    else if (wat === 'treffer') this.tikje(2600, 0.3 * k, 0.04, 2);
+    else {
+      this.toon(60, 0.8 * k, 0.8, 'sine', this.uit, 0, 24);
+      this.tikje(240, 1.8 * k, 0.9, 0.6, this.uit, 0, 'lowpass');
+      this.tikje(1100, 0.4 * k, 0.4, 0.5);
+    }
+  }
   /** optrekken! */
   alarm() {
     if (!this.c || !this.aan) return;

@@ -229,6 +229,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rondvlucht.js`                  | Betaalde rondvluchten: de velden, de tochten met tekst en bron, hoe rustig je vliegt en wat het oplevert                                |
 | `rondklus.js`                    | Betaalde rondvluchten in het spel: twee passagiers, hun deuren, de ringen, de route en betalen                                          |
 | `rondheli.js`                    | De helikopter met achterdeuren die opengaan; hij blijft staan zolang er iemand instapt                                                  |
+| `makers.js`                      | Startscherm: ranglijst van wie er meebouwt en de opdracht voor je AI-agent; de telling komt uit `dev/makers.mjs`                        |
 | `verteller.js`                   | De gids van de rondvlucht: voorlezen met de stem van het apparaat en tekst in beeld, allebei uit te zetten                              |
 | `taxi.js`                        | Taxiritten: de haltes langs de stoep, welke rit, hoe netjes je rijdt en wat het oplevert                                                |
 | `taxiklus.js`                    | Taxiritten in het spel: de klant, de deur, de route op de kaart en betalen                                                              |
@@ -236,6 +237,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `taxiwagen.js`                   | Je eigen auto als vierdeurs taxi, met de deur rechtsachter die echt opengaat (`bouw/taxi.py`)                                           |
 | `bezorger.js`                    | Pakjes bezorgen: de rondes, de deuren, wat een pakje oplevert en wat er bewaard blijft                                                  |
 | `bezorgklus.js`                  | Pakjes bezorgen in het spel: ophalen, afgeven, het kaartje in beeld en de stippen op de kaart                                           |
+| `drones.js`                      | Drones onderscheppen: golven, vliegen, doel zoeken, raketten, kanon, sterren; weet niets van beeld of geluid                            |
+| `droneklus.js`                   | De missie met de drones: vuurknop, vizier in de helm, kaartje, stippen en beloning                                                      |
+| `dronebeeld.js`                  | De drones, de bewapening onder de F-35, lichtsporen en ontploffingen in beeld                                                           |
 | `bosbeeld.js`                    | De bosbrand en de waterzak in beeld                                                                                                     |
 | `bosklus.js`                     | Bosbranden blussen in het spel: missie, knop, watermeter, stippen op de kaart en beloning                                               |
 | `bakker.js`                      | De bakkerij van binnen, alleen rekenen: deeg, vormen, bakken, planken en klanten                                                        |
@@ -575,6 +579,8 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
 - `node test/kerkdienst.mjs` telt de week, gaat op zondag in de Dorpskerk zitten, hoort de tien geboden en geeft een keer in de
   collecte. `BEELD=0` is zonder beelden, `MOB=1` als telefoon, met `SMAL=1` staand. Beelden in `werk/kerkdienst_*.jpg`.
+- `node test/makers.mjs` telt met een nagemaakt GitHub, bekijkt de ranglijst op het startscherm en kijkt of de zeven uitnodigingen
+  `help-*.txt` gelijk lopen. Beelden in `werk/makers_*.jpg`.
 - `node test/crash.mjs` kijkt wanneer een voertuig total loss is en wat je dan kwijt bent, en vliegt met de helikopter tegen een
   gevel. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` komen er beelden in `werk/crash_*.jpg`.
 - `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt
@@ -619,6 +625,8 @@ Een huis aanpassen gaat zo:
   `REKEN=1` doet alleen het rekenwerk, en met `beeld` erachter komen er beelden in `werk/dorpswegerf_*.jpg`.
 - `node test/blussen.mjs` rekent aan vuur en water, kijkt of het gras pas vlam vat als je laat bent en nooit bij een huis, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
+- `node test/drones.mjs` rekent aan de drones, raketten en het kanon, en speelt de missie met de F-35 tot de beloning. `MOB=1` doet dat op
+  een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/drones_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
 - `node test/rondvlucht.mjs` (ook met `MOB=1`) vliegt een hele betaalde rondvlucht: landen op het veld, instappen door twee deuren, langs elke plek met verhaal, uitstappen en betalen. Kijkt ook of er op elk veld plek is, of te hoog vliegen niet telt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
