@@ -36,9 +36,11 @@ def _balk(hoek, lang, breed, opzij):
     return (m / m.sum()).astype(np.float32)
 
 
-def strepen(v):
+def strepen(v, foto=None):
     """per halve meter hoe duidelijk er een smalle donkere streep loopt, en in welke richting"""
-    foto = kernfoto.beeld("lente", v.west, v.noord, v.weg2.shape[0] // 2, 2).astype(np.float32) / 255
+    if foto is None:
+        foto = kernfoto.beeld("lente", v.west, v.noord, v.weg2.shape[0] // 2, 2)
+    foto = foto.astype(np.float32) / 255
     b, g, r = (foto[..., k] for k in range(3))
     licht = foto.mean(2)
     donker = np.clip((0.44 - licht) / 0.12, 0, 1) * np.clip((g - b + 0.045) / 0.05, 0, 1)
@@ -89,12 +91,13 @@ def bij_stal(v):
     return zeg
 
 
-def heggen(v, erf, richting, al, terrein):
+def heggen(v, erf, richting, al, terrein, foto=None):
     """[x0, y0, x1, y1, hoogte, dikte] in meters
 
     v = een vak uit kernland.py, erf = per halve meter waar een erf ligt, richting = per vier meter hoe het huis ernaast staat,
-    al = heggen die er al staan, terrein = per halve meter wat er ligt, met de nummers uit wegsoort.py"""
-    sterk, hoek = strepen(v)
+    al = heggen die er al staan, terrein = per halve meter wat er ligt, met de nummers uit wegsoort.py,
+    foto = de voorjaarsfoto van dit vak als die niet in werk/kernen zit"""
+    sterk, hoek = strepen(v, foto)
     hoek = hoek.astype(int)
     vrij = cv2.dilate(erf, np.ones((3, 3), np.uint8)) > 0
     vrij &= (
