@@ -122,6 +122,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rijhulp.js`                   | Hulp bij het rijden: rustiger sturen, op de weg blijven en remmen voor wat er staat; weet niets van beeld          |
 | `schade.js`                    | Schade na een botsing: palen, borden en hekken om, en deuken; weet niets van beeld                                 |
 | `conditie.js`                  | Hoe heel je eigen voertuigen zijn, bewaard per voertuig, en wat repareren kost; weet niets van beeld               |
+| `crash.js`                     | Total loss: het voertuig weg, jij veilig ernaast, en het venster met de weg naar de shop                           |
 | `garage.js`                    | Waar een voertuig gemaakt kan worden, welk voertuig waar, en wat daar vast staat; weet niets van beeld             |
 | `garagebeeld.js`               | De garage, het onderhoudsveld voor vliegtuigen en de borden met een steeksleutel                                   |
 | `garagebezoek.js`              | De knop, de offerte en het betalen bij een garage                                                                  |
@@ -545,6 +546,8 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/schade.mjs` rijdt met en zonder rijhulp, en botst tegen een bord, een lantaarn, een auto en een schutting. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
+- `node test/crash.mjs` kijkt wanneer een voertuig total loss is en wat je dan kwijt bent, en vliegt met de helikopter tegen een
+  gevel. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` komen er beelden in `werk/crash_*.jpg`.
 - `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt
   dan de garage in. `BEELD=0` rekent alleen, `MOB=1` als telefoon, `STAAND=1` erbij rechtop. Met `beeld` komen er beelden in
   `werk/reparatie_*.jpg`.

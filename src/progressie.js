@@ -127,6 +127,14 @@ export class Progressie {
     this.bewaarNu();
     return true;
   }
+  /** total loss: weg, en opnieuw te koop; beloningstrekkers doen het weer zodra je een nieuwe trekker hebt */
+  verlies(soort) {
+    const n = this.staat.voertuigen.indexOf(soort);
+    if (this.sandbox || n < 0) return false;
+    this.staat.voertuigen.splice(n, 1);
+    this.bewaarNu();
+    return true;
+  }
   verkoopVastgoed(id) {
     if (!this.bezitVastgoed(id)) return false;
     const na = this.geld + this.verkoopprijs(id);

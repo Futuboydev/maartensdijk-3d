@@ -376,7 +376,7 @@ export class F35 extends Heli {
     pos.y = this.grond;
     if (klap > 3.5) {
       v.y = Math.min(9, klap * 0.3);
-      this.stoot(klap / 14);
+      this.stoot(klap / 14, false, klap * 1.5);
     } else if (hef <= 0) {
       this.staat = this.snelheid < 2.5;
       v.y = 0;
@@ -400,11 +400,13 @@ export class F35 extends Heli {
     ])
       h = Math.max(h, M.hoogte(pos.x + ux * a - uz * b, pos.z + uz * a + ux * b));
     if (h <= pos.y + 0.8) return;
+    const dwars = h > pos.y + 5 ? vaart : 0;
     v.y = Math.max(v.y, 14);
     v.x *= 0.96;
     v.z *= 0.96;
     pos.y += 0.35;
-    this.stoot(0.55);
+    // een dakrand schampt hij, maar een gebouw midden voor zijn neus niet
+    this.stoot(0.55, false, dwars);
   }
   /** voor geluid.js */
   get klank() {

@@ -8,7 +8,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   RITS = 0.004; // minder verschil hoeft niet meteen bewaard
 
 /** voertuigen die van jou zijn, met hun eigen conditie; de rest is van een ander en staat de volgende keer weer heel klaar */
-export const HOUDT = ['auto', 'motorfiets', 'trekker', 'heli', 'f35', 'chinook'];
+export const HOUDT = ['auto', 'motorfiets', 'vrachtwagen', 'trekker', 'heli', 'f35', 'chinook'];
 /** wat voor voertuig is dit? De auto en de motorfiets delen een toestel, zie wegmodellen.js */
 export const welk = (v) => (v.soort === 'auto' ? v.variant || 'auto' : v.soort);
 /** hele euro's in stappen van vijf; naam komt uit welk() */
@@ -47,7 +47,14 @@ export class Conditie {
       v.deuken = (q?.d || []).map((p) => [...p]);
     }
     v.vanWie = naam;
-    v.gemeld = Math.floor((v.schade || 0) / 0.3);
+    v.gemeld = Math.floor((v.schade || 0) / 0.25);
+  }
+  /** hij is er niet meer: een nieuwe is weer heel */
+  vergeet(v) {
+    delete this.staat[welk(v)];
+    v.vanWie = null;
+    v.total = false;
+    this.bewaar?.zet('conditie', this.staat);
   }
   /** kwam er schade bij, dan onthouden; nu = ook het kleinste beetje */
   onthoud(v, nu = false) {
