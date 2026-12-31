@@ -11,6 +11,7 @@ import { DEUR as schuur } from './schuur.js';
 import { DEUR as grotestal } from './grotestal.js';
 import { DEUR as slagerij, naarDorp as bijSlagerij } from './slagerij.js';
 import { DEUR as wagenbouw } from './wagenbouw.js';
+import { DEUR as bakker } from './bakker.js';
 import { t } from './taal.js';
 
 /** 1906 aan de Industrieweg 40: het laadperron, waar de vrachtwagen laadt en waar je heen springt */
@@ -30,6 +31,7 @@ export function ingangen() {
     [grotestal, t('Grote stal')],
     [slagerij, FABRIEK.naam],
     [wagenbouw, t('Wagenbouw')],
+    [bakker, t('Bakkerij')],
   ].map(([plek, naam]) => {
     const [a, b] = plek.u,
       d = plek === grotestal ? 7 : plek === schuur || plek === wagenbouw ? 4 : 1.6;
