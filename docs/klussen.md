@@ -346,7 +346,10 @@ een geclaimde taak eruit:
   de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
   `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
   nog niet beluisterd.
-- `Aan het werk` (Claude voor Wim, branch `claude/bloemist`, sinds 31-12-2026) **De bloemenwinkel aan de Dorpsweg van binnen.** Deel van gebouwen betreden: naar binnen en boeketten binden op bestelling.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De bloemenwinkel aan de Dorpsweg van binnen.** Je loopt de winkel in en bindt boeketten op
+  bestelling: de klant vraagt bijvoorbeeld drie rozen en een tak eucalyptus, jij pakt ze uit de emmers, snijdt de stelen, bindt er touw om
+  en pakt het in papier. Zeven soorten bloemen, een koeling om emmers bij te vullen, en een missie met geld per bloem. Een verkeerde bloem
+  zet je gewoon terug. Alles binnen is verzonnen. Test: `node test/bloemist.mjs` (ook met `MOB=1`). Bestanden: `src/bloemist*.js`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij aan de Dorpsweg en de supermarkt aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt

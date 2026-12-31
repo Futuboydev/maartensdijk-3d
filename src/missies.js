@@ -5,6 +5,7 @@ import { KORT, loon } from './taxi.js';
 import {
   BAAL,
   BAKKER,
+  BOEKET,
   BOSBRAND,
   BRAND,
   DRONES,
@@ -134,6 +135,13 @@ const LIJST = [
     naam: () => t('Bak brood in de bakkerij'),
     loon: () => t('{0} per brood', bedrag(BAKKER.stuk)),
     uitleg: () => t('Maak deeg, bak het goudbruin en verkoop het in de winkel aan de Dorpsweg.'),
+  },
+  {
+    id: 'bloemist',
+    groep: 0,
+    naam: () => t('Bind een boeket in de bloemenwinkel'),
+    loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
+    uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
   },
   {
     id: 'brand',
