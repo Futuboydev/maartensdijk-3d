@@ -1831,6 +1831,7 @@ body:has(
 #k_wagen,
 #k_garage,
 #k_bakker,
+#k_bloemist,
 #k_super,
 #k_erf,
 #k_grap,
@@ -1865,6 +1866,7 @@ body:has(
 #k_wagen kbd,
 #k_garage kbd,
 #k_bakker kbd,
+#k_bloemist kbd,
 #k_super kbd,
 #k_erf kbd,
 #k_grap kbd,
@@ -2004,6 +2006,7 @@ body:has(
       #k_wagen,
       #k_garage,
       #k_bakker,
+      #k_bloemist,
       #k_super,
       #k_erf,
       #k_grap,
@@ -2042,6 +2045,7 @@ body:has(
 #k_wagen,
 #k_garage,
 #k_bakker,
+#k_bloemist,
 #k_super,
 #k_erf,
 #k_grap {
@@ -2185,6 +2189,7 @@ body:has(
     #k_wagen,
     #k_garage,
     #k_bakker,
+    #k_bloemist,
     #k_super,
     #k_erf
   ) {
@@ -2215,6 +2220,7 @@ body:has(
   /* lange teksten: niet over het kaartje heen */
   #k_wagen,
   #k_bakker,
+  #k_bloemist,
   #k_super {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
@@ -2238,6 +2244,7 @@ body:has(
   #k_wagen,
   #k_garage,
   #k_bakker,
+  #k_bloemist,
   #k_super,
   #k_erf,
   #k_grap,
@@ -2844,6 +2851,12 @@ body:has(
 }
 #melding.aan {
   opacity: 0.94;
+}
+/* in een gebouw staat er vaak een knop: de melding komt daar dan boven */
+@media (pointer: fine) {
+  body:has([id^='k_']:not([hidden])) #melding {
+    bottom: calc(max(30px, env(safe-area-inset-bottom)) + 92px + var(--balk));
+  }
 }
 /* met de teller van de balen erbij is er op een smaller scherm geen plek meer naast */
 @media (pointer: fine) and (max-width: 1300px) {

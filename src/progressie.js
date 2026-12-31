@@ -1,5 +1,6 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
-import { beurswaarde, handel, leesBeurs, tikNu, verreken } from './beurs.js';
+import { Bank, leesBank, LOOPTIJD } from './bank.js';
+import { beurswaarde, handel, leesBeurs, opbrengst, tikNu, verreken } from './beurs.js';
 import { lees as leesBezorger, perPakje } from './bezorger.js';
 import { geldig, keuzes, VERBOUW } from './pand.js';
 
@@ -35,6 +36,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   DRONES = 200, // en voor drones neerhalen met de F-35
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
+  BOEKET = { stuk: 5, vlug: 15 }, // per bloem in het boeket, en extra als je vlug bent
   BOODSCHAP = { stuk: 7, vlug: 18 }, // per ding van je lijstje, en extra als je vlug bent
   STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
   SAMEN = 50, // race of ringen via internet
@@ -93,6 +95,8 @@ export class Progressie {
         : null,
       beurs: leesBeurs(oud?.beurs),
     };
+    this.staat.bank = leesBank(oud?.bank, (id) => this.bezitVastgoed(id));
+    this.bank = new Bank(this);
     for (const id of this.staat.vastgoed) {
       const wat = geldig(id, oud?.verbouwd?.[id]);
       if (Object.keys(wat).length) this.staat.verbouwd[id] = wat;
@@ -156,10 +160,16 @@ export class Progressie {
     this.bewaarNu();
     return true;
   }
-  verkoopVastgoed(id) {
+  /** Een hypotheek gaat er meteen af. Met dwang verkoopt de bank, ook als er dan nog schuld overblijft. */
+  verkoopVastgoed(id, dwang = false) {
     if (!this.bezitVastgoed(id)) return false;
-    const na = this.geld + this.verkoopprijs(id);
-    if (!Number.isSafeInteger(na)) return false;
+    const q = this.sandbox ? null : this.bank.hypotheek(id);
+    let na = this.geld + this.verkoopprijs(id) - (q?.rest || 0);
+    if (!Number.isSafeInteger(na) || (na < 0 && !dwang)) return false;
+    if (na < 0) {
+      q.rest = -na;
+      na = 0;
+    } else if (q) this.bank.klaar(q);
     this.staat.vastgoed.splice(this.staat.vastgoed.indexOf(id), 1);
     delete this.staat.verbouwd[id];
     this.staat.geld = na;
@@ -182,25 +192,50 @@ export class Progressie {
   /** 80% van wat je erin stak */
   verkoopprijs(id) {
     if (this.sandbox) return 0;
-    const { prijs } = VASTGOED[id],
-      werk = Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), 0);
-    return Math.floor((prijs + werk) * WAARDE);
+    return Math.floor(this.kostte(id) * WAARDE);
+  }
+  /** de prijs van een pand met alles wat je eraan verbouwde */
+  kostte(id) {
+    const { prijs } = VASTGOED[id];
+    return Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), prijs);
   }
   /**
    * Alles bij elkaar: je geld, en wat je panden, aandelen en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een
-   * voertuig voor hetzelfde deel van de prijs. Schulden bestaan in het spel niet.
+   * voertuig voor hetzelfde deel van de prijs. Wat je de bank schuldig bent gaat eraf, dus het kan onder nul komen.
    */
   get vermogen() {
     return (
       this.geld +
-      this.staat.voertuigen.reduce((s, k) => s + Math.floor(VOERTUIGEN[k].prijs * WAARDE), 0) +
+      this.staat.voertuigen.reduce((s, k) => s + this.voertuigwaarde(k), 0) +
       this.staat.vastgoed.reduce((s, id) => s + this.verkoopprijs(id), 0) +
-      (this.sandbox ? 0 : beurswaarde(this.staat.beurs))
+      (this.sandbox ? 0 : beurswaarde(this.staat.beurs)) -
+      this.bank.schuld
     );
   }
-  /** Wat er in de collectezak zou gaan. Bezit wordt nooit verkocht: is er te weinig geld, dan is het wat je hebt, zonder schuld. */
+  voertuigwaarde(soort) {
+    return Math.floor(VOERTUIGEN[soort].prijs * WAARDE);
+  }
+  /** je aandelen per bedrijf, met wat ze nu opbrengen */
+  aandelen(tik = Math.max(tikNu(), this.staat.beurs.tot)) {
+    return Object.entries(this.staat.beurs.bezit).map(([id, { n }]) => ({
+      ...{ id, waarde: opbrengst(id, n, tik) },
+      doe: () => this.handel(id, -n, tik) !== null,
+    }));
+  }
+  /** failliet: alles weg, behalve je kleren en welke dag het is */
+  opnieuw() {
+    const { staat } = this;
+    Object.assign(staat, { geld: 0, voertuigen: [], vastgoed: [], verbouwd: {}, missies: {} });
+    for (const id of Object.keys(this.stand)) this.stand[id] = 0;
+    this.afstand = 0;
+    staat.bezorger = leesBezorger(null);
+    staat.beurs = leesBeurs(null);
+    this.bank.schoon();
+    this.bewaarNu();
+  }
+  /** Wat er in de collectezak zou gaan. Bezit wordt nooit verkocht: is er te weinig geld, dan is het wat je hebt. */
   get collectegeld() {
-    return this.sandbox ? 0 : Math.min(this.geld, Math.floor(this.vermogen * COLLECTE));
+    return this.sandbox ? 0 : Math.max(0, Math.min(this.geld, Math.floor(this.vermogen * COLLECTE)));
   }
   gaf(dag) {
     return !this.sandbox && this.staat.collecte === dag;
@@ -239,6 +274,30 @@ export class Progressie {
     if (this.geld < prijs) return false;
     this.staat.geld -= prijs;
     this.staat.vastgoed.push(id);
+    this.bewaarNu();
+    return true;
+  }
+  /** een koop ongedaan maken: alles wat je betaalde komt terug en de hypotheek vervalt */
+  draaiTerug(id) {
+    if (!this.bezitVastgoed(id)) return false;
+    const { lening } = this.staat.bank,
+      q = this.bank.hypotheek(id);
+    if (!this.sandbox) this.staat.geld += this.kostte(id) - (q?.rest || 0);
+    if (q) lening.splice(lening.indexOf(q), 1);
+    this.staat.vastgoed.splice(this.staat.vastgoed.indexOf(id), 1);
+    delete this.staat.verbouwd[id];
+    this.bewaarNu();
+    return true;
+  }
+  /** een deel zelf betalen en de rest lenen, met het pand als onderpand; n = in hoeveel speldagen */
+  koopMetHypotheek(id, n) {
+    if (typeof id !== 'string' || !Object.hasOwn(VASTGOED, id) || this.bezitVastgoed(id)) return false;
+    if (!this.bank.magHypotheek || !LOOPTIJD.hypotheek.includes(n)) return false;
+    const { inleg, som } = this.bank.aanbod(VASTGOED[id].prijs, n);
+    if (this.geld < inleg) return false;
+    this.staat.geld -= inleg;
+    this.staat.vastgoed.push(id);
+    this.bank.erbij('hypotheek', som, n, { pand: id });
     this.bewaarNu();
     return true;
   }
@@ -360,6 +419,10 @@ export class Progressie {
   /** een klant geholpen in de bakkerij; ster 3 = alles was goudbruin */
   brood(stuks, vlug, ster) {
     return this.beloon(stuks * BAKKER.stuk + (vlug ? BAKKER.vlug : 0) + (ster > 2 ? BAKKER.goud : 0), 'bakker');
+  }
+  /** een boeket gebonden en verkocht in de bloemenwinkel */
+  boeket(stuks, vlug) {
+    return this.beloon(stuks * BOEKET.stuk + (vlug ? BOEKET.vlug : 0), 'bloemist');
   }
   /** boodschappen gedaan en betaald in de supermarkt */
   boodschappen(stuks, vlug) {

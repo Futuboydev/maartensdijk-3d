@@ -36,7 +36,6 @@ export async function server(map = path.join(WORTEL, 'public')) {
     ? {
         '/app.js': await maak('src/app.js'),
         '/test.js': await maak('test/test.js'),
-        '/data/makers.json': '{"makers":[]}', // de ranglijst ontstaat pas bij het publiceren
         '/test.html': fs.readFileSync(path.join(WORTEL, 'test', 'test.html')),
       }
     : {};
@@ -49,6 +48,8 @@ export async function server(map = path.join(WORTEL, 'public')) {
     if (vast[pad]) return stuur(vast[pad]);
     fs.readFile(path.join(map, pad), (e, d) => {
       if (!e) return stuur(d);
+      // de ranglijst van bouwers ontstaat pas bij het publiceren, zie dev/makers.mjs
+      if (pad === '/data/makers.json') return stuur('{"makers":[]}');
       console.log('404', pad);
       antwoord.writeHead(404);
       antwoord.end();

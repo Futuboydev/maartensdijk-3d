@@ -150,6 +150,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `racescherm.js`                  | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                                                   |
 | `winkel.js`                      | Voertuigshop, aankoopbevestiging, missievoortgang en toegang tot voertuigen                                                             |
 | `progressie.js`                  | Geld, missies en eigen voertuigen; de bedragen staan bovenaan                                                                           |
+| `eigenaar.js`                    | Van wie is welk pand als je samen speelt, en wie het houdt als er twee tegelijk kopen, zonder pagina                                    |
+| `bank.js`                        | De bank: lening, hypotheek, de termijn per speldag, verkoop door de bank en faillissement, zonder pagina                                |
+| `bankscherm.js`                  | Het tabblad Bank in Munda, en de bode die elke speldag de termijn int                                                                   |
 | `beurs.js`                       | De dorpsbeurs: verzonnen koersen die alleen uit de tijd volgen, dividend en het rekenwerk, zonder pagina                                |
 | `beursscherm.js`                 | Het tabblad Beleggen in Munda: koersen, grafiek, kopen en verkopen, winst en dividend                                                   |
 | `munda.js`                       | Het venster waarin je panden koopt, verbouwt en verkoopt                                                                                |
@@ -247,6 +250,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bakkervorm.js`                  | De vormen van de winkel, de oven, de kneder en het brood                                                                                |
 | `bakkerbeeld.js`                 | De bakkerij van binnen in beeld: licht, korst, damp, krijtbord en kassa                                                                 |
 | `bakkerbezoek.js`                | In en uit de bakkerij lopen: knop, teksten, geluid en geld                                                                              |
+| `bloemist.js`                    | De bloemenwinkel van binnen, alleen rekenen: bestellingen, emmers, snijden, binden, inpakken en klanten                                 |
+| `bloemistvorm.js`                | De vormen van de winkel, zeven soorten bloemen, de potplanten, touw en papier                                                           |
+| `bloemistbeeld.js`               | De bloemenwinkel van binnen in beeld: licht, doorschijnende bladen, het boeket, kaartjes en kassa                                       |
+| `bloemistbezoek.js`              | In en uit de bloemenwinkel lopen: knop, teksten, geluid en geld                                                                         |
 | `supermarkt.js`                  | De supermarkt van binnen, alleen rekenen: schappen, lijstje, wagentje, kassa en klanten                                                 |
 | `supermarktvorm.js`              | De vormen van de schappen, de kassa's, het wagentje en elke soort verpakking                                                            |
 | `supermarktbeeld.js`             | De supermarkt van binnen in beeld: licht, etiketten, borden, klanten en de band                                                         |
@@ -563,6 +570,8 @@ Een huis aanpassen gaat zo:
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/munda.mjs` koopt een pand, verbouwt het, kijkt of het huis verandert en verkoopt het weer. `MOB=1` = telefoon.
+- `node test/bank.mjs` rekent leningen, hypotheek, verkoop door de bank en faillissement na en klikt door het tabblad Bank. `MOB=1` = telefoon.
+- `node test/eigenaar.mjs` laat twee spelers panden kopen, ook tegelijk hetzelfde. `REKEN=1` = alleen het rekenwerk.
 - `node test/beurs.mjs` rekent koersen, dividend, kopen en verkopen na en klikt door het tabblad Beleggen. `MOB=1` = telefoon.
 - `node test/grasbek.mjs` wisselt de bek, hakselt gras van het hooiland en laat de kipper over de brug naar de kuilplaat gaan.
 - `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
@@ -620,6 +629,8 @@ Een huis aanpassen gaat zo:
   erachter komen er beelden in `werk/supermarkt_*.jpg`.
 - `node test/bakker.mjs` rekent het werk in de bakkerij na, bakt in het spel een plaat vol en helpt een klant. `MOB=1` doet dat op een
   telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
+- `node test/bloemist.mjs` rekent dertig boeketten na en bindt en verkoopt er in het spel een. `MOB=1` doet dat op een telefoon, en met
+  `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.

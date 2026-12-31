@@ -118,10 +118,17 @@ een geclaimde taak eruit:
   `bouw/winkel.py`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 1: jezelf zien lopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Met C of de cameraknop, die op de telefoon nu altijd in beeld staat, kijk je van achteren mee als je loopt. Je draait mee met waar je heen gaat en je rent echt. De camera blijft uit gebouwen; is er geen plek, dan kijk je door je eigen ogen. In het menu onder Jezelf kies je kleren, haar en huid. Medespelers zien je keuze nog niet, dat hoort bij deel 2.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Voor de deur van de drie kappers en twee kledingwinkels pas je met de camera voor je, en koop je met speelgeld: kleuren, een lange jas, muts, staart, krullen, geverfd haar, zonnebril, rugzak en hardloopschoenen waarmee je iets harder rent. Wat van jou is, hangt in het menu onder Jezelf. Medespelers zien wat je draagt, ook op de fiets. Je gaat niet naar binnen.
-- `Aan het werk` (Claude voor Wim, branch `claude/bank`, sinds 31-12-2026) **Bank in Munda: lenen, hypotheek en faillissement.** Eerste deel van
-  [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528), met de prijzen van nu. Er wordt van niemand iets gewist.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Bank in Munda: lenen, hypotheek en faillissement.** Eerste deel van
+  [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528), met de prijzen van nu. Lenen naar wat je bezit (9% rente), een
+  hypotheek met het pand als onderpand (4%, een kwart zelf). Een speldag telt als een maand en loopt alleen als je speelt. Drie keer niet
+  betalen: de bank verkoopt je bezit, en is dat niet genoeg, dan is het game over en begin je opnieuw. Sandbox heeft geen bank en bots
+  lenen niet. Van niemand is iets gewist. Bestanden: `src/bank.js` en `src/bankscherm.js`. Test: `test/bank.mjs`.
 - `Nieuw` **Realistische economie en eenmalig opnieuw beginnen (prioriteit 1).** Tweede deel van #528, na de bank. Wens van Leendert (31-12-2026). Begint met het eenmalig wissen van alle geld en bezit van iedereen: spreek eerst met Leendert en Wim af wanneer. Zie [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528).
-- `Nieuw` **Elk pand een eigenaar bij samen spelen.** Wens van Leendert (31-12-2026). Hoort bij Munda; let op regel 2 van AGENTS.md: niets over bewoners. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Elk pand een eigenaar bij samen spelen.** Heeft een ander in de kamer een pand op Munda, dan
+  staat dat er met zijn kleur bij, ook op het bord voor het huis, en kun je het niet kopen. Kopen er twee tegelijk, dan houdt wie het eerst in
+  de kamer was het, en een mens gaat voor een robot; de ander krijgt alles terug. Er is geen spelserver: iedereen neemt zijn eigen
+  spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
+  `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Op elk scherm één knop Menu met alles erin, ook op de computer; de balken met knoppen van 30-12 zijn weg. Los in beeld staan alleen Menu, Camera en in een voertuig Uitstappen. Wat je nog niet hebt staat alleen in de shop. Dubbele knoppen zijn weg, de starttekst is korter, de draaitip is een smalle regel die vanzelf verdwijnt en de opdracht om te lopen blijft weg zolang je rijdt. Alle functies en missies zijn er nog. Niet gedaan: objecten in het dorp zelf. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css`. Tests: `test/taken.mjs`, `test/schermvrij.mjs` en `test/winkel.mjs`. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
@@ -246,6 +253,8 @@ een geclaimde taak eruit:
   broden, bolletjes of croissants, bakt ze goudbruin en verkoopt ze aan klanten. Ook een missie, en een ingang op de kaart. Het
   interieur is bedacht, zonder naam of logo. Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`,
   `src/ingangen.js`, `src/missies.js`, `src/missiewerk.js`, `src/progressie.js`, `src/geluid.js` en `src/raadhuisbeeld.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/eigenwagen`, sinds 31-12-2026) **Je zelfgebouwde vrachtwagen bewaren, en daarmee de
+  ritten van 1906 vrijspelen.** Wens van Leendert (31-12-2026). Zie [#496](https://github.com/leendertvang-dot/maartensdijk-3d/issues/496).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het
   bedrijfspand aan de Koningin Wilhelminaweg staat op zijn echte plek, nu met roldeuren, een kantoor en een terrein vol wagens. Je
   loopt door de open deur naar binnen. Op het bureau ligt een opdracht: een wagen wassen, een kaal chassis opbouwen, of een oude
@@ -337,6 +346,11 @@ een geclaimde taak eruit:
   de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
   `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
   nog niet beluisterd.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **De bloemenwinkel aan de Dorpsweg van binnen.** Je loopt de winkel in en bindt boeketten op
+  bestelling: de klant vraagt bijvoorbeeld drie rozen en een tak eucalyptus, jij pakt ze uit de emmers, snijdt de stelen, bindt er touw om
+  en pakt het in papier. Zeven soorten bloemen, een koeling om emmers bij te vullen, en een missie met geld per bloem. Een verkeerde bloem
+  zet je gewoon terug. Alles binnen is verzonnen. Test: `node test/bloemist.mjs` (ook met `MOB=1`). Bestanden: `src/bloemist*.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/snackbar`, sinds 31-12-2026) **Een snackbar aan de Dorpsweg van binnen.** Deel van gebouwen betreden: naar binnen, friet en snacks bakken en klanten helpen.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij aan de Dorpsweg en de supermarkt aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
@@ -637,8 +651,9 @@ een geclaimde taak eruit:
   de stoep kratten met planten, tafeltjes, stoepborden en winkelwagens. Tien soorten winkels op het Maertensplein, langs de
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Bij 60 huizen ontbrak de voordeur, omdat de achterdeur werd meegeteld. Die hebben nu een deur, meestal opzij, met een pad ernaartoe. Welke kant klopt, is een aanname. `python test/gevels.py` wijst nog 32 huizen aan in plaats van 118: de meeste horen zo, zoals een schuur of een garage onder het huis, en bij de rest is een foto nodig. Bestanden: `bouw/los.py`, `bouw/bijzonder.py`, `bouw/tuin.py`, `test/gevels.py`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
-  118 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 aanwijst voor controle; vaak zit de voordeur in het echt opzij. Maak het
+  32 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 nog aanwijst. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
 - `Afgerond` (Claude en Codex, 31-12-2026) **Huistypen per straat integreren.** De aanpassingen uit #404

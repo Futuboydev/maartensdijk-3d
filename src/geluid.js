@@ -726,6 +726,22 @@ export class Geluid {
     else if (wat === 'vraag') this.toon(440, 0.05, 0.16, 'triangle');
     else this.tikje(210, 0.45, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de bloemenwinkel: winkelbel, bloemen uit het water, schaar, touw, papier en kassa */
+  bloemist(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'geef') this.bakker('reken');
+    else if (wat === 'snij') {
+      this.tikje(4200, 0.25, 0.04, 2);
+      this.tikje(2600, 0.3, 0.06, 1.4, this.uit, 0.07);
+    } else if (wat === 'papier')
+      for (let i = 0; i < 9; i++) this.tikje(2400 + 700 * (i % 4), 0.12, 0.07, 0.7, this.uit, i * 0.06);
+    else if (wat === 'bind') for (let i = 0; i < 3; i++) this.tikje(1400, 0.12, 0.09, 0.8, this.uit, i * 0.13);
+    else if (wat === 'pak' || wat === 'terug') {
+      this.tikje(3000, 0.08, 0.08, 0.8);
+      [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
+    } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
+  }
   /** de supermarkt: schuifdeur, wagentje, piep van de kassa en de poort */
   supermarkt(wat) {
     if (!this.c || !this.aan) return;

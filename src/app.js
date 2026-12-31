@@ -72,6 +72,7 @@ import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { PLEK as MASTPLEK } from './zendmast.js';
 import { Bakkerbezoek } from './bakkerbezoek.js';
+import { Bloemistbezoek } from './bloemistbezoek.js';
 import { Supermarktbezoek } from './supermarktbezoek.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
@@ -110,10 +111,12 @@ import { Meting } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
 import { Winkel } from './winkel.js';
+import { eigenaars, Kadaster } from './eigenaar.js';
+import { Bankbode } from './bankscherm.js';
 import { Munda } from './munda.js';
 import { PANDEN, plekBij, uitPand } from './pand.js';
 import { Pandbeeld } from './pandbeeld.js';
-import { Progressie, VOERTUIGEN } from './progressie.js';
+import { Progressie, VOERTUIGEN, VASTGOED } from './progressie.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -178,6 +181,8 @@ let M,
   TB, // de taakbalk, of het menu op de telefoon
   MI, // missies: kiezen en volgen
   MU, // Munda: huizen kopen
+  BB, // de bode van de bank
+  KA, // wie een pand het eerst kocht bij samen spelen
   PB, // en die huizen in het dorp
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
@@ -1321,6 +1326,9 @@ function huizenAan() {
   erbij(Bakkerbezoek, $('#k_bakker'), {
     loon: (stuks, vlug, ster) => (sandbox ? 0 : PR?.brood(stuks, vlug, ster)),
   });
+  erbij(Bloemistbezoek, $('#k_bloemist'), {
+    loon: (stuks, vlug) => (sandbox ? 0 : PR?.boeket(stuks, vlug)),
+  });
   erbij(Supermarktbezoek, $('#k_super'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boodschappen(stuks, vlug)),
   });
@@ -1356,6 +1364,7 @@ function uitVoertuig() {
 const PROEFRIT = 300; // zo ver mag je met de wagen die je zelf bouwde
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
+  bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
   supermarkt = () => HZ.find((h) => h instanceof Supermarktbezoek),
   machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
   reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
@@ -2357,6 +2366,22 @@ for (const r of document.querySelectorAll('[name=jaar]')) {
   };
 }
 let tijdstip, weer; // daglicht en neerslag
+/** van wie zijn de panden, en kocht een ander tegelijk hetzelfde? */
+let eigenaarNu = '{}';
+function eigenaarBij() {
+  if (!KA || !MU) return;
+  const [ik, ...anderen] = SM.spelers,
+    weg = ik && !sandbox ? KA.kijk(ik, anderen, performance.now()) : [],
+    wie = sandbox ? {} : eigenaars(anderen),
+    nu = JSON.stringify(Object.entries(wie).map(([id, p]) => [id, p.id]));
+  for (const [id, p] of weg)
+    melding(t('{0} kocht {1} net eerder. Je krijgt je geld terug.', wieIs(p.id), t(VASTGOED[id].naam)), 6000);
+  if (weg.length) winkel?.ververs();
+  if (nu === eigenaarNu && !weg.length) return;
+  eigenaarNu = nu;
+  MU.zetAnderen(wie);
+  PB.zet(PR.panden, wie);
+}
 const dagBij = () => KD && ($('#dagnaam').textContent = t(KD.week.naam));
 bijTaal(dagBij);
 for (const r of document.querySelectorAll('[name=weer]')) {
@@ -2656,6 +2681,7 @@ function lus(nu) {
   BZ?.tik(dt);
   TX?.tik(dt);
   KD?.tik(dt);
+  BB?.tik(KD?.week.dag);
   RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
@@ -2918,10 +2944,19 @@ async function robotsAan() {
       PB = new Pandbeeld(M);
       M.leven.push(PB);
       PB.zet(PR.panden);
+      KA = new Kadaster((id) => PR.draaiTerug(id));
       MU = new Munda(PR, openVenster, {
         gekocht: () => winkel?.ververs(),
         veranderd: () => PB.zet(PR.panden),
         naar: (id) => dorp?.naar(plekBij(id)),
+        kocht: (id) => SM?.aan && !sandbox && KA.gekocht(id, SM.gasten.G.keys(), performance.now()),
+      });
+      BB = new Bankbode(PR, {
+        melding,
+        gekocht: () => winkel?.ververs(),
+        veranderd: () => PB.zet(PR.panden),
+        open: openVenster,
+        opnieuw: () => location.reload(),
       });
     } catch (e) {
       console.warn('Munda of industrie niet geladen', e);
@@ -3158,6 +3193,7 @@ async function robotsAan() {
         anders() {
           SV.bij();
           SB?.bij();
+          eigenaarBij();
           HZ[0]?.beeld?.visite(HZ[0].zit ? SM.spelers.filter((p) => p.id !== SM.id && p.saldo?.stoel) : []);
           chat.bij();
           autoKleur();
@@ -3311,6 +3347,7 @@ async function robotsAan() {
       KD: () => KD,
       wagenbouw,
       bakker,
+      bloemist,
       supermarkt,
     });
     MI = new Missies({
@@ -3325,6 +3362,7 @@ async function robotsAan() {
         if (h instanceof Wagenbouwbezoek) return id === 'wagen' ? h.stap() : null;
         if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
+        if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },
@@ -3611,6 +3649,9 @@ async function robotsAan() {
       },
       get BA() {
         return bakker();
+      },
+      get BI() {
+        return bloemist();
       },
       get SU() {
         return supermarkt();
