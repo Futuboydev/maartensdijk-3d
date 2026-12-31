@@ -71,8 +71,8 @@ export function zetDelen(model, deel, g, kast = g) {
   return { op, wielen };
 }
 
-/** wat je het laatst gemaakt hebt; daar rijd je mee weg */
-export const EIGEN = { opbouw: 'kast', kleur: 'wit' };
+/** de wagen waar je in rijdt; klant = alleen gewassen, dus na een proefrit gaat hij terug */
+export const EIGEN = { opbouw: 'kast', kleur: 'wit', klant: true };
 
 function bouw(v, model, mens) {
   const { op, wielen } = zetDelen(model, (...a) => v.deel(...a), v.g, v.kast),

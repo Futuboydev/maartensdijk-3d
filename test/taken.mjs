@@ -186,9 +186,9 @@ try {
     }
     // de vracht: vanaf waar je ook bent naar 1906, in de vrachtwagen, en dan een rit kiezen
     await p.setViewportSize({ width: 1200, height: 675 });
-    await p.evaluate(() => __md.MI.menu());
+    await p.evaluate(() => (__md.PR.kreegWagen('kast', 'blauw'), __md.MI.menu()));
     await p.click('[data-missie=vracht] button');
-    await p.wacht(() => (stap(3), __md.R.v?.variant === 'vrachtwagen' && document.querySelector('[data-rit]')));
+    await p.wacht(() => (stap(3), __md.R.v?.variant === 'bakwagen' && document.querySelector('[data-rit]')));
     await p.click('[data-rit=Maertensplein]');
     assert.match(await stapNu(p), /Breng de lading naar Maertensplein/);
     // stoppen met volgen, en dat onthouden

@@ -742,6 +742,22 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de snackbar: winkelbel, bruisend vet, mandjes, saus en kassa */
+  snackbar(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'rook') this.bakker(wat);
+    else if (wat === 'klaar') this.bakker('ping');
+    else if (wat === 'geef') this.bakker('reken');
+    else if (wat === '_bakt') this.tikje(3600 + 900 * Math.random(), 0.05, 0.22, 0.6, this.uit, 0, 'highpass');
+    else if (wat === 'erin') {
+      this.tikje(1500, 0.2, 0.1, 1.2);
+      this.tikje(3200, 0.3, 0.9, 0.5, this.uit, 0.08, 'highpass');
+    } else if (wat === 'eruit') this.bakker('eruit');
+    else if (wat === 'stort' || wat === 'schep')
+      for (let i = 0; i < 8; i++) this.tikje(1900 + 420 * (i % 3), 0.1, 0.05, 0.8, this.uit, i * 0.04);
+    else if (wat === 'saus') this.tikje(420, 0.3, 0.28, 0.7, this.uit, 0, 'lowpass');
+    else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
+  }
   /** de supermarkt: schuifdeur, wagentje, piep van de kassa en de poort */
   supermarkt(wat) {
     if (!this.c || !this.aan) return;

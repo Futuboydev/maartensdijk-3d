@@ -2,7 +2,7 @@
 import { Bloemist, DEUR, naarDorp } from './bloemist.js';
 import { Bloemistbeeld } from './bloemistbeeld.js';
 import { t } from './taal.js';
-import { laadModel } from './voertuig.js';
+import { Winkelbezoek } from './winkelbezoek.js';
 
 const EEN = [
     () => t('een roos'),
@@ -58,14 +58,21 @@ function vraag(lijst) {
   return w.length ? t('{0} en {1}', w.join(', '), laatste) : laatste;
 }
 
-export class Bloemistbezoek {
-  /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop, vrij(), missie(id), loon(stuks, vlug) } */
+export class Bloemistbezoek extends Winkelbezoek {
   constructor(M, S, G, op) {
-    Object.assign(this, { M, S, G, op });
-    this.K = new Bloemist();
+    super(M, S, G, op, new Bloemist(), Bloemistbeeld, KNOP);
   }
-  get binnen() {
-    return this.K.binnen;
+  get welkom() {
+    return t('Jij bent de bloemist. Maak het boeket precies zoals de klant het vraagt.');
+  }
+  get buiten() {
+    return t('De bloemenwinkel. Loop door de deur naar binnen.');
+  }
+  klank(wat) {
+    this.G.bloemist?.(wat);
+  }
+  gebeurt(w) {
+    if (w === 'vraag') this.op.melding(t('Goedemorgen! Een boeket met {0}, graag.', vraag(this.K.klant.lijst)), 6500);
   }
   /** voor het kaartje van de missie */
   stap() {
@@ -77,12 +84,12 @@ export class Bloemistbezoek {
   }
   /** de knop in beeld, of de toets E; geeft of er iets gebeurde */
   doe() {
-    const { K, S, G, op } = this;
+    const { K, S, op } = this;
     if (!op.vrij()) return false;
     const w = K.doe(S.x, S.z);
     if (!w) return false;
     const [wat, q, vlug] = w;
-    G.bloemist?.(wat);
+    this.klank(wat);
     if (wat === 'geef') {
       const geld = op.loon(q, vlug);
       op.melding(
@@ -93,74 +100,5 @@ export class Bloemistbezoek {
     } else if (wat === 'pak') op.missie('bloemist');
     this.knopBij();
     return true;
-  }
-  haal() {
-    return (this.model ||= this.maak());
-  }
-  async maak() {
-    try {
-      this.beeld = new Bloemistbeeld(this.M, await laadModel(this.M.L, 'speler'), this.K, this.S);
-    } catch (e) {
-      // lukt de binnenkant niet, dan blijft de deur gewoon dicht
-      console.error(e);
-      this.kapot = true;
-    }
-  }
-  in() {
-    const { K, M, S, op } = this;
-    if (S.fiets) op.fietsWeg();
-    K.binnen = true;
-    M.zaal = this.beeld;
-    S.zaal = K.vast;
-    this.beeld.tik(0.01, [0.95, 0]);
-    op.deur(K.bijDeur(true), true);
-    this.G.bloemist?.('bel');
-    op.melding(t('Jij bent de bloemist. Maak het boeket precies zoals de klant het vraagt.'), 6500);
-  }
-  /** meteen naar buiten, zonder verplaatsen: ook als je via de kaart weggaat */
-  uit() {
-    if (!this.K.binnen) return;
-    this.K.stop();
-    this.M.zaal = this.S.zaal = null;
-    this.M.belVers = true;
-    this.op.knop.hidden = true;
-  }
-  naarBuiten() {
-    if (!this.K.binnen) return;
-    this.uit();
-    this.op.deur(this.K.bijDeur(false), false);
-    this.G.bloemist?.('bel');
-  }
-  tik(dt) {
-    const { K, S, G, op } = this;
-    if (this.kapot || (!K.binnen && !op.vrij())) return;
-    if (!K.binnen && K.dichtbij(S.x, S.z)) {
-      this.haal();
-      if (!this.gezien) {
-        this.gezien = true;
-        op.melding(t('De bloemenwinkel. Loop door de deur naar binnen.'), 4200);
-      }
-    }
-    for (const w of K.tik(dt, S)) {
-      if (w === 'in') {
-        // het beeld wordt al gemaakt als je aan komt lopen
-        if (this.beeld) this.in();
-        break;
-      }
-      if (w === 'uit') return this.naarBuiten();
-      G.bloemist?.(w);
-      if (w === 'vraag') op.melding(t('Goedemorgen! Een boeket met {0}, graag.', vraag(K.klant.lijst)), 6500);
-    }
-    if (!K.binnen) return;
-    this.beeld.tik(dt, K.plek(S));
-    this.knopBij();
-  }
-  knopBij() {
-    const { K, S, op } = this,
-      wat = op.vrij() ? K.kan(S.x, S.z) : null,
-      zin = wat && KNOP[wat[0]](wat[1]);
-    if (op.knop.hidden !== !wat) op.knop.hidden = !wat;
-    if (wat && this.wat !== zin) op.knop.firstElementChild.textContent = zin;
-    this.wat = zin;
   }
 }

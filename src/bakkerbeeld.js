@@ -359,7 +359,7 @@ const GLASFRAG =
       o=vec4(afwerking(c+s*vec3(6.,4.6,2.8)),clamp(r*.75+s,.03,.9));
     }
   `;
-const DAMPVERT =
+export const DAMPVERT =
   KOP +
   `
     in vec3 position;in vec4 a_z;
@@ -375,7 +375,7 @@ const DAMPVERT =
       gl_Position=projectionMatrix*w;
     }
   `;
-const DAMPFRAG =
+export const DAMPFRAG =
   KOP +
   LICHT +
   `
@@ -415,6 +415,18 @@ export const BROEK = [
   [0.03, 0.031, 0.036],
 ];
 export const NAAM = [() => t('Brood'), () => t('Bolletjes'), () => t('Croissants')];
+
+/** wolkjes damp om te herhalen; waar en hoe veel staat in uDamp */
+export function dampvorm() {
+  const d = new T.InstancedBufferGeometry();
+  d.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  d.setIndex([0, 1, 2, 0, 2, 3]);
+  const A = new Float32Array(26 * 4);
+  for (let i = 0; i < 26; i++) A.set([toeval(i, 1) * 2 - 1, toeval(i, 2) * 2 - 1, 0, toeval(i, 3)], i * 4);
+  d.setAttribute('a_z', new T.InstancedBufferAttribute(A, 4));
+  d.instanceCount = 26;
+  return d;
+}
 
 export class Bakkerbeeld {
   /** model = speler.json, W = wat er gebeurt, uit bakker.js, S = de speler: { kijk } */
@@ -490,14 +502,7 @@ export class Bakkerbeeld {
     this.driehoeken += this.mensen.driehoeken;
     const los = { transparent: true, depthWrite: false };
     erbij(glas().klaar(), mat(vert, GLASFRAG, {}, los)).renderOrder = 2;
-    const d = new T.InstancedBufferGeometry();
-    d.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
-    d.setIndex([0, 1, 2, 0, 2, 3]);
-    const A = new Float32Array(26 * 4);
-    for (let i = 0; i < 26; i++) A.set([toeval(i, 1) * 2 - 1, toeval(i, 2) * 2 - 1, 0, toeval(i, 3)], i * 4);
-    d.setAttribute('a_z', new T.InstancedBufferAttribute(A, 4));
-    d.instanceCount = 26;
-    this.damp = erbij(d, mat(DAMPVERT, DAMPFRAG, {}, los));
+    this.damp = erbij(dampvorm(), mat(DAMPVERT, DAMPFRAG, {}, los));
     this.damp.renderOrder = 3;
     this.maakVast();
   }

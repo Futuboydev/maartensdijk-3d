@@ -1832,6 +1832,7 @@ body:has(
 #k_garage,
 #k_bakker,
 #k_bloemist,
+#k_snackbar,
 #k_super,
 #k_erf,
 #k_grap,
@@ -1867,6 +1868,7 @@ body:has(
 #k_garage kbd,
 #k_bakker kbd,
 #k_bloemist kbd,
+#k_snackbar kbd,
 #k_super kbd,
 #k_erf kbd,
 #k_grap kbd,
@@ -2007,6 +2009,7 @@ body:has(
       #k_garage,
       #k_bakker,
       #k_bloemist,
+      #k_snackbar,
       #k_super,
       #k_erf,
       #k_grap,
@@ -2046,6 +2049,7 @@ body:has(
 #k_garage,
 #k_bakker,
 #k_bloemist,
+#k_snackbar,
 #k_super,
 #k_erf,
 #k_grap {
@@ -2190,6 +2194,7 @@ body:has(
     #k_garage,
     #k_bakker,
     #k_bloemist,
+    #k_snackbar,
     #k_super,
     #k_erf
   ) {
@@ -2221,6 +2226,7 @@ body:has(
   #k_wagen,
   #k_bakker,
   #k_bloemist,
+  #k_snackbar,
   #k_super {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
@@ -2245,6 +2251,7 @@ body:has(
   #k_garage,
   #k_bakker,
   #k_bloemist,
+  #k_snackbar,
   #k_super,
   #k_erf,
   #k_grap,
