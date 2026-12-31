@@ -3078,6 +3078,7 @@ async function robotsAan() {
       stap(id) {
         if (staat !== 'lopen' || W || KB.binnen) return null;
         const h = huis();
+        if (h instanceof Wagenbouwbezoek) return id === 'wagen' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },

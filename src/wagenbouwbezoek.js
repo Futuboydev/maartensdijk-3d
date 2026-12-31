@@ -3,6 +3,7 @@ import { EIGEN } from './bakwagen.js';
 import { t } from './taal.js';
 import { laadModel } from './voertuig.js';
 import { DEUR, naarDorp, Wagenbouw } from './wagenbouw.js';
+import { Wagenbouwerf } from './wagenbouwerf.js';
 import { kleurnaam, opbouwnaam, Wagenbouwbeeld } from './wagenbouwbeeld.js';
 
 const KNOP = {
@@ -38,6 +39,8 @@ export class Wagenbouwbezoek {
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
     this.K = new Wagenbouw();
+    this.erf = new Wagenbouwerf(M);
+    M.leven.push(this.erf);
     this.klok = 0;
   }
   get binnen() {
@@ -47,7 +50,15 @@ export class Wagenbouwbezoek {
   stap() {
     const { K } = this;
     if (!K.binnen) return { zin: t('Ga naar de wagenbouw in Groenekan.'), naar: { x: DEUR.x, z: DEUR.z } };
-    return { zin: K.kraan.werk.length ? t('De kraan is bezig.') : ZIN[K.fase](K) };
+    const d = K.kraan.werk.length ? null : K.doel,
+      [x, z] = d ? naarDorp(...d) : [],
+      spuit = K.hand && (K.fase === 'wassen' || K.fase === 'verf');
+    return {
+      zin: K.kraan.werk.length ? t('De kraan is bezig.') : ZIN[K.fase](K),
+      naar: d && !spuit ? { x, z } : null,
+      dichtbij: true,
+      stap: spuit ? [Math.round(100 - 100 * K.rest), 100] : null,
+    };
   }
   /** de knop in beeld, of de toets E; geeft of er iets gebeurde */
   doe() {
@@ -60,6 +71,7 @@ export class Wagenbouwbezoek {
     if (wat === 'begin') op.missie('wagen');
     else if (wat === 'fout') op.melding(t('Dat is {0}. De klant wil {1}.', opbouwnaam(stap), opbouwnaam(K.wil)), 3200);
     else if (wat === 'mis') op.melding(t('Net ernaast. Wacht tot hij recht boven de wagen hangt.'), 2600);
+    else if (wat === 'water' || wat === 'verf') op.melding(ZIN[K.fase](K), 3200);
     else if (wat === 'rijd') return (this.wegrijden(), true);
     if (Array.isArray(stap)) this.gebeurd(stap);
     this.knopBij();
@@ -117,7 +129,10 @@ export class Wagenbouwbezoek {
   }
   haal() {
     return (this.bezig ||= laadModel(this.M.L, 'bakwagen').then(
-      (m) => (this.model = m),
+      (m) => {
+        this.erf.zetWagens(m);
+        return (this.model = m);
+      },
       (e) => {
         console.error(e);
         setTimeout(() => (this.bezig = null), 5000);
@@ -140,7 +155,7 @@ export class Wagenbouwbezoek {
   tik(dt) {
     const { K, S, G, op } = this;
     if (this.kapot || this.weg || (!K.binnen && !op.vrij())) return;
-    if (!K.binnen && K.dichtbij(S.x, S.z)) this.haal();
+    if (this.erf.dichtbij) this.haal();
     for (const w of K.tik(dt, {
       x: S.x,
       z: S.z,

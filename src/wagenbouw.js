@@ -298,7 +298,7 @@ export class Wagenbouw {
       doel = this.fase === 'verf' ? 1 : 0;
     VAKJES.forEach(([a, b, c], i) => {
       const d = hypot((x - a) * 0.8, (y - b) * 0.75, z - c),
-        k = exp(-d * d * 1.1) * 4.2 * dt;
+        k = exp(-d * d * 1.1) * (this.fase === 'verf' ? 0.9 : 2.8) * dt;
       lijst[i] += max(-k, min(k, doel - lijst[i]));
     });
     if (this.rest > SCHOON) return null;
