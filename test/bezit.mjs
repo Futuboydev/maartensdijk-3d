@@ -150,7 +150,7 @@ await p.evaluate(() => {
 });
 await dicht('racevenster');
 // elke missie die een voertuig nodig heeft
-const MISSIE = { trekker: 11, auto: 1, vrachtwagen: 1, f35: 1, chinook: 1 };
+const MISSIE = { trekker: 11, auto: 1, heli: 1, vrachtwagen: 1, f35: 1, chinook: 1 };
 const nodig = await p.evaluate(() => {
   __md.MI.menu();
   const L = [...document.querySelectorAll('[data-missie]')].filter((li) => li.querySelector('.nodig'));
