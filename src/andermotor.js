@@ -8,15 +8,23 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   // hoe ver je iets hoort, en de afstand waarop het half zo hard is
   VER = {
     auto: [260, 11],
+    motorfiets: [260, 11],
+    vrachtwagen: [240, 12],
     trekker: [200, 10],
     fiets: [40, 6],
     heli: [900, 45],
     chinook: [1200, 60],
     f35: [2200, 80],
   },
-  BAK = { auto: [13, 21, 31, 43, 57, 80], trekker: [5, 10, 15, 21] },
-  STIL = { auto: 950, trekker: 750 },
-  TOP = { auto: 6600, trekker: 2100 },
+  BAK = {
+    auto: [13, 21, 31, 43, 57, 80],
+    motorfiets: [14, 21, 28, 36, 44, 54],
+    vrachtwagen: [4.5, 8, 12, 17, 22.5, 30],
+    trekker: [5, 10, 15, 21],
+  },
+  STIL = { auto: 950, motorfiets: 1100, vrachtwagen: 620, trekker: 750 },
+  TOP = { auto: 6600, motorfiets: 7600, vrachtwagen: 2300, trekker: 2100 },
+  LUS = { motorfiets: [2500, 5200], vrachtwagen: [900, 1900] }, // toerentallen van de twee lussen
   LAAG = 2100,
   HOOG = 4400,
   WIEK = { heli: 13, chinook: 9 }; // klappen per seconde
@@ -74,7 +82,7 @@ class Stem {
       return s;
     };
     if (BAK[soort])
-      this.lus = [LAAG, HOOG].map((n) => {
+      this.lus = (LUS[soort] || [LAAG, HOOG]).map((n) => {
         const g = gain(0, this.F);
         return { n, g, s: speel(lus(n), g) };
       });
@@ -96,7 +104,7 @@ class Stem {
       F.frequency.value = 2400;
       this.toet = gain(0, this.uit);
       F.connect(this.toet);
-      this.tonen = (soort === 'auto' ? [392, 494] : [262, 311]).map((f) => {
+      this.tonen = (soort === 'auto' || soort === 'motorfiets' ? [392, 494] : [262, 311]).map((f) => {
         const o = c.createOscillator();
         o.type = 'sawtooth';
         o.frequency.value = f;
@@ -125,7 +133,8 @@ class Stem {
     if (this.P.pan) zet(this.P.pan, pan);
     if (this.lus) {
       const toeren = toerenBij(soort, a.v) * eigen,
-        f = klem(Math.log(toeren / LAAG) / Math.log(HOOG / LAAG), 0, 1);
+        [laag, hoger] = LUS[soort] || [LAAG, HOOG],
+        f = klem(Math.log(toeren / laag) / Math.log(hoger / laag), 0, 1);
       this.lus.forEach(({ n, g, s }, i) => {
         zet(s.playbackRate, (toeren / n) * hoog, 0.04);
         zet(g.gain, (i ? Math.sin((f * Math.PI) / 2) : Math.cos((f * Math.PI) / 2)) * (0.35 + this.gas * 0.65));
@@ -162,14 +171,16 @@ export class Andermotoren {
     this.t = G.c.currentTime;
   }
   /** de lussen zijn voor iedereen dezelfde, en worden pas gemaakt als er iemand rijdt */
-  lus(n) {
-    if (!this.B[n]) {
+  lus(n, wat) {
+    const soort = LUS[wat] ? wat : 'auto',
+      k = soort + n;
+    if (!this.B[k]) {
       const { c } = this.G,
-        d = motorlus(c.sampleRate, n, 1);
-      this.B[n] = c.createBuffer(1, d.length, c.sampleRate);
-      this.B[n].getChannelData(0).set(d);
+        d = motorlus(c.sampleRate, n, 1, soort);
+      this.B[k] = c.createBuffer(1, d.length, c.sampleRate);
+      this.B[k].getChannelData(0).set(d);
     }
-    return this.B[n];
+    return this.B[k];
   }
   tik(wie = []) {
     const { G, S } = this,
@@ -185,7 +196,7 @@ export class Andermotoren {
         S.delete(id);
       }
     for (const { a, d } of L) {
-      if (!S.has(a.id)) S.set(a.id, new Stem(G, a.soort, a.id, (n) => this.lus(n)));
+      if (!S.has(a.id)) S.set(a.id, new Stem(G, a.soort, a.id, (n) => this.lus(n, a.soort)));
       S.get(a.id).tik(a, d, dt);
     }
   }

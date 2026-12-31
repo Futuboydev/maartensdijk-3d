@@ -89,17 +89,21 @@ een geclaimde taak eruit:
   wereld waren verborgen en werden toch elk beeld doorgerekend, en de automatische kwaliteit bleef hangen op een te zware stand of
   probeerde die steeds opnieuw. Allebei opgelost in `src/snoei.js` en `src/soepel.js`. Test: `test/soepel.mjs`. Nog niet gemeten op
   een echte telefoon, zie Snelheid meten op een oudere laptop en een telefoon.
-- `Aan het werk` (Claude voor Wim, branch `claude/rijhulp-schade`, sinds 31-12-2026) **Voertuigen beter te besturen, en schade
-  als je botst (hoogste prioriteit).** Wens van Leendert (30-12-2026). Je botst nu te snel, op de computer en op de telefoon.
-  Rustiger sturen, hulp om op de weg te blijven en afremmen voor wat er staat. Een botsing geeft schade aan je voertuig en aan wat
-  je raakt: palen, borden, hekken en geparkeerde auto's. `src/auto.js` en `src/boer.js` veranderen niet, want daar werkt de taak
-  van de vierwieler in. Bestanden: `src/rijhulp.js`, `src/schade.js`, `src/schadebeeld.js`, `src/rit.js`, `src/dingen.js`,
-  `src/voertuig.js`, `test/schade.mjs`, en een paar regels in `src/app.js` en `public/`.
-- `Aan het werk` (Claude voor Wim, branch `claude/vrachtwagen`, sinds 31-12-2026) **Een mooie vrachtwagen en motorfiets, en een
-  paar extra voertuigen (hoge prioriteit).** Wens van Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van
-  losse blokken gemaakt. Ze krijgen een eigen model, met bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij
-  de taak over de productieslagerij, en `src/auto.js` verandert niet. Bestanden: `src/wegmodellen.js`, `src/motorklank.js`,
-  `bouw/vrachtwagen.py`, `bouw/motorfiets.py`, `test/wegmodellen.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens
+  van Leendert (30-12-2026). De rijhulp stuurt rustiger, houdt je op de weg en remt voor wat er staat. Wie flink blijft sturen,
+  gaat gewoon van de weg af. Uitzetten kan in het menu. Hij werkt voor de auto, de vrachtwagen, de motorfiets en de trekker op de
+  weg; in een race blijft de rijhulp van de race. Palen, borden en lantaarns gaan om, in een schutting komt een gat en
+  geparkeerde auto's krijgen een deuk. Je eigen voertuig ook, en met veel schade rookt hij en trekt hij minder goed. Stap uit en
+  weer in: dan is hij gemaakt, voor hooguit 60 euro. Wat stuk is, staat er later weer. In een kamer ziet nog niemand de schade van
+  een ander. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
+- `Nieuw` **Schade van een ander zien bij samen spelen.** Omgereden palen, gaten in hekken en deuken zie je nu alleen zelf.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Een mooie vrachtwagen en motorfiets (hoge prioriteit).** Wens van Leendert
+  (30-12-2026). De vrachtwagen van 1906 heeft een echte cabine met stoelen en stuur, een koelbak, dubbele wielen achter en een
+  laadklep. De motorfiets heeft een motorblok, een voorvork die meestuurt en een rijder met helm, die er alleen op zit als je rijdt.
+  Ze trekken op, remmen en klinken elk op hun eigen manier: de een ploft met twee cilinders, de ander is een diesel met turbo en
+  luchtremmen. Ook andere spelers hoor en zie je zo. In `src/wegmodellen.js`, `src/motorklank.js`, `bouw/vrachtwagen.py` en
+  `bouw/motorfiets.py`, getest met `test/wegmodellen.mjs`.
+- `Nieuw` **Een paar extra voertuigen.** Tweede deel van de wens hierboven. Welke het worden, mag Leendert zeggen.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert
   (30-12-2026). Soms breekt er in het dorp vanzelf brand uit, en bij Missies kun je er zelf een kiezen. Je haalt de brandweerwagen
   bij de kazerne, rijdt met sirene en zwaailicht op de rookpluim af, pakt de slang en blust. Je krijgt één tot drie sterren en
@@ -135,10 +139,10 @@ een geclaimde taak eruit:
 - `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
   #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
   veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
-- `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
-  Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
-  snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
-  Bestanden: `public/stijl.css`, `test/ui.mjs`. De balk bovenin valt buiten deze taak.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
+  Issue #379, door Leendert gevraagd op 30-12-2026. Op de telefoon lagen het saldo en het missiekaartje over Uitstappen, de besturing
+  over de machines van het erf en over de knoppen van de F-35. Op een tablet lagen de duimknoppen over het kaartje. Een nieuwe
+  test loopt elk voertuig en elke machine na, op negen schermen. Bestanden: `public/stijl.css`, `test/schermvrij.mjs`.
 - `Afgerond` (Codex, 28-12-2026) **Koffiebezoek verplaatsen naar Tolakkerweg 195 in Maartensdijk.** De plek van het
   bestaande gebouw is met BAG/PDOK en de botsingskaart gecontroleerd; de fictieve bezoekingang ligt aan de bereikbare
   straatzijde. Het oude losse huisje wordt niet meer geplaatst. Op de kaart staat Koffie aan de Tolakkerweg; aanbellen,
@@ -468,10 +472,10 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
   verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
   Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
-- `Aan het werk` (Claude voor Wim, branch `claude/startverschil`, sinds 31-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
-  lag er 502 ms tussen de twee berekende startmomenten nadat de tweede speler een traag eerste beeld kreeg. De grens is
-  400 ms. Controleer bij herhaald spelen op de computer en de telefoon of de klokken tijdens het aftellen gelijklopen en
-  of de test het verschil goed meet. Behoud de grens. Bestanden: `test/samenrace.mjs`, `src/samenrace.js`, `src/samenspel.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Het verschil van 502 ms kwam doordat
+  een speler die vastzat op het startsein zijn eigen klok later liet beginnen. Dat is sinds 30 december al opgelost in
+  `src/samenrace.js`. De test met twee bezoekers speelt het nu ook na: 813 ms met de oude code, 8 ms met de nieuwe. Gewoon
+  spelen gaf twaalf keer hooguit 8 ms, ook als de computer het druk had. De grens blijft 400 ms. Bestand: `test/samenrace.mjs`.
 - `Afgerond` (Claude, 27-12-2026) **Samen racen: wachten op een trage computer.** Duurde het eerste beeld van de race langer dan het
   aftellen, dan startte die speler te laat. Je meldt je nu pas klaar als de eerste beelden getekend zijn, ook bij het ringenspel en
   samen voetballen. De test doet een trage computer na. Bestanden: `src/app.js`, `test/samenrace.mjs`.
@@ -665,10 +669,12 @@ opzoeken, dan bouwen.
 
 - `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
   Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
-- `Aan het werk` (Claude voor Wim, branch `claude/balen-boerderijen`, sinds 31-12-2026) **Balen inleveren bij elke boerderij.** Elke
-  boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
-  schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
-  `test/baalplek.mjs`, en een paar regels in `src/balen.js`, `src/balenklus.js` en `src/progressie.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Balen inleveren bij elke boerderij.** Twaalf boerderijen hebben nu een betonnen
+  vloer met stapelblokken en een groen bord met een baal. Rijd er met de balenwagen achteruit op en kiep, of leg de baal neer met
+  de voorlader. Je krijgt per baal betaald, verder weg is meer, en de eerste keer bij een boerderij krijg je € 150 extra. De
+  boerderijen staan als huisje op de minikaart. De balenmissie van de groene schuur is gebleven. Niet op een echte telefoon
+  geprobeerd. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`, `src/balen.js`, `src/balenklus.js`, `src/erfvloer.js`,
+  `test/baalplek.mjs`.
 - `Afgerond` **Koeien voeren met een mengwagen.** Oostelijk op het erf liggen een maïskuil en een graskuil, met een open stal en
   een voerhek met achttien koeien. Snij happen uit de kuil, laat de vijzel mengen en rijd langs het hek: hoe beter het klopt,
   hoe meer sterren en geld. De betonvloer van het erf verdwijnt vlak voor je voeten niet meer onder het gras (Claude voor
@@ -767,9 +773,9 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/gevelkrassen`, sinds 31-12-2026) **Witte krassen en rode lijntjes op gevels.** In de winter plakken er op muren hier en daar schuine witte strepen sneeuw.
-  En op damwand, golfplaat, beton en dakpannen zie je dichtbij dunne gekleurde lijntjes waar het plaatje van het materiaal opnieuw
-  begint. Bestanden: `src/seizoen.js`, `src/laad.js`, `src/motor.js`.
+- `Afgerond` **Witte krassen en rode lijntjes op gevels.** (Claude voor Wim). In de winter blijft er geen sneeuw meer plakken op
+  loodrechte muren. En op damwand, golfplaat, beton, dakpannen en straten zijn de dunne gekleurde lijntjes weg. Bestanden:
+  `src/seizoen.js`, `src/tegelrand.js`, `src/motor.js`, `test/tegelrand.mjs`, `test/seizoen.mjs`.
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
   meer. Op heggen buiten het dorp blijft sneeuw liggen, en ze zijn in de zomer minder fel. Bestanden: `src/groen.js`,
   `src/buiten.js`, `test/seizoen.mjs`.

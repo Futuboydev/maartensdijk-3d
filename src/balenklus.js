@@ -14,6 +14,8 @@ import { Maaiklus } from './maaiklus.js';
 import { Persklus } from './persklus.js';
 import { t } from './taal.js';
 import { LOSPLEK } from './baalopslag.js';
+import { Baalplekken, blokkenVast, loon, PLEKKEN } from './baalplek.js';
+import { Baalplekbeeld } from './baalplekbeeld.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -75,6 +77,7 @@ export class Balenklus {
       zeg: (...a) => this.zeg(...a),
       geluid: (wat, k, x, z) => this.G[wat](k, x, z),
     });
+    this.BP = new Baalplekken(this.B);
     this.MK = new Maaiklus(app);
     this.HK = new Harkklus(app);
     this.PK = new Persklus({ ...app, B: this.B });
@@ -110,6 +113,8 @@ export class Balenklus {
   }
   async laad() {
     await this.B.laad();
+    blokkenVast(this.M.terrein);
+    new Baalplekbeeld(this.M);
     this.klaar = true;
     this.toon();
   }
@@ -284,8 +289,11 @@ export class Balenklus {
   }
   zeg(wat, n, over) {
     if (wat === 'geladen' || wat === 'kiepen') return;
-    if (wat === 'gelost')
+    if (wat === 'gelost') {
+      // op het erf van een boerderij: betaal() zegt zo wat het opbrengt
+      if (this.BP.bij(this.B.wagen).ver < 12) return;
       return this.melding(t('{0} balen buiten gelost. Alleen lossen bij de schuurdeur telt voor de missie.', n), 5500);
+    }
     if (wat === 'binnen') {
       if (over) return this.melding(t('In de schuur: {0} afgeleverd, nog {1} in het land.', n, over), 4200);
       const { x, z } = this.B.wagen;
@@ -294,6 +302,25 @@ export class Balenklus {
     }
     const [zin, ms] = ZIN[wat];
     this.melding(t(zin), ms);
+  }
+  /** wat je bij de boerderijen hebt ingeleverd; kas = je geld uit progressie.js, of niets in de sandbox */
+  betaal(kas) {
+    for (const [i, n] of this.BP.verdiend.splice(0)) {
+      const { id, naam } = PLEKKEN[i],
+        eerste = kas && !kas.voltooid('boer_' + id),
+        geld = kas?.beloon(n * loon(i, kas.eigen('trekker')), 'boer_' + id),
+        wat = n === 1 ? t('1 baal afgeleverd bij {0}.', t(naam)) : t('{0} balen afgeleverd bij {1}.', n, t(naam));
+      this.melding(
+        !geld
+          ? wat
+          : wat +
+              ' ' +
+              (eerste
+                ? t('Je verdient €{0}, met een extraatje voor de eerste keer.', geld)
+                : t('Je verdient €{0}.', geld)),
+        5500,
+      );
+    }
   }
   /** je bent net in de trekker gestapt */
   ingestapt() {
@@ -359,6 +386,7 @@ export class Balenklus {
     if (!this.klaar) return;
     const { B } = this;
     B.tik(dt);
+    this.BP.tik(dt);
     if (this.lijn?.SM.aan) this.ploeg ||= new Balenploeg(this, this.lijn.SM, this.lijn);
     this.ploeg?.tik(dt);
     // het weiland komt later dan de balen; zonder maaier kun je nog wel balen halen
@@ -383,12 +411,15 @@ export class Balenklus {
     this.EK.tik(dt);
     if (!this.metWagen) return;
     const afstand = Math.round(Math.hypot(B.wagen.x - LOSPLEK.x, B.wagen.z - LOSPLEK.z) / 5) * 5;
+    const boer = this.BP.bij(B.wagen);
     const stap = B.aantal
-      ? B.losKlaar
+      ? B.losKlaar || boer.goed
         ? t('Los nu met Q / LB of de vloerknop')
         : afstand < 25
           ? t('Zet de achterkant voor de schuurdeur')
-          : t('Groene schuur: {0} m', afstand)
+          : boer.ver < 45 && boer.ver < afstand
+            ? t('Rijd hier achteruit het beton op')
+            : t('Groene schuur: {0} m', afstand)
       : t('Laad balen (gele stippen)');
     const bericht = t('Binnen: {0}/8 · {1}', Math.min(B.binnen, 8), stap);
     if (this.missie.textContent !== bericht) this.missie.textContent = bericht;
@@ -425,36 +456,44 @@ export class Balenklus {
         x.stroke();
       };
     for (const b of B.L) {
-      if (b.waar !== 'ligt' || b.laag || B.thuis(b)) continue;
+      if (b.waar !== 'ligt' || b.laag || B.thuis(b) || b.geleverd) continue;
       const p = punt(b.p.x, b.p.z);
       if (p[0] > -8 && p[1] > -8 && p[0] < maat + 8 && p[1] < maat + 8) stip(p, 6, '#ffc93c');
     }
-    // de schuur, met een lading ook aan de rand van het kaartje als hij verder weg is
-    const p = punt(LOSPLEK.x, LOSPLEK.z),
-      m = maat / 2,
-      ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / (m - 20);
-    if (ver > 1 && !B.aantal) return;
-    const [a, b] = ver > 1 ? [m + (p[0] - m) / ver, m + (p[1] - m) / ver] : p;
-    x.save();
-    x.translate(a, b);
-    x.beginPath();
-    x.moveTo(-13, 12);
-    x.lineTo(-13, -3);
-    x.lineTo(0, -14);
-    x.lineTo(13, -3);
-    x.lineTo(13, 12);
-    x.closePath();
-    x.fillStyle = '#1f7a3f';
-    x.strokeStyle = '#fff';
-    x.lineWidth = 4;
-    x.stroke();
-    x.fill();
-    x.restore();
+    // de schuur en de boerderijen; met een lading staat de schuur ook aan de rand van het kaartje als hij verder weg is
+    const m = maat / 2,
+      huis = (plek, kleur, ook) => {
+        const p = punt(plek.x, plek.z),
+          ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / (m - 20);
+        if (ver > 1 && !ook) return;
+        x.save();
+        x.translate(...(ver > 1 ? [m + (p[0] - m) / ver, m + (p[1] - m) / ver] : p));
+        x.beginPath();
+        x.moveTo(-13, 12);
+        x.lineTo(-13, -3);
+        x.lineTo(0, -14);
+        x.lineTo(13, -3);
+        x.lineTo(13, 12);
+        x.closePath();
+        x.fillStyle = kleur;
+        x.strokeStyle = '#fff';
+        x.lineWidth = 4;
+        x.stroke();
+        x.fill();
+        x.restore();
+      };
+    const over = B.aantal || this.VK.W?.baal,
+      { i: naast } = this.BP.dichtst(this.trekker.x, this.trekker.z);
+    for (const [i, p] of PLEKKEN.entries()) huis(p, '#b5651d', over && naast === i);
+    huis(LOSPLEK, '#1f7a3f', !!B.aantal);
   }
   /** plekken voor de grote kaart: [x, noord] van alle balen op de grond */
   stippen() {
     return this.klaar
-      ? this.B.L.filter((b) => b.waar === 'ligt' && !b.laag && !this.B.thuis(b)).map((b) => [b.p.x, -b.p.z])
+      ? this.B.L.filter((b) => b.waar === 'ligt' && !b.laag && !this.B.thuis(b) && !b.geleverd).map((b) => [
+          b.p.x,
+          -b.p.z,
+        ])
       : [];
   }
 }
