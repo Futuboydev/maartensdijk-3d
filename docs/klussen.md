@@ -127,7 +127,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
   #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
   veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
-- `Nieuw` **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
+- `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
   Bestanden: `public/stijl.css`, `test/ui.mjs`. De balk bovenin valt buiten deze taak.
