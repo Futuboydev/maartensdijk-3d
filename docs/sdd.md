@@ -93,7 +93,7 @@ Klopt een punt niet, dan is het werk nog niet klaar. Kan het echt niet anders, s
 
 Oude code hoeft niet in één keer om. **Maak het niet erger, en ruim op wat je toch al aanraakt.**
 
-- `app.js` doet te veel: ook het menu en de beeldkwaliteit. Zet daar niets nieuws bij behalve de aanmelding.
+- `app.js` verbindt de onderdelen. Houd het menu in `spelmenu.js` en de beeldkwaliteit in `beeldkeuze.js`. Voeg in `app.js` alleen de aanmelding toe.
 - Het terrein staat in `terrein.js`, in Basis. `motor.js` geeft bestaande aanroepen nog door en levert kaarten en bronnen;
   nieuw terreinrekenwerk hoort rechtstreeks in `terrein.js`.
 - De nummers voor bewegende dingen (tot en met 50) zijn op. Voor iets nieuws moet `DINGEN` in `src/beeld.js` omhoog.

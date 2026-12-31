@@ -8,6 +8,8 @@ import { F35 } from './f35.js';
 import { Chinook } from './chinook.js';
 import { Springer, LAAGSTE } from './parachute.js';
 import { Regie, BINNEN } from './camera.js';
+import { Rijhulp } from './rijhulp.js';
+import { trek } from './schade.js';
 import { laadWagen } from './eigenwagens.js';
 import { bemand } from './wegmodellen.js';
 import { Klokken } from './klokken.js';
@@ -112,6 +114,8 @@ export class Rit {
     this.pad = null; // spelcontroller
     this.duim = { op: 0, neer: 0, hand: 0, turbo: 0, gas: 0, rem: 0 }; // knoppen en pedalen op het scherm
     this.zelf = null; // kinderstand in een race: geeft de invoer in plaats van je toetsen
+    this.rijhulp = new Rijhulp(); // houdt je op de weg en remt voor wat er staat
+    this.draai = 0; // hoe ver je zelf het stuur om hebt, zonder die hulp
     this.tempo = null; // snelheidsregeling voor de auto; zonder rij je vrij
   }
   /** modellen alvast ophalen, zodat instappen meteen gaat */
@@ -138,7 +142,7 @@ export class Rit {
   }
   /** dit voertuig hoort er voortaan bij */
   erbij(v) {
-    v.opStoot = (k) => this.opStoot?.(k, v);
+    v.opStoot = (k, om) => this.opStoot?.(k, v, om);
     v.opGeland = () => this.v === v && this.opGeland?.();
     v.opEffect = (wat) => this.opEffect?.(wat, v);
     v.opSchakel = (r) => this.opSchakel?.(r);
@@ -417,7 +421,7 @@ export class Rit {
         // een klein stukje naar achter is nog sturen, daarna rem je zo hard als je trekt
         r = klem((t.a || 0) + Math.max(0, joy - 0.2) * 1.4 + (p?.lt || 0) + (d.rem || 0), 0, 1);
       // toetsen zijn aan of uit; een klein beetje inloop maakt sturen rustig
-      i.stuur = inloop(i.stuur, x, dt);
+      i.stuur = this.draai = inloop(this.draai || 0, x, dt);
       i.gas = this.uit ? 0 : g;
       i.rem = this.uit ? 1 : r;
       i.hand = t.op || d.hand || p?.b ? 1 : 0;
@@ -426,6 +430,12 @@ export class Rit {
       if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
       i.tempo = null;
       if (v.soort === 'auto' && !this.uit && !v.sirene) this.tempo?.stuur(i, v, dt);
+      if (!v.lucht && !this.uit && !this.wachten) this.rijhulp?.stuur(i, v, dt);
+      if (v.schade) {
+        // met veel schade trekt hij minder goed
+        i.gas *= trek(v.schade);
+        if (i.tempo) i.tempo.doel *= trek(v.schade);
+      }
     }
     if (p && (p.rx || p.ry)) this.R.draai(-p.rx * dt * 2.4, -p.ry * dt * 1.7);
   }
