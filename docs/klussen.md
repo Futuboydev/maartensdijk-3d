@@ -453,10 +453,10 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 27-12-2026) **De test of de race vloeiend rijdt.** Zonder rijhulp mat hij een enkele rit, en die viel door een
   verplaatste struik heel anders uit. Hij neemt nu het gemiddelde van vier startplaatsen, met dezelfde grenzen, en draait mee op GitHub.
   Bestanden: `test/soepelrace.mjs`, `.github/workflows/speltests.yml`.
-- `Aan het werk` (Claude voor Wim, branch `claude/startverschil`, sinds 31-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Bij de [speltest van 28 december](https://github.com/leendertvang-dot/maartensdijk-3d/actions/runs/52238262857/job/161541679713)
-  lag er 502 ms tussen de twee berekende startmomenten nadat de tweede speler een traag eerste beeld kreeg. De grens is
-  400 ms. Controleer bij herhaald spelen op de computer en de telefoon of de klokken tijdens het aftellen gelijklopen en
-  of de test het verschil goed meet. Behoud de grens. Bestanden: `test/samenrace.mjs`, `src/samenrace.js`, `src/samenspel.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Startverschil bij samen racen opnieuw onderzoeken.** Het verschil van 502 ms kwam doordat
+  een speler die vastzat op het startsein zijn eigen klok later liet beginnen. Dat is sinds 30 december al opgelost in
+  `src/samenrace.js`. De test met twee bezoekers speelt het nu ook na: 813 ms met de oude code, 8 ms met de nieuwe. Gewoon
+  spelen gaf twaalf keer hooguit 8 ms, ook als de computer het druk had. De grens blijft 400 ms. Bestand: `test/samenrace.mjs`.
 - `Afgerond` (Claude, 27-12-2026) **Samen racen: wachten op een trage computer.** Duurde het eerste beeld van de race langer dan het
   aftellen, dan startte die speler te laat. Je meldt je nu pas klaar als de eerste beelden getekend zijn, ook bij het ringenspel en
   samen voetballen. De test doet een trage computer na. Bestanden: `src/app.js`, `test/samenrace.mjs`.
