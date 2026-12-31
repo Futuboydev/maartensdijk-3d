@@ -69,6 +69,7 @@ class Gastwerktuig {
     if (!W.zichtbaar) W.toon(true);
     const [ox, oz] = W.kar.oog(),
       vast = gast?.soort === 'trekker' && gast.v && Math.hypot(gast.x - ox, gast.z - oz) < 4;
+    W.mee = !!vast;
     W.v = vast ? gast.vaart : 0;
     W.plaats();
     W.W.U.uLamp.value.set(0, vast ? 0.35 : 0, vast && gast.v.in.rem ? 1 : 0, 0);

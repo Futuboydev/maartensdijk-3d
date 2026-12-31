@@ -727,12 +727,12 @@ a.kaal {
 /* de melding komt onder de knoppen van het erf, en staand schuiven die onder het straatnaambord */
 @media (pointer: coarse) {
   body:has(#erfvak:not([hidden])) #melding {
-    top: calc(var(--rij2) + 250px);
+    top: calc(var(--rij2) + 262px);
   }
 }
 @media (pointer: coarse) and (orientation: portrait) {
   #erfvak {
-    top: calc(var(--rij2) + 128px);
+    top: calc(var(--rij2) + 138px);
   }
 }
 @media (pointer: coarse) and (max-height: 560px) {

@@ -12,7 +12,7 @@ export const KLEUREN = [
   ['Paars', '#8b4bd0', [0.13, 0.03, 0.4]],
   ['Oranje', '#ea7014', [0.66, 0.13, 0.006]],
 ];
-export const SOORTEN = ['weg', 'loop', 'fiets', 'auto', 'trekker', 'heli', 'f35', 'chinook', 'parachute'];
+export const SOORTEN = ['weg', 'loop', 'fiets', 'auto', 'trekker', 'heli', 'f35', 'chinook', 'parachute', 'hakselaar'];
 
 // zonder letters en cijfers die op elkaar lijken
 const TEKENS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',

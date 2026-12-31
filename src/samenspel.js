@@ -33,6 +33,7 @@ export class Samenspel {
         bal: (id, b) => this.seintjes.bal?.(id, b),
         balen: (id, b) => this.seintjes.balen?.(id, b),
         land: (id, b) => this.seintjes.land?.(id, b),
+        haksel: (id, b) => this.seintjes.haksel?.(id, b),
         chat: (id, b) => this.seintjes.chat?.(id, b),
         saldo: (id, b) => {
           this.saldi.set(id, b);

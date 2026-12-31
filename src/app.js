@@ -2985,6 +2985,7 @@ async function robotsAan() {
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
+        haksel: (id, b) => BK.hooi?.hoorHaksel(id, b),
         hart() {
           RO?.hart();
           BK.ploeg?.stuur();

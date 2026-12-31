@@ -94,10 +94,11 @@ een geclaimde taak eruit:
   je raakt: palen, borden, hekken en geparkeerde auto's. `src/auto.js` en `src/boer.js` veranderen niet, want daar werkt de taak
   van de vierwieler in. Bestanden: `src/rijhulp.js`, `src/schade.js`, `src/schadebeeld.js`, `src/rit.js`, `src/dingen.js`,
   `src/voertuig.js`, `test/schade.mjs`, en een paar regels in `src/app.js` en `public/`.
-- `Nieuw` **Een mooie vrachtwagen en motorfiets, en een paar extra voertuigen (hoge prioriteit).** Wens van
-  Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
-  bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij de taak over de productieslagerij. Bestanden: `src/wegmodellen.js`,
-  `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
+- `Aan het werk` (Claude voor Wim, branch `claude/vrachtwagen`, sinds 31-12-2026) **Een mooie vrachtwagen en motorfiets, en een
+  paar extra voertuigen (hoge prioriteit).** Wens van Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van
+  losse blokken gemaakt. Ze krijgen een eigen model, met bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij
+  de taak over de productieslagerij, en `src/auto.js` verandert niet. Bestanden: `src/wegmodellen.js`, `src/motorklank.js`,
+  `bouw/vrachtwagen.py`, `bouw/motorfiets.py`, `test/wegmodellen.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert
   (30-12-2026). Soms breekt er in het dorp vanzelf brand uit, en bij Missies kun je er zelf een kiezen. Je haalt de brandweerwagen
   bij de kazerne, rijdt met sirene en zwaailicht op de rookpluim af, pakt de slang en blust. Je krijgt één tot drie sterren en
@@ -106,9 +107,10 @@ een geclaimde taak eruit:
   je wagen met zwaailicht, maar de brand zelf nog niet. Het verkeer gaat nog niet voor je opzij. De wagen is een eigen ontwerp
   zonder wapen, nummer en kenteken. Bestanden: `bouw/brandwagen.py`, `src/blus*.js`, `src/brandwagen.js`, `test/blussen.mjs`, en
   een paar regels in onder meer `src/app.js`, `src/auto.js`, `src/rit.js`, `src/wegmodellen.js` en `src/missies.js`.
-- `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
+- `Aan het werk` (Claude voor Wim, branch `claude/wagenbouw`, sinds 31-12-2026) **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
-  zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
+  zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading. In het spel komt er geen naam of logo op. Bestanden: `src/wagenbouw*.js`, `test/wagenbouw.mjs`, en een paar regels in
+  `src/app.js` en `src/progressie.js`.
 - `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
   tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
   trekkers en de anderen zien het. Balen op de balenwagen leggen kan er nog niet mee. Op een echte telefoon is het niet
@@ -621,7 +623,7 @@ opzoeken, dan bouwen.
 
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Zelf rijden met de hakselaar.** Wissel met Q, LB of de knop met de pijlen tussen de
   trekker met de kipper en de hakselaar, of stap te voet in met E. De andere machine rijdt een personeelslid: naast je mee, met een
-  volle vracht naar de kuilplaat en weer terug. Alleen nog niet in een kamer, zie Samen hakselen. Bestanden: `src/oogster.js`,
+  volle vracht naar de kuilplaat en weer terug. Bestanden: `src/oogster.js`,
   `src/bijrijder.js`, `src/dubins.js`, `src/maiswerk.js`, `src/maisklus.js`. Test: `test/hakselen.mjs`.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **De hakselaar blijft staan waar hij was.** Hij rijdt baan na baan over het land, keert
   zelf op de kopakker en wacht op zijn plek tot de kipper terug is. Bestanden: `src/maiswerk.js`, `src/maisveld.js`. Test:
@@ -632,10 +634,11 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Een groot maïsland.** 18 bij 75 meter achter het hooiland, goed voor vijf volle kippers.
   Wat gehakseld is blijft weg tot de hele akker klaar is. In het echt is dit stuk grasland. Bestanden: `src/maisplek.js`,
   `src/maisveld.js`, `src/maisbeeld.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/samen-hakselen`, sinds 31-12-2026) **Samen hakselen.** In een kamer rijdt de een
-  de hakselaar en de ander de kipper, eerst met maïs. Gras volgt bij de grasbek. Bouwt voort op het samen lossen in #427.
-  Bestanden: `src/samenhaksel.js`, `src/mais*.js`, `src/oogster.js`, `test/samenhaksel.mjs`, en een paar regels in
-  `src/samen.js`, `src/samenspel.js`, `src/gasten.js` en `src/hooiploeg.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Samen hakselen.** In een kamer is er één hakselaar en één maïsland voor iedereen. De
+  een stapt met Q op de hakselaar, de ander rijdt met de VGM-kipper ernaast, en je kunt omwisselen. Het personeelslid op je eigen
+  kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Alleen met maïs; gras volgt bij de
+  grasbek. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
+  `src/maisveld.js`, `src/maisklus.js`. Test: `test/samenhaksel.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/grasbek`, sinds 31-12-2026) **Maïsbek en grasbek.** Wissel de bek van de
   hakselaar. Met de grasbek pak je de zwaden van het hooiland op en gaat het gras in de kipper. De kuilplaat zelf verandert niet.
   Bestanden: `bouw/hakselaar.py`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`, `src/oogster.js`, `test/grasbek.mjs`.
