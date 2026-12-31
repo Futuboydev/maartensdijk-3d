@@ -124,7 +124,11 @@ een geclaimde taak eruit:
   betalen: de bank verkoopt je bezit, en is dat niet genoeg, dan is het game over en begin je opnieuw. Sandbox heeft geen bank en bots
   lenen niet. Van niemand is iets gewist. Bestanden: `src/bank.js` en `src/bankscherm.js`. Test: `test/bank.mjs`.
 - `Nieuw` **Realistische economie en eenmalig opnieuw beginnen (prioriteit 1).** Tweede deel van #528, na de bank. Wens van Leendert (31-12-2026). Begint met het eenmalig wissen van alle geld en bezit van iedereen: spreek eerst met Leendert en Wim af wanneer. Zie [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528).
-- `Aan het werk` (Claude voor Wim, branch `claude/eigenaar`, sinds 31-12-2026) **Elk pand een eigenaar bij samen spelen.** Wens van Leendert (31-12-2026). Hoort bij Munda; let op regel 2 van AGENTS.md: niets over bewoners. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Elk pand een eigenaar bij samen spelen.** Heeft een ander in de kamer een pand op Munda, dan
+  staat dat er met zijn kleur bij, ook op het bord voor het huis, en kun je het niet kopen. Kopen er twee tegelijk, dan houdt wie het eerst in
+  de kamer was het, en een mens gaat voor een robot; de ander krijgt alles terug. Er is geen spelserver: iedereen neemt zijn eigen
+  spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
+  `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Aan het werk` (Claude voor Wim, branch `claude/less-is-more`, sinds 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering

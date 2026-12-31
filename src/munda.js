@@ -52,6 +52,7 @@ export class Munda {
   /** op = { gekocht() = het saldo is anders, veranderd() = de panden zijn anders, naar(id) = breng me erheen } */
   constructor(kas, open, op) {
     Object.assign(this, { kas, open, op });
+    this.anderen = {}; // welk pand van een andere speler is, zie eigenaar.js
     this.pand = null; // welk pand je groot ziet
     this.vraagt = null; // koop of verkoop, als je nog ja moet zeggen
     const v = (this.venster = maak('dialog'));
@@ -142,6 +143,19 @@ export class Munda {
     if (this.tab !== 'huis') this[this.tab].toon();
     this.venster.scrollTop = 0;
   }
+  /** wie = { pand: speler }; alleen opnieuw tekenen als er iets verandert */
+  zetAnderen(wie) {
+    this.anderen = wie;
+    if (!this.venster.open || this.tab !== 'huis') return;
+    const binnen = this.groot.contains(document.activeElement);
+    if (this.vraagt && this.vraagt !== 'verkoop' && this.van(this.pand)) this.vraagt = null;
+    this.ververs();
+    if (binnen) this.groot.querySelector('.rij button:enabled')?.focus();
+  }
+  /** de andere speler van wie dit pand is; in Sandbox koop je alles */
+  van(id) {
+    return this.kas.sandbox || this.kas.bezitVastgoed(id) ? null : this.anderen[id];
+  }
   naarTab(naam) {
     this.tab = naam;
     this.pand = this.vraagt = null;
@@ -224,7 +238,16 @@ export class Munda {
       : kas.sandbox
         ? t('Gratis')
         : this.geld(prijs);
-    k.merk.textContent = eigen ? t('Van jou') : tekort ? t('Nog {0} nodig', this.geld(tekort)) : t('Te koop');
+    const wie = this.van(id);
+    k.merk.style.setProperty('--speler', wie?.kleur || '');
+    k.merk.classList.toggle('ander', !!wie);
+    k.merk.textContent = eigen
+      ? t('Van jou')
+      : wie
+        ? t('Van {0}', t(wie.naam))
+        : tekort
+          ? t('Nog {0} nodig', this.geld(tekort))
+          : t('Te koop');
   }
   toonPand(id) {
     this.pand = id;
@@ -244,6 +267,7 @@ export class Munda {
     const { kas, groot } = this,
       { prijs, buurt } = VASTGOED[id],
       eigen = kas.bezitVastgoed(id),
+      wie = this.van(id),
       tekort = kas.sandbox ? 0 : Math.max(0, prijs - kas.geld);
     groot.replaceChildren();
     foto(id, groot);
@@ -259,6 +283,7 @@ export class Munda {
       regel(t('Huur per dag'), this.geld(kas.huurVan(id)));
     }
     const schuld = eigen && !kas.sandbox && kas.bank.hypotheek(id)?.rest;
+    if (wie) regel(t('Eigenaar'), t(wie.naam));
     if (schuld) regel(t('Hypotheek'), this.geld(schuld));
     const rij = maak('div', groot, 'rij');
     if (this.vraagt === 'hypotheek') return this.tekenHypotheek(id, rij);
@@ -286,11 +311,11 @@ export class Munda {
       nee.onclick = () => this.annuleer();
       return;
     }
-    const wie = maak('button', rij, eigen ? 'kaal' : null, eigen ? t('Verkopen') : t('Koop dit pand'));
-    wie.dataset.doe = eigen ? 'verkoop' : 'koop';
-    wie.disabled = !eigen && tekort > 0;
-    wie.onclick = () => this.vraag(eigen ? 'verkoop' : 'koop');
-    if (!eigen && kas.bank.magHypotheek) {
+    const knop = maak('button', rij, eigen ? 'kaal' : null, eigen ? t('Verkopen') : t('Koop dit pand'));
+    knop.dataset.doe = eigen ? 'verkoop' : 'koop';
+    knop.disabled = !!wie || (!eigen && tekort > 0);
+    knop.onclick = () => this.vraag(eigen ? 'verkoop' : 'koop');
+    if (!eigen && !wie && kas.bank.magHypotheek) {
       const { inleg } = kas.bank.aanbod(prijs, LOOPTIJD.hypotheek[0]),
         k = maak('button', rij, 'kaal', t('Koop met hypotheek'));
       k.dataset.doe = 'hypotheek';
@@ -304,10 +329,11 @@ export class Munda {
       this.venster.close();
       this.op.naar(id);
     };
-    if (eigen) rij.append(wie);
-    if (tekort && !eigen) maak('p', rij, null, t('Je hebt nog {0} nodig.', this.geld(tekort)));
+    if (eigen) rij.append(knop);
+    if (wie) maak('p', rij, null, t('Dit pand is van {0}. Verkoopt die het, dan kun jij het kopen.', t(wie.naam)));
+    else if (tekort && !eigen) maak('p', rij, null, t('Je hebt nog {0} nodig.', this.geld(tekort)));
     if (eigen) this.tekenWerk(id);
-    else maak('p', groot, null, t('Koop je dit pand, dan komt er een bord bij en kun je het verbouwen.'));
+    else if (!wie) maak('p', groot, null, t('Koop je dit pand, dan komt er een bord bij en kun je het verbouwen.'));
   }
   /** hoeveel leg je in, en wat kost het per speldag */
   tekenHypotheek(id, rij) {
@@ -404,11 +430,12 @@ export class Munda {
   doe(n) {
     const { pand: id, vraagt } = this,
       gelukt =
-        vraagt === 'koop'
+        !(vraagt !== 'verkoop' && this.van(id)) &&
+        (vraagt === 'koop'
           ? this.kas.koopVastgoed(id)
           : vraagt === 'hypotheek'
             ? this.kas.koopMetHypotheek(id, n)
-            : this.kas.verkoopVastgoed(id);
+            : this.kas.verkoopVastgoed(id));
     this.vraagt = null;
     this.ververs();
     this.bericht.textContent = !gelukt
@@ -417,6 +444,7 @@ export class Munda {
         ? t('{0} is van jou!', this.naam(id))
         : t('{0} is verkocht.', this.naam(id));
     if (gelukt) {
+      if (vraagt !== 'verkoop') this.op.kocht?.(id);
       this.op.veranderd();
       this.op.gekocht();
     }

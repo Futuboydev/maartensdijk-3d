@@ -288,6 +288,7 @@
   font-size: 13px;
 }
 #mundalijst {
+  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 14px;
 }
@@ -341,6 +342,15 @@
   font-size: 13px;
   font-style: normal;
   font-weight: 700;
+}
+.pandkaart i.ander::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--speler);
 }
 .pandkaart.eigen i {
   background: #075940;
