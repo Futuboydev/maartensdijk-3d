@@ -84,6 +84,8 @@ assert.ok(Math.max(...na.tel) < 450000, 'te veel driehoeken');
 // je ook het land van Westbroek en Groenekan, dus dat hoort er dan bij
 const rit = await p.evaluate(async () => {
   await M.kernland.laad();
+  // Bilthoven en De Bilt komen pas als je in de buurt bent; hier hoort dat land er vast bij
+  await M.bilt.laad();
   const W = M.wegennet,
     begin = W.wegen.find(
       (w) => W.namen[w.naam - 1] === 'Tolakkerweg' && w.s === 0 && w.lang > 150 && !W.inDorp(w.P[0]),

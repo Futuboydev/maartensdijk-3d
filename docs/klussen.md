@@ -124,7 +124,7 @@ een geclaimde taak eruit:
   betalen: de bank verkoopt je bezit, en is dat niet genoeg, dan is het game over en begin je opnieuw. Sandbox heeft geen bank en bots
   lenen niet. Van niemand is iets gewist. Bestanden: `src/bank.js` en `src/bankscherm.js`. Test: `test/bank.mjs`.
 - `Nieuw` **Realistische economie en eenmalig opnieuw beginnen (prioriteit 1).** Tweede deel van #528, na de bank. Wens van Leendert (31-12-2026). Begint met het eenmalig wissen van alle geld en bezit van iedereen: spreek eerst met Leendert en Wim af wanneer. Zie [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528).
-- `Nieuw` **Elk pand een eigenaar bij samen spelen.** Wens van Leendert (31-12-2026). Hoort bij Munda; let op regel 2 van AGENTS.md: niets over bewoners. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
+- `Aan het werk` (Claude voor Wim, branch `claude/eigenaar`, sinds 31-12-2026) **Elk pand een eigenaar bij samen spelen.** Wens van Leendert (31-12-2026). Hoort bij Munda; let op regel 2 van AGENTS.md: niets over bewoners. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Aan het werk` (Claude voor Wim, branch `claude/less-is-more`, sinds 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
@@ -160,9 +160,7 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
-- `Aan het werk` (Claude voor Wim, branch `claude/tunnels`, sinds 31-12-2026) **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
-  een tunnel onder het station. Het land in het spel is vlak, dus daar zijn nu overwegen met slagbomen en een helling naar het perron.
-  Een echte tunnel vraagt een gat in de grond van `src/omgeving.js` en diepte in `ophoging()`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Tunnels onder het spoor in Bilthoven.** De Leyenseweg en de Soestdijkseweg Noord gaan nu echt onder het spoor door, en bij het station ligt de tunnel voor fietsers en voetgangers. Diepte, breedte, helling en bruggen zijn gemeten in de open hoogtekaart van Nederland. Langs de Leyenseweg ligt het fietspad hoger dan de rijbaan, zoals in het echt. Hekken, lampen en kleuren zijn verzonnen, en de trap naar het perron ontbreekt. De Groenekanseweg houdt zijn slagbomen. Bestanden: `bouw/tunnels.py`, `src/tunnels.js`, `src/tunnelbeeld.js`. Test: `test/tunnel.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Gemeente De Bilt: heggen, auto's en sloten.** In Hollandsche Rading staan 876 heggen op de plek waar de
   luchtfoto ze laat zien. Bij de huizen in Westbroek, Groenekan en Hollandsche Rading staan auto's op de oprit, en in Bilthoven en De Bilt
   langs de straat; welke auto waar staat is verzonnen. De smalle sloten rond Maartensdijk zijn aan elke kant een halve meter breder. Van
@@ -642,6 +640,7 @@ een geclaimde taak eruit:
   de stoep kratten met planten, tafeltjes, stoepborden en winkelwagens. Tien soorten winkels op het Maertensplein, langs de
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
+- `Aan het werk` (Claude voor Wim, branch `claude/gevels-voordeur`, sinds 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Deel van de klus hieronder: de 118 huizen uit `python test/gevels.py`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
   118 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 aanwijst voor controle; vaak zit de voordeur in het echt opzij. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
