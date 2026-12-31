@@ -125,6 +125,7 @@ export class Boer extends Auto {
     this.kleed(vorm);
     this.aan = null; // wat er aan de trekhaak hangt: { kar, verzet(plek), sprong, zwaar, werkt, gekiept, hooguit }
     this.volgt = null;
+    this.voorop = null; // de voorlader, zie voorlader.js
   }
   /** maten, kleuren en bestuurder van deze vorm; het model staat er al */
   kleed(vorm) {
@@ -146,7 +147,7 @@ export class Boer extends Auto {
   /** van vorm wisselen, op dezelfde plek; er mag niets aan de haak hangen. Geeft of het past */
   wissel(vorm, model) {
     if (vorm === this.vorm) return true;
-    if (this.aan) return false;
+    if (this.aan || this.voorop) return false;
     const was = this.omtrek;
     this.omtrek = omtrek(VORMEN[vorm].wat.hoeken);
     const past = this.past(this.x, this.z, this.kijk);
@@ -203,9 +204,19 @@ export class Boer extends Auto {
     this.beeld = ding ? { ...this.alleen, ver: smal ? ver * 1.25 : ver, op, kijk } : this.alleen;
     this.ver = this.beeld.ver;
   }
+  /** de voorlader erop of eraf; de camera gaat hoger, zodat je over de trekker heen de baal ziet */
+  zetVoorop(ding) {
+    this.zetKar(null);
+    this.voorop = ding;
+    if (!ding) return;
+    this.wat = { ...this.eigen };
+    this.beeld = { ...this.alleen, ver: this.alleen.ver + 2.6, op: this.alleen.op + 2.9, kijk: this.alleen.kijk - 0.6 };
+    this.ver = this.beeld.ver;
+  }
   /** met een kar mag de trekker alleen ergens staan als de kar er ook past */
   vast(x, z, kijk, ruim = 0) {
     const r = super.vast(x, z, kijk, ruim);
+    if (this.voorop) r.push(...this.voorop.raakt(x, z, kijk, ruim));
     if (r.length || ruim || !this.aan) return r;
     this.volgt = this.aan.kar.mee(...this.haak(x, z, kijk), kijk);
     // de kar zit klem: dat voelt als een duw tegen de rijrichting in

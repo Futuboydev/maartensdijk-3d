@@ -16,7 +16,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   ERBIJ = 32, // zoveel balen van de pers kunnen er liggen; daarna wordt de oudste opnieuw gebruikt
   HOOG = 1.35, // zoveel tilt de kraan een baal op voordat hij opzij draait
   UITROL = 0.9, // wie zo langzaam rijdt, staat zo stil: dan wacht de kraan even
-  NUMMER = { ligt: 0, rolt: 19, vloer: 19, kar: NR.wagen, klauw: NR.klauw }; // voor de bewegingsvector
+  NUMMER = { ligt: 0, rolt: 19, vloer: 19, kar: NR.wagen, klauw: NR.klauw, lader: 52 }; // voor de bewegingsvector
 
 /**
  * Een rol met straal r op afstand d boven een profiel van rechte stukken [[afstand, hoogte], ...]: hoe hoog zit zijn
@@ -202,6 +202,17 @@ export class Balen {
             a.steunt.push(b);
             b.draagt++;
           }
+  }
+  /** een baal die net op twee andere is gelegd, zie voorlader.js */
+  opStapel(b, laag) {
+    b.laag = laag;
+    for (const o of this.L)
+      if (o !== b && o.waar === 'ligt' && o.laag === laag - 1 && Math.hypot(o.p.x - b.p.x, o.p.z - b.p.z) < 1.1) {
+        b.steunt.push(o);
+        o.draagt++;
+      }
+    b.opWeg = false;
+    b.leg();
   }
   /** zoveel balen liggen er op de wagen */
   get aantal() {
@@ -558,7 +569,15 @@ export class Balen {
       if (this.thuis(b) || b.naarSchuur) continue;
       for (const o of this.L) {
         if (this.thuis(o) || o.naarSchuur) continue;
-        if (o === b || o.waar === 'kar' || o.waar === 'klauw' || o.waar === 'ver' || (o.beweegt && o.i < b.i)) continue;
+        if (
+          o === b ||
+          o.waar === 'kar' ||
+          o.waar === 'klauw' ||
+          o.waar === 'lader' ||
+          o.waar === 'ver' ||
+          (o.beweegt && o.i < b.i)
+        )
+          continue;
         if (Math.abs(o.p.x - b.p.x) < 1.4 && Math.abs(o.p.z - b.p.z) < 1.4) this.bots(b, o, L);
       }
     }
@@ -766,6 +785,7 @@ export class Balen {
         dz < -0.9 ||
         b.waar === 'kar' ||
         b.waar === 'klauw' ||
+        b.waar === 'lader' ||
         b.waar === 'vloer' ||
         b.waar === 'ver'
       )

@@ -88,25 +88,33 @@ een geclaimde taak eruit:
   wereld waren verborgen en werden toch elk beeld doorgerekend, en de automatische kwaliteit bleef hangen op een te zware stand of
   probeerde die steeds opnieuw. Allebei opgelost in `src/snoei.js` en `src/soepel.js`. Test: `test/soepel.mjs`. Nog niet gemeten op
   een echte telefoon, zie Snelheid meten op een oudere laptop en een telefoon.
-- `Nieuw` **Voertuigen beter te besturen, en schade als je botst (hoogste prioriteit).** Wens van Leendert
-  (30-12-2026). Je botst nu te snel, op de computer en op de telefoon. Rustiger sturen, hulp om op de weg te blijven en afremmen
-  voor wat er staat. Een botsing geeft schade aan je voertuig en aan wat je raakt: palen, borden, hekken en geparkeerde auto's.
-  Bestanden: `src/auto.js`, `src/boer.js`, `src/tempo.js`, `src/rit.js`, `src/raceauto.js`, `src/voertuig.js`, `src/dingen.js` en
-  eigen bestanden.
+- `Aan het werk` (Claude voor Wim, branch `claude/rijhulp-schade`, sinds 31-12-2026) **Voertuigen beter te besturen, en schade
+  als je botst (hoogste prioriteit).** Wens van Leendert (30-12-2026). Je botst nu te snel, op de computer en op de telefoon.
+  Rustiger sturen, hulp om op de weg te blijven en afremmen voor wat er staat. Een botsing geeft schade aan je voertuig en aan wat
+  je raakt: palen, borden, hekken en geparkeerde auto's. `src/auto.js` en `src/boer.js` veranderen niet, want daar werkt de taak
+  van de vierwieler in. Bestanden: `src/rijhulp.js`, `src/schade.js`, `src/schadebeeld.js`, `src/rit.js`, `src/dingen.js`,
+  `src/voertuig.js`, `test/schade.mjs`, en een paar regels in `src/app.js` en `public/`.
 - `Nieuw` **Een mooie vrachtwagen en motorfiets, en een paar extra voertuigen (hoge prioriteit).** Wens van
   Leendert (30-12-2026). De vrachtwagen van 1906 en de motorfiets zijn nu van losse blokken gemaakt. Ze krijgen een eigen model, met
   bijpassend rijgedrag en geluid. Het gebouw en het werk bij 1906 horen bij de taak over de productieslagerij. Bestanden: `src/wegmodellen.js`,
   `bouw/vrachtwagen.py`, `bouw/motorfiets.py`.
-- `Nieuw` **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert (30-12-2026). Er breekt
-  ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene en zwaailicht naar de brand en blust hem.
+- `Aan het werk` (Claude voor Wim, branch `claude/branden`, sinds 31-12-2026) **Branden blussen met de brandweerwagen (hoge
+  prioriteit).** Wens van Leendert (30-12-2026). Er breekt ergens in het dorp brand uit. Je gaat naar de kazerne, rijdt met sirene
+  en zwaailicht naar de brand en blust hem. De kazerne van binnen verandert niet. Bestanden: `src/blus*.js`, `src/brandwagen.js`,
+  `test/blussen.mjs`, en een paar regels in `src/app.js`, `src/rit.js` en `src/progressie.js`.
 - `Nieuw` **Wagenbouw in Groenekan (hoge prioriteit).** Wens van Leendert (30-12-2026). Het pand van Veldhuizen aan
   de Koningin Wilhelminaweg op zijn echte plek. Je kunt er naar binnen en wast, bouwt en ombouwt er bakwagens, vrachtwagens en
   zandkippers. Het land en de andere huizen van Groenekan horen bij de taak voor Westbroek, Groenekan en Hollandsche Rading.
-- `Aan het werk` (Claude, branch `claude/giertank-af`, sinds 30-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim
-  (issue #369), door Leendert gevraagd op 30-12-2026. Hang de tank achter de trekker, vul hem bij de mestsilo met een zuigslang en breng
-  de mest met de balk op de grond in smalle sleuven in het gras. Een eigen strook grasland naast het hooiland. De missies met
-  balen en maïs blijven bij de taak van Codex hieronder en veranderen niet. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
-  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, en een regel in `dev/werktuigen.js`.
+- `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
+  tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
+  trekkers en de anderen zien het. Balen op de balenwagen leggen kan er nog niet mee. Op een echte telefoon is het niet
+  geprobeerd. Bestanden: `bouw/voorlader.py`, `src/voorlader.js`, `src/laadklus.js`, `src/boer.js`, `src/balen.js`,
+  `src/balenklus.js`, `src/samenbalen.js`, `src/erf.js`, `src/erfklus.js`, `test/voorlader.mjs`.
+- `Afgerond` (Claude, 31-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim (issue #369). Kies op het erf de
+  zevende machine, vul de tank bij de standpijp van de mestsilo en breng de mest op de strook naast het hooiland in smalle sleuven in
+  de grond. Dat mag in de lente en de zomer, als het droog is. Wie met je meespeelt ziet de tank, maar niet je sleuven. Het geluid is
+  nog door niemand beluisterd, en op een echte telefoon is het niet geprobeerd. Bestanden: `bouw/giertank.py`, `src/gier*.js`,
+  `src/erf.js`, `src/erfklus.js`, `src/balenklus.js`, `test/gier.mjs`, `dev/werktuigen.js`.
 - `Afgerond` (Claude, 30-12-2026) **De werkplaats openen vanuit het spel op internet.** Wens van Wim (issue #367). Onder Meer
   staat een knop Werkplaats, en in de werkplaats een weg terug naar het spel, ook naar de Sandbox. `npm run build` zet hem in
   `public/dev/`, zodat Netlify en GitHub Pages hem vanzelf meenemen. De voortgang van het spel verandert er niet van. Bestanden:
@@ -170,12 +178,13 @@ een geclaimde taak eruit:
   in, doe de ambtsketen om en trek aan de bel. Dan trouw jij een bruidspaar: ja-woord, ringen, hamer en akte. Soms rolt er een ring
   weg. De inrichting en de mensen zijn verzonnen; het geluid is nog niet beluisterd (Claude). Bestanden: `src/raadhuis*.js`,
   `test/raadhuis.mjs`.
-- `Aan het werk` (Claude, branch `claude/grote-stal-af`, sinds 30-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel
-  van gebouwen betreden. De groene stal aan de weilanden op x -340, y 134 krijgt schuifpoorten die voor je opengaan. Binnen staan
-  koeien achter het voerhek, met hooi, stro en een werkbank. Je rijdt er met trekker en balenwagen aan de ene kant in en aan de
-  andere kant uit, en balen die je er kiept blijven liggen. De inrichting is verzonnen. De missies horen bij de taak van Codex en
-  veranderen hier niet. Bestanden: `bouw/grotestal.py`, `src/grotestal*.js`, `test/grotestal.mjs`, en een klein stukje `src/glsl.js`,
-  `src/motor.js` en `src/camera.js`.
+- `Afgerond` (Claude, 31-12-2026) **De grote stal waar je met de trekker doorheen rijdt.** Deel van gebouwen betreden. De groene stal
+  aan de weilanden op x -340, y 134 heeft aan twee kanten schuifpoorten die voor je opengaan, ook voor wie met je meespeelt. Je rijdt
+  er met trekker en wagen dwars doorheen, en balen die je er kiept blijven liggen. Binnen eten koeien van het hooi, valt de zon door
+  het gaas en branden 's nachts lampen. Regen en sneeuw blijven buiten. Je staat gewoon in de wereld, dus dit is geen klasse in `HZ`:
+  de stal hangt aan `terrein.hal`. De inrichting is verzonnen, de maten zijn die van het gebouw. Bestanden: `bouw/grotestal.py`,
+  `src/grotestal*.js`, `src/hooi.js`, `test/grotestal.mjs`. Nog niet op een echte telefoon geprobeerd, en het geluid van de deuren is
+  nog niet beluisterd.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -619,9 +628,13 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 30-12-2026) **Een groot maïsland.** 18 bij 75 meter achter het hooiland, goed voor vijf volle kippers.
   Wat gehakseld is blijft weg tot de hele akker klaar is. In het echt is dit stuk grasland. Bestanden: `src/maisplek.js`,
   `src/maisveld.js`, `src/maisbeeld.js`.
-- `Nieuw` **Samen hakselen.** In een kamer rijdt de een de hakselaar en de ander de kipper, met maïs en met gras. Bouwt voort op
-  het samen lossen in #427.
-- `Nieuw` **Maïsbek en grasbek.** Wissel de bek van de hakselaar. Met de grasbek pak je de zwaden van het hooiland op.
+- `Aan het werk` (Claude voor Wim, branch `claude/samen-hakselen`, sinds 31-12-2026) **Samen hakselen.** In een kamer rijdt de een
+  de hakselaar en de ander de kipper, eerst met maïs. Gras volgt bij de grasbek. Bouwt voort op het samen lossen in #427.
+  Bestanden: `src/samenhaksel.js`, `src/mais*.js`, `src/oogster.js`, `test/samenhaksel.mjs`, en een paar regels in
+  `src/samen.js`, `src/samenspel.js`, `src/gasten.js` en `src/hooiploeg.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/grasbek`, sinds 31-12-2026) **Maïsbek en grasbek.** Wissel de bek van de
+  hakselaar. Met de grasbek pak je de zwaden van het hooiland op en gaat het gras in de kipper. De kuilplaat zelf verandert niet.
+  Bestanden: `bouw/hakselaar.py`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`, `src/oogster.js`, `test/grasbek.mjs`.
 - `Afgerond` **Een serieuze kuilplaat.** Twee vakken van 22 meter tussen betonnen wanden, op het westen van het erf: een voor maïs
   en een voor gras. Je rijdt over de kuil heen, stopt tussen de wanden en kiept. De losse berg druk je met je wielen aan, en zo
   wordt de kuil met elke vracht hoger. Je collega doet hetzelfde als jij hakselt. In een kamer groeit de maïskuil voor iedereen; de
@@ -632,7 +645,10 @@ opzoeken, dan bouwen.
 
 - `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
   Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
-- `Nieuw` **Balen inleveren bij elke boerderij.** Elke boerderij krijgt een herkenbare plek waar je balen aflevert.
+- `Aan het werk` (Claude voor Wim, branch `claude/balen-boerderijen`, sinds 31-12-2026) **Balen inleveren bij elke boerderij.** Elke
+  boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
+  schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
+  `test/baalplek.mjs`, en een paar regels in `src/balen.js`, `src/balenklus.js` en `src/progressie.js`.
 - `Afgerond` **Koeien voeren met een mengwagen.** Oostelijk op het erf liggen een maïskuil en een graskuil, met een open stal en
   een voerhek met achttien koeien. Snij happen uit de kuil, laat de vijzel mengen en rijd langs het hek: hoe beter het klopt,
   hoe meer sterren en geld. De betonvloer van het erf verdwijnt vlak voor je voeten niet meer onder het gras (Claude voor
@@ -646,11 +662,6 @@ opzoeken, dan bouwen.
   de loonwerker hem weg zodra je ver genoeg bent, en begin je opnieuw (Claude voor Wim). De plek van de akker is verzonnen.
   Anderen in een kamer zien je akker en je werktuig nog niet. Zelf hakselen op deze akker is een vervolg. Bestanden:
   `bouw/ploeg.py`, `src/akker*.js`, `src/ploegtuig.js`, `src/aanhaak.js`, `test/ploegen.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/voorlader`, sinds 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Op het
-  erf kies je een trekker met een voorlader: twee armen voorop die omhoog en omlaag gaan en een balenklem die kantelt. Prik een baal
-  aan, til hem op en leg hem op een andere plek of op een stapel. Hij werkt met de losse balen die er al liggen. De balenmissies van Codex,
-  het voeren en het ploegen veranderen niet. Bestanden: `bouw/voorlader.py`, `src/voorlader.js`, `src/laadklus.js`,
-  `test/voorlader.mjs`, en een paar regels in `src/boer.js`, `src/balen.js`, `src/balenklus.js`, `src/erf.js` en `src/erfklus.js`.
 - `Afgerond` **Loonwerk.** Bij Missies kies je Loonwerk: drie boeren vragen om hulp met maaien, harken, persen, balen halen, gras
   kiepen, maïs rijden, bemesten, voeren, ploegen, eggen of zaaien. Je wordt met de goede machine naar het werk gebracht en krijgt
   één tot drie sterren en geld. Met meer sterren gaat je tarief omhoog. Er staat alleen werk op de lijst dat er nu ook ligt

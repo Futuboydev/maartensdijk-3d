@@ -111,7 +111,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gastwagen.js`              | De balenwagens van de andere spelers in beeld                                                                      |
 | `samenland.js`              | Samen op het hooiland: ieders streken nadoen en het land gelijk houden; weet niets van beeld                       |
 | `hooiploeg.js`              | Knoopt samen hooien aan de lijn van samen spelen                                                                   |
-| `gastwerktuig.js`           | De maaier, hark, pers en kipper van de andere spelers in beeld                                                     |
+| `gastwerktuig.js`           | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                 |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
 | `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
 | `temposcherm.js`            | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
@@ -223,6 +223,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |
 | `pers.js`, `persklus.js`    | De balenpers, op dezelfde manier: raapt de rij op en laat er ronde balen uit rollen, die balen.js overneemt        |
 | `kipper.js`, `kipklus.js`   | De kipper, op dezelfde manier: bak omhoog, klep open en een hoop gras op de grond                                  |
+| `giertank.js`               | De giertank met zodenbemester achter je trekker: uitklappen, zakken en de mest de grond in                         |
+| `gierklus.js`               | Vullen en bemesten op het scherm, op dezelfde manier als `maaiklus.js`                                             |
+| `gierland.js`               | Het perceel van de giertank, het vulpunt en wanneer je mag bemesten; weet niets van beeld                          |
+| `gierbeeld.js`              | De sleuven in het gras, de standpijp en de zuigslang in beeld                                                      |
+| `voorlader.js`              | De voorlader op je trekker: armen, een baal aanprikken, neerleggen en stapelen                                     |
+| `laadklus.js`               | De voorlader op het scherm, op dezelfde manier als `maaiklus.js`                                                   |
 | `gelekipper.js`             | De grote gele silagekipper op twee assen, met een klep die omhoog zwaait; de maïsmissie gebruikt hem               |
 | `hakselaar.js`              | De maïshakselaar met alles wat eraan beweegt; maiswerk.js rijdt hem over de akker                                  |
 | `oogster.js`                | Zelf rijden met de hakselaar: rijgedrag, botsen en sturen met de achterwielen                                      |
@@ -365,6 +371,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                             |
 | `trekker.py`                         | De trekker en de kipper                                                                         |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                     |
+| `giertank.py`                        | De giertank met zodenbemester en het vulpunt                                                    |
+| `voorlader.py`                       | De voorlader met balenklem, voor beide trekkers                                                 |
 | `gelekipper.py`                      | De grote gele silagekipper op twee assen                                                        |
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                   |
 | `mengwagen.py`                       | De mengwagen om koeien te voeren                                                                |
@@ -404,7 +412,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/voorlader.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -453,6 +461,10 @@ Een huis aanpassen gaat zo:
   beelden in `werk/harken_*.jpg`.
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
+- `node test/gier.mjs` vult de giertank, bemest het hele perceel met beide trekkers en doet het daarna als bezoeker. `REKEN=1` doet
+  alleen het rekenwerk. Met `beeld` erachter komen er beelden in `werk/gier_*.jpg`.
+- `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
+  Met `beeld` erachter komen er beelden in `werk/voorlader_*.jpg`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
@@ -639,7 +651,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker of de voorlader erop. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - In de grote stal rijd en loop je onder een dak. Vraag `dakhoogte(x, z, y)` daarom met je eigen hoogte erbij als je daar kunt
   komen, anders zit je ineens op het dak. In een shader zegt `overdekt(p, hoogte)` of een plek onder dat dak ligt.
