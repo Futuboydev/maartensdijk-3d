@@ -587,6 +587,7 @@ def afscheiding(S_, n):
 OPRIT = []
 ERVEN = []  # wat de omheining van elke kavel moet weten
 PADEN = []  # looppad en oprit per huis; ding.py houdt de bomen er vanaf
+ZIJPAD = []  # de looppaden naar een voordeur opzij; daar staat ook geen struik op
 nd = dict(haag=0.0, schutting=0.0, muur=0.0, hek=0.0)
 for i, (g, p) in enumerate(KAV):
     r, laag, hoog, hh, sk, hk = GS[i]
@@ -630,6 +631,17 @@ for i, (g, p) in enumerate(KAV):
             ]
             if ps:
                 pad = ps[0].buffer(0.62 if not groot else 1.1, cap_style=2).intersection(vo)
+            elif abs(float(dn @ f)) < 0.5:
+                # de deur zit opzij: het pad loopt langs de muur naar de straat
+                langs = np.array([-dn[1], dn[0]]) * (1 if -dn[1] * f[0] + dn[0] * f[1] > 0 else -1)
+                for weg_ in (1.0, 0.7):
+                    l = LineString([dp - dn * 0.8, dp + dn * weg_, dp + dn * weg_ + langs * 60])
+                    b_ = l.buffer(0.5, cap_style=2, join_style=2).intersection(e)
+                    b_ = [x for x in parts(b_) if x.distance(Point(dp + dn * weg_)) < 0.3]
+                    if b_ and b_[0].area > 3:
+                        pad = b_[0]
+                        ZIJPAD.append(pad)
+                        break
         steen = leg_tuin(e, math.atan2(f[1], f[0]))
         if p.s == "huis" or p.gn <= 2:
             opr, plek = oprit(steen, f)
@@ -699,6 +711,9 @@ for i, g, p, groot, opr, hard in ERVEN:
                 ty = np.where((ty == 1) & (shapely.distance(h_, shapely.points(S_)) < 0.5), 0, ty)
             if opr is not None:  # de oprit blijft open, ook aan de zijkant
                 ty = np.where((ty == 2) & (shapely.distance(opr, shapely.points(S_)) < 0.6), 0, ty)
+            for h_ in hard if p is not None else ():  # en het pad naar een deur opzij ook
+                if any(h_ is z_ for z_ in ZIJPAD):
+                    ty = np.where(np.isin(ty, (1, 2)) & (shapely.distance(h_, shapely.points(S_)) < 0.15), 0, ty)
             es, eh, eb = afscheiding(S_, n)
             buur = [int(k_) - 1 for k_ in no_]
             if (
@@ -861,8 +876,11 @@ def struiken():
     for x_, y_, h_, r_ in json.load(open(BRON + "/bomen.json"))["los"]:
         cv2.circle(kroon, (int((x_ - EX) / FIJN), int((y_ - EY) / FIJN)), int((r_ + 0.4) / FIJN), 1, -1)
     eigen = voortuin.binnen(x, y) | landgoed.binnen(x, y)
+    paden = unary_union([z_.buffer(0.7) for z_ in ZIJPAD])
+    shapely.prepare(paden)
     k = (
         ~eigen
+        & ~shapely.contains_xy(paden, x, y)
         & ((kroon[J, I] == 0) | (EP[J, I] < 1.5))
         & (hs(heg, x, y) == 0)
         & (hs(GB, x, y) == 0)
