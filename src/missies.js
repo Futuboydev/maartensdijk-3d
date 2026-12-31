@@ -105,10 +105,10 @@ const LIJST = [
   {
     id: 'vracht',
     groep: 0,
-    nodig: 'vrachtwagen',
+    wagen: true, // eerst zelf bouwen, zie dorp.js
     naam: () => t('Een vracht bezorgen'),
     loon: () => '€55 – €200',
-    uitleg: () => t('Rijd met je eigen vrachtwagen van 1906 naar het dorp en los de lading.'),
+    uitleg: () => t('Rijd met de vrachtwagen die je zelf bouwde van 1906 naar het dorp en los de lading.'),
   },
   {
     id: 'wagen',
@@ -379,15 +379,22 @@ export class Missies extends Dorpsvenster {
         }
         const mist = m.nodig && !this.kas.mag(m.nodig) && VOERTUIGEN[m.nodig];
         if (mist) tekst(v, 'small', t('Eerst nodig: {0}, {1}', t(mist.naam), bedrag(mist.prijs)), 'nodig');
+        const bouw = m.wagen && !this.kas.vracht;
+        if (bouw) tekst(v, 'small', t('Eerst nodig: een zelfgebouwde vrachtwagen met een dichte bak'), 'nodig');
         const r = tekst(li, 'div', null, 'rechts');
         if (!this.kas.sandbox) tekst(r, 'strong', this.loon(m));
-        const k = tekst(r, 'button', klaar ? t('Gedaan') : t(mist ? 'Shop' : vaker ? 'Nog een keer' : 'Begin'));
+        const k = tekst(
+          r,
+          'button',
+          klaar ? t('Gedaan') : t(bouw ? 'Bouwen' : mist ? 'Shop' : vaker ? 'Nog een keer' : 'Begin'),
+        );
         k.disabled = klaar;
         k.onclick = () => {
           this.d.close();
           if (mist && !this.bezit(m.nodig)) return;
-          this.volg(m.id);
-          this.begin(m.id);
+          const id = bouw ? 'wagen' : m.id;
+          this.volg(id);
+          this.begin(id);
         };
       }
     });

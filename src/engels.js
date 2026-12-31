@@ -149,8 +149,17 @@ export const EN = {
   'het raadhuis': 'the town hall',
   'de brandweerkazerne': 'the fire station',
   'de Dorpskerk': 'the village church',
-  'Rijd met je eigen vrachtwagen van 1906 naar het dorp en los de lading.':
-    'Drive your own truck from 1906 to the village and unload.',
+  'Rijd met de vrachtwagen die je zelf bouwde van 1906 naar het dorp en los de lading.':
+    'Drive the truck you built yourself from 1906 to the village and unload.',
+  'Eerst nodig: een zelfgebouwde vrachtwagen met een dichte bak':
+    'First you need: a truck you built yourself with a closed box',
+  Bouwen: 'Build',
+  'Hij is van jou.': 'It is yours.',
+  'Naar de wagenbouw': 'To the truck builder',
+  'Vrachten van 1906 mag je pas rijden als je zelf een vrachtwagen met een dichte bak hebt gebouwd.':
+    'You can only drive loads for 1906 once you have built a truck with a closed box yourself.',
+  'Met een open bak kan het vlees niet mee. Kom terug met een dichte bak.':
+    'The meat cannot go in an open truck. Come back with a closed box.',
   'Laad balen in het hooiland en los ze in de groene schuur. Daarna krijg je {0} per baal.':
     'Load bales in the hayfield and unload them in the green barn. After that you earn {0} per bale.',
   'Rijd met de maaier door het hoge gras van het weiland.': 'Drive the mower through the tall grass in the meadow.',
@@ -555,7 +564,6 @@ export const EN = {
     'You can earn enough on foot for your first bicycle or tractor. See Missions, under Start here.',
   'Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Racen en vliegen doe je met je eigen voertuig. Je voortgang blijft in deze browser bewaard.':
     'You also earn money by racing, flying through rings and driving the train. Racing and flying take your own vehicle. Progress is saved in this browser.',
-  'Vrachtwagen kopen': 'Buy a truck',
   'Dit voertuig moet je eerst kopen.': 'You need to buy this vehicle first.',
   'Je racet met je eigen voertuig. Dit heb je nog niet: {0}.':
     'You race with your own vehicle. You do not have this one yet: {0}.',

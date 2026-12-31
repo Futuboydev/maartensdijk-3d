@@ -84,8 +84,10 @@ const HANG = 2.25, // zo hoog tilt de kraan
   SOORT = ['ombouw', 'nieuw', 'wassen'];
 
 export class Wagenbouw {
-  constructor(kans = Math.random) {
+  /** eerst() = de opbouw die je nog mist, of niets: die komt dan als eerste langs */
+  constructor(kans = Math.random, eerst = () => null) {
     this.kans = kans;
+    this.eerst = eerst;
     this.binnen = false;
     this.beurt = 0;
     this.vast = (x, z) => vastIn(...naarHal(x, z), this.los);
@@ -99,7 +101,7 @@ export class Wagenbouw {
   /** er staat een andere wagen klaar */
   nieuw() {
     const soort = SOORT[this.beurt++ % SOORT.length],
-      wil = this.kies(OPBOUW, this.wil),
+      wil = (soort !== 'wassen' && this.eerst()) || this.kies(OPBOUW, this.wil),
       kleur = this.kies(KLEUREN.slice(1), this.kleur);
     Object.assign(this, {
       soort,
