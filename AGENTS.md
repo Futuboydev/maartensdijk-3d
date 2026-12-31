@@ -254,6 +254,13 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bloemistvorm.js`                | De vormen van de winkel, zeven soorten bloemen, de potplanten, touw en papier                                                           |
 | `bloemistbeeld.js`               | De bloemenwinkel van binnen in beeld: licht, doorschijnende bladen, het boeket, kaartjes en kassa                                       |
 | `bloemistbezoek.js`              | In en uit de bloemenwinkel lopen: knop, teksten, geluid en geld                                                                         |
+| `snackbar.js`                    | De snackbar van binnen, alleen rekenen: vriezer, frituur, vitrine, saus, bestellingen en klanten                                        |
+| `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
+| `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
+| `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `winkelbaas.js`                  | Wat elke winkel deelt waar jij achter de toonbank staat, alleen rekenen: de deur, de klant en welke knop er kan                         |
+| `winkelbeeld.js`                 | Wat het beeld van elke winkel deelt: licht, de straat achter de ruit, de klant en de plaat met tekst                                    |
+| `winkelbezoek.js`                | Wat elke winkel deelt bij in en uit lopen: deur, laden, meldingen en knop                                                               |
 | `supermarkt.js`                  | De supermarkt van binnen, alleen rekenen: schappen, lijstje, wagentje, kassa en klanten                                                 |
 | `supermarktvorm.js`              | De vormen van de schappen, de kassa's, het wagentje en elke soort verpakking                                                            |
 | `supermarktbeeld.js`             | De supermarkt van binnen in beeld: licht, etiketten, borden, klanten en de band                                                         |
@@ -631,6 +638,8 @@ Een huis aanpassen gaat zo:
   telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
 - `node test/bloemist.mjs` rekent dertig boeketten na en bindt en verkoopt er in het spel een. `MOB=1` doet dat op een telefoon, en met
   `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
+- `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
+  dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.

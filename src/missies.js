@@ -10,6 +10,7 @@ import {
   BRAND,
   DRONES,
   BOODSCHAP,
+  SNACK,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -142,6 +143,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'snackbar',
+    groep: 0,
+    naam: () => t('Bak friet in de snackbar'),
+    loon: () => t('{0} per friet of snack', bedrag(SNACK.stuk)),
+    uitleg: () => t('Bak friet en snacks goudbruin en help de klanten in de snackbar aan de Dorpsweg.'),
   },
   {
     id: 'brand',

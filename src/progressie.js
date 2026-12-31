@@ -37,6 +37,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
   BOEKET = { stuk: 5, vlug: 15 }, // per bloem in het boeket, en extra als je vlug bent
+  SNACK = { stuk: 9, vlug: 12, goud: 6 }, // per friet of snack, en extra voor vlug en voor goudbruin
   BOODSCHAP = { stuk: 7, vlug: 18 }, // per ding van je lijstje, en extra als je vlug bent
   STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
   SAMEN = 50, // race of ringen via internet
@@ -450,6 +451,10 @@ export class Progressie {
   /** een boeket gebonden en verkocht in de bloemenwinkel */
   boeket(stuks, vlug) {
     return this.beloon(stuks * BOEKET.stuk + (vlug ? BOEKET.vlug : 0), 'bloemist');
+  }
+  /** een klant geholpen in de snackbar; ster 3 = alles was goudbruin */
+  snack(stuks, vlug, ster) {
+    return this.beloon(stuks * SNACK.stuk + (vlug ? SNACK.vlug : 0) + (ster > 2 ? SNACK.goud : 0), 'snackbar');
   }
   /** boodschappen gedaan en betaald in de supermarkt */
   boodschappen(stuks, vlug) {
