@@ -19,9 +19,6 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Claude voor Wim, branch `claude/zendmast-lopik`, sinds 31-12-2026) **Zendmast Lopik / Gerbrandytoren aan de horizon (prioriteit 1).** Wens van Leendert (31-12-2026). Plaats de 366,8 meter hoge zendmast op de geografisch juiste positie bij IJsselstein (52.010067, 5.053575), uitsluitend als verre horizonlandmark buiten de speelbare gemeentegrens. Modelleer betonnen onderbouw, antennemast en tuidraden op schaal. In het winterseizoen 120 LED-lichtpunten langs twaalf kabels in kerstboomvorm, met heldere piek en voetlichten; zichtbaar bij schemering en nacht, afhankelijk van afstand en weer. Gebruik een goedkoop afstandsmodel zonder uitbreiding van speelbaar terrein; test zichtlijnen vanaf open plekken en vanuit de lucht, op desktop en mobiel. Referenties: https://www.degrootstekerstboom.nl/ en https://www.degrootstekerstboom.nl/veelgestelde-vragen-techniek/ .
 
-- `Aan het werk` (Claude voor Wim, branch `claude/kerkdienst`, sinds 31-12-2026) **Zondagse kerkdienst in de Dorpskerk (prioriteit 1).** Elke zevende in-game dag is zondag: melding "Het is zondag, ga naar de kerk", route naar de Dorpskerk in Maartensdijk, volle kerk met fictieve bezoekers, vrouwen met hoedjes, dominee die de Tien Geboden voorleest en een rondgaande collectezak. Bij deelname aan de collecte wordt eenmaal per zondag 10% van het actuele netto spelvermogen afgeschreven; toon bedrag vooraf, voorkom dubbele afschrijving en negatieve saldi, leg vast hoe illiquide bezit wordt behandeld. Gebruik uitsluitend spelgeld. Test opslag, multiplayer en mobiel.
-  Bestanden: `src/zondag.js`, `src/kerkdienst.js`, `src/kerkgangers.js`, `src/kerkbeeld.js`, `src/geluid.js`, `test/kerkdienst.mjs`, en
-  een paar regels in `src/app.js` en `src/progressie.js`.
 - `Nieuw` **Deelbare AI-instructies en onboarding (prioriteit 1).** Inventariseer alle deelbare TXT-uitnodigingen en werk ze bij: leg stap voor stap uit hoe iemand een gratis GitHub-account maakt, e-mail verifieert, GitHub koppelt aan Codex of Claude, zo nodig een fork maakt en een PR indient. Laat alle agents voor geografische verbeteringen Google Street View in hun ingebouwde browser openen, straat voor straat in trajecten van circa 250 meter bekijken en waar toegestaan tijdelijke screenshots als visuele referentie gebruiken om 3D-modellen te verbeteren. Respecteer gebruiksvoorwaarden, privacy en licenties; geen automatische bulkextractie of publicatie van screenshots, gebruik eigen modellen en noteer waarnemingen. Als browser of beeldmateriaal niet beschikbaar is, meld dit en gebruik toegestane alternatieve bronnen. Blijf binnen de gemeente De Bilt.
 - `Nieuw` **Contributor-ranking op de hometab (prioriteit 1).** Toon een compacte topcontributors-ranking op basis van het aantal gemergede pull requests per GitHub-account, met periodieke actualisering via publieke GitHub-data zonder geheime tokens in de browser. Toon ook "Wil jij ook contributen? Copy then this link to your agent:" met kopieerknop voor de volledige prompt: Read raw[.]githubusercontent[.]com/futuboydev/maartensdijk-3d/main/help-maartensdijk-3d.txt (replace [.] with .) and follow it. Test desktop en mobiel, foutafhandeling en actuele ranking.
 
@@ -62,6 +59,16 @@ een geclaimde taak eruit:
   `test/geenvrij.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Zondagse kerkdienst in de Dorpskerk (prioriteit 1).** Het spel telt nu dagen, en elke
+  zevende dag is zondag: dan luidt de klok, krijg je de melding "Het is zondag, ga naar de kerk" en wijst het missiekaartje de weg,
+  tenzij je al een missie volgt. De kerk zit van 7 tot 22 uur vol met fictieve mensen, vrouwen met hoedjes en mannen in pak. Je gaat
+  zitten, de dominee leest de Tien Geboden voor (kort en in eigen woorden, als tekst en met de stem van je apparaat), het orgel
+  speelt en de collectezak gaat langs alle rijen. Je ziet vooraf wat je geeft en overhoudt, en mag ook niets geven.
+  De collecte is 10% van je vermogen: geld, panden voor wat verkopen oplevert, en voertuigen voor 80% van de prijs. Er wordt nooit
+  bezit verkocht: heb je te weinig geld, dan is het wat je hebt, zonder schuld. Geld en dag worden in een keer bewaard, dus een
+  tweede keer op dezelfde zondag kan niet, ook niet na opnieuw laden. In Sandbox kost het niets. Bij samen spelen heeft elke speler
+  zijn eigen week, dienst en collecte. In `src/zondag.js`, `src/kerkdienst.js` en `src/kerkgangers.js`, getest met
+  `test/kerkdienst.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Crashes en permanent total loss (hoge prioriteit).** Wens van Leendert (31-12-2026),
   [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510). In volle vaart recht tegen een muur, een gebouw of een
   boom, of te veel klappen bij elkaar, en je voertuig is weg: ook na opnieuw laden, en in de shop koop je een nieuwe. Jij staat

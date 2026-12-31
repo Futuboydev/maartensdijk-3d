@@ -157,6 +157,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `spelers.js`                   | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling                                 |
 | `kerk.js`                      | De Dorpskerk van binnen: waar je loopt, waar je tegenaan stoot, en de deur                                         |
 | `kerkbeeld.js`                 | Muren, gewelf, banken en orgel in beeld, met eigen licht (`Motor.zaal`)                                            |
+| `zondag.js`                    | De week in het spel, het verloop van de kerkdienst en waar de collectezak is; geen beeld of geld                   |
+| `kerkgangers.js`               | De gemeente met hoedjes, de dominee en de collectant in beeld                                                      |
+| `kerkdienst.js`                | De dienst op zondag: gaan zitten, de tien geboden, het orgel, de collecte en de knoppen                            |
 | `orgel.js`                     | Toetsen, registers en wijsjes van het orgel; weet niets van beeld of geluid                                        |
 | `orgelscherm.js`               | Het klavier in beeld, met registers, voorspelen en meespelen                                                       |
 | `koffie.js`                    | Op de koffie: het verloop, de gastheer en de meubels; weet niets van beeld of geluid                               |
@@ -554,6 +557,8 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/schade.mjs` rijdt met en zonder rijhulp, en botst tegen een bord, een lantaarn, een auto en een schutting. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
+- `node test/kerkdienst.mjs` telt de week, gaat op zondag in de Dorpskerk zitten, hoort de tien geboden en geeft een keer in de
+  collecte. `BEELD=0` is zonder beelden, `MOB=1` als telefoon, met `SMAL=1` staand. Beelden in `werk/kerkdienst_*.jpg`.
 - `node test/crash.mjs` kijkt wanneer een voertuig total loss is en wat je dan kwijt bent, en vliegt met de helikopter tegen een
   gevel. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` komen er beelden in `werk/crash_*.jpg`.
 - `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt

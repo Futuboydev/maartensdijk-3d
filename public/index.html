@@ -579,6 +579,12 @@
       <button id="k_reis" aria-keyshortcuts="E" hidden><span>Stap in de trein</span> <kbd>E</kbd></button>
       <button id="k_trein" aria-keyshortcuts="E" hidden><span>Rijd zelf de trein</span> <kbd>E</kbd></button>
       <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
+      <button id="k_dienst" aria-keyshortcuts="E" hidden><span>Ga zitten</span> <kbd>E</kbd></button>
+      <div id="collecte" role="group" aria-label="Collecte" hidden>
+        <output></output>
+        <button class="geef" aria-keyshortcuts="E"><span>Geef iets</span> <kbd>E</kbd></button>
+        <button class="niets kaal" aria-keyshortcuts="Q"><span>Geef niets</span> <kbd>Q</kbd></button>
+      </div>
       <button id="saldi" aria-haspopup="dialog"></button>
       <div id="ingangen" aria-hidden="true"></div>
       <button id="vracht" aria-keyshortcuts="E" hidden></button>
@@ -823,7 +829,7 @@
         >Draaisnelheid<input type="range" id="gevoel" min=".4" max="2.2" step=".1" value="1"
       /></label>
       <fieldset id="tijdstip">
-        <legend><b>Tijd van de dag</b> · <time>16:00</time></legend>
+        <legend><b>Tijd van de dag</b> · <span id="dagnaam">maandag</span> <time>16:00</time></legend>
         <label><input type="radio" name="tijdstip" value="auto" checked /><span>Automatisch</span></label>
         <label><input type="radio" name="tijdstip" value="ochtend" /><span>Ochtend</span></label>
         <label><input type="radio" name="tijdstip" value="middag" /><span>Middag</span></label>
