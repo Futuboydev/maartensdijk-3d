@@ -1344,15 +1344,14 @@ a.kaal {
 /* de waterzak onder de Chinook: hoe vol, en hoeveel liter */
 /* met schade: hoe heel je voertuig nog is, klein onder de snelheid */
 #meter p:has(#m_heelvak:not([hidden])) {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-content: center;
-  gap: 0 6px;
-  padding-block: 4px 3px;
+  position: relative;
+  padding-block: 1px 15px; /* samen net zo hoog als zonder, zodat er niets verschuift */
 }
 #meter #m_heelvak:not([hidden]) {
-  grid-column: 1 / -1;
-  font-size: 13px;
+  position: absolute;
+  inset: auto 0 3px;
+  font-size: 12px;
+  line-height: 1;
   white-space: nowrap;
   text-align: center;
 }
@@ -3301,6 +3300,13 @@ summary {
     padding: 8px 12px 5px;
     min-width: 96px;
     gap: 5px;
+  }
+  #meter p:has(#m_heelvak:not([hidden])) {
+    padding-block: 0 13px;
+  }
+  #meter #m_heelvak:not([hidden]) {
+    inset-block-end: 2px;
+    font-size: 11px;
   }
   #meter b {
     font-size: 27px;
