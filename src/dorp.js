@@ -53,17 +53,27 @@ export class Dorp extends Dorpsvenster {
     }
     this.melding(wat + (this.PR.sandbox ? '' : ' · +' + bedrag(som)), 3500);
   }
+  /** met deze wagen kun je een vracht van 1906 rijden: hij heeft een dichte bak */
+  past(v) {
+    return v?.variant === 'vrachtwagen' || (v?.variant === 'bakwagen' && !!this.dicht?.());
+  }
+  /** eerst zelf een wagen met een dichte bak bouwen */
+  eerstBouwen(d) {
+    tekst(
+      d,
+      'p',
+      t('Vrachten van 1906 mag je pas rijden als je zelf een vrachtwagen met een dichte bak hebt gebouwd.'),
+    );
+    knop(d, t('Naar de wagenbouw'), () => {
+      this.d.close();
+      this.bouwen();
+    }).id = 'naar_bouw';
+  }
   loket() {
     const v = this.R.v,
       r = this.rit;
     if (r) {
-      if (
-        v === r.wagen &&
-        v.variant === 'vrachtwagen' &&
-        afstand(v, r.doel) <= 32 &&
-        Math.abs(v.v) < 1.2 &&
-        r.afgelegd >= r.nodig
-      ) {
+      if (v === r.wagen && this.past(v) && afstand(v, r.doel) <= 32 && Math.abs(v.v) < 1.2 && r.afgelegd >= r.nodig) {
         this.rit = null;
         this.d.close();
         this.loon(r.loon, t('Vracht bezorgd'));
@@ -89,10 +99,15 @@ export class Dorp extends Dorpsvenster {
       return;
     }
     if (v) {
-      if (v.variant !== 'vrachtwagen' || Math.abs(v.v) >= 1.2) {
+      if (v.variant === 'bakwagen' && !this.past(v)) {
+        tekst(d, 'p', t('Met een open bak kan het vlees niet mee. Kom terug met een dichte bak.'));
+        return;
+      }
+      if (!this.past(v) || Math.abs(v.v) >= 1.2) {
         tekst(d, 'p', t('Stop met de vrachtwagen of stap uit om te werken.'));
         return;
       }
+      if (!this.PR.vracht) return this.eerstBouwen(d);
       tekst(
         d,
         'p',
@@ -115,7 +130,6 @@ export class Dorp extends Dorpsvenster {
       }
       return;
     }
-    const eigen = this.PR.mag('vrachtwagen');
     tekst(d, 'p', t('Maak binnen zelf ossenworst of paté, of bezorg een vracht met je eigen vrachtwagen.'));
     knop(
       d,
@@ -127,9 +141,10 @@ export class Dorp extends Dorpsvenster {
       },
       this.PR.sandbox ? '' : '+' + bedrag(LOON[0]) + ' – ' + bedrag(LOON[1]),
     ).id = 'naar_binnen';
-    knop(d, t(eigen ? 'In je vrachtwagen' : 'Vrachtwagen kopen'), () => {
+    if (!this.PR.vracht) return this.eerstBouwen(d);
+    knop(d, t('In je vrachtwagen'), () => {
       this.d.close();
-      this.rijd('vrachtwagen');
+      this.rijd('vrachtwagen', 'kast');
     }).id = 'neem_wagen';
   }
   onderbreek() {
@@ -148,8 +163,7 @@ export class Dorp extends Dorpsvenster {
     };
     b.hidden = true;
     if (r) {
-      if (v !== r.wagen || v.variant !== 'vrachtwagen' || Math.hypot(v.x - r.x, v.z - r.z) > dt * 65 + 2)
-        return this.onderbreek();
+      if (v !== r.wagen || !this.past(v) || Math.hypot(v.x - r.x, v.z - r.z) > dt * 65 + 2) return this.onderbreek();
       r.afgelegd += Math.hypot(v.x - r.x, v.z - r.z);
       r.x = v.x;
       r.z = v.z;
