@@ -13,6 +13,7 @@ import { Bakens } from './bakens.js';
 import { Torenklok } from './torenklok.js';
 import { AUTO_MAAT, Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
+import { akkergrond } from './akker.js';
 import { verhard } from './erfvloer.js';
 import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
@@ -419,6 +420,7 @@ export class Motor {
     }
     terrein.grond = new Uint8Array(await p.gr);
     verhard(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
+    akkergrond(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
     padVerhard(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
     {
       // twee beelden van vier auto's naast elkaar; in elk beeld staan de vier kanalen onder en naast elkaar
@@ -1147,7 +1149,8 @@ export class Motor {
       muurBij: (x, z, h) => this.muurBij?.(x, z, h),
       kroonhoogte: (x, z) => this.G?.kroonhoogte(x, z),
       bakenhoogte: (x, z) => this.bakens?.hoogte(x, z),
-      opstap: (x, z) => this.landhuis?.hoogte(x, -z),
+      opKuil: (x, z) => this.kuilplaat?.dichtbij(x, z),
+      opstap: (x, z) => (this.landhuis?.hoogte(x, -z) || 0) + (this.kuilplaat?.hoogte(x, z) || 0),
       bodemBuiten: (x, z) => {
         const s = this.buiten?.soort(x, z);
         return s === undefined ? 0 : s === WEG || s === HUIS ? 1 : s === WATER ? 9 : 4;
