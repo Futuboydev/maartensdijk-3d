@@ -246,14 +246,15 @@ w = await p.evaluate(() => {
     { W } = DK,
     was = PR.geld,
     golven = new Set();
-  for (let i = 0; i < 40 && !W.klaar; i++) {
+  for (let i = 0; i < 200 && !W.klaar; i++) {
+    W.vul(); // hier gaat het om de golven, niet om hoe goed er gemikt wordt
     golven.add(W.golf);
     for (const d of W.drones) d.leven = 0;
     if (W.drones.length) {
       __achter(200);
       DK.trekker(true);
     }
-    for (let k = 0; k < 60; k++) __vlieg(1 / 30);
+    __vlieg(1);
     DK.trekker(false);
   }
   __frame(2);

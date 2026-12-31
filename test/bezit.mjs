@@ -150,7 +150,7 @@ await p.evaluate(() => {
 });
 await dicht('racevenster');
 // elke missie die een voertuig nodig heeft
-const MISSIE = { trekker: 11, auto: 1, heli: 1, vrachtwagen: 1, f35: 1, chinook: 1 };
+const MISSIE = { trekker: 11, auto: 1, heli: 1, vrachtwagen: 1, f35: 2, chinook: 1 };
 const nodig = await p.evaluate(() => {
   __md.MI.menu();
   const L = [...document.querySelectorAll('[data-missie]')].filter((li) => li.querySelector('.nodig'));
@@ -168,7 +168,7 @@ for (const id of nodig) {
     document.querySelector(`[data-missie=${id}] button`).click();
   }, id);
   await dicht('missie ' + id);
-  if (['bosbrand', 'drones'].includes(id)) continue;
+  if (id === 'bosbrand') continue;
   await doe((id) => __md.MI.begin(id), id);
   if (id === 'loonwerk') await doe(() => document.querySelector('[data-klus] button').click());
   await dicht('begin ' + id);
