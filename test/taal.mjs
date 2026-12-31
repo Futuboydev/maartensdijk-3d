@@ -49,6 +49,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
   };
   if (f === 'samenscherm.js') lijst('REDEN = {', '\n  };');
   if (f === 'samen.js') for (const [, z] of s.matchAll(/^ {2}\['([^']+)', '#/gm)) bij(z, f);
+  if (f === 'spelmenu.js') lijst('const TOETSEN = [', '\n];');
   if (f === 'app.js') {
     lijst('const HULP = {', '\n};');
     lijst('HULP.trekker = tik', '\nHULP.balen');
@@ -60,7 +61,6 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('HULP.voetbal = tik', '\n    ];');
     lijst('HULP.voetbalPad = [', '\n];');
     lijst('HULP.samen = [', '\n];');
-    lijst('const TOETSEN = [', '\n];');
   }
   if (['balenklus.js', 'maaiklus.js', 'harkklus.js', 'persklus.js', 'gierklus.js'].includes(f)) {
     lijst('const HULP = {', '\n};');

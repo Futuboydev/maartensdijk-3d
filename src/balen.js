@@ -178,13 +178,22 @@ export class Balen {
     else {
       // liever een die al bij de schuur ligt
       const vrij = gemaakt.filter((q) => q.waar === 'ligt' && !q.draagt).sort((p, q) => p.gemaakt - q.gemaakt);
-      b = vrij.find((q) => this.thuis(q)) || vrij[0];
+      b = vrij.find((q) => this.thuis(q) || q.geleverd) || vrij[0];
       if (!b) return;
       this.los(b);
     }
     b.gemaakt = this.gemaakt = (this.gemaakt || 0) + 1;
     b.grond = M.ophoging?.(x, z) || 0;
-    Object.assign(b, { kijk, laag: 0, opWeg: false, val: Math.max(0, y - b.grond - maat.straal), valV: 0, vers: 1.6 });
+    Object.assign(b, {
+      kijk,
+      laag: 0,
+      opWeg: false,
+      geleverd: false,
+      gedragen: false,
+      val: Math.max(0, y - b.grond - maat.straal),
+      valV: 0,
+      vers: 1.6,
+    });
     b.p.set(x, y, z);
     b.zet('rolt');
     // naar achteren eruit
@@ -241,7 +250,7 @@ export class Balen {
   }
   /** balen uit het hooiland die nog niet bij de schuur zijn */
   get over() {
-    return this.L.filter((b) => b.groep === 'land' && !this.thuis(b)).length;
+    return this.L.filter((b) => b.groep === 'land' && !this.thuis(b) && !b.geleverd).length;
   }
   // ---- laden ----
   /** wat de kraan nu kan pakken, de handigste eerst */
@@ -251,7 +260,7 @@ export class Balen {
     const uit = [];
     const bezet = new Set(this.kring.bezet.values());
     for (const b of this.L) {
-      if (b.waar !== 'ligt' || b.draagt || bezet.has(b.i) || this.thuis(b)) continue;
+      if (b.waar !== 'ligt' || b.draagt || bezet.has(b.i) || this.thuis(b) || b.geleverd) continue;
       const d = w.reikt(b.p.x, b.p.z);
       if (d) uit.push([d + 0.8 * Math.abs(hoekje(w.boven(b.p.x, b.p.z, 0, 0).om - w.kraan.p.om)), b]);
     }

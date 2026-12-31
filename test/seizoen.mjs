@@ -145,6 +145,20 @@ await kies('zomer');
   console.log('verschil met de zomer van eerst', gem.toFixed(3), 'hoogstens', ver);
   assert.ok(gem < 0.5, 'De zomer ziet er anders uit na de winter');
 }
+// op een loodrechte muur blijft geen sneeuw plakken: hier zaten witte krassen rechts van de regenpijp
+{
+  await kies('winter');
+  const { d } = await kijk('muur_winter', [-1263.7, 149.1, 31, 1.68, 0.17]),
+    blauw = [];
+  for (let y = 80; y < 104; y++)
+    for (let x = 178; x < 194; x++) blauw.push(d[(y * 320 + x) * 4 + 2] / d[(y * 320 + x) * 4]);
+  blauw.sort((a, b) => a - b);
+  // sneeuw is blauwer dan de steen eromheen; het hele vlak kleurt wel mee met de sneeuw op straat
+  const mid = blauw[blauw.length >> 1],
+    wit = blauw.filter((q) => q > mid * 1.12).length;
+  console.log('sneeuw op de muur:', wit, 'punten, steen', mid.toFixed(2), 'blauwste', blauw.at(-1).toFixed(2));
+  assert.ok(wit < 5, 'Er plakt sneeuw op een loodrechte muur');
+}
 // vanzelf: begint met het seizoen van nu en onthoudt waar het was
 await kies('herfst');
 await kies('auto');

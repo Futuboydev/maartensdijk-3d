@@ -7,6 +7,7 @@ import { Progressie } from '../src/progressie.js';
 import { FABRIEK, ingangen } from '../src/ingangen.js';
 import { maakToestel } from '../src/rit.js';
 import { Dorp } from '../src/dorp.js';
+import { laadWegmodel } from '../src/wegmodellen.js';
 
 const kas = new Progressie({ sandbox: true });
 assert.ok(kas.koopVastgoed('studio'));
@@ -18,6 +19,7 @@ const M = await buitenom(dorp());
 for (const p of [...ingangen(), FABRIEK]) assert.ok(!M.vast(p.x, -p.y), p.naam);
 const v = await maakToestel(M, 'auto', 0);
 for (const soort of ['motorfiets', 'vrachtwagen', 'auto']) {
+  await laadWegmodel(M, soort);
   v.wisselAuto(soort);
   v.neerzetten(-1124.5, -418, -4.93);
   v.motor = true;

@@ -311,6 +311,22 @@ export const EN = {
   'Netjes gestapeld! Rijd een stukje achteruit.': 'Neatly stacked! Back up a little.',
   'De balen zijn de gele stippen op de kaart. Rijd er rustig recht in met de tanden.':
     'The bales are the yellow dots on the map. Drive gently straight into one with the spikes.',
+  '1 baal afgeleverd bij {0}.': '1 bale delivered to {0}.',
+  '{0} balen afgeleverd bij {1}.': '{0} bales delivered to {1}.',
+  'Je verdient €{0}, met een extraatje voor de eerste keer.': 'You earn €{0}, with a bonus for the first time.',
+  'Rijd hier achteruit het beton op': 'Reverse onto the concrete here',
+  'de witte boerderij': 'the white farm',
+  'de boerderij met de zwarte luiken': 'the farm with the black shutters',
+  'de hoge oude boerderij': 'the tall old farm',
+  'de boerderij met de blauwe deuren': 'the farm with the blue doors',
+  'de boerderij achter de snelweg': 'the farm behind the motorway',
+  'de boerderij aan de zuidrand': 'the farm on the southern edge',
+  'de boerderij bij de stallen': 'the farm by the barns',
+  'de lange stal': 'the long barn',
+  'de grootste stal': 'the biggest barn',
+  'de stal in het weiland': 'the barn in the meadow',
+  'de boerderij in het oosten': 'the farm in the east',
+  'de kleine oude boerderij': 'the little old farm',
   'De giertank staat los. Nog een keer koppelt hij aan.':
     'The slurry tanker is unhitched. Press again to hitch it back on.',
   'De bemester kan hier niet uitklappen. Rijd een stukje verder het gras op.':
@@ -541,6 +557,11 @@ export const EN = {
   'Houd je vinger op het scherm om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
     'Keep your finger on the screen to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
   'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
+  'Rijhulp: blijf op de weg en rem voor wat er staat': 'Driving aid: stay on the road and brake for obstacles',
+  'Schade: {0}%. Stap uit en weer in om het te laten maken. Dat kost €{1}.':
+    'Damage: {0}%. Get out and back in to have it repaired. It costs €{1}.',
+  'Gerepareerd voor €{0}. Hij is weer als nieuw.': 'Repaired for €{0}. Good as new.',
+  'Gerepareerd. Hij is weer als nieuw.': 'Repaired. Good as new.',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
   Nee: 'No',

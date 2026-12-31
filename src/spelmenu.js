@@ -1,0 +1,150 @@
+// Spelmenu met de bediening, muisgevoeligheid, beweging van de camera, verkeer en een link naar de huidige plek.
+import { t, bijTaal } from './taal.js';
+
+const $ = (s) => document.querySelector(s),
+  graad = Math.PI / 180;
+export function spelmenu({ bewaar, rustig, openVenster, ververs }) {
+  function openMenu() {
+    if ($('dialog[open]')) return;
+    ververs();
+    openVenster($('#menu'));
+  }
+  $('#k_menu').onclick = openMenu;
+  return {
+    wissel() {
+      if ($('#menu').open) $('#menu').close();
+      else openMenu();
+    },
+    speler(S) {
+      $('#gevoel').value = bewaar.lees('gevoel', 1);
+      $('#gevoel').oninput = (e) => {
+        S.gevoel = +e.target.value;
+        bewaar.zet('gevoel', S.gevoel);
+      };
+      $('#bob').checked = bewaar.lees('bob', !rustig);
+      $('#bob').onchange = (e) => {
+        S.bob = e.target.checked;
+        bewaar.zet('bob', S.bob);
+      };
+      $('#deel').onclick = async () => {
+        const u =
+          location.origin +
+          location.pathname +
+          `#${S.x.toFixed(0)},${(-S.z).toFixed(0)},${((((-S.kijk / graad) % 360) + 360) % 360).toFixed(0)}`;
+        try {
+          await navigator.clipboard.writeText(u);
+          $('#deel').textContent = t('Link gekopieerd');
+        } catch {
+          prompt(t('Link naar deze plek'), u);
+        }
+        setTimeout(() => ($('#deel').textContent = t('Kopieer link naar deze plek')), 2200);
+      };
+
+      S.gevoel = +$('#gevoel').value;
+      S.bob = $('#bob').checked;
+    },
+    verkeer(V) {
+      $('#leven').checked = bewaar.lees('leven', true);
+      $('#leven').onchange = (e) => {
+        bewaar.zet('leven', e.target.checked);
+        V.toon(e.target.checked);
+      };
+
+      V.toon($('#leven').checked);
+    },
+  };
+}
+
+const TOETSEN = [
+  [
+    'Lopen en fietsen',
+    ['W A S D', 'lopen'],
+    ['Muis, ← →', 'rondkijken'],
+    ['Shift', 'rennen of doortrappen'],
+    ['Shift G', 'voertuigshop en missies'],
+    ['F', 'op en van de fiets'],
+    ['C', 'op de fiets: door je ogen of van achteren'],
+    ['Spatie', 'schieten op het voetbalveld'],
+  ],
+  [
+    'Voetbal',
+    ['V', 'wedstrijd beginnen en stoppen'],
+    ['W A S D', 'rennen over het veld'],
+    ['X', 'passen, en afpakken zonder bal'],
+    ['C', 'schieten, koppen en sliding'],
+    ['Z', 'sprinten, steekpass en krul'],
+    ['E', 'van speler wisselen'],
+    ['Q', 'hoge voorzet'],
+    ['F', 'schijnbeweging'],
+  ],
+  [
+    'Auto',
+    ['R', 'instappen en uitstappen'],
+    ['Shift+R', 'op en van de motorfiets'],
+    ['W S, A D', 'gas en rem, sturen'],
+    ['W of S kort', 'een halve meter vooruit of achteruit'],
+    ['Q E', 'rustiger of vlotter: stapvoets, dorp, vrij'],
+    ['− +', 'doelsnelheid lager of hoger'],
+    ['Spatie', 'handrem en driften'],
+    ['Shift', 'turbo, in de stand Vrij'],
+    ['Z', 'race beginnen en stoppen'],
+    ['T', 'toeteren, op de fiets bellen'],
+  ],
+  [
+    'Trekker',
+    ['X', 'instappen en uitstappen'],
+    ['B', 'balenwagen aan- en afkoppelen'],
+    ['E', 'baal laden met de kraan'],
+    ['Q', 'kiepen en lossen'],
+    ['Q', 'met de VGM-kipper: zelf in de hakselaar, en terug'],
+  ],
+  [
+    'Helikopter',
+    ['H', 'instappen, landen en uitstappen'],
+    ['Spatie, Shift', 'omhoog en omlaag'],
+    ['W S, A D', 'vooruit en achteruit, draaien'],
+    ['Q E', 'opzij'],
+  ],
+  [
+    'Chinook en parachute',
+    ['K', 'instappen, landen en uitstappen'],
+    ['O', 'eruit springen'],
+    ['Spatie', 'parachute openen'],
+    ['A D', 'sturen'],
+    ['S', 'remmen, vlak voor de grond'],
+  ],
+  [
+    'F-35',
+    ['J', 'instappen, landen en uitstappen'],
+    ['Spatie, Shift', 'omhoog en omlaag'],
+    ['W vasthouden', 'naverbrander'],
+    ['L', 'laag over de daken scheren'],
+    ['T', 'flares'],
+    ['I', 'ringenspel beginnen en stoppen'],
+  ],
+  [
+    'Dorpskerk',
+    ['Groene deur', 'erdoorheen lopen, naar binnen en naar buiten'],
+    ['E', 'bij het orgel: spelen'],
+    ['Z tot M, Q tot R', 'de toetsen van het orgel'],
+    ['Esc', 'stoppen met spelen'],
+  ],
+  [
+    'Camera en scherm',
+    ['C, 1 tot 7', 'andere camera'],
+    ['Wiel', 'dichterbij en verder weg'],
+    ['P', 'foto maken'],
+    ['M', 'kaart'],
+    ['U', 'samen spelen'],
+    ['G', 'geluid aan of uit'],
+    ['Esc', 'muis terug'],
+  ],
+];
+bijTaal(() =>
+  $('#toetsen dl').replaceChildren(
+    ...TOETSEN.flatMap(([kop, ...l]) => {
+      const E = (n, s) => Object.assign(document.createElement(n), { textContent: t(s) });
+      return [E('h4', kop), ...l.flatMap(([a, b]) => [E('dt', a), E('dd', b)])];
+    }),
+  ),
+);
