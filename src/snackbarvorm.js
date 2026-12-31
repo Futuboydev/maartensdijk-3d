@@ -252,7 +252,9 @@ function achter(v) {
     v.doos(x0 + 0.12, x0 + 0.15, y + 0.006, y + 0.025, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, K.ZWART);
   }
   // onderkast van de rest
-  v.doos(x0 + 0.02, x1, 0.1, WERK - 0.03, -2.03, A3, K.STAAL);
+  v.doos(x0 + 0.02, x1, 0.1, 0.8, -2.03, A3, K.STAAL);
+  v.doos(x0 + 0.02, x0 + 0.05, 0.8, WERK - 0.03, -2.03, A3, K.STAAL);
+  for (const z of [-2.03, A3 - 0.02]) v.doos(x0 + 0.02, x1, 0.8, WERK - 0.03, z, z + 0.02, K.STAAL);
   v.doos(x0 + 0.06, x1, 0, 0.1, -2.03, A3, K.ZWART);
   for (const z of [-0.98, 0.02, 1.15, 2.1])
     v.doos(x0 + 0.014, x0 + 0.02, 0.12, WERK - 0.05, z - 0.004, z + 0.004, K.ZWART);
