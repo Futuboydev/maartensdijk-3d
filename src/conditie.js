@@ -8,9 +8,27 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   RITS = 0.004; // minder verschil hoeft niet meteen bewaard
 
 /** voertuigen die van jou zijn, met hun eigen conditie; de rest is van een ander en staat de volgende keer weer heel klaar */
-export const HOUDT = ['auto', 'motorfiets', 'vrachtwagen', 'trekker', 'heli', 'f35', 'chinook'];
-/** wat voor voertuig is dit? De auto en de motorfiets delen een toestel, zie wegmodellen.js; de taxi is je eigen auto */
-export const welk = (v) => (v.soort === 'auto' ? (v.variant || 'auto').replace('taxi', 'auto') : v.soort);
+export const HOUDT = [
+  'auto',
+  'motorfiets',
+  'vrachtwagen',
+  'trekker',
+  'heli',
+  'f35',
+  'chinook',
+  'bak_kast',
+  'bak_kipper',
+  'bak_laadbak',
+];
+/**
+ * Wat voor voertuig is dit? De auto en de motorfiets delen een toestel, zie wegmodellen.js; de taxi is je eigen auto. v.bak = de opbouw
+ * van een vrachtwagen die je zelf bouwde; die van een klant heeft dat niet */
+export const welk = (v) =>
+  v.soort !== 'auto'
+    ? v.soort
+    : v.variant === 'bakwagen' && v.bak
+      ? 'bak_' + v.bak
+      : (v.variant || 'auto').replace('taxi', 'auto');
 /** hele euro's in stappen van vijf; naam komt uit welk() */
 export const reparatie = (naam, schade) =>
   schade < 0.005 ? 0 : Math.max(5, Math.round((schade * (VOERTUIGEN[naam]?.prijs || 200) * DEEL) / 5) * 5);
@@ -54,6 +72,11 @@ export class Conditie {
     delete this.staat[welk(v)];
     v.vanWie = null;
     v.total = false;
+    this.bewaar?.zet('conditie', this.staat);
+  }
+  /** hier staat een nieuwe voor in de plaats, of alles is weg */
+  wis(namen = HOUDT) {
+    for (const n of namen) delete this.staat[n];
     this.bewaar?.zet('conditie', this.staat);
   }
   /** kwam er schade bij, dan onthouden; nu = ook het kleinste beetje */

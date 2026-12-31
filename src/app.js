@@ -737,6 +737,7 @@ async function stapIn(soort, variant) {
       return null;
     }
     $('#melding').classList.remove('aan');
+    v.bak = variant === 'bakwagen' && !EIGEN.klant ? EIGEN.opbouw : null;
     CO.begin(v);
     SD.deuk(v);
     waas();
@@ -1325,6 +1326,7 @@ function huizenAan() {
     mist: () => (PR && !PR.vracht ? 'kast' : null),
     houd(opbouw, kleur) {
       PR?.kreegWagen(opbouw, kleur);
+      CO.wis(['bak_' + opbouw]);
       winkel?.ververs();
     },
     async rijd(plek) {
@@ -2931,6 +2933,7 @@ async function robotsAan() {
     CR = new Crash({
       PR,
       CO,
+      bouwen: () => (MI.volg('wagen'), MI.begin('wagen')),
       get SD() {
         return SD;
       },
@@ -2980,7 +2983,10 @@ async function robotsAan() {
         gekocht: () => winkel?.ververs(),
         veranderd: () => PB.zet(PR.panden),
         open: openVenster,
-        opnieuw: () => location.reload(),
+        opnieuw() {
+          CO.wis();
+          location.reload();
+        },
       });
     } catch (e) {
       console.warn('Munda of industrie niet geladen', e);

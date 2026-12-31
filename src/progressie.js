@@ -181,6 +181,14 @@ export class Progressie {
   }
   /** total loss: weg, en opnieuw te koop; beloningstrekkers doen het weer zodra je een nieuwe trekker hebt */
   verlies(soort) {
+    if (soort.startsWith('bak_')) {
+      const { wagens } = this.staat,
+        opbouw = soort.slice(4);
+      if (this.sandbox || !wagens[opbouw]) return false;
+      delete wagens[opbouw];
+      this.bewaarNu();
+      return true;
+    }
     const n = this.staat.voertuigen.indexOf(soort);
     if (this.sandbox || n < 0) return false;
     this.staat.voertuigen.splice(n, 1);
