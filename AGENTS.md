@@ -525,6 +525,7 @@ Een huis aanpassen gaat zo:
   vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
 - `node test/kaart.mjs` zoomt, sleept en knijpt op de grote kaart, en gaat met een tik en een bord ergens heen.
 - `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
+- `node test/tegelrand.mjs` kijkt of er geen gekleurde lijntjes op de randen van de materialen zitten.
 - `node test/daglicht.mjs` controleert de daggrenzen, de lichtbronnen en vier tijdkeuzes op een telefoonscherm.
 - `node test/regen.mjs` laat het regenen en weer droog worden, en kijkt of het droge beeld precies terugkomt.
 - `node test/scherp.mjs` kijkt of het beeld scherp blijft als je stilstaat.
