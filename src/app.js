@@ -28,6 +28,7 @@ import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { Bandenrook } from './bandenrook.js';
 import { Schadebeeld } from './schadebeeld.js';
+import { Samenschade } from './samenschade.js';
 import { Conditie, HOUDT, procent, welk } from './conditie.js';
 import { Crash } from './crash.js';
 import { Garagebezoek, waarheen } from './garagebezoek.js';
@@ -150,6 +151,7 @@ let M,
   VL, // vlammen van de turbo
   BR, // rook en sporen van de banden
   SD, // schade na een botsing
+  SX, // en die van de andere spelers
   GA, // de garages
   CR, // total loss
   VO, // zet het parcours alvast klaar op de videokaart
@@ -2591,6 +2593,7 @@ function lus(nu) {
   KD?.tik(dt);
   RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
+  if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
   keerOm();
   ringBij(dt);
   RO?.tik(dt);
@@ -3078,10 +3081,12 @@ async function robotsAan() {
         eraf(id) {
           BK.ploeg?.weg(id);
           BK.hooi?.weg(id);
+          SX?.eraf(id);
           if (!RO?.is(id)) melding(t('{0} is weg', wieIs(id)), 2600);
         },
         plaats: () => RO?.plaats(),
         eind(reden) {
+          SX?.leeg();
           SV.eind(reden);
           if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
         },
@@ -3101,6 +3106,7 @@ async function robotsAan() {
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
         haksel: (id, b) => BK.hooi?.hoorHaksel(id, b),
+        schade: (id, b) => SX?.hoor(id, b),
         hart() {
           RO?.hart();
           BK.ploeg?.stuur();
@@ -3575,6 +3581,9 @@ async function robotsAan() {
       RG,
       RS,
       SM,
+      get SX() {
+        return SX;
+      },
       MI,
       balk: TB,
       get RO() {

@@ -198,14 +198,17 @@ een geclaimde taak eruit:
   gaat gewoon van de weg af. Uitzetten kan in het menu. Hij werkt voor de auto, de vrachtwagen, de motorfiets en de trekker op de
   weg; in een race blijft de rijhulp van de race. Palen, borden en lantaarns gaan om, in een schutting komt een gat en
   geparkeerde auto's krijgen een deuk. Je eigen voertuig ook, en met veel schade rookt hij en trekt hij minder goed. Laten
-  maken doe je bij een garage, zie Schade en betaalde reparaties. Wat stuk is, staat er later weer. In een kamer ziet nog niemand de schade van
-  een ander. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
+  maken doe je bij een garage, zie Schade en betaalde reparaties. Wat stuk is, staat er later weer. In `src/rijhulp.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/schade.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Rijhulp aan en uit tijdens het rijden (hoge prioriteit).** Wens van Wim: de rijhulp hield je
   zo goed tegen dat je bijna niet meer kon botsen. Op de computer zet je hem om met H zolang je over de weg rijdt; te voet blijft de H
   van de helikopter. Op de telefoon zit de knop in het menu en in het vak Besturing. Uit is nu echt uit: ook de snelheidsregeling van
   de auto houdt dan niet meer in voor een bocht of een muur. De keuze wordt onthouden en geldt ook in Sandbox en samen. In een race
   geldt het vinkje van de race. Bestanden: `src/app.js`, `src/tempo.js` en `public/index.html`.
-- `Aan het werk` (Claude voor Wim, branch `claude/schade-samen`, sinds 31-12-2026) **Schade van een ander zien bij samen spelen.** Omgereden palen, gaten in hekken en deuken zie je nu alleen zelf.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Schade van een ander zien bij samen spelen.** Rijdt een ander een paal, bord of lantaarn om, of
+  gaat hij door een schutting, dan zie jij dat ook gebeuren, en kun jij er ook doorheen. Je ziet zijn deuken, de rook bij veel schade, een
+  wolk bij total loss en de deuken die hij in geparkeerde auto's rijdt. Wie later binnenkomt ziet wat er nog om ligt. Rijdt hij weg,
+  dan staat alles er later bij iedereen weer. Hoe ver een geparkeerde auto opschuift (hooguit twaalf centimeter) zie je alleen zelf.
+  In `src/samenschade.js`, `src/schade.js` en `src/schadebeeld.js`, getest met `test/samenschade.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een mooie vrachtwagen en motorfiets (hoge prioriteit).** Wens van Leendert
   (30-12-2026). De vrachtwagen van 1906 heeft een echte cabine met stoelen en stuur, een koelbak, dubbele wielen achter en een
   laadklep. De motorfiets heeft een motorblok, een voorvork die meestuurt en een rijder met helm, die er alleen op zit als je rijdt.
