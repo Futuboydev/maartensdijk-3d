@@ -86,6 +86,35 @@ const { BEELD, MOB, STAAND } = process.env;
   C.begin(v);
   assert.equal(v.schade, 0, 'de nieuwe is ook stuk');
 }
+// ---- de wagen die je zelf bouwde ----
+{
+  const data = new Map(),
+    bewaar = maakOpslag(false, { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }),
+    P = new Progressie({ bewaar }),
+    v = { soort: 'auto', variant: 'bakwagen', bak: 'kast' };
+  P.kreegWagen('kast', 'rood');
+  P.kreegWagen('kipper', 'geel');
+  assert.equal(totaal(v, 34), true);
+  assert.equal(totaal({ ...v, bak: null }, 34), false, 'een wagen van een klant');
+  // elke wagen heeft zijn eigen schade, en die blijft bewaard
+  let C = new Conditie(bewaar);
+  C.begin(v);
+  v.schade = 0.4;
+  C.onthoud(v, true);
+  C = new Conditie(bewaar);
+  const w = { ...v, vanWie: null, schade: 0, bak: 'kipper' };
+  C.begin(w);
+  assert.equal(w.schade, 0);
+  Object.assign(w, { bak: 'kast' });
+  C.begin(w);
+  assert.equal(w.schade, 0.4);
+  C.wis(['bak_kast']);
+  assert.deepEqual(new Conditie(bewaar).staat, {});
+  // total loss: alleen die is weg, en de vrachten van 1906 dus ook
+  assert.ok(P.vracht && P.verlies('bak_kast') && !P.verlies('bak_kast'));
+  assert.deepEqual(new Progressie({ bewaar }).staat.wagens, { kipper: 'geel' });
+  assert.equal(P.vracht, false);
+}
 console.log('het rekenwerk klopt');
 if (BEELD === '0') process.exit();
 
@@ -258,6 +287,36 @@ await beeld(3);
 r = await stand();
 assert.equal(r.in, null);
 assert.equal(r.opslag, 'trekker,f35,auto');
+// je eigen gebouwde vrachtwagen: schade blijft na uitstappen, en bij total loss bouw je een nieuwe
+await p.evaluate(() => {
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  document.querySelector('#loop').click();
+});
+await p.waitForTimeout(1200);
+await beeld(4);
+await p.evaluate(() => (__md.PR.kreegWagen('kast', 'rood'), __md.rijd('vrachtwagen')));
+const inWagen = () =>
+  p.waitForFunction(() => __md.R.v?.variant === 'bakwagen' && !__md.R.wacht, null, { timeout: 60000, polling: 100 });
+await inWagen();
+await beeld(2);
+await p.evaluate(() => {
+  __md.R.v.schade = 0.5;
+  __md.R.klaar();
+  __md.rijd('vrachtwagen');
+});
+await inWagen();
+assert.equal(await p.evaluate(() => __md.R.v.schade), 0.5);
+await p.evaluate(() => {
+  __md.R.v.schade = 0.99;
+  __md.R.v.raakvaart = 12;
+  __md.R.opStoot(1, __md.R.v);
+});
+assert.ok(await botsen(1), 'je eigen wagen rijdt nog');
+await wachten();
+r = await stand();
+assert.match(r.tekst, /Een nieuwe bouw je zelf/);
+assert.deepEqual([r.conditie, await p.evaluate(() => __md.PR.staat.wagens)], ['', {}]);
+await klik('#crash .licht');
 // in Sandbox ben je niets kwijt
 await laad('?modus=sandbox');
 await neem('heli');

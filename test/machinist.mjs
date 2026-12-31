@@ -54,7 +54,7 @@ await p.click('#loop');
 await p.waitForFunction(() => window.__md?.V?.klaar && __md.TM, null, { polling: 200 });
 await stap(1, false);
 const van = await p.evaluate(() => [__md.S.x, __md.S.z]);
-await p.evaluate(() => document.querySelector('#treinknop').click());
+await p.evaluate(() => document.querySelector('#k_spoor').click());
 await p.waitForSelector('#treinkies[open]');
 await p.click('#tk_lijst button');
 await stap(2);

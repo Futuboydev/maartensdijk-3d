@@ -129,7 +129,7 @@ een geclaimde taak eruit:
   de kamer was het, en een mens gaat voor een robot; de ander krijgt alles terug. Er is geen spelserver: iedereen neemt zijn eigen
   spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
   `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
-- `Aan het werk` (Claude voor Wim, branch `claude/less-is-more`, sinds 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Op elk scherm één knop Menu met alles erin, ook op de computer; de balken met knoppen van 30-12 zijn weg. Los in beeld staan alleen Menu, Camera en in een voertuig Uitstappen. Wat je nog niet hebt staat alleen in de shop. Dubbele knoppen zijn weg, de starttekst is korter, de draaitip is een smalle regel die vanzelf verdwijnt en de opdracht om te lopen blijft weg zolang je rijdt. Alle functies en missies zijn er nog. Niet gedaan: objecten in het dorp zelf. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css`. Tests: `test/taken.mjs`, `test/schermvrij.mjs` en `test/winkel.mjs`. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
   van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,
@@ -253,8 +253,10 @@ een geclaimde taak eruit:
   broden, bolletjes of croissants, bakt ze goudbruin en verkoopt ze aan klanten. Ook een missie, en een ingang op de kaart. Het
   interieur is bedacht, zonder naam of logo. Bestanden: `src/bakker*.js`, `test/bakker.mjs`, en een paar regels in `src/app.js`,
   `src/ingangen.js`, `src/missies.js`, `src/missiewerk.js`, `src/progressie.js`, `src/geluid.js` en `src/raadhuisbeeld.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/wagenschade`, sinds 31-12-2026) **Schade en total loss voor je zelfgebouwde
-  vrachtwagen.** Hoort bij [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Schade en total loss voor je zelfgebouwde vrachtwagen.** Hoort bij
+  [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510). Elke wagen die je bouwde houdt zijn eigen schade, ook na
+  herladen, en je laat hem maken bij de garage. Bij total loss is alleen die wagen weg en bouw je zelf een nieuwe. Een nieuwe wagen
+  is heel. Wie na een faillissement opnieuw begint, heeft ook geen oude schade meer. Test: `test/crash.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Je zelfgebouwde vrachtwagen bewaren, en daarmee de ritten van 1906 vrijspelen.** Wens van
   Leendert (31-12-2026). De wagen die je in de wagenbouw ombouwt of nieuw maakt is van jou, met de opbouw en de kleur die je erop
   spoot, ook na herladen. Je krijgt hem met de knop Vracht. Een vracht van 1906 rijd je alleen met een dichte bak die je zelf bouwde;

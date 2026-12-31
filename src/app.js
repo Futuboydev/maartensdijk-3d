@@ -192,7 +192,7 @@ bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>Shift+R</kbd> motorfiets, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. Alle toetsen staan onder Menu, bij Meer.',
   );
 });
 function fout(tekst) {
@@ -739,6 +739,7 @@ async function stapIn(soort, variant) {
       return null;
     }
     $('#melding').classList.remove('aan');
+    v.bak = variant === 'bakwagen' && !EIGEN.klant ? EIGEN.opbouw : null;
     CO.begin(v);
     SD.deuk(v);
     waas();
@@ -1327,6 +1328,7 @@ function huizenAan() {
     mist: () => (PR && !PR.vracht ? 'kast' : null),
     houd(opbouw, kleur) {
       PR?.kreegWagen(opbouw, kleur);
+      CO.wis(['bak_' + opbouw]);
       winkel?.ververs();
     },
     async rijd(plek) {
@@ -1368,10 +1370,6 @@ function huizenAan() {
   erbij(Reisbezoek, $('#k_reis'));
   erbij(Machinistbezoek, $('#k_trein'));
   erbij(Slagerijbezoek, $('#k_slagerij'));
-  $('#treinknop').onclick = () => {
-    $('#menu').close();
-    if (staat === 'lopen' && !R.wacht && !W && !RC.aan && !RG.aan && !kerkEerst()) machinist().kiezen();
-  };
 }
 /** voor je in de trein stapt: het voertuig blijft staan waar je was */
 function uitVoertuig() {
@@ -1752,13 +1750,6 @@ $('#d_spring').onclick = () => {
   parachute();
   doek.focus();
 };
-{
-  // op de telefoon staat de cameraknop los in beeld, niet achter Menu
-  const smal = matchMedia('(max-width: 999px), (pointer: coarse)'),
-    plek = () => (smal.matches ? $('#k_uit').after($('#k_camera')) : $('#knoppen').prepend($('#k_camera')));
-  smal.addEventListener('change', plek);
-  plek();
-}
 $('#k_camera').onclick = () => {
   camera();
   doek.focus();
@@ -2907,9 +2898,7 @@ async function robotsAan() {
     garderobe();
     try {
       winkel = new Winkel(PR, openVenster, melding);
-      if (sandbox) $('#shopknop').hidden = true;
     } catch (e) {
-      $('#shopknop').hidden = true;
       console.warn('Winkel niet geladen', e);
     }
     try {
@@ -2941,6 +2930,7 @@ async function robotsAan() {
     CR = new Crash({
       PR,
       CO,
+      bouwen: () => (MI.volg('wagen'), MI.begin('wagen')),
       get SD() {
         return SD;
       },
@@ -2990,7 +2980,10 @@ async function robotsAan() {
         gekocht: () => winkel?.ververs(),
         veranderd: () => PB.zet(PR.panden),
         open: openVenster,
-        opnieuw: () => location.reload(),
+        opnieuw() {
+          CO.wis();
+          location.reload();
+        },
       });
     } catch (e) {
       console.warn('Munda of industrie niet geladen', e);

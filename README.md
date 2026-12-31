@@ -6,7 +6,7 @@ straten, huizen en tuinen staan op hun echte plek. De site bestaat alleen uit lo
 ## Wat kan er
 
 - Begin te voet (W A S D). Loop 100 meter voor je eerste €40. Daarmee kun je de fiets kopen (F).
-- Open **Meer → Voertuigshop** (Shift + G) voor je saldo, missies, prijzen en aankopen. Het spel bewaart je
+- Open **Menu → Shop** (Shift + G) voor je saldo, missies, prijzen en aankopen. Het spel bewaart je
   voortgang in deze browser.
 - Leen gratis een trekker om te maaien, harken, persen, gras te kiepen of balen af te leveren. Je kunt deze klussen
   herhalen en zo sparen voor een auto (R), een eigen trekker of een helikopter (H).

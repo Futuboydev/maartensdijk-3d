@@ -26,10 +26,6 @@ export class Winkel {
     this.open = open;
     this.melding = melding;
     this.venster = $('#shop');
-    $('#shopknop').onclick = () => {
-      $('#menu').close();
-      this.toon();
-    };
     $('#shopnee').onclick = () => this.overzicht(this.keuze);
     $('#shopja').onclick = () => this.koop();
     this.venster.addEventListener('cancel', (e) => {
@@ -100,7 +96,6 @@ export class Winkel {
       : kas.voltooid('balen')
         ? t('Elke baal die je thuisbrengt is €{0} waard.', BAAL)
         : t('Te voet verdien je genoeg voor je eerste fiets of trekker. Kijk bij Missies onder Begin hier.');
-    $('#shopknop').textContent = t('Voertuigshop · €{0}', kas.geld);
     $('#shopgeld').textContent = t('Saldo: €{0}', kas.geld);
     for (const [id, v] of Object.entries(VOERTUIGEN)) {
       const knop = this.knoppen[id];
