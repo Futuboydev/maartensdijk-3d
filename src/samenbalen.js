@@ -22,13 +22,15 @@ export function maakBaal(b) {
   // van een ander: doorvertellen wat die zei
   if (b.waar === 'ver') return b.ver;
   const plek = {
-    ligt: () => [heel(b.p.x), heel(b.p.z), 0],
+    ligt: () => [heel(b.p.x), heel(b.p.z), b.laag],
     rolt: () => [heel(b.p.x), heel(b.p.z), heel(b.val)],
     vloer: () => [heel(b.d), heel(b.l), heel(b.hoog)],
     kar: () => [b.vak, 0, 0],
     klauw: () => [0, 0, 0],
+    // op de voorlader: de anderen zien hem zweven waar jouw armen zijn
+    lader: () => [heel(b.p.x), heel(b.p.z), heel(b.p.y - b.grond - b.maat.straal)],
   }[b.waar]();
-  return [b.i, b.n, b.van, WAAR.indexOf(b.waar), ...plek, hoek(b.kijk), hoek(b.rol)];
+  return [b.i, b.n, b.van, WAAR.indexOf(b.waar === 'lader' ? 'rolt' : b.waar), ...plek, hoek(b.kijk), hoek(b.rol)];
 }
 const heelTussen = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
 function keurBaal(r) {
@@ -169,12 +171,15 @@ export class Samenbalen {
       b.p.z += dz * k;
       b.kijk += hoekje(kijk / 1000 - b.kijk) * k;
       b.rol += hoekje(rol / 1000 - b.rol) * k;
-      b.val = k === 1 ? h / 100 : (b.val || 0) + (h / 100 - (b.val || 0)) * k;
+      // wat ligt stuurt zijn laag op de stapel, wat rolt zijn hoogte
+      const val = soort === 'ligt' ? h * straal * 1.68 : h / 100;
+      b.val = k === 1 ? val : (b.val || 0) + (val - (b.val || 0)) * k;
       if (soort === 'ligt' && (d < 0.01 || k === 1)) {
         [b.p.x, b.p.z] = [p / 100, q / 100];
         b.kijk = kijk / 1000;
         b.rol = rol / 1000;
         B.neer(b);
+        if (h > 0) B.opStapel(b, Math.min(h, 3));
         this.schaduw = true;
         this.bracht = van;
       } else B.opGrond(b, straal + b.val);
@@ -196,7 +201,7 @@ export class Samenbalen {
       balen = [];
     for (const b of B.L) {
       const { waar } = b;
-      if (waar === 'rolt' || waar === 'vloer' || waar !== b.was) b.net = nu;
+      if (waar === 'rolt' || waar === 'vloer' || waar === 'lader' || waar !== b.was) b.net = nu;
       b.was = waar;
       if (b.n && (alles ? !ik || b.van === ik : b.van === ik && waar !== 'ver' && nu - (b.net ?? -NOG) < NOG))
         balen.push(maakBaal(b));
