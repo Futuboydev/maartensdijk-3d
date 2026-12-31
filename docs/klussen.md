@@ -73,10 +73,12 @@ een geclaimde taak eruit:
   snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
   de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
   `test/slagerij.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/munda`, sinds 31-12-2026) **Munda opnieuw (hoge prioriteit).** Wens van Leendert (30-12-2026). Een mooi venster met een foto en een adres per pand.
-  Wat je koopt is in het dorp herkenbaar van jou, en je kunt het verbouwen. Leendert wil hier ook echte huisnummers bij de
-  huizen (30-12-2026). Namen van bewoners komen er niet in. Bestanden: `src/munda*.js`, `src/pand*.js`,
-  `test/munda.mjs`, en een paar regels in `src/progressie.js` en `src/app.js`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Munda opnieuw.** Wens van Leendert (30-12-2026). Zeven bestaande panden uit het dorp
+  staan te koop, elk met een foto uit het spel en een straat. Bij wat je koopt komt een bord "Van jou" te staan. Je kunt de gevel
+  schilderen, de kozijnen verven, een nieuw dak kiezen en zonnepanelen, planten en lampen erbij zetten. Dat zie je meteen aan het
+  huis in het dorp, en het geeft meer huur. Huisnummers staan er niet bij: regel 2 van `AGENTS.md` verbiedt ze, dus dat is aan
+  Leendert. Anderen zien jouw verbouwing nog niet. Bestanden: `src/munda.js`, `src/pand.js` en `src/pandbeeld.js`. Test:
+  `test/munda.mjs`.
 - `Afgerond` (Claude, 30-12-2026) **Missies duidelijk maken.** Wens van Leendert (30-12-2026). Een venster met alles waar je geld
   mee verdient: wat je doet, wat het oplevert en hoe ver je bent. Begin brengt je er meteen heen, en een kaartje in beeld zegt
   steeds wat je nu moet doen, welke kant op en hoe ver. Bestanden: `src/missies.js` en `src/missiewerk.js`. Test: `test/taken.mjs`.
@@ -664,8 +666,10 @@ opzoeken, dan bouwen.
 
 **Stap 2: de boerderijen**
 
-- `Nieuw` **De boerderij aan de Dorpsweg inrichten.** De boerderij bij x -157, z 28 krijgt een erf met machines en werk.
-  Vraag aan Wim: op x -157, noord -28 staan gewone huizen, en op x -157, noord 28 ook. Welke boerderij bedoel je?
+- `Aan het werk` (Claude voor Wim, branch `claude/boerderij-dorpsweg`, sinds 31-12-2026) **De boerderij aan de Dorpsweg inrichten.**
+  De witte boerderij bij x -191, z -39 krijgt een erf met machines, en je kunt er werk aannemen. De plek voor balen op dit erf
+  hoort bij Balen inleveren bij elke boerderij. Bestanden: `src/dorpswegerf.js`, `src/dorpswegbeeld.js`,
+  `test/dorpswegerf.mjs`, en een paar regels in `src/app.js` en `src/loonklus.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/balen-boerderijen`, sinds 31-12-2026) **Balen inleveren bij elke boerderij.** Elke
   boerderij krijgt een herkenbare plek waar je balen aflevert, met de balenwagen of de voorlader. De balenmissie van de groene
   schuur en de klussen van het loonwerk veranderen niet. Bestanden: `src/baalplek.js`, `src/baalplekbeeld.js`,
