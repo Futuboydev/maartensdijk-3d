@@ -1432,6 +1432,13 @@ export const EN = {
   'De zak is vol. Op naar de brand!': 'The bucket is full. Off to the fire!',
   'Je hebt een eigen Chinook nodig. Die koop je in de shop.': 'You need your own Chinook. You can buy it in the shop.',
   'De bosbrand is uit!': 'The forest fire is out!',
+  'De bosbrand breidt zich uit! Gooi snel water op het vuur.':
+    'The forest fire is spreading! Drop water on it quickly.',
+  'De bosbrand is nu veel groter. Elke lading water houdt hem tegen.':
+    'The forest fire is much bigger now. Every load of water holds it back.',
+  'Het gras vat vlam! Blus snel, het vuur breidt zich uit.':
+    'The grass is catching fire! Put it out quickly, it is spreading.',
+  'De brand is nu veel groter. Schiet op!': 'The fire is much bigger now. Hurry!',
   'Blus een bosbrand met de Chinook': 'Put out a forest fire with the Chinook',
   'Vul de waterzak onder je eigen Chinook in een plas en gooi hem leeg boven het vuur.':
     'Fill the water bucket under your own Chinook in a lake and empty it over the fire.',

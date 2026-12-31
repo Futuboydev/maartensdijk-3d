@@ -136,6 +136,12 @@ export class Blusbeeld {
     oog = { x: o[0], y: o[1], z: o[2] };
     veld.begin(oog);
     veld.plat([0, 0.035, 0], Math.max(b, d) * 1.75, ROET, Math.min(1, W.roet * 2.4));
+    for (const f of W.vuur) {
+      if (!f.gras) continue;
+      const [x, z] = [f.x * c - f.z * s, -f.x * s - f.z * c];
+      veld.plat([x, 0.04, z], 1.9, ROET, 0.85 * f.zwart);
+      if (f.k > 0) veld.plat([x, 0.055, z], 3, GLOED, 0.4 * f.k * flakker);
+    }
     if (kracht > 0.02) veld.plat([0, 0.05, 0], 9, GLOED, 0.75 * kracht * flakker);
     for (const q of this.wolken.sort((q, r) => ver(r) - ver(q)))
       veld.bol(q.p, q.m, q.soort, q.sterk * Math.min(1, q.t * 2.5) * (1 - q.t / q.duur), q.z);

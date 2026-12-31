@@ -150,13 +150,15 @@ export class Bosbeeld {
         this.meet = 2;
         this.kronen = W.vuur.map((f) => this.hoog(f.x, f.z) || 0);
       }
+      // een grotere brand geeft dikkere wolken, niet meer: anders is het veld te vol
+      const dik = Math.sqrt(W.maat);
       this.rook += dt * (W.branden ? 5 + 9 * W.kracht : W.klaar ? 1.5 : 0);
       for (; this.rook > 1; this.rook--) {
         const i = Math.floor(Math.random() * W.vuur.length),
           f = W.vuur[i],
           top = this.kronen[i] || 6,
           p = this.bij_(f.x + r() * 3, f.k > 0 ? top * (0.5 + 0.4 * Math.random()) : 0.8, f.z + r() * 3);
-        if (f.k > 0) this.wolk(ROOK, p, [r(), 4 + Math.random() * 2, r()], 24, 0.24 + 0.4 * f.k, 2.5, 0.62);
+        if (f.k > 0) this.wolk(ROOK, p, [r(), 4 + Math.random() * 2, r()], 24, 0.24 + 0.4 * f.k, 2.5 * dik, 0.62 * dik);
         else this.wolk(STOOM, p, [r() * 0.5, 1.6, r() * 0.5], 7, 0.16, 1, 0.7);
       }
     }
@@ -251,7 +253,7 @@ export class Bosbeeld {
         veld.bol(a, m, STOOM, 0.95 / (1 + b.t * 0.7), (b.l * 7.13) % 1);
         veld.streep(a, b.v, 0.07, 0.16 + 0.08 * b.t, 1.6);
       }
-    if (W.plek && kracht > 0.02) veld.bol([0, 7, 0], 26, GLOED, 0.42 * kracht * flakker);
+    if (W.plek && kracht > 0.02) veld.bol([0, 7, 0], 26 * Math.sqrt(W.maat), GLOED, 0.42 * kracht * flakker);
     veld.klaar();
   }
   // ---- wat de motor van alles wat beweegt wil weten ----
