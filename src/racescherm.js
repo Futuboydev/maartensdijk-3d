@@ -34,9 +34,10 @@ const UITLEG = {
 export class RaceScherm {
   /** banen = alle parcoursen, met hun soort voertuig, bewaar = lees en zet, open = venster openen, kies(n) en stop() = wat je wilt,
    * kamer() = er zijn anderen in de kamer. kies(n, samen) krijgt erbij of je met hen wilt racen.
+   * heeft(soort) = is dat voertuig van jou, shop(soort) = daar koop je het.
    * tik = je speelt met je vingers op het scherm */
-  constructor({ banen, bewaar, open, kies, stop, kamer = () => false, tik = false }) {
-    Object.assign(this, { banen, bewaar, open, kamer, tik });
+  constructor({ banen, bewaar, open, kies, stop, heeft, shop, kamer = () => false, tik = false }) {
+    Object.assign(this, { banen, bewaar, open, heeft, shop, kamer, tik });
     const k = $('#ck_kind input');
     k.checked = bewaar.lees('kinderstand', false) === true;
     k.onchange = () => {
@@ -106,18 +107,28 @@ export class RaceScherm {
     $('#ck_uitleg').textContent = this.samen
       ? t('Iedereen in de kamer krijgt een uitnodiging. De race begint als wie meedoet klaarstaat.')
       : t(UITLEG[sleutel] || UITLEG.lucht);
+    const heeft = this.heeft(this.soort);
+    $('#ck_koop').hidden = heeft;
+    if (!heeft) {
+      const naam = t(SOORTEN.find(([s]) => s === this.soort)[1]);
+      $('#ck_uitleg').textContent = t('Je racet met je eigen voertuig. Dit heb je nog niet: {0}.', naam);
+      $('#ck_koop').onclick = () => {
+        this.sluit();
+        this.shop(this.soort);
+      };
+    }
     $('#ck_lijst').replaceChildren(
       ...this.van(this.soort).map((n, i) => {
         const { naam, ronden } = this.banen[n],
           b = maak('button', '', ''),
           q = this.beste[n],
           s = q ? Math.max(0, 4 - q.plaats) : 0,
-          mag = this.mag(n),
+          mag = heeft && this.mag(n),
           ster = maak('span', 'ster', '★'.repeat(s) + '☆'.repeat(3 - s));
         ster.setAttribute('aria-label', t('{0} van 3 sterren', s));
         ster.setAttribute('role', 'img');
         b.append(maak('b', '', i + 1), maak('span', 'naam', t(naam)));
-        b.append(mag ? ster : maak('span', 'slot', t('Word eerst derde op parcours {0}', i)));
+        b.append(mag || !heeft ? ster : maak('span', 'slot', t('Word eerst derde op parcours {0}', i)));
         b.append(
           maak(
             'small',
@@ -139,7 +150,7 @@ export class RaceScherm {
     this.lijst();
     this.open($('#racekies'));
     const L = [...$('#ck_lijst').querySelectorAll('button:enabled')];
-    L.at(-1).focus();
+    (L.at(-1) || $('#ck_koop')).focus();
   }
   begin() {
     document.body.classList.add('racet');

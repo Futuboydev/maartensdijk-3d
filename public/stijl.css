@@ -1290,6 +1290,14 @@ a.kaal {
   background: var(--bord);
   color: var(--wit);
 }
+#ck_koop:not([hidden]) {
+  margin: 10px 0 14px;
+  padding: 11px 16px 8px;
+  border-radius: 8px;
+  background: var(--bord);
+  color: var(--wit);
+  font-weight: 650;
+}
 :is(#ringuit, #raceuit, #treinuit) [hidden] {
   display: none;
 }
@@ -2313,6 +2321,9 @@ body:has(
 .missielijst small {
   display: block;
   margin-top: 1px;
+}
+.missielijst .nodig {
+  font-weight: 700;
 }
 .missielijst .rechts {
   flex: none;

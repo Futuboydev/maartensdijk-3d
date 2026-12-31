@@ -296,8 +296,7 @@ export class Heli extends Voertuig {
   stap(dt) {
     const i = this.in,
       { v, pos, M } = this;
-    // een geleende helikopter vliegt zijn ronde en laat zich niet sturen
-    if (this.doel && !this.geleend && (Math.abs(i.v) > 0.3 || Math.abs(i.d) > 0.3 || i.z || i.h)) {
+    if (this.doel && (Math.abs(i.v) > 0.3 || Math.abs(i.d) > 0.3 || i.z || i.h)) {
       // zelf ingrijpen mag altijd
       this.doel = null;
       this.opZelf?.();

@@ -151,7 +151,7 @@ const MOB = !!process.env.MOB,
 
 // ---- in het spel ----
 const s = await server(),
-  b = await browser(),
+  b = await browser({ leeg: true }),
   p = await b.newPage(
     MOB
       ? { viewport: LIG ? { width: 851, height: 393 } : { width: 393, height: 851 }, hasTouch: true, isMobile: true }
@@ -224,7 +224,7 @@ let w = await p.evaluate(async () => {
   return uit;
 });
 assert.ok(!w.v && !w.wacht && !w.brandt && w.winkel, JSON.stringify(w));
-assert.match(w.zin, /eigen Chinook nodig/);
+assert.match(w.zin, /100 meter/, 'de missie waar je mee bezig was hoort te blijven staan');
 
 // de missie: je hangt in de Chinook in de lucht
 w = await p.evaluate(async () => {
