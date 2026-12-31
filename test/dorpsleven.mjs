@@ -75,7 +75,7 @@ assert.equal(kas.geld, 0);
 console.log('Spelgeld, ingangen, wegvoertuigen en vrachtrit goed');
 
 const s = await server(),
-  b = await browser();
+  b = await browser({ leeg: true });
 try {
   const p = await b.newPage({ viewport: { width: 980, height: 740 } }),
     fouten = [];
@@ -158,7 +158,16 @@ try {
   assert.equal(await geld(), 175);
   console.log('Slagerij in en uit, kopen, verhuren en verkopen goed');
   await klik('#vracht');
-  await klik('#leen_wagen');
+  // de vrachtwagen is niet te leen: eerst kopen
+  await klik('#neem_wagen');
+  await p.evaluate(() => {
+    __md.PR.verdien(250);
+    document.querySelector('#shop').close();
+  });
+  assert.equal(await p.evaluate(() => __md.R.v ?? null), null);
+  await p.evaluate(() => __md.PR.koop('vrachtwagen'));
+  await klik('#vracht');
+  await klik('#neem_wagen');
   await wacht(() => __md.R.v?.variant === 'vrachtwagen');
   await stap();
   await klik('#vracht');

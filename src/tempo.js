@@ -25,6 +25,8 @@ export class Tempo {
   constructor(bewaard) {
     const { stand, grens } = bewaard || {};
     this.stand = VOLGORDE.includes(stand) ? stand : 'dorp';
+    /** uit: niet inhouden voor een bocht of voor wat er staat, zie rijhulp.js */
+    this.hulp = true;
     this.grens = {};
     for (const s of VOLGORDE) {
       const w = STANDEN[s];
@@ -116,10 +118,9 @@ export class Tempo {
       op *= 0.5 + 0.5 * i.gas;
     } else if (i.rem > 0) doel = (-wat.achteruit / KMU) * i.rem ** MACHT;
     const scherp = Math.tan(Math.abs(auto.stuur)),
-      kan = Math.min(
-        scherp > 0.02 ? Math.sqrt((ZIJ * auto.wat.basis) / scherp) : 99,
-        this.zicht(auto, Math.sign(doel)),
-      );
+      kan = this.hulp
+        ? Math.min(scherp > 0.02 ? Math.sqrt((ZIJ * auto.wat.basis) / scherp) : 99, this.zicht(auto, Math.sign(doel)))
+        : 99;
     // wie veel te hard komt aanrijden, bijvoorbeeld uit de stand vrij, remt eerst flink
     const af = wat.af + klem((v - this.max / KMU - 2) / 2, 0, 3.5);
     i.tempo = { doel: klem(doel, -kan, kan), op, af };

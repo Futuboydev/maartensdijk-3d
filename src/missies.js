@@ -1,6 +1,6 @@
 // Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
-import { BAAL, BAKKER, BOSBRAND, BRAND, EERSTE, MISSIES, RACE, STER, WAGEN } from './progressie.js';
+import { BAAL, BAKKER, BOSBRAND, BRAND, EERSTE, MISSIES, RACE, STER, VOERTUIGEN, WAGEN } from './progressie.js';
 import { bedrag } from './saldobalk.js';
 import { LOON } from './slagerij.js';
 import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
@@ -59,9 +59,10 @@ const LIJST = [
   {
     id: 'vracht',
     groep: 0,
+    nodig: 'vrachtwagen',
     naam: () => t('Een vracht bezorgen'),
     loon: () => '€55 – €200',
-    uitleg: () => t('Leen de vrachtwagen bij 1906 en breng de lading naar het dorp.'),
+    uitleg: () => t('Rijd met je eigen vrachtwagen van 1906 naar het dorp en los de lading.'),
   },
   {
     id: 'wagen',
@@ -91,6 +92,7 @@ const LIJST = [
   {
     id: 'loonwerk',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Loonwerk voor andere boeren'),
     loon: () => t('per klus'),
     uitleg: () => t('Kies een klus van een boer in de buurt. Hoe sneller je klaar bent, hoe meer sterren en geld.'),
@@ -98,58 +100,64 @@ const LIJST = [
   {
     id: 'balen',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Breng 8 balen naar de schuur'),
     uitleg: () =>
-      t(
-        'Laad balen in het hooiland en los ze in de groene schuur. Daarna krijg je {0} per baal.',
-        bedrag(BAAL.geleend),
-      ),
+      t('Laad balen in het hooiland en los ze in de groene schuur. Daarna krijg je {0} per baal.', bedrag(BAAL)),
   },
   {
     id: 'maaier',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Maai 1.000 m² gras'),
     uitleg: () => t('Rijd met de maaier door het hoge gras van het weiland.'),
   },
   {
     id: 'hark',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Hark 1.000 m² gras'),
     uitleg: () => t('Veeg gemaaid gras op rijen. Eerst maaien dus.'),
   },
   {
     id: 'pers',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Pers 4 balen'),
     uitleg: () => t('Rijd over de geharkte rijen. De pers rolt er balen van.'),
   },
   {
     id: 'kipper',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Kiep een vracht gras'),
     uitleg: () => t('Breng een volle kipper naar het weiland en kiep hem leeg.'),
   },
   {
     id: 'opraapwagen',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Breng een wagen gras naar de kuilplaat'),
     uitleg: () => t('Raap met de opraapwagen de rijen op en los ze bij het erf, tussen de betonnen wanden.'),
   },
   {
     id: 'gelekipper',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Breng een vracht maïs naar de kuilplaat'),
     uitleg: () => t('Rijd naast de hakselaar tot de bak vol is en los bij het erf.'),
   },
   {
     id: 'giertank',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Bemest 1.000 m² gras'),
     uitleg: () => t('Vul de tank bij de mestsilo en bemest het bruine perceel in de lente of zomer.'),
   },
   {
     id: 'voeren',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Voer de koeien'),
     loon: () => t('{0} per ster', bedrag(STER)),
     uitleg: () => t('Snij happen uit de kuil, laat de mengwagen mengen en rijd langs het voerhek.'),
@@ -157,6 +165,7 @@ const LIJST = [
   {
     id: 'akker',
     groep: 1,
+    nodig: 'trekker',
     naam: () => t('Ploegen, eggen en maïs zaaien'),
     loon: () => t('{0} per ster', bedrag(STER)),
     uitleg: () => t('Drie werktuigen na elkaar over je eigen akker. Daarna zie je de maïs groeien.'),
@@ -172,9 +181,10 @@ const LIJST = [
   {
     id: 'ringen',
     groep: 2,
+    nodig: 'f35',
     naam: () => t('Vlieg door de ringen'),
     loon: () => t('{0} per ster', bedrag(STER)),
-    uitleg: () => t('Met de F-35, die je hiervoor leent. Elk nieuw level geeft {0} extra.', bedrag(EERSTE)),
+    uitleg: () => t('Met je eigen F-35. Elk nieuw level geeft {0} extra.', bedrag(EERSTE)),
   },
   {
     id: 'trein',
@@ -186,6 +196,7 @@ const LIJST = [
   {
     id: 'bosbrand',
     groep: 2,
+    nodig: 'chinook',
     naam: () => t('Blus een bosbrand met de Chinook'),
     loon: () => t('{0} per ster', bedrag(BOSBRAND)),
     uitleg: () => t('Vul de waterzak onder je eigen Chinook in een plas en gooi hem leeg boven het vuur.'),
@@ -208,11 +219,11 @@ const GROEP = [
 export class Missies extends Dorpsvenster {
   /**
    * kas = Progressie, begin(id) = brengt je naar het begin, stap(id) = { zin, naar: { x, z }, klaar } voor wat je nu moet doen,
-   * hier() = { x, z, kijk }
+   * hier() = { x, z, kijk }, bezit(soort) = heb je dat voertuig, anders gaat de shop open
    */
-  constructor({ kas, open, begin, stap, hier, bewaar }) {
+  constructor({ kas, open, begin, stap, hier, bewaar, bezit = () => true }) {
     super(open);
-    Object.assign(this, { kas, begin, stap, hier, bewaar });
+    Object.assign(this, { kas, begin, stap, hier, bewaar, bezit });
     this.d.id = 'missies';
     this.volgt = null;
     const el = (this.el = zoek('#missie'));
@@ -270,12 +281,15 @@ export class Missies extends Dorpsvenster {
           tekst(b, 'u').style.width = (stand[0] / stand[1]) * 100 + '%';
           tekst(v, 'small', Math.floor(stand[0]) + ' / ' + stand[1], 'stand');
         }
+        const mist = m.nodig && !this.kas.mag(m.nodig) && VOERTUIGEN[m.nodig];
+        if (mist) tekst(v, 'small', t('Eerst nodig: {0}, {1}', t(mist.naam), bedrag(mist.prijs)), 'nodig');
         const r = tekst(li, 'div', null, 'rechts');
         if (!this.kas.sandbox) tekst(r, 'strong', this.loon(m));
-        const k = tekst(r, 'button', klaar ? t('Gedaan') : t(vaker ? 'Nog een keer' : 'Begin'));
+        const k = tekst(r, 'button', klaar ? t('Gedaan') : t(mist ? 'Shop' : vaker ? 'Nog een keer' : 'Begin'));
         k.disabled = klaar;
         k.onclick = () => {
           this.d.close();
+          if (mist && !this.bezit(m.nodig)) return;
           this.volg(m.id);
           this.begin(m.id);
         };

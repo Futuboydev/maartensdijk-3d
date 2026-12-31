@@ -596,6 +596,27 @@ a.kaal {
   line-height: 1.55;
   box-shadow: 0 5px 16px #0c1f2e33;
 }
+.hulpknop {
+  display: block;
+  font: inherit;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 2px solid var(--bord);
+  border-radius: 8px;
+  background: none;
+  color: var(--bord);
+  cursor: pointer;
+}
+.hulpknop[aria-pressed='true'] {
+  background: var(--bord);
+  color: #fff;
+}
+@media (pointer: fine) {
+  .hulpknop::after {
+    content: ' (H)';
+  }
+}
 #rijhulp kbd {
   font: inherit;
   font-weight: 750;
@@ -1289,6 +1310,14 @@ a.kaal {
   :is(#tn_ander, #ru_verder, #ru_verder[hidden] + #ru_weer, #cu_verder, #cu_verder[hidden] + #cu_weer) {
   background: var(--bord);
   color: var(--wit);
+}
+#ck_koop:not([hidden]) {
+  margin: 10px 0 14px;
+  padding: 11px 16px 8px;
+  border-radius: 8px;
+  background: var(--bord);
+  color: var(--wit);
+  font-weight: 650;
 }
 :is(#ringuit, #raceuit, #treinuit) [hidden] {
   display: none;
@@ -2396,6 +2425,9 @@ body:has(
 .missielijst small {
   display: block;
   margin-top: 1px;
+}
+.missielijst .nodig {
+  font-weight: 700;
 }
 .missielijst .rechts {
   flex: none;

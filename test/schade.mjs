@@ -307,7 +307,11 @@ await p.waitForFunction(() => window.__md?.SD && __md.M.compleet && __md.R.vloot
 await p.evaluate(() => document.querySelector('#b_auto').click());
 await p.waitForFunction(() => __md.R.v?.soort === 'auto', null, { timeout: 60000, polling: 100 });
 await beeld(2);
-assert.equal(await p.evaluate(() => document.querySelector('#weghulp').checked), true, 'de rijhulp staat niet aan');
+assert.equal(
+  await p.evaluate(() => document.querySelector('#weghulp').ariaPressed === 'true'),
+  true,
+  'de rijhulp staat niet aan',
+);
 /** zet de auto klaar voor iets van deze soort, met een vrije aanloop, en geeft waar het staat */
 const klaar = (soort) =>
   p.evaluate((soort) => {

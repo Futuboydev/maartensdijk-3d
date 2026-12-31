@@ -18,7 +18,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 
 export class Missiewerk {
   /**
-   * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
+   * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), bezit(soort) = heb je dat voertuig, anders de shop, rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
    * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, ZK() = bosbranden, wagenbouw(), bakker() }, tik = bediening met je duim
    */
   constructor(app) {
@@ -43,7 +43,7 @@ export class Missiewerk {
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
     if (id === 'werk') return dorp?.naar(FABRIEK);
-    if (id !== 'vracht' || !dorp || dorp.rit) return;
+    if (id !== 'vracht' || !dorp || dorp.rit || !app.bezit('vrachtwagen')) return;
     const vrachtwagen = () => app.R.v?.variant === 'vrachtwagen';
     dorp.naar(FABRIEK);
     // eerst staan, dan instappen
@@ -53,8 +53,8 @@ export class Missiewerk {
   }
   /** in de trekker, vanaf waar je ook bent. Geeft of dat gelukt is; er = staat de machine al klaar? */
   async inTrekker(er) {
-    const { R, S, melding, stapIn, vrij, afstappen, stopTocht } = this.app;
-    if (!vrij()) return false;
+    const { R, S, melding, stapIn, bezit, vrij, afstappen, stopTocht } = this.app;
+    if (!vrij() || !bezit('trekker')) return false;
     if (!er) {
       melding(t('De machines worden nog klaargezet. Probeer het zo nog een keer.'), 3200);
       return false;
@@ -140,7 +140,9 @@ export class Missiewerk {
         if (rit) return { zin: t('Breng de lading naar {0}.', rit.doel.naam), naar: plaats(rit.doel) };
         return {
           zin: t(
-            R.v?.variant === 'vrachtwagen' ? 'Rijd naar 1906 en laad de vrachtwagen.' : 'Leen de vrachtwagen bij 1906.',
+            R.v?.variant === 'vrachtwagen'
+              ? 'Rijd naar 1906 en laad de vrachtwagen.'
+              : 'Stap bij 1906 in je vrachtwagen.',
           ),
           naar: FABRIEKSDEUR,
         };

@@ -23,7 +23,8 @@
         <span>Gemeente<br />De Bilt</span><small>in 3D</small>
       </h1>
       <p class="uitleg">
-        Begin te voet. Loop 100 meter voor je eerste €40 of leen een trekker voor een klus. Koop je voertuigen via Meer.
+        Begin te voet. Loop 100 meter voor je eerste €40, en verdien meer bij 1906 of de bakker. Koop je voertuigen via
+        Meer.
       </p>
       <div class="keuze">
         <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
@@ -748,6 +749,7 @@
         ><input type="checkbox" checked /> Rijhulp: remt voor de bocht en stuurt een beetje mee</label
       >
       <p id="ck_uitleg"></p>
+      <button id="ck_koop" hidden>Naar de shop</button>
       <ol id="ck_lijst"></ol>
     </dialog>
     <dialog id="raceuit" class="ringen" aria-labelledby="cu_kop">
@@ -776,6 +778,11 @@
         <select id="trekkermenu"></select>
         <span role="status"></span>
       </div>
+      <fieldset id="besturing">
+        <legend>Besturing</legend>
+        <button type="button" id="weghulp" class="hulpknop" aria-pressed="true">Rijhulp AAN</button>
+        <p>Aan: blijf op de weg en rem voor wat er staat. Uit: alles zelf doen, en ook botsen.</p>
+      </fieldset>
       <fieldset id="kwal">
         <legend>Beeldkwaliteit</legend>
         <label><input type="radio" name="kw" value="auto" checked /><span>Automatisch</span></label
@@ -816,11 +823,6 @@
       </fieldset>
       <label class="vink"
         ><input type="checkbox" id="bob" checked /><span>Beeld beweegt mee met je stappen</span></label
-      >
-      <label class="vink"
-        ><input type="checkbox" id="weghulp" checked /><span
-          >Rijhulp: blijf op de weg en rem voor wat er staat</span
-        ></label
       >
       <label class="vink"><input type="checkbox" id="leven" checked /><span>Verkeer, vogels en eenden</span></label>
       <div class="rij">
@@ -868,8 +870,8 @@
         <p id="shoptip"></p>
         <ul id="shopmissies"></ul>
         <p>
-          Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Voor die spellen leen je het voertuig.
-          Je voortgang blijft in deze browser bewaard.
+          Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Racen en vliegen doe je met je eigen
+          voertuig. Je voortgang blijft in deze browser bewaard.
         </p>
       </div>
       <div id="shopvraag" hidden>
