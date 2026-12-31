@@ -156,7 +156,7 @@ export class Bosbeeld {
           f = W.vuur[i],
           top = this.kronen[i] || 6,
           p = this.bij_(f.x + r() * 3, f.k > 0 ? top * (0.5 + 0.4 * Math.random()) : 0.8, f.z + r() * 3);
-        if (f.k > 0) this.wolk(ROOK, p, [r(), 4 + Math.random() * 2, r()], 24, 0.3 + 0.45 * f.k, 2.6, 0.64);
+        if (f.k > 0) this.wolk(ROOK, p, [r(), 4 + Math.random() * 2, r()], 24, 0.24 + 0.4 * f.k, 2.5, 0.62);
         else this.wolk(STOOM, p, [r() * 0.5, 1.6, r() * 0.5], 7, 0.16, 1, 0.7);
       }
     }
@@ -196,6 +196,11 @@ export class Bosbeeld {
     this.water.scale.set(y < 0.6 ? 0.9 : 1.2, 1, y < 0.6 ? 0.9 : 1.2);
     V.zet(A.set(...Z.p), Q);
   }
+  /** rook tussen jou en de zak blijft dun: anders zie je niet waar je lost */
+  dun(d2, zak) {
+    const k = Math.min(1, Math.max(0, (Math.sqrt(d2) - zak) / 34));
+    return 0.07 + 0.93 * k * k * (3 - 2 * k);
+  }
   vul(oog) {
     const { W, Z, veld } = this,
       { kracht } = W,
@@ -210,6 +215,7 @@ export class Bosbeeld {
         veld.plat(m, 5.4, ROET, Math.min(0.8, 0.25 + W.roet));
         if (f.k > 0) veld.plat([m[0], 0.09, m[2]], 7, GLOED, 0.5 * f.k * flakker);
       }
+    const zak = Z.hangt ? Math.sqrt(ver(this.bij_(...Z.p))) : -34;
     // alles van ver naar dichtbij door elkaar: rook, vlammen en water
     const L = this.wolken.map((q) => [ver(q.p), 0, q]);
     if (W.plek)
@@ -234,9 +240,11 @@ export class Bosbeeld {
       const m = this.bij_(...q.p);
       L.push([ver(m), 2, m, q]);
     }
-    for (const [, wat, a, b, c, d, e] of L.sort((p, q) => q[0] - p[0]))
-      if (!wat) veld.bol(a.p, a.m, a.soort, a.sterk * Math.min(1, a.t * 2.5) * (1 - a.t / a.duur), a.z);
-      else if (wat === 1) veld.vlam(a, b, c, d, e);
+    for (const [d2, wat, a, b, c, d, e] of L.sort((p, q) => q[0] - p[0]))
+      if (!wat) {
+        const sterk = a.sterk * Math.min(1, a.t * 2.5) * (1 - a.t / a.duur);
+        veld.bol(a.p, a.m, a.soort, sterk * (a.soort === ROOK ? this.dun(d2, zak) : 1), a.z);
+      } else if (wat === 1) veld.vlam(a, b, c, d, e);
       else {
         // een pluk begint als dikke straal en waait uit tot nevel
         const m = 0.5 + b.t * 1.05;
