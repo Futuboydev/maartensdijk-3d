@@ -700,15 +700,17 @@ a.kaal {
     display: none;
   }
 }
-/* op een smal scherm rijen van vier, zonder de tellers */
+/* op een smal scherm twee rijen, van vijf en vier, zonder de tellers */
 @media (max-width: 560px) {
   #erfvak {
     flex-wrap: wrap;
     width: calc(100vw - 20px);
   }
   #erfvak button {
-    flex: 1 0 calc(25% - 1px);
-    font-size: 13px;
+    flex: 1 0 calc(20% - 1px);
+    min-width: 0;
+    padding-inline: 1px;
+    font-size: 12px;
   }
   #erfvak small {
     display: none;
@@ -766,12 +768,6 @@ a.kaal {
     left: var(--rand);
     transform: none;
     max-width: calc(100vw - 320px);
-  }
-}
-/* op een smal scherm is er een derde rij */
-@media (pointer: coarse) and (max-width: 560px) {
-  body:has(#erfvak:not([hidden])) #melding {
-    top: calc(var(--rij2) + 326px);
   }
 }
 /* trekker met balenwagen: laden zit het dichtst bij je duim */
