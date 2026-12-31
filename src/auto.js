@@ -213,8 +213,8 @@ export class Auto extends Voertuig {
   get snelheid() {
     return Math.abs(this.v);
   }
-  /** past de auto hier, met deze neus? geeft de punten die vastzitten */
-  vast(x, z, kijk, ruim = 0) {
+  /** past de auto hier, met deze neus? geeft de punten die vastzitten; h = hoe hoog de weg daar ligt */
+  vast(x, z, kijk, ruim = 0, h = this.h) {
     const s = Math.sin(kijk),
       c = Math.cos(kijk),
       r = [];
@@ -223,7 +223,7 @@ export class Auto extends Voertuig {
       const e = 1 + ruim,
         X = x + c * a * e + s * b * e,
         Z = z - s * a * e + c * b * e;
-      if (this.M.vast(X, Z, this.h)) r.push([a, b]);
+      if (this.M.vast(X, Z, h)) r.push([a, b]);
       else {
         const wie = this.M.hinder(X, Z, this);
         if (!wie) continue;

@@ -216,8 +216,8 @@ export class Boer extends Auto {
     this.ver = this.beeld.ver;
   }
   /** met een kar mag de trekker alleen ergens staan als de kar er ook past */
-  vast(x, z, kijk, ruim = 0) {
-    const r = super.vast(x, z, kijk, ruim);
+  vast(x, z, kijk, ruim = 0, h = this.h) {
+    const r = super.vast(x, z, kijk, ruim, h);
     if (this.voorop) r.push(...this.voorop.raakt(x, z, kijk, ruim));
     if (r.length || ruim || !this.aan) return r;
     this.volgt = this.aan.kar.mee(...this.haak(x, z, kijk), kijk);

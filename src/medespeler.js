@@ -10,6 +10,8 @@ import { maakToestel } from './rit.js';
 import { VORMEN } from './boer.js';
 import { TREKKERS } from './trekkerkeuze.js';
 import { SOORTEN } from './samen.js';
+import { Gekleed } from './jezelf.js';
+import { KEUS } from './garderobe.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
@@ -45,6 +47,13 @@ export class Loper extends Pop {
   }
 }
 
+/** dezelfde kleren op de fiets */
+export function fietskleren({ U }, u) {
+  U.uLak.value.set(...KEUS.jas[u.jas]);
+  U.uLak2.value.set(...KEUS.broek[u.broek]);
+  for (const n of ['haar', 'huid']) U.uMa.value[stofNr(n)].set(...KEUS[n][u[n]], U.uMa.value[stofNr(n)].w);
+}
+
 export class Medespeler {
   /** nr = nummer voor de bewegingsvector, lak = zijn kleur; groep = waar hij in getekend wordt */
   constructor(M, id, nr, lak, groep = M.voertuigen) {
@@ -59,6 +68,8 @@ export class Medespeler {
     this.vormen[soort] = null;
     this.maak(soort).then(
       (v) => {
+        // hij zei tijdens het laden dat hij toch iets anders draagt
+        if (soort === 'loop' && !this.uiterlijk === v instanceof Gekleed) return void delete this.vormen.loop;
         this.kleed(soort, v);
         v.toon(false);
         this.groep.add(v.g);
@@ -75,6 +86,7 @@ export class Medespeler {
   async maak(soort) {
     const { M, id, nr } = this;
     await M.laadDak();
+    if (soort === 'loop' && this.uiterlijk) return Gekleed.laad(M, nr, this.uiterlijk);
     if (soort === 'loop') return new Loper(M, await laadModel(M.L, 'speler'), nr, id);
     if (soort !== 'fiets') return maakToestel(M, soort, nr);
     const f = new EigenFiets(M, await laadModel(M.L, 'fiets'));
@@ -82,7 +94,22 @@ export class Medespeler {
     f.achter = true; // zijn hele lijf, niet wat je zelf ziet
     return f;
   }
+  /** hij vertelt wat hij draagt; wie niets zegt, houdt een shirt in zijn eigen kleur */
+  draagt(u) {
+    const was = this.uiterlijk;
+    if (JSON.stringify(was) === JSON.stringify(u)) return;
+    this.uiterlijk = u;
+    // van shirt naar eigen kleren of terug is een andere pop, en die laadt vanzelf
+    if (!was !== !u && this.vormen.loop !== null) {
+      if (this.v === this.vormen.loop) this.weg();
+      delete this.vormen.loop;
+    }
+    for (const soort of ['loop', 'fiets']) if (this.vormen[soort]) this.kleed(soort, this.vormen[soort]);
+  }
   kleed(soort, v) {
+    const { uiterlijk: u } = this;
+    if (v instanceof Gekleed) return u && v.kleed(u);
+    if (soort === 'fiets' && u) return fietskleren(v, u);
     if (['loop', 'fiets', 'auto', 'parachute'].includes(soort)) v.U.uLak.value.set(...this.lak);
   }
   weg() {

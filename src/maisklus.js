@@ -227,13 +227,25 @@ export class Maisklus extends Kipklus {
   get kuilplek() {
     return this.W.inhoud === 'gras' ? GRASKUIL : KUIL;
   }
+  /** wijst de kaart naar de kuil? Met een halve bak pas als je die kant op rijdt, of als er niets meer te laden is */
+  get naarKuil() {
+    const { W, H, mais } = this,
+      k = this.kuilplek;
+    if (W.volGeladen || W.wil || W.kiep > 0) return true;
+    return (
+      W.vol > 0.02 &&
+      !mais.stroom &&
+      (mais.klaar || Math.hypot(W.x - k.x, W.z - k.z) < Math.hypot(W.x - H.x, W.z - H.z))
+    );
+  }
   zegKipper() {
     const { W, H } = this,
-      doel = W.volGeladen || W.wil || W.kiep > 0 ? this.kuilplek : H,
+      kuil = this.naarKuil,
+      doel = kuil ? this.kuilplek : H,
       afstand = Math.round(Math.hypot(W.x - doel.x, W.z - doel.z));
     return W.wil || W.kiep > 0
       ? t('Maïs lossen…')
-      : W.volGeladen
+      : kuil
         ? W.bijKuil
           ? t('Sta stil en los met E / RB of de bakknop')
           : afstand < 15
@@ -260,13 +272,7 @@ export class Maisklus extends Kipklus {
   mini(x, punt) {
     const { W, H } = this,
       // zelf op de hakselaar zie je waar de kipper is, of de weg naar de maïs
-      doel = this.zelf
-        ? this.hulpje.verdwaald && !this.mais.gras
-          ? LAADPLEK
-          : W
-        : W.volGeladen || W.wil || W.kiep > 0
-          ? this.kuilplek
-          : H,
+      doel = this.zelf ? (this.hulpje.verdwaald && !this.mais.gras ? LAADPLEK : W) : this.naarKuil ? this.kuilplek : H,
       p = punt(doel.x, doel.z);
     const m = x.canvas.width / 2,
       ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / Math.max(1, m - 18),

@@ -29,6 +29,7 @@ export class Speler {
     this.joy = [0, 0];
     this.ren = false; // duim voorbij de rand van de joystick
     this.gelopen = 0;
+    this.vlug = 1; // harder rennen op hardloopschoenen
     this.gevoel = 1;
     this.zoom = 1; // minder dan 1 door een verrekijker: dan draait alles trager
     this.bob = true;
@@ -261,7 +262,7 @@ export class Speler {
     this.oog += ((this.fiets ? OOG_FIETS : 1.68) - this.oog) * (1 - Math.exp(-dt * (this.fiets ? 5 : 9)));
   }
   loop(dt, f, s, hard) {
-    const snel = hard ? 5.4 : 2.35,
+    const snel = hard ? 5.4 * this.vlug : 2.35,
       sx = -Math.sin(this.kijk),
       sz = -Math.cos(this.kijk),
       k = 1 - Math.exp(-dt * 9);

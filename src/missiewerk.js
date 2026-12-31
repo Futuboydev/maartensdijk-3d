@@ -6,6 +6,7 @@ import { start } from './akkerplek.js';
 import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK, ingangen } from './ingangen.js';
 import { DEUR as BAKKER } from './bakker.js';
+import { DEUR as SUPERMARKT } from './supermarkt.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
 import { DEUR as DORPSKERK } from './kerk.js';
@@ -20,7 +21,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 export class Missiewerk {
   /**
    * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), bezit(soort) = heb je dat voertuig, anders de shop, rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
-   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, ZK() = bosbranden, BZ() = pakjes bezorgen, TX() = taxiritten, RV() = rondvluchten, KD() = de kerkdienst, wagenbouw(), bakker() }, tik = bediening met je duim
+   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, ZK() = bosbranden, DK() = drones, BZ() = pakjes bezorgen, TX() = taxiritten, RV() = rondvluchten, KD() = de kerkdienst, wagenbouw(), bakker(), supermarkt() }, tik = bediening met je duim
    */
   constructor(app) {
     this.app = app;
@@ -41,11 +42,13 @@ export class Missiewerk {
     if (id === 'huur') return app.munda();
     if (id === 'brand') return app.BL()?.begin();
     if (id === 'bosbrand') return app.ZK()?.begin();
+    if (id === 'drones') return app.DK()?.begin();
     if (id === 'bezorger') return app.BZ()?.begin();
     if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
+    if (id === 'boodschappen') return dorp?.naar(ingangen().find((q) => q.plek === SUPERMARKT));
     if (id === 'kerk') return dorp?.naar(ingangen().find((q) => q.plek === DORPSKERK));
     if (id === 'werk') return dorp?.naar(FABRIEK);
     if (id !== 'vracht' || !dorp || dorp.rit || !app.bezit('vrachtwagen')) return;
@@ -139,12 +142,16 @@ export class Missiewerk {
         return this.app.BZ()?.stap();
       case 'bosbrand':
         return this.app.ZK()?.stap();
+      case 'drones':
+        return this.app.DK()?.stap();
       case 'kerk':
         return this.app.KD()?.stap();
       case 'wagen':
         return this.app.wagenbouw()?.stap();
       case 'bakker':
         return this.app.bakker()?.stap();
+      case 'boodschappen':
+        return this.app.supermarkt()?.stap();
       case 'huur':
         return { zin: t('Open Munda en koop een pand.') };
       case 'werk':

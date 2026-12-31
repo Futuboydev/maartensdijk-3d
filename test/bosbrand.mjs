@@ -113,7 +113,8 @@ const MOB = !!process.env.MOB,
     was = p;
   }
   for (let i = 0; i < 6000; i++) assert.ok(!W.tik(0.1).some((w) => w[0] === 'klaar'));
-  assert.ok(W.kracht > 0.95 && W.roet > 0.9, 'het vuur groeit niet');
+  assert.ok(W.roet > 0.9 && W.vuur.slice(0, 18).every((f) => f.k > 0.95), 'het vuur groeit niet');
+  assert.equal(W.vuur.length, 30, 'het vuur hoort uit te breiden tot de grens');
   for (const nr of PLEKKEN.keys()) {
     W.steekAan(null, nr);
     const p = W.plas();
@@ -139,6 +140,34 @@ const MOB = !!process.env.MOB,
     assert.ok(!W.branden, `brand ${nr} gaat niet uit`);
     assert.ok(n >= 3 && n <= 9, `brand ${nr}: ${n} ladingen`);
   }
+  // snel of laat: een ronde duurt een kleine twee minuten. Laat komen kost meer ladingen, maar het blijft te doen
+  const ronden = (laat, nr) => {
+    W.steekAan(null, nr);
+    for (let i = 0; i < laat * 10; i++) W.tik(0.1);
+    const begin = W.vuur.length;
+    let n = 0;
+    for (; W.branden && n < 30; n++) {
+      const f = W.vuur.reduce((a, b) => (b.k > a.k ? b : a));
+      for (let q = 0; q < 60; q++) W.nat(f.x + (q / 60 - 0.5) * 16 + (kans() - 0.5) * 3, f.z + (kans() - 0.5) * 5, 105);
+      for (let i = 0; i < 1000 && W.branden; i++) W.tik(0.1);
+    }
+    return [begin, n];
+  };
+  let [snel, laat] = [0, 0];
+  for (const nr of PLEKKEN.keys()) {
+    const [a, n] = ronden(80, nr),
+      [c, m] = ronden(700, nr);
+    assert.ok(a === 18 && c === 30, `brand ${nr}: ${a} ${c}`);
+    assert.ok(n < 16 && m < 20, `brand ${nr} is niet meer uit te krijgen: ${n} ${m}`);
+    snel += n;
+    laat += m;
+  }
+  assert.ok(laat > snel * 1.2, `laat komen hoort lastiger te zijn: ${snel} ${laat}`);
+  // buiten het bos komt het vuur niet
+  const kaal = new Bosbrand(kans, { bos: () => false });
+  kaal.steekAan(null, 0);
+  for (let i = 0; i < 6000; i++) kaal.tik(0.1);
+  assert.equal(kaal.vuur.length, 18);
   // hoe sneller, hoe meer sterren
   W.steekAan(null, 0);
   assert.equal(W.sterren, 3);
@@ -278,6 +307,26 @@ const fout = await p.evaluate(
   [PLEKKEN, PLASSEN],
 );
 assert.deepEqual(fout, []);
+
+// in het echte bos breidt elke brand uit, met een melding, en alleen in het bos
+w = await p.evaluate((n) => {
+  const { ZK, M } = __md,
+    uit = [];
+  for (let nr = 0; nr < n; nr++) {
+    ZK.brand(nr);
+    for (let i = 0; i < 7000; i++) for (const [wat, q] of ZK.W.tik(0.1)) if (wat === 'groter' && !nr) ZK.groter(q);
+    const { vuur } = ZK.W;
+    uit.push([
+      vuur.length,
+      vuur.slice(18).filter((f) => M.dakhoogte(f.x, f.z) || [1, 9].includes(M.bodem(f.x, f.z))).length,
+    ]);
+  }
+  return uit;
+}, PLEKKEN.length);
+assert.ok(
+  w.every(([n, fout]) => n > 22 && n <= 30 && !fout),
+  JSON.stringify(w),
+);
 
 // naar een vaste brand; eerst vullen
 w = await p.evaluate(async () => {

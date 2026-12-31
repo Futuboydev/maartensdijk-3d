@@ -9,6 +9,14 @@
 Codex koppel je in Codex zelf: geef toegang tot `maartensdijk-3d` en laat hem starten vanaf de branch `codex/start`.
 Hij leest `AGENTS.md` uit zichzelf.
 
+## Met je eigen AI-agent
+
+Geef een van de uitnodigingen in de hoofdmap aan Codex, Claude of een andere agent. Er staat stap voor stap in hoe je een gratis
+GitHub-account maakt, je agent koppelt, een fork maakt en een pull request indient. `help-maartensdijk-3d.txt` is voor de hele
+gemeente, de andere zijn per kern, zoals `help-westbroek.txt`. De tekst is in alle bestanden gelijk, op het begin en het eind na;
+verander je iets, doe dat dan in alle zeven. `node test/makers.mjs` kijkt dat na. Op het startscherm van het spel staat een knop
+die de opdracht kopieert.
+
 ## Zonder te programmeren
 
 Loopt de site niet soepel? Kies Meer, dan Meet de snelheid, en zet de uitslag in een issue.

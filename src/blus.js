@@ -1,5 +1,6 @@
 // Een brand in het dorp blussen: waar het brandt, hoe het vuur groeit, waar het water van de slang neerkomt en hoeveel sterren je
 // krijgt. Weet niets van beeld, geluid of knoppen. Het water rekent net als in de kazerne (brandweer.js) elke druppel uit.
+import { Brandgroei, pitten } from './brandgroei.js';
 import { DEUR, STRAAL } from './brandweer.js';
 
 /**
@@ -86,12 +87,17 @@ const G = 9.81,
   SLANG = 48, // meter
   VAART = 13, // m/s: zo snel ben je er ongeveer, met bochten en al
   OMWEG = 1.45,
-  BLUSTIJD = 75;
+  BLUSTIJD = 75,
+  // wie op tijd is merkt er niets van; daarna vat het gras eromheen vlam, zie brandgroei.js
+  LAAT = 0.85, // van de tijd voor drie sterren
+  ERBIJ = { om: 11, stil: 7, buur: 3.4, heet: 0.5 },
+  GRAS = 14; // meer stukken gras worden het nooit
 export const BIJ = 4.6; // zo dicht bij de wagen kun je de slang pakken of instappen
 
 export class Blus {
-  constructor(kans = Math.random) {
-    this.kans = kans;
+  /** gras(x, z) = kan het daar branden: gras zonder huis, weg of wagen */
+  constructor(kans = Math.random, gras = () => true) {
+    Object.assign(this, { kans, gras });
     this.vorige = -1;
     this.rust();
   }
@@ -127,6 +133,13 @@ export class Blus {
     this.ding = DINGEN[this.plek.soort];
     this.vuur = this.ding.vuur.map(([x, y, z, m], i) => ({ x, y, z, m, k: 0.45 + 0.1 * (i % 4), droog: 9 }));
     this.ruim = (Math.hypot(this.plek.x - DEUR.x, this.plek.z - DEUR.z) * OMWEG) / VAART + BLUSTIJD;
+    const [b, d] = this.ding.maat;
+    this.groei = new Brandgroei(
+      pitten(0, 60, 1.05)
+        .filter((p) => (Math.abs(p.x) > b + 0.5 || Math.abs(p.z) > d + 0.5) && Math.hypot(p.x, p.z) < 7)
+        .filter((_, i) => i % 2 === 0),
+      { ...ERBIJ, eerst: this.ruim * LAAT },
+    );
     return this.plek;
   }
   /** van dorp naar brand: rechts, vooruit naar de weg toe */
@@ -173,7 +186,7 @@ export class Blus {
   }
   /**
    * Een beeld verder; s = { x, z, kijk, hoogte, oog, h }, wagen = { x, z } waar de slang aan zit. Geeft wat er gebeurde: ['raak', x, y,
-   * z] voor water op vuur, ['uitgeblust', hoeveel er nog branden], ['strak'] als de slang op is en ['klaar', sterren].
+   * z] voor water op vuur, ['uitgeblust', hoeveel er nog branden], ['groter', hoeveel stukken gras erbij], ['strak'] als de slang op is en ['klaar', sterren].
    */
   tik(dt, s, wagen) {
     const uit = [];
@@ -184,6 +197,12 @@ export class Blus {
       v.droog += dt;
       if (v.k > 0 && v.droog > 1.4) v.k = Math.min(1, v.k + GROEI * dt);
     }
+    const erbij = this.groei.erbij < GRAS && this.groei.tik(dt, this.vuur, (p) => this.gras(...this.uit(p.x, p.z)));
+    if (erbij) {
+      this.vuur.push({ x: erbij.x, y: 0.25, z: erbij.z, m: 0.75, k: 0.25, droog: 9, gras: true, zwart: 0 });
+      uit.push(['groter', this.groei.erbij]);
+    }
+    for (const v of this.vuur) if (v.gras) v.zwart = Math.min(1, v.zwart + v.k * dt * 0.09);
     if (this.slang && wagen && Math.hypot(s.x - wagen.x, s.z - wagen.z) > SLANG) {
       this.slang = this.water = false;
       uit.push(['strak']);
@@ -220,6 +239,7 @@ export class Blus {
         if (f.k <= 0 || ver > RAAK * f.m) continue;
         f.k -= BLUS * (1.35 - ver / (RAAK * f.m));
         f.droog = 0;
+        this.groei.water();
         this.nat = Math.min(1, this.nat + 0.0006);
         this.spat.push([...p]);
         if (this.kans() < 0.2) uit.push(['raak', ...p]);

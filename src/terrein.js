@@ -13,6 +13,10 @@ export class Terrein {
   get dek() {
     return this.bronnen.dek?.();
   }
+  /** de tunnels onder het spoor in Bilthoven, zie tunnels.js */
+  get tunnels() {
+    return this.bronnen.tunnels?.();
+  }
   naam(x, z) {
     if (this.buitenRand(x, z)) return this.bronnen.naam?.(x, z) || '';
     const [x0, y0, x1, y1] = this.I.rand,
@@ -52,6 +56,9 @@ export class Terrein {
   dakhoogte(x, z, y) {
     const hal = y === undefined ? undefined : this.hal?.dak(x, z, y);
     if (hal !== undefined) return hal;
+    // in een tunnel telt alleen de weg onder je, niet de grond erboven
+    const tunnel = y === undefined ? undefined : this.tunnels?.hoogte(x, z, y);
+    if (tunnel !== undefined) return tunnel;
     const d = this.dak;
     if (!d) return 0;
     if (this.buitenRand(x, z)) return Math.max(this.buiten?.hoogte(x, z) || 0, this.dek?.dijk(x, z) || 0);
@@ -64,6 +71,8 @@ export class Terrein {
     // op de kuil sta je hoger dan de straat, maar niet naast een viaduct
     const dek = this.dek?.vast(x, z, this.bronnen.opKuil?.(x, z) ? 0 : hoog);
     if (dek !== undefined) return dek;
+    const tunnel = this.tunnels?.vast(x, z, hoog);
+    if (tunnel !== undefined) return tunnel;
     const [x0, y0, w, h, r] = this.I.h,
       i = Math.floor((x - x0) / r),
       j = Math.floor((-z - y0) / r),
@@ -95,7 +104,7 @@ export class Terrein {
   }
   /** hoogte van de grond waar je op loopt of rijdt, voor wie nu op hoogte h is; de overweg in trein.js doet daar iets bij */
   ophoging(x, z, h) {
-    return this.dek?.hoogte(x, z, h) ?? this.diepte(x, z);
+    return this.dek?.hoogte(x, z, h) ?? this.tunnels?.hoogte(x, z, h) ?? this.diepte(x, z);
   }
   /** daken, boomkronen en masten samen */
   hoogte(x, z) {
@@ -103,7 +112,7 @@ export class Terrein {
   }
   /** wat er op de grond ligt, zie grond.bin: 1 straat, 2 berm, 4 weiland, 9 water, 0 onbekend */
   bodem(x, z, h) {
-    if (this.dek?.op(x, z, h)) return 1;
+    if (this.dek?.op(x, z, h) || this.tunnels?.kaal(x, z, h)) return 1;
     if (this.buitenRand(x, z)) {
       return this.bronnen.bodemBuiten?.(x, z) ?? 0;
     }

@@ -28,6 +28,7 @@ import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { Bandenrook } from './bandenrook.js';
 import { Schadebeeld } from './schadebeeld.js';
+import { Samenschade } from './samenschade.js';
 import { Conditie, HOUDT, procent, welk } from './conditie.js';
 import { Crash } from './crash.js';
 import { Garagebezoek, waarheen } from './garagebezoek.js';
@@ -57,10 +58,13 @@ import { Bezorgklus } from './bezorgklus.js';
 import { Taxiklus } from './taxiklus.js';
 import { Rondklus } from './rondklus.js';
 import { Verteller } from './verteller.js';
+import { Makers } from './makers.js';
 import { Kerkdienst } from './kerkdienst.js';
 import { Kerkgangers } from './kerkgangers.js';
 import { laadModel } from './voertuig.js';
 import { Bosklus } from './bosklus.js';
+import { Droneklus } from './droneklus.js';
+import { Verdwaald } from './verdwaald.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
@@ -68,6 +72,7 @@ import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { PLEK as MASTPLEK } from './zendmast.js';
 import { Bakkerbezoek } from './bakkerbezoek.js';
+import { Supermarktbezoek } from './supermarktbezoek.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
@@ -94,7 +99,10 @@ import { Loonklus } from './loonklus.js';
 import { Missies, svg as missieTeken } from './missies.js';
 import { Missiewerk } from './missiewerk.js';
 import { beeldkeuze } from './beeldkeuze.js';
-import { Jezelf, keurig } from './jezelf.js';
+import { Jezelf } from './jezelf.js';
+import { Garderobe, VLUG, naarRij } from './garderobe.js';
+import { Kleedbezoek } from './kleedbezoek.js';
+import { fietskleren } from './medespeler.js';
 import { kleedscherm } from './kleedscherm.js';
 import { spelmenu, trekkerkeuze } from './spelmenu.js';
 import { KLEUREN, leesCode } from './samen.js';
@@ -129,6 +137,7 @@ let M,
   VK, // koeien voeren met de mengwagen
   AK, // ploegen, eggen en zaaien
   BL, // branden blussen met de brandweerwagen
+  DK, // drones onderscheppen met de F-35
   ZK, // bosbranden blussen met de waterzak onder de Chinook
   BZ, // pakjes bezorgen, te voet
   KD, // de kerkdienst op zondag
@@ -150,6 +159,7 @@ let M,
   VL, // vlammen van de turbo
   BR, // rook en sporen van de banden
   SD, // schade na een botsing
+  SX, // en die van de andere spelers
   GA, // de garages
   CR, // total loss
   VO, // zet het parcours alvast klaar op de videokaart
@@ -420,6 +430,7 @@ HULP.f35 = tik
       ['Pijlen', 'omhoog en omlaag'],
       ['Links slepen', 'gas, rem en sturen'],
       ['Helemaal naar voren', 'naverbrander'],
+      ['Vizier', 'schieten op drones'],
       ['Ster', 'flares'],
       ['Berg', 'laag over de daken scheren'],
       ...HULP.heli.slice(2),
@@ -432,6 +443,7 @@ HULP.f35 = tik
       ['A D', 'draaien'],
       ['L', 'laag over de daken scheren'],
       ['T', 'flares'],
+      ['B', 'drones onderscheppen, schieten'],
       ['C', 'andere camera'],
       ['I', 'ringenspel'],
       ['J', 'landen en uitstappen'],
@@ -441,6 +453,7 @@ HULP.f35Pad = [
   ['Linker stick', 'gas, rem en sturen'],
   ['Helemaal naar voren', 'naverbrander'],
   ['X', 'flares'],
+  ['RB', 'drones onderscheppen, schieten'],
   ['B', 'laag over de daken scheren'],
   ['Y', 'andere camera'],
   ['Kruisje rechts', 'ringenspel'],
@@ -895,7 +908,8 @@ function helmBij(dt) {
   $('#helm').hidden = !aan;
   if (!aan) return;
   helm ||= new Helm($('#helm'), M);
-  helm.teken(v, ['cockpit', 'neus'].includes(R.R.stand.f35), RG.doel);
+  helm.teken(v, ['cockpit', 'neus'].includes(R.R.stand.f35), RG.doel || DK?.doel);
+  DK?.helm(helm);
   $('#d_laag').setAttribute('aria-pressed', v.laag);
   alarmT = v.gevaar ? alarmT - dt : 0;
   if (v.gevaar && alarmT <= 0) {
@@ -920,24 +934,40 @@ function camera(n, terug) {
 let derde = bewaar.lees('derde', false), // van achteren meekijken als je loopt
   ik = null, // jezelf, geladen als je er voor het eerst naar kijkt
   ikLaadt = null,
-  uiterlijk = keurig(bewaar.lees('uiterlijk', null));
+  KG = null, // je garderobe
+  kleedVak = null;
 function zelfInBeeld(a) {
   bewaar.zet('derde', (derde = a));
   melding(t(a ? 'Achter jezelf' : 'Door je eigen ogen'), 1600);
   M.belVers = true;
 }
-kleedscherm($('#kleed'), uiterlijk, (u) => {
-  bewaar.zet('uiterlijk', (uiterlijk = u));
+/** zo zie je eruit, te voet en op de fiets */
+function kleedAan(u) {
   ik?.kleed(u);
-  if (!derde) zelfInBeeld(true); // anders zie je niet wat je kiest
-});
+  if (EF) fietskleren(EF, u);
+  S.vlug = u.schoen ? VLUG : 1;
+}
+function garderobe() {
+  KG = new Garderobe(PR, bewaar);
+  kleedAan(KG.aan);
+  kleedVak = kleedscherm($('#kleed'), KG, (u) => {
+    if (!KG.draag(u)) return;
+    kleedAan(u);
+    if (!derde) zelfInBeeld(true); // anders zie je niet wat je kiest
+  });
+}
+const kleedwinkel = () => HZ.find((h) => h instanceof Kleedbezoek);
 /** waar de camera achter je staat, of niets als je door je eigen ogen kijkt */
 function achterMij(dt) {
-  if (!derde || S.fiets || KB.binnen || huis()) return null;
-  if (ik) return ik.tik(dt, S);
+  const pas = kleedwinkel()?.past;
+  if ((!derde && !pas) || S.fiets || KB.binnen || huis()) return null;
+  if (ik) return pas ? ik.spiegel(dt, S, pas.w.uit, kleedwinkel().vak) : ik.tik(dt, S);
   // lukt het laden niet, dan blijf je door je eigen ogen kijken
-  ikLaadt ||= Jezelf.laad(M, uiterlijk)
-    .then((j) => (ik = j))
+  ikLaadt ||= Jezelf.laad(M, KG.aan)
+    .then((j) => {
+      ik = j;
+      ik.kleed(kleedwinkel()?.past?.u || KG.aan);
+    })
     .catch((e) => console.warn('jezelf niet geladen', e));
   return null;
 }
@@ -965,6 +995,7 @@ function fiets(a) {
     efLaadt ||= EigenFiets.laad(M)
       .then((f) => {
         EF = f;
+        fietskleren(f, KG.aan);
         if (S.fiets) EF.op(S);
       })
       .catch((e) => console.warn('fiets niet geladen', e))
@@ -1229,6 +1260,7 @@ function huizenAan() {
     stapIn: () => stapIn('auto', 'brandwagen'),
     bord: () => TS?.toon(),
     loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
+    terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
   }));
   HZ.push(blus);
   ZK = new Bosklus(M, S, G, {
@@ -1246,6 +1278,30 @@ function huizenAan() {
       M.belVers = true;
     },
     loon: (sterren) => (sandbox ? 0 : PR?.bosbrand(sterren)),
+    terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
+  });
+  DK = new Droneklus(M, S, G, {
+    ...op(null),
+    R,
+    tik,
+    pad: () => pad,
+    bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || !!W || staat !== 'lopen',
+    // een foto maken stopt de missie niet, iets anders gaan doen wel
+    anders: () => RC?.aan || RG?.aan || RL?.aan || !!W,
+    eigen: () => !PR || PR.mag('f35'),
+    mag: () => bezit('f35'),
+    stapIn: () => stapIn('f35'),
+    klaargezet() {
+      waas();
+      M.belVers = true;
+    },
+    loon: (sterren) => (sandbox ? 0 : PR?.drones(sterren)),
+    verdwaald: new Verdwaald({
+      dorp: () => BL,
+      bos: () => ZK,
+      chinook: () => !PR || PR.mag('chinook'),
+      boete: (euro) => (sandbox ? 0 : (PR?.boete(euro) ?? 0)),
+    }),
   });
   $('#k_blus').onclick = () => {
     blus.doe();
@@ -1265,8 +1321,22 @@ function huizenAan() {
   erbij(Bakkerbezoek, $('#k_bakker'), {
     loon: (stuks, vlug, ster) => (sandbox ? 0 : PR?.brood(stuks, vlug, ster)),
   });
+  erbij(Supermarktbezoek, $('#k_super'), {
+    loon: (stuks, vlug) => (sandbox ? 0 : PR?.boodschappen(stuks, vlug)),
+  });
   erbij(Dorpswegerf, $('#k_erf'), { werk: () => LK?.menu() });
   erbij(Grapbezoek, $('#k_grap'));
+  erbij(Kleedbezoek, $('#k_pas'), {
+    K: KG,
+    toon: kleedAan,
+    klaar: () => doek.focus(),
+    gekocht() {
+      kleedVak();
+      winkel?.ververs();
+    },
+    // het belletje van de kassa
+    klank: () => G.c && [1320, 1760].forEach((f, i) => G.toon(f, 0.08, 0.35, 'sine', G.uit, i * 0.09)),
+  });
   erbij(Torenbezoek, $('#k_toren'));
   erbij(Reisbezoek, $('#k_reis'));
   erbij(Machinistbezoek, $('#k_trein'));
@@ -1290,6 +1360,7 @@ function uitVoertuig() {
 const PROEFRIT = 300; // zo ver mag je met de wagen die je zelf bouwde
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
+  supermarkt = () => HZ.find((h) => h instanceof Supermarktbezoek),
   machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
   reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
 function huisUit() {
@@ -1612,6 +1683,7 @@ const K = new GroteKaart({
   stippen: () => [
     ...(BK?.stippen() || []),
     ...(ZK?.stippen() || []),
+    ...(DK?.stippen() || []),
     ...(BZ?.stippen() || []),
     ...(TX?.stippen() || []),
     ...(RV?.stippen() || []),
@@ -1635,6 +1707,7 @@ document.querySelectorAll('dialog').forEach((d) =>
 );
 // De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
 $('#plekken').onmousedown = (e) => e.preventDefault();
+const MB = new Makers(openVenster);
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
 const menu = spelmenu({ bewaar, rustig, openVenster, ververs: () => winkel?.ververs() });
 $('#k_fiets').onclick = () => fiets(!S.fiets);
@@ -1757,7 +1830,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyE' && !$('#vracht').hidden) return dorp.loket();
   if (e.code === 'KeyE' && !$('dialog[open]') && GA?.doe()) return;
-  if (!RC.aan && (ZK?.toets(e.code) || BK?.toets(e.code))) return;
+  if (!RC.aan && (ZK?.toets(e.code) || DK?.toets(e.code) || BK?.toets(e.code))) return;
   if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (!$('dialog[open]') && KD?.toets(e.code)) return;
   if (e.code === 'KeyE' && (KD?.doe() || orgelBegin() || HZ.some((h) => h.doe()))) return;
@@ -1799,9 +1872,11 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   if (e.code === 'KeyT') toeter(false);
+  DK?.toetsUit(e.code);
   OS?.toetsUit(e.code);
 });
 addEventListener('blur', () => {
+  DK?.trekker(false);
   toeter(false);
   OS?.losAlles();
 });
@@ -2261,13 +2336,14 @@ const PAD = new Pad({
     !RC.aan &&
     (R.v?.soort === 'f35' ? ringspel() : R.v?.soort === 'auto' ? racen() : BK?.wagen() || fiets(!S.fiets)),
   rb: (in_) =>
+    (in_ || DK?.trekker(false)) &&
     in_ &&
     staat === 'lopen' &&
     !W &&
     !RG.aan &&
     !RC.aan &&
     !$('dialog[open]') &&
-    (ZK?.toets('KeyB') || BK?.toets('KeyE') || TS?.toets('KeyE')),
+    (ZK?.toets('KeyB') || DK?.toets('KeyB') || BK?.toets('KeyE') || TS?.toets('KeyE')),
   lb: (in_) =>
     in_ &&
     staat === 'lopen' &&
@@ -2386,6 +2462,7 @@ function mini() {
   };
   BK?.mini(mk, plekje, 336);
   ZK?.mini(mk, plekje);
+  DK?.mini(mk, plekje);
   BZ?.mini(mk, plekje);
   TX?.mini(mk, plekje);
   RV?.mini(mk, plekje);
@@ -2586,11 +2663,13 @@ function lus(nu) {
   GA?.tik(R.v);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ZK?.tik(dt);
+  DK?.tik(dt);
   BZ?.tik(dt);
   TX?.tik(dt);
   KD?.tik(dt);
   RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
+  if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
   keerOm();
   ringBij(dt);
   RO?.tik(dt);
@@ -2778,6 +2857,7 @@ async function robotsAan() {
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
     PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
+    garderobe();
     try {
       winkel = new Winkel(PR, openVenster, melding);
       if (sandbox) $('#shopknop').hidden = true;
@@ -3067,6 +3147,7 @@ async function robotsAan() {
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
           bezit: PR.staat.vastgoed,
+          kleren: naarRij(KG.aan),
         },
       }),
       {
@@ -3078,10 +3159,12 @@ async function robotsAan() {
         eraf(id) {
           BK.ploeg?.weg(id);
           BK.hooi?.weg(id);
+          SX?.eraf(id);
           if (!RO?.is(id)) melding(t('{0} is weg', wieIs(id)), 2600);
         },
         plaats: () => RO?.plaats(),
         eind(reden) {
+          SX?.leeg();
           SV.eind(reden);
           if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
         },
@@ -3101,6 +3184,7 @@ async function robotsAan() {
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
         haksel: (id, b) => BK.hooi?.hoorHaksel(id, b),
+        schade: (id, b) => SX?.hoor(id, b),
         hart() {
           RO?.hart();
           BK.ploeg?.stuur();
@@ -3233,12 +3317,14 @@ async function robotsAan() {
       LK: () => LK,
       BL: () => BL,
       ZK: () => ZK,
+      DK: () => DK,
       BZ: () => BZ,
       TX: () => TX,
       RV: () => RV,
       KD: () => KD,
       wagenbouw,
       bakker,
+      supermarkt,
     });
     MI = new Missies({
       kas: PR,
@@ -3250,6 +3336,7 @@ async function robotsAan() {
         if (staat !== 'lopen' || W || KB.binnen) return null;
         const h = huis();
         if (h instanceof Wagenbouwbezoek) return id === 'wagen' ? h.stap() : null;
+        if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
@@ -3439,6 +3526,7 @@ async function robotsAan() {
     );
     window.__md = {
       dorp,
+      MB,
       get KD() {
         return KD;
       },
@@ -3537,6 +3625,9 @@ async function robotsAan() {
       get BA() {
         return bakker();
       },
+      get SU() {
+        return supermarkt();
+      },
       get RV() {
         return RV;
       },
@@ -3545,6 +3636,9 @@ async function robotsAan() {
       },
       get BZ() {
         return BZ;
+      },
+      get DK() {
+        return DK;
       },
       get ZK() {
         return ZK;
@@ -3570,11 +3664,15 @@ async function robotsAan() {
       G,
       fiets: () => EF,
       ik: () => ik,
+      KG,
       KB,
       OS,
       RG,
       RS,
       SM,
+      get SX() {
+        return SX;
+      },
       MI,
       balk: TB,
       get RO() {

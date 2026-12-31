@@ -370,6 +370,24 @@ export class Geluid {
     }
     this.tikje(4200, 0.07 * k, 1.1, 0.5, this.uit, 0.05);
   }
+  /** drones onderscheppen: zoeken, doel vast, raket weg, het kanon, en wat er raak is op d meter */
+  drone(wat, d = 0) {
+    if (!this.c || !this.aan) return;
+    const k = 1 / (1 + d / 350);
+    if (wat === 'zoek') this.toon(620, 0.035, 0.07, 'square');
+    else if (wat === 'lock') for (const w of [0, 0.09, 0.18]) this.toon(1320, 0.05, 0.07, 'square', this.uit, w);
+    else if (wat === 'golf') for (const w of [0, 0.32]) this.toon(740, 0.07, 0.26, 'square', this.uit, w, 980);
+    else if (wat === 'raket') {
+      this.tikje(180, 1.1, 0.5, 0.6, this.uit, 0, 'lowpass');
+      this.tikje(1400, 0.4, 1.3, 0.4, this.uit, 0.3);
+    } else if (wat === 'schot') this.tikje(420, 0.5, 0.05, 0.8, this.uit, 0, 'lowpass');
+    else if (wat === 'treffer') this.tikje(2600, 0.3 * k, 0.04, 2);
+    else {
+      this.toon(60, 0.8 * k, 0.8, 'sine', this.uit, 0, 24);
+      this.tikje(240, 1.8 * k, 0.9, 0.6, this.uit, 0, 'lowpass');
+      this.tikje(1100, 0.4 * k, 0.4, 0.5);
+    }
+  }
   /** optrekken! */
   alarm() {
     if (!this.c || !this.aan) return;
@@ -707,6 +725,19 @@ export class Geluid {
       for (let i = 0; i < 5; i++) this.tikje(2600 + i * 500, 0.09, 0.05, 0.8, this.uit, i * 0.04);
     else if (wat === 'vraag') this.toon(440, 0.05, 0.16, 'triangle');
     else this.tikje(210, 0.45, 0.12, 0.8, this.uit, 0, 'lowpass');
+  }
+  /** de supermarkt: schuifdeur, wagentje, piep van de kassa en de poort */
+  supermarkt(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'piep') this.toon(1760, 0.07, 0.11, 'sine');
+    else if (wat === 'poort')
+      for (let i = 0; i < 5; i++) this.toon(i % 2 ? 990 : 1320, 0.09, 0.16, 'square', this.uit, i * 0.2);
+    else if (wat === 'betaal') [1319, 1760].forEach((f, i) => this.toon(f, 0.09, 0.4, 'sine', this.uit, i * 0.12));
+    else if (wat === 'wagen')
+      for (let i = 0; i < 6; i++) this.tikje(2300 + (i % 3) * 700, 0.14, 0.05, 1.6, this.uit, i * 0.055);
+    else if (wat === 'deur') this.tikje(420, 0.2, 0.5, 0.7, this.uit, 0, 'lowpass');
+    else if (wat === 'band') this.toon(92, 0.07, 1.1, 'sawtooth');
+    else if (wat === 'pak') for (const w of [0, 0.4]) this.tikje(w ? 700 : 1800, 0.16, 0.07, 1, this.uit, w);
   }
   /** wat je in de slagerij hoort: water, staal, machines en een bel als iets klaar is; met een _ ervoor komt het steeds terug */
   slagerij(wat, k) {

@@ -26,6 +26,15 @@ export class Helm {
     this.a.applyMatrix4(cam.projectionMatrix);
     return [((this.a.x + 1) / 2) * this.b, ((1 - this.a.y) / 2) * this.h];
   }
+  /** punt op het scherm van een plek in de wereld, of niets als die achter je of buiten beeld ligt */
+  plek({ x, y, z }) {
+    const { cam } = this.M;
+    this.a.set(x, y, z).applyMatrix4(cam.matrixWorldInverse);
+    if (this.a.z > -1) return null;
+    this.a.applyMatrix4(cam.projectionMatrix);
+    const p = [((this.a.x + 1) / 2) * this.b, ((1 - this.a.y) / 2) * this.h];
+    return p[0] < 0 || p[1] < 0 || p[0] > this.b || p[1] > this.h ? null : p;
+  }
   lijn(...p) {
     const { x } = this;
     x.beginPath();

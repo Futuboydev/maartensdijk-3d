@@ -1,4 +1,5 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
+import { beurswaarde, handel, leesBeurs, tikNu, verreken } from './beurs.js';
 import { lees as leesBezorger, perPakje } from './bezorger.js';
 import { geldig, keuzes, VERBOUW } from './pand.js';
 
@@ -31,8 +32,10 @@ export const MISSIE = { balen: 8, geld: 250 },
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
   BRAND = 80, // per ster voor een brand die je blust
   BOSBRAND = 150, // en voor een bosbrand
+  DRONES = 200, // en voor drones neerhalen met de F-35
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
+  BOODSCHAP = { stuk: 7, vlug: 18 }, // per ding van je lijstje, en extra als je vlug bent
   STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
   SAMEN = 50, // race of ringen via internet
   COLLECTE = 0.1, // van je vermogen, op zondag in de kerk
@@ -84,6 +87,11 @@ export class Progressie {
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
       bezorger: leesBezorger(oud?.bezorger),
+      // gekochte kleren, zie garderobe.js; null = nog nooit in de garderobe geweest
+      garderobe: Array.isArray(oud?.garderobe)
+        ? [...new Set(oud.garderobe.filter((k) => typeof k === 'string' && /^[a-z]{2,8}\d{1,2}$/.test(k)))]
+        : null,
+      beurs: leesBeurs(oud?.beurs),
     };
     for (const id of this.staat.vastgoed) {
       const wat = geldig(id, oud?.verbouwd?.[id]);
@@ -121,6 +129,15 @@ export class Progressie {
     if (!Number.isSafeInteger(bedrag) || bedrag <= 0 || !Number.isSafeInteger(this.geld + bedrag)) return;
     this.staat.geld += bedrag;
     this.bewaarNu();
+  }
+  /** Een boete: nooit meer dan je hebt, je komt niet in de schuld. Geeft wat er betaald is. */
+  boete(bedrag) {
+    if (this.sandbox || !Number.isSafeInteger(bedrag) || bedrag <= 0) return 0;
+    const n = Math.min(bedrag, this.geld);
+    if (!n) return 0;
+    this.staat.geld -= n;
+    this.bewaarNu();
+    return n;
   }
   koop(soort) {
     if (typeof soort !== 'string' || !Object.hasOwn(VOERTUIGEN, soort)) return false;
@@ -170,14 +187,15 @@ export class Progressie {
     return Math.floor((prijs + werk) * WAARDE);
   }
   /**
-   * Alles bij elkaar: je geld, en wat je panden en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een voertuig
-   * voor hetzelfde deel van de prijs. Schulden bestaan in het spel niet.
+   * Alles bij elkaar: je geld, en wat je panden, aandelen en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een
+   * voertuig voor hetzelfde deel van de prijs. Schulden bestaan in het spel niet.
    */
   get vermogen() {
     return (
       this.geld +
       this.staat.voertuigen.reduce((s, k) => s + Math.floor(VOERTUIGEN[k].prijs * WAARDE), 0) +
-      this.staat.vastgoed.reduce((s, id) => s + this.verkoopprijs(id), 0)
+      this.staat.vastgoed.reduce((s, id) => s + this.verkoopprijs(id), 0) +
+      (this.sandbox ? 0 : beurswaarde(this.staat.beurs))
     );
   }
   /** Wat er in de collectezak zou gaan. Bezit wordt nooit verkocht: is er te weinig geld, dan is het wat je hebt, zonder schuld. */
@@ -238,6 +256,27 @@ export class Progressie {
     this.staat.laatsteHuur = huurdag(datum);
     this.bewaarNu();
     return bedrag;
+  }
+  /** het dividend sinds de vorige keer; geeft hoeveel euro erbij kwam */
+  dividend(tik = tikNu()) {
+    const { beurs } = this.staat,
+      was = beurs.tot,
+      euro = verreken(beurs, tik),
+      bij = this.sandbox || !Number.isSafeInteger(this.geld + euro) ? 0 : euro;
+    this.staat.geld += bij;
+    // Zonder aandelen valt er niets te bewaren.
+    if (beurs.tot !== was && Object.keys(beurs.bezit).length) this.bewaarNu();
+    return bij;
+  }
+  /** Aandelen kopen, of verkopen met n onder nul; geeft wat er bij je geld komt, of niets als het niet kan. */
+  handel(id, n, tik = tikNu()) {
+    // eerst het dividend over wat je had, zodat kopen vlak erna niets extra's oplevert
+    this.dividend(tik);
+    const euro = handel(this.staat.beurs, id, n, this.sandbox ? Infinity : this.geld, tik);
+    if (euro === null) return null;
+    if (!this.sandbox) this.staat.geld += euro;
+    this.bewaarNu();
+    return this.sandbox ? 0 : euro;
   }
   // De teller van de balen begint elk bezoek opnieuw. Alleen wat erbij komt telt mee.
   // Ook een halve eerste lading blijft bewaard als je het spel tussendoor sluit.
@@ -310,6 +349,10 @@ export class Progressie {
   bosbrand(sterren) {
     return this.beloon(sterren * BOSBRAND, 'bosbrand');
   }
+  /** drones neergehaald met de F-35 */
+  drones(sterren) {
+    return this.beloon(sterren * DRONES, 'drones');
+  }
   /** een wagen klaar in de wagenbouw */
   wagen(sterren, soort) {
     return this.beloon(sterren * WAGEN[soort], 'wagen');
@@ -317,6 +360,10 @@ export class Progressie {
   /** een klant geholpen in de bakkerij; ster 3 = alles was goudbruin */
   brood(stuks, vlug, ster) {
     return this.beloon(stuks * BAKKER.stuk + (vlug ? BAKKER.vlug : 0) + (ster > 2 ? BAKKER.goud : 0), 'bakker');
+  }
+  /** boodschappen gedaan en betaald in de supermarkt */
+  boodschappen(stuks, vlug) {
+    return this.beloon(stuks * BOODSCHAP.stuk + (vlug ? BOODSCHAP.vlug : 0), 'boodschappen');
   }
   /** een taxirit is klaar; geeft wat je krijgt */
   taxi(euro) {
