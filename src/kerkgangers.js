@@ -260,7 +260,7 @@ export function plaatsen(hoeveel) {
 
 export class Kerkgangers {
   /** beeld = KerkBeeld, model = speler.json, hoeveel = mensen in de banken */
-  constructor(M, beeld, model, hoeveel = 80) {
+  constructor(M, beeld, model, hoeveel = 74) {
     const glsl = licht(beeld.eigen.uRaam.value.length / 4, beeld.eigen.uLamp.value.length),
       mat = (vertexShader, fragmentShader, x) =>
         new T.RawShaderMaterial({
@@ -282,7 +282,15 @@ export class Kerkgangers {
         mat(mensVert, mensFrag(uMa.value.length, 'uniform mat4 uHuis;' + glsl), { uMa, uDeel: { value: deel } }),
       ));
     this.g.add(Q.g);
-    this.driehoeken = Q.driehoeken;
+    // eerst de collectant, de dominee en de mannen, dan de vrouwen: onder een rok zie je geen benen, dus die worden niet getekend
+    let nr = 2;
+    for (const vrouw of [false, true])
+      this.L.forEach((p, i) => {
+        if ((i % 2 === 0) !== vrouw) return;
+        Object.assign(p, { vrouw, i: nr++ });
+        if (!vrouw) Q.d.dij.count = Q.d.scheen.count = nr * 2;
+      });
+    this.driehoeken = Object.values(Q.d).reduce((som, q) => som + (q.geometry.index.count / 3) * q.count, 0);
     // boven op het hoofd
     const h = model.delen.hoofd0.getAttribute('a_p');
     let top = 0;
@@ -295,7 +303,6 @@ export class Kerkgangers {
         q.geometry.setAttribute('c_kleur', new T.InstancedBufferAttribute(new Float32Array(n * 3), 3));
         q.count = 0;
         this.g.add(q);
-        this.driehoeken += (vorm.index.count / 3) * n;
         return q;
       };
     this.hoeden = [ding(hoed(0.2, 0.1), N), ding(hoed(0.135, 0.085), N), ding(hoed(0.165, 0.12), N)];
@@ -311,13 +318,12 @@ export class Kerkgangers {
       const e = (q) => toeval(i, q),
         kies = (l, q) => l[Math.floor(e(q) * l.length)];
       p.e = e(2);
-      p.vrouw = i % 2 === 0;
       const haar = kies(HAAR, 4),
         // buren hebben nooit hetzelfde aan
         n = p.rij * 3 + p.k * 2 + (p.r > 0 ? 1 : 0),
         jurk = JURK[n % JURK.length],
         pak = PAK[n % PAK.length];
-      Q.kleed(i, {
+      Q.kleed(p.i, {
         trui: p.vrouw ? jurk : pak,
         mouw: 1,
         broek: p.vrouw ? ZWART : pak,
@@ -333,8 +339,10 @@ export class Kerkgangers {
         p.nr = geef(p.hoed, HOED[(n * 2 + 3) % HOED.length]);
       }
     });
-    Q.kleed(N, { trui: PAK[0], mouw: 1, broek: PAK[0], pak: true, haar: HAAR[1], huid: HUID[0] });
-    Q.kleed(N + 1, { trui: ZWART, mouw: 1, broek: ZWART, haar: HAAR[3], huid: HUID[2] });
+    Q.kleed(0, { trui: PAK[0], mouw: 1, broek: PAK[0], pak: true, haar: HAAR[1], huid: HUID[0] });
+    Q.kleed(1, { trui: ZWART, mouw: 1, broek: ZWART, haar: HAAR[3], huid: HUID[2] });
+    for (const q of [...this.hoeden, this.haren, this.rokken, this.stok, this.zak, this.bef])
+      this.driehoeken += (q.geometry.index.count / 3) * Math.max(1, q.count);
     this.L.forEach((_, i) => this.zitter(i));
     this.g.updateMatrixWorld(true);
     beeld.sc.add(this.g);
@@ -348,7 +356,7 @@ export class Kerkgangers {
       t = this.tijd,
       Q = this.mensen,
       om = Math.sin(t * 0.23 + p.e * 40);
-    Q.zet(i, {
+    Q.zet(p.i, {
       l: p.l,
       r: p.r,
       h: 0,
@@ -372,7 +380,7 @@ export class Kerkgangers {
   /** D = Dienst, praat = de dominee is aan het woord */
   tik(dt, D, praat) {
     const t = (this.tijd += dt),
-      { mensen: Q, N, L } = this;
+      { mensen: Q, L } = this;
     // een paar per beeld is genoeg: niemand ziet dat ze om de beurt bewegen
     for (let i = 0; i < 4; i++) this.zitter((this.beurt = (this.beurt + 1) % L.length));
     const c = D.zak,
@@ -385,7 +393,7 @@ export class Kerkgangers {
         // voor jou houdt hij hem iets hoger en verder van je af
         jij = D.fase === 'vraag',
         eind = jij ? [PLAATS.l + 0.74, 1.15, PLAATS.r - 0.1] : [l, 0.98, r];
-      Q.zet(N, {
+      Q.zet(0, {
         l,
         r: -c.kant * 0.12,
         h: c.loopt ? Math.PI : (c.kant * Math.PI) / 2,
@@ -408,7 +416,7 @@ export class Kerkgangers {
       this.zak.setMatrixAt(0, B);
     } else {
       // hij wacht in de dwarsarm
-      Q.zet(N, { l: 14.7, r: -4.9, h: 0.35, draai: 0.05 * Math.sin(t * 0.5) });
+      Q.zet(0, { l: 14.7, r: -4.9, h: 0.35, draai: 0.05 * Math.sin(t * 0.5) });
     }
     this.stok.count = this.zak.count = c ? 1 : 0;
     // de dominee leest, kijkt af en toe op en heft een hand
@@ -416,7 +424,7 @@ export class Kerkgangers {
       hef = praat ? Math.max(0, Math.sin(t * 0.45)) ** 3 : 0,
       x = PREEK.l + 0.12,
       boek = [x - 0.36, KANSEL + 1.03];
-    Q.zet(N + 1, {
+    Q.zet(1, {
       l: x,
       r: PREEK.r,
       y: KANSEL,

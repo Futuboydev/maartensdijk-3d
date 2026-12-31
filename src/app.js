@@ -3162,7 +3162,7 @@ async function robotsAan() {
       stil: () => $('#melding').classList.remove('aan'),
       binnen: () => KB.binnen,
       rustig: () => staat === 'lopen' && !OS.open,
-      mensen: async () => new Kerkgangers(M, kerkBeeld, await laadModel(M.L, 'speler'), tik ? 46 : 80),
+      mensen: async () => new Kerkgangers(M, kerkBeeld, await laadModel(M.L, 'speler'), tik ? 46 : 74),
       missies: () => MI,
       ververs: () => winkel?.ververs(),
       balk: $('#collecte'),

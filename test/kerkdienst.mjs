@@ -254,6 +254,9 @@ q = await lees(p);
 assert.equal(q.fase, 'wacht');
 assert.match(q.meld, /plek vrij/);
 assert.equal(q.knop, null);
+const teveel = await p.evaluate(() => __md.KD.volk.driehoeken + __md.M.zaal.driehoeken);
+console.log('driehoeken', teveel);
+assert.ok(teveel < (mob ? 300000 : 450000), 'te veel driehoeken: ' + teveel);
 await zet(p, 5.2, 0);
 if (metBeeld) await p.waitForTimeout(700); // het waas bij de deur
 await foto(p, 'vol');
