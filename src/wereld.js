@@ -477,6 +477,8 @@ export class Wereld {
     o.userData = { bol, diep: d, mat: m, c, ng, nl: b.nl ?? ng, nver: b.nver ?? ng, ni: b.ni };
     const s = g.boundingSphere;
     s.center.clone();
+    // van een blok met een pand dat je kunt kopen blijven de driehoeken bewaard, want dat kan een andere kleur krijgen
+    if (this.houdt?.(c)) o.userData.bron = b;
     this.groep.add(o);
     this.blokken.push(o);
     return o;
