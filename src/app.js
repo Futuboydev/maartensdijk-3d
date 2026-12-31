@@ -73,6 +73,7 @@ import { Kantinebezoek } from './kantinebezoek.js';
 import { PLEK as MASTPLEK } from './zendmast.js';
 import { Bakkerbezoek } from './bakkerbezoek.js';
 import { Bloemistbezoek } from './bloemistbezoek.js';
+import { Snackbarbezoek } from './snackbarbezoek.js';
 import { Supermarktbezoek } from './supermarktbezoek.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
@@ -1329,6 +1330,9 @@ function huizenAan() {
   erbij(Bloemistbezoek, $('#k_bloemist'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boeket(stuks, vlug)),
   });
+  erbij(Snackbarbezoek, $('#k_snackbar'), {
+    loon: (stuks, vlug, ster) => (sandbox ? 0 : PR?.snack(stuks, vlug, ster)),
+  });
   erbij(Supermarktbezoek, $('#k_super'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boodschappen(stuks, vlug)),
   });
@@ -1369,6 +1373,7 @@ const PROEFRIT = 300; // zo ver mag je met de wagen die je zelf bouwde
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
+  snackbar = () => HZ.find((h) => h instanceof Snackbarbezoek),
   supermarkt = () => HZ.find((h) => h instanceof Supermarktbezoek),
   machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
   reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
@@ -3361,6 +3366,7 @@ async function robotsAan() {
       wagenbouw,
       bakker,
       bloemist,
+      snackbar,
       supermarkt,
     });
     MI = new Missies({
@@ -3376,6 +3382,7 @@ async function robotsAan() {
         if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
+        if (h instanceof Snackbarbezoek) return id === 'snackbar' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
       },
@@ -3665,6 +3672,9 @@ async function robotsAan() {
       },
       get BI() {
         return bloemist();
+      },
+      get SN() {
+        return snackbar();
       },
       get SU() {
         return supermarkt();

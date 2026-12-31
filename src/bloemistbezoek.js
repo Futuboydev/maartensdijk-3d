@@ -61,8 +61,12 @@ function vraag(lijst) {
 export class Bloemistbezoek extends Winkelbezoek {
   constructor(M, S, G, op) {
     super(M, S, G, op, new Bloemist(), Bloemistbeeld, KNOP);
-    this.welkom = t('Jij bent de bloemist. Maak het boeket precies zoals de klant het vraagt.');
-    this.buiten = t('De bloemenwinkel. Loop door de deur naar binnen.');
+  }
+  get welkom() {
+    return t('Jij bent de bloemist. Maak het boeket precies zoals de klant het vraagt.');
+  }
+  get buiten() {
+    return t('De bloemenwinkel. Loop door de deur naar binnen.');
   }
   klank(wat) {
     this.G.bloemist?.(wat);
