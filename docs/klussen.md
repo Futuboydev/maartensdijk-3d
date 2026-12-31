@@ -140,7 +140,7 @@ een geclaimde taak eruit:
   bomen, bruggetjes, borden en geparkeerde auto's, 2.500 huizen met de gevels van het dorp, drie kerken, twee molens, twee forten en
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
-- `Nieuw` **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
+- `Aan het werk` (Claude voor Wim, branch `claude/tunnels`, sinds 31-12-2026) **Tunnels onder het spoor in Bilthoven.** In het echt gaan de Soestdijkseweg Noord en de Leyenseweg onder het spoor door, en ligt er
   een tunnel onder het station. Het land in het spel is vlak, dus daar zijn nu overwegen met slagbomen en een helling naar het perron.
   Een echte tunnel vraagt een gat in de grond van `src/omgeving.js` en diepte in `ophoging()`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Gemeente De Bilt: heggen, auto's en sloten.** In Hollandsche Rading staan 876 heggen op de plek waar de
