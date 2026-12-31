@@ -26,6 +26,15 @@ async function kijk(naam, opties, maten) {
   await p.addInitScript(() => {
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem('md_geluid', 'false');
+    // alles een beetje stuk, dan staat dat ook op de meter
+    localStorage.setItem(
+      'md_sandbox_conditie',
+      JSON.stringify(
+        Object.fromEntries(
+          ['auto', 'motorfiets', 'trekker', 'heli', 'f35', 'chinook'].map((k) => [k, { s: 0.2, d: [] }]),
+        ),
+      ),
+    );
     let rij = [],
       tijd = 0;
     window.requestAnimationFrame = (f) => rij.push(f);

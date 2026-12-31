@@ -228,19 +228,23 @@ export class Schadebeeld {
       o.k.val(o.hoek, o.t > 2.9 ? 0 : 19);
     }
     this.stukken.tik(dt);
-    if (v?.motor && !v.lucht && (v.schade || 0) > ROOK) {
+    if (v?.motor && (v.schade || 0) > ROOK) {
       this.tegoed += dt * (4 + 20 * (v.schade - ROOK));
       const s = Math.sin(v.kijk),
         c = Math.cos(v.kijk),
-        l = v.voet[1] * 0.75;
+        // bij een auto onder de motorkap vandaan, bij een vliegtuig achter de motor
+        l = v.voet[1] * (v.lucht ? -0.4 : 0.75),
+        y = v.lucht ? v.pos.y + 2 : (v.h || 0) + 0.95,
+        [vx, vz] = v.lucht ? [v.v.x * 0.5, v.v.z * 0.5] : [-s * v.v * 0.6, -c * v.v * 0.6],
+        groot = v.lucht ? 1.8 : 1;
       while (this.tegoed > 1) {
         this.tegoed--;
-        this.wolk.puf(v.x - s * l + (Math.random() - 0.5) * 0.6, (v.h || 0) + 0.95, v.z - c * l, {
-          vx: -s * v.v * 0.6,
+        this.wolk.puf(v.x - s * l + (Math.random() - 0.5) * 0.6, y, v.z - c * l, {
+          vx,
           vy: 1,
-          vz: -c * v.v * 0.6,
-          van: 0.16,
-          tot: 1.2,
+          vz,
+          van: 0.16 * groot,
+          tot: 1.2 * groot,
           duur: 1.5,
           dek: 0.4,
           stof: 0.35,

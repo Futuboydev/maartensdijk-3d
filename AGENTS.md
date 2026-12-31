@@ -120,7 +120,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wegmodellen.js`               | De motorfiets en de vrachtwagen: model laden, rijgedrag en camera; ze rijden als de auto                           |
 | `tempo.js`                     | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
 | `rijhulp.js`                   | Hulp bij het rijden: rustiger sturen, op de weg blijven en remmen voor wat er staat; weet niets van beeld          |
-| `schade.js`                    | Schade na een botsing: palen, borden en hekken om, deuken en repareren; weet niets van beeld                       |
+| `schade.js`                    | Schade na een botsing: palen, borden en hekken om, en deuken; weet niets van beeld                                 |
+| `conditie.js`                  | Hoe heel je eigen voertuigen zijn, bewaard per voertuig, en wat repareren kost; weet niets van beeld               |
+| `garage.js`                    | Waar een voertuig gemaakt kan worden, welk voertuig waar, en wat daar vast staat; weet niets van beeld             |
+| `garagebeeld.js`               | De garage, het onderhoudsveld voor vliegtuigen en de borden met een steeksleutel                                   |
+| `garagebezoek.js`              | De knop, de offerte en het betalen bij een garage                                                                  |
 | `schadebeeld.js`               | Vallende palen, planken, deuken en rook in beeld                                                                   |
 | `temposcherm.js`               | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
 | `stappen.js`                   | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                                 |
@@ -541,6 +545,9 @@ Een huis aanpassen gaat zo:
   rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/schade.mjs` rijdt met en zonder rijhulp, en botst tegen een bord, een lantaarn, een auto en een schutting. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/schade_*.jpg`.
+- `node test/reparatie.mjs` kijkt of schade bewaard blijft, wat repareren kost en of je met te weinig geld niets krijgt, en rijdt
+  dan de garage in. `BEELD=0` rekent alleen, `MOB=1` als telefoon, `STAAND=1` erbij rechtop. Met `beeld` komen er beelden in
+  `werk/reparatie_*.jpg`.
 - `node test/wegmodellen.mjs` rijdt met de motorfiets en de vrachtwagen en kijkt of model, wielen en rijder kloppen. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/weg_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
