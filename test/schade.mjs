@@ -13,7 +13,7 @@ import { Lijn, laadWegen } from '../src/weg.js';
 import { Tempo } from '../src/tempo.js';
 import { inloop } from '../src/rit.js';
 import { Rijhulp } from '../src/rijhulp.js';
-import { Schade, kosten, prijs, trek } from '../src/schade.js';
+import { Schade, kosten, trek } from '../src/schade.js';
 
 const DT = 1 / 60,
   { BEELD, MOB } = process.env,
@@ -209,7 +209,6 @@ function rij({ a, T, H }, tellen, pedalen, stop = () => false) {
   assert.deepEqual([a.schade, a.deuken.length], [0, 0]);
   assert.equal(kosten(0.1, 'auto'), 0);
   assert.ok(kosten(0.8, 'trekker') < kosten(0.8, 'auto'));
-  assert.deepEqual([prijs(0), prijs(0.02), prijs(1)], [0, 5, 60]);
   assert.equal(trek(0.4), 1);
   assert.ok(trek(1) > 0.5, 'met alle schade moet hij nog rijden');
   // in een race blijft alles heel
@@ -381,10 +380,10 @@ await p.evaluate(() => {
 });
 await door(1.5);
 await foto('hek_om', 2, 4.5, 1.8, 0, -0.08);
-// veel schade: rook, een melding, en na opnieuw instappen is alles heel
+// veel schade: rook, een melding, en na opnieuw instappen is het er nog
 await p.evaluate(() => (__md.R.v.schade = 0.92));
 await beeld(4);
-assert.match(await p.evaluate(() => document.querySelector('#melding').textContent), /Schade: 92%/);
+assert.match(await p.evaluate(() => document.querySelector('#melding').textContent), /nog 8% heel/);
 await door(1);
 await foto('rook', 5, 3, 1.5, 2.6, -0.08);
 await p.evaluate(() => document.querySelector('#d_uit, #k_uit').click());
@@ -396,8 +395,8 @@ await p.evaluate(() => {
 await beeld(2);
 await p.evaluate(() => document.querySelector('#b_auto').click());
 await p.waitForFunction(() => __md.R.v?.soort === 'auto' && !__md.R.uit, null, { timeout: 60000, polling: 100 });
-assert.deepEqual(await p.evaluate(() => [__md.R.v.schade, __md.R.v.deuken.length]), [0, 0], 'niet gerepareerd');
-assert.match(await p.evaluate(() => document.querySelector('#melding').textContent), /Gerepareerd/);
+r = await p.evaluate(() => [__md.R.v.schade, __md.R.v.deuken.length]);
+assert.ok(r[0] > 0.9 && r[1] > 0, 'uitstappen maakte hem heel: ' + r);
 // ver weg komt alles terug
 await p.evaluate(() => __md.SD.tik(200, null, 5000, 5000));
 assert.deepEqual(

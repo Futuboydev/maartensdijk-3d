@@ -1,5 +1,6 @@
 // De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan.
 // Een beeldpunt van de kaart is een meter; 0,0 is de linkerbovenhoek van het dorp.
+import { GARAGES, uit as uitGarage } from './garage.js';
 import { PLAATSEN as OOST } from './biltgrond.js';
 import { KaartLand } from './kaartland.js';
 import { PLAATSEN as WEST } from './kerngrond.js';
@@ -194,6 +195,11 @@ export class GroteKaart {
     ])
       this.speld({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: t(naam), ingang: true, recht });
     for (const p of ingangen()) this.speld(p);
+    for (const g of GARAGES) {
+      // je komt voor de open kant te staan, met je neus naar binnen
+      const [x, z] = uitGarage(g, g.id === 'veld' ? 14 : 9, 0);
+      this.speld({ x, y: -z, k: -(g.kijk + Math.PI) / graad, naam: t(g.naam), ingang: true, recht: true });
+    }
     this.speld(FABRIEK);
     this.keuze = null;
     this.nieuw = this.laadNieuw();

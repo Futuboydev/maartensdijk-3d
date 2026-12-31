@@ -2,11 +2,14 @@
 // weer uitstapt zonder ergens heen te springen, of je maar een keer betaald krijgt, en of afbreken niets oplevert.
 //   node test/taxi.mjs          MOB=1 node test/taxi.mjs
 import assert from 'node:assert/strict';
+import { welk } from '../src/conditie.js';
 import { houding } from '../src/passagier.js';
 import { BIJ, HARD, KORT, lengte, loon, Netjes } from '../src/taxi.js';
 import { browser, luister, server } from './gereedschap.mjs';
 
 // ---- het rekenwerk ----
+// een deuk van een taxirit zit in je eigen auto, dus die moet je ook laten maken
+assert.equal(welk({ soort: 'auto', variant: 'taxi' }), 'auto');
 assert.deepEqual(loon(1000, 0), { rit: 23, fooi: 0 });
 assert.ok(loon(2000, 1).rit > loon(1000, 1).rit, 'verder rijden levert meer op');
 assert.ok(loon(1000, 1).fooi > loon(1000, 0.5).fooi, 'netjes rijden ook');
