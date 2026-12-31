@@ -134,9 +134,10 @@ een geclaimde taak eruit:
   `dev/bouw.mjs`, `dev/index.html`, `dev/werkplaats.js`, `package.json`, `public/index.html`. Getest met `test/werkplaats.mjs`
   aan de wortel van een site en in een submap, op de computer en een nagebootste telefoon. De werkplaats zelf is alleen in het
   Nederlands.
-- `Nieuw` **Werkplaats onder de driehoekengrens op Normaal.** Issue
-  #406, door Leendert gevraagd op 30-12-2026. Op een vaste plek meten, vergelijken met het spel zelf en oplossen waar het te
-  veel is, vooral bij vrij vliegen. Haperingen op trage apparaten vallen onder de taak Minder haperen tijdens het spelen.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Werkplaats onder de driehoekengrens op Normaal.** Issue #406, door Leendert gevraagd
+  op 30-12-2026. De zuinigere stand bij drukte had dit al opgelost; elke keuze in de werkplaats is nu nagemeten op een vaste plek
+  en blijft onder de grens. De tweede knop voor de hakselaar deed niets en liet de werkplaats hangen, die is weg. Bestand:
+  `dev/werkplaats.js`.
 - `Aan het werk` (Claude voor Wim, branch `claude/knoppenvrij`, sinds 31-12-2026) **Hulp, teller en knoppen vrij van elkaar bij elk voertuig.**
   Issue #379, door Leendert gevraagd op 30-12-2026. De fout uit het issue is al weg sinds de teller op de telefoon onder de
   snelheid staat. Wat er bij andere voertuigen nog over elkaar valt gaat nu mee, met een test voor elk voertuig en elke machine.
@@ -702,10 +703,10 @@ opzoeken, dan bouwen.
 
 ## Verbeteren
 
-- `Aan het werk` (Claude voor Wim, branch `claude/carport`, sinds 31-12-2026) **Het muurtje langs de carport houdt je niet meer tegen.** `node test/voortuin.mjs` meldt sinds 30 december een gat bij het
-  stenen huis tegenover het Maertensplein. `bouw/voortuin.py` tekent het muurtje nog wel. Kijk of `public/data` met de laatste
-  bronnen is gebouwd. Het stenen huis zit
-  wel in de bouwcode maar niet in `public/data`, dus het dorp wordt opnieuw gebouwd. Bestanden: `public/data`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Het muurtje langs de carport houdt je weer tegen.** Het stenen huis tegenover het
+  Maertensplein zat wel in de bouwcode, maar was bij een samenvoeging op 30 december niet in `public/data` terechtgekomen. Het dorp
+  is opnieuw gebouwd: de carport, het muurtje met bloembakken, de garagedeur, de ramen en de tuin staan er nu. Test:
+  `node test/voortuin.mjs`.
 - `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
   Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
 - `Afgerond` **Overige pandverschillen nalopen.** Het actuele gebouwenregister (BAG) is naast het hele dorp gelegd en elk verschil is
