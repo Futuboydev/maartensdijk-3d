@@ -70,8 +70,8 @@ een geclaimde taak eruit:
   een eetzaak. Bij een lage pui hangt het zonnescherm hoger, zodat je eronderdoor loopt. De kleur van het scherm en de inrichting
   zijn verzonnen, en er staat geen naam op. Bestanden: `src/bakker.js`, `src/bakkervorm.js`, `bouw/tabel_dorpsweg.py`,
   `bouw/winkel.py`.
-- `Aan het werk` (Claude voor Wim, branch `claude/zelf-in-beeld`, sinds 31-12-2026) **Avatar en camera 1: jezelf zien lopen (hoge prioriteit).** Wens van Leendert (31-12-2026). Derde persoon te voet met C, een cameraknop op de telefoon, en je kleding en haar kiezen. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
-- `Nieuw` **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026). Aankopen met spelgeld en een garderobe. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Avatar en camera 1: jezelf zien lopen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497). Met C of de cameraknop, die op de telefoon nu altijd in beeld staat, kijk je van achteren mee als je loopt. Je draait mee met waar je heen gaat en je rent echt. De camera blijft uit gebouwen; is er geen plek, dan kijk je door je eigen ogen. In het menu onder Jezelf kies je kleren, haar en huid. Medespelers zien je keuze nog niet, dat hoort bij deel 2.
+- `Nieuw` **Avatar en camera 2: kleding, kapper en gadgets kopen (hoge prioriteit).** Wens van Leendert (31-12-2026). Aankopen met spelgeld en een garderobe, en medespelers zien wat je draagt. Zie [#497](https://github.com/leendertvang-dot/maartensdijk-3d/issues/497).
 - `Nieuw` **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Visuele opschoning zonder verlies van gameplay of beeldkwaliteit. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering

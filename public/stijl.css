@@ -1022,7 +1022,7 @@ a.kaal {
   }
 }
 /* wedstrijd: stand en tijd bovenaan, de rest van de knoppen gaat weg */
-.wedstrijd :is(#straat, #boven, #k_alles, #k_uit, #missie, #mini, #gids, #meter) {
+.wedstrijd :is(#straat, #boven, #k_alles, #k_uit, #spel > #k_camera, #missie, #mini, #gids, #meter) {
   display: none !important;
 }
 @media (pointer: coarse) {
@@ -1156,7 +1156,7 @@ a.kaal {
   display: none;
 }
 /* ringenspel en race: de stand bovenaan, en de vensters om te kiezen en voor de uitslag */
-:is(.ringspel, .racet) :is(#straat, #boven, #k_alles, #k_uit, #missie, #gids, #d_kar, #d_vorm) {
+:is(.ringspel, .racet) :is(#straat, #boven, #k_alles, #k_uit, #spel > #k_camera, #missie, #gids, #d_kar, #d_vorm) {
   display: none !important;
 }
 :is(#ringstand, #racestand, #treinstand, #reisstand) {
@@ -2401,6 +2401,7 @@ body:has(
     #boven,
     #k_alles,
     #k_uit,
+    #k_camera,
     #missie,
     #mini,
     #meter,
@@ -2425,6 +2426,7 @@ body:has(
     #boven,
     #k_alles,
     #k_uit,
+    #k_camera,
     #missie,
     #mini,
     #meter,
@@ -3015,6 +3017,32 @@ fieldset input:focus-visible + span {
   outline: 3px solid var(--rood);
   outline-offset: 2px;
 }
+#kleed > div {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#kleed > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#kleed b {
+  flex: 0 0 84px;
+  font-weight: 550;
+}
+#kleed .staal {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--lijn);
+}
+#kleed input:checked + .staal {
+  border-color: var(--wit);
+  box-shadow: 0 0 0 3px var(--bord);
+}
 #meting {
   flex-basis: 100%;
   font-size: 14.5px;
@@ -3143,7 +3171,7 @@ summary {
 }
 /* telefoon, tablet en smalle vensters: een knop, en daarachter klapt alles uit */
 @media (max-width: 999px), (pointer: coarse) {
-  :is(#k_alles, #k_uit) {
+  :is(#k_alles, #k_uit, #spel > #k_camera) {
     position: fixed;
     top: var(--top);
     right: max(14px, env(safe-area-inset-right));
@@ -3166,7 +3194,15 @@ summary {
   #k_uit[hidden] {
     display: none;
   }
-  :is(#k_alles, #k_uit) svg {
+  #spel > #k_camera {
+    top: calc(var(--top) + 116px);
+    background: var(--plaat);
+    color: var(--bord);
+  }
+  #k_uit[hidden] + #k_camera {
+    top: calc(var(--top) + 58px);
+  }
+  :is(#k_alles, #k_uit, #spel > #k_camera) svg {
     width: 24px;
     height: 24px;
     fill: none;
@@ -3175,7 +3211,7 @@ summary {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  :is(#k_alles, #k_uit) b {
+  :is(#k_alles, #k_uit, #spel > #k_camera) b {
     font-size: 12.5px;
     font-weight: 650;
     line-height: 1.1;
