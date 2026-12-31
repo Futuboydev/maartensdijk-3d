@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van Leendert (31-12-2026). Waterzak onder de Chinook vullen in grote plassen en geschikte sloten binnen gemeente De Bilt, boven bosbranden lossen en herhalen tot de brand uit is. Zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495).
+- `Aan het werk` (Claude voor Wim, branch `claude/bosbrand`, sinds 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van Leendert (31-12-2026). Waterzak onder de Chinook vullen in grote plassen en geschikte sloten binnen gemeente De Bilt, boven bosbranden lossen en herhalen tot de brand uit is. Zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495).
 
 - `Aan het werk` (Codex, branch `codex/pijplijn-30-december`, sinds 30-12-2026) **Open werk van 30 december samen testen en publiceren.** Op verzoek van Leendert de open pull requests, conflicten en bijbehorende issues als geheel afwerken, met behoud van ieders bijdrage.
 
