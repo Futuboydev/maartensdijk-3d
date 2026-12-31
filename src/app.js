@@ -69,6 +69,7 @@ import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { PLEK as MASTPLEK } from './zendmast.js';
 import { Bakkerbezoek } from './bakkerbezoek.js';
+import { Supermarktbezoek } from './supermarktbezoek.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
@@ -1267,6 +1268,9 @@ function huizenAan() {
   erbij(Bakkerbezoek, $('#k_bakker'), {
     loon: (stuks, vlug, ster) => (sandbox ? 0 : PR?.brood(stuks, vlug, ster)),
   });
+  erbij(Supermarktbezoek, $('#k_super'), {
+    loon: (stuks, vlug) => (sandbox ? 0 : PR?.boodschappen(stuks, vlug)),
+  });
   erbij(Dorpswegerf, $('#k_erf'), { werk: () => LK?.menu() });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
@@ -1292,6 +1296,7 @@ function uitVoertuig() {
 const PROEFRIT = 300; // zo ver mag je met de wagen die je zelf bouwde
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
+  supermarkt = () => HZ.find((h) => h instanceof Supermarktbezoek),
   machinist = () => HZ.find((h) => h instanceof Machinistbezoek),
   reiziger = () => HZ.find((h) => h instanceof Reisbezoek);
 function huisUit() {
@@ -3245,6 +3250,7 @@ async function robotsAan() {
       KD: () => KD,
       wagenbouw,
       bakker,
+      supermarkt,
     });
     MI = new Missies({
       kas: PR,
@@ -3256,6 +3262,7 @@ async function robotsAan() {
         if (staat !== 'lopen' || W || KB.binnen) return null;
         const h = huis();
         if (h instanceof Wagenbouwbezoek) return id === 'wagen' ? h.stap() : null;
+        if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
         return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
@@ -3542,6 +3549,9 @@ async function robotsAan() {
       },
       get BA() {
         return bakker();
+      },
+      get SU() {
+        return supermarkt();
       },
       get RV() {
         return RV;

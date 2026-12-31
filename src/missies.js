@@ -2,7 +2,20 @@
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
 import { loon as vluchtloon, TOCHTEN } from './rondvlucht.js';
 import { KORT, loon } from './taxi.js';
-import { BAAL, BAKKER, BOSBRAND, BRAND, EERSTE, MISSIES, PAKJE, RACE, STER, VOERTUIGEN, WAGEN } from './progressie.js';
+import {
+  BAAL,
+  BAKKER,
+  BOODSCHAP,
+  BOSBRAND,
+  BRAND,
+  EERSTE,
+  MISSIES,
+  PAKJE,
+  RACE,
+  STER,
+  VOERTUIGEN,
+  WAGEN,
+} from './progressie.js';
 import { bedrag } from './saldobalk.js';
 import { LOON } from './slagerij.js';
 import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
@@ -33,6 +46,8 @@ const teken = {
     '<path d="M12 2.500c.6 3.600 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.300 1-3.700 2.300-5 .2 1.700 1 2.500 1.900 2.700C10 8.500 10.500 5 12 2.500zM12 19.500a2.300 2.300 0 0 0 2.300-2.300c0-1.500-1.300-2.200-2.300-3.700-1 1.500-2.300 2.200-2.300 3.700a2.300 2.300 0 0 0 2.300 2.300z"/>',
   bosbrand:
     '<path d="M2 4.500h20M12 4.500v3M7 7.500h10l1.500 3H5.500zM12 10.500v3M8.500 13.500h7l-1 4h-5zM10 20v1.500M14 20v1.500M12 19.500v2.500"/>',
+  boodschappen:
+    '<path d="M2 4h3l2.500 11h10.500L20.500 7H6M8 11h11.500"/><circle cx="9" cy="19" r="1.700"/><circle cx="17" cy="19" r="1.700"/>',
   bakker: '<path d="M4 11c-2-1-2-5 2-5h12c4 0 4 4 2 5v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 6l2 4M13 6l2 4"/>',
   wagen:
     '<path d="M14.500 6.500a4 4 0 0 1 5-5L17 4l.5 2.500L20 7l2.500-2.500a4 4 0 0 1-5 5L9 18a2.100 2.100 0 0 1-3-3zM2 21h20"/>',
@@ -98,6 +113,16 @@ const LIJST = [
     uitleg: () =>
       t(
         'Was in de wagenbouw in Groenekan een wagen, zet er met de kraan een andere bak op en spuit hem in de goede kleur.',
+      ),
+  },
+  {
+    id: 'boodschappen',
+    groep: 0,
+    naam: () => t('Doe boodschappen'),
+    loon: () => t('{0} per keer', bedrag(6 * BOODSCHAP.stuk)),
+    uitleg: () =>
+      t(
+        'Zoek met een wagentje zes dingen van je lijstje in de supermarkt aan het Maertensplein, en betaal bij de kassa.',
       ),
   },
   {

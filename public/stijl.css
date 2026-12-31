@@ -1752,6 +1752,7 @@ body:has(
 #k_wagen,
 #k_garage,
 #k_bakker,
+#k_super,
 #k_erf,
 #k_grap,
 #k_trein,
@@ -1784,6 +1785,7 @@ body:has(
 #k_wagen kbd,
 #k_garage kbd,
 #k_bakker kbd,
+#k_super kbd,
 #k_erf kbd,
 #k_grap kbd,
 #k_trein kbd,
@@ -1921,6 +1923,7 @@ body:has(
       #k_wagen,
       #k_garage,
       #k_bakker,
+      #k_super,
       #k_erf,
       #k_grap,
       #k_trein,
@@ -1957,6 +1960,7 @@ body:has(
 #k_wagen,
 #k_garage,
 #k_bakker,
+#k_super,
 #k_erf,
 #k_grap {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px + var(--balk) * 0.3);
@@ -2099,6 +2103,7 @@ body:has(
     #k_wagen,
     #k_garage,
     #k_bakker,
+    #k_super,
     #k_erf
   ) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
@@ -2127,7 +2132,8 @@ body:has(
   }
   /* lange teksten: niet over het kaartje heen */
   #k_wagen,
-  #k_bakker {
+  #k_bakker,
+  #k_super {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
 }
@@ -2149,6 +2155,7 @@ body:has(
   #k_wagen,
   #k_garage,
   #k_bakker,
+  #k_super,
   #k_erf,
   #k_grap,
   #k_trein,
