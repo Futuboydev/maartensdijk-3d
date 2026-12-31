@@ -30,7 +30,7 @@ een geclaimde taak eruit:
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
 - `Aan het werk` (Claude voor Wim, branch `claude/vloeiend-vliegen`, sinds 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen grijze vlakken of zichtbare aangroei; behoud zeer hoge kwaliteit. Zie [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504).
-- `Nieuw` **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Aan het werk` (Claude voor Wim, branch `claude/bezit`, sinds 31-12-2026) **Strikte voertuigprogressie (hoge prioriteit).** Wens van Leendert (31-12-2026). Geen races, landbouw of vluchten zonder bezit; sluit alle omwegen. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502). Een voertuig dat je alleen voor een race, het ringenspel of een
   rondvlucht kreeg, verdwijnt na afloop, en je staat te voet waar je begon. Dat geldt ook als je halverwege stopt. De geleende
