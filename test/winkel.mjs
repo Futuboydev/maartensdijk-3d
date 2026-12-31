@@ -4,7 +4,7 @@ import { browser, server } from './gereedschap.mjs';
 import { startscherm } from './startscherm.mjs';
 
 const s = await server(),
-  b = await browser();
+  b = await browser({ leeg: true });
 try {
   for (const mobiel of [false, true]) {
     const p = await b.newPage(
@@ -115,6 +115,14 @@ try {
       // De afleverbeweging zelf wordt in balen.mjs getest. Volg hier de teller via het erf tot aan de kassa.
       await klik('#shop .dicht');
       if (mobiel) await p.setViewportSize({ width: 667, height: 375 });
+      // zonder eigen trekker opent de shop
+      await klik('#k_trekker');
+      assert.ok(await p.isVisible('#shop'));
+      await p.evaluate(() => {
+        document.querySelector('#shop').close();
+        __md.PR.verdien(350);
+        __md.PR.koop('trekker');
+      });
       await klik('#k_trekker');
       await p.waitForFunction(() => __md.R.v?.soort === 'trekker' && __md.BK.klaar, null, {
         polling: 100,
@@ -166,7 +174,7 @@ try {
       await klik('[data-voertuig="auto"]');
       await klik('#shopja');
       assert.equal((await lees()).geld, 290);
-      assert.deepEqual((await lees()).voertuigen, ['fiets', 'auto']);
+      assert.deepEqual((await lees()).voertuigen, ['fiets', 'trekker', 'auto']);
     }
     // Ook na een rit met de trein klopt het saldo op de menuknop al vóór je de winkel opent.
     await klik('#shop .dicht');

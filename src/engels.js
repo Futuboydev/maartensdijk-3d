@@ -50,7 +50,7 @@ export const EN = {
   'Open Munda en koop een pand.': 'Open Munda and buy a property.',
   'Breng de lading naar {0}.': 'Take the cargo to {0}.',
   'Rijd naar 1906 en laad de vrachtwagen.': 'Drive to 1906 and load the truck.',
-  'Leen de vrachtwagen bij 1906.': 'Borrow the truck at 1906.',
+  'Stap bij 1906 in je vrachtwagen.': 'Get into your truck at 1906.',
   'Haal de machine op het erf.': 'Pick up the machine at the farmyard.',
   'Breng de balen naar de groene schuur en los ze daar.': 'Take the bales to the green barn and unload them there.',
   'Rijd naast een baal en tik op de kraan.': 'Drive up next to a bale and tap the crane.',
@@ -63,8 +63,8 @@ export const EN = {
   'Een wandeling door het dorp. Goed om mee te beginnen.': 'A walk through the village. A good way to start.',
   'Worst maken bij 1906': 'Make sausage at 1906',
   'Een vracht bezorgen': 'Deliver a load',
-  'Leen de vrachtwagen bij 1906 en breng de lading naar het dorp.':
-    'Borrow the truck at 1906 and take the cargo to the village.',
+  'Rijd met je eigen vrachtwagen van 1906 naar het dorp en los de lading.':
+    'Drive your own truck from 1906 to the village and unload.',
   'Laad balen in het hooiland en los ze in de groene schuur. Daarna krijg je {0} per baal.':
     'Load bales in the hayfield and unload them in the green barn. After that you earn {0} per bale.',
   'Rijd met de maaier door het hoge gras van het weiland.': 'Drive the mower through the tall grass in the meadow.',
@@ -79,8 +79,7 @@ export const EN = {
     'Against the robots or the computer. Your first win on each track gives {0} extra.',
   'Vlieg door de ringen': 'Fly through the rings',
   '{0} per ster': '{0} per star',
-  'Met de F-35, die je hiervoor leent. Elk nieuw level geeft {0} extra.':
-    'With the F-35, on loan for this. Every new level gives {0} extra.',
+  'Met je eigen F-35. Elk nieuw level geeft {0} extra.': 'With your own F-35. Each new level pays {0} extra.',
   'Rijd de trein op tijd': 'Drive the train on time',
   'Vertrek op tijd en stop precies bij het bord op het perron.':
     'Leave on time and stop exactly at the sign on the platform.',
@@ -149,7 +148,7 @@ export const EN = {
   'Stop met de vrachtwagen of stap uit om te werken.': 'Stop the truck or get out to work.',
   'Kies een rit. Volg de pijl en stop bij de bestemming. Gebruik tijdens de rit geen kaartsprong.':
     'Choose a delivery. Follow the arrow and stop at your destination. Avoid map jumps during the trip.',
-  'Vrachtwagen lenen': 'Borrow a truck',
+  'In je vrachtwagen': 'Get into your truck',
   'Vrachtrit afgebroken': 'Delivery cancelled',
   Lossen: 'Unload',
   'Rem af om te lossen': 'Brake to unload',
@@ -466,13 +465,17 @@ export const EN = {
   'Nog €{0} nodig voor {1}.': 'You need €{0} more for {1}.',
   'voertuigshop en missies': 'vehicle shop and missions',
   'Shift G': 'Shift G',
-  'Je kunt altijd een trekker lenen. Met je eigen trekker verdien je meer per baal.':
-    'You can always borrow a tractor. Earn more per bale with your own tractor.',
-  'Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Voor die spellen leen je het voertuig. Je voortgang blijft in deze browser bewaard.':
-    'Earn money by racing, flying through rings or driving the train. You can borrow the vehicle for these games. Progress is saved in this browser.',
-  '€{0}, nu te leen': '€{0}, free to borrow now',
-  'Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.':
-    'Every bale you bring home is worth €{0}, or €{1} with your own tractor.',
+  'Te voet verdien je genoeg voor je eerste fiets of trekker. Kijk bij Missies onder Begin hier.':
+    'You can earn enough on foot for your first bicycle or tractor. See Missions, under Start here.',
+  'Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Racen en vliegen doe je met je eigen voertuig. Je voortgang blijft in deze browser bewaard.':
+    'You also earn money by racing, flying through rings and driving the train. Racing and flying take your own vehicle. Progress is saved in this browser.',
+  'Vrachtwagen kopen': 'Buy a truck',
+  'Dit voertuig moet je eerst kopen.': 'You need to buy this vehicle first.',
+  'Je racet met je eigen voertuig. Dit heb je nog niet: {0}.':
+    'You race with your own vehicle. You do not have this one yet: {0}.',
+  'Eerst nodig: {0}, {1}': 'You need this first: {0}, {1}',
+  'Naar de shop': 'To the shop',
+  'Elke baal die je thuisbrengt is €{0} waard.': 'Every bale you bring home is worth €{0}.',
   'Je verdient €{0}. Saldo: €{1}': 'You earn €{0}. Balance: €{1}',
   'Je verdient €{0}.': 'You earn €{0}.',
   'Missie voltooid: balen afgeleverd. Je krijgt €{0}.': 'Mission complete: bales delivered. You receive €{0}.',
@@ -522,8 +525,8 @@ export const EN = {
   'Je was op tijd.': 'You were on time.',
   'Je was {0} seconden te laat.': 'You were {0} seconds late.',
   // startscherm
-  'Begin te voet. Loop 100 meter voor je eerste €40 of leen een trekker voor een klus. Koop je voertuigen via Meer.':
-    'Start on foot. Walk 100 metres for your first €40 or borrow a tractor for a job. Buy vehicles under More.',
+  'Begin te voet. Loop 100 meter voor je eerste €40, en verdien meer bij 1906 of de bakker. Koop je voertuigen via Meer.':
+    'Start on foot. Walk 100 metres for your first €40, and earn more at 1906 or the bakery. Buy vehicles under More.',
   'Het dorp laden': 'Loading the village',
   'Het dorp laden, {0}%': 'Loading the village, {0}%',
   Laden: 'Loading',
@@ -1586,7 +1589,6 @@ export const EN = {
     'You are flying yourself now. Choose Next to resume the tour.',
   'Dat was de rondvlucht. Je vliegt nu zelf.': 'That was the tour. You are flying yourself now.',
   'Dat was de rondleiding.': 'That was the tour.',
-  'Je staat weer waar je begon.': 'You are back where you started.',
   'De brandweerwagen gaat terug naar de kazerne.': 'The fire engine goes back to the station.',
   'Dat was de proefrit. De wagen gaat naar de klant.': 'That was the test drive. The truck goes to the customer.',
   'Een dijk door het veen': 'A dyke through the peat',
@@ -1693,8 +1695,8 @@ export const EN = {
   'Trek de jas aan': 'Put on the coat',
   'Maak zelf worst en paté in de slagerij, of haal een vracht op bij het laadperron.':
     'Make sausage and pâté yourself in the butchery, or pick up a load at the loading dock.',
-  'Maak binnen zelf ossenworst of paté, of leen de vrachtwagen en bezorg een vracht.':
-    'Make beef sausage or pâté yourself inside, or borrow the lorry and deliver a load.',
+  'Maak binnen zelf ossenworst of paté, of bezorg een vracht met je eigen vrachtwagen.':
+    'Make sausage or pâté inside, or deliver a load with your own truck.',
   'Naar binnen': 'Go inside',
   '1906 · Werken of rijden': '1906 · Work or drive',
   'Ga naar binnen op de Industrieweg 40 en maak zelf ossenworst of paté, van koelcel tot pallet.':

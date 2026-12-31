@@ -4,6 +4,7 @@ import esbuild from 'esbuild';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
+import { VOERTUIGEN } from '../src/progressie.js';
 
 export const WORTEL = path.resolve(import.meta.dirname, '..');
 export const WERK = path.join(WORTEL, 'werk');
@@ -56,8 +57,11 @@ export async function server(map = path.join(WORTEL, 'public')) {
   return { url: `http://localhost:${s.address().port}/`, stop: () => s.close() };
 }
 
-/** Browser zonder venster. Rekent standaard op de processor; zet GPU=1 om de videokaart te gebruiken. */
-export async function browser() {
+/**
+ * Browser zonder venster. Rekent standaard op de processor; zet GPU=1 om de videokaart te gebruiken.
+ * De speler heeft alle voertuigen al, zonder geld. Met leeg begint hij met niets, zoals iemand die voor het eerst speelt.
+ */
+export async function browser({ leeg = false } = {}) {
   const vlaggen = process.env.GPU
     ? ['--ignore-gpu-blocklist', '--enable-gpu']
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
@@ -69,6 +73,7 @@ export async function browser() {
     const c = await nieuw(opties);
     await c.addInitScript(muisslot);
     await c.addInitScript((n) => (window.__robots = n), robots);
+    if (!leeg) await c.addInitScript(allesVanJou, Object.keys(VOERTUIGEN));
     // zonder videokaart staat de pagina bij de start zo'n twintig seconden stil, op een drukke computer langer dan de gewone dertig
     c.setDefaultTimeout(120000);
     const pagina = c.newPage.bind(c);
@@ -86,6 +91,14 @@ export async function browser() {
     return p;
   };
   return b;
+}
+
+/** draait in de pagina, voor het spel begint */
+function allesVanJou(voertuigen) {
+  try {
+    if (localStorage.getItem('md_progressie') === null)
+      localStorage.setItem('md_progressie', JSON.stringify({ geld: 0, voertuigen }));
+  } catch {} // een lege pagina heeft geen opslag
 }
 
 /** Op de telefoon zitten de knoppen achter Menu: wie er een aantikt of aanklikt, klapt dat eerst open, zoals een bezoeker. */

@@ -321,7 +321,7 @@ export class Balenklus {
     for (const [i, n] of this.BP.verdiend.splice(0)) {
       const { id, naam } = PLEKKEN[i],
         eerste = kas && !kas.voltooid('boer_' + id),
-        geld = kas?.beloon(n * loon(i, kas.eigen('trekker')), 'boer_' + id),
+        geld = kas?.beloon(n * loon(i), 'boer_' + id),
         wat = n === 1 ? t('1 baal afgeleverd bij {0}.', t(naam)) : t('{0} balen afgeleverd bij {1}.', n, t(naam));
       this.melding(
         !geld
