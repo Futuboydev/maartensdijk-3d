@@ -66,6 +66,7 @@ import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
+import { PLEK as MASTPLEK } from './zendmast.js';
 import { Bakkerbezoek } from './bakkerbezoek.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { Wagenbouwbezoek } from './wagenbouwbezoek.js';
@@ -1174,10 +1175,11 @@ let ZICHTPLEK = null;
 function uitzicht() {
   ZICHTPLEK ||= [
     ...P.plekken.filter((p) => p.naam !== 'Dorpskerk').map((p) => ({ naam: p.naam, x: p.x, z: -p.y })),
+    { naam: t('Zendmast Lopik'), x: MASTPLEK[0], z: MASTPLEK[1], mast: true },
     ...(M.bakens ? [{ naam: t('Domtoren'), x: M.bakens.domPlek[0], z: M.bakens.domPlek[1], ver: true }] : []),
   ];
-  // de Dom staat ver weg, en is alleen te zien als hij getekend wordt
-  return ZICHTPLEK.filter((p) => !p.ver || M.bakens.dom.visible);
+  // de Dom staat ver weg, en is alleen te zien als hij getekend wordt; de zendmast niet als het hard regent
+  return ZICHTPLEK.filter((p) => (p.mast ? M.zendmast?.g.visible : !p.ver || M.bakens.dom.visible));
 }
 function huizenAan() {
   const op = (knop) => ({

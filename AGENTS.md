@@ -75,6 +75,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `weidevee.js`                  | Koeien en schapen in de weilanden buiten het dorp: waar de kuddes staan, het kuieren en het beeld                  |
 | `kaart.js`                     | De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan                                                   |
 | `kaartland.js`                 | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
+| `zendmast.js`                  | De zendmast van Lopik aan de horizon, in de winter met de lampen van de kerstboom; verkleind dichterbij gezet      |
 | `bakens.js`, `vorm.js`         | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
 | `torenklok.js`                 | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
 | `torenklim.js`                 | De toren van de Dorpskerk op: trap, uurwerk, klok, omloop en wat je ziet liggen; geen beeld                        |
@@ -603,6 +604,7 @@ Een huis aanpassen gaat zo:
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
 - `node test/rondvlucht.mjs` (ook met `MOB=1`) vliegt een hele betaalde rondvlucht: landen op het veld, instappen door twee deuren, langs elke plek met verhaal, uitstappen en betalen. Kijkt ook of er op elk veld plek is, of te hoog vliegen niet telt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
+- `node test/zendmast.mjs` (ook met `MOB=1`) kijkt of de zendmast van Lopik op de goede plek staat, even groot is als in het echt en te zien is vanaf open land, de kerktoren en uit de lucht, en of hij alleen in de winter een kerstboom is.
 - `node test/taxi.mjs` (ook met `MOB=1`) doet een hele taxirit: de klant op de stoep, instappen, meerijden, uitstappen en betalen. Kijkt of niemand ergens heen springt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
   vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.
