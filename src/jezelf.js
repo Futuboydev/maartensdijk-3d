@@ -121,7 +121,7 @@ export class Jezelf {
     const { p, uit } = this,
       { cam } = this.M,
       half = Math.tan((cam.fov * Math.PI) / 360),
-      ver = Math.max(2.5, 1.02 / (half * (1 - hoog))),
+      ver = Math.max(2.5, 1.25 / (half * (1 - hoog))),
       midden = p.y + 0.93;
     if (Math.hypot(S.x - p.x, S.z - p.z) > 3 || !this.pas) {
       Object.assign(p, { kijk: Math.atan2(-a, -b), y: S.h, v: 0 });
