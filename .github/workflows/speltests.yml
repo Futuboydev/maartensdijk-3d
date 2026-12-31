@@ -47,7 +47,7 @@ jobs:
             tests: node test/race2.mjs && node test/grapjes.mjs && node test/brandweer.mjs && node test/blussen.mjs && MOB=1 node test/blussen.mjs && node test/bosbrand.mjs && MOB=1 node test/bosbrand.mjs && node test/bezit.mjs && node test/taxi.mjs && MOB=1 node test/taxi.mjs && node test/rondvlucht.mjs && MOB=1 node test/rondvlucht.mjs && node test/bezorger.mjs && MOB=1 node test/bezorger.mjs && node test/wagenbouw.mjs && MOB=1 node test/wagenbouw.mjs && node test/bakker.mjs && MOB=1 node test/bakker.mjs && node test/raadhuis.mjs && node test/koeienstal.mjs && node test/kantine.mjs && MOB=2 node test/kantine.mjs && node test/maartenskerk.mjs
           - naam: Kinderstand van de race en treinen
             bestand: kinderstand
-            tests: node test/kinderstand.mjs && MOB=1 node test/kinderstand.mjs && node test/zuidrand.mjs && node test/overweg.mjs && node test/halte.mjs && node test/reparatie.mjs && MOB=1 node test/reparatie.mjs && node test/reiziger.mjs && MOB=1 node test/reiziger.mjs && LIJN=1 node test/reiziger.mjs && node test/spoorlijn.mjs && node test/erven.mjs && node test/machinist.mjs
+            tests: node test/kinderstand.mjs && MOB=1 node test/kinderstand.mjs && node test/zuidrand.mjs && node test/overweg.mjs && node test/halte.mjs && node test/reparatie.mjs && MOB=1 node test/reparatie.mjs && node test/crash.mjs && MOB=1 node test/crash.mjs && node test/reiziger.mjs && MOB=1 node test/reiziger.mjs && LIJN=1 node test/reiziger.mjs && node test/spoorlijn.mjs && node test/erven.mjs && node test/machinist.mjs
           - naam: Tegen elkaar racen
             bestand: samenrace
             tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs

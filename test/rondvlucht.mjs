@@ -86,7 +86,9 @@ const open = async () => {
   await p.evaluate(() => document.querySelector('#draai button')?.click());
   await p.waitForTimeout(1000);
   await p.evaluate(() => {
-    __md.M.teken = () => {};
+    // niet tekenen scheelt tijd; waar je kijkt is wel nodig voor het geluid
+    __md.M.kijk = 0;
+    __md.M.teken = (x, y, z, kijk) => (__md.M.kijk = kijk);
     __frame(2);
   });
 };
@@ -328,6 +330,17 @@ await p.evaluate(() => {
 });
 w = await stand();
 assert.deepEqual([w.geld, w.fase, w.deuren], [geld, 'wacht', [0, 0]]);
+
+// ---- total loss met mensen aan boord: de vlucht is voorbij en niemand blijft in het wrak zitten ----
+await land();
+await tot('vlucht');
+await p.evaluate(() => {
+  __md.R.v.total = true;
+  __frame(3);
+});
+w = await stand();
+assert.deepEqual([w.geld, w.fase, w.soort, w.deuren], [geld, 'geen', null, [0, 0]]);
+assert.equal(await p.evaluate(() => __md.RV.P.some((g) => g.ziet)), false);
 
 // ---- opnieuw laden: het geld blijft, de tocht begint opnieuw ----
 await p.evaluate(() => dispatchEvent(new Event('pagehide')));

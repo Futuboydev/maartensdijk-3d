@@ -2079,4 +2079,12 @@ export const EN = {
   Vliegtuigonderhoud: 'Aircraft maintenance',
   Brandweerwagen: 'Fire engine',
   Hakselaar: 'Forage harvester',
+  'Total loss': 'Total loss',
+  'Pas op: nog {0}% heel. Nog een klap en hij is total loss! Op de kaart: {1}.':
+    'Careful: only {0}% intact. One more hit and it is a total loss! On the map: {1}.',
+  'Met jou gaat het goed. Je voertuig is niet meer te maken: {0}.': 'You are fine. Your vehicle is beyond repair: {0}.',
+  'In Sandbox staat er meteen een nieuwe voor je klaar.': 'In Sandbox a new one is ready for you right away.',
+  'Een nieuwe kost {0}. Je hebt {1}.': 'A new one costs {0}. You have {1}.',
+  'Trekkers die je had vrijgespeeld, krijg je er dan weer bij.': 'You then get your unlocked tractors back as well.',
+  'Verder lopen': 'Continue on foot',
 };
