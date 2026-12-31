@@ -1,4 +1,5 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
+import { lees as leesBezorger, perPakje } from './bezorger.js';
 import { geldig, keuzes, VERBOUW } from './pand.js';
 
 export const VOERTUIGEN = {
@@ -23,6 +24,8 @@ export const VASTGOED = {
   landhuis: { naam: 'Rieten boerderij', buurt: 'Dorpsweg', prijs: 150000, huur: 1500 },
 };
 
+// wie alle pakjes bezorgt, kan meteen een trekker kopen
+export const PAKJE = perPakje(VOERTUIGEN.trekker.prijs);
 export const MISSIE = { balen: 8, geld: 250 },
   BAAL = 40, // voor elke baal daarna
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
@@ -77,6 +80,7 @@ export class Progressie {
       laatsteHuur: bewaardeHuurdag(oud?.laatsteHuur),
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
+      bezorger: leesBezorger(oud?.bezorger),
     };
     for (const id of this.staat.vastgoed) {
       const wat = geldig(id, oud?.verbouwd?.[id]);
@@ -272,6 +276,12 @@ export class Progressie {
   /** een klant geholpen in de bakkerij; ster 3 = alles was goudbruin */
   brood(stuks, vlug, ster) {
     return this.beloon(stuks * BAKKER.stuk + (vlug ? BAKKER.vlug : 0) + (ster > 2 ? BAKKER.goud : 0), 'bakker');
+  }
+  /** een pakje is afgegeven: het loon en welke pakjes al weg zijn gaan in een keer de opslag in */
+  pakje() {
+    if (this.sandbox) this.bewaarNu();
+    else this.verdien(PAKJE);
+    return this.sandbox ? 0 : PAKJE;
   }
   /** de koeien zijn gevoerd */
   voer(sterren) {

@@ -32,8 +32,10 @@ export class Kernen {
       }
       return;
     }
+    const { vooruit } = this.M,
+      straal = Math.min(ver, vooruit.lucht ? 2700 : 1500) + STUK / 2 + RUIM;
     for (const q of this.huizen)
-      if (!q.bezig && Math.hypot(q.x - oog.x, q.z - oog.z) < Math.min(ver, 1500) + STUK / 2 + RUIM) this.vul(q);
+      if (!q.bezig && vooruit.ver((x, z) => Math.hypot(q.x - x, q.z - z)) < straal) this.vul(q);
   }
   vul(q) {
     if (performance.now() < q.opnieuw) return Promise.resolve(false);

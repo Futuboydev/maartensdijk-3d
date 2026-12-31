@@ -23,15 +23,17 @@ export const FOTO = `
  * Een vak van kernland.js gebruikt dezelfde namen met zijn eigen plaatjes (LAP); uFN is de hoek en een gedeeld door de maat.
  */
 export const FOTON = `
-  uniform sampler2D tFotoN,tBilt;
+  uniform sampler2D tFotoN,tBilt,tBiltV;
   uniform vec4 uFN;
   uniform vec3 uBilt;
+  uniform vec4 uBiltV; // het grove plaatje van heel De Bilt, zie overzicht() in bilt.js
   uniform float uKern; // 1 als het land van kernland.js er ligt: dan hoeft wat eraan grenst niet te vervagen
   vec4 bilt(vec2 xz){
-    if(uBilt.z==0.)return vec4(0.);
-    vec2 uv=(xz-uBilt.xy)*uBilt.z;
-    if(any(greaterThan(abs(uv-.5),vec2(.499))))return vec4(0.);
-    return textureLod(tBilt,uv,0.);
+    vec2 uv=(xz-uBilt.xy)*uBilt.z,v=(xz-uBiltV.xy)*uBiltV.zw,d=abs(uv-.5);
+    vec4 grof=vec4(0.);
+    float w=uBilt.z==0.?0.:smoothstep(.499,.44,max(d.x,d.y));
+    if(w<1.&&uBiltV.z>0.&&all(lessThan(abs(v-.5),vec2(.5))))grof=textureLod(tBiltV,v,max(0.,log2(distance(vec3(xz.x,0.,xz.y),uOog)/900.)));
+    return w>0.?mix(grof,textureLod(tBilt,uv,0.),w):grof;
   }
   uniform float uNoord; // 2 = een venster om de speler heen, zie kernland.js
   vec2 foton(vec2 xz){
@@ -151,8 +153,8 @@ const frag =
       #ifdef LAP
         k=0.;
       #else
-        // aan de kanten waar het land van kernland.js begint, loopt de foto door tot de rand
-        if(uKern>.5&&max(r.x,r.y)<.5)k=smoothstep(.001,.045,min(min(1.-b.x,1.-b.y+step(x.x,-276.)),b.y+max(uNoord,step(x.x,${NOORD[0]}.))));
+        // aan de kanten waar het land van kernland.js of bilt.js begint, loopt de foto door tot de rand
+        if(uKern>.5&&max(r.x,r.y)<.5)k=smoothstep(.001,.045,min(min(1.-b.x,1.-b.y+step(x.x,-276.))+step(1e-9,uBiltV.z),b.y+max(uNoord,step(x.x,${NOORD[0]}.))));
       #endif
       vec4 fn=vec4(0.);
       vec3 a=w.rgb;
@@ -295,6 +297,8 @@ export class Omgeving {
     U.uKern = { value: 0 };
     U.tBilt = { value: leeg };
     U.uBilt = { value: new T.Vector3() };
+    U.tBiltV = { value: leeg };
+    U.uBiltV = { value: new T.Vector4() };
     U.tStof = { value: leeg };
     U.tStofN = { value: leeg };
     U.uStof = { value: 0 };
