@@ -50,6 +50,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `app.js`                       | Startscherm, kaart, toetsen en straatnamen                                                                         |
 | `spelmenu.js`, `beeldkeuze.js` | Instellingen, bediening, link naar een plek en de automatische beeldkwaliteit                                      |
 | `speler.js`                    | Lopen, fietsen, botsen, toetsen, muis en aanraken                                                                  |
+| `jezelf.js`, `kleedscherm.js`  | Jezelf te voet van achteren zien, met de camera die uit gebouwen blijft, en het vak Jezelf in het menu             |
 | `eigenfiets.js`                | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter                                  |
 | `terrein.js`                   | Botsingskaart, grondsoorten, straatnamen, landgrenzen, schoolplein en hoogtes; zonder beeld                        |
 | `motor.js`                     | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`)                            |
@@ -566,6 +567,8 @@ Een huis aanpassen gaat zo:
   `werk/reparatie_*.jpg`.
 - `node test/wegmodellen.mjs` rijdt met de motorfiets en de vrachtwagen en kijkt of model, wielen en rijder kloppen. `BEELD=0`
   rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in `werk/weg_*.jpg`.
+- `node test/jezelf.mjs` loopt met de camera achter je: draai je mee, blijft de camera uit de huizen en blijven je kleren
+  bewaard? Beelden in `werk/jezelf_*.jpg`. `MOB=1` voor de telefoon.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
@@ -764,7 +767,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen (van de spoorlijn waar je het dichtst bij bent, zie `hier` in `leven.js`), 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker of de voorlader erop. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute en jezelf te voet, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker of de voorlader erop. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - In de grote stal rijd en loop je onder een dak. Vraag `dakhoogte(x, z, y)` daarom met je eigen hoogte erbij als je daar kunt
   komen, anders zit je ineens op het dak. In een shader zegt `overdekt(p, hoogte)` of een plek onder dat dak ligt.
