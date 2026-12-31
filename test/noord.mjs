@@ -131,9 +131,9 @@ const rit = await p.evaluate(async () => {
 console.log(rit.straten.length, 'straten in het noorden bereikbaar');
 for (const n of ['Tolakkerweg', 'Utrechtseweg', 'Vuursche Dreef', 'Dorpsstraat'])
   assert.ok(rit.straten.includes(n), `je kunt niet naar de ${n} rijden`);
-assert.deepEqual(rit.land, [-6420, -6422, 2806, 5786]);
+assert.deepEqual(rit.land, [-6420, -8163, 3146, 5786]);
 assert.deepEqual(rit.ruim, [true, true, true, false]);
-assert.deepEqual(rit.naar, [2806 - 90, -5786 + 90]);
+assert.deepEqual(rit.naar, [3146 - 90, -5786 + 90]);
 assert.ok(rit.plek > 3 && rit.wind, 'er is geen plek voor verkeer');
 // elke weg heeft zijn eigen materiaal: rode fietspaden met streepjes, klinkers in Lage Vuursche, zand in het bos
 const stof = await p.evaluate(() => {

@@ -5,8 +5,8 @@ import * as T from 'three';
 import { laadModel, stofNr } from './voertuig.js';
 
 export const WEGMODELLEN = ['auto', 'motorfiets', 'vrachtwagen'];
-/** alles waar de auto in kan veranderen; de laatste twee kies je niet in het menu, die staan bij de kazerne en de wagenbouw */
-export const AUTOS = [...WEGMODELLEN, 'brandwagen', 'bakwagen'];
+/** alles waar de auto in kan veranderen; de laatste drie kies je niet in het menu: die horen bij de kazerne, de wagenbouw en de taxiritten */
+export const AUTOS = [...WEGMODELLEN, 'brandwagen', 'bakwagen', 'taxi'];
 const EIGEN = {
   motorfiets: {
     oog: [-0.1, 0, 1.45],

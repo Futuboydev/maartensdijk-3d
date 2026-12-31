@@ -1,5 +1,6 @@
 // Schade na een botsing: deuken in je eigen voertuig en in geparkeerde auto's, en palen, borden en hekken die omgaan. Hier
 // staat wat er gebeurt; hoe dat eruitziet staat in schadebeeld.js.
+import { welk } from './conditie.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   VAK = 8, // meter, om snel te vinden wat er in de buurt staat
@@ -19,11 +20,23 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   VER = 110,
   DEUKEN = 6,
   RUST = 0.8, // zoveel tellen na een klap in de lucht telt de volgende pas
+  // zo hard ergens recht tegenaan (m/s) en hij is meteen niet meer te maken; een trekker haalt dat niet
+  TOTAAL = {
+    auto: 33,
+    vrachtwagen: 30,
+    motorfiets: 25,
+    heli: 22,
+    chinook: 22,
+    f35: 22,
+  },
   LICHT = 0.16; // zachter dan dit is aantikken: geen schade
 
 /** wat een klap kost, van 0 tot 1; een trekker kan meer hebben dan een auto */
 export const kosten = (k, soort) =>
   k < LICHT ? 0 : (k - LICHT) * (soort === 'trekker' || soort === 'hakselaar' ? 0.22 : 0.42);
+
+/** is dit voorbij? Van één keer heel hard, of omdat alle klappen samen te veel zijn */
+export const totaal = (v, vaart = 0) => (v.schade || 0) >= 1 || vaart >= (TOTAAL[welk(v)] ?? Infinity);
 
 /** met veel schade trekt hij minder goed; hij rijdt altijd nog */
 export const trek = (schade) => 1 - 0.45 * klem((schade - 0.5) * 2, 0, 1);
@@ -131,8 +144,10 @@ export class Schade {
   }
   /** een klap van k (0 tot 1) tegen iets dat blijft staan, of tegen een hek of een andere auto */
   klap(v, k) {
-    if (!this.aan || v.wat?.soepel) return;
-    if (v.lucht) return this.luchtklap(v, k);
+    if (!this.aan || v.wat?.soepel || v.total) return;
+    const vaart = v.raakvaart || 0;
+    v.raakvaart = 0;
+    if (v.lucht) return this.luchtklap(v, k, vaart);
     const p = this.raakpunt(v);
     if (p) {
       const { x, z, a, b } = p,
@@ -142,20 +157,23 @@ export class Schade {
         // je vliegt erdoorheen, maar het remt flink
         v.v = this.v0 * 0.6;
         v.vz = v.draai = 0;
+        v.schade = Math.min(0.99, (v.schade || 0) + kosten(k, v.soort));
+        this.deuk(v, [a, 0.6, b], k);
+        return;
       } else if (k >= LICHT) this.geparkeerd(v, x, z, k);
       this.deuk(v, [a, 0.6, b], k);
     }
-    this.erbij(v, kosten(k, v.soort));
+    this.erbij(v, kosten(k, v.soort), vaart);
   }
   /** een harde landing, een boom of een dak. Schuren geeft elk beeld een stoot, dus daarna telt hij even niet */
-  luchtklap(v, k) {
+  luchtklap(v, k, vaart) {
     if (k < LICHT || this.klok < (v.klapNa || 0)) return;
     v.klapNa = this.klok + RUST;
     const [hb, hl] = v.voet,
       n = v.deuken?.length || 0,
       kant = n % 2 ? -1 : 1;
     this.deuk(v, [hb * 0.55 * kant, v.pos.y <= v.grond + 0.1 ? 0.5 : 1.3, -hl * (n % 3 ? 0.35 : 0.75)], k);
-    this.erbij(v, kosten(k, v.soort));
+    this.erbij(v, kosten(k, v.soort), vaart);
   }
   /** waar raakt hij iets? In de wereld, en op het voertuig zelf: a naar rechts, b naar achteren */
   raakpunt(v) {
@@ -247,8 +265,10 @@ export class Schade {
     else if (D.push([a, y, b, diep]) > DEUKEN) D.splice(D.indexOf(D.reduce((p, q) => (q[3] < p[3] ? q : p))), 1);
     this.op.deuk?.(v);
   }
-  erbij(v, n) {
+  /** v.total = dit komt niet meer goed; het spel haalt je er een beeld later uit, zie crash.js */
+  erbij(v, n, vaart) {
     v.schade = klem((v.schade || 0) + n, 0, 1);
+    v.total = totaal(v, vaart);
   }
   heel(v) {
     v.schade = 0;

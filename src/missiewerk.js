@@ -19,7 +19,7 @@ const plaats = ({ x, y }) => ({ x, z: -y }),
 export class Missiewerk {
   /**
    * app = { M, R, S, BK, PR, tik, melding, waas, stapIn(soort), bezit(soort) = heb je dat voertuig, anders de shop, rijd(soort), dorp(), vrij(), afstappen(), stopTocht(), race(),
-   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, ZK() = bosbranden, BZ() = pakjes bezorgen, wagenbouw(), bakker() }, tik = bediening met je duim
+   * ringen(), trein(), munda(), VK, AK, loonwerk() = het venster met klussen, LK() = de klus zelf, BL() = branden blussen, ZK() = bosbranden, BZ() = pakjes bezorgen, TX() = taxiritten, RV() = rondvluchten, wagenbouw(), bakker() }, tik = bediening met je duim
    */
   constructor(app) {
     this.app = app;
@@ -41,6 +41,8 @@ export class Missiewerk {
     if (id === 'brand') return app.BL()?.begin();
     if (id === 'bosbrand') return app.ZK()?.begin();
     if (id === 'bezorger') return app.BZ()?.begin();
+    if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
+    if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
     if (id === 'werk') return dorp?.naar(FABRIEK);
@@ -127,6 +129,10 @@ export class Missiewerk {
         return this.app.LK()?.stap();
       case 'brand':
         return this.app.BL()?.stap();
+      case 'rondvlucht':
+        return this.app.RV()?.stap();
+      case 'taxi':
+        return this.app.TX()?.stap();
       case 'bezorger':
         return this.app.BZ()?.stap();
       case 'bosbrand':
