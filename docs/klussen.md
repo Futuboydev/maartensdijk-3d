@@ -634,12 +634,13 @@ opzoeken, dan bouwen.
   `src/maisveld.js`, `src/maisbeeld.js`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Samen hakselen.** In een kamer is er één hakselaar en één maïsland voor iedereen. De
   een stapt met Q op de hakselaar, de ander rijdt met de VGM-kipper ernaast, en je kunt omwisselen. Het personeelslid op je eigen
-  kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Alleen met maïs; gras volgt bij de
-  grasbek. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
+  kipper gaat dan opzij. Zit er niemand op de hakselaar, dan rijdt een personeelslid hem. Met maïs en met gras. Nog niet door mensen samen gespeeld. Bestanden: `src/samenhaksel.js`, `src/hakselploeg.js`, `src/maiswerk.js`,
   `src/maisveld.js`, `src/maisklus.js`. Test: `test/samenhaksel.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/grasbek`, sinds 31-12-2026) **Maïsbek en grasbek.** Wissel de bek van de
-  hakselaar. Met de grasbek pak je de zwaden van het hooiland op en gaat het gras in de kipper. De kuilplaat zelf verandert niet.
-  Bestanden: `bouw/hakselaar.py`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`, `src/oogster.js`, `test/grasbek.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Maïsbek en grasbek.** De bek die er niet aan hangt staat op de grond aan de oostkant
+  van het maïsland. Rijd er met de hakselaar naartoe, sta stil en druk op E. Met de grasbek rijd je over de brug naar het hooiland
+  en pak je de zwaden op; het personeelslid rijdt de kipper ernaast en lost op de kuilplaat. Alleen wie zelf rijdt gebruikt de
+  grasbek. Bestanden: `bouw/hakselaar.py`, `src/bekken.js`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`,
+  `src/bijrijder.js`. Test: `test/grasbek.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/kuilplaat`, sinds 31-12-2026) **Een serieuze kuilplaat.** Met betonnen wanden,
   voor maïs en voor gras. De kuil groeit met elke vracht en je rijdt eroverheen. De maïsklus, de hakselaar en de gedeelde kuil in
   een kamer blijven werken zoals ze doen. Bestanden: `src/kuil*.js`, `test/kuil.mjs`, en een paar regels in `src/maisplek.js`,

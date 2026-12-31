@@ -113,7 +113,6 @@ const uit = await p.evaluate(async () => {
   o.kanNiet = H.richt(...H.uit(8, 0));
   o.haaltEerst = H.haalt;
   // de punten van de maïsbek zakken
-  H.G.bek.children[0].geometry.computeBoundingBox;
   const punt = () => {
     const v = H.G.bek.matrixWorld.elements;
     return v[13] + v[9] * -1.9; // 1,9 meter vooruit langs de bek

@@ -22,6 +22,8 @@ const plek = (p, q) => {
 };
 /** hier zet je de trekker met de kipper neer: naast de hakselaar aan het begin van de eerste baan */
 export const LAADPLEK = plek(MAIS.p - 2, 9);
+/** hier staat de bek die niet aan de hakselaar hangt, met de voorkant naar het oosten */
+export const BEKPLEK = { ...plek(30, 3), kijk: NOORD - Math.PI / 2 };
 const [x, z] = uit(-16, 13);
 export const KUIL = { x, z, straal: 3.5 };
 export const KUILWEG = { x: x + 10.5, z, kijk: -Math.PI / 2 };

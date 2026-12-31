@@ -3,7 +3,7 @@
 // ging. Alles is zo opgeschreven dat een bericht dat wegblijft of dubbel komt niets stukmaakt. Weet niets van internet of beeld.
 import { PLEK, SOORTEN, Volger, keurStand } from './samen.js';
 
-export const VLAG = { stroom: 1, keert: 2, inDeWeg: 4, terug: 8, klaar: 16 };
+export const VLAG = { stroom: 1, keert: 2, inDeWeg: 4, terug: 8, klaar: 16, gras: 32 };
 const LEEFT = 3000, // zo lang na zijn laatste bericht telt iemand nog mee, in ms
   HARTSLAG = 400, // zo vaak stuur je iets als er niets verandert
   AKKER = 250, // zo vaak hooguit het land, als er maïs af ging
@@ -21,7 +21,7 @@ const LEEFT = 3000, // zo lang na zijn laatste bericht telt iemand nog mee, in m
 export function keurHaksel(d) {
   if (!d || typeof d !== 'object' || !heelTussen(d.t, 0, 1e12)) return null;
   const { t, k = 0, r = 0, n = 0, h, f = 0, b = -1, v, g, j } = d;
-  if (![k, r, n].every((e) => heelTussen(e, 0, 1)) || !heelTussen(f, 0, 31) || !heelTussen(b, -1, PLEK - 1))
+  if (![k, r, n].every((e) => heelTussen(e, 0, 1)) || !heelTussen(f, 0, 63) || !heelTussen(b, -1, PLEK - 1))
     return null;
   if (h !== undefined && !stand(h, 'hakselaar')) return null;
   if (j !== undefined && !stand(j, 'trekker')) return null;
@@ -66,7 +66,10 @@ export class Samenhaksel {
     if (d.h) p.volger.voeg(d.h, nu);
     if (d.j) p.sleper.voeg(d.j, nu);
     const g = d.g?.[this.ik] ?? 0;
-    if (g > p.kreeg) this.kreeg += (g - p.kreeg) / 1000;
+    if (g > p.kreeg) {
+      this.kreeg += (g - p.kreeg) / 1000;
+      this.soort = d.f & VLAG.gras ? 'gras' : 'mais';
+    }
     p.kreeg = g;
     this.land(d);
   }
