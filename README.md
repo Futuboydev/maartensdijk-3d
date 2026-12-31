@@ -25,7 +25,7 @@ straten, huizen en tuinen staan op hun echte plek. De site bestaat alleen uit lo
 Je hebt [Node.js](https://nodejs.org) 22 of nieuwer nodig.
 
 ```
-git clone https://github.com/leendertvang-dot/maartensdijk-3d
+git clone https://github.com/futuboydev/maartensdijk-3d
 cd maartensdijk-3d
 npm install
 npm start

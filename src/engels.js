@@ -2186,6 +2186,18 @@ export const EN = {
   'elke zondag': 'every Sunday',
   'Elke zevende dag is er een dienst in de Dorpskerk, met een dominee, het orgel en een collecte.':
     'Every seventh day there is a service in the village church, with a minister, the organ and a collection.',
+  // wie bouwt er mee
+  Meebouwen: 'Join in',
+  'Wie bouwt mee?': 'Who is building?',
+  'De ranglijst wordt geladen.': 'Loading the ranking.',
+  'De ranglijst is er nu even niet. Meebouwen kan wel.':
+    'The ranking is not available right now. You can still join in.',
+  'Samengevoegde verbeteringen per GitHub-account': 'Merged improvements per GitHub account',
+  'Bijgewerkt op {0}': 'Updated on {0}',
+  'Wil jij ook meebouwen? Kopieer dit en geef het aan je AI-agent:':
+    'Do you want to contribute too? Copy this and give it to your AI agent:',
+  'Kopieer opdracht': 'Copy prompt',
+  'Kopieer de tekst hierboven': 'Copy the text above',
   Uur: 'Hour',
   Dag: 'Day',
   Week: 'Week',

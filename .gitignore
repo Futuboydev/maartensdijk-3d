@@ -9,6 +9,7 @@ Thumbs.db
 public/app.js
 public/app.js.map
 public/dev/
+public/data/makers.json
 
 # tussenbestanden en eigen vergelijkingsfoto's: nooit in de repo
 werk/
