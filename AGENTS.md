@@ -213,6 +213,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `brandweervorm.js`             | De hal, de brandweerwagen, het oefenhuis, de pakken en de straalpijp als vormen                                    |
 | `brandweerbeeld.js`            | De kazerne in beeld: vuur, zwaailichten, water, stoom en een natte vloer (`Motor.zaal`)                            |
 | `brandweerbezoek.js`           | In en uit lopen, de knop en het geluid van de kazerne                                                              |
+| `brandgroei.js`                | Hoe een brand zich uitbreidt als niemand blust: met de wind mee, tot een grens; voor `blus.js` en `bosbrand.js`    |
 | `blus.js`                      | Een brand in het dorp: waar, hoe het vuur groeit, het water, de sterren; weet niets van beeld of geluid            |
 | `blusding.js`                  | Wat er in brand staat, en de straalpijp, als vormen                                                                |
 | `blusbeeld.js`                 | De brand in beeld: vlammen, rookpluim, slang, water en stoom                                                       |
@@ -599,7 +600,7 @@ Een huis aanpassen gaat zo:
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.
   `REKEN=1` doet alleen het rekenwerk, en met `beeld` erachter komen er beelden in `werk/dorpswegerf_*.jpg`.
-- `node test/blussen.mjs` rekent aan vuur en water, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
+- `node test/blussen.mjs` rekent aan vuur en water, kijkt of het gras pas vlam vat als je laat bent en nooit bij een huis, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.
