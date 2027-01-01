@@ -214,18 +214,28 @@ def bilthoven():
     al = [[round(q[0] * 10), round(-q[1] * 10)] for v in info if v[7] for q in v[7]["auto"]]
     D, uit, vakken = biltstraat.lees(), {}, {}
     percelen, heggen, namen = bilttuin.lees(), {1: 0, 2: 0, 3: 0}, {}
+    aantal = np.zeros(2, int)
     for x, y, u, v, b, h, *_ in info:
         naam = f"bilt/{x}_{y}.bin"
         data = grondkaart.pak(naam)
         a = np.frombuffer(data, np.uint8, b * h).reshape(h, b).copy()
         west, noord = x + u, y - v
-        functie, dicht, B, rand = biltstraat.verf(a, west, noord, biltstraat.bomen(data[b * h :]), D)
+        functie, dicht, B, over = biltstraat.verf(a, west, noord, biltstraat.bomen(data[b * h :]), D)
         S = biltstraat.zet(a, west, noord, functie, dicht, B, D, namen)
         al += [q[:2] for q in S["auto"]]
         S["auto"] += langs(a, west, noord, al)
         for q in S["auto"]:
             biltstraat.dik(a, list(zip(*cellen(q, west, noord, a.shape))))
-        T = bilttuin.Tuinen(a, west, noord, functie, dicht, percelen).zet()
+        tuin = bilttuin.Tuinen(a, west, noord, functie, dicht, percelen)
+        grond = a.copy()
+        paden, auto = tuin.paden(bilttuin.deuren(x, y), over[1], al)
+        al += [q[:2] for q in auto]
+        S["auto"] += auto
+        for q in auto:
+            biltstraat.dik(a, list(zip(*cellen(q, west, noord, a.shape))))
+        aantal += len(paden), len(auto)
+        rand = biltstraat.randen(grond, west, noord, *over, paden)
+        T = tuin.zet()
         bilttuin.schrijf(x, y, T)
         for q in T:
             heggen[q[6]] += 1
@@ -235,6 +245,7 @@ def bilthoven():
         for n, L in S.items():
             uit.setdefault(n, []).extend(L)
     biltstraat.kaart(vakken)
+    print("paden, opritten en terrassen", aantal[0], "auto's op een oprit", aantal[1])
     print("lage heggen, hoge heggen, schuttingen", heggen)
     return uit, list(namen)
 
