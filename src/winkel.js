@@ -106,7 +106,13 @@ export class Winkel {
       knop.disabled = kas.eigen(id) || kas.geld < v.prijs;
       knop.classList.toggle('eigen', kas.eigen(id));
       knop.firstChild.textContent = t(v.naam);
-      knop.lastChild.textContent = kas.sandbox ? 'Gratis beschikbaar' : kas.eigen(id) ? t('In bezit') : '€' + v.prijs;
+      knop.lastChild.textContent = kas.sandbox
+        ? 'Gratis beschikbaar'
+        : kas.eigen(id)
+          ? '✓ ' + t('In bezit')
+          : kas.geld < v.prijs
+            ? '€' + v.prijs + ' · ' + t('Nog €{0} nodig voor {1}.', v.prijs - kas.geld, t(v.naam))
+            : '€' + v.prijs;
       for (const toegang of document.querySelectorAll(['#b_' + id, '#k_' + id, ...(SPELLEN[id] || [])])) {
         toegang.classList.toggle('tekoop', !kas.mag(id));
         if (!kas.mag(id)) toegang.setAttribute('aria-haspopup', 'dialog');
