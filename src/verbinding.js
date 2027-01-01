@@ -2,6 +2,7 @@
 // De browsers praten rechtstreeks met elkaar (WebRTC). Alleen om elkaar te vinden is er een openbare server nodig,
 // die krijgt de kamercode te zien en verder niets van het spel.
 import { Peer } from 'peerjs';
+import { keurVerbouwd } from './pand.js';
 import { PLEK, keurKleren, keurStand, nieuweCode } from './samen.js';
 import { keurBal } from './samenbal.js';
 import { keurVuur } from './samenblus.js';
@@ -29,16 +30,20 @@ const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten ver
     ['vuur', 'vuren', keurVuur, 'vuur'],
   ];
 
-/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda en zijn kleren */
+/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda, wat hij daaraan verbouwde en zijn kleren */
 export function keurSaldo(w) {
   if (!w || !Number.isSafeInteger(w.geld) || w.geld < 0 || typeof w.sandbox !== 'boolean') return null;
-  const bezit = Array.isArray(w.bezit) ? w.bezit.slice(0, 60) : [];
+  const bezit = (Array.isArray(w.bezit) ? w.bezit.slice(0, 60) : []).filter(
+      (id) => typeof id === 'string' && /^[a-z0-9_-]{1,24}$/.test(id),
+    ),
+    verbouwd = w.sandbox ? null : keurVerbouwd(w.verbouwd, bezit);
   return {
     geld: w.sandbox ? 0 : w.geld,
     sandbox: w.sandbox,
     stoel: [1, 2, 3].includes(w.stoel) ? w.stoel : 0,
     robot: w.robot === true,
-    bezit: bezit.filter((id) => typeof id === 'string' && /^[a-z0-9_-]{1,24}$/.test(id)),
+    bezit,
+    ...(verbouwd && { verbouwd }),
     ...(keurKleren(w.kleren) && { kleren: w.kleren }),
   };
 }

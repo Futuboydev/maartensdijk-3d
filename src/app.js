@@ -2418,7 +2418,7 @@ function eigenaarBij() {
   const [ik, ...anderen] = SM.spelers,
     weg = ik && !sandbox ? KA.kijk(ik, anderen, performance.now()) : [],
     wie = sandbox ? {} : eigenaars(anderen),
-    nu = JSON.stringify(Object.entries(wie).map(([id, p]) => [id, p.id]));
+    nu = JSON.stringify(Object.entries(wie).map(([id, p]) => [id, p.id, p.saldo.verbouwd?.[id]]));
   for (const [id, p] of weg)
     melding(t('{0} kocht {1} net eerder. Je krijgt je geld terug.', wieIs(p.id), t(VASTGOED[id].naam)), 6000);
   if (weg.length) winkel?.ververs();
@@ -3228,6 +3228,7 @@ async function robotsAan() {
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
           bezit: PR.staat.vastgoed,
+          verbouwd: PR.staat.verbouwd,
           kleren: naarRij(KG.aan),
         },
       }),
