@@ -152,9 +152,30 @@ const frag =
       w=kiem*(.25+.6*rij);
       return mix(vec3(.084,.069,.049)*e*(.72+.4*rij),vec3(.060,.098,.022)*g,w);
     }
+    // zoveel meter ligt een plek van de kant het water in, tot twee meter; onder nul is hij aan land
+    float inwater(vec2 x,bool dorp,bool n,float lod){
+      return dorp?(.25-bilt(x).r)*4.:(.25-(n?textureLod(tFotoN,foton(x),lod).a:textureLod(tVlak,fotob(x),lod).r))*8.;
+    }
+    const float DIEP=.5; // zoveel meter ligt het water lager dan het land
+    /**
+     * Een sloot ligt lager dan het land, maar de grond is hier een plat vlak. Volg de blik daarom onder het vlak door:
+     * xy = waar hij uitkomt, z = hoe diep (0 tot 1), w = 1 op de schuine oever en 0 op het water
+     */
+    vec4 oever(vec2 x,vec2 stap,bool dorp,bool n,float lod){
+      float oud=0.;
+      for(int i=1;i<6;i++){
+        float t=float(i)*.2,over=inwater(x+stap*t,dorp,n,lod)*1.2-DIEP*t;
+        if(over<0.){
+          t-=.2*over/min(over-oud,-1e-4);
+          return vec4(x+stap*t,clamp(t,0.,1.),1.);
+        }
+        oud=over;
+      }
+      return vec4(x+stap,1.,0.);
+    }
     void main(){
       vec2 x=vP.xz,b=fotob(x),v=vec2(x.x-FV.x,FV.y+x.y)*FV.z;
-      float ds=distance(vP,uOog);
+      float ds=distance(vP,uOog),lodw=max(0.,log2(min(length(dFdx(x)),length(dFdy(x)))));
       vec4 w=texture(tFotoV,v),deel=bilt(x);
       vec2 r=abs(b-.5);
       float k=smoothstep(.499,.455,max(r.x,r.y)),kn=noord(x);
@@ -228,11 +249,18 @@ const frag =
           // gewoon asfalt blijft zoals het was; de rest krijgt de stenen, tegels of het zand van het dorp
           if(s!=16.){
             wg=steen(x,s)*mix(1.,licht/.115,.55)*(.92+.16*n3);
+            // langs klinkers en tegels ligt een betonnen band
+            if(s>17.5&&s<20.5)wg=mix(wg,vec3(.205,.20,.188)*(.85+.3*n3),smoothstep(.77+sl,.77-sl,vl)*smoothstep(60.,30.,ds));
           }
         }
         if(tuin>0.&&ts!=22.){
           float gr=ts==23.?.3:0.;
           vec3 t=ts>99.?natuur(x,ts,foto,n1,n2,n3,ds,gr):ts==23.?texture(tLaag,vec3(x*vec2(.4,-.4),23.),LB).rgb*(.17+.2*n2)*vec3(1.3,1.,1.7):ts==24.?texture(tLaag,vec3(x*vec2(.45,-.45),24.),LB).rgb*(.42+.36*n2)*vec3(.92,1.,1.05):steen(x,ts)*mix(1.,clamp(dot(foto,vec3(.3,.6,.1)),.06,.2)/.115,.4);
+          if(ts==24.){
+            // een border ligt niet kaal: er groeit gras en klein spul tussen, in pollen
+            gr=.85*smoothstep(.40,.56,n2*.55+n3*.45);
+            t=mix(t,vec3(.058,.090,.021)*(.75+.5*n1)*mix(vec3(1.),texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),.6),gr);
+          }
           a=mix(a,t,tuin);
           groen=mix(groen,gr,tuin);
         }
@@ -273,12 +301,31 @@ const frag =
       if(wat>0.){
         vec3 V=normalize(uOog-vP),N=normalize(vec3((n3-.5)*.05,1.,(n2-.5)*.05)),R=reflect(-V,N);
         R.y=max(abs(R.y),.01);
-        float f=.022+.978*pow(1.-max(V.y,0.),5.);
-        vec3 h=lin(lucht(normalize(R),2.));
+        float f=.022+.978*pow(1.-max(V.y,0.),5.),kant=0.;
+        vec3 h=lin(lucht(normalize(R),2.)),gras=vec3(0.);
+        if(sloot>0.){
+          bool dorp=deel.a>.5,nn=kn>.5;
+          vec2 stap=-V.xz/max(V.y,.02)*DIEP;
+          stap*=min(1.,2.4/max(length(stap),1e-4));
+          vec4 q=oever(x,stap,dorp,nn,lodw);
+          // bovenaan gras, onderaan natte modder
+          vec3 spriet=textureLod(tLaag,vec3(q.xy*vec2(.5,-.5),22.),lodw+1.).rgb/vec3(.100,.150,.025);
+          gras=mix(vec3(.060,.092,.024),vec3(.046,.066,.020),n2)*mix(vec3(1.),spriet,.7);
+          if(uJaar.x+uJaar.y+uJaar.z>0.)gras=mix(jaargras(gras,n1),SNEEUW,uJaar.z*.6);
+          vec3 licht=(EZ*zon*.2+omgeving(up)*.62)*PI1;
+          vec3 wal=mix(gras,vec3(.034,.029,.020)*(.7+.6*n3),smoothstep(.5,.95,q.z+.25*(n3-.5)))*(1.-.35*q.z)*licht;
+          // de overkant spiegelt in het water
+          float over=smoothstep(.35,-.25,inwater(q.xy+stap*1.5,dorp,nn,lodw));
+          h=mix(h,gras*.55*licht,over*.85);
+          kant=q.w;
+          gras=wal;
+          f*=.82;
+        }
         h*=.45+.55*bz;
-        h+=bz*(EZ.x/9.3)*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
+        h+=(1.-kant)*bz*(EZ.x/9.3)*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
         // de donkere bodem krijgt zijn licht van de lucht, anders gloeit hij 's nachts bruin op
-        c=mix(c,mix(vec3(.010,.014,.012)*min(vec3(1.),omgeving(up)/1.2),h,clamp(f*1.05,0.,1.)),wat);
+        vec3 nat=mix(vec3(.010,.014,.012)*min(vec3(1.),omgeving(up)/1.2),h,clamp(f*1.05,0.,1.));
+        c=mix(c,mix(nat,gras,kant),wat);
       }
       // een natte weg glimt, en in de plassen staat de lucht
       float nat=uRegen*rijbaan*(1.-uJaar.z);

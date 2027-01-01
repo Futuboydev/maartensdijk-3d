@@ -65,7 +65,7 @@ jobs:
             tests: node test/balenlossen.mjs && node test/balen.mjs && VORM=groot node test/balen.mjs && node test/maaien.mjs && node test/harken.mjs && node test/persen.mjs && node test/kiepen.mjs && node test/erf.mjs && node test/samenbalen.mjs
           - naam: Wandelen en obstakels
             bestand: obstakels
-            tests: node test/mensen.mjs && node test/sprong.mjs && node test/rotonde.mjs && node test/soepelrace.mjs && node test/fps.mjs
+            tests: node test/mensen.mjs && node test/sprong.mjs && node test/rotonde.mjs && node test/soepelrace.mjs && node test/fps.mjs && node test/sloot.mjs
     steps:
       - name: Code ophalen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
