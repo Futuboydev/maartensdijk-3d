@@ -123,6 +123,10 @@ export class Ploegtuig extends Maaier {
   get hooguit() {
     return this.wil || this.laag > 0 ? this.S.top : 0;
   }
+  /** hangt hij in de hef van jou, of van een andere speler? */
+  get hangt() {
+    return !!this.trekker || this.mee;
+  }
   zetOpzij() {}
   koppel(trekker) {
     super.koppel(trekker);
@@ -154,7 +158,10 @@ export class Ploegtuig extends Maaier {
     // alleen vooruit: achteruit met de ploeg in de grond doet niets
     if (this.v < 0.2) return 0;
     const m2 = this.land[this.S.doe](was, nu);
-    if (m2) this.gewerkt = true;
+    if (m2) {
+      this.gewerkt = true;
+      this.land.opWerk?.(this.S.doe, was, nu);
+    }
     return m2;
   }
   tik(dt) {
@@ -179,17 +186,17 @@ export class Ploegtuig extends Maaier {
       y = M.ophoging?.(this.x, this.z, this.h) || 0,
       w = zacht(this.wentel),
       schud = this.trilt * (Math.sin(this.tijd * 5.3) + Math.sin(this.tijd * 8.9 + 1)) * 0.006,
-      op = (this.trekker ? (1 - zacht(this.laag)) * S.lift : S.rust) + schud;
+      op = (this.hangt ? (1 - zacht(this.laag)) * S.lift : S.rust) + schud;
     // halverwege de draai steekt hij het diepst, dan gaat hij wat hoger
     this.romp.position.y = op + (soort === 'ploeg' ? 0.42 * Math.sin(Math.PI * w) : 0);
     if (this.as) {
       this.as.rotation.z = Math.PI * w;
       const [, l, r] = this.model.steun;
       this.steun.position.x = -l * Math.cos(Math.PI * w);
-      this.steun.position.y = r + (this.trekker ? op : 0) + 0.7 * Math.sin(Math.PI * w);
+      this.steun.position.y = r + (this.hangt ? op : 0) + 0.7 * Math.sin(Math.PI * w);
     }
     for (const { g, i } of this.tanden) g.rotation.y = (i % 2 ? -1 : 1) * this.draai + (i * Math.PI) / 2;
-    if (!this.trekker || this.laag > 0.5)
+    if (!this.hangt || this.laag > 0.5)
       for (const q of this.wielen) q.m.rotation.x = (q.m.rotation.x + q.k * this.gerold) % (2 * Math.PI);
     this.gerold = 0;
     this.p.set(this.x, y, this.z);
