@@ -31,11 +31,11 @@ een geclaimde taak eruit:
 
 ## Leenderts laatste wensen (1-1-2027)
 
-- `Nieuw` **[#717](https://github.com/Futuboydev/maartensdijk-3d/issues/717) Eigen spelersnaam naast je kleur.** Kies en wijzig een roepnaam in de kamer. Houd identiteit en bezit gelijk, onthoud de naam en toon hem bij spelers, chat en uitslagen.
-- `Nieuw` **[#716](https://github.com/Futuboydev/maartensdijk-3d/issues/716) Kamer met Ground Zero of eigen voortgang.** De maker kiest de spelstand. Laat deelnemers de keuze zien en houd het tijdelijke spel los van hun opgeslagen voortgang.
+- `Aan het werk` (Codex, branch `codex/kamerwensen-1jan`, sinds 1-1-2027) **[#717](https://github.com/Futuboydev/maartensdijk-3d/issues/717) Eigen spelersnaam naast je kleur.** Kies en wijzig een roepnaam in de kamer. Houd identiteit en bezit gelijk, onthoud de naam en toon hem bij spelers, chat en uitslagen.
+- `Aan het werk` (Codex, branch `codex/kamerwensen-1jan`, sinds 1-1-2027) **[#716](https://github.com/Futuboydev/maartensdijk-3d/issues/716) Kamer met Ground Zero of eigen voortgang.** De maker kiest de spelstand. Laat deelnemers de keuze zien en houd het tijdelijke spel los van hun opgeslagen voortgang.
 - `Nieuw` **[#715](https://github.com/Futuboydev/maartensdijk-3d/issues/715) Verdediging voor de Chinook.** Koop een fictieve uitrusting in de shop en speel volgens dezelfde trefregels als de F-35, ook in Sandbox.
-- `Nieuw` **[#714](https://github.com/Futuboydev/maartensdijk-3d/issues/714) Tikkertje in de kamer.** Speel rondes met een herkenbare tikker, overdracht bij aanraken en een uitslag, ook met robots.
-- `Nieuw` **[#713](https://github.com/Futuboydev/maartensdijk-3d/issues/713) Zichtbare eigenaar bij het huis.** Zet de spelersnaam en kleur op het bord, laat zien bij wie je voor de deur staat en vier de aankoop. Sluit aan op Munda en het bestaande kadaster.
+- `Aan het werk` (Codex, branch `codex/kamerwensen-1jan`, sinds 1-1-2027) **[#714](https://github.com/Futuboydev/maartensdijk-3d/issues/714) Tikkertje in de kamer.** Speel rondes met een herkenbare tikker, overdracht bij aanraken en een uitslag, ook met robots.
+- `Aan het werk` (Codex, branch `codex/kamerwensen-1jan`, sinds 1-1-2027) **[#713](https://github.com/Futuboydev/maartensdijk-3d/issues/713) Zichtbare eigenaar bij het huis.** Zet de spelersnaam en kleur op het bord, laat zien bij wie je voor de deur staat en vier de aankoop. Sluit aan op Munda en het bestaande kadaster.
 - `Nieuw` **[#712](https://github.com/Futuboydev/maartensdijk-3d/issues/712) Snellere branduitbreiding.** Laat onbeheerd vuur zichtbaar overslaan, begrens het tekenwerk en laat tijdig blussen verschil maken. Zie ook de bestaande taak Brandgevaar.
 - `Nieuw` **[#710](https://github.com/Futuboydev/maartensdijk-3d/issues/710) Waterzak los en weer vast.** Maak de waterzak van de Chinook apart los tijdens de vlucht, toon de val en laat de blusmissie doorgaan na aankoppelen.
 - `Nieuw` **[#709](https://github.com/Futuboydev/maartensdijk-3d/issues/709) Inslag op het geraakte object.** Pas zichtbare schade of brand toe op de plek van de treffer, voorkom verre branden en deel de schade in de kamer.
