@@ -1,11 +1,29 @@
-// Zes kalfjes in witte iglo's op het erf voor de melkstal: je vult flessen bij de melkkar en hangt ze in de houder. Alleen rekenen; het
+// Zes kalfjes in witte iglo's naast de melkstal: je vult flessen bij de melkkar en hangt ze in de houder. Alleen rekenen; het
 // beeld staat in koeienerfbeeld.js. De plek is verzonnen.
+import { uit } from './voerplek.js';
 
-/** midden van elke iglo; ze kijken naar +z, naar de stal */
-export const IGLOS = Array.from({ length: 6 }, (_, i) => ({ x: -35 + i * 3.3, z: -121.1 }));
+const punt = (a, b) => {
+  const [x, z] = uit(a, b);
+  return { x, z };
+};
+/** midden van elke iglo; ze staan langs het pad, met de opening naar de stal */
+export const IGLOS = Array.from({ length: 6 }, (_, i) => punt(36, -29 - i * 3.3));
+/** zo ver staan de iglo's en de kar gedraaid: 0 = opening naar +z */
+const [ox, oz] = uit(0, 0),
+  [vx, vz] = uit(1, 0);
+export const DRAAI = Math.atan2(vx - ox, vz - oz);
+/** r meter naar rechts en v meter voor een iglo of de kar, als je eruit kijkt van de stal af; en terug */
+export const bij = (p, r, v) => ({
+  x: p.x + r * Math.cos(DRAAI) + v * Math.sin(DRAAI),
+  z: p.z - r * Math.sin(DRAAI) + v * Math.cos(DRAAI),
+});
+const van = (p, x, z) => [
+  (x - p.x) * Math.cos(DRAAI) - (z - p.z) * Math.sin(DRAAI),
+  (x - p.x) * Math.sin(DRAAI) + (z - p.z) * Math.cos(DRAAI),
+];
 /** maten vanaf het midden: halve breedte, tot hoever naar achteren en naar voren, en het hek van het rennetje */
 export const IGLO = { half: 0.72, achter: 1.05, voor: 0.85, hek: 2.5 };
-export const KAR = { x: -13.6, z: -118.2 };
+export const KAR = punt(37.5, -50);
 export const HOUDER = IGLO.hek + 0.05;
 const DRAAG = 2, // flessen die je tegelijk meeneemt
   DRINKT = 7; // seconden
@@ -27,7 +45,7 @@ export class Kalfjes {
   get wacht() {
     return this.L.filter((k) => !k.vol && !k.fles).length;
   }
-  static houder = (i) => ({ x: IGLOS[i].x, z: IGLOS[i].z + HOUDER });
+  static houder = (i) => bij(IGLOS[i], 0, HOUDER);
   /** het dichtstbijzijnde kalfje met honger: [nummer, meters] */
   dichtst(x, z) {
     let uit = [-1, 1e9];
@@ -77,7 +95,11 @@ export class Kalfjes {
   /** de iglo's met hun rennetje en de kar zijn vast */
   static raak(x, z, h = 0) {
     if (h > 1.4) return false;
-    if (Math.abs(x - KAR.x) < 0.85 && Math.abs(z - KAR.z) < 0.5) return true;
-    return IGLOS.some((p) => Math.abs(x - p.x) < IGLO.half && z > p.z - IGLO.achter && z < p.z + IGLO.hek);
+    const [r, v] = van(KAR, x, z);
+    if (Math.abs(r) < 0.85 && Math.abs(v) < 0.5) return true;
+    return IGLOS.some((p) => {
+      const [r, v] = van(p, x, z);
+      return Math.abs(r) < IGLO.half && v > -IGLO.achter && v < IGLO.hek;
+    });
   }
 }

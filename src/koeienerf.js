@@ -5,7 +5,7 @@ import { Koeienerfbeeld } from './koeienerfbeeld.js';
 import { Kudde } from './kudde.js';
 import { t } from './taal.js';
 
-const MIDDEN = [-50, -112],
+const MIDDEN = [170, 160],
   HAAL = 330, // vanaf hier maakt hij het beeld
   WEG = 170; // zo ver weg begint een klaar karwei opnieuw
 

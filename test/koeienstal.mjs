@@ -173,7 +173,7 @@ const stap = (n, blind = true) => p.evaluate(([n, b]) => __stap(n, b), [n, blind
     await stap(1);
   };
 const [bx, bz] = naarDorp(-6, 0);
-await p.goto(`${s.url}#${bx.toFixed(0)},${(-bz).toFixed(0)},206`);
+await p.goto(`${s.url}#${bx.toFixed(0)},${(-bz).toFixed(0)},${Math.round((-KIJK * 180) / Math.PI)}`);
 await p.waitForFunction(() => window.__md, null, { timeout: 60000, polling: 100 });
 await (mob ? p.tap('#loop') : p.click('#loop'));
 await p.waitForTimeout(260);
