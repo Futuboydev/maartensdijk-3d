@@ -20,7 +20,8 @@ export function naarDorp(l, r) {
   return [DEUR.x + l * a - r * b, DEUR.z + l * b + r * a];
 }
 
-export const MAAT = { diep: 24.6, half: 7.3, goot: 4.6, nok: 7.2, deur: 1.95, deurhoog: 3.5 };
+/** de maten van binnen passen in het gebouw dat er staat; deur = halve breedte van de opening, ruim genoeg voor trekker en wagen */
+export const MAAT = { diep: 24.6, half: 7.3, goot: 2.9, nok: 5.58, deur: 2.9, deurhoog: 3.8 };
 /** het voerhek langs het stro, met de koeien erachter: plek, soort (model in koe.py) */
 export const HEK = { r: -2.45, van: 2.6, tot: 18.4 };
 /** achterin zit een poortje in het hek: daar loop je het stro in, achter de koeien langs */
@@ -49,10 +50,9 @@ const BREED = 0.27,
   DRINKBAK = [9, 10.6, -7.3, -6.68];
 /** sta je in het stro bij de koeien? */
 export const achterHek = (l, r) => l < HEK.tot + 0.1 && r < HEK.r - 0.2;
-/** staat hier iets vast, in maten van de schuur */
-export function vastIn(l, r) {
-  const { diep, half, deur } = MAAT,
-    b = BREED;
+/** staat hier iets vast, in maten van de schuur; b = zo breed ben je */
+export function vastIn(l, r, b = BREED) {
+  const { diep, half, deur } = MAAT;
   if (l < b && Math.abs(r) > deur - b) return true;
   if (l > diep - b || Math.abs(r) > half - b) return true;
   if (r < HEK.r + b && l < HEK.tot + b) {
@@ -113,7 +113,7 @@ export class Schuur {
   tik(dt, s) {
     const [l, r] = naarSchuur(s.x, s.z),
       vaart = s.vx * DEUR.u[0] + s.vz * DEUR.u[1];
-    if (!this.binnen) return l > -0.95 && l < 0.6 && Math.abs(r) < 1.7 && vaart > 0.2 ? 'in' : null;
+    if (!this.binnen) return l > -0.95 && l < 0.6 && Math.abs(r) < MAAT.deur - 0.2 && vaart > 0.2 ? 'in' : null;
     let uit = l < 0.6 && vaart < -0.2 ? 'uit' : null;
     if (this.gooi && (this.gooi = Math.max(0, this.gooi - dt)) === 0) {
       this.voer = 1;

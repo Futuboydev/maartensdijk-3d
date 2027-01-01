@@ -194,6 +194,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `schuurvorm.js`                  | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                                                  |
 | `schuurbeeld.js`                 | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                                       |
 | `schuurbezoek.js`                | In en uit lopen, de knop en het geluid van de schuur                                                                                    |
+| `schuurhal.js`                   | De groene schuur in het dorp: waar je naar binnen rijdt, muren en dak voor de camera, en `Hallen` voor meer van zulke gebouwen          |
+| `schuurhalbeeld.js`              | Dezelfde binnenkant, te zien door de open deur; zet de gevel open en legt de vloer vrij                                                 |
+| `schuurgevel.js`                 | Knipt in het blok van de wereld de deuropening uit de voorgevel                                                                         |
 | `grotestal.js`                   | De grote stal waar je doorheen rijdt: vloer, muren, dak voor de camera en schuifdeuren; weet niets van beeld                            |
 | `grotestalbeeld.js`              | Haalt de dichte gevels uit de wereld en zet de open stal neer: deuren, gaas, lichtplaten, hooi en licht                                 |
 | `grotestallicht.js`              | Hoeveel daglicht er binnen is, opgeteld voor de stand van de zon; weet niets van beeld                                                  |
@@ -769,6 +772,7 @@ Een huis aanpassen gaat zo:
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/winkelruit.mjs` kijkt of elke winkelruit bij een kamer hoort en of de winkel achter het glas meeschuift als je
   erlangs loopt. Met `beeld` erachter maakt hij beelden in `werk/winkelruit_*.jpg`.
+- `node test/balenlossen.mjs` rijdt met een volle wagen de groene schuur in en lost overal in de zone, recht, schuin en achteruit. `node test/balenlosbeeld.mjs` (`MOB=1`) doet het in het spel zelf.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/leven.mjs` telt in het echte spel, met al het verkeer erbij, of er niet te veel driehoeken in beeld staan, en

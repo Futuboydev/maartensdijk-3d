@@ -311,7 +311,7 @@ export class Missiewerk {
     if (id === 'gelekipper') return { zin: BK.GK.missie.textContent };
     if (id === 'opraapwagen') return BK.RK.stap();
     if (id === 'balen') {
-      if (B.aantal) return { zin: t('Breng de balen naar de groene schuur en los ze daar.'), naar: LOSPLEK };
+      if (B.aantal) return { zin: t('Rijd met de balen de groene schuur in en los ze daar.'), naar: LOSPLEK };
       const ver = (p) => Math.hypot(p.x - v.x, p.z - v.z),
         [naar] = B.L.filter((b) => b.waar === 'ligt' && !b.laag && !B.thuis(b))
           .map((b) => b.p)

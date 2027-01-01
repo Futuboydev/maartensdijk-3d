@@ -56,7 +56,7 @@ const ZIN = {
   stilstaan: ['Zet de trekker eerst stil.', 2000],
   ver: ['Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.', 4200],
   op: ['Verder ligt hier niets. Rijd naar de volgende baal.', 3200],
-  vol: ['Wagen vol! Volg het groene schuuricoon en zet de achterkant van de wagen recht voor de grote deuren.', 7500],
+  vol: ['Wagen vol! Volg het groene schuuricoon en rijd door de grote open deur de schuur in.', 7500],
   schuurvol: ['De opslag in de schuur is vol. Deze lading past er niet meer bij.', 4200],
   stopt: ['De kraan stopt na deze baal.', 2000],
   weggereden: ['Blijf staan tot de kraan de baal vastheeft.', 3000],
@@ -305,7 +305,7 @@ export class Balenklus {
     if (wat === 'gelost') {
       // op het erf van een boerderij: betaal() zegt zo wat het opbrengt
       if (this.BP.bij(this.B.wagen).ver < 12) return;
-      return this.melding(t('{0} balen buiten gelost. Alleen lossen bij de schuurdeur telt voor de missie.', n), 5500);
+      return this.melding(t('{0} balen buiten gelost. Alleen lossen in of vlak voor de groene schuur telt.', n), 5500);
     }
     if (wat === 'binnen') {
       if (over) return this.melding(t('In de schuur: {0} afgeleverd, nog {1} in het land.', n, over), 4200);
@@ -440,7 +440,7 @@ export class Balenklus {
       ? B.losKlaar || boer.goed
         ? t('Los nu met Q / LB of de vloerknop')
         : afstand < 25
-          ? t('Zet de achterkant voor de schuurdeur')
+          ? t('Rijd de schuur in')
           : boer.ver < 45 && boer.ver < afstand
             ? t('Rijd hier achteruit het beton op')
             : t('Groene schuur: {0} m', afstand)
@@ -448,13 +448,15 @@ export class Balenklus {
     const bericht = t('Binnen: {0}/8 · {1}', Math.min(B.binnen, 8), stap);
     if (this.missie.textContent !== bericht) this.missie.textContent = bericht;
     const kan = B.bereik && !B.laadt && !B.wagen.wilKiep ? 1 : 0,
-      nu = `${B.aantal} ${kan} ${B.laadt} ${B.wagen.wilKiep}`;
+      los = !!B.aantal && !B.wagen.wilKiep && (B.losKlaar || boer.goed),
+      nu = `${B.aantal} ${kan} ${B.laadt} ${B.wagen.wilKiep} ${los}`;
     if (nu === this.stand) return;
     this.stand = nu;
     $('#m_baal').textContent = B.aantal;
     $('#d_laad').classList.toggle('kan', !!kan);
     $('#d_laad').classList.toggle('in', B.laadt);
     $('#d_los').classList.toggle('in', B.wagen.wilKiep);
+    $('#d_los').classList.toggle('kan', los);
     $('#m_kan').hidden = !kan || this.tik;
     $('#m_kan kbd').textContent = this.pad() ? 'RB' : 'E';
   }

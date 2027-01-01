@@ -234,7 +234,7 @@ await stap(2, false);
 await p.waitForFunction(() => (__stap(1, true), __md.SB), null, { timeout: 60000, polling: 100 });
 await zet(-5, 0, 0);
 await stap(3);
-assert.match((await lees()).meld, /groene deuren/);
+assert.match((await lees()).meld, /open deur/);
 await foto('buiten');
 await zet(-1.6, 0, 0);
 await loop(60);

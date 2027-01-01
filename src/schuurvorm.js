@@ -30,6 +30,8 @@ export const K = {
 const { diep: D, half: H, goot: G, nok: N, deur: B, deurhoog: DH } = MAAT;
 /** lichtplaten in het dak: midden van de eerste rij, afstand, halve maat, en de banen vanaf de nok */
 export const PLAAT = { l0: 2.6, stap: 4.85, half: 0.62, banen: [2.1, 4.9], breed: 0.52 };
+/** hoogte van de drie lampen onder de nok */
+export const LAMPHOOG = N - 1.05;
 const S = (N - G) / H,
   dak = (r) => N - S * Math.abs(r);
 
@@ -157,17 +159,10 @@ function schil(v) {
     [0, 1, 0],
     K.VLOER,
   );
-  // de twee deuren staan open, plat tegen de gevel
-  for (const s of [-1, 1]) {
-    const a = s > 0 ? B + 0.03 : -2 * B - 0.03,
-      b = a + B;
-    v.doos(0.14, 0.2, 0.06, DH, a, b, K.DEUR);
-    for (const y of [0.1, DH / 2, DH - 0.14]) v.doos(0.2, 0.225, y, y + 0.13, a, b, K.BLIK);
-    for (const z of [a, b - 0.13]) v.doos(0.2, 0.225, 0.1, DH, z, z + 0.13, K.BLIK);
-    staaf(v, [0.212, 0.2, s > 0 ? a : b], [0.212, DH / 2, s > 0 ? b : a], 0.055, K.BLIK);
-    staaf(v, [0.212, DH / 2 + 0.1, s > 0 ? a : b], [0.212, DH - 0.1, s > 0 ? b : a], 0.055, K.BLIK);
-  }
-  v.doos(0.02, 0.26, DH, DH + 0.14, -2 * B - 0.1, 2 * B + 0.1, K.STAAL);
+  // de roldeur is open: opgerold in zijn kast, met een strook die er nog onderuit hangt en een rail aan beide kanten
+  v.doos(0.03, 0.42, DH + 0.02, DH + 0.46, -B - 0.05, B + 0.05, K.DEUR);
+  v.doos(0.14, 0.18, DH - 0.08, DH + 0.02, -B, B, K.BLIK);
+  for (const r of [-1, 1]) v.doos(0.1, 0.22, 0, DH + 0.1, r * (B + 0.06) - 0.05, r * (B + 0.06) + 0.05, K.GALVA);
 }
 
 function spanten(v) {
@@ -203,13 +198,13 @@ function spanten(v) {
     }
   // regels waar de wandplaten aan vastzitten
   for (const s of [-1, 1])
-    for (const y of [2.2, 3.4]) v.doos(0, D, y, y + 0.12, s * (H - 0.05) - 0.04, s * (H - 0.05) + 0.04, K.HOUT);
+    for (const y of [1.8, 2.6]) v.doos(0, D, y, y + 0.12, s * (H - 0.05) - 0.04, s * (H - 0.05) + 0.04, K.HOUT);
   // lampen aan de nok
   for (const l of [6.4, 12.3, 18.2]) {
-    v.rol([l, 5.95, 0], 1, 0.008, 0.95, K.ZWART, 6);
+    v.rol([l, (LAMPHOOG + N) / 2 + 0.1, 0], 1, 0.008, (N - LAMPHOOG) / 2 - 0.1, K.ZWART, 6);
     draai(
       v,
-      [l, 4.78, 0],
+      [l, LAMPHOOG, 0],
       [
         [0.23, 0],
         [0.2, 0.1],
@@ -220,7 +215,7 @@ function spanten(v) {
       K.GALVA,
       20,
     );
-    v.rol([l, 4.8, 0], 1, 0.17, 0.01, K.LAMP, 18);
+    v.rol([l, LAMPHOOG + 0.02, 0], 1, 0.17, 0.01, K.LAMP, 18);
   }
 }
 
@@ -389,21 +384,21 @@ function spullen(v) {
     v,
     [x, 0, z],
     [
-      [0.16, 0.75],
-      [0.17, 0.95],
-      [1.28, 2.1],
-      [1.28, 4.1],
-      [0.35, 4.75],
-      [0.3, 4.85],
-      [0, 4.86],
+      [0.16, 0.5],
+      [0.17, 0.65],
+      [1.28, 1.45],
+      [1.28, 2.5],
+      [0.35, 3],
+      [0.3, 3.08],
+      [0, 3.09],
     ],
     K.GALVA,
     30,
   );
-  for (const y of [2.1, 2.75, 3.4, 4.08]) v.rol([x, y, z], 1, 1.3, 0.02, K.STAAL, 30);
+  for (const y of [1.45, 1.97, 2.48]) v.rol([x, y, z], 1, 1.3, 0.02, K.STAAL, 30);
   for (const s of [-1, 1])
     for (const t of [-1, 1])
-      staaf(v, [x + s * 1.08, 0, z + t * 1.08], [x + s * 0.88, 2.25, z + t * 0.88], 0.045, K.STAAL);
+      staaf(v, [x + s * 1.08, 0, z + t * 1.08], [x + s * 0.88, 1.6, z + t * 0.88], 0.045, K.STAAL);
 }
 
 /** het poortje naar de koeien, met het scharnier in de oorsprong; het loopt naar -z */
