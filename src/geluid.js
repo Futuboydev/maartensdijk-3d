@@ -742,6 +742,23 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** het tankstation: de piep van de kassa, koffie die loopt en een tikje per pomp */
+  tankstation(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'fout' || wat === 'over') this.toon(190, 0.08, 0.22, 'triangle', uit);
+    else if (wat === 'tik') this.tikje(2400, 0.06, 0.03, 5, uit, 0, 'bandpass');
+    else if (wat === 'vol' || wat === 'kies') this.toon(1320, 0.07, 0.1, 'square', uit, 0.5);
+    else if (wat === 'zet') this.tikje(900, 0.1, 3, 0.6, uit, 0, 'bandpass');
+    else if (wat === 'code') for (let i = 0; i < 6; i++) this.tikje(2100, 0.06, 0.05, 2, uit, i * 0.07, 'bandpass');
+    else if (wat === 'reken')
+      for (const [i, h] of [1320, 1760].entries()) this.toon(h, 0.07, 0.12, 'square', uit, 0.5, i * 0.13);
+    else {
+      this.tikje(1500, 0.1, 0.12, 0.8, uit, 0, 'bandpass');
+      this.tikje(300, 0.18, 0.08, 1, uit, 0.1, 'lowpass');
+    }
+  }
   /** de bibliotheek: een tikje per letter, de piep van de scanner en een boek dat je pakt of wegzet */
   bibliotheek(wat) {
     if (!this.c || !this.aan) return;

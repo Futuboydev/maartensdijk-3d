@@ -69,12 +69,17 @@ def plaats():
     Van elk driehoekje in buiten.bin en noord.bin wordt gekeken of het midden op een van de panden van kernbron.py ligt. Heggen
     en hekken blijven staan. Een tweede keer verandert er niets meer."""
     import kernbron
+
+    leeg(kernbron.rading_huizen(), (("buiten.bin", -2324, 1770), ("noord.bin", -1250, 5826)))
+
+
+def leeg(v, bestanden):
+    """haalt de huizen op de vlakken v weg; bestanden = naam, westrand en noordrand"""
     import shapely
     from buiten import HEG
     from buitendingen import GAAS, LANDHEK, RASTER
 
-    v = kernbron.rading_huizen()
-    for naam, west, noord in (("buiten.bin", -2324, 1770), ("noord.bin", -1250, 5826)):
+    for naam, west, noord in bestanden:
         with open(os.path.join(SITE, naam), "rb") as f:
             b = gzip.decompress(f.read())
         (n,) = struct.unpack_from("<I", b)
