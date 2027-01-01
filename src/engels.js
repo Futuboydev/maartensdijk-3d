@@ -303,8 +303,8 @@ export const EN = {
   'Je staat voor de hakselaar. Ga opzij.': 'You are in front of the harvester. Move aside.',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
   'De hakselaar rijdt terug naar zijn baan.': 'The harvester is driving back to its row.',
-  'De grasbek zit eraan. Rijd naar het hooiland achter de maïs en pak de zwaden op.':
-    'The grass header is on. Drive to the hay field behind the maize and pick up the rows.',
+  'De grasbek zit eraan. Rijd over de zwaden gemaaid gras.':
+    'The grass header is on. Drive over the rows of cut grass.',
   'De maïsbek zit eraan. Je kunt weer maïs hakselen.': 'The maize header is on. You can harvest maize again.',
   'Druk op E / RB of de grote knop voor de maïsbek': 'Press E / RB or the big button for the maize header',
   'Druk op E / RB of de grote knop voor de grasbek': 'Press E / RB or the big button for the grass header',

@@ -4,6 +4,7 @@
 import { wegen } from './dubins.js';
 import { Hakselweg, Maisveld } from './maisveld.js';
 import { RIJ } from './land.js';
+import { verVan } from './velden.js';
 import { bijAkker } from './akkerplek.js';
 import { inPerceel, PERCEEL, RUST } from './maisplek.js';
 import { BUIS, VLAG } from './samenhaksel.js';
@@ -49,6 +50,12 @@ export class Maiswerk {
     this.gras = gras;
     this.H.zetBek(gras);
     this.vorigeMessen = null;
+  }
+  /** welke bek hoort bij het land waar de hakselaar staat: 'gras', 'mais', of niets */
+  get hoort() {
+    const { H, hooi, eigen } = this;
+    if (verVan(hooi, H.x, H.z) < 6) return 'gras';
+    return opPerceel(H) || (eigen && bijAkker(eigen, H.x, H.z)) ? 'mais' : null;
   }
   /** ligt of staat er hier iets dat hij kan pakken? */
   staat(x, z) {

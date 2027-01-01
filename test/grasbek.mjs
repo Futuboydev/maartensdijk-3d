@@ -8,7 +8,7 @@ import { Hakselaar } from '../src/hakselaar.js';
 import { Kuilplaat, wand } from '../src/kuilplaat.js';
 import { Land } from '../src/land.js';
 import { Maiskipper } from '../src/maiskipper.js';
-import { BEKPLEK, LAADPLEK } from '../src/maisplek.js';
+import { LAADPLEK } from '../src/maisplek.js';
 import { Maiswerk } from '../src/maiswerk.js';
 import { Oogster } from '../src/oogster.js';
 import { Rit } from '../src/rit.js';
@@ -34,15 +34,6 @@ for (const vorm of ['klein', 'groot']) {
   M.muurBij = wand;
   M.leven = [W, H];
   M.vloot = [t];
-  for (const [v, l] of [
-    [0, 0],
-    [1.4, 2.3],
-    [1.4, -2.3],
-  ]) {
-    const s = Math.sin(BEKPLEK.kijk),
-      c = Math.cos(BEKPLEK.kijk);
-    assert.ok(!M.vast(BEKPLEK.x - s * v - c * l, BEKPLEK.z - c * v + s * l), 'de losse bek staat ergens in');
-  }
   W.verzet(plek(5));
   W.toon(true);
   W.plaats();
@@ -59,6 +50,18 @@ for (const vorm of ['klein', 'groot']) {
   const breed = H.breed;
   A.zetBek(true);
   assert.ok(H.gras && H.breed < breed - 1 && O.omtrek && A.soort === 'gras');
+  // welke bek erbij hoort hangt af van het land waar je staat
+  for (const [[x, z], wil] of [
+    [[LAADPLEK.x, LAADPLEK.z], 'mais'],
+    [land.uit(5, 20), 'gras'],
+    [land.uit(5, land.lang + 4), 'gras'],
+    [[100, 0], null],
+  ]) {
+    O.neerzetten(x, z, 0);
+    O.tik(DT);
+    A.tik(DT);
+    assert.equal(A.hoort, wil, `bek bij ${x}, ${z}`);
+  }
   // over de brug past hij
   for (let z = -178; z >= -204; z -= 0.5) assert.ok(O.past(7.5, z, 0), `de hakselaar past niet over de brug bij ${z}`);
   W.tik(DT);

@@ -1,10 +1,10 @@
 // De groene schuur van binnen: waar je loopt, waar je tegenaan stoot en wat je er kunt doen. Weet niets van beeld, geluid
-// of knoppen. De buitenmaten komen van het gebouw in het dorp; de inrichting is verzonnen.
+// of knoppen. Hij staat op het erf van de boerderij aan de Dorpsweg; dat het deze schuur is en de inrichting zijn verzonnen.
 
 import { Stalwerk } from './stalwerk.js';
 
 /** midden van de grote deuren in de kopgevel, en de richting recht naar binnen (X en Z van three.js) */
-export const DEUR = { x: -57.02, z: -45.22, u: [0.2889, -0.9574] };
+export const DEUR = { x: 197.65, z: 38.1, u: [0.3133, -0.9497] };
 /** kijkrichting recht naar binnen */
 export const KIJK = Math.atan2(-DEUR.u[0], -DEUR.u[1]);
 

@@ -8,7 +8,7 @@ import { Maiswerk } from './maiswerk.js';
 import { Maisbeeld } from './maisbeeld.js';
 import { Kuilbeeld } from './kuilbeeld.js';
 import { Kuilplaat, wand } from './kuilplaat.js';
-import { BEKPLEK, GRASKUIL, KUIL, LAADPLEK } from './maisplek.js';
+import { GRASKUIL, KUIL, LAADPLEK } from './maisplek.js';
 import { Oogster } from './oogster.js';
 import { laadModel } from './voertuig.js';
 import { t } from './taal.js';
@@ -16,7 +16,6 @@ import { t } from './taal.js';
 const BIJ = 9, // zo dicht bij de hakselaar kun je instappen
   WISSEL = '<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/>',
   BUIS = '<path d="M4 20h9v-5H4zM8 15V9c0-4 9-5 12-1"/><path d="M20 12v7M17.5 16.500l2.500 2.500 2.500-2.500"/>',
-  BIJBEK = 6, // zo dicht bij de losse bek kun je wisselen
   BEK = '<path d="M3 17h18M5 17l2-6M12 17v-7M19 17l-2-6"/><path d="M8 6h8l2 4H6z"/>';
 /** uitleg onderin, met wisselen erbij */
 const uitleg = (knop, wissel, los, zelf) => ({
@@ -78,7 +77,7 @@ export class Maisklus extends Kipklus {
     plaat.wagens = () => new Set([this.R.v, this.R.v?.aan, this.W.trekker, this.W].filter((v) => v && !v.vliegt));
     if (M.sc) M.leven.push((this.kuil = new Kuilbeeld(M, plaat)));
     M.leven.push(this.W, this.H);
-    if (this.beeld) M.leven.push(this.beeld, this.H.zetLos());
+    if (this.beeld) M.leven.push(this.beeld);
     this.klaar = true;
   }
   naarLand(land) {
@@ -159,25 +158,24 @@ export class Maisklus extends Kipklus {
   }
   werk() {
     if (!this.zelf) return super.werk();
-    if (this.bijBek) return this.wisselBek();
+    if (this.andereBek) return this.wisselBek();
     this.O.wil = !this.O.wil;
     this.toon(true);
   }
-  /** sta je met de hakselaar voor de bek die op de grond staat? */
-  get bijBek() {
-    const { H, O } = this,
-      [x, z] = H.uit(H.voor, 0);
-    return Math.abs(O.v) < 0.6 && Math.hypot(x - BEKPLEK.x, z - BEKPLEK.z) < BIJBEK;
+  /** hoort er op dit land een andere bek aan? Dan wissel je hem met dezelfde knop */
+  get andereBek() {
+    const { hoort, soort } = this.mais;
+    return !!hoort && hoort !== soort;
   }
   wisselBek() {
     const { mais, O } = this;
     mais.zetBek(!mais.gras);
-    O.wil = false;
+    O.wil = true;
     this.toon(true);
     this.melding(
       t(
         mais.gras
-          ? 'De grasbek zit eraan. Rijd naar het hooiland achter de maïs en pak de zwaden op.'
+          ? 'De grasbek zit eraan. Rijd over de zwaden gemaaid gras.'
           : 'De maïsbek zit eraan. Je kunt weer maïs hakselen.',
       ),
       5500,
@@ -218,7 +216,7 @@ export class Maisklus extends Kipklus {
   /** wat je nu moet doen als je zelf hakselt */
   zegZelf() {
     const { mais, hulpje, O } = this;
-    if (this.bijBek)
+    if (this.andereBek)
       return mais.gras
         ? t('Druk op E / RB of de grote knop voor de maïsbek')
         : t('Druk op E / RB of de grote knop voor de grasbek');
