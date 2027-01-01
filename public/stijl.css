@@ -2716,8 +2716,8 @@ body:has(
 #missies details {
   min-width: 0;
 }
-/* Op brede schermen twee compacte missiekaarten naast elkaar. */
-@media (min-width: 900px) {
+/* Ook op liggende telefoons twee compacte missiekaarten naast elkaar. */
+@media (min-width: 650px) {
   #missies .missielijst {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   }
@@ -2840,6 +2840,24 @@ body:has(
   }
   .missielijst strong {
     white-space: normal;
+  }
+}
+
+/* Op smalle telefoons blijft de tekst leesbaar en de actie goed aanraakbaar. */
+@media (max-width: 520px) {
+  #missies summary {
+    padding: 9px 10px;
+    font-size: 16px;
+  }
+  #missies .missielijst li {
+    padding: 8px 10px;
+  }
+  #missies .missielijst .beeld {
+    width: 36px;
+    height: 36px;
+  }
+  #missies .missielijst button {
+    min-height: 44px;
   }
 }
 
