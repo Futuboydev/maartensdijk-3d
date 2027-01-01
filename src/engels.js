@@ -1622,6 +1622,15 @@ export const EN = {
     'The forest fire is spreading! Drop water on it quickly.',
   'De bosbrand is nu veel groter. Elke lading water houdt hem tegen.':
     'The forest fire is much bigger now. Every load of water holds it back.',
+  'Het vuur slaat over op een gebouw! Blus het met de brandweerwagen of de Chinook.':
+    'The fire is spreading to a building! Put it out with the fire engine or the Chinook.',
+  'Al vijf gebouwen in brand. Elke druppel water houdt het vuur tegen.':
+    'Five buildings are on fire already. Every drop of water holds the fire back.',
+  'Een hele buurt staat in brand! Haal water met de Chinook.':
+    'A whole neighbourhood is on fire! Fetch water with the Chinook.',
+  'Een groot deel van het dorp staat in brand!': 'A large part of the village is on fire!',
+  'Het dorp staat in brand! Vul de waterzak: de blauwe stip op de kaart.':
+    'The village is on fire! Fill the water bucket: the blue dot on the map.',
   'Het gras vat vlam! Blus snel, het vuur breidt zich uit.':
     'The grass is catching fire! Put it out quickly, it is spreading.',
   'De brand is nu veel groter. Schiet op!': 'The fire is much bigger now. Hurry!',

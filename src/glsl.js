@@ -1,4 +1,5 @@
 // Gedeelde GLSL: licht, schaduw, nevel en kleurafwerking (zelfde kleurtabel als de Blender-beelden)
+import { PAND } from './blus.js';
 import { WEER } from './regen.js';
 
 export const KOP = `precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler3D;precision highp sampler2DShadow;`;
@@ -251,6 +252,21 @@ export const LICHT = `
     r*=.5;
 #endif
     return mix(r*.25,ver,smoothstep(.80,.97,w));
+  }
+`;
+/** brandschade: 0 tot 1, hoe zwart een gebouw hier geblakerd is, boven meer dan onder; zie blusbeeld.js */
+export const SCHROEI = `
+  uniform vec3 uSchroei[${PAND.meest}];
+  uniform int uSchroeiN;
+  const vec3 ROETZWART=vec3(.016,.014,.013);
+  float schroei(vec3 p){
+    if(uSchroeiN<1||p.y<.35)return 0.;
+    float s=0.,ruis=(texture(tRuis,p.xz*.11+p.y*.17).r-.5)*6.;
+    for(int i=0;i<uSchroeiN;i++){
+      float d=distance(p.xz,uSchroei[i].xy);
+      if(d<12.5)s=max(s,uSchroei[i].z*smoothstep(9.5,4.,d+ruis));
+    }
+    return .93*s*(.55+.45*smoothstep(.5,4.5,p.y));
   }
 `;
 export const VLAKTE = `

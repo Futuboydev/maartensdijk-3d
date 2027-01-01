@@ -37,7 +37,7 @@ export const PLASSEN = [
 const HAARDEN = 18,
   STRAAL = 15, // zo groot is de brand als hij begint
   MEEST = 30, // en meer haarden worden het nooit
-  ERBIJ = { eerst: 110, om: 25, stil: 120, buur: 9, heet: 0.6 }, // zie brandgroei.js
+  ERBIJ = { eerst: 60, om: 14, stil: 120, buur: 9, heet: 0.6 }, // zie brandgroei.js
   RAAK = 6.5, // zover van de plek waar het water valt werkt het nog
   BLUS = 0.0034, // zoveel zwakker wordt een haard van een liter er midden in
   GROEI = 0.003, // per seconde
@@ -100,9 +100,8 @@ export class Bosbrand {
     return this.plek;
   }
   /** de handigste plas: voor wie op bij vliegt de kortste weg langs het water naar de brand */
-  plas(bij = this.plek) {
-    const { x, z } = this.plek,
-      om = (p) => Math.hypot(p.x - bij.x, p.z - bij.z) + Math.hypot(p.x - x, p.z - z);
+  plas(bij = this.plek, { x, z } = this.plek) {
+    const om = (p) => Math.hypot(p.x - bij.x, p.z - bij.z) + Math.hypot(p.x - x, p.z - z);
     return PLASSEN.filter((p) => this.water(p.x, p.z)).reduce((a, b) => (om(b) < om(a) ? b : a), PLASSEN[4]);
   }
   ver(x, z) {
