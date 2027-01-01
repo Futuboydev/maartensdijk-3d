@@ -107,6 +107,25 @@ export class Bilt {
     q.rand = new Uint8Array(b);
     this.M.U.uBilt.value.z = 0;
   }
+  /** heggen en schuttingen, zie bouw/bilttuin.py; zonder dit bestand is het gras gewoon open */
+  async tuin(q) {
+    q.tuin = true;
+    const { M } = this,
+      naam = 'bilt/' + q.x + '_' + q.y;
+    try {
+      const [vorm, lijst] = await Promise.all([M.L.bin(naam + '_tuin.bin'), M.L.bin(naam + '_heg.bin')]);
+      panden(pakUit(vorm), M.U, this.g, q.x - MAAT / 2, q.y + MAAT / 2);
+      const H = new Int16Array(lijst);
+      for (let i = 0; i < H.length; i += 6) {
+        const p = [0, 1, 2, 3].map((k) => H[i + k] / 10 + (k & 1 ? q.y : q.x));
+        M.G.heg(...p, H[i + 4] / 100, H[i + 5] / 100, [0.95, 1, 0.9]);
+      }
+      M.laatst[0] = 1e9;
+    } catch {
+      q.tuin = false;
+      q.tuinOpnieuw = performance.now() + 15000;
+    }
+  }
   tik(oog, ver) {
     const { x, z } = oog,
       { vooruit } = this.M;
@@ -133,6 +152,7 @@ export class Bilt {
       const d = afstand(q, x, z);
       if (d > 2 * NABIJ) q.rand = null;
       else if (d < NABIJ && !q.rand && !q.randBezig && !(nu < q.randOpnieuw)) this.randen(q);
+      if (d < NABIJ && !q.tuin && !(nu < q.tuinOpnieuw)) this.tuin(q);
     }
     if (vakken.some((q) => afstand(q, x, z) < NABIJ)) this.schuif(x, z);
     else this.M.U.uBilt.value.z = 0;

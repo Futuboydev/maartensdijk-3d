@@ -27,7 +27,9 @@ const DETAIL = 1000, // vakken vanaf dit nummer zijn goten en schoorstenen, zie 
   KLEIN = 2000, // en vanaf dit nummer schuurtjes en hoekjes, zie bouw/bilthuizen.py
   KLEINVER = 420,
   BLOK = 3000, // en vanaf hier een eenvoudig blok per rij huizen, voor van ver
-  BLOKVER = 480;
+  BLOKVER = 480,
+  TUIN = 4000, // heggen en schuttingen, zie bouw/bilttuin.py
+  TUINVER = 380;
 const vert =
   KOP +
   `
@@ -274,8 +276,9 @@ export function panden(buf, U, g0, west, noord, hoog = 0, puien = false, woning 
   const los = i - hoog;
   for (let j = 0; j < n; j++) {
     const [nr, b, nv, ni] = kop.subarray(j * 4, j * 4 + 4),
-      blok = nr >= BLOK,
-      klein = !blok && nr >= KLEIN,
+      tuin = nr >= TUIN,
+      blok = nr >= BLOK && !tuin,
+      klein = nr >= KLEIN && nr < BLOK,
       detail = nr >= DETAIL && nr < KLEIN,
       a = nr % DETAIL,
       vak = detail ? DETAILVAK : VAK,
@@ -303,7 +306,7 @@ export function panden(buf, U, g0, west, noord, hoog = 0, puien = false, woning 
     m.matrixAutoUpdate = false;
     Object.assign(m.userData, {
       detail,
-      ver: klein ? KLEINVER : detail ? DETAILVER : blokken ? BLOKVER : 0,
+      ver: tuin ? TUINVER : klein ? KLEINVER : detail ? DETAILVER : blokken ? BLOKVER : 0,
       blok,
       wissel: blokken && !klein && !detail,
     });
@@ -324,7 +327,7 @@ export function dichtbij(g, oog, ver, krap = 1) {
       d = Math.hypot(dx, dz);
     m.visible = d < ver + r;
     if (!m.visible || !bij) continue;
-    // een blok en de huizen in zijn vak ruilen precies om, dus daar telt de afstand tot het vak zelf
+    // een blok en de huizen in zijn vak ruilen precies om, dus daar telt de afstand tot het vak zelf; bij een tuin ook
     if (wissel)
       m.visible = Math.hypot(Math.max(0, dx - VAK / 2), Math.max(0, dz - VAK / 2), oog.y) < bij * krap !== blok;
     // een goot of schoorsteen is van ver kleiner dan een beeldpunt
