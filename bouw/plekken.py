@@ -59,7 +59,7 @@ P = [
     ("Weilanden", "noordkant", [-624, 175, 200]),
     ("Oprit A27", "Bilthoven", [-1705.6, -1622.7, 13]),
     ("Hooiland", "balen", [-64.5, -159, 18]),
-    ("Het erf", "machines", [-23.2, 145.2, 77]),
+    ("Het erf", "machines", [195.0, -78.8, 197.5]),
     ("Eyckenstein", "landhuis", [905.8, 201.6, 9]),
     ("Rustenhoven", "landhuis", [730.2, 193.4, 14]),
 ]

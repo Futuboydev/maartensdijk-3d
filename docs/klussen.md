@@ -1015,7 +1015,12 @@ opzoeken, dan bouwen.
   tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
 - `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
   percelen uit de open gewassenkaart, met ander werk per veld en nieuwe opdrachten voor de boer.
-- `Aan het werk` (Claude voor Wim, branch `claude/hoeve`, sinds 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Wens van Wim. Het erf met alle machines, de kuilplaat, de koeien en de landen verhuizen naar de boerderij ten zuiden van de Dorpsweg, bij x 165, z 60. Het erf ziet eruit als op de open luchtfoto, met de sleufsilo's op de echte plek.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het hele boerenbedrijf is verhuisd naar de
+  boerderij ten zuiden van de Dorpsweg. De machines staan langs de heg naast de lange stal, de kuilplaat ligt op de plek van de echte
+  sleufsilo's, de koeien eten achter de nieuwe stal en het hooiland, de maïs, de strook voor de giertank en je eigen akker liggen in de
+  percelen erachter. Het beton ligt zoals op de open luchtfoto van PDOK. Je personeelslid kent de nieuwe weg. De melkstal staat nog op
+  de oude plek. Bestanden: `src/erf.js`, `src/erfvloer.js`, `src/kuilplaat.js`, `src/voerplek.js`, `src/bijrijder.js` en de plekken van
+  de landen. Tests: alle boerentests.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 

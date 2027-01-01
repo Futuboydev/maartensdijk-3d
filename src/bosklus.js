@@ -1,5 +1,6 @@
 // Een bosbrand blussen met de Chinook: de missie, de waterzak bedienen, de meter, de stippen op de kaart en de beloning. Het vuur
 // rekent bosbrand.js uit, de zak waterzak.js, en hoe het eruitziet staat in bosbeeld.js.
+import { opAkker } from './akker.js';
 import { Bosbeeld } from './bosbeeld.js';
 import { Bosbrand } from './bosbrand.js';
 import { bedrag } from './saldobalk.js';
@@ -24,7 +25,7 @@ export class Bosklus {
    */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
-    const water = (x, z) => M.bodem(x, z) === 9;
+    const water = (x, z) => M.bodem(x, z) === 9 && !opAkker(x, z);
     // het vuur blijft in het bos: nooit bij een huis, over een weg of op het water
     const bos = (x, z) => {
       const soort = (M.buiten?.stof(x, z) ?? 0) >> 4;
@@ -172,7 +173,7 @@ export class Bosklus {
     if (!W.plek && !Z.hangt && !Z.water.length) return beeld?.wolken.length && beeld.tik(dt);
     if (v) {
       for (const e of Z.tik(dt, this.haak(v), v.staat ? 0 : v.boven, aan && !W.klaar)) this.gebeurt(e);
-      const laag = v.boven < 24 && M.bodem(v.x, v.z) === 9;
+      const laag = v.boven < 24 && M.bodem(v.x, v.z) === 9 && !opAkker(v.x, v.z);
       if (laag && Math.random() < dt * 14) beeld.nevel(v.x, v.z, v.boven);
     } else {
       // zonder jou erin gaat de zak naar binnen; wat al viel, valt door

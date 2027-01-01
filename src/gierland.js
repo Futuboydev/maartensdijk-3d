@@ -8,11 +8,13 @@
 import { START, uit } from './erf.js';
 import { CEL, Land } from './land.js';
 
-/** de strook gras tussen het hooiland en de sloot, op dezelfde manier als WEILAND in land.js */
-export const PERCEEL = { x: 41.75, noord: 277, graden: 18.5, breed: 16, lang: 115 };
-/** het midden van de standpijp bij de ronde mestsilo, en waar de aansluiting heen wijst: van de silo af het erf op */
-export const VULPUNT = { x: -20.53, z: -139.51, kijk: (13 * Math.PI) / 180 };
-const [vx, vz] = uit(10.5, 15.5),
+/** de strook gras tussen het hooiland en de maïs, op dezelfde manier als WEILAND in land.js */
+export const PERCEEL = { x: 203, noord: -285, graden: 197.5, breed: 16, lang: 115 };
+/** het midden van de standpijp van de mestkelder onder de lange stal, en waar de aansluiting heen wijst: het erf op */
+const [px, pz] = uit(5.3, 22.4),
+  [qx, qz] = uit(5.3, 21.4);
+export const VULPUNT = { x: px, z: pz, kijk: Math.atan2(px - qx, pz - qz) };
+const [vx, vz] = uit(10.5, 18.7),
   graad = Math.PI / 180,
   s = Math.sin(PERCEEL.graden * graad),
   c = Math.cos(PERCEEL.graden * graad),

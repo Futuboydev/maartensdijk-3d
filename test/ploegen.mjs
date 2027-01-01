@@ -292,7 +292,7 @@ await p.evaluate(() => {
 await werk(0.5);
 const eerst = await geld();
 await p.evaluate(() => {
-  __md.R.v.neerzetten(-64.5, 159, 0);
+  __md.R.v.neerzetten(-64.5, -159, 0);
   __md.BK.beweeg(0.1);
 });
 assert.equal(await p.evaluate(() => __md.AK.akker.stap), 0, 'de rijpe maïs wordt niet geoogst');

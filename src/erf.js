@@ -1,14 +1,14 @@
-// Het erf achter de boerderij: waar elke machine zijn vaste plek heeft, waar de trekker staat om iets aan te koppelen, en
+// Het erf van de boerderij met de lange stal aan de Dorpsweg: waar elke machine zijn vaste plek heeft, waar de trekker staat om iets aan te koppelen, en
 // hoeveel werk er is gedaan. Alleen rekenen; de knoppen staan in erfklus.js.
-const MIDDEN = [-30, -157], // x en z, in het midden van de rij
-  SCHUIN = (13 * Math.PI) / 180, // de sloot erachter loopt schuin
+const MIDDEN = [208.6, 78.9], // x en z, in het midden van de rij
+  SCHUIN = (-107.5 * Math.PI) / 180, // de rij staat langs de heg, zo schuin als de lange stal
   TUSSEN = 6, // meter van machine tot machine
   ver = 140; // verder weg teken je een machine op zijn plek niet
 
 const c = Math.cos(SCHUIN),
   s = Math.sin(SCHUIN);
 
-/** van de maten van het erf naar het dorp: a = langs de rij naar het oosten, b = van de sloot af het erf op */
+/** van de maten van het erf naar het dorp: a = langs de rij naar het zuiden, b = van de heg af naar de lange stal */
 export const uit = (a, b) => [MIDDEN[0] + c * a + s * b, MIDDEN[1] - s * a + c * b];
 /** en terug */
 export const naar = (x, z) => {
@@ -19,7 +19,7 @@ export const naar = (x, z) => {
 const richting = (a, b) => Math.atan2(-(c * a + s * b), -(c * b - s * a)),
   HET_ERF_OP = richting(0, 1);
 
-/** hier staat de trekker als er op zijn eigen plek geen ruimte is: [x, z, kijk], met de neus naar de brug over de sloot */
+/** hier staat de trekker als er op zijn eigen plek geen ruimte is: [x, z, kijk], met de neus naar het land */
 export const START = [...uit(4, 13), richting(1, 0)];
 /** de machines, in de volgorde van de knoppen */
 export const MACHINES = [
@@ -33,8 +33,8 @@ export const MACHINES = [
   'voorlader',
   'opraapwagen',
 ];
-/** en hun plaats in de rij, van west naar oost: de giertank kwam er later bij, links van de balenwagen, de voorlader rechts,
- * en helemaal rechts de opraapwagen */
+/** en hun plaats in de rij, van noord naar zuid: de giertank kwam er later bij, voor de balenwagen, de voorlader erachter,
+ * en helemaal achteraan de opraapwagen */
 const PLAATS = [0, 1, 2, 3, 4, 5, -1, 5.6, 6.7];
 
 /** sta je op het erf? ruim = zoveel meter erbij */

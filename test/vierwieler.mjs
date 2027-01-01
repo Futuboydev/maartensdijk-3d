@@ -175,7 +175,7 @@ const niet = await p.evaluate(async () => {
     fout = [];
   v.v = 0;
   for (const m of EK.machines) {
-    v.neerzetten(-26, -145, 0);
+    v.neerzetten(196.2, 76.3, (-107.5 * Math.PI) / 180);
     __frame(1);
     EK.kies(m);
     if (EK.machine(m).trekker !== v && !(m === 'balen' && B.trekker === v)) fout.push(m);
@@ -186,7 +186,7 @@ const niet = await p.evaluate(async () => {
 assert.deepEqual(niet, [], 'deze machines passen er niet achter');
 await p.evaluate(() => __md.BK.toon());
 // wisselen gaat gewoon door naar de volgende
-await p.evaluate(() => (__md.R.v.neerzetten(90, -113, 0), document.querySelector('#d_vorm').click()));
+await p.evaluate(() => (__md.R.v.neerzetten(82, 335, 0), document.querySelector('#d_vorm').click()));
 await p.waitForFunction(() => (__frame(1), __md.R.v.vorm === 'klein'), null, { timeout: 30000, polling: 100 });
 assert.deepEqual(fouten, []);
 await b.close();
