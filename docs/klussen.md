@@ -175,12 +175,19 @@ een geclaimde taak eruit:
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Tunnels onder het spoor in Bilthoven.** De Leyenseweg en de Soestdijkseweg Noord gaan nu echt onder het spoor door, en bij het station ligt de tunnel voor fietsers en voetgangers. Diepte, breedte, helling en bruggen zijn gemeten in de open hoogtekaart van Nederland. Langs de Leyenseweg ligt het fietspad hoger dan de rijbaan, zoals in het echt. Hekken, lampen en kleuren zijn verzonnen, en de trap naar het perron ontbreekt. De Groenekanseweg houdt zijn slagbomen. Bestanden: `bouw/tunnels.py`, `src/tunnels.js`, `src/tunnelbeeld.js`. Test: `test/tunnel.mjs`.
-- `Afgerond` (Claude voor Wim, 31-12-2026) - `Afgerond` (Claude voor Wim, 1-1-2027) **Bilthoven en De Bilt: straten zoals ze echt liggen.** Stoepen, fietspaden, klinkers en asfalt
+- `Aan het werk` (Claude voor Wim, branch `claude/biltverkeer`, sinds 1-1-2027) **Verkeer in Bilthoven en De Bilt.** Auto's en fietsers rijden er over de echte straten en kruispunten, ook van en naar Maartensdijk en Groenekan.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Bilthoven en De Bilt: straten zoals ze echt liggen.** Stoepen, fietspaden, klinkers en asfalt
   komen nu uit de open basiskaart, met een betonnen band erlangs en zonder kartels. Op hun echte plek staan ruim 5.000 lantaarns,
   1.400 borden, 2.000 paaltjes, bankjes, fietsenrekken, bushokjes en speeltoestellen, en op de parkeervakken ruim 9.000 auto's. Welke auto,
   welk bord en welk speeltoestel is verzonnen. De twee winkelstraten en de tunnels zijn gelijk gebleven. Straatnaamborden ontbreken
   nog: daar is op de plaat met namen geen ruimte meer voor. Bestanden: `bouw/biltstraat.py`, `bouw/erven.py`, `src/bilt.js`,
   `src/biltgrond.js`, `src/omgeving.js`. Test: `test/biltstraat.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Gemeente De Bilt: heggen, auto's en sloten.** In Hollandsche Rading staan 876 heggen op de plek waar de
+  luchtfoto ze laat zien. Bij de huizen in Westbroek, Groenekan en Hollandsche Rading staan auto's op de oprit, en in Bilthoven en De Bilt
+  langs de straat; welke auto waar staat is verzonnen. De smalle sloten rond Maartensdijk zijn aan elke kant een halve meter breder. Van
+  dichtbij is de kopse kant van een heg niet meer fel lichtgroen. Bestanden: `bouw/erven.py`, `bouw/radingheg.py`, `bouw/grondkaart.py`,
+  `bouw/buiten.py`, `src/erven.js`. Test: `test/erven.mjs`.
+
 - `Afgerond` (Codex, 30-12-2026) **Samen koffie met een vaste stoel en gebak.** Wie blijft zitten, houdt zijn plek als iemand anders opstaat. Iedere gast heeft een eigen kopje, schoteltje, vork en drie stukjes gebak. De gastheer loopt achter de stoelen langs.
   Bestanden: `src/koffievisite.js`, `src/koffiebeeld.js`, `src/koffie.js`, `src/koffiekamer.js` en `src/koffiehuis.js`. De browserproef in `test/koffie.mjs` controleert vijf gasten, wisseling van spelers en de beweging van de handen op computer en telefoon.
 
