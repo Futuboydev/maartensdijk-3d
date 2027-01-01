@@ -1340,6 +1340,9 @@ export const EN = {
     'This is the result for your device. Copy it and send it along if something does not run smoothly.',
   'Kopieer uitslag': 'Copy result',
   Gekopieerd: 'Copied',
+  'Rekenwerk per beeld: {0} milliseconden': 'Processor work per frame: {0} milliseconds',
+  'Het beeld hapert op deze beeldkwaliteit. Kies bij Instellingen, Beeldkwaliteit: Automatisch.':
+    'The picture stutters at this quality. In Settings, set Image quality to Automatic.',
   'Gemiddeld {0} beelden per seconde, de traagste 5% {1}': 'Average {0} frames per second, slowest 5% {1}',
   'Stand {0}{1}': 'Quality {0}{1}',
   'De laan': 'The avenue',

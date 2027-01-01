@@ -231,7 +231,7 @@ function melding(tekst, ms = 3200) {
   clearTimeout(meldT);
   meldT = setTimeout(() => m.classList.remove('aan'), ms);
 }
-const meet = beeldkeuze({ bewaar, tik, motor: () => M, maat });
+const meet = beeldkeuze({ bewaar, tik, motor: () => M, maat, melding });
 function maat() {
   if (M?.s) M.maat(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3));
 }
@@ -331,6 +331,7 @@ function begin(p, metMuis, hoe) {
   if (nodig && Object.hasOwn(VOERTUIGEN, nodig) && !bezit(nodig)) return;
   zetLiggend();
   staat = 'lopen';
+  M.voorwerk.aan = window.__voorwerk !== false; // vanaf nu geen hikjes meer voor iets nieuws in beeld
   body.classList.remove('start');
   $('#begin').hidden = true;
   $('#spel').hidden = false;

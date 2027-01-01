@@ -84,7 +84,7 @@ try {
     console.error(e.message);
   });
   await p.addInitScript(() => {
-    localStorage.setItem('md_sandbox_kw', '"laag"');
+    localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem('md_geluid', 'false');
     let rij = [],

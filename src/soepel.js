@@ -2,6 +2,7 @@
 const GENOEG = 70, // zoveel beelden voor een rustig oordeel
   WEEK = 7 * 24 * 3600 * 1000,
   TRAAG = 24, // meer milliseconden per beeld dan dit is niet vloeiend
+  KLEINST = 0.6, // kleiner dan dit deel van de beeldmaat wordt het te onscherp
   STANDEN = ['laag', 'midden', 'hoog', 'ultra'];
 
 const midden = (t) => [...t].sort((a, b) => a - b)[t.length >> 1];
@@ -28,8 +29,14 @@ export const geheugen = (bewaar, nu = Date.now) => ({
       oud = nu() - q?.op;
     return STANDEN.includes(q?.stand) && oud >= 0 && oud < WEEK ? q.stand : null;
   },
-  zet(stand) {
-    bewaar.zet('soepel', { stand, op: nu() });
+  /** met welke resolutie en beeldmaat hij op die stand eindigde */
+  fijn(stand) {
+    const q = this.lees() === stand ? bewaar.lees('soepel', null) : null,
+      deel = (v) => (v >= 0.4 && v <= 1 ? v : null);
+    return { schaal: deel(q?.schaal), krimp: deel(q?.krimp) ?? 1 };
+  },
+  zet(stand, schaal, krimp) {
+    bewaar.zet('soepel', { stand, schaal, krimp, op: nu() });
   },
 });
 
@@ -52,6 +59,8 @@ export class Regelaar {
     this.plafond = Infinity; // bij deze resolutie ging het mis
     this.tot = 0;
     this.rust = 60000;
+    this.groot = Infinity; // bij deze beeldmaat ging het mis, tot een tijd
+    this.grootTot = 0;
   }
   /** een beeld van dt milliseconden; geeft de middelste tijd zodra er genoeg zijn, anders 0 */
   voeg(dt, nu, stand) {
@@ -64,8 +73,8 @@ export class Regelaar {
     this.t = [];
     return this.m;
   }
-  /** wat er moet gebeuren na een meting: { schaal } of { stand }, of niets */
-  oordeel(nu, { stand, schaal, top, tik }) {
+  /** wat er moet gebeuren na een meting: { schaal }, { krimp } of { stand }, of niets */
+  oordeel(nu, { stand, schaal, top, tik, krimp = 1 }) {
     const { m, piek } = this,
       i = STANDEN.indexOf(stand);
     if (m > TRAAG) {
@@ -89,6 +98,13 @@ export class Regelaar {
         this.hoger = false;
         return { stand: STANDEN[i - 1] };
       }
+      // gladmaken en gloed gaan over het hele beeld: op de lichtste stand helpt alleen nog een kleiner beeld
+      if (i === 0 && krimp > KLEINST) {
+        this.groot = krimp * 0.97;
+        this.grootTot = nu + this.rust;
+        this.rust *= 2;
+        return { krimp: Math.max(KLEINST, krimp * 0.84) };
+      }
       return null;
     }
     this.slecht = 0;
@@ -96,6 +112,11 @@ export class Regelaar {
     else if (++this.goed >= 2) {
       this.goed = 0;
       this.wacht = nu + 500;
+      if (nu > this.grootTot) this.groot = Infinity;
+      if (krimp < 1 && krimp < this.groot) {
+        const k = Math.min(1, krimp / 0.84);
+        if (k <= this.groot) return { krimp: k > 0.97 ? 1 : k };
+      }
       if (nu > this.tot) this.plafond = Infinity;
       const hoogst = Math.min(top, this.plafond);
       if (schaal < hoogst - 0.01) return { schaal: Math.min(hoogst, schaal * 1.07) };
