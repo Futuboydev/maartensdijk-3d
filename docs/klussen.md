@@ -1045,6 +1045,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De groene schuur naar de nieuwe boerderij.** Uitmesten, koeien verzorgen en balen lossen
   doe je nu in de groene stal op het erf met de lange stal aan de Dorpsweg. Dat het daar is, is verzonnen. Bestand: `src/schuur.js`.
   Tests: `test/schuur.mjs` en `test/balen.mjs`, met een volle wagen van het hooiland over de Dorpsweg naar de nieuwe deur.
+- `Aan het werk` (Claude voor Wim, branch `claude/hooibalen`, sinds 1-1-2027) **De balen van de missie bij de nieuwe boerderij.** Wens van Wim. De balen hooi en stro liggen nog op het oude hooiland en komen dichter bij de groene schuur te liggen.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
