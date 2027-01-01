@@ -483,6 +483,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `erven.py`                           | Auto's op opritten en in de berm van de andere dorpen: als laatste, na `buiten.py`, `noord.py`, `bilt.py` en `kernen.py`   |
 | `biltstraat.py`                      | De straten van De Bilt en Bilthoven uit de BGT: bestrating, parkeervakken, lantaarns, borden; `erven.py` zet ze neer       |
 | `bilthuizen.py`                      | De panden van De Bilt en Bilthoven uit 3D BAG, na `bilt.py`; daarna `erven.py` en `biltwegen.py`                           |
+| `bilttuin.py`                        | Heggen en schuttingen op de erfgrenzen van De Bilt en Bilthoven; `erven.py` zet ze neer                                    |
 | `biltwegen.py`                       | Het wegennet van De Bilt en Bilthoven voor het verkeer, aangesloten op dat van de andere dorpen                            |
 | `radingheg.py`                       | Heggen van Hollandsche Rading van de luchtfoto, voor `erven.py`                                                            |
 | `grondkaart.py`                      | Leest terug wat er op de grond ligt uit de gebouwde bestanden                                                              |
@@ -728,6 +729,7 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`. `LIJN=1` doet het op station Bilthoven.
 - `node test/biltstraat.mjs` kijkt of in Bilthoven en De Bilt alles op een goede plek langs de straat staat, of de straten vrij zijn en of
   het beeld op de drukste plekken licht genoeg blijft. `REKEN=1` zonder beeld, `beeld` erachter geeft foto's in `werk/biltstraat_*.png`.
+- `node test/bilttuin.mjs` kijkt of heggen in Bilthoven en De Bilt niet op straat staan en of elk huis bereikbaar blijft. `REKEN=1` zonder beeld.
 - `node test/biltverkeer.mjs` maakt ritten over de straten van Bilthoven en De Bilt: blijven auto's en fietsers op de weg, uit de huizen en in
   beweging. `REKEN=1` zonder beeld.
 - `node test/erven.mjs` kijkt of de auto's bij de huizen van de andere dorpen goed staan en de heggen van Hollandsche Rading er zijn. Met

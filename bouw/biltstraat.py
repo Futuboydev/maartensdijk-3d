@@ -212,6 +212,21 @@ def randen(a, west, noord, dicht, plein, L):
     steen[(steen == 254) & (groot(plein.astype(np.uint8)) == 0)] = 255
     m = (steen == 254) | (groot(((a == WATER) | dicht).astype(np.uint8)) > 0)
     steen[m] = eigen[m]
+    # bij de winkelstraten en de tunnels is er alleen een meter per vakje: daar wordt de trap een vloeiende lijn
+    J, I = np.nonzero(dicht)
+    if len(J):
+        r = np.s_[max(0, J.min() - 4) * FIJN : (J.max() + 5) * FIJN, max(0, I.min() - 4) * FIJN : (I.max() + 5) * FIJN]
+        hier = groot(dicht.astype(np.uint8))[r] > 0
+        oud, beste, kies = steen[r].copy(), None, None
+        for n in np.unique(oud):
+            w = cv2.GaussianBlur((oud == n).astype(np.float32), (0, 0), 1.4 * FIJN)
+            if beste is None:
+                beste, kies = w, np.full(oud.shape, n, np.uint8)
+            else:
+                kies[w > beste] = n
+                beste = np.maximum(beste, w)
+        nat = groot((a == WATER).astype(np.uint8))[r] > 0
+        steen[r][hier & ~nat] = kies[hier & ~nat]
     per = lambda m: m.reshape(h, FIJN, b, FIJN).sum((1, 3), dtype=np.float32)
     straat = per((steen < 254).astype(np.uint8))
     som = per(np.where(steen < 254, steen, 0))

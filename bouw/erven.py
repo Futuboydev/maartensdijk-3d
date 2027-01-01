@@ -13,6 +13,7 @@ import math
 import os
 
 import biltstraat
+import bilttuin
 import buiten
 import cv2
 import grondkaart
@@ -211,6 +212,7 @@ def bilthoven():
         info = json.load(f)["vakken"]
     al = [[round(q[0] * 10), round(-q[1] * 10)] for v in info if v[7] for q in v[7]["auto"]]
     D, uit, vakken = biltstraat.lees(), {}, {}
+    percelen, heggen = bilttuin.lees(), {1: 0, 2: 0, 3: 0}
     for x, y, u, v, b, h, *_ in info:
         naam = f"bilt/{x}_{y}.bin"
         data = grondkaart.pak(naam)
@@ -222,12 +224,17 @@ def bilthoven():
         S["auto"] += langs(a, west, noord, al)
         for q in S["auto"]:
             biltstraat.dik(a, list(zip(*cellen(q, west, noord, a.shape))))
+        T = bilttuin.Tuinen(a, west, noord, functie, dicht, percelen).zet()
+        bilttuin.schrijf(x, y, T)
+        for q in T:
+            heggen[q[6]] += 1
         grondkaart.bewaar(naam, a.tobytes() + B.tobytes())
         grondkaart.bewaar(f"bilt/{x}_{y}_rand.bin", rand.tobytes())
         vakken[x, y] = u, v, a
         for n, L in S.items():
             uit.setdefault(n, []).extend(L)
     biltstraat.kaart(vakken)
+    print("lage heggen, hoge heggen, schuttingen", heggen)
     return uit
 
 
