@@ -598,7 +598,7 @@ Een huis aanpassen gaat zo:
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/munda.mjs` koopt een pand, verbouwt het, kijkt of het huis verandert en verkoopt het weer. `MOB=1` = telefoon.
 - `node test/bank.mjs` rekent leningen, hypotheek, verkoop door de bank en faillissement na en klikt door het tabblad Bank. `MOB=1` = telefoon.
-- `node test/eigenaar.mjs` laat twee spelers panden kopen, ook tegelijk hetzelfde. `REKEN=1` = alleen het rekenwerk.
+- `node test/eigenaar.mjs` laat twee spelers panden kopen, ook tegelijk hetzelfde, en kijkt of je de verbouwing van een ander ziet. `REKEN=1` = alleen het rekenwerk.
 - `node test/beurs.mjs` rekent koersen, dividend, kopen en verkopen na en klikt door het tabblad Beleggen. `MOB=1` = telefoon.
 - `node test/grasbek.mjs` wisselt de bek, hakselt gras van het hooiland en laat de kipper over de brug naar de kuilplaat gaan.
 - `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
