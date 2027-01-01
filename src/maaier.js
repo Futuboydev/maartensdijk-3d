@@ -1,7 +1,8 @@
-// De schijvenmaaier achter de trekker: model, opzij draaien, zakken en optillen, en het gras dat eronder valt. Hoe hij
-// meeloopt staat in kar.js, hoe het gras verandert in land.js. De knoppen staan in maaiklus.js.
+// De maaiers: een frontmaaier voor op de trekker en een zijmaaier in de hef erachter, samen ruim zes meter. Uitklappen, zakken en
+// optillen, en het gras dat eronder valt. Hoe het gras verandert staat in land.js, de knoppen in maaiklus.js. Wat achter de trekker
+// hangt bouwt hierop voort.
 import * as T from 'three';
-import { Kar, rondom } from './kar.js';
+import { Hefkar, Kar, rondom } from './kar.js';
 import { inStappen } from './stappen.js';
 import { Voertuig } from './voertuig.js';
 import { Snippers } from './snippers.js';
@@ -9,10 +10,14 @@ import { Snippers } from './snippers.js';
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (v, doel, stap) => v + klem(doel - v, -stap, stap),
   zacht = (t) => t * t * (3 - 2 * t),
-  OPZIJ = 2.4, // zo ver rechts van de trekker maait hij: dan rijd je zelf over het gemaaide gras
+  RECHTOP = 2.06, // zo ver klapt de zijmaaier omhoog voor op de weg, in radialen
+  KOP = 0.13, // en zo ver staat hij schuin als hij even niet maait
+  SMAL = 1.3, // halve breedte op de weg
+  DIEP = [0.78, 1.1], // van de schijven naar voren en naar achteren
   WEIDE = 4;
 
 export const NR = 49, // nummer voor de bewegingsvector, zie beeld.js
+  LOS = 19, // en voor wat geen eigen nummer heeft
   WERKTOP = 6.6; // harder rijdt de trekker niet tijdens het maaien, in m/s
 
 /** groep op een plek van het voertuig: x vooruit, y links, z omhoog, zoals in bouw/maaier.py */
@@ -24,7 +29,7 @@ export const groep = (ouder, x, y, z) => {
 };
 
 export class Maaier {
-  /** model uit maaier.bin, het wiel komt van de kipper uit trekker.bin; land = wat er te maaien valt */
+  /** model uit maaier.bin; trekker.bin heeft het wiel voor wie op wielen staat; land = wat er te maaien valt */
   constructor(M, model, trekker, land, op = {}) {
     Object.assign(this, { M, model, land, op });
     this.trekker = null; // waar hij aan hangt
@@ -45,7 +50,7 @@ export class Maaier {
     this.e = new T.Euler(0, 0, 0, 'YXZ');
     this.sch = new T.Group();
     this.maak(model);
-    this.kar = new Kar({
+    this.kar = new (this.inHef ? Hefkar : Kar)({
       lang: this.lang,
       omtrek: this.vorm,
       vast: (x, z) => M.vast(x, z, this.trekker?.h ?? this.h) || !!M.hinder(x, z, this.trekker || this),
@@ -53,61 +58,77 @@ export class Maaier {
     this.bouw({ ...model, delen: { ...model.delen, karwiel: trekker.delen.karwiel } });
     this.toon(false);
   }
-  /** wat bij de hark anders is, zie hark.js */
-  maak(model) {
-    const h = model.breed / 2 - 0.05;
+  /** wat bij de hark en de andere werktuigen anders is, zie hark.js */
+  maak() {
     this.soort = 'maaier';
     this.nr = NR;
-    this.midden = [0.6, 0]; // hiermee duw je balen weg: het midden en de halve maten
-    this.half = [1.5, 1.05];
-    this.vorm = rondom([
-      [-h, -1.62],
-      [h, -1.62],
-      [h, 0.45],
-      [-h, 0.45],
-    ]);
+    this.inHef = true;
+    this.midden = [0, 0]; // hiermee duw je balen weg: het midden en de halve maten
+    this.half = [0.8, 1.2];
+    this.voor = { x: 0, z: 0, kijk: 0 }; // daar staat de frontmaaier
+    this.vorm = this.omtrek(0);
+  }
+  /** de rand van alles wat aan de trekker hangt: achter, opzij en voor */
+  omtrek(uit) {
+    const [v, a] = DIEP,
+      rechts = SMAL + (this.model.breed - this.model.binnen - SMAL) * uit,
+      blok = (l, r, voor, achter) =>
+        rondom([
+          [l, -voor],
+          [r, -voor],
+          [r, achter],
+          [l, achter],
+        ]),
+      F = this.vooruit,
+      h = this.model.voor.breed / 2;
+    return [...blok(-SMAL, rechts, v, a), ...(F ? blok(-h, h, F + v, 0.6 - F) : [])];
+  }
+  /** zo ver voor de zijmaaier hangt de frontmaaier aan deze trekker; 0 = hij staat los */
+  get vooruit() {
+    const t = (this.trekker || this.mee)?.model;
+    return t ? this.lang - t.haak + t.voor + this.model.voor.lang : 0;
   }
   bouw(model) {
     const { M } = this,
-      { kop, arm, wiel, schijven, mes, poot } = model,
-      W = (this.W = new Voertuig(M, model, NR));
-    M.voertuigen.add(W.g);
-    this.sch.add(W.sch);
-    W.U.uLak.value.set(0.42, 0.035, 0.018);
-    W.U.uLak2.value.set(0.05, 0.054, 0.058);
-    this.romp = groep(W.g, 0, 0, 0); // schuift opzij
-    this.bak = groep(this.romp, 0, 0, 0); // gaat op en neer
-    W.deel('bak', this.bak);
-    this.schijven = schijven.map((y, i) => {
-      const g = groep(this.bak, mes, y, 0);
-      g.rotation.y = i * 0.8;
-      W.deel('schijf', g);
-      return g;
-    });
-    this.dissel = groep(this.bak, kop[0], 0, kop[1]);
-    W.deel('dissel', this.dissel);
-    this.steun = groep(this.dissel, poot[0], poot[1], 0);
-    W.deel('poot', this.steun);
-    this.armen = [1, -1].map((s) => {
-      const g = groep(this.bak, arm[0], s, arm[1]);
-      W.deel('arm', g);
-      return g;
-    });
-    this.wielen = [1, -1].map((s) => {
-      const g = groep(this.romp, 0, wiel[0] * s, wiel[1]);
-      if (s < 0) g.rotation.y = Math.PI;
-      return { g, m: W.deel('karwiel', g), k: -s / wiel[1] };
-    });
-    if (M.sc) this.snippers = new Snippers(M);
+      maak = (nr) => {
+        const W = new Voertuig(M, model, nr);
+        M.voertuigen.add(W.g);
+        this.sch.add(W.sch);
+        W.U.uLak.value.set(0.42, 0.035, 0.018);
+        W.U.uLak2.value.set(0.05, 0.054, 0.058);
+        return W;
+      },
+      schijf = (W, ouder, x, y, z, i) => {
+        const g = groep(ouder, x, y, z);
+        g.rotation.y = i * 0.8;
+        W.deel('schijf', g);
+        return g;
+      },
+      W = (this.W = maak(NR)),
+      F = (this.F = maak(LOS)),
+      [px, py, pz] = model.pen;
+    this.romp = groep(W.g, 0, 0, 0); // gaat op en neer
+    W.deel('bok', this.romp);
+    this.arm = groep(this.romp, px, py, pz); // klapt omhoog
+    W.deel('arm', this.arm);
+    this.neus = groep(F.g, 0, 0, 0);
+    F.deel('voorbak', this.neus);
+    this.schijven = [
+      ...model.schijven.map((y, i) => schijf(W, this.arm, -px, y - py, -pz, i)),
+      ...model.voor.schijven.map((y, i) => schijf(F, this.neus, 0, y, 0, i)),
+    ];
+    if (!M.sc) return;
+    this.snippers = new Snippers(M, { vooruit: -0.6, breed: 2.8, midden: model.breed / 2 - model.binnen });
+    this.snippersVoor = new Snippers(M, { vooruit: -0.6, breed: 2.3 });
   }
   // ---- maten die meebewegen ----
   /** zoveel meter staat hij naar rechts */
   get zij() {
-    return zacht(this.opzij) * OPZIJ;
+    return 0;
   }
-  /** van de trekhaak tot de wielen: de dissel zelf wordt niet korter, dus schuin komt de maaier dichterbij */
+  /** van de trekhaak tot de wielen, of tot de schijven */
   get lang() {
-    return this.model.kop[0] + Math.sqrt(this.model.dissel ** 2 - this.zij ** 2);
+    return this.model.lang;
   }
   get x() {
     return this.kar.q.x;
@@ -118,17 +139,17 @@ export class Maaier {
   get kijk() {
     return this.kar.q.kijk;
   }
-  /** plek op de maaier naar de wereld: v = vooruit, l = naar links vanaf het midden van de kap */
-  uit(v, l) {
-    const s = Math.sin(this.kijk),
-      c = Math.cos(this.kijk);
+  /** plek op het werktuig naar de wereld: v = vooruit, l = naar links; q = waar het staat */
+  uit(v, l, q = this) {
+    const s = Math.sin(q.kijk),
+      c = Math.cos(q.kijk);
     l -= this.zij;
-    return [this.x - s * v - c * l, this.z - c * v + s * l];
+    return [q.x - s * v - c * l, q.z - c * v + s * l];
   }
   /** de lijn van de messen: [linker eind, rechter eind] */
   get messen() {
-    const h = this.model.breed / 2;
-    return [this.uit(this.model.mes, h), this.uit(this.model.mes, -h)];
+    const { binnen, breed } = this.model;
+    return [this.uit(0, binnen), this.uit(0, binnen - breed)];
   }
   /** staat hij beneden en draaien de messen? */
   get maait() {
@@ -141,12 +162,14 @@ export class Maaier {
   set sprong(a) {
     if (a) {
       this.W.sprong = true;
-      this.was = null;
+      if (this.F) this.F.sprong = true;
+      this.was = this.wasVoor = null;
     }
   }
   toon(a) {
     this.zichtbaar = a;
     this.W.toon(a);
+    this.F?.toon(a);
     this.sch.visible = a;
   }
   verzet(p) {
@@ -154,6 +177,11 @@ export class Maaier {
     this.gerold += -(p.x - q.x) * Math.sin(p.kijk) - (p.z - q.z) * Math.cos(p.kijk);
     Object.assign(q, p);
     this.h = this.M.ophoging?.(p.x, p.z, this.h) || 0;
+    // los staat de frontmaaier achter de zijmaaier
+    if (this.F && !this.trekker && !this.mee) {
+      const [x, z] = this.uit(-2.9, 0);
+      this.voor = { x, z, kijk: q.kijk };
+    }
   }
   /** aan- en afkoppelen */
   koppel(trekker) {
@@ -169,15 +197,16 @@ export class Maaier {
       this.sprong = true;
     } else M.sch.add(this.sch);
     this.trekker = trekker;
+    // met of zonder frontmaaier is de omtrek anders
+    if (this.F) this.zetOpzij(this.opzij);
     M.schp = null;
   }
   // ---- een beeld verder ----
   /** opzij draaien; de omtrek en de lengte tot de trekhaak gaan mee */
   zetOpzij(v) {
     this.opzij = v;
-    const { zij } = this;
     this.kar.lang = this.lang;
-    this.kar.omtrek = this.vorm.map(([a, b]) => [a + zij, b]);
+    this.kar.omtrek = this.omtrek(zacht(v));
   }
   /** een stukje opzij of terug; past het niet, dan blijft hij staan en geeft hij niets terug */
   schuif(doel, stap) {
@@ -220,9 +249,22 @@ export class Maaier {
   }
   /** van de vorige plek naar deze; geeft hoeveel er te doen was */
   werk(was, nu) {
-    const m2 = this.land.maai(was, nu);
-    if (m2) this.land.opWerk?.('maai', was, nu);
+    const { land } = this,
+      h = this.model.voor.breed / 2,
+      voor = [this.uit(0, h, this.voor), this.uit(0, -h, this.voor)];
+    let m2 = land.maai(was, nu);
+    this.raakt = m2;
+    if (this.wasVoor) m2 += this.raaktVoor = land.maai(this.wasVoor, voor);
+    this.wasVoor = voor;
+    // voor de anderen is het een brede maaier: wat de frontmaaier doet, komt achter de zijmaaier langs
+    if (m2) land.opWerk?.('maai', [this.links(was), was[1]], [this.links(nu), nu[1]]);
     return m2;
+  }
+  /** het linker eind van de frontmaaier, op de lijn van de zijmaaier */
+  links([[x, z], [a, b]]) {
+    const { binnen, breed, voor } = this.model,
+      f = (voor.breed / 2 - binnen) / breed;
+    return [x + (x - a) * f, z + (z - b) * f];
   }
   tik(dt) {
     if (!this.zichtbaar) return;
@@ -239,40 +281,40 @@ export class Maaier {
     let m2 = 0;
     if (nu && this.was) m2 = this.werk(this.was, nu);
     this.was = nu;
+    if (!nu) this.wasVoor = null;
     this.gemaaid += m2;
     // hoe meer gras, hoe zwaarder hij trekt
     this.zwaar = naar(this.zwaar, m2 ? 0.75 : 0.15, dt * 1.5);
     this.plaats();
-    this.snippers?.tik(dt, m2, this);
+    this.snippers?.tik(dt, this.F ? m2 && this.raakt : m2, this);
+    const { voor: q, v, p } = this;
+    this.snippersVoor?.tik(dt, m2 && this.raaktVoor, { kijk: q.kijk, v, p, uit: (a, l) => this.uit(a, l, q) });
   }
   /** alles op zijn plek zetten om te tekenen */
   plaats() {
-    const { W, M, model } = this,
-      { kop, arm, wiel, dissel, haak, lift } = model,
-      [hx, hz] = this.kar.oog(),
-      y = M.ophoging?.(this.x, this.z, this.h) || 0,
-      yh = M.ophoging?.(hx, hz, this.h) || 0,
-      op = (1 - zacht(this.laag)) * lift,
-      { zij } = this;
-    this.romp.position.x = zij;
-    this.bak.position.y = op;
-    this.dissel.rotation.set(-Math.asin(klem(op / dissel, -1, 1)), Math.asin(zij / dissel), 0, 'YXZ');
-    // de steunpoot staat met zijn voet op de grond, of zit opgetrokken
-    this.steun.position.y = haak - kop[1] - 0.56 + 0.4 * (1 - this.poot);
-    // de wielen blijven op de grond als de rest omhoog gaat
-    const a = Math.asin(klem((arm[1] + op - wiel[1]) / arm[2], -1, 1));
-    for (const g of this.armen) g.rotation.x = a;
-    for (const w of this.wielen) {
-      w.g.position.z = -(arm[0] - Math.cos(a) * arm[2]);
-      w.m.rotation.x = (w.m.rotation.x + w.k * this.gerold) % (2 * Math.PI);
-    }
+    const { W, F, M, model } = this,
+      aan = !!this.trekker || !!this.mee,
+      op = aan ? (1 - zacht(this.laag)) * 0.3 : 0,
+      zet = (V, x, z, kijk) => {
+        this.p.set(x, M.ophoging?.(x, z, this.h) || 0, z);
+        V.zet(this.p, this.q.setFromEuler(this.e.set(0, kijk, 0)));
+      };
     this.gerold = 0;
+    this.romp.position.y = op;
+    // rechtop voor de weg, een beetje schuin bij het keren, en plat aan het werk
+    this.arm.rotation.z = (1 - zacht(this.opzij)) * RECHTOP + (aan ? (1 - zacht(this.laag)) * KOP : 0);
     this.schijven.forEach((g, i) => (g.rotation.y = (i % 2 ? -1 : 1) * this.draai + i * 0.8));
-    this.p.set(this.x, y, this.z);
-    this.q.setFromEuler(this.e.set(Math.atan2(yh - y, this.kar.lang), this.kijk, 0));
-    W.zet(this.p, this.q);
+    if (aan) {
+      const [x, z] = this.uit(this.vooruit, 0);
+      this.voor = { x, z, kijk: this.kijk };
+    }
+    this.neus.position.y = op * 1.4;
+    zet(F, this.voor.x, this.voor.z, this.voor.kijk);
+    zet(W, this.x, this.z, this.kijk);
     this.vers = true;
     this.lampen();
+    F.U.uLamp.value.copy(W.U.uLamp.value);
+    F.U.uKubus.value = W.U.uKubus.value;
   }
   lampen() {
     const { W, trekker: t } = this;
@@ -282,6 +324,7 @@ export class Maaier {
   // ---- wat de motor van alles wat beweegt wil weten ----
   bij(oog, f) {
     this.W.g.visible = this.zichtbaar && Math.hypot(oog.x - this.x, oog.z - this.z, oog.y) < (this.ver || 900) * f;
+    if (this.F) this.F.g.visible = this.W.g.visible;
   }
   dingen() {
     if (!this.vers) this.W.vorig.copy(this.W.nu);
@@ -290,29 +333,33 @@ export class Maaier {
   }
   /** donkere vlek op de grond eronder, zie baalbeeld.js */
   get vlek() {
-    const [x, z] = this.uit(0.6, 0);
-    return [x, this.M.ophoging?.(x, z, this.h) || 0, z, this.kijk, 1.4, 1.1, 0.7, 0.6];
+    const uit = this.opzij * (this.model.breed / 2);
+    const [x, z] = this.uit(0, -uit);
+    return [x, this.M.ophoging?.(x, z, this.h) || 0, z, this.kijk, 1.1 + uit, 0.9, 0.7, 0.6];
   }
   /** staat de maaier hier? voor de trekker waar hij aan hangt niet */
   raak(x, z, h, zelf) {
     if (!this.zichtbaar || Math.abs((h || 0) - this.h) > 2 || zelf === this || (zelf && zelf === this.trekker))
       return null;
-    const dx = x - this.x,
-      dz = z - this.z;
-    if (dx * dx + dz * dz > 42) return null;
-    const s = Math.sin(this.kijk),
-      c = Math.cos(this.kijk),
-      v = -s * dx - c * dz,
-      l = -c * dx + s * dz + this.zij;
-    if (v > -1 && v < 1.7 && Math.abs(l) < 1.55) return this;
-    // de dissel, van de kap naar de trekhaak
-    const deel = (v - this.model.kop[0]) / (this.kar.lang - this.model.kop[0]);
-    return deel > 0 && deel < 1 && Math.abs(l - this.zij * deel) < 0.25 ? this : null;
+    const op = (q) => {
+        const dx = x - q.x,
+          dz = z - q.z,
+          s = Math.sin(q.kijk),
+          c = Math.cos(q.kijk);
+        return [-s * dx - c * dz, -c * dx + s * dz];
+      },
+      [voor, achter] = DIEP,
+      rechts = zacht(this.opzij),
+      { binnen, breed } = this.model,
+      [v, l] = op(this.kar.q),
+      [a, b] = op(this.voor);
+    if (v > -achter && v < voor && l < SMAL && -l < SMAL + (breed - binnen - SMAL) * rechts) return this;
+    return a > -0.7 && a < voor && Math.abs(b) < this.model.voor.breed / 2 ? this : null;
   }
   /** voor het verkeer */
   hindernis() {
     if (!this.zichtbaar) return [];
-    const [x, z] = this.uit(1, 0),
+    const [x, z] = this.uit(0.3, 0),
       v = this.v || 0;
     return [{ x, z, vx: -Math.sin(this.kijk) * v, vz: -Math.cos(this.kijk) * v, maat: [4.4, 3, 1.4] }];
   }

@@ -15,23 +15,27 @@ import { t } from './taal.js';
 
 const BIJ = 9, // zo dicht bij de hakselaar kun je instappen
   WISSEL = '<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/>',
+  BUIS = '<path d="M4 20h9v-5H4zM8 15V9c0-4 9-5 12-1"/><path d="M20 12v7M17.5 16.500l2.500 2.500 2.500-2.500"/>',
   BIJBEK = 6, // zo dicht bij de losse bek kun je wisselen
   BEK = '<path d="M3 17h18M5 17l2-6M12 17v-7M19 17l-2-6"/><path d="M8 6h8l2 4H6z"/>';
 /** uitleg onderin, met wisselen erbij */
-const uitleg = (knop, wissel, los) => ({
+const uitleg = (knop, wissel, los, zelf) => ({
   toetsen: [['E', knop], ['Q', wissel], ...HULP.toetsen.slice(1, 4), ...los.map((w) => ['B', w]), HULP.toetsen.at(-1)],
-  tik: [['Grote knop', knop], ['Pijlen', wissel], HULP.tik.at(-1)],
-  pad: [['RB', knop], ['LB', wissel], ...HULP.pad.slice(1, 3)],
+  tik: [['Grote knop', knop], ['Pijlen', wissel], ...(zelf ? [['Buis', los[0]]] : []), HULP.tik.at(-1)],
+  pad: [['RB', knop], ['LB', wissel], ...HULP.pad.slice(1, 3), ...(zelf ? [['Kruisje rechts', los[0]]] : [])],
 });
 const TREKKER = {
     hulp: uitleg('kiepen of laten zakken', 'zelf in de hakselaar', ['kipper afkoppelen']),
     knop: 'Kiepen of laten zakken',
     wissel: 'Zelf in de hakselaar',
+    kar: null,
   },
   HAKSELAAR = {
-    hulp: uitleg('bek omlaag of omhoog', 'terug naar de trekker', []),
+    hulp: uitleg('bek omlaag of omhoog', 'terug naar de trekker', ['buis omlaag of omhoog'], true),
     knop: 'Bek omlaag of omhoog',
     wissel: 'Terug naar de trekker',
+    kar: 'Buis omlaag of omhoog',
+    karteken: BUIS,
     teken: BEK,
   };
 
@@ -131,8 +135,24 @@ export class Maisklus extends Kipklus {
   }
   los(v) {
     if (!this.zelf) return super.los(v);
-    this.melding(t('Je collega heeft de kipper nodig. Wissel eerst naar de trekker.'), 3200);
+    this.buis();
     return false;
+  }
+  /** de uitwerppijp omlaag of omhoog */
+  buis() {
+    const { O, mais } = this;
+    O.buis = !O.buis;
+    document.querySelector('#d_kar').setAttribute('aria-pressed', O.buis);
+    this.melding(
+      t(
+        !O.buis
+          ? 'De buis gaat omhoog.'
+          : mais.naastJe
+            ? 'De buis gaat omlaag zodra de kipper weg is.'
+            : 'De buis gaat omlaag. Voor de kipper komt hij vanzelf weer omhoog.',
+      ),
+      2600,
+    );
   }
   werk() {
     if (!this.zelf) return super.werk();

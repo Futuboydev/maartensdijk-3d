@@ -8,7 +8,10 @@ import { Voertuig } from './voertuig.js';
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (v, doel, stap) => v + klem(doel - v, -stap, stap),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
+  zacht = (t) => t * t * (3 - 2 * t),
+  SMAL = 3.3, // zo breed is de ingeklapte maïsbek
   OP = 0.42, // zo ver kantelt de maïsbek omhoog, in radialen
+  ZAK = 0.42, // zo ver zakt de uitwerppijp, in radialen
   PIJP = 1.95, // verder draait de uitwerppijp niet, naar links en naar rechts
   NR = 19; // er is geen eigen bewegingsnummer meer vrij, zie AGENTS.md
 
@@ -20,11 +23,13 @@ export class Hakselaar {
     this.x = this.z = this.kijk = this.h = 0;
     this.v = 0; // m/s vooruit, voor de lampen en het verkeer
     // ---- de standen: `wil` is waar het heen gaat, de rest is hoe het nu staat ----
-    this.wil = { pijp: 0, klep: 0.3, laag: 0, toeren: 0, stuur: 0 };
+    this.wil = { pijp: 0, klep: 0.3, laag: 0, toeren: 0, stuur: 0, vouw: 0, buis: 0 };
     this.pijp = 0; // 0 = naar achteren, plus = naar links, min = naar rechts, in radialen
+    this.buis = 0; // 1 = de uitwerppijp ligt laag over de motorkap
     this.klep = 0.3; // 0 = ver weg spuiten, 1 = recht omlaag
     this.laag = 0; // de bek: 0 = opgetild, 1 = vlak boven de grond
     this.toeren = 0; // trommels en messen, 0 tot 1
+    this.vouw = 0; // de vleugels van de maïsbek: 1 = ingeklapt voor op de weg
     this.stuur = 0; // van de achterwielen, plus = hij gaat naar links
     this.draai = this.gerold = 0;
     this.p = new T.Vector3();
@@ -86,7 +91,11 @@ export class Hakselaar {
     return (this.los = new LosseBek(this.M, this.model, uLak.value, uLak2.value));
   }
   get breed() {
-    return this.gras ? this.model.gras.breed : this.model.breed;
+    return this.gras ? this.model.gras.breed : this.smal ? SMAL : this.model.breed;
+  }
+  /** is de maïsbek ingeklapt? */
+  get smal() {
+    return !this.gras && this.vouw > 0.5;
   }
   get voor() {
     return this.gras ? this.model.gras.voor : this.model.voor;
@@ -132,13 +141,15 @@ export class Hakselaar {
     const { voet, eind } = this.model,
       s = Math.sin(this.pijp),
       c = Math.cos(this.pijp),
-      // de pijp wijst naar achteren; draait hij, dan gaat het eind naar links
-      ver = -eind[0] + 0.3,
+      // de pijp wijst naar achteren; draait hij, dan gaat het eind naar links, en zakt hij, dan komt het lager
+      zak = zacht(this.buis) * ZAK,
+      ver = -eind[0] * Math.cos(zak) + eind[1] * Math.sin(zak) + 0.3,
+      hoog = eind[1] * Math.cos(zak) + eind[0] * Math.sin(zak),
       [x, z] = this.uit(voet[0] - c * ver, s * ver),
       [nx, nz] = this.uit(voet[0] - c * (ver + 1), s * (ver + 1)),
       omlaag = 0.35 + this.klep * 0.95;
     return {
-      plek: [x, this.h + voet[1] + eind[1] - 0.12, z],
+      plek: [x, this.h + voet[1] + hoog - 0.12, z],
       heen: [(nx - x) * Math.cos(omlaag), -Math.sin(omlaag), (nz - z) * Math.cos(omlaag)],
     };
   }
@@ -157,9 +168,12 @@ export class Hakselaar {
     if (!this.zichtbaar) return;
     const { wil } = this;
     this.pijp = naar(this.pijp, klem(wil.pijp, -PIJP, PIJP), dt * 0.7);
+    this.buis = naar(this.buis, wil.buis, dt / 1.8);
     this.klep = naar(this.klep, klem(wil.klep, 0, 1), dt * 0.9);
-    this.laag = naar(this.laag, wil.laag, dt / 1.8);
-    this.toeren = naar(this.toeren, wil.toeren, dt / (wil.toeren ? 1.6 : 3));
+    // ingeklapt zakt hij niet, en in het werk klapt hij niet in
+    this.vouw = this.gras ? 0 : naar(this.vouw, this.laag ? 0 : wil.vouw, dt / 3.2);
+    this.laag = naar(this.laag, this.vouw ? 0 : wil.laag, dt / 1.8);
+    this.toeren = naar(this.toeren, this.vouw ? 0 : wil.toeren, dt / (wil.toeren ? 1.6 : 3));
     this.stuur = naar(this.stuur, wil.stuur, dt * 0.9);
     this.draai = (this.draai + this.toeren * dt * 5) % (Math.PI * 2);
     this.plaats();
@@ -171,10 +185,11 @@ export class Hakselaar {
       [ax, az] = this.uit(as, 0),
       y = M.ophoging?.(this.x, this.z, this.h) || 0,
       ya = M.ophoging?.(ax, az, this.h) || 0;
-    G.pijp.rotation.y = -this.pijp;
+    G.pijp.rotation.set(zacht(this.buis) * ZAK, -this.pijp, 0, 'YXZ');
     G.klep.rotation.x = this.klep * 0.75;
     G.bek.rotation.x = (1 - this.laag) * OP;
     this.bekken.draai(this.draai);
+    this.bekken.vouw(zacht(this.vouw));
     G.stuur.rotation.y = this.stuur * 4;
     for (const w of this.wielen) {
       if (w.stuurt) w.g.rotation.y = -this.stuur;

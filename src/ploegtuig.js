@@ -1,6 +1,6 @@
 // De werktuigen voor de akker: wentelploeg, rotorkopeg en maïszaaier. Ze hangen in de hef, dus ze draaien niet mee zoals een
 // kar maar zitten vast aan de trekker. Wat ze met de grond doen staat in akker.js, de knoppen in akkerklus.js.
-import { Kar, rondom } from './kar.js';
+import { rondom } from './kar.js';
 import { groep, Maaier } from './maaier.js';
 import { inStappen } from './stappen.js';
 import { Voertuig } from './voertuig.js';
@@ -33,20 +33,10 @@ export const SOORTEN = {
   },
 };
 
-/** vast in de hef: hij kijkt altijd dezelfde kant op als de trekker */
-class Hefkar extends Kar {
-  star = true;
-  mee(hx, hz, kijk) {
-    const p = this.achter(hx, hz, kijk);
-    return this.raakt(p).length ? null : p;
-  }
-}
-
 export class Ploegtuig extends Maaier {
   /** model uit ploeg.bin, kopeg.bin of zaaier.bin; land = de Akker */
   constructor(M, model, soort, akker, op) {
     super(M, { ...model, soort }, model, akker, op);
-    this.kar = new Hefkar({ lang: this.lang, omtrek: this.vorm, vast: this.kar.vast });
   }
   maak(model) {
     const h = model.breed / 2 - 0.05,
@@ -54,6 +44,7 @@ export class Ploegtuig extends Maaier {
     this.soort = model.soort;
     this.S = SOORTEN[model.soort];
     this.nr = NR;
+    this.inHef = true;
     this.half = [(voor + achter) / 2, h];
     this.midden = [(voor - achter) / 2, 0];
     this.kant = 1; // naar welke kant legt de ploeg de grond om? 1 = links

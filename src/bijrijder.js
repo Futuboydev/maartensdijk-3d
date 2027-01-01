@@ -8,7 +8,7 @@ import { GRASKUIL, KUIL, MAIS, naKuil, NOORD, PERCEEL, inPerceel, uitPerceel } f
 const { sin, cos, hypot, atan2, abs, min, max } = Math,
   hoek = (a) => atan2(sin(a), cos(a)),
   klem = (v, a, b) => max(a, min(b, v)),
-  NAAST = 4.7, // meter opzij van de hakselaar
+  NAAST = 5.1, // meter opzij van de hakselaar
   VOOR = 5.6, // de trekker rijdt zover vooruit dat het midden van de bak naast de cabine komt
   DRAAI = 5.6, // draaicirkel
   STROOK = 2.8, // hier rijdt hij langs de maïs, gemeten vanaf de westkant van het perceel
