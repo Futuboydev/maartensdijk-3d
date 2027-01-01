@@ -1792,7 +1792,7 @@ export const EN = {
   Koe: 'Cow',
   'Koeien voeren – mengwagen': 'Feed the cows – feed mixer',
   'Het werktuig staat los.': 'The implement is detached.',
-  'De maïs is rijp': 'The maize is ripe',
+  'De maïs is rijp: haal de hakselaar': 'The maize is ripe: fetch the harvester',
   'De maïs groeit': 'The maize is growing',
   'Eerst ploegen: haal de ploeg': 'Plough first: fetch the plough',
   'Nu eggen: haal de rotorkopeg': 'Now harrow: fetch the power harrow',
@@ -1823,7 +1823,14 @@ export const EN = {
   'Het zaaibed ligt klaar. Haal nu de zaaimachine.': 'The seedbed is ready. Now fetch the planter.',
   'De maïs zit in de grond. Kom over een paar minuten kijken hoe hij groeit.':
     'The maize is in the ground. Come back in a few minutes to see it grow.',
-  'De maïs op de akker is rijp.': 'The maize on the field is ripe.',
+  'De maïs op je akker is rijp. Haal hem er zelf af met de hakselaar, of rijd weg: dan doet de loonwerker het.':
+    'The maize on your field is ripe. Harvest it yourself with the harvester, or drive off and the contractor will do it.',
+  'Je hebt je eigen maïs gehakseld. De akker kan weer geploegd worden.':
+    'You harvested your own maize. The field can be ploughed again.',
+  'Dit is de akker van wie de kamer maakte. Die van jou blijft bewaard.':
+    'This is the field of whoever made the room. Yours is kept safe.',
+  'Hier staat nu geen maïs.': 'There is no maize here now.',
+  'De hakselaar staat op je akker. Stap er zelf in met Q.': 'The harvester is on your field. Get in yourself with Q.',
   'De loonwerker heeft je maïs gehakseld. De akker kan weer geploegd worden.':
     'The contractor has harvested your maize. The field can be ploughed again.',
   'Laten zakken of optillen': 'Lower or raise',
