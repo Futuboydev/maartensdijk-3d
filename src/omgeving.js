@@ -264,7 +264,8 @@ const frag =
         vec3 h=lin(lucht(normalize(R),2.));
         h*=.45+.55*bz;
         h+=bz*(EZ.x/9.3)*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
-        c=mix(c,mix(vec3(.010,.014,.012),h,clamp(f*1.05,0.,1.)),wat);
+        // de donkere bodem krijgt zijn licht van de lucht, anders gloeit hij 's nachts bruin op
+        c=mix(c,mix(vec3(.010,.014,.012)*min(vec3(1.),omgeving(up)/1.2),h,clamp(f*1.05,0.,1.)),wat);
       }
       // een natte weg glimt, en in de plassen staat de lucht
       float nat=uRegen*rijbaan*(1.-uJaar.z);

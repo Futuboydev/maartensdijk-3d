@@ -180,7 +180,7 @@ export const LICHT = `
   uniform vec4 uLantaarns[6];
   uniform vec2 uKoplamp;
   vec3 kunstlicht(vec3 p,vec3 n){
-    if(uDaglicht.z<=0.||distance(p,uOog)>70.)return vec3(0.);
+    if(uDaglicht.z<=0.||distance(p,uOog)>110.)return vec3(0.);
     vec3 c=vec3(0.);
     for(int i=0;i<6;i++){
       vec4 l=uLantaarns[i];
@@ -189,7 +189,7 @@ export const LICHT = `
       float r=dot(d.xz,d.xz);
       float bundel=1.-smoothstep(0.,l.y*l.y*3.1,r);
       float inval=max(0.,dot(n,d))*inversesqrt(max(.01,dot(d,d)));
-      c+=vec3(4.4,2.4,.91)*bundel*inval*l.w*smoothstep(-.1,1.,d.y);
+      c+=vec3(3.9,2.7,1.5)*bundel*inval*l.w*smoothstep(-.1,1.,d.y);
     }
     if(uKoplamp.x>.5){
       vec2 d=p.xz-uVoet.xy;
