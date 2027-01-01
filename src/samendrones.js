@@ -29,7 +29,7 @@ export const eigenDrones = (W) => ({
     ? []
     : W.drones.map((d) => [d.i, d.x, d.y, d.z, d.kijk, d.rol, d.neig, d.draai || 0, d.vx, d.vy, d.vz].map(rond)),
   r: W.raketten
-    .filter((q) => !q.vreemd && q.t < VERS)
+    .filter((q) => !q.vreemd && q.doel && q.t < VERS)
     .map((q) => [q.n, SOORT.indexOf(q.soort), q.doel.i, q.x, q.y, q.z, q.vx, q.vy, q.vz, q.t].map(rond)),
 });
 
@@ -140,6 +140,7 @@ export class Samendrones {
     const { BL } = this,
       { W, op } = BL;
     W.rust();
+    W.vul();
     BL.maakBeeld();
     Object.assign(W, { aan: true, spel: b.spel, plek: PLEKKEN[b.nr], golf: b.golf });
     for (const i of b.neer) W.doorAnder(i);

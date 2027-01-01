@@ -123,6 +123,8 @@ const TOETSEN = [
     ['W vasthouden', 'naverbrander'],
     ['L', 'laag over de daken scheren'],
     ['T', 'flares'],
+    ['B', 'schieten, aan de grond: drones onderscheppen'],
+    ['N', 'ander wapen, vasthouden is afwerpen'],
     ['I', 'ringenspel beginnen en stoppen'],
   ],
   [

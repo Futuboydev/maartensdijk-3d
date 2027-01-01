@@ -75,6 +75,8 @@ export const VAST = [
   // op het veld een container met gereedschap, en de mast van de windzak
   [GARAGES[3], -15.2, -12.8, -4, 2],
   [GARAGES[3], -13.2, -12.9, -9.2, -8.9],
+  // en de kar en kisten voor het bijladen
+  [GARAGES[3], -14.3, -13.1, 3.6, 9.3],
   ...GARAGES.flatMap((g) =>
     [-1, 1].map((s) => [g, g.bord[0] - 0.1, g.bord[0] + 0.1, g.bord[1] + s * 0.7 - 0.1, g.bord[1] + s * 0.7 + 0.1]),
   ),

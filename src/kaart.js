@@ -202,7 +202,14 @@ export class GroteKaart {
     for (const g of GARAGES) {
       // je komt voor de open kant te staan, met je neus naar binnen
       const [x, z] = uitGarage(g, g.id === 'veld' ? 14 : 9, 0);
-      this.speld({ x, y: -z, k: -(g.kijk + Math.PI) / graad, naam: t(g.naam), ingang: true, recht: true });
+      this.speld({
+        x,
+        y: -z,
+        k: -(g.kijk + Math.PI) / graad,
+        naam: t(g.id === 'veld' ? 'Vliegtuigonderhoud – repareren en bijladen' : g.naam),
+        ingang: true,
+        recht: true,
+      });
     }
     // de twee winkels tegenover elkaar aan het Maertensplein; je komt voor de deur te staan
     for (const { soort, x, z, uit } of WINKELS.filter((w) => Math.hypot(w.x + 566, w.z - 255) < 30))
