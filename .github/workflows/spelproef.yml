@@ -1,0 +1,58 @@
+name: Vliegbeeld en land op 1 januari
+# Tijdelijke testtak. Alleen leesrechten. Komt niet op main.
+on:
+  push:
+    branches: ['codex/proef-vliegbeeld-1jan-1']
+permissions:
+  contents: read
+jobs:
+  proef:
+    name: ${{ matrix.naam }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - naam: f35 zeer hoog
+            tests: VLUCHT=f35 K=ultra node test/vliegbeeld.mjs plaatjes
+          - naam: f35 klein
+            tests: VLUCHT=f35 KLEIN=1 node test/vliegbeeld.mjs plaatjes
+          - naam: heli zeer hoog
+            tests: VLUCHT=heli K=ultra node test/vliegbeeld.mjs plaatjes
+          - naam: heli klein
+            tests: VLUCHT=heli KLEIN=1 node test/vliegbeeld.mjs plaatjes
+          - naam: chinook zeer hoog
+            tests: VLUCHT=chinook K=ultra node test/vliegbeeld.mjs plaatjes
+          - naam: chinook klein
+            tests: VLUCHT=chinook KLEIN=1 node test/vliegbeeld.mjs plaatjes
+          - naam: Kaart en dorpen
+            tests: node test/bilt.mjs kaart && node test/kernen.mjs kaart && node test/bilttuin.mjs
+          - naam: Nieuwe plek bij trage verbinding
+            tests: node test/sprong.mjs && node test/laadgrond.mjs
+          - naam: Terrein en gebouwen
+            tests: node test/terrein.mjs && node test/erven.mjs && node test/meer.mjs && node test/noord.mjs
+          - naam: Beeld en aantal driehoeken
+            tests: node test/driehoeken.mjs && node test/leven.mjs
+          - naam: F-35 normaal
+            tests: node test/vliegbeeld.mjs plaatjes
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Spelproef
+        run: ${{ matrix.tests }}
