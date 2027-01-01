@@ -1013,11 +1013,9 @@ opzoeken, dan bouwen.
   `test/oogstmachines.mjs`, `test/maaien.mjs`.
 - `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
   tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
-- `Nieuw` (wens van Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het erf met alle machines, de kuilplaat, de
-  koeien en de eerste landen verhuizen naar de boerderij ten zuiden van de Dorpsweg, bij x 165, z 60. Het erf ziet eruit als op de
-  open luchtfoto, met de sleufsilo's op de echte plek.
 - `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
   percelen uit de open gewassenkaart, met ander werk per veld en nieuwe opdrachten voor de boer.
+- `Aan het werk` (Claude voor Wim, branch `claude/hoeve`, sinds 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Wens van Wim. Het erf met alle machines, de kuilplaat, de koeien en de landen verhuizen naar de boerderij ten zuiden van de Dorpsweg, bij x 165, z 60. Het erf ziet eruit als op de open luchtfoto, met de sleufsilo's op de echte plek.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
