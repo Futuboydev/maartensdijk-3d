@@ -6,8 +6,8 @@ import { Balenwagen, NR } from './balenwagen.js';
 import { Baalbeeld } from './baalbeeld.js';
 import { hooi } from './hooi.js';
 import { inStappen, LANGSTE } from './stappen.js';
-import { losKlaar, opslagplek, opslagvak, OPSLAG } from './baalopslag.js';
-import { naarDorp, naarSchuur, KIJK } from './schuur.js';
+import { achteraan, losKlaar, opslagvak, route, volgorde } from './baalopslag.js';
+import { naarDorp, naarSchuur } from './schuur.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   G = 9.81,
@@ -83,6 +83,7 @@ class Baal {
     this.q.setFromEuler(EULER.set(this.rol, this.kijk, 0));
   }
 }
+const ROLT = 3.2; // zo snel rollen ze de schuur in, meter per tel
 const EULER = new T.Euler(0, 0, 0, 'YXZ');
 
 export class Balen {
@@ -269,9 +270,12 @@ export class Balen {
   get losKlaar() {
     return losKlaar(this.wagen);
   }
-  vrijeVakken() {
-    const bezet = new Set(this.L.filter((b) => this.thuis(b)).map((b) => opslagvak(b.p.x, b.p.z)));
-    return OPSLAG.map((_, i) => i).filter((i) => !bezet.has(i));
+  /** lege opslagplaatsen waar ook geen baal naar onderweg is, in de volgorde waarin ze vol komen */
+  vrijeVakken(zonder) {
+    const bezet = new Set(
+      this.L.flatMap((b) => (this.thuis(b) ? [opslagvak(b.p.x, b.p.z)] : b.naarSchuur && b !== zonder ? [b.doel] : [])),
+    );
+    return volgorde(this.kring.ik).filter((i) => !bezet.has(i));
   }
   /** balen die erheen gebracht zijn; wat al op het erf lag telt niet */
   tel() {
@@ -512,7 +516,8 @@ export class Balen {
         }
       // alles eraf, of het ligt al een tijdje stil: vloer weer omlaag
       const op = this.vakken.filter((b) => b);
-      this.kiepT = w.kiep > 0.4 && op.every((b) => b.u < 0.05) ? this.kiepT + dt : 0;
+      this.kiepT =
+        w.kiep > 0.4 && !this.L.some((b) => b.naarSchuur) && op.every((b) => b.u < 0.05) ? this.kiepT + dt : 0;
       if (!op.length || this.kiepT > 1.6) {
         w.wilKiep = false;
         if (op.length) this.op.zeg?.('vastgelopen');
@@ -544,6 +549,8 @@ export class Balen {
           a = -G * s * f * 0.667,
           rem = STROEF.vloer * G * f;
         if (b.u > 0.01 || a > rem * 1.4) b.u = Math.max(0, b.u + (a - rem) * h);
+        // op weg naar de schuur gaan ze een voor een: pas eraf als de vorige weg is
+        if (this.lostBinnen && b.d > 2.2) b.u = this.wachtAchter() ? 0 : Math.max(b.u, 1.2);
         b.d += b.u * h;
         b.hoog = hoog - b.grond;
         b.rol += (b.u * h) / r;
@@ -558,7 +565,7 @@ export class Balen {
           this.vakken[b.vak] = null;
           b.vak = -1;
           b.zet('rolt');
-          b.naarSchuur = this.lostBinnen && this.losKlaar;
+          if (this.lostBinnen && this.losKlaar) this.stuur(b);
           this.gelost = (this.gelost || 0) + 1;
           this.op.geluid?.('plof', klem(0.35 + b.u * 0.2, 0, 1), b.p.x, b.p.z);
         }
@@ -566,23 +573,7 @@ export class Balen {
       }
       if (this.thuis(b)) continue;
       if (b.naarSchuur) {
-        // Rol na het kiepen zichtbaar door de ingang; binnen neemt de schuur de baal over.
-        const [l, r] = naarSchuur(b.p.x, b.p.z),
-          stap = 2.4 * h;
-        const [x, z] = naarDorp(l + stap, klem(r, -1.25, 1.25));
-        b.p.x = x;
-        b.p.z = z;
-        b.kijk = KIJK + Math.PI;
-        b.rol += stap / this.maat.straal;
-        b.v = [Math.sin(b.kijk) * 2.4, Math.cos(b.kijk) * 2.4];
-        if (l > 0.6) {
-          const vrij = this.vrijeVakken()[0];
-          const [a, c] = vrij === undefined ? naarDorp(-0.9, klem(r, -1.25, 1.25)) : opslagplek(vrij);
-          b.p.x = a;
-          b.p.z = c;
-          this.neer(b);
-          this.opgeslagen = true;
-        }
+        this.naarVak(b, h);
         continue;
       }
       // over het land: makkelijk in de rolrichting, zwaar opzij
@@ -629,6 +620,94 @@ export class Balen {
       if (b.vers > 0) b.vers -= h;
       b.leg(b.waar === 'vloer' ? b.hoog : r + b.val);
     }
+  }
+  /** deze baal rolt zelf naar een lege plek in de schuur */
+  stuur(b) {
+    b.naarSchuur = false;
+    const [doel] = this.vrijeVakken(b);
+    if (doel === undefined) return;
+    Object.assign(b, { naarSchuur: true, doel, beurt: (this.beurt = (this.beurt || 0) + 1), onderweg: 0 });
+    b.rij = achteraan(...naarSchuur(b.p.x, b.p.z), doel);
+  }
+  /** ligt er nog een baal vlak achter de wagen die eerst naar binnen moet? */
+  wachtAchter() {
+    const { wagen: w } = this;
+    return this.L.some((b) => {
+      if (!b.naarSchuur) return false;
+      const [v, l] = w.in(b.p.x, b.p.z);
+      return v < -1.5 && v > -5.3 && Math.abs(l) < 1.7;
+    });
+  }
+  /** een stap verder door de deur en het gangpad, om de wagen heen, tot hij op zijn plek ligt */
+  naarVak(b, h) {
+    b.onderweg += h;
+    // de volgende wacht tot die voor hem ruimte maakt
+    b.rij = achteraan(...naarSchuur(b.p.x, b.p.z), b.doel);
+    if (
+      b.onderweg < 20 &&
+      this.L.some(
+        (o) =>
+          o.naarSchuur && (o.rij - b.rij || o.beurt - b.beurt) < 0 && Math.hypot(o.p.x - b.p.x, o.p.z - b.p.z) < 1.35,
+      )
+    )
+      return (b.v = [0, 0]);
+    const van = naarSchuur(b.p.x, b.p.z),
+      naar = route(...van, b.doel),
+      ver = Math.hypot(naar[0] - van[0], naar[1] - van[1]),
+      // duurt het heel lang, dan ligt hij er meteen
+      stap = b.onderweg > 40 ? ver : Math.min(ver, ROLT * h),
+      f = ver ? stap / ver : 0;
+    let [x, z] = naarDorp(van[0] + (naar[0] - van[0]) * f, van[1] + (naar[1] - van[1]) * f);
+    if (b.onderweg < 20) [x, z] = this.omHeen(x, z, ROLT * 1.6 * h);
+    const dx = x - b.p.x,
+      dz = z - b.p.z,
+      weg = Math.hypot(dx, dz);
+    b.p.x = x;
+    b.p.z = z;
+    b.grond = this.M.ophoging?.(x, z) || 0;
+    b.v = [dx / h, dz / h];
+    if (weg > 1e-4) {
+      // hij draait met de bocht mee; vooruit of achteruit rollen is hem om het even
+      let om = hoekje(Math.atan2(dx, dz) - b.kijk);
+      const terug = Math.abs(om) > Math.PI / 2;
+      if (terug) om -= Math.sign(om) * Math.PI;
+      b.kijk += klem(om, -6 * h, 6 * h);
+      b.rol += ((terug ? -1 : 1) * weg) / this.maat.straal;
+    }
+    if (opslagvak(x, z) !== b.doel || ver > stap + 1e-3) return;
+    // heeft een ander hier net iets neergelegd, dan door naar de volgende plek
+    if (!this.vrijeVakken(b).includes(b.doel)) {
+      this.stuur(b);
+      if (b.naarSchuur) return;
+    }
+    this.neer(b);
+    this.opgeslagen = true;
+    this.op.geluid?.('plof', 0.3, x, z);
+  }
+  /** opzij als hier de wagen of de trekker staat, hooguit zoveel meter */
+  omHeen(x, z, meest) {
+    const { wagen: w } = this,
+      t = w.trekker,
+      [l0] = naarSchuur(x, z);
+    for (const [q, voor, achter, half] of [
+      [w, 4.9, -2.4, 1.1],
+      [t, 2.2, -2.2, 1.25],
+    ]) {
+      if (!q) continue;
+      const s = Math.sin(q.kijk),
+        c = Math.cos(q.kijk),
+        v = -s * (x - q.x) - c * (z - q.z),
+        o = -c * (x - q.x) + s * (z - q.z),
+        ruim = half + this.maat.straal;
+      if (v > voor + 0.5 || v < achter || Math.abs(o) > ruim) continue;
+      // in de schuur altijd aan de kant van het gangpad, buiten naar de dichtste kant
+      const rechts = naarSchuur(x - c, z + s)[1] > naarSchuur(x, z)[1] ? 1 : -1,
+        kant = l0 > -1 ? rechts : Math.sign(o) || rechts,
+        m = Math.min(meest, ruim - kant * o) * kant;
+      x -= c * m;
+      z += s * m;
+    }
+    return [x, z];
   }
   /** twee balen duwen elkaar weg; wat stil lag begint mee te rollen */
   bots(a, b, L) {
@@ -706,7 +785,7 @@ export class Balen {
   rustig(L) {
     let klaar = 0;
     for (const b of L)
-      if (b.waar === 'rolt' && Math.hypot(...b.v) < 0.05) {
+      if (b.waar === 'rolt' && !b.naarSchuur && Math.hypot(...b.v) < 0.05) {
         b.zet('ligt');
         b.laag = 0;
         b.leg();

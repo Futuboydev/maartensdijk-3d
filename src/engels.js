@@ -50,7 +50,7 @@ export const EN = {
   'Rijd naar 1906 en laad de vrachtwagen.': 'Drive to 1906 and load the truck.',
   'Stap bij 1906 in je vrachtwagen.': 'Get into your truck at 1906.',
   'Haal de machine op het erf.': 'Pick up the machine at the farmyard.',
-  'Breng de balen naar de groene schuur en los ze daar.': 'Take the bales to the green barn and unload them there.',
+  'Rijd met de balen de groene schuur in en los ze daar.': 'Drive the bales into the green barn and unload them there.',
   'Rijd naast een baal en tik op de kraan.': 'Drive up next to a bale and tap the crane.',
   'Rijd naast een baal en druk op E.': 'Drive up next to a bale and press E.',
   'De bak is leeg. Kies hem opnieuw op het erf.': 'The trailer is empty. Pick it again at the farmyard.',
@@ -1029,7 +1029,7 @@ export const EN = {
     'Inside the barn. The bales you brought are at the front: {0}.',
   'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
-  'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  'Loop door de grote open deur de schuur in.': 'Walk through the big open door into the barn.',
   // zorgen voor de koeien
   'Vul twee flessen melk': 'Fill two bottles of milk',
   'Geef het kalfje melk': 'Give the calf milk',
@@ -1678,15 +1678,15 @@ export const EN = {
   'Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.':
     'No bale within reach here. Stop with the crane close to one, on the left or right.',
   'Verder ligt hier niets. Rijd naar de volgende baal.': 'Nothing else here. Drive on to the next bale.',
-  'Wagen vol! Volg het groene schuuricoon en zet de achterkant van de wagen recht voor de grote deuren.':
-    'Trailer full! Follow the green barn icon and line the rear of the trailer up with the large doors.',
+  'Wagen vol! Volg het groene schuuricoon en rijd door de grote open deur de schuur in.':
+    'Trailer full! Follow the green barn icon and drive through the big open door into the barn.',
   'De opslag in de schuur is vol. Deze lading past er niet meer bij.':
     'The barn storage is full; this load will not fit.',
   'In de schuur: {0} afgeleverd, nog {1} in het land.': 'In the barn: {0} delivered, {1} still in the field.',
-  '{0} balen buiten gelost. Alleen lossen bij de schuurdeur telt voor de missie.':
-    '{0} bales unloaded outside. Only unloading at the barn door counts for the mission.',
+  '{0} balen buiten gelost. Alleen lossen in of vlak voor de groene schuur telt.':
+    '{0} bales unloaded outside. Only unloading in or right in front of the green barn counts.',
   'Los nu met Q / LB of de vloerknop': 'Unload now using Q / LB or the floor button',
-  'Zet de achterkant voor de schuurdeur': 'Line up the rear with the barn door',
+  'Rijd de schuur in': 'Drive into the barn',
   'Groene schuur – balen lossen': 'Green barn – unload bales',
   'Groene schuur: {0} m': 'Green barn: {0} m',
   'Laad balen (gele stippen)': 'Load bales (yellow dots)',

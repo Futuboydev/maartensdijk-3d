@@ -3,6 +3,7 @@ import { t } from './taal.js';
 import { achterHek, naarDorp, naarSchuur, DEUR, Schuur } from './schuur.js';
 import { Stalwerk } from './stalwerk.js';
 import { Schuurbeeld } from './schuurbeeld.js';
+import { Schuurhalbeeld } from './schuurhalbeeld.js';
 
 const KNOP = {
   voer: () => t('Geef hooi'),
@@ -33,6 +34,10 @@ export class Schuurbezoek {
     Object.assign(this, { M, S, G, op });
     this.K = new Schuur();
     this.boe = 4;
+  }
+  /** de gevel open en de binnenkant erachter; lukt dit niet, dan blijft de schuur van buiten dicht zoals hij in de wereld staat */
+  async laad() {
+    this.hal = await Schuurhalbeeld.laad(this.M, this.K, this.op.balen());
   }
   get binnen() {
     return this.K.binnen;
@@ -103,9 +108,20 @@ export class Schuurbezoek {
     this.uit();
     this.op.deur(this.K.bijDeur(false), false);
   }
+  voertuigen() {
+    const w = this.op.balen()?.wagen;
+    return [...this.M.vloot, ...(w?.zichtbaar ? [w] : [])];
+  }
   tik(dt) {
     const { K, S, G, op } = this;
+    // de balen komen als laatste van het dorp; dan kan de gevel open
+    if (!this.gehaald && op.balen()) {
+      this.gehaald = true;
+      this.laad().catch((e) => console.warn('de groene schuur blijft dicht', e));
+    }
     if (this.kapot || (!K.binnen && !op.vrij())) return;
+    // staat er een trekker of wagen in de schuur, dan blijf je in het dorp: je loopt er gewoon omheen
+    if (!K.binnen && this.hal?.bezet(this.voertuigen())) return;
     const wat = K.tik(dt, S);
     if (wat === 'in') this.in();
     else if (wat === 'uit') return this.naarBuiten();
@@ -113,7 +129,7 @@ export class Schuurbezoek {
     if (!K.binnen) {
       if (!this.gezien && K.dichtbij(S.x, S.z)) {
         this.gezien = true;
-        op.melding(t('Loop door de grote groene deuren de schuur in.'), 4200);
+        op.melding(t('Loop door de grote open deur de schuur in.'), 4200);
       }
       return;
     }

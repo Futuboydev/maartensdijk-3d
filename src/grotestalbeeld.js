@@ -5,6 +5,7 @@ import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { wereldVert } from './wereld.js';
 import { hooi, HALM } from './hooi.js';
 import { Grotestal } from './grotestal.js';
+import { erbijHal } from './schuurhal.js';
 import { Stallicht } from './grotestallicht.js';
 import { Vee } from './grotestalvee.js';
 
@@ -146,7 +147,7 @@ export class Grotestalbeeld {
     voertuigen.add(this.vee.g);
     sch.add(this.vee.sch);
     this.los.push(this.vee.g, this.vee.sch);
-    M.terrein.hal = stal;
+    erbijHal(M.terrein, stal);
     M.leven.push(this);
     M.schp = null;
     M.laatst[0] = 1e9;

@@ -35,6 +35,8 @@ export const LICHT = `
   // meedoet en 2 als de poorten open zijn, uBinB = de muren in die maten, uBinP = midden, halve breedte en plek van de poorten
   uniform sampler3D tBin;
   uniform vec4 uBin,uBinM,uBinB,uBinP;
+  // de groene schuur: deur (x, z) en richting naar binnen; diepte, halve breedte, nok, en hoe steil het dak is (0 = uit)
+  uniform vec4 uSchuur,uSchuurM;
   const vec3 LAMPLICHT=vec3(1.,.80,.56);
   vec4 lampZij=vec4(0.),lampOp=vec4(0.); // lamplicht op deze plek, ingevuld door plek()
   vec3 binnenplek(vec3 p){
@@ -43,6 +45,11 @@ export const LICHT = `
   }
   /** 1 tussen de muren en niet hoger dan h, anders 0 */
   float overdekt(vec3 p,float h){
+    if(uSchuurM.w>0.&&p.y<h){
+      vec2 s=p.xz-uSchuur.xy;
+      float l=dot(s,uSchuur.zw),r=abs(s.y*uSchuur.z-s.x*uSchuur.w);
+      if(l>.1&&l<uSchuurM.x&&r<uSchuurM.y&&p.y<uSchuurM.z-uSchuurM.w*r)return 1.;
+    }
     if(uBinM.w<.5||p.y>h)return 0.;
     vec3 r=binnenplek(p);
     return step(uBinB.x,r.x)*step(r.x,uBinB.y)*step(uBinB.z,r.z)*step(r.z,uBinB.w);

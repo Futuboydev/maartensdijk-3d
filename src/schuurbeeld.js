@@ -14,6 +14,7 @@ import {
   POES,
   poes,
   poort,
+  LAMPHOOG,
   schil3d,
   versstro,
   vork,
@@ -27,6 +28,15 @@ const f = (q) => q.toFixed(3),
   Q = new T.Matrix4();
 
 const LICHTIN = `
+  // BUITEN: getekend in het dorp zelf, als je van buiten naar binnen kijkt of rijdt; zie schuurhalbeeld.js
+  in vec3 vW;
+  vec4 beeld(vec3 c){
+#ifdef BUITEN
+    return vec4(klaar(c*(.28+.72*uDaglicht.x),vW),1.);
+#else
+    return vec4(afwerking(c),236./255.);
+#endif
+  }
   uniform mat4 uHuis;
   uniform vec3 uOogK,uZonK;
   float plaat(vec2 q,float w){
@@ -79,7 +89,7 @@ const LICHTIN = `
     }
     // drie lampen aan de nok
     for(int i=0;i<3;i++){
-      vec3 d=vec3(6.4+float(i)*5.9,4.75,0.)-p;
+      vec3 d=vec3(6.4+float(i)*5.9,${f(LAMPHOOG)},0.)-p;
       float q=dot(d,d)+.4;
       d/=sqrt(q);
       vec3 c=vec3(5.4,4.1,2.5)/q*smoothstep(-.1,.35,d.y);
@@ -111,7 +121,11 @@ const LICHTIN = `
     return c*exp(-l*.004)+vec3(1.,.86,.62)*s*(.022+.10*m)+vec3(.0045,.0043,.0038)*l;
   }
   vec4 uit(vec3 c,vec3 p){
-    return vec4(afwerking(stof(c,p)*.40),236./255.);
+#ifdef BUITEN
+    return beeld(c*.40);
+#else
+    return beeld(stof(c,p)*.40);
+#endif
   }
 `;
 const vert = (inn, uit, extra, plek = 'position', norm = 'a_n') =>
@@ -119,11 +133,12 @@ const vert = (inn, uit, extra, plek = 'position', norm = 'a_n') =>
   `
     in vec3 position;${inn}
     uniform mat4 modelMatrix,viewMatrix,projectionMatrix,uHuis;
-    out vec3 vL,vN;${uit}
+    out vec3 vL,vN,vW;${uit}
     void main(){
       vec3 p=${plek},n=${norm};
       ${extra}
       vec4 w=modelMatrix*vec4(p,1.);
+      vW=w.xyz;
       vL=(uHuis*w).xyz;
       vN=mat3(uHuis)*(mat3(modelMatrix)*n);
       gl_Position=projectionMatrix*(viewMatrix*w);
@@ -178,11 +193,14 @@ const schuurFrag =
       vec2 m=an.x>.6?p.zy:an.z>.6?p.xy:p.xz;
       float vuil=texture(tRuis,m*.21).r,fijn=texture(tRuis,m*2.3).r;
       if(vK==${K.BUITEN}){
+        #ifdef BUITEN
+        discard;
+#endif
         o=vec4(mix(buitenbeeld(-V),vec3(1.,.97,.9),.04),236./255.);
         return;
       }
       if(vK==${K.LICHT}||vK==${K.LAMP}){
-        o=vec4(afwerking(vec3(3.2,2.6,1.75)),236./255.);
+        o=beeld(vec3(3.2,2.6,1.75));
         return;
       }
       if(vK==${K.VLOER}){
@@ -210,7 +228,11 @@ const schuurFrag =
           if(a>.01){
             float w=.72+.28*sin(u*6.283);
             vec3 c=mix(vec3(1.35,1.42,1.45),vec3(2.4,2.25,1.9),pow(max(dot(-V,uZonK),0.),4.))*w*(.75+.4*vuil);
-            o=vec4(afwerking(stof(c,p)*.62),236./255.);
+            #ifdef BUITEN
+            o=beeld(c*.62);
+#else
+            o=beeld(stof(c,p)*.62);
+#endif
             return;
           }
         }
@@ -310,8 +332,12 @@ const baalFrag =
   `;
 
 export class Schuurbeeld {
-  /** schuur = wat er gebeurt, balen = Balen uit balen.js, of niets als die niet geladen zijn */
-  constructor(M, schuur, balen) {
+  /**
+   * schuur = wat er gebeurt, balen = Balen uit balen.js, of niets als die niet geladen zijn; buiten = in het dorp zelf te zien, dan
+   * tekent baalbeeld.js de balen die je brengt
+   */
+  constructor(M, schuur, balen, buiten) {
+    this.buiten = !!buiten;
     this.S = schuur;
     this.balen = balen;
     this.tijd = 0;
@@ -323,14 +349,15 @@ export class Schuurbeeld {
     g.matrixAutoUpdate = false;
     g.matrix.set(a, 0, -b, DEUR.x, 0, 1, 0, 0, b, 0, a, DEUR.z, 0, 0, 0, 1);
     sc.matrixWorldAutoUpdate = false;
-    sc.add(g);
+    if (!buiten) sc.add(g);
     this.terug = g.matrix.clone().invert();
-    const zon = M.U.uZon.value.clone().transformDirection(this.terug),
+    const zon = (this.zon = M.U.uZon.value.clone().transformDirection(this.terug)),
       U = { ...M.U, uHuis: { value: this.terug }, uOogK: { value: this.oog }, uZonK: { value: zon } },
       mat = (v, frag, x) =>
         new T.RawShaderMaterial({
           glslVersion: T.GLSL3,
           side: T.DoubleSide,
+          defines: buiten ? { BUITEN: 1 } : {},
           vertexShader: v,
           fragmentShader: frag,
           uniforms: { ...U, ...x },
@@ -347,6 +374,7 @@ export class Schuurbeeld {
       vert('in vec3 a_n;in float a_k;', 'flat out int vK;out vec3 vE;', 'vK=int(a_k+.5);vE=p;'),
       schuurFrag,
     );
+    this.vast = vast;
     this.erbij(schil3d().klaar(), vast);
     this.hooi = this.erbij(hooirug().klaar(), vast);
     this.poes = this.erbij(poes().klaar(), vast);
@@ -390,6 +418,8 @@ export class Schuurbeeld {
       stro: this.erbij(G.armvol, vast),
     };
     for (const n in this.handen) this.handen[n].matrixAutoUpdate = false;
+    /** wat je vasthoudt zie je alleen als je er zelf staat */
+    this.verborgen = Object.values(this.handen);
   }
   tikWerk(dt) {
     const { werk } = this.S,
@@ -519,7 +549,7 @@ export class Schuurbeeld {
     rij(24, 1);
     this.vasteBalen = this.stapel.length;
     // De opslag is leeg tot de betreffende baal werkelijk in het vak ligt.
-    for (const [l, r] of OPSLAG) this.gebracht.push(erbij(l, HOOI, r, 1, 0));
+    if (!this.buiten) for (const [l, r] of OPSLAG) this.gebracht.push(erbij(l, HOOI, r, 1, 0));
   }
   tik(dt) {
     this.tijd += dt;
@@ -551,7 +581,7 @@ export class Schuurbeeld {
   bij(p) {
     this.oog.copy(p).applyMatrix4(this.terug);
     this.hier = [this.oog.x, this.oog.z];
-    this.toonHand();
+    if (!this.buiten) this.toonHand();
     this.g.updateMatrixWorld(true);
   }
 }
