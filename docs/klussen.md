@@ -285,6 +285,7 @@ een geclaimde taak eruit:
   grootte van de hal kloppen; de gevel, het erf en alles binnen zijn verzonnen, en er staat geen naam of logo op. Bestanden:
   `bouw/bakwagen.py`, `src/wagenbouw*.js`, `src/bakwagen.js`, `src/eigenwagens.js`, `test/wagenbouw.mjs`, en een paar regels in
   onder meer `src/app.js`, `src/missies.js` en `src/progressie.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/voorlaad`, sinds 1-1-2027) **Balen met de voorlader op de balenwagen leggen.** Nu kun je ze alleen stapelen op de grond.
 - `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
   tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
   trekkers en de anderen zien het. Balen op de balenwagen leggen kan er nog niet mee. Op een echte telefoon is het niet
