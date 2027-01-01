@@ -112,7 +112,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenrace.js`                   | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld                      |
 | `samenlijst.js`                  | De spelers in de uitslag van een race of ringenspel via internet                                                                        |
 | `samenakker.js`                  | Samen op de akker, het rekenwerk: streken, groeien en wie er geld voor krijgt                                                           |
-| `akkerveld.js` | De velden waar je kunt ploegen: je eigen akker, en het maïsland als het leeg gehakseld is |
+| `akkerveld.js`                   | De velden waar je kunt ploegen: je eigen akker, en het maïsland als het leeg gehakseld is                                               |
 | `samenbal.js`                    | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld                        |
 | `samenbalen.js`                  | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                                               |
 | `balenploeg.js`                  | Knoopt samen balen halen aan de lijn van samen spelen                                                                                   |
