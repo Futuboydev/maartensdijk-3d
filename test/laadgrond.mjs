@@ -49,15 +49,22 @@ try {
           if (goed) return [x, -y];
         }
     }, soort);
+  const wei = await plek([4]);
   const [gras, straat, water] = [
-    await kleur(...(await plek([4]))),
+    await kleur(...wei),
     await kleur(...(await plek([1]))),
     await kleur(...(await plek([9]))),
   ];
-  console.log({ gras, straat, water });
+  await p.evaluate(() => __md.M.seizoen('winter'));
+  const sneeuw = await kleur(...wei);
+  console.log({ gras, straat, water, sneeuw });
   assert.ok(gras[1] > gras[0] && gras[1] > gras[2] * 1.3, 'het weiland is niet groen zolang het laadt');
   assert.ok(Math.max(...straat) - Math.min(...straat) < 45 && straat[1] > 60, 'de straat is niet grijs');
   assert.ok(water[2] >= water[0], 'water is geen water meer');
+  assert.ok(
+    Math.min(...sneeuw) > 150 && sneeuw[1] < sneeuw[2] * 1.15,
+    'in de winter ligt er geen sneeuw zolang het laadt',
+  );
   assert.deepEqual(fouten, []);
 } finally {
   await b.close();
