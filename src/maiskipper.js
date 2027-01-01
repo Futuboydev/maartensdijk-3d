@@ -55,7 +55,7 @@ export class Maiskipper extends GeleKipper {
     super.beweeg(dt);
     this.gebracht += was - this.vol;
     this.vrachten = Math.floor(this.gebracht + 1e-4);
-    // wie samen speelt deelt alleen de maïskuil
+    // de graskuil telt kuilplaat.js zelf
     if (this.inhoud === 'mais') this.opslag += Math.max(0, was - this.vol);
     if (!this.vol) this.volGeladen = false;
   }

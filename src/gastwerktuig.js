@@ -72,7 +72,7 @@ class Gastwerktuig {
     if (W.soort === 'giertank') W.vol = a;
     if (W.soort === 'voorlader') W.hoog = kiep * 2;
     if (W.soort === 'opraapwagen') {
-      // de hoop zelf ligt op je eigen kuilplaat; hier zie je alleen de klep opengaan en de wagen leeglopen
+      // de hoop zelf groeit via samenmais.js; hier zie je alleen de klep opengaan en de wagen leeglopen
       if (kiep > 0 && !W.klep) W.stapel = a;
       Object.assign(W, { klep: kiep, vol: a, glijdt: kiep > 0.9 && a < (this.vol ?? a) });
       this.vol = a;
