@@ -877,6 +877,9 @@ een geclaimde taak eruit:
   `test/erf.mjs`. Nog niet op een echte telefoon.
 - `Afgerond` (Claude, 29-12-2026) **Menutest volgt de tabvolgorde niet meer.** Sinds de Dorpsraad staat Sandbox rechtsboven
   bij de taal. `test/ui.mjs` verwacht hem nu na de laatste startknop.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Meldingen leesbaar.** Op een laptop sprong een melding naar de bovenrand en lag daar over het
+  kaartje van de missie; op een telefoon en tablet ook. Hij staat nu vrij van het kaartje en van de knoppen. Bestand:
+  `public/stijl.css`. Test: `test/schermvrij.mjs` let er nu ook op.
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
