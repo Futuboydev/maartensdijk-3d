@@ -58,7 +58,7 @@ een geclaimde taak eruit:
   staat nu in de shop (€250). De hakselaar hoort bij je trekker. Bij Missies zie je wat je nodig hebt en wat het kost. Te voet
   verdien je genoeg: 100 meter lopen is een fiets, drie dozen worst bij 1906 minstens €480. De robots volgen dezelfde regel voor
   vracht en gras. De brandweerwagen en de proefrit van de wagenbouw blijven bij hun klus horen, en in Sandbox mag alles. De
-  loopbezorger en de Vierklank uit #503 staan hieronder nog open. Bestanden: `src/app.js`, `src/progressie.js`, `src/missies.js`,
+  loopbezorger en de Vierklank uit #503 staan hieronder. Bestanden: `src/app.js`, `src/progressie.js`, `src/missies.js`,
   `src/missiewerk.js`, `src/racescherm.js`, `src/winkel.js`, `src/dorp.js`, `test/bezit.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502). Een voertuig dat je alleen voor een race, het ringenspel of een
@@ -69,7 +69,14 @@ een geclaimde taak eruit:
   [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Bestanden: `src/app.js`, `src/blusklus.js`, `src/heli.js`,
   `test/geenvrij.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
-- `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Afgerond` (Codex voor Wim en Leendert, 1-1-2027) **De Vierklank bezorgen.** Na 100 meter lopen kun je voor €40 een fiets kopen.
+  Kies bij Missies voor De Vierklank bezorgen, stap op met F of de fietsknop en stop in de groene ring bij de bakkerij.
+  Volg de pijl langs drie brievenbussen. Met de camera achter je (C) zie je de kranten uit de fietstassen verdwijnen.
+  Je verdient één keer €60 per ronde. De volgende ronde begint bij de supermarkt. In Sandbox kun je meteen fietsen zonder loon.
+  Bij opnieuw laden houd je je voortgang. Na een sprong via de kaart haal je alleen de resterende kranten opnieuw op.
+  Zie [#503](https://github.com/Futuboydev/maartensdijk-3d/issues/503) en de taakverdeling in #531. Bestanden zijn
+  `src/vierklank.js`, `src/krantklus.js`, `src/krantbeeld.js`, `src/progressie.js`, de missies en `src/app.js`.
+  Getest met `test/vierklank.mjs` en `test/bezit.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** De zeven uitnodigingen
   `help-*.txt` leggen nu stap voor stap uit hoe je een gratis GitHub-account maakt, je e-mailadres bevestigt, GitHub aan Codex of
   Claude koppelt, een fork maakt en een pull request indient. Voor werk aan gebouwen, straten en groen vragen ze de agent eerst in
@@ -455,7 +462,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude voor Wim, 01-01-2027) **Borden en lantaarns terug in de berm.** Sinds de straten van Bilthoven en enkele sloten hun echte vorm hebben, stonden er 22 borden, lantaarns en paaltjes op de weg of in het water. Ze staan nu in de dichtstbijzijnde berm aan de kant van de weg, en je botst er ook daar tegenaan. De plekken zijn met de hand verschoven in `buiten_ding.json` en `buiten_grond.bin`; wie die bestanden opnieuw bouwt, ziet het in `test/meer.mjs` als het weer misgaat.
 - `Afgerond` (Claude voor Wim, 01-01-2027) **Rechte wegranden buiten het dorp.** Deel van algehele beeldkwaliteit. Randen van wegen, fietspaden en sloten golfden, omdat de kaart met randen grof is en met verlies werd ingepakt. Ze zijn nu langs hun eigen richting gladgestreken; opritten en smalle doorsteken blijven staan. De kaart is 0,3 MB groter. Nog te doen: de grens tussen asfalt en een strook klinkers ligt per meter vast en golft nog. Bestanden: `public/data/buiten_vlak.webp`, `bouw/wegrand.py`, `bouw/buiten.py`, `test/wegrand.mjs`.
 - `Afgerond` (Claude voor Wim, 01-01-2027) **Gras kost minder rekenwerk.** Wens van Wim: het spel is zwaar voor zijn laptop. Onzichtbare graspollen stoppen vóór het rekenen aan schaduw en kleur, lege stukken van een grasplaatje gaan er meteen uit, en pollen worden van dichtbij naar veraf getekend. Het beeld blijft gelijk. Zonder videokaart gemeten scheelt dat 7% van een heel beeld bij riet en ongeveer 2% in open land; op een echte laptop is het nog niet gemeten. Bestand: `src/groen.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/fietsenmaker`, sinds 01-01-2027) **De fietsenmaker aan het Maertensplein van binnen.** Deel van gebouwen betreden, gekozen door Wim. Klanten komen met een fiets die stuk is. Zoek het lek in een bak water, plak de band, leg de ketting erop, vervang een lampje of remblokje en pomp de band op. Bestanden: `src/fietsenmaker.js`, `src/fietsmaakvorm.js`, `src/fietsmaakbeeld.js`, `src/fietsmaakbezoek.js`, `src/winkelruit.js`, `test/fietsenmaker.mjs`.
+- `Afgerond` (Claude voor Wim, 01-01-2027) **De fietsenmaker aan het Maertensplein van binnen.** Deel van gebouwen betreden, gekozen door Wim. Klanten komen met een fiets die stuk is. Zoek het lek in een bak water, plak de band, leg de ketting erop, vervang een lampje of remblokje en pomp de band op. Bestanden: `src/fietsenmaker.js`, `src/fietsmaakvorm.js`, `src/fietsmaakbeeld.js`, `src/fietsmaakbezoek.js`, `src/winkelruit.js`, `test/fietsenmaker.mjs`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper, een boekwinkel, een ijssalon en een pannenkoekenhuis aan de Dorpsweg, en de supermarkt, de slager, het eethuis, de kledingwinkel en de drogist aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt

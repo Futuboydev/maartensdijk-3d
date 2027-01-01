@@ -2,6 +2,7 @@
 import { Bank, leesBank, LOOPTIJD } from './bank.js';
 import { beurswaarde, handel, leesBeurs, opbrengst, tikNu, verreken } from './beurs.js';
 import { lees as leesBezorger, perPakje } from './bezorger.js';
+import { bezorg, KRANTLOON, leesKrant } from './vierklank.js';
 import { geldig, keuzes, VERBOUW } from './pand.js';
 
 export const VOERTUIGEN = {
@@ -37,6 +38,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
   BOEKET = { stuk: 5, vlug: 15 }, // per bloem in het boeket, en extra als je vlug bent
+  FIETSENMAKER = { fiets: 44, vlug: 10, goed: 14 }, // per fiets bij de fietsenmaker, en wat er extra bij kan
   DIERENARTS = { dier: 42, vlug: 10, goed: 14 }, // per dier bij de dierenarts, en wat er extra bij kan
   IJSSALON = { klant: 38, vlug: 12, lekker: 12, koud: 6 }, // per klant in de ijssalon, en wat er extra bij kan
   PANNENKOEK = { gast: 44, vlug: 12, lekker: 14, schoon: 6 }, // per gast in het pannenkoekenhuis, en wat er extra bij kan
@@ -106,6 +108,7 @@ export class Progressie {
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
       bezorger: leesBezorger(oud?.bezorger),
+      vierklank: leesKrant(oud?.vierklank),
       // gekochte kleren, zie garderobe.js; null = nog nooit in de garderobe geweest
       garderobe: Array.isArray(oud?.garderobe)
         ? [...new Set(oud.garderobe.filter((k) => typeof k === 'string' && /^[a-z]{2,8}\d{1,2}$/.test(k)))]
@@ -274,6 +277,7 @@ export class Progressie {
     for (const id of Object.keys(this.stand)) this.stand[id] = 0;
     this.afstand = 0;
     staat.bezorger = leesBezorger(null);
+    staat.vierklank = leesKrant(null);
     staat.beurs = leesBeurs(null);
     this.bank.schoon();
     this.bewaarNu();
@@ -469,6 +473,13 @@ export class Progressie {
   boeket(stuks, vlug) {
     return this.beloon(stuks * BOEKET.stuk + (vlug ? BOEKET.vlug : 0), 'bloemist');
   }
+  /** een fiets gemaakt; ster 3 = het lek op tijd gezien, het goede onderdeel en precies hard genoeg gepompt */
+  fietsenmaker(vlug, ster) {
+    return this.beloon(
+      FIETSENMAKER.fiets + (vlug && FIETSENMAKER.vlug) + (ster > 2 && FIETSENMAKER.goed),
+      'fietsenmaker',
+    );
+  }
   /** een dier beter gemaakt; ster 3 = goed geteld, het goede middel en het goede lekkers */
   dierenarts(vlug, ster) {
     return this.beloon(DIERENARTS.dier + (vlug && DIERENARTS.vlug) + (ster > 2 && DIERENARTS.goed), 'dierenarts');
@@ -544,6 +555,15 @@ export class Progressie {
     if (this.sandbox) return 0;
     this.verdien(euro);
     return euro;
+  }
+  /** Eén betaling voor de hele fietsronde, samen met de bijgewerkte lijst van brievenbussen. */
+  krant(speler) {
+    if (!this.mag('fiets')) return null;
+    const wat = bezorg(this.staat.vierklank, speler);
+    if (!wat) return null;
+    if (wat === 'klaar' && !this.sandbox) this.verdien(KRANTLOON);
+    else this.bewaarNu();
+    return wat;
   }
   /** een pakje is afgegeven: het loon en welke pakjes al weg zijn gaan in een keer de opslag in */
   pakje() {

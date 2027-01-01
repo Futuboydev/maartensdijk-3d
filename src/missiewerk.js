@@ -7,6 +7,7 @@ import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK, ingangen } from './ingangen.js';
 import { DEUR as BAKKER } from './bakker.js';
 import { DEUR as BLOEMIST } from './bloemist.js';
+import { DEUR as FIETSENMAKER } from './fietsenmaker.js';
 import { DEUR as DIERENARTS } from './dierenarts.js';
 import { DEUR as IJSSALON } from './ijssalon.js';
 import { DEUR as PANNENKOEK } from './pannenkoek.js';
@@ -54,12 +55,14 @@ export class Missiewerk {
     if (id === 'brand') return app.BL()?.begin();
     if (id === 'bosbrand') return app.ZK()?.begin();
     if (id === 'drones') return app.DK()?.begin();
+    if (id === 'vierklank') return app.bezit('fiets') && app.krant()?.begin();
     if (id === 'bezorger') return app.BZ()?.begin();
     if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
     if (id === 'bloemist') return dorp?.naar(ingangen().find((q) => q.plek === BLOEMIST));
+    if (id === 'fietsenmaker') return dorp?.naar(ingangen().find((q) => q.plek === FIETSENMAKER));
     if (id === 'dierenarts') return dorp?.naar(ingangen().find((q) => q.plek === DIERENARTS));
     if (id === 'ijssalon') return dorp?.naar(ingangen().find((q) => q.plek === IJSSALON));
     if (id === 'pannenkoek') return dorp?.naar(ingangen().find((q) => q.plek === PANNENKOEK));
@@ -161,6 +164,8 @@ export class Missiewerk {
         return this.app.RV()?.stap();
       case 'taxi':
         return this.app.TX()?.stap();
+      case 'vierklank':
+        return this.app.krant()?.stap();
       case 'bezorger':
         return this.app.BZ()?.stap();
       case 'bosbrand':
@@ -175,6 +180,8 @@ export class Missiewerk {
         return this.app.bakker()?.stap();
       case 'bloemist':
         return this.app.bloemist()?.stap();
+      case 'fietsenmaker':
+        return this.app.fietsenmaker()?.stap();
       case 'dierenarts':
         return this.app.dierenarts()?.stap();
       case 'ijssalon':

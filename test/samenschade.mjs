@@ -209,7 +209,15 @@ await A.p.evaluate(() => {
 });
 assert.ok(await A.p.evaluate(() => __md.SD.S.stuk.length > 0));
 await tot(B, () => __md.SD.S.stuk.length > 0, 'bij B staat het bord nog');
-await samen(2500);
+// Op een trage computer gaan er in 2,5 seconden soms maar een paar spelbeelden voorbij.
+await tot(
+  B,
+  () => {
+    const { SD, SM } = __md;
+    return SD.om.get(SD.S.stuk[0])?.hoek > 1 && SM.gasten.G.get(0)?.v?.U.uDeuken.value > 0;
+  },
+  'bij B valt het bord niet om of ontbreken de deuken',
+);
 const om = await B.p.evaluate(() => {
   const { SD, SM, SX } = __md,
     [q] = SD.S.stuk;

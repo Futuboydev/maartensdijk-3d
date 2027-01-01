@@ -57,6 +57,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
+import { Krantklus } from './krantklus.js';
 import { Bezorgklus } from './bezorgklus.js';
 import { Taxiklus } from './taxiklus.js';
 import { Rondklus } from './rondklus.js';
@@ -83,6 +84,7 @@ import { Slagersbezoek } from './slagersbezoek.js';
 import { Eetbezoek } from './eetbezoek.js';
 import { Kledingbezoek } from './kledingbezoek.js';
 import { Drogistbezoek } from './drogistbezoek.js';
+import { Fietsbezoek } from './fietsmaakbezoek.js';
 import { Dierenbezoek } from './dierenartsbezoek.js';
 import { IJsbezoek } from './ijsbezoek.js';
 import { Panbezoek } from './panbezoek.js';
@@ -156,6 +158,7 @@ let M,
   BL, // branden blussen met de brandweerwagen
   DK, // drones onderscheppen met de F-35
   ZK, // bosbranden blussen met de waterzak onder de Chinook
+  krant, // de Vierklank met de fiets
   BZ, // pakjes bezorgen, te voet
   KD, // de kerkdienst op zondag
   TX, // taxiritten met je eigen auto
@@ -248,7 +251,8 @@ function balenGeld() {
 // ---- lopen, springen ----
 const WACHT = 9000; // zo lang wacht een sprong hooguit op zijn stuk van het dorp, in ms
 let sprong = 0; // nummer van de laatste sprong
-function spring(p, vlot) {
+function spring(p, vlot, eerstePlek = false) {
+  if (!eerstePlek) krant?.onderbreek();
   dorp?.onderbreek();
   const nr = ++sprong;
   const w = $('#waas');
@@ -328,7 +332,7 @@ function begin(p, metMuis, hoe) {
   $('#spel').hidden = false;
   S.aan = true;
   geluid(bewaar.lees('geluid', true));
-  spring(p);
+  spring(p, false, true); // na herladen houd je de kranten die nog in je fietstassen zitten
   doek.focus();
   if (!tik && metMuis && !['rond', 'voetbal', 'ringen', 'race'].includes(hoe)) {
     try {
@@ -1362,6 +1366,7 @@ function huizenAan() {
   erbij(Bloemistbezoek, $('#k_bloemist'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boeket(stuks, vlug)),
   });
+  erbij(Fietsbezoek, $('#k_maak'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.fietsenmaker(vlug, ster)) });
   erbij(Dierenbezoek, $('#k_dier'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.dierenarts(vlug, ster)) });
   erbij(IJsbezoek, $('#k_ijs'), {
     loon: (vlug, ster, koud) => (sandbox ? 0 : PR?.ijssalon(vlug, ster, koud)),
@@ -1426,6 +1431,7 @@ const PROEFRIT = 300; // zo ver mag je met de wagen van een klant
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
+  fietsenmaker = () => HZ.find((h) => h instanceof Fietsbezoek),
   dierenarts = () => HZ.find((h) => h instanceof Dierenbezoek),
   ijssalon = () => HZ.find((h) => h instanceof IJsbezoek),
   pannenkoek = () => HZ.find((h) => h instanceof Panbezoek),
@@ -1761,10 +1767,11 @@ const K = new GroteKaart({
     ...(ZK?.stippen() || []),
     ...(DK?.stippen() || []),
     ...(BZ?.stippen() || []),
+    ...(krant?.stippen() || []),
     ...(TX?.stippen() || []),
     ...(RV?.stippen() || []),
   ],
-  route: () => TX?.lijn || RV?.lijn,
+  route: () => TX?.lijn || RV?.lijn || krant?.lijn,
   speler: () => S,
   begonnen: () => staat !== 'begin',
   open: openVenster,
@@ -2555,6 +2562,7 @@ function mini() {
   ZK?.mini(mk, plekje);
   DK?.mini(mk, plekje);
   BZ?.mini(mk, plekje);
+  krant?.mini(mk, plekje);
   TX?.mini(mk, plekje);
   RV?.mini(mk, plekje);
   if (SM?.aan)
@@ -2756,6 +2764,7 @@ function lus(nu) {
   ZK?.tik(dt);
   DK?.tik(dt);
   BZ?.tik(dt);
+  krant?.tik(dt);
   TX?.tik(dt);
   KD?.tik(dt);
   BB?.tik(KD?.week.dag);
@@ -3376,6 +3385,17 @@ async function robotsAan() {
           return geld;
         },
       });
+    if (PR)
+      krant = new Krantklus(M, S, G, {
+        kas: PR,
+        melding,
+        gevolgd: () => MI?.volgt === 'vierklank' && staat === 'lopen',
+        vrij: () => !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen && !huis() && !$('dialog[open]'),
+        voertuig: () => !!R.v,
+        fiets: () => EF,
+        naar: (p) => dorp?.naar({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: p.naam, recht: true }),
+        ververs: () => winkel?.ververs(),
+      });
     TX = new Taxiklus(M, S, G, {
       melding,
       gevolgd: () => MI?.volgt === 'taxi' && staat === 'lopen',
@@ -3450,6 +3470,7 @@ async function robotsAan() {
       ZK: () => ZK,
       DK: () => DK,
       BZ: () => BZ,
+      krant: () => krant,
       TX: () => TX,
       RV: () => RV,
       KD: () => KD,
@@ -3464,6 +3485,7 @@ async function robotsAan() {
       kledingwinkel,
       drogist,
       pannenkoek,
+      fietsenmaker,
       dierenarts,
       ijssalon,
       supermarkt,
@@ -3481,6 +3503,7 @@ async function robotsAan() {
         if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
+        if (h instanceof Fietsbezoek) return id === 'fietsenmaker' ? h.stap() : null;
         if (h instanceof Dierenbezoek) return id === 'dierenarts' ? h.stap() : null;
         if (h instanceof IJsbezoek) return id === 'ijssalon' ? h.stap() : null;
         if (h instanceof Panbezoek) return id === 'pannenkoek' ? h.stap() : null;
@@ -3783,6 +3806,9 @@ async function robotsAan() {
       get BI() {
         return bloemist();
       },
+      get FM() {
+        return fietsenmaker();
+      },
       get DA() {
         return dierenarts();
       },
@@ -3821,6 +3847,9 @@ async function robotsAan() {
       },
       get TX() {
         return TX;
+      },
+      get krant() {
+        return krant;
       },
       get BZ() {
         return BZ;
