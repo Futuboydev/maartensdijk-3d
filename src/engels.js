@@ -1293,9 +1293,14 @@ export const EN = {
   'Plattegrond van Maartensdijk': 'Street plan of Maartensdijk',
   'Zelf een plek kiezen': 'Pick your own spot',
   'Waar wil je heen?': 'Where to?',
+  'Naar home': 'Back to home',
+  'Terug naar home? Je verlaat de huidige sessie. Niet-opgeslagen voortgang kan verloren gaan.':
+    'Return to home? You will leave the current session. Unsaved progress may be lost.',
   'Rondleiding te voet': 'Walking tour',
   'Kies een bord of tik op de kaart. Zoom uit voor de andere dorpen van de gemeente.':
     'Pick a sign or tap the map. Zoom out for the other villages of the municipality.',
+  'Kies een plek om deze op de kaart te bekijken. Reis zelf te voet of met een voertuig.':
+    'Select a location to view it on the map. Travel there on foot or by vehicle.',
   'Verplaats de stip met de pijltjes. Houd Shift vast voor stappen van één meter. Zoom met + en −. Kies met Enter of ga met Tab naar de borden.':
     'Move the dot with the arrow keys. Hold Shift for steps of one metre. Zoom with + and −. Choose with Enter, or press Tab to reach the signs.',
   'Geen straatnaam': 'No street name',
@@ -2408,6 +2413,20 @@ export const EN = {
   'DOEL VAST': 'LOCKED',
   // wie bouwt er mee
   Meebouwen: 'Join in',
+  'Help mee bouwen': 'Help build the game',
+  'Zoek een missie': 'Search missions',
+  'Zo kun je helpen': 'How to contribute',
+  'Maak een gratis GitHub-account aan en verbind Codex of Claude Code met GitHub.':
+    'Create a free GitHub account and connect Codex or Claude Code to GitHub.',
+  'Kopieer de opdracht hierboven en laat je AI-agent één kleine vrije taak claimen.':
+    'Copy the prompt above and ask your AI agent to claim one small available task.',
+  'Laat je agent een pull request maken. Een beheerder beoordeelt de wijziging.':
+    'Ask your agent to open a pull request. A maintainer will review the change.',
+  'Geen programmeerkennis nodig: meld een fout, geef feedback of beschrijf een plek die beter kan.':
+    'No coding skills needed: report a bug, share feedback or describe a place that could be improved.',
+  'GitHub-account maken': 'Create a GitHub account',
+  'Takenlijst bekijken': 'View the task list',
+  'Feedback of fout melden': 'Share feedback or report a bug',
   'Wie bouwt mee?': 'Who is building?',
   'De ranglijst wordt geladen.': 'Loading the ranking.',
   'Samengevoegde verbeteringen per GitHub-account': 'Merged improvements per GitHub account',
