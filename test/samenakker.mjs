@@ -253,6 +253,7 @@ for (let p = 2; p < 24; p += 4) {
     const { AK } = __md,
       W = AK.tuigen[0],
       lijn = (q) => [AK.akker.uit(p + 2, q), AK.akker.uit(p - 2, q)];
+    W.land = AK.akker; // B staat er zelf niet bij, en er zijn meer velden
     W.v = 2;
     for (let q = 0; q < 84; q += 6) W.gemaaid += W.werk(lijn(q), lijn(q + 6));
   }, p);
