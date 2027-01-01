@@ -19,6 +19,7 @@ import {
   KLEREN,
   DROGIST,
   PANNENKOEK,
+  DIERENARTS,
   IJSSALON,
   EERSTE,
   MISSIES,
@@ -155,6 +156,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'dierenarts',
+    groep: 0,
+    naam: () => t('Maak dieren beter bij de dierenarts'),
+    loon: () => t('{0} per dier', bedrag(DIERENARTS.dier)),
+    uitleg: () => t('Luister naar het hart, help het dier en geef iets lekkers. De dierenarts zit aan de Dorpsweg.'),
   },
   {
     id: 'ijssalon',

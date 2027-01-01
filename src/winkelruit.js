@@ -16,7 +16,16 @@ const S = [
   ['.30,.15,.09,1.', '.24,.22,.20,.4', '.8,4.,99.,1.12', '3.1,3.8,5.6,0.', '.07,.12,.9,.9', '.2,.4'], // eetzaak
   ['.62,.62,.58,0.', '.34,.31,.28,.3', '.9,3.6,99.,1.18', '1.9,2.8,4.6,1.9', '.07,.15,.74,.80', '.3,.36'], // slager en kaas
   ['.50,.52,.52,0.', '.13,.16,.20,.5', '1.,1.6,2.9,.74', '1.8,2.6,6.,0.', '.6,.4,.3,.6', '.3,.33'], // kantoor
+  // de dierenarts: in het dorp een kantoor, zie DIERENARTS hieronder
+  ['.60,.61,.57,0.', '.36,.39,.37,.5', '1.6,1.5,3.6,.90', '4.2,5.,7.5,0.', '.48,.9,.7,.8', '.26,.46'],
 ];
+/** het nummer van de winkel op plek p: het kantoor aan de Dorpsweg is de dierenarts van dierenarts.js */
+export const DIERENARTS = `
+    int winkelsoort(float laag,vec3 p){
+      int n=int(laag-189.5);
+      return n==9&&p.x>-340.?10:n;
+    }
+`;
 const rij = (naam, soort, i) =>
   `const ${soort} ${naam}[${S.length}]=${soort}[${S.length}](${S.map((s) => `${soort}(${s[i]})`)});\n`;
 
@@ -143,6 +152,20 @@ export const WINKEL =
         k=mix(k,fract(a*23.)<.5?vec3(.05,.05,.055):vec3(.30,.10,.05),step(abs(hx),hb+.012)*step(hh,f.y)*step(f.y,nok));
         k=mix(k,vec3(.06,.08,.10),step(abs(abs(hx)-hb*.5),.012)*step(abs(f.y+.012),.014));
         uit=vec4(mix(vec3(.72),k,bin(min(.135-abs(f.x),min(.095-f.y,f.y+.06)),w)),d);
+      } else if(n==10){
+        // zakken voer op een bankje, en daarboven een paar grote pootafdrukken op het glas
+        float i=floor(q.x/.34),x=q.x-(i+.5)*.34,Y=q.y-.44,a=wr(vec2(i,z)),h=.40+.10*a,t=wr(vec2(i,z+4.));
+        vec3 k=t<.25?vec3(.40,.07,.05):t<.5?vec3(.06,.21,.33):t<.75?vec3(.46,.30,.06):vec3(.10,.27,.14);
+        k=mix(k,vec3(.62,.60,.54),bin(.085-length(vec2(x,Y-h*.45)),w))*(.8+.5*smoothstep(-.17,.1,x));
+        uit=vec4(k,bin(min(.145-.02*cos(Y*20.)-abs(x),min(Y,h-Y)),w)*step(.25,a));
+        float u=floor(q.x/1.5);
+        vec2 f=vec2(q.x-(u+.5)*1.5,q.y-1.62-.14*mod(u,2.));
+        float po=.095-length((f+vec2(0.,.05))*vec2(1.,1.2));
+        for(int j=0;j<4;j++){
+          float e=float(j)-1.5;
+          po=max(po,.040-length(f-vec2(e*.082,.095-.035*abs(e))));
+        }
+        uit=mix(uit,vec4(.10,.36,.31,1.),bin(po,w));
       }
       return uit;
     }
@@ -207,7 +230,8 @@ export const WINKEL =
             float bo=bin(min(.51-abs(f.x),.27-abs(f.y)),w)*step(0.,g.y)*step(g.y,1.)*step(0.,g.x)*step(g.x,4.);
             float pl=bin(min(.18-abs(f.x+.27),.2-abs(f.y)),w),re=step(.35,wr(floor(vec2(f.x*9.,f.y*16.))+z))*step(-.02,f.x)*step(abs(f.y),.2);
             licht=bo*mix(mix(vec3(1.25,1.1,.8),waar(WAAR[7],wr(floor(g)),.9)*1.3,pl),vec3(.35,.2,.1),re*(1.-smoothstep(.02,.07,w)));
-          } else if(n==9&&ach)k=mix(k,accent*.7,bin(min(.9-abs(q.x-b*.5),min(q.y-1.1,2.1-q.y)),w));
+          } else if(n==10)k=mix(k,vec3(.24,.44,.39),bin(1.-q.y,w));
+          else if(n==9&&ach)k=mix(k,accent*.7,bin(min(.9-abs(q.x-b*.5),min(q.y-1.1,2.1-q.y)),w));
         }
       }
       // meubels: een rij blokken op de vloer. Je ziet de voorkant, de zijkant van het blok ernaast, of de bovenkant
@@ -244,6 +268,7 @@ export const WINKEL =
             if(u.y>.5&&u.y<C.w-.06&&n!=7)k=schap(u-vec2(0.,.5),n,z+9.,w)*1.25+.03;
             k=mix(k,vec3(.5,.49,.46),bin(u.y-C.w+.05,w));
           } else if(n==3)k=u.y<.4?vec3(.30):vec3(.050,.040,.036)*(1.+.8*smoothstep(.2,-.2,u.x-C.y*.5));
+          else if(n==10)k=u.y>C.w-.05?vec3(.05):vec3(.24,.44,.39);
           else if(n==9||n==2)k=u.y>C.w-.05?vec3(.40,.30,.19):vec3(.05,.045,.04);
           else k=schap(u-vec2(0.,.1),n,z+nr*3.+float(kant),w);
           k*=kant==2?.78:1.;
