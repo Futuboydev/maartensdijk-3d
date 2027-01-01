@@ -177,6 +177,8 @@ export class Samenblus {
       this.wis();
       this.plek = W.plek;
     }
+    // zelf de kamer uit: dan is de brand van jou, anders blijft hij voor altijd hetzelfde
+    if (!SM.aan && W.gast) this.leeg();
     if (!SM.aan || !W.plek) {
       W.stralen = [];
       return;

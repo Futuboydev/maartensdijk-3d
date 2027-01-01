@@ -38,6 +38,7 @@ export class Samenspel {
         vuur: (id, b) => this.seintjes.vuur?.(id, b),
         akker: (id, b) => this.seintjes.akker?.(id, b),
         bos: (id, b) => this.seintjes.bos?.(id, b),
+        drones: (id, b) => this.seintjes.drones?.(id, b),
         chat: (id, b) => this.seintjes.chat?.(id, b),
         saldo: (id, b) => {
           this.saldi.set(id, b);

@@ -121,6 +121,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenhaksel.js`                 | Samen hakselen: wie de hakselaar rijdt, een gelijke akker en hoeveel er in wiens kipper ging; weet niets van beeld                      |
 | `samenblus.js`                   | Samen een brand blussen: een houdt bij hoe hard het brandt, de anderen vertellen wat hun water eraf haalt                               |
 | `samenbos.js`                    | Samen een bosbrand blussen: zoals `samenblus.js`, met de waterzak onder de Chinook van de anderen                                       |
+| `samendrones.js`                 | Samen drones onderscheppen: een rekent ze uit, wie schiet bepaalt zelf of het raak is                                                   |
 | `sirene.js`                      | Wanneer het verkeer ruimte maakt voor de brandweer, en hoe lang                                                                         |
 | `samenschade.js`                 | Schade bij samen spelen: wat je de anderen elke tel vertelt, nakijken wat binnenkomt, deuken en rook van de anderen                     |
 | `samenwrak.js`                   | Het wrak van een ander na een total loss, met zijn deuken en rook                                                                       |
@@ -772,6 +773,7 @@ Een huis aanpassen gaat zo:
 - `node test/eigenmais.mjs` hakselt je eigen akker zonder browser, met je collega op de kipper.
 - `node test/samenakker.mjs` laat drie spelers op een slechte lijn en twee echte bezoekers samen ploegen. `REKEN=1` = alleen het
   rekenwerk.
+- `node test/samendrones.mjs` haalt met twee vliegers alle drones neer op een slechte lijn, en daarna in een kamer. `REKEN=1` doet alleen het rekenwerk.
 - `node test/samenbos.mjs` blust met twee bezoekers een bosbrand, en kijkt of ze elkaars waterzak zien. `REKEN=1` doet alleen het rekenwerk.
 - `node test/samenblus.mjs` laat twee bezoekers een brand samen blussen, `node test/sirene.mjs` rijdt acht keer met sirene door het
   verkeer en kijkt of niemand botst of vast blijft staan. Met `ZAAD=2` is het ander toeval.

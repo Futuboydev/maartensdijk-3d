@@ -195,6 +195,18 @@ export class Voorlader extends Maaier {
     M.schp = null;
   }
   // ---- balen ----
+  /** staat deze wagen stil met alles in rust? gast = het nummer van die speler, of -1 voor je eigen wagen */
+  rustig(w, gast) {
+    return !(w.kiep || w.wilKiep || (gast < 0 && !w.kraan.rust) || Math.abs(w.vaart ?? w.v) > 0.3);
+  }
+  /** op welke wagen ligt deze baal, als je hem er nu af kunt pakken? */
+  vanWagen(b) {
+    const { B } = this,
+      eigen = b.waar === 'kar';
+    if (!eigen && !(b.waar === 'ver' && b.opKar)) return null;
+    const w = eigen ? B.wagen : B.gasten?.G.get(b.van);
+    return w?.zichtbaar && w !== this.trekker?.kar && this.rustig(w, eigen ? -1 : b.van) ? w : null;
+  }
   /** welke baal zit er tegen het bord? */
   zoek() {
     const { B, bord, hoog, trekker: t } = this;
@@ -204,8 +216,9 @@ export class Voorlader extends Maaier {
     const bezet = new Set(B.kring.bezet.values());
     for (const b of B.L) {
       // bij trage beelden heeft het bord hem al een duwtje gegeven: dan rolt hij net
-      if ((b.waar !== 'ligt' && (b.waar !== 'rolt' || b.val > 0 || b.vers > 0 || b.naarSchuur)) || b.draagt) continue;
-      if (b === this.net || bezet.has(b.i) || B.thuis(b)) continue;
+      const los = b.waar === 'ligt' || (b.waar === 'rolt' && !(b.val > 0 || b.vers > 0 || b.naarSchuur));
+      if (b.draagt || b === this.net || bezet.has(b.i) || B.thuis(b)) continue;
+      if (!los && !this.vanWagen(b)) continue;
       const [v, l] = this.in(b.p.x, b.p.z);
       if (Math.abs(l) > 0.45 || v < bord - 0.3 || v > bord + this.diep(b.kijk) + ruim) continue;
       if (Math.abs(b.p.y - this.h - hoog) < 0.3) return b;
@@ -215,15 +228,21 @@ export class Voorlader extends Maaier {
   prik(b) {
     const { B } = this,
       [v, l] = this.in(b.p.x, b.p.z);
-    B.los(b);
-    Object.assign(b, { laag: 0, val: 0, opWeg: false });
+    const wagen = b.waar === 'kar' || b.waar === 'ver';
+    if (b.waar === 'ver') {
+      // van de wagen van een ander: vanaf nu is hij van jou
+      b.n++;
+      b.van = B.kring.ik;
+    }
+    B.verlies(b);
+    Object.assign(b, { laag: 0, val: 0, opWeg: false, opKar: false });
     b.zet('lader');
     this.baal = b;
     this.scheef = { l, kijk: hoekje(b.kijk - this.kijk), d: v - this.bord - this.diep(b.kijk) };
     this.van = [b.p.x, b.p.z];
     this.net = null;
     B.beeld.schaduw(B.L);
-    this.op.zeg?.('geprikt');
+    this.op.zeg?.(wagen ? 'vanwagen' : 'geprikt');
     this.op.geluid?.('plof', 0.35, b.p.x, b.p.z);
   }
   /** twee balen naast elkaar met een plek erboven, vlak bij (x, z): { x, z, kijk, laag, y } */
@@ -269,7 +288,7 @@ export class Voorlader extends Maaier {
       const [, hier] = w.in(this.x, this.z),
         kant = Math.sign(hier);
       if (Math.abs(hier) < 2.4) return 'vanopzij';
-      if (w.kiep || w.wilKiep || (gast < 0 && !w.kraan.rust) || Math.abs(w.vaart ?? w.v) > 0.3) return 'wagenbezig';
+      if (!this.rustig(w, gast)) return 'wagenbezig';
       const { vakken, bed } = w.model,
         vol = B.bezet(w, gast),
         vrij = vakken.map(([vx, vy], i) => [Math.hypot(vx - v, vy - l), i, vy]).filter(([, i]) => !vol.has(i));
@@ -315,7 +334,6 @@ export class Voorlader extends Maaier {
       // op de wagen van een ander blijft hij aan de tanden tot die hem aanneemt, zie krijgt() in balen.js
       if (p.gast >= 0) return;
       B.opVak(b, p.vak);
-      this.net = b;
       return this.geladen(p);
     }
     b.p.x = p.x;
@@ -330,7 +348,10 @@ export class Voorlader extends Maaier {
     this.op.geluid?.('plof', 0.6, p.x, p.z);
     this.op.zeg?.(p.laag ? 'gestapeld' : 'gelegd');
   }
-  geladen({ x, z }) {
+  geladen({ x, z, gast }) {
+    // de tanden zitten er nog in: niet meteen weer oppakken
+    this.net = this.baal;
+    this.net.opKar = gast >= 0;
     this.baal = this.legt = null;
     this.gestapeld++;
     this.op.geluid?.('plof', 0.6, x, z);
@@ -353,11 +374,11 @@ export class Voorlader extends Maaier {
     if (net) return Math.max(model.laag, net.p.y - this.h);
     if (baal) return this.wil ? laaghoogte(straal, LAGEN) + BOVEN : DRAAG;
     if (!this.wil) return model.laag;
-    // ligt er een baal boven op een stapel voor je, dan gaan de tanden naar zijn midden
+    // ligt er een baal boven op een stapel of op een wagen voor je, dan gaan de tanden naar zijn midden
     let beste = LEEG,
       dichtst = 9;
     for (const b of B.L) {
-      if (b.waar !== 'ligt' || !b.laag || b.draagt) continue;
+      if (b.draagt || !((b.waar === 'ligt' && b.laag) || this.vanWagen(b))) continue;
       const [v, l] = this.in(b.p.x, b.p.z),
         d = v - this.bord;
       if (d < -0.4 || d > dichtst || Math.abs(l) > 0.9) continue;
@@ -378,7 +399,8 @@ export class Voorlader extends Maaier {
     if (this.baal && (this.baal.waar !== 'lader' || !B.L.includes(this.baal))) this.baal = this.legt = null;
     if (net) {
       const [v, l] = this.in(net.p.x, net.p.z);
-      if (net.waar === 'ver' || v > this.bord + this.model.tand + 0.5 || Math.abs(l) > 1.1) this.net = null;
+      if ((net.waar === 'ver' && !net.opKar) || v > this.bord + this.model.tand + 0.5 || Math.abs(l) > 1.1)
+        this.net = null;
     }
     // wegrijden tijdens het neerleggen: dan blijft hij aan de tanden
     if (legt && Math.abs(this.v) > 0.6) this.legt = null;
