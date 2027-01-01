@@ -564,10 +564,16 @@ export class Missies extends Dorpsvenster {
   menu() {
     const d = this.toon(t('Missies'));
     tekst(d, 'p', t('Kies een missie. Je begint meteen op de goede plek, en in beeld staat wat je moet doen.'));
-    GROEP.forEach((groep, g) => {
-      const L = LIJST.filter((m) => m.groep === g);
-      tekst(d, 'h3', groep());
-      const ul = tekst(d, 'ul', null, 'missielijst');
+    const actief = LIJST.find((m) => m.id === this.volgt)?.groep ?? 0;
+    const groepen = [actief, ...GROEP.map((_, g) => g).filter((g) => g !== actief)];
+    groepen.forEach((g) => {
+      const L = LIJST.filter((m) => m.groep === g).sort(
+        (a, b) => Number(b.id === this.volgt) - Number(a.id === this.volgt),
+      );
+      const vak = tekst(d, 'details');
+      vak.open = g === actief;
+      tekst(vak, 'summary', GROEP[g]() + ' (' + L.length + ')');
+      const ul = tekst(vak, 'ul', null, 'missielijst');
       for (const m of L) {
         const li = tekst(ul, 'li'),
           stand = this.stand(m.id),
