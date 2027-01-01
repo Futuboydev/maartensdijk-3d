@@ -135,6 +135,27 @@ function veld() {
   // lage blauwe lampjes op de hoeken
   for (const x of [-H + 0.4, H - 0.4])
     for (const z of [-A + 0.4, V - 0.4]) v.rol([x, 0.1, z], 1, 0.09, 0.06, K.LAMP, 12);
+  // een kar met raketten en kisten: hier laadt de F-35 bij
+  v.doos(3.6, 7.2, 0.42, 0.52, -14.3, -13.1, K.KADER);
+  for (const x of [4.1, 6.7]) for (const z of [-14.3, -13.1]) v.rol([x, 0.24, z], 2, 0.24, 0.06, K.BAND, 14);
+  for (const [z, y] of [
+    [-14.05, 0.64],
+    [-13.7, 0.64],
+    [-13.35, 0.64],
+    [-13.87, 0.86],
+    [-13.52, 0.86],
+  ]) {
+    staaf(v, [3.9, y, z], [6.6, y, z], 0.09, K.PLAAT);
+    staaf(v, [6.6, y, z], [6.9, y, z], 0.06, K.ROOD);
+  }
+  for (const [x, y] of [
+    [7.9, 0],
+    [7.9, 0.5],
+    [8.9, 0],
+  ]) {
+    v.doos(x - 0.42, x + 0.42, y + 0.02, y + 0.46, -14.1, -13.3, K.CONTAINER);
+    v.doos(x - 0.43, x + 0.43, y + 0.3, y + 0.35, -14.11, -13.29, K.STREEP);
+  }
   bord(v, GARAGES[3].bord);
   return v;
 }

@@ -4,6 +4,7 @@
 //   node test/drones.mjs beeld      ook beelden in werk/drones_*.jpg
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { Bijladen, DUUR, VELD } from '../src/bijladen.js';
 import { Drones, GOLVEN, PLEKKEN, WAPENS } from '../src/drones.js';
 import { BOETE, brandplek, MEEST, Verdwaald } from '../src/verdwaald.js';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
@@ -122,7 +123,94 @@ const BEELD = process.argv.includes('beeld'),
     for (let i = 0; i < 12 / DT; i++) n += D.tik(DT, j, true).filter(([wat]) => wat === 'inslag').length;
     assert.equal(n, WAPENS.kanon.aantal / 60);
   }
+  // zelf kiezen: raketten, kanon en weer vanzelf; wat je koos schiet ook als het andere beter past
+  {
+    const D = new Drones(() => 0.5),
+      j = { x: 0, y: 260, z: 0, nx: 0, ny: 0, nz: -1, vx: 0, vy: 0, vz: -150 };
+    D.start(0);
+    D.doel = D.drones[0];
+    D.afstand = 300;
+    assert.equal(D.wapen, 'kanon');
+    assert.equal(D.wissel(), 'raket');
+    assert.equal(D.wapen, 'sidewinder');
+    assert.equal(D.wissel(), 'kanon');
+    D.afstand = 3000;
+    assert.equal(D.wapen, 'kanon');
+    assert.equal(D.wissel(), null);
+    assert.equal(D.wapen, 'amraam');
+    // zonder drones: een raket gaat rechtdoor en komt neer, ook als je stil hangt en geen doel hebt
+    const reis = (doe, j) => {
+      const D = new Drones(
+        () => 0.5,
+        () => 2,
+      );
+      doe(D, j);
+      const er = [];
+      for (let t = 0; (D.raketten.length || D.kogels.length || t < 1) && t < 40; t += DT)
+        er.push(...D.tik(DT, j, false));
+      assert.ok(!D.raketten.length && !D.kogels.length, 'er blijft iets vliegen');
+      return { D, er: er.filter(([wat]) => wat === 'inslag').map((q) => q[1]) };
+    };
+    for (const vz of [0, -150]) {
+      const { D: E, er } = reis(
+        (D, j) => {
+          D.kies = 'raket';
+          assert.deepEqual(
+            D.tik(DT, j, true).map((q) => q[0]),
+            ['raket'],
+          );
+          assert.deepEqual(D.tik(DT, j, true), [], 'een druk is een raket');
+        },
+        { ...j, vz },
+      );
+      assert.ok(er.length === 1 && er[0].vrij && er[0].raket && er[0].y !== null, JSON.stringify(er));
+      assert.ok(er[0].z < -500 && er[0].z > -6000 && Math.abs(er[0].x) < 1, JSON.stringify(er));
+      assert.equal(E.stuks, 5);
+    }
+    // afwerpen: alles eraf, en ze vallen zonder motor
+    const { D: E, er } = reis((D, j) => assert.equal(D.werpAf(j), 6), j);
+    assert.ok(er.length === 6 && er.every((q) => q.los && q.vrij), JSON.stringify(er));
+    assert.ok(E.stuks === 0 && !E.vol && E.werpAf(j) === 0);
+    // leeg is leeg, tot je bijlaadt of een missie begint
+    E.kies = 'raket';
+    assert.deepEqual(E.tik(DT, j, true), [['leeg', { wapen: 'amraam' }]]);
+    E.rust();
+    assert.equal(E.stuks, 0);
+    E.start(0);
+    assert.ok(E.vol);
+    // het kanon schiet zonder missie, met losse kogels
+    E.rust();
+    E.kies = 'kanon';
+    E.tik(DT, j, true);
+    assert.ok(E.kogels.length === 1 && E.over.kanon === WAPENS.kanon.aantal - 1);
+    // ver van alles gebeurt er niets, dichtbij wel
+    const V = new Verdwaald(
+      { dorp: () => ({ W: {}, brand: () => true }), bos: () => null, chinook: () => false, boete: (n) => n },
+      () => 0,
+    );
+    assert.equal(V.inslag({ x: 9000, z: 9000, raket: true, vrij: true }), null);
+    assert.ok(V.inslag({ x: 9000, z: 9000, raket: true }));
+    assert.ok(V.inslag({ x: -500, z: 200, raket: true, vrij: true }));
+  }
+  // bijladen: alleen op het veld, en alleen als je blijft staan
+  {
+    const B = new Bijladen(),
+      v = { x: VELD.x, z: VELD.z, staat: true },
+      tel = (v, t, vol = false) => {
+        const er = [];
+        for (let i = 0; i < t / DT; i++) er.push(B.tik(DT, v, vol));
+        return er.filter(Boolean);
+      };
+    assert.deepEqual(tel({ ...v, x: 0 }, 20), []);
+    assert.deepEqual(tel({ ...v, staat: false }, 20), []);
+    assert.deepEqual(tel(v, 20, true), []);
+    assert.deepEqual(tel(v, DUUR / 2), ['begin']);
+    assert.ok(Math.abs(B.deel - 0.5) < 0.02);
+    assert.deepEqual(tel({ ...v, staat: false }, 1), ['weg']);
+    assert.deepEqual(tel(v, DUUR + DT), ['begin', 'klaar']);
+  }
   console.log('rekenen goed');
+  if (process.env.REKEN) process.exit();
 }
 
 // ---- in het spel ----
@@ -360,6 +448,108 @@ w = await p.evaluate(async () => {
   return { aan, over: !DK.W.aan, knop: document.querySelector('#d_vuur').hidden };
 });
 assert.deepEqual(w, { aan: true, over: true, knop: true });
+
+// zonder missie: schieten, wisselen, afwerpen, en dan bijladen op het veld
+const wapen = async (aan) => {
+  if (!MOB) return p.keyboard[aan ? 'down' : 'up']('KeyN');
+  await p.evaluate(
+    (soort) => {
+      const k = document.querySelector('#d_wapen');
+      k.setPointerCapture = () => {};
+      k.dispatchEvent(new PointerEvent(soort, { pointerId: 8, bubbles: true }));
+    },
+    aan ? 'pointerdown' : 'pointerup',
+  );
+};
+await p.evaluate(async () => {
+  const { DK, R, S, BL, ZK } = __md;
+  BL.W.rust();
+  ZK.W.rust();
+  DK.op.verdwaald.kans = () => 0.99;
+  S.zet(-20.5, 6, 0); // hier past het toestel altijd
+  await DK.begin(0);
+  DK.weg(); // alleen het toestel, geen drones
+  DK.W.vul();
+  DK.W.kies = null;
+  R.v.inLucht({ x: -900, y: 120, z: 900, kijk: 0, vaart: 130 });
+  __frame(3);
+});
+assert.deepEqual(
+  await p.evaluate(() => [
+    __md.DK.W.aan,
+    document.querySelector('#d_vuur').hidden,
+    document.querySelector('#d_wapen').hidden,
+  ]),
+  [false, false, false],
+);
+await foto('6_vrij');
+await wapen(true);
+await p.evaluate(() => __frame(1));
+await wapen(false);
+assert.equal(await p.evaluate(() => __md.DK.W.kies), 'raket');
+await druk(true);
+await p.evaluate(() => __frame(1));
+await druk(false);
+w = await p.evaluate(() => ({ aan: __md.DK.W.aan, n: __md.DK.W.raketten.length, stuks: __md.DK.W.stuks }));
+assert.deepEqual(w, { aan: false, n: 1, stuks: 5 }, 'B hoort te schieten, niet de missie te beginnen');
+// omlaag gemikt: hij slaat in en laat een plek achter
+w = await p.evaluate(() => {
+  const { DK } = __md,
+    q = DK.W.raketten[0],
+    { v } = __md.R;
+  Object.assign(q, { x: v.x, z: v.z - 260, y: 40, koers: [0, -0.6, -0.8] });
+  for (let i = 0; i < 60 && DK.W.raketten.length; i++) __vlieg(1 / 30);
+  __frame(3);
+  return { n: DK.W.raketten.length, plekken: DK.beeld.plekken.length };
+});
+assert.deepEqual(w, { n: 0, plekken: 1 });
+await foto('7_inslag');
+// vasthouden is afwerpen
+await wapen(true);
+await p.evaluate(() => __vlieg(0.8));
+await foto('8_afwerpen');
+await p.evaluate(() => __vlieg(0.6));
+await wapen(false);
+w = await p.evaluate(() => ({ stuks: __md.DK.W.stuks, kies: __md.DK.W.kies, doel: __md.DK.doel?.naam }));
+assert.deepEqual(w, { stuks: 0, kies: 'raket', doel: 'BIJLADEN' });
+await p.evaluate(() => __frame(3));
+await foto('9_heen');
+// ergens anders landen vult niets, op het veld wel
+w = await p.evaluate(() => {
+  const { DK, R, M } = __md,
+    { v } = R,
+    uit = {};
+  v.aantalFlares = 4;
+  const zet = (x, z) => {
+    v.neerzetten(x, z, 0);
+    v.motor = false;
+  };
+  zet(-20.5, 6);
+  __vlieg(8);
+  uit.elders = [DK.W.stuks, v.aantalFlares, v.staat];
+  // en nu echt: erheen vliegen en landen
+  v.inLucht({ x: -1290, y: 60, z: -200, kijk: 0, vaart: 20 });
+  v.land(-1300, -262);
+  for (let i = 0; i < 60 && !v.staat; i++) __vlieg(1);
+  __vlieg(3);
+  __frame(2);
+  uit.half = [DK.W.stuks, DK.L.deel > 0.4 && DK.L.deel < 0.8];
+  return uit;
+});
+assert.deepEqual(w, { elders: [0, 4, true], half: [0, true] });
+await foto('10_laden');
+w = await p.evaluate(() => {
+  const { DK, R } = __md;
+  __vlieg(4);
+  __frame(1);
+  return {
+    stuks: DK.W.stuks,
+    flares: R.v.aantalFlares,
+    vol: DK.vol,
+    zin: document.querySelector('#melding').textContent,
+  };
+});
+assert.ok(w.stuks === 6 && w.flares === 60 && w.vol && /Bijgeladen: 6/.test(w.zin), JSON.stringify(w));
 await b.close();
 s.stop();
 assert.deepEqual(fouten, []);

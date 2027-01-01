@@ -232,6 +232,23 @@ function lichtspoor() {
   );
   return V.klaar();
 }
+/** een zwarte plek op de grond */
+function schroeiplek() {
+  const V = new Vorm(),
+    n = 14;
+  V.vlak(
+    [...Array(n)].map((_, i) => {
+      const a = (-i / n) * 2 * Math.PI,
+        r = 1 + 0.18 * Math.sin(i * 5.3);
+      return [Math.cos(a) * r, 0, Math.sin(a) * r];
+    }),
+    [0.02, 0.018, 0.015],
+  );
+  return V.klaar();
+}
+const MEEST = 8, // zwarte plekken tegelijk
+  LANG = 90, // en zo lang zie je ze, in seconden
+  ROOKT = 12;
 const MAAT = 1.6; // de drone is elf meter breed, dan zie je hem ook van een afstand
 // waar alles hangt aan het toestel: rechts, omhoog, achteruit
 const HAKEN = {
@@ -274,6 +291,7 @@ export class Dronebeeld {
       sidewinder: veel(sidewinder(), 4),
       kanon: veel(kanon(), 1),
       kogel: veel(lichtspoor(), 48),
+      plek: veel(schroeiplek(), MEEST),
     };
     M.voertuigen.add(this.g);
     this.M4 = new T.Matrix4();
@@ -281,6 +299,26 @@ export class Dronebeeld {
     this.e = new T.Euler(0, 0, 0, 'YXZ');
     [this.p, this.s, this.r] = [new T.Vector3(), new T.Vector3(1, 1, 1), new T.Vector3()];
     this.voor = new T.Vector3(0, 0, -1);
+    this.plekken = [];
+  }
+  /** is er nog iets te zien zonder toestel */
+  get bezig() {
+    return this.plekken.length > 0;
+  }
+  /** een inslag op de grond: rook, en op kale grond een zwarte plek */
+  raakt({ x, y, z, los }, kaal, v) {
+    if (los) this.stof({ x, y, z }, v, 8);
+    else this.knal({ x, y: y + 1, z, vx: 0, vz: 0 }, v);
+    this.plekken.push({ x, y, z, s: los ? 1.2 : 3.4, t: 0, kaal });
+    if (this.plekken.length > MEEST) this.plekken.shift();
+  }
+  /** opspattende aarde */
+  stof({ x, y, z }, v, n = 1) {
+    for (let i = 0; i < n; i++)
+      v?.sporen.puf(x, y + 0.4, z, {
+        ...{ vx: (Math.random() - 0.5) * 6, vy: 3 + Math.random() * 4, vz: (Math.random() - 0.5) * 6 },
+        ...{ duur: 0.8, van: 0.5, tot: 2.6, dek: 0.5, stof: 1 },
+      });
   }
   /** v = de F-35 als jij erin vliegt, anders niets; rook = het toestel waar de rooksporen aan hangen */
   tik(dt, v, rook = v) {
@@ -298,7 +336,7 @@ export class Dronebeeld {
       q.setFromUnitVectors(this.voor, r.set(w.vx, w.vy, w.vz).normalize());
       M4.compose(p.set(w.x, w.y, w.z), q, s);
       zet(w.soort);
-      if (rook && w.t > 0.35)
+      if (rook && !w.los && w.t > 0.35)
         for (let i = 0; i < 2; i++) {
           const k = i / 2;
           rook.sporen.puf(w.x - w.vx * dt * k - r.x * 2, w.y - w.vy * dt * k - r.y * 2, w.z - w.vz * dt * k - r.z * 2, {
@@ -311,8 +349,20 @@ export class Dronebeeld {
       M4.compose(p.set(k.x, k.y, k.z), q, s.set(0.16, 0.16, 9));
       zet('kogel');
     }
+    for (const k of this.plekken) {
+      k.t += dt;
+      // aan het eind trekt hij weg
+      const g = k.s * Math.min(1, (LANG - k.t) / 8);
+      if (k.kaal) {
+        M4.compose(p.set(k.x, k.y + 0.08, k.z), q.identity(), s.set(g, 1, g));
+        zet('plek');
+      }
+      if (k.t < ROOKT && dt && Math.random() < dt * 5)
+        rook?.sporen.puf(k.x, k.y + 0.5, k.z, { vy: 3, duur: 2.6, van: 0.8, tot: 4, dek: 0.35, stof: 0.3 });
+    }
+    this.plekken = this.plekken.filter((k) => k.t < LANG);
     s.set(1, 1, 1);
-    if (v && W.aan)
+    if (v)
       for (const [wat, haken] of Object.entries(HAKEN))
         haken.forEach((h, i) => {
           if (wat !== 'kanon' && i >= W.over[wat]) return;

@@ -2855,6 +2855,7 @@ body:has(
     #verteller,
     #d_flare,
     #d_vuur,
+    #d_wapen,
     #d_laag,
     #d_spring,
     #d_zak,
@@ -4065,6 +4066,19 @@ summary {
 @media (pointer: coarse) and (min-width: 761px) and (min-height: 561px) {
   #duim {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 188px);
+  }
+}
+/* telefoon liggend: zes knoppen van de F-35 naast de uitleg */
+@media (pointer: coarse) and (max-height: 560px) {
+  .straalt #duim {
+    gap: 8px;
+  }
+  .straalt #duim button {
+    width: 58px;
+    height: 58px;
+  }
+  .straalt #rijhulp {
+    max-width: 270px;
   }
 }
 /* kleine telefoon liggend: naast de teller passen geen vier knoppen op een rij */

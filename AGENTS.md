@@ -255,7 +255,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bezorgklus.js`                  | Pakjes bezorgen in het spel: ophalen, afgeven, het kaartje in beeld en de stippen op de kaart                                           |
 | `drones.js`                      | Drones onderscheppen: golven, vliegen, doel zoeken, raketten, kanon, sterren; weet niets van beeld of geluid                            |
 | `verdwaald.js`                   | Brand door een gemist schot van de F-35: waar, hoe vaak en de boete                                                                     |
-| `droneklus.js`                   | De missie met de drones: vuurknop, vizier in de helm, kaartje, stippen en beloning                                                      |
+| `droneklus.js`                   | De missie met de drones en vrij schieten: vuurknop, wapenkeuze, voorraad in de helm, kaartje, stippen en beloning                       |
+| `bijladen.js`                    | Raketten, kogels en flares bijladen op het veld van Vliegtuigonderhoud; weet niets van beeld                                            |
 | `dronebeeld.js`                  | De drones, de bewapening onder de F-35, lichtsporen en ontploffingen in beeld                                                           |
 | `bosbeeld.js`                    | De bosbrand en de waterzak in beeld                                                                                                     |
 | `bosklus.js`                     | Bosbranden blussen in het spel: missie, knop, watermeter, stippen op de kaart en beloning                                               |
@@ -715,7 +716,8 @@ Een huis aanpassen gaat zo:
   `REKEN=1` doet alleen het rekenwerk, en met `beeld` erachter komen er beelden in `werk/dorpswegerf_*.jpg`.
 - `node test/blussen.mjs` rekent aan vuur en water, kijkt of het gras pas vlam vat als je laat bent en nooit bij een huis, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
-- `node test/drones.mjs` rekent aan de drones, raketten en het kanon, en speelt de missie met de F-35 tot de beloning. `MOB=1` doet dat op
+- `node test/drones.mjs` rekent aan de drones, raketten en het kanon, en speelt de missie met de F-35 tot de beloning. Daarna schiet hij
+  zonder drones, wisselt van wapen, werpt de raketten af en laadt bij op het veld. `REKEN=1` doet alleen het rekenwerk. `MOB=1` doet dat op
   een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/drones_*.jpg`.
 - `node test/bosbrand.mjs` rekent aan de waterzak en het vuur, en vult, vliegt en lost in het spel tot een bosbrand uit is. `MOB=1` doet
   dat op een telefoon, `MOB=liggend` op een liggende, en met `beeld` erachter komen er beelden in `werk/bosbrand_*.jpg`.

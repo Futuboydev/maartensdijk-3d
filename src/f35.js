@@ -4,13 +4,14 @@ import { Heli } from './heli.js';
 import { KOP } from './glsl.js';
 import { Flares } from './flares.js';
 
+/** flares aan boord; bijladen doe je op het veld, zie bijladen.js */
+export const LADING = 60;
 const G = 9.81,
   TOP = 230, // 830 km/u, zo hard gaat hij uit zichzelf
   TOPNA = 360, // met naverbrander: 1300 km/u, laag bij de grond is dat ook het echte maximum
   GELUID = 340, // de geluidssnelheid
   MAXG = 7, // meer mag een F-35B niet
   LAAG = 11, // meters boven de daken en bomen bij laagvliegen
-  LADING = 60, // flares aan boord
   SALVO = [5, 0.15], // vijf keer een links en een rechts
   LOS = [48, 95], // tussen deze snelheden neemt de vleugel het over van de straal
   PLAFOND = 3000;
@@ -129,7 +130,6 @@ export class F35 extends Heli {
       }
       this.opEffect?.('flare');
     }
-    if (this.staat && !this.motor) this.aantalFlares = LADING; // op de grond wordt hij weer gevuld
     sporen.damp(
       dt,
       [this.plek(a, 5.25, 1.95, 2.9), this.plek(b, -5.25, 1.95, 2.9)],

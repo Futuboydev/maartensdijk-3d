@@ -204,6 +204,7 @@ export class Helm {
           for (const j of [-1, 1])
             this.lijn([px + i * r, py + j * (r - l)], [px + i * r, py + j * r], [px + i * (r - l), py + j * r]);
         this.tekst(afstand, px, py + r + 13 * u, 14);
+        if (doel.naam) this.tekst(doel.naam, px, py - r - 13 * u, 14);
       }
     } else {
       const l = Math.hypot(rx, ry) || 1,
@@ -215,6 +216,7 @@ export class Helm {
       x.lineWidth = 3;
       this.lijn(punt(-6, -15), punt(10, 0), punt(-6, 15));
       this.tekst(afstand, ...punt(-26, 0), 14);
+      if (doel.naam) this.tekst(doel.naam, qx - ex * 26 * u, qy - ey * 26 * u + 17 * u, 13);
     }
     x.restore();
   }
