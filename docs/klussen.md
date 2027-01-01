@@ -729,6 +729,7 @@ een geclaimde taak eruit:
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Bij 60 huizen ontbrak de voordeur, omdat de achterdeur werd meegeteld. Die hebben nu een deur, meestal opzij, met een pad ernaartoe. Welke kant klopt, is een aanname. `python test/gevels.py` wijst nog 32 huizen aan in plaats van 118: de meeste horen zo, zoals een schuur of een garage onder het huis, en bij de rest is een foto nodig. Bestanden: `bouw/los.py`, `bouw/bijzonder.py`, `bouw/tuin.py`, `test/gevels.py`.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Ook in de winter sneeuw waar het land nog laadt.** Het tijdelijke gras bleef knalgroen. Bestanden: `src/dingen.js`, `test/laadgrond.mjs`. Het ongebruikte `src/koffiebuiten.js` is weg.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De laatste huizen uit de gevelcontrole.** Alle 32 aangewezen huizen bekeken. De meeste zijn goed: een garage of schuurdeur in plaats van een raam, dakramen, of met de hand zo opgeschreven. Ramen uit een recept konden stilletjes wegvallen; dat is hersteld bij een huis aan de Prinsenlaan en een pand aan het westeind van de Dorpsweg. `python test/gevels.py` meldt dat nu zelf en zwijgt over garages. Er blijven negen meldingen over: bij twee huizen is geen voordeur te zien, de andere zien er goed uit. Bestanden: `bouw/los.py`, `bouw/recept_rij.py` en `bouw/tabel_dorpsweg.py`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open:
   herkenbaarheid per straat; `python test/gevels.py` wijst niets meer aan dat echt kaal is. Maak het
@@ -1074,6 +1075,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/treinbilthoven`, sinds 1-1-2027) **Zelf de trein rijden naar Bilthoven.** Ritten op de nieuwe spoorlijn, van beide kanten naar station Bilthoven.
 - `Afgerond` (Claude) **Zelf de trein rijden.** Kies in Meer "Zelf de trein rijden", of druk op E op het perron. Je rijdt langs het
   dorp of vanuit Hilversum naar station Hollandsche Rading, met gas, rem, fluit en een kijkje van buiten. De overweg gaat voor je
   dicht. Je verdient sterren met goed stoppen, precies stoppen en op tijd zijn. Het station heeft nu de twee echte perrons, waar je

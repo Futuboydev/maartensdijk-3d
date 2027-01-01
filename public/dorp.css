@@ -192,7 +192,7 @@
   color: #55636d;
   cursor: default;
 }
-.dorpsvenster .keus:is([aria-pressed='true'], #pand_ja, #naar_fabriek):enabled,
+.dorpsvenster .keus:is([aria-pressed='true'], #naar_fabriek):enabled,
 #groepschat form button {
   background: #075940;
   color: white;
