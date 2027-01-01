@@ -54,6 +54,7 @@ export class Missiewerk {
     if (id === 'brand') return app.BL()?.begin();
     if (id === 'bosbrand') return app.ZK()?.begin();
     if (id === 'drones') return app.DK()?.begin();
+    if (id === 'vierklank') return app.bezit('fiets') && app.krant()?.begin();
     if (id === 'bezorger') return app.BZ()?.begin();
     if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
@@ -161,6 +162,8 @@ export class Missiewerk {
         return this.app.RV()?.stap();
       case 'taxi':
         return this.app.TX()?.stap();
+      case 'vierklank':
+        return this.app.krant()?.stap();
       case 'bezorger':
         return this.app.BZ()?.stap();
       case 'bosbrand':

@@ -37,7 +37,7 @@ function doos([b, h, l]) {
   return n.klaar();
 }
 /** een ring op de grond met een pijl erboven; ze staan stil, dan blijven ze scherp */
-const ring = () => ({
+export const ring = () => ({
   ring: alsModel(new T.TorusGeometry(0.95, 0.03, 6, 48).rotateX(Math.PI / 2).translate(0, 0.07, 0), 'groen'),
   punt: alsModel(new T.ConeGeometry(0.17, 0.26, 24).rotateX(Math.PI).translate(0, 2.23, 0), 'groen'),
   steel: alsModel(new T.CylinderGeometry(0.065, 0.065, 0.24, 16).translate(0, 2.48, 0), 'groen'),
