@@ -184,6 +184,13 @@ export class Maaiklus {
     land.groei(dt * GROEI);
     if (this.deel < 0.05) this.af = false;
   }
+  /** is er niets meer te doen, dan de zin die zegt wat je wel kunt doen; anders niets */
+  get leeg() {
+    if (this.deel <= KLAAR) return null;
+    return this.W.wil
+      ? t('Alles is gemaaid. Til de maaier op, dan groeit het gras weer.')
+      : t('Alles is gemaaid. Het gras is over tien minuten weer hoog.');
+  }
   /** is op deze plek nog werk? */
   teDoen({ gras }) {
     return gras >= STAAT;
