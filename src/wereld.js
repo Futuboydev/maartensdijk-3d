@@ -3,7 +3,7 @@ import { KOP, LICHT, VLAKTE, BETON } from './glsl.js';
 import { FOTO } from './omgeving.js';
 import { JAAR } from './seizoen.js';
 import { NAT } from './regen.js';
-import { WINKEL } from './winkelruit.js';
+import { DIERENARTS, WINKEL } from './winkelruit.js';
 export const wereldVert =
   KOP +
   `
@@ -65,6 +65,7 @@ export const wereldFrag =
     }
     ` +
   WINKEL +
+  DIERENARTS +
   `
     uniform vec4 uGat[6];
     uniform int uGaten;
@@ -310,7 +311,7 @@ export const wereldFrag =
         vec2 cijfers=floor(vU*.1),q=vU-cijfers*10.-1.;
         vec3 Tn=normalize(cross(vec3(0.,1.,0.),N)+vec3(1e-5));
         float s=dot(vP.xz,Tn.xz),links=cijfers.y>30.5?0.:floor(s-q.x-cijfers.x*.5),zaad=mod(links*7.31+floor(N.x*9.+N.z*23.),97.);
-        c=winkel(int(vL-189.5),vec2(s-links,vP.y),vec3(-dot(V,Tn),-V.y,max(dot(V,N),.03)),cijfers.y*.5,zaad,min(length(px),length(py))/ds,ds,om*ao*PI1,vM.x<.1);
+        c=winkel(winkelsoort(vL,vP),vec2(s-links,vP.y),vec3(-dot(V,Tn),-V.y,max(dot(V,N),.03)),cijfers.y*.5,zaad,min(length(px),length(py))/ds,ds,om*ao*PI1,vM.x<.1);
       }
       if(schijn>0.){
         vec3 H=normalize(V+uZon);
