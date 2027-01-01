@@ -1,6 +1,6 @@
 // De zelfrijdende maïshakselaar: het model met alles wat eraan beweegt. Boerderijmissie 2 stuurt hem via maiswerk.js. Zet per beeld de standen hieronder en roep dan tik() aan.
 import * as T from 'three';
-import { Bekken, LosseBek } from './bekken.js';
+import { Bekken } from './bekken.js';
 import { groep } from './maaier.js';
 import { kleedAan } from './trekker.js';
 import { Voertuig } from './voertuig.js';
@@ -79,16 +79,10 @@ export class Hakselaar {
   zetBek(gras) {
     if (gras === this.gras) return;
     this.bekken.zet(gras);
-    this.los?.zet(!gras);
     this.baas?.zetBek(gras);
   }
   get gras() {
     return this.bekken.gras;
-  }
-  /** de bek die er niet aan hangt staat op de grond */
-  zetLos() {
-    const { uLak, uLak2 } = this.W.U;
-    return (this.los = new LosseBek(this.M, this.model, uLak.value, uLak2.value));
   }
   get breed() {
     return this.gras ? this.model.gras.breed : this.smal ? SMAL : this.model.breed;

@@ -364,7 +364,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gelekipper.js`                  | De grote gele silagekipper op twee assen, met een klep die omhoog zwaait; de maïsmissie gebruikt hem                                    |
 | `hakselaar.js`                   | De maïshakselaar met alles wat eraan beweegt; maiswerk.js rijdt hem over de akker                                                       |
 | `oogster.js`                     | Zelf rijden met de hakselaar: rijgedrag, botsen en sturen met de achterwielen                                                           |
-| `bekken.js`                      | De maïsbek en de grasbek: welke er aan de hakselaar hangt en welke op de grond staat                                                    |
+| `bekken.js`                      | De maïsbek en de grasbek: welke er aan de hakselaar hangt                                                                               |
 | `bijrijder.js`                   | Het personeelslid op de trekker als jij hakselt: naast je rijden, naar de kuilplaat, lossen en terug                                    |
 | `dubins.js`                      | De kortste weg vooruit tussen twee plekken voor iets met een draaicirkel; zonder beeld                                                  |
 | `maisbeeld.js`                   | De maïsakker in beeld: planten, stoppels, aarde, de kuilplaat en het haksel dat overvliegt                                              |
