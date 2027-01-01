@@ -11,6 +11,11 @@ export function spelmenu({ bewaar, rustig, openVenster, ververs }) {
     openVenster($('#menu'));
   }
   $('#k_menu').onclick = openMenu;
+  const modus = document.createElement('p');
+  modus.id = 'spelmodus';
+  const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
+  bijTaal(() => (modus.textContent = t(sandbox ? 'Sandbox' : 'Normaal spel')));
+  $('#menu header').after(modus);
   $('#naarhome').hidden = false;
   $('#naarhome').onclick = () => {
     if (!confirm(t('Terug naar home? Je verlaat de huidige sessie. Niet-opgeslagen voortgang kan verloren gaan.')))
