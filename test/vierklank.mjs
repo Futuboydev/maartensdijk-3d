@@ -41,7 +41,7 @@ for (const sandbox of [false, true]) {
 console.log('Bezit, tempo, twee rondes, herladen, afrekening en Sandbox goed');
 if (process.env.REKEN) process.exit(0);
 const s = await server(),
-  b = await browser(),
+  b = await browser({ leeg: true }),
   mob = !!process.env.MOB;
 try {
   const p = await b.newPage(
@@ -108,13 +108,14 @@ try {
   await klik(sel + ' button');
   assert.ok(await p.isVisible('#shop[open]'));
   await klik('#shop .dicht');
-  await p.evaluate((gekocht) => {
-    __md.PR.verdien(gekocht);
-    assertKoop();
-    function assertKoop() {
-      if (!__md.PR.koop('fiets')) throw Error('Fiets kopen mislukt');
-    }
-  }, VOERTUIGEN.fiets.prijs);
+  await p.evaluate(() => __md.PR.loop(100));
+  assert.equal((await stand()).geld, VOERTUIGEN.fiets.prijs);
+  await klik('#k_fiets');
+  await klik('[data-voertuig="fiets"]');
+  await klik('#shopja');
+  await klik('#shop .dicht');
+  assert.equal((await stand()).geld, 0);
+  console.log('Fiets uit de winkel na de loopbeloning');
   await klik('#k_missies');
   await klik(sel + ' button');
   const { winkel, naar } = WIJKEN[0];
@@ -129,6 +130,7 @@ try {
   assert.equal(await p.evaluate(() => __md.krant.lijn.length), 4);
   for (const plek of [winkel, ...naar])
     assert.ok(await p.evaluate(({ x, z }) => !__md.S.raak(x, z), plek), 'ring in een muur bij ' + plek.naam);
+  console.log('Fietstassen en drie adressen in beeld');
   await rij(naar[1]);
   await rij(naar[1]);
   w = await stand();
@@ -137,6 +139,7 @@ try {
   assert.equal(w.geld, 0);
   await open();
   w = await stand();
+  console.log('Na opnieuw laden', w);
   assert.equal(w.volgt, 'vierklank');
   assert.deepEqual(w.af, [1]);
   assert.ok(w.mee);
