@@ -143,7 +143,8 @@ export const LICHT = `
     float f=(1.-exp(-max(d-uNevel.z,0.)/uNevel.x))*uNevel.y*(12./max(uOog.y,12.));
     // sta je binnen, dan hangt de regen buiten
     if(uRegen>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y))*(1.-overdekt(uOog,8.6)*overdekt(p,8.6)),uRegen);
-    return mix(c,uStrooi*mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uRegen),f);
+    // 's nachts is de regen in de verte net zo donker als de lucht, anders staat er een streep langs de horizon
+    return mix(c,uStrooi*mix(vec3(.97,.875,.77),vec3(.62,.66,.70)*mix(.35,1.,uDaglicht.x),uRegen),f);
   }
   vec3 horizon(vec3 k,vec3 p){
     vec3 v=p-uOog;
