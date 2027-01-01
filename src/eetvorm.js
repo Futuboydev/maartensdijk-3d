@@ -544,8 +544,8 @@ function oven(v) {
       [
         [a, y, z + s * (half - 0.005)],
         [b - 0.1, y, z + s * (half - 0.005)],
-        [b - 0.1, y + recht, z + s * (half - 0.005)],
-        [a, y + recht, z + s * (half - 0.005)],
+        [b - 0.1, y + recht + 0.03, z + s * (half - 0.005)],
+        [a, y + recht + 0.03, z + s * (half - 0.005)],
       ],
       [0, 0, -s],
       K.ROET,
