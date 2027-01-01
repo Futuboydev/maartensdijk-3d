@@ -538,8 +538,18 @@ export class Missies extends Dorpsvenster {
     [this.naam, this.zin, this.ver, this.streep] = this.vak.children;
     el.querySelector('.stop').onclick = () => this.volg(null);
     this.vak.onclick = () => this.menu();
+    this.vak.tabIndex = 0;
+    this.vak.setAttribute('role', 'button');
+    this.vak.onkeydown = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.menu();
+    };
     bijTaal(() => {
       el.querySelector('.stop').setAttribute('aria-label', t('Missie niet meer volgen'));
+      this.vak.setAttribute('aria-label', t('Missies'));
+      this.vak.title = t('Missies');
       this.vorig = null;
       this.tik();
     });
