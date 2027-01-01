@@ -52,7 +52,7 @@ const r = welke
           const q = P.plek(s, 3.2);
           if (M.vast(q.x, q.z, M.ophoging(q.x, q.z, 0)) || S.raak(q.x, q.z)) u.vast++;
         }
-        // geen boom of muur op het spoor
+        // geen boom, muur, heg of geparkeerde auto op het spoor
         u.boom = 0;
         for (const l of S.lijn)
           for (let s = 0; s < l.lang; s += 1) {
