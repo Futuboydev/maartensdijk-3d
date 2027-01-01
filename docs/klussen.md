@@ -897,7 +897,11 @@ opzoeken, dan bouwen.
 
 **Stap 3: het hele jaar rond**
 
-- `Aan het werk` (Claude voor Wim, branch `claude/eigenmais`, sinds 1-1-2027) **Je eigen maïs zelf hakselen.** Is de maïs op je akker rijp, dan rijd je er zelf met de hakselaar doorheen. Je collega rijdt met de kipper mee en brengt de vracht naar de kuilplaat. Ook samen.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Je eigen maïs zelf hakselen.** Is de maïs op je akker rijp, dan rijd je er zelf met de
+  hakselaar doorheen. Je collega komt met de kipper over het erf achter je aan, rijdt naast je, brengt volle vrachten naar de kuilplaat en
+  komt terug. Elke vracht levert geld op, en een lege akker ook. Heb je geen zin, rijd dan meer dan 300 meter weg: dan doet de
+  loonwerker het. In een kamer kan iedereen op de akker van de maker hakselen. De hakselaar past maar net door de doorgang in de sloot. Je
+  collega hakselt niet zelf op deze akker. Bestanden: `src/maiswerk.js`, `src/bijrijder.js`, `src/akker.js`. Test: `test/eigenmais.mjs`.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Samen op de akker.** In een kamer is er een akker, die van de maker. Je ploegt, egt en zaait samen,
   ziet elkaars werktuig en de voren, en de maïs groeit bij iedereen even hard. Is een stap klaar, dan krijgt wie minstens 40 vierkante
   meter deed geld. Je eigen akker blijft bewaard en staat er weer als je weggaat. Ook is een fout weg waardoor het "klaar" kon
@@ -905,7 +909,7 @@ opzoeken, dan bouwen.
 - `Afgerond` **Ploegen en zaaien.** Op een eigen akker aan de noordkant ploeg je de stoppel om, maak je een zaaibed en zaai je
   maïs, elk met een eigen machine achter je trekker. De maïs groeit in acht minuten, ook als je weg bent. Als hij rijp is haalt
   de loonwerker hem weg zodra je ver genoeg bent, en begin je opnieuw (Claude voor Wim). De plek van de akker is verzonnen.
-  Zelf hakselen op deze akker is een vervolg. Bestanden:
+  Bestanden:
   `bouw/ploeg.py`, `src/akker*.js`, `src/ploegtuig.js`, `src/aanhaak.js`, `test/ploegen.mjs`.
 - `Afgerond` **Loonwerk.** Bij Missies kies je Loonwerk: drie boeren vragen om hulp met maaien, harken, persen, balen halen, gras
   kiepen, maïs rijden, bemesten, voeren, ploegen, eggen of zaaien. Je wordt met de goede machine naar het werk gebracht en krijgt

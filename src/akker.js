@@ -9,6 +9,7 @@ export const STOPPEL = 0,
   BED = 2,
   ZAAI = 3,
   RIJP = 255, // zo ver is de maïs als hij klaar is
+  OOGSTBAAR = 200, // zo hoog moet hij zijn voor je hem kunt hakselen
   GROEIT = 480, // seconden van zaaien tot rijp
   GENOEG = 0.93, // vanaf dit deel is een klus klaar; de laatste hoekjes komen er vanzelf bij
   RIJ = 0.75; // meter tussen de rijen maïs
@@ -76,7 +77,20 @@ export class Akker extends Land {
     return this.bewerk(van, naar, (s) => s === BED, ZAAI, 1);
   }
   oogst(van, naar) {
-    return this.bewerk(van, naar, (s, g) => s === ZAAI && g > 200, STOPPEL);
+    return this.bewerk(van, naar, (s, g) => s === ZAAI && g > OOGSTBAAR, STOPPEL);
+  }
+  /** staat hier maïs die gehakseld kan worden? */
+  rijp(x, z) {
+    const v = this.bij(x, z);
+    return !!v && v.gras === ZAAI && v.hooi > OOGSTBAAR;
+  }
+  /** welk deel is er al gehakseld? */
+  get gehaald() {
+    return this.telling[ZAAI] ? this.telling[STOPPEL] / (this.n * this.m) : 0;
+  }
+  /** is hij zo goed als leeg gehakseld? */
+  get binnen() {
+    return this.bezigMet > 2 && this.telling[STOPPEL] > GENOEG * this.n * this.m;
   }
   /** welk deel is minstens zo ver? */
   deel(soort) {
@@ -90,6 +104,8 @@ export class Akker extends Land {
   }
   /** wat er nu te doen is: een plek in STAPPEN */
   get stap() {
+    // stoppels tussen de maïs: je bent aan het hakselen
+    if (this.telling[STOPPEL] && this.telling[ZAAI]) return 4;
     if (this.telling[STOPPEL]) return 0;
     if (this.telling[PLOEG]) return 1;
     if (this.telling[BED]) return 2;

@@ -4,20 +4,21 @@ import { ZAAI } from './akker.js';
 import { keurLand, Samenland } from './samenland.js';
 
 const HIELP = 40, // zoveel vierkante meter moet je zelf gedaan hebben om mee te delen
+  OOGST = 6,
   WERK = ['ploeg', 'eg', 'zaai'],
   TUIG = ['ploeg', 'kopeg', 'zaaier'],
   GROEI = 3,
   VUL = 4,
   LEEG = 5;
 
-/** een bericht nakijken, zie keurLand; hier zijn er twee soorten meer */
+/** een bericht nakijken, zie keurLand; hier zijn er drie soorten meer */
 export const keurAkker = (d) => {
-  const goed = keurLand(d, LEEG, (r) => r[1] !== VUL || (r[2] >= 1 && r[2] <= 3));
+  const goed = keurLand(d, OOGST, (r) => r[1] !== VUL || (r[2] >= 1 && r[2] <= 3));
   return goed && { t: goed.t, s: goed.s, h: goed.h, b: goed.b, v: goed.v };
 };
 
 export class Samenakker extends Samenland {
-  soorten = WERK;
+  soorten = Object.assign([...WERK], { [OOGST]: 'oogst' });
   seinen = { groei: GROEI, vul: VUL, leeg: LEEG };
   /** sein(wat, stap) = de maker rondde een stap af ('vul') of de akker is geoogst ('leeg') */
   constructor(land, { gewerkt, sein }) {
@@ -25,8 +26,8 @@ export class Samenakker extends Samenland {
     this.sein = sein;
   }
   doe(id, soort, van, naar) {
-    this.land[WERK[soort]](van, naar);
-    this.gewerkt?.(id, TUIG[soort]);
+    this.land[this.soorten[soort]](van, naar);
+    this.gewerkt?.(id, TUIG[soort] || 'oogst');
   }
   seintje(soort, n) {
     const { land } = this;
@@ -50,10 +51,12 @@ export class Aandeel {
     this.van = TUIG.map((_, i) => this.gedaan(i));
     this.ander = [false, false, false];
     this.ronde = { ik: false, ander: false };
+    this.gehakseld = 0;
   }
   /** een ander deed iets met dit werktuig */
   hielp(soort) {
-    this.ander[TUIG.indexOf(soort)] = this.ronde.ander = true;
+    if (TUIG.includes(soort)) this.ander[TUIG.indexOf(soort)] = true;
+    this.ronde.ander = true;
   }
   /** stap i is klaar: krijg je er iets voor? gast = de akker is van een ander */
   stap(i, gast) {
@@ -63,7 +66,12 @@ export class Aandeel {
     this.ronde.ik ||= ik;
     return ik;
   }
+  /** jij hakselde een stuk */
+  hakselt(m2) {
+    if ((this.gehakseld += m2) >= HIELP) this.ronde.ik = true;
+  }
   oogst(gast) {
+    this.gehakseld = 0;
     const { ik, ander } = this.ronde;
     this.ronde = { ik: false, ander: false };
     return ik || (!gast && !ander);

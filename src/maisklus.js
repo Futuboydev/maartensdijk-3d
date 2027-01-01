@@ -200,7 +200,10 @@ export class Maisklus extends Kipklus {
         ? t('Druk op E / RB of de grote knop voor de maïsbek')
         : t('Druk op E / RB of de grote knop voor de grasbek');
     if (mais.gras) return this.zegGras();
-    if (mais.klaar) return t('De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.');
+    if (mais.opEigen && !mais.eigen.telling[3]) return t('Hier staat nu geen maïs.');
+    if (mais.opEigen && mais.stroom)
+      return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.eigen.gehaald * 100));
+    if (mais.klaar && !mais.opEigen) return t('De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.');
     if (mais.stroom) return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.veld.deel * 100));
     if (hulpje.wijk) {
       // een ander in de kamer rijdt de kipper
@@ -238,6 +241,11 @@ export class Maisklus extends Kipklus {
       (mais.klaar || Math.hypot(W.x - k.x, W.z - k.z) < Math.hypot(W.x - H.x, W.z - H.z))
     );
   }
+  /** waar staat er maïs als je met de hakselaar onderweg bent? Is je eigen akker rijp, dan daar */
+  get naarMais() {
+    const { eigen } = this.mais;
+    return eigen?.stap === 4 ? eigen : LAADPLEK;
+  }
   zegKipper() {
     const { W, H } = this,
       kuil = this.naarKuil,
@@ -251,28 +259,36 @@ export class Maisklus extends Kipklus {
           : afstand < 15
             ? t('Rijd over de kuil en stop met de kipper midden tussen de wanden')
             : t('Kuilplaat: {0} m · volg de kaart', afstand)
-        : this.mais.gras && !this.mais.stroom && !this.samenwerk?.bezet
-          ? t('De grasbek zit eraan. Stap zelf in de hakselaar met Q.')
-          : this.mais.klaar
-            ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
-            : this.mais.stroom
-              ? t('Maïs laden – rijd rustig mee')
-              : this.mais.inDeWeg
-                ? t('Je staat voor de hakselaar. Ga opzij.')
-                : afstand < 25
-                  ? t(
-                      this.mais.terug
-                        ? 'De hakselaar rijdt terug naar zijn baan.'
-                        : this.mais.keert
-                          ? 'De hakselaar keert. Keer mee en ga er weer naast rijden.'
-                          : 'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting',
-                    )
-                  : t('Maïsakker: {0} m · volg de kaart', afstand);
+        : this.mais.opEigen && !this.mais.stroom && !this.samenwerk?.bezet
+          ? t('De hakselaar staat op je akker. Stap er zelf in met Q.')
+          : this.mais.gras && !this.mais.stroom && !this.samenwerk?.bezet
+            ? t('De grasbek zit eraan. Stap zelf in de hakselaar met Q.')
+            : this.mais.klaar
+              ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
+              : this.mais.stroom
+                ? t('Maïs laden – rijd rustig mee')
+                : this.mais.inDeWeg
+                  ? t('Je staat voor de hakselaar. Ga opzij.')
+                  : afstand < 25
+                    ? t(
+                        this.mais.terug
+                          ? 'De hakselaar rijdt terug naar zijn baan.'
+                          : this.mais.keert
+                            ? 'De hakselaar keert. Keer mee en ga er weer naast rijden.'
+                            : 'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting',
+                      )
+                    : t('Maïsakker: {0} m · volg de kaart', afstand);
   }
   mini(x, punt) {
     const { W, H } = this,
       // zelf op de hakselaar zie je waar de kipper is, of de weg naar de maïs
-      doel = this.zelf ? (this.hulpje.verdwaald && !this.mais.gras ? LAADPLEK : W) : this.naarKuil ? this.kuilplek : H,
+      doel = this.zelf
+        ? this.hulpje.verdwaald && !this.mais.gras
+          ? this.naarMais
+          : W
+        : this.naarKuil
+          ? this.kuilplek
+          : H,
       p = punt(doel.x, doel.z);
     const m = x.canvas.width / 2,
       ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / Math.max(1, m - 18),
