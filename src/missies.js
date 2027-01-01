@@ -18,6 +18,7 @@ import {
   KLEREN,
   DROGIST,
   PANNENKOEK,
+  IJSSALON,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -150,6 +151,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'ijssalon',
+    groep: 0,
+    naam: () => t('Schep ijs in de ijssalon'),
+    loon: () => t('{0} per klant', bedrag(IJSSALON.klant)),
+    uitleg: () => t('Schep bolletjes of draai softijs, en geef het voor het smelt. De ijssalon zit aan de Dorpsweg.'),
   },
   {
     id: 'pannenkoek',
