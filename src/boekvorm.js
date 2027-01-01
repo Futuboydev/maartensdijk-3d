@@ -464,15 +464,15 @@ export function strik() {
   return v;
 }
 /** papieren tasje, de onderkant op nul */
-export function tas() {
+export function tas(papier = K.KARTON, hengsel = K.MARINE) {
   const v = new Vorm();
   for (const s of [-1, 1]) {
-    v.doos(s * 0.045 - 0.001, s * 0.045 + 0.001, 0, 0.3, -0.115, 0.115, K.KARTON);
-    v.doos(-0.045, 0.045, 0, 0.3, s * 0.115 - 0.001, s * 0.115 + 0.001, K.KARTON);
-    staaf(v, [s * 0.045, 0.29, -0.04], [s * 0.02, 0.38, -0.02], 0.003, K.MARINE);
-    staaf(v, [s * 0.045, 0.29, 0.04], [s * 0.02, 0.38, 0.02], 0.003, K.MARINE);
-    staaf(v, [s * 0.02, 0.38, -0.02], [s * 0.02, 0.38, 0.02], 0.003, K.MARINE);
+    v.doos(s * 0.045 - 0.001, s * 0.045 + 0.001, 0, 0.3, -0.115, 0.115, papier);
+    v.doos(-0.045, 0.045, 0, 0.3, s * 0.115 - 0.001, s * 0.115 + 0.001, papier);
+    staaf(v, [s * 0.045, 0.29, -0.04], [s * 0.02, 0.38, -0.02], 0.003, hengsel);
+    staaf(v, [s * 0.045, 0.29, 0.04], [s * 0.02, 0.38, 0.02], 0.003, hengsel);
+    staaf(v, [s * 0.02, 0.38, -0.02], [s * 0.02, 0.38, 0.02], 0.003, hengsel);
   }
-  v.doos(-0.045, 0.045, 0, 0.002, -0.115, 0.115, K.KARTON);
+  v.doos(-0.045, 0.045, 0, 0.002, -0.115, 0.115, papier);
   return v;
 }

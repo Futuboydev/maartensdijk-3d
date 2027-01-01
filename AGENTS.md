@@ -261,6 +261,14 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
 | `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
 | `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `eethuis.js`                     | Het eethuis van binnen, alleen rekenen: deeg, saus, beleg, bakken op tijd, snijden, brengen en afrekenen                                |
+| `eetvorm.js`                     | De vormen van de tafels, de werkbank, de steenoven, de pizza en het beleg                                                               |
+| `eetbeeld.js`                    | Het eethuis van binnen in beeld: vuur, een pizza die bakt en opgegeten wordt, en de gast aan tafel                                      |
+| `eetbezoek.js`                   | In en uit het eethuis lopen: knop, teksten, geluid en geld                                                                              |
+| `slagerswinkel.js`               | De slagerswinkel van binnen, alleen rekenen: ham snijden, gehakt draaien, biefstuk afsnijden, wegen en inpakken                         |
+| `slagersvorm.js`                 | De vormen van de vitrine, de toonbank, de werkbank met de machines, en het vlees                                                        |
+| `slagersbeeld.js`                | De slagerswinkel van binnen in beeld: tegels, staal, vlees, de weegschaal en de poster                                                  |
+| `slagersbezoek.js`               | In en uit de slagerswinkel lopen: knop, teksten, geluid en geld                                                                         |
 | `boekwinkel.js`                  | De boekwinkel van binnen, alleen rekenen: zoeken, geven, inpakken als cadeau, afrekenen en de kast bijvullen                            |
 | `boekvorm.js`                    | De vormen van de kasten vol boeken, de etalage, de tafel, de balie, het cadeaupapier en de strik                                        |
 | `boekbeeld.js`                   | De boekwinkel van binnen in beeld: getekende kaften, ruggen, cadeaupapier en de kassa                                                   |
@@ -652,6 +660,10 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
+- `node test/eethuis.mjs` rekent 21 gasten in het eethuis na, en maakt, bakt en brengt een pizza in het spel. `MOB=1` doet dat op een
+  telefoon, en met `beeld` erachter komen er beelden in `werk/eet_*.jpg`.
+- `node test/slagerswinkel.mjs` rekent 36 klanten in de slagerswinkel na, en snijdt, draait, weegt en rekent af in het spel. `MOB=1` doet
+  dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/slager_*.jpg`.
 - `node test/boekwinkel.mjs` rekent dertig klanten in de boekwinkel na, en zoekt een boek en pakt het in het spel in als cadeau. `MOB=1`
   doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/boek_*.jpg`.
 - `node test/kapper.mjs` rekent twintig klanten bij de kapper na, en verft, knipt en föhnt er een in het spel. `MOB=1` doet dat op een
@@ -671,6 +683,7 @@ Een huis aanpassen gaat zo:
 - `node test/taxi.mjs` (ook met `MOB=1`) doet een hele taxirit: de klant op de stoep, instappen, meerijden, uitstappen en betalen. Kijkt of niemand ergens heen springt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
   vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.
+- `node test/laadgrond.mjs` kijkt of je gras en straat ziet, en geen meer, zolang een stuk dorp nog laadt.
 - `node test/bezit.mjs` begint met niets en probeert elke weg naar een voertuig: races, ringen, rondvlucht, missies, toetsen en knoppen. Zonder
   eigen voertuig hoort de shop open te gaan. De andere tests spelen als iemand die alles al heeft; `browser({ leeg: true })` begint met niets.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
