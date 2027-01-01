@@ -582,6 +582,14 @@ export class Missies extends Dorpsvenster {
     zoekveld.placeholder = t('Zoek een missie');
     zoekveld.setAttribute('aria-label', t('Zoek een missie'));
     zoekveld.className = 'missiezoek';
+    const wissen = tekst(d, 'button', t('Wissen'));
+    wissen.type = 'button';
+    wissen.disabled = true;
+    wissen.onclick = () => {
+      zoekveld.value = '';
+      zoekveld.oninput();
+      zoekveld.focus();
+    };
     const actief = LIJST.find((m) => m.id === this.volgt)?.groep ?? 0;
     const groepen = [actief, ...GROEP.map((_, g) => g).filter((g) => g !== actief)];
     groepen.forEach((g) => {
@@ -640,6 +648,7 @@ export class Missies extends Dorpsvenster {
       }
     });
     zoekveld.oninput = () => {
+      wissen.disabled = !zoekveld.value;
       const term = zoekveld.value.trim().toLocaleLowerCase();
       for (const vak of d.querySelectorAll('details')) {
         let aantal = 0;
