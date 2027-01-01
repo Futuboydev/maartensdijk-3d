@@ -341,7 +341,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `land.js`                        | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                                               |
 | `landbeeld.js`                   | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                                                |
 | `dorpswegje.js`                  | Twee oude stuwtjes in de sloot en zes leilinden langs de Dorpsweg                                                                       |
-| `maaier.js`, `snippers.js`       | De schijvenmaaier achter je trekker: opzij draaien, zakken, maaien; en het gras dat wegvliegt                                           |
+| `maaier.js`, `snippers.js`       | De frontmaaier en de zijmaaier aan je trekker: uitklappen, zakken, maaien; en het gras dat wegvliegt                                    |
 | `maaiklus.js`                    | Maaien op het scherm: knop, uitleg, teller en kaart; `balenklus.js` verdeelt de toetsen                                                 |
 | `hark.js`, `harkklus.js`         | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                                                |
 | `pers.js`, `persklus.js`         | De balenpers, op dezelfde manier: raapt de rij op en laat er ronde balen uit rollen, die balen.js overneemt                             |
@@ -528,7 +528,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `brandwagen.py`                      | De brandweerwagen waar je zelf mee rijdt                                                                                                 |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                                                                     |
 | `grotestal.py`                       | De grote stal waar je doorheen rijdt: gevels, spanten, boxen, hooi en het licht binnen                                                   |
-| `maaier.py`                          | De schijvenmaaier                                                                                                                        |
+| `maaier.py`                          | De front- en zijmaaier                                                                                                                   |
 | `hark.py`                            | De dubbele cirkelhark                                                                                                                    |
 | `pers.py`                            | De balenpers                                                                                                                             |
 | `fiets.py`                           | Je eigen fiets en de berijder met losse armen                                                                                            |

@@ -205,10 +205,11 @@ export class Maiswerk {
       buiten = p < MAIS.p - 4 || p > MAIS.p + MAIS.breed + 4 || q < MAIS.q - 5 || q > MAIS.q + MAIS.lang + 5;
     if (this.klaar && buiten && this.alleen) this.begin();
   }
-  /** van het maïsland af klapt de bek in zodra hij omhoog is; uitklappen gaat alleen waar plek is */
+  /** van het maïsland af gaat de bek omhoog en klapt hij in; uitklappen gaat alleen waar plek is */
   klap() {
     const { H, zelf } = this,
-      dicht = !this.gras && !H.wil.laag && !opPerceel(H) && !this.opEigen;
+      dicht = !this.gras && !opPerceel(H) && !this.opEigen;
+    if (dicht) H.wil.laag = H.wil.toeren = 0;
     if (!dicht && H.wil.vouw && zelf && !zelf.ruimte) return;
     H.wil.vouw = +dicht;
   }

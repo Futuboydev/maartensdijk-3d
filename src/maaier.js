@@ -140,7 +140,7 @@ export class Maaier {
     return this.kar.q.kijk;
   }
   /** plek op het werktuig naar de wereld: v = vooruit, l = naar links; q = waar het staat */
-  uit(v, l, q = this.kar.q) {
+  uit(v, l, q = this) {
     const s = Math.sin(q.kijk),
       c = Math.cos(q.kijk);
     l -= this.zij;
