@@ -20,8 +20,10 @@
   }
   const knop = document.createElement("button");
   knop.type = "button";
-  knop.textContent = tekst("Privacy / statistieken","Privacy / analytics");
-  knop.style.cssText = "position:fixed;bottom:8px;left:8px;z-index:10000;font:12px sans-serif;padding:6px;color:white;background:#243447;border:1px solid white;border-radius:4px";
+  knop.textContent = "⚙";
+  knop.title = tekst("Privacy / statistieken","Privacy / analytics");
+  knop.setAttribute("aria-label",knop.title);
+  knop.style.cssText = "position:fixed;bottom:8px;left:8px;z-index:10000;font:14px sans-serif;width:26px;height:26px;padding:0;color:white;background:#243447;border:1px solid white;border-radius:4px";
   const venster = document.createElement("dialog");
   venster.style.cssText = "max-width:min(420px,85vw);padding:20px;color:#17212b;background:white;border-radius:8px;font:16px sans-serif";
   const uitleg = document.createElement("p");
