@@ -29,8 +29,7 @@ import {
   WENS,
   zaal,
 } from './kappervorm.js';
-import { mensFrag, mensVert } from './raadhuisbeeld.js';
-import { Mensen } from './raadhuismens.js';
+import { mensFrag } from './raadhuisbeeld.js';
 import { t } from './taal.js';
 import { BUITEN, f, klem, plaats, toeval, uv, vert, winkellicht, Winkelbeeld, zacht } from './winkelbeeld.js';
 
@@ -278,59 +277,11 @@ export class Kapperbeeld extends Winkelbeeld {
     this.volk(M, model, GLSL);
     for (const { material: m } of Object.values(this.mensen.d))
       m.fragmentShader = mensGeverfd(m.uniforms.uMa.value.length);
-    this.spiegel(model);
+    this.spiegel(model, GLSL, SPIEGELVLAK);
     const q = new T.Mesh(glas().klaar(), mat(vert, GLASFRAG, {}, { transparent: true, depthWrite: false }));
     q.frustumCulled = false;
     q.renderOrder = 2;
     g.add(q);
-  }
-  /** de hele zaak nog eens, gespiegeld in de muur; dezelfde vormen, met een eigen oog */
-  spiegel(model) {
-    const { g, sc, mat, mensen } = this,
-      s = (this.g2 = new T.Group()),
-      om = new T.Matrix4().makeScale(1, 1, -1).setPosition(0, 0, 2 * SPIEGELVLAK);
-    s.matrixAutoUpdate = false;
-    s.matrix.multiplyMatrices(g.matrix, om);
-    this.terug2 = s.matrix.clone().invert();
-    this.oog2 = new T.Vector3();
-    const anders = { uHuis: { value: this.terug2 }, uOogK: { value: this.oog2 } },
-      al = new Map(),
-      stof = (m) => {
-        if (!al.has(m)) al.set(m, mat(m.vertexShader, m.fragmentShader, { ...m.uniforms, ...anders }));
-        return al.get(m);
-      };
-    this.paren = [];
-    const bron = [];
-    g.traverse((q) => q.isMesh && bron.push(q));
-    for (const q of bron) {
-      const e = q.isInstancedMesh
-        ? new T.InstancedMesh(q.geometry, stof(q.material), 1)
-        : new T.Mesh(q.geometry, stof(q.material));
-      if (q.isInstancedMesh) e.instanceMatrix = q.instanceMatrix;
-      e.matrixAutoUpdate = e.frustumCulled = false;
-      e.matrix = q.matrix;
-      s.add(e);
-      this.paren.push([q, e]);
-    }
-    this.driehoeken *= 2;
-    // jij staat alleen in de spiegel
-    const { uMa } = mensen.d.romp.material.uniforms;
-    this.jij = new Mensen(model, 1, (deel) =>
-      mat(mensVert, mensFrag(uMa.value.length, GLSL), { uMa, uDeel: { value: deel }, ...anders }),
-    );
-    this.jij.kleed(0, { trui: [0.03, 0.032, 0.036], mouw: 0.45, broek: BROEK[0], haar: HAAR[1], huid: HUID[0] });
-    this.driehoeken += this.jij.driehoeken;
-    s.add(this.jij.g);
-    sc.add(s);
-  }
-  bij(p) {
-    super.bij(p);
-    this.oog2.copy(p).applyMatrix4(this.terug2);
-    for (const [q, e] of this.paren) {
-      e.visible = q.visible;
-      if (q.isInstancedMesh) e.count = q.count;
-    }
-    this.g2.updateMatrixWorld(true);
   }
   /** de lijst met prijzen, het voorbeeld van wat de klant wil, en de kassa */
   schrijf(p = this.plaat) {

@@ -78,6 +78,7 @@ import { Kapperbezoek } from './kapperbezoek.js';
 import { Boekbezoek } from './boekbezoek.js';
 import { Slagersbezoek } from './slagersbezoek.js';
 import { Eetbezoek } from './eetbezoek.js';
+import { Kledingbezoek } from './kledingbezoek.js';
 import { Supermarktbezoek } from './supermarktbezoek.js';
 import { EIGEN } from './bakwagen.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
@@ -1347,6 +1348,9 @@ function huizenAan() {
   erbij(Bloemistbezoek, $('#k_bloemist'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boeket(stuks, vlug)),
   });
+  erbij(Kledingbezoek, $('#k_kleding'), {
+    loon: (vlug, ster, naad) => (sandbox ? 0 : PR?.kledingwinkel(vlug, ster, naad)),
+  });
   erbij(Eetbezoek, $('#k_eet'), {
     loon: (vlug, ster, schoon) => (sandbox ? 0 : PR?.eethuis(vlug, ster, schoon)),
   });
@@ -1398,6 +1402,7 @@ const PROEFRIT = 300; // zo ver mag je met de wagen van een klant
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
+  kledingwinkel = () => HZ.find((h) => h instanceof Kledingbezoek),
   eethuis = () => HZ.find((h) => h instanceof Eetbezoek),
   slagerswinkel = () => HZ.find((h) => h instanceof Slagersbezoek),
   boekwinkel = () => HZ.find((h) => h instanceof Boekbezoek),
@@ -3395,6 +3400,7 @@ async function robotsAan() {
       boekwinkel,
       slagerswinkel,
       eethuis,
+      kledingwinkel,
       supermarkt,
     });
     MI = new Missies({
@@ -3410,6 +3416,7 @@ async function robotsAan() {
         if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
+        if (h instanceof Kledingbezoek) return id === 'kledingwinkel' ? h.stap() : null;
         if (h instanceof Eetbezoek) return id === 'eethuis' ? h.stap() : null;
         if (h instanceof Slagersbezoek) return id === 'slagerswinkel' ? h.stap() : null;
         if (h instanceof Boekbezoek) return id === 'boekwinkel' ? h.stap() : null;
@@ -3706,6 +3713,9 @@ async function robotsAan() {
       },
       get BI() {
         return bloemist();
+      },
+      get KZ() {
+        return kledingwinkel();
       },
       get PZ() {
         return eethuis();
