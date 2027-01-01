@@ -7,25 +7,28 @@ import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 import { dorp } from './dorp.mjs';
-import { HOUDER, IGLO, IGLOS, Kalfjes, KAR } from '../src/kalfjes.js';
-import { AANTAL, Kudde, START, WEI } from '../src/kudde.js';
+import { bij, DRAAI, HOUDER, IGLO, IGLOS, Kalfjes, KAR } from '../src/kalfjes.js';
+import { AANTAL, inWei, Kudde, START, WEI } from '../src/kudde.js';
+import { naar, uit } from '../src/voerplek.js';
 import { VEE } from '../src/progressie.js';
 
 /** loopt met v meter per seconde om de kudde heen en dan erachter; geeft het einde van de ronde */
 function drijf(K, v, vast, zie = () => {}) {
   let { x, z } = START,
-    om = true;
+    om = false;
   for (let t = 0; t < 400; t += 1 / 30) {
     const W = K.inWei,
       a = K.achter;
     if (a) {
-      const west = Math.min(...W.map((k) => k.x)),
-        noord = Math.min(...W.map((k) => k.z));
-      if (x > west + 4 && W.every((k) => x > k.x - 2)) om = true;
+      // ingehaald? dan langs de heg terug naar achter de laatste koe
+      const [pa, pb] = naar(x, z),
+        achter = Math.min(...W.map((k) => naar(k.x, k.z)[1]));
+      if (pb > achter + 4) om = true;
       let g = [a.x, a.z];
       if (om) {
-        g = z > noord - 9 && x > west - 3 ? [x - 1, noord - 11] : [west - 4, Math.min(z, noord - 10)];
-        if (x < west - 3) om = false;
+        g = uit(WEI.a1 + 4, pb - 2);
+        if (pa < WEI.a1 + 2) g = uit(WEI.a1 + 4, pb);
+        if (pb < achter - 6) om = false;
       }
       const ver = Math.hypot(g[0] - x, g[1] - z);
       if (ver > 0.3) {
@@ -47,16 +50,21 @@ function drijf(K, v, vast, zie = () => {}) {
   // alles staat vrij: de hokken, de kar en het stuk ervoor
   for (const p of IGLOS)
     for (const a of [-IGLO.half, 0, IGLO.half])
-      for (const b of [-IGLO.achter, 0, IGLO.hek, IGLO.hek + 1.5])
-        assert.ok(!M.vast(p.x + a, p.z + b, 0), `hok bij ${p.x} staat ergens in`);
-  for (const a of [-0.9, 0.9]) for (const b of [-0.5, 0.5, 1.5]) assert.ok(!M.vast(KAR.x + a, KAR.z + b, 0), 'de kar');
+      for (const b of [-IGLO.achter, 0, IGLO.hek, IGLO.hek + 1.5]) {
+        const q = bij(p, a, b);
+        assert.ok(!M.vast(q.x, q.z, 0), `hok bij ${p.x} staat ergens in`);
+      }
+  for (const a of [-0.9, 0.9])
+    for (const b of [-0.5, 0.5, 1.5]) {
+      const q = bij(KAR, a, b);
+      assert.ok(!M.vast(q.x, q.z, 0), 'de kar');
+    }
   assert.ok(Kalfjes.raak(KAR.x, KAR.z) && Kalfjes.raak(IGLOS[2].x, IGLOS[2].z) && !vast(START.x, START.z));
   // rustig, gewoon en vlot drijven: alle koeien komen binnen
   const sterren = [2, 3, 4.5].map((v) => {
     const K = new Kudde(vast),
       dicht = { n: 0 };
-    for (const k of K.koeien)
-      assert.ok(!vast(k.x, k.z) && k.x > WEI.x0 && k.x < WEI.x1, 'een koe begint buiten de wei');
+    for (const k of K.koeien) assert.ok(!vast(k.x, k.z) && inWei(k.x, k.z), 'een koe begint buiten de wei');
     const uit = drijf(K, v, vast, () => {
       for (const a of K.koeien)
         for (const b of K.koeien)
@@ -74,7 +82,7 @@ function drijf(K, v, vast, zie = () => {}) {
   for (let i = 0; i < 300; i++) K.tik(1 / 30, 0, 0, true);
   assert.equal(JSON.stringify(K.koeien.map((k) => [k.x, k.z])), was);
   for (let i = 0; i < 3000; i++) K.tik(1 / 30, K.achter.x, K.achter.z, false);
-  assert.ok(K.over === AANTAL && K.tijd === 0 && K.koeien.every((k) => k.x < WEI.x1));
+  assert.ok(K.over === AANTAL && K.tijd === 0 && K.koeien.every((k) => inWei(k.x, k.z)));
 
   // de kalfjes: vlot en traag
   for (const [v, min] of [
@@ -82,20 +90,21 @@ function drijf(K, v, vast, zie = () => {}) {
     [0.6, 1],
   ]) {
     const L = new Kalfjes();
-    let { x, z } = { x: KAR.x, z: KAR.z + 1.5 },
-      uit;
-    for (let t = 0; t < 300 && !uit; t += 1 / 30) {
-      const [, naar] = L.taak(x, z);
+    let { x, z } = bij(KAR, 0, 1.5),
+      eind;
+    for (let t = 0; t < 300 && !eind; t += 1 / 30) {
+      const [, doel] = L.taak(x, z);
       if (L.kan(x, z)) L.doe(x, z);
-      else if (naar) {
-        const d = Math.hypot(naar.x - x, naar.z + 1 - z) || 1;
-        x += (((naar.x - x) / d) * v) / 30;
-        z += (((naar.z + 1 - z) / d) * v) / 30;
+      else if (doel) {
+        const g = bij(doel, 0, 1),
+          d = Math.hypot(g.x - x, g.z - z) || 1;
+        x += (((g.x - x) / d) * v) / 30;
+        z += (((g.z - z) / d) * v) / 30;
       }
-      uit = L.tik(1 / 30).find((w) => w[0] === 'klaar');
+      eind = L.tik(1 / 30).find((w) => w[0] === 'klaar');
     }
-    assert.equal(uit?.[1], min, `kalfjes met ${v} m/s in ${L.tijd.toFixed(0)} s`);
-    assert.ok(!L.over && !L.kan(KAR.x, KAR.z + 1), 'alle kalfjes zijn vol');
+    assert.equal(eind?.[1], min, `kalfjes met ${v} m/s in ${L.tijd.toFixed(0)} s`);
+    assert.ok(!L.over && !L.kan(...Object.values(bij(KAR, 0, 1))), 'alle kalfjes zijn vol');
   }
 }
 console.log('rekenen goed');
@@ -173,7 +182,7 @@ const stap = (n, blind = true) => p.evaluate(([n, b]) => __stap(n, b), [n, blind
     await p.waitForTimeout(1000);
     await stap(20);
   };
-await p.goto(`${s.url}#-25,112,0`);
+await p.goto(`${s.url}#170,-165,0`);
 await p.waitForFunction(() => window.__md, null, { timeout: 60000, polling: 100 });
 await (mob ? p.tap('#loop') : p.click('#loop'));
 await p.waitForTimeout(260);
@@ -188,13 +197,14 @@ assert.ok(Math.hypot(q.x - KAR.x, q.z - KAR.z) < 8, 'je begint niet bij de melkk
 assert.match(q.kaart, /melkkar/);
 await foto('begin');
 for (let n = 0; n < 12 && (q = await lees()).kalfjes; n++) {
-  const naar = await p.evaluate(() => __md.KE.kalfjes.taak(__md.S.x, __md.S.z)[1]);
-  if (!naar) {
+  const doel = await p.evaluate(() => __md.KE.kalfjes.taak(__md.S.x, __md.S.z)[1]);
+  if (!doel) {
     await stap(60);
     continue;
   }
-  const kar = Math.hypot(naar.x - KAR.x, naar.z - KAR.z) < 0.1;
-  await zet(naar.x + 0.3, naar.z + 1.1, 0.2, -0.2);
+  const kar = Math.hypot(doel.x - KAR.x, doel.z - KAR.z) < 0.1;
+  const q = bij(doel, 0.3, 1.1);
+  await zet(q.x, q.z, DRAAI + 0.2, -0.2);
   await stap(2);
   assert.equal((await lees()).knop, kar ? 'Vul twee flessen melk' : 'Geef het kalfje melk');
   await druk();
@@ -215,16 +225,16 @@ await kies('ophalen');
 q = await lees();
 assert.ok(Math.hypot(q.x - START.x, q.z - START.z) < 2, 'je begint niet bij de wei');
 assert.match(q.kaart, /Nog 8/);
-await zet(-52, -113, 1.57, -0.05);
+await zet(...uit(117, -128), START.kijk, -0.05);
 await foto('wei');
 // steeds achter de achterste koe gaan staan
 for (let n = 0; n < 200 && (q = await lees()).koeien; n++) {
   const a = await p.evaluate(() => __md.KE.kudde.achter);
-  if (a) await zet(a.x, a.z, -1.6, -0.08);
+  if (a) await zet(a.x, a.z, START.kijk, -0.08);
   await stap(45);
   if (n === 14) await foto('drijven');
   if (metBeeld && n === 30) {
-    await zet(-30, -106, 0.9, -0.05);
+    await zet(...uit(85, -66), 1.2, -0.05);
     await foto('erf');
   }
 }
@@ -237,11 +247,13 @@ assert.match(q.meld, /koeien zijn binnen/);
 await kies('ophalen');
 assert.equal((await lees()).koeien, AANTAL);
 // door een hok lopen kan niet
-await zet(IGLOS[2].x, IGLOS[2].z + HOUDER + 1.2, 0);
+const hek = bij(IGLOS[2], 0, HOUDER + 1.2);
+await zet(hek.x, hek.z, DRAAI);
 await p.evaluate(() => (__md.S.t.v = 1));
 await stap(120);
 await p.evaluate(() => (__md.S.t.v = 0));
-assert.ok((await lees()).z > IGLOS[2].z + IGLO.hek - 0.1, 'je loopt door het hek');
+q = await lees();
+assert.ok(Math.hypot(q.x - IGLOS[2].x, q.z - IGLOS[2].z) > IGLO.hek - 0.1, 'je loopt door het hek');
 assert.deepEqual(fouten, []);
 console.log('goed');
 await b.close();

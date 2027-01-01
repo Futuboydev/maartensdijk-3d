@@ -1,9 +1,8 @@
 // De melkstal: waar je loopt, welke koe waar staat, en wat er met haar gebeurt: schoonmaken, melken en weer weg. Weet niets van
-// beeld, geluid of knoppen. De buitenmaten komen van het gebouw in het dorp; de inrichting is verzonnen.
+// beeld, geluid of knoppen. Hij zit in de nieuwe stal van de boerderij aan de Dorpsweg, voorin; dat het daar is, is verzonnen.
 
-const n = Math.hypot(0.43375, 0.90103);
 /** midden van de grote deuren in de kopgevel, en de richting recht naar binnen (X en Z van three.js) */
-export const DEUR = { x: -16.24, z: -109.345, u: [-0.43375 / n, 0.90103 / n] };
+export const DEUR = { x: 152.1, z: 171.95, u: [-0.3244, 0.94592] };
 /** kijkrichting recht naar binnen */
 export const KIJK = Math.atan2(-DEUR.u[0], -DEUR.u[1]);
 
@@ -19,7 +18,7 @@ export function naarDorp(l, r) {
   return [DEUR.x + l * a - r * b, DEUR.z + l * b + r * a];
 }
 
-/** de nok zit links van het midden en de goten zijn niet even hoog, net als buiten */
+/** de nok zit links van het midden en de goten zijn niet even hoog */
 export const MAAT = { diep: 25, half: 7.05, links: 3.7, rechts: 2.75, nok: 6, nokr: -1.35, deur: 1.95, deurhoog: 3.3 };
 /** de put waar je in loopt; de koeien staan aan beide kanten hoger */
 export const PUT = { van: 3.9, tot: 14.4, half: 1.25, hoog: 0.85 };

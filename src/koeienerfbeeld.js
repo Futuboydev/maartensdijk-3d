@@ -1,7 +1,7 @@
 // De koeien in de wei, de kalfjes, hun iglo's en de melkkar in beeld. Wat er gebeurt staat in kudde.js en kalfjes.js.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
-import { HOUDER, IGLO, IGLOS, KAR } from './kalfjes.js';
+import { bij, DRAAI, HOUDER, IGLO, IGLOS, KAR } from './kalfjes.js';
 import { Schaduwen } from './verkeer.js';
 import { Vorm } from './vorm.js';
 
@@ -221,7 +221,7 @@ export class Koeienerfbeeld {
       zet = (g, stof, x, y, z, waar = M.sc) => {
         const m = new T.Mesh(g, stof);
         m.matrixAutoUpdate = false;
-        m.matrix.makeTranslation(x, y, z);
+        m.matrix.makeRotationY(DRAAI).setPosition(x, y, z);
         m.matrixWorld.copy(m.matrix);
         m.frustumCulled = false;
         waar.add(m);
@@ -236,7 +236,8 @@ export class Koeienerfbeeld {
     });
     this.flessen = IGLOS.map((p) => {
       const m = zet(F, mat, 0, 0, 0);
-      m.matrix.makeRotationX(0.85).setPosition(p.x - 0.04, 0.99, p.z + HOUDER + 0.21);
+      const q = bij(p, -0.04, HOUDER + 0.21);
+      m.matrix.makeRotationY(DRAAI).multiply(new T.Matrix4().makeRotationX(0.85)).setPosition(q.x, 0.99, q.z);
       m.matrixWorld.copy(m.matrix);
       return m;
     });
@@ -267,9 +268,8 @@ export class Koeienerfbeeld {
     this.schaduw = new Schaduwen(M, kudde.koeien.length + IGLOS.length);
     this.g.add(this.schaduw.o);
     this.kalf = IGLOS.map((p, i) => ({
-      x: p.x - 0.04,
-      z: p.z + 1.72,
-      kijk: Math.PI,
+      ...bij(p, -0.04, 1.72),
+      kijk: DRAAI + Math.PI,
       pose: i % 2 ? 4 : 1,
       schaal: KALF + 0.02 * (i % 3),
       v: 0,
@@ -278,7 +278,7 @@ export class Koeienerfbeeld {
     }));
   }
   bij(oog, f = 1) {
-    const [x, z] = [-50, -112],
+    const [x, z] = [170, 160],
       zien = Math.hypot(oog.x - x, oog.z - z, oog.y) < (VER + 40) * f;
     for (const m of this.vast) m.visible = zien;
     this.g.visible = zien;

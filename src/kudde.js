@@ -1,20 +1,28 @@
-// De koeien in de wei achter de melkstal: ze lopen voor je uit, blijven bij elkaar en zoeken vanaf het erf zelf de stal op. Alleen
+// De koeien in de wei naast het erf van de boerderij aan de Dorpsweg: ze lopen voor je uit, blijven bij elkaar en zoeken vanaf het erf zelf de stal op. Alleen
 // rekenen; het beeld staat in koeienerfbeeld.js. Dat ze in deze wei lopen is verzonnen.
 import { DEUR } from './stal.js';
+import { naar, uit } from './voerplek.js';
 
-/** het deel van de wei waar ze blijven, en vanaf welke x ze de stal ruiken */
-export const WEI = { x0: -104, x1: -33, z0: -128, z1: -92, erf: -40 };
+/** het deel van de wei waar ze blijven, in de maten van voerplek.js, en vanaf welke b ze de stal ruiken */
+export const WEI = { a0: 108, a1: 127, b0: -146, b1: -66, erf: -72 };
+export const inWei = (x, z) => {
+  const [a, b] = naar(x, z);
+  return a > WEI.a0 && a < WEI.a1 && b > WEI.b0 && b < WEI.b1;
+};
 /** langs deze plekken lopen ze van de wei naar de grote deuren */
 const PAD = [
-  [-28.5, -114.5],
+  uit(110, -60),
+  uit(71, -59.5),
   [DEUR.x - DEUR.u[0] * 3.4, DEUR.z - DEUR.u[1] * 3.4],
   [DEUR.x - DEUR.u[0] * 0.9, DEUR.z - DEUR.u[1] * 0.9],
 ];
 export const AANTAL = 8;
-/** hier begin je: op de hoek van het erf, met de wei voor je */
-export const START = { x: -37, z: -113, kijk: Math.PI / 2 };
+/** hier begin je: achter in de wei, met de koeien en het erf voor je */
+const [sx, sz] = uit(117, -138),
+  [ex, ez] = uit(117, -137);
+export const START = { x: sx, z: sz, kijk: Math.atan2(sx - ex, sz - ez) };
 /** binnen zoveel seconden krijg je drie sterren, of twee */
-export const VLUG = [150, 230];
+export const VLUG = [124, 190];
 const BANG = 9, // vanaf hier loopt een koe voor je uit
   RUIM = 2.4, // zoveel plek wil ze om zich heen
   DRAAI = 1.9;
@@ -33,10 +41,11 @@ export class Kudde {
     this.koeien = Array.from({ length: AANTAL }, (_, i) => {
       // verspreid over de wei, met de kop ongeveer dezelfde kant op
       const h = i * 2.4,
-        r = 4 + 3.1 * Math.sqrt(i * 2);
+        r = 4 + 3.1 * Math.sqrt(i * 2),
+        [x, z] = uit(117.5 + Math.cos(h) * r * 0.55, -107 + Math.sin(h) * r * 1.2);
       return {
-        x: -76 + Math.cos(h) * r * 1.3,
-        z: -108 + Math.sin(h) * r,
+        x,
+        z,
         kijk: 1.2 + 1.3 * Math.sin(i * 5.1),
         pose: i % 3 ? 1 : 4,
         schaal: 0.95 + 0.1 * ((i * 0.37) % 1),
@@ -64,7 +73,7 @@ export class Kudde {
   }
   mag(x, z, erf) {
     if (this.vast(x, z)) return false;
-    return erf || (x > WEI.x0 && x < WEI.x1 && z > WEI.z0 && z < WEI.z1);
+    return erf || inWei(x, z);
   }
   /** een beeld verder, met iemand op x, z; telt = de opdracht loopt. Geeft 'binnen' per koe en ['klaar', sterren] */
   tik(dt, x, z, telt) {
@@ -85,7 +94,7 @@ export class Kudde {
           ver = Math.hypot(a - k.x, b - k.z);
         [wx, wz] = [(a - k.x) / ver, (b - k.z) / ver];
         wil = 1.55;
-        if (ver < (k.doel ? 0.7 : 2.5) && ++k.doel === PAD.length) {
+        if (ver < (k.doel > 1 ? 0.7 : 2.5) && ++k.doel === PAD.length) {
           k.binnen = true;
           uit.push('binnen');
           continue;
@@ -104,7 +113,7 @@ export class Kudde {
           wz = (dz / d) * (0.5 + duw) + ((PAD[0][1] - k.z) / thuis) * 0.55;
           wil = d < 3 ? 2.6 : 1.1 + 1.1 * duw;
         }
-        if (k.x > WEI.erf && telt) k.doel = 0;
+        if (telt && naar(k.x, k.z)[1] > WEI.erf) k.doel = 0;
       }
       // niet door elkaar heen
       for (const q of koeien) {

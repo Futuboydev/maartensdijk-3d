@@ -1023,8 +1023,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het hele boerenbedrijf is verhuisd naar de
   boerderij ten zuiden van de Dorpsweg. De machines staan langs de heg naast de lange stal, de kuilplaat ligt op de plek van de echte
   sleufsilo's, de koeien eten achter de nieuwe stal en het hooiland, de maïs, de strook voor de giertank en je eigen akker liggen in de
-  percelen erachter. Het beton ligt zoals op de open luchtfoto van PDOK. Je personeelslid kent de nieuwe weg. De melkstal staat nog op
-  de oude plek. Bestanden: `src/erf.js`, `src/erfvloer.js`, `src/kuilplaat.js`, `src/voerplek.js`, `src/bijrijder.js` en de plekken van
+  percelen erachter. Het beton ligt zoals op de open luchtfoto van PDOK. Je personeelslid kent de nieuwe weg. Bestanden: `src/erf.js`, `src/erfvloer.js`, `src/kuilplaat.js`, `src/voerplek.js`, `src/bijrijder.js` en de plekken van
   de landen. Tests: alle boerentests.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels
   staan. Je ploegt, egt en zaait er met dezelfde werktuigen als op je eigen akker, en na acht minuten is de maïs weer rijp. De
@@ -1035,7 +1034,10 @@ opzoeken, dan bouwen.
   nieuwe missies en loonwerk op die velden; hakselen en gras inkuilen staan nu ook op de lijst met loonwerk. Hakselt iemand bij een
   andere boer, dan rijdt de kipper naar de inrit en komt hij na het lossen daar terug. Bestanden: `src/velden.js`,
   `src/akkerveld.js`, `src/loonklus.js`, `src/missiewerk.js`. Test: `test/velden.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/melkstal`, sinds 1-1-2027) **De melkstal naar de nieuwe boerderij.** Wens van Wim. De melkstal, de koeien in de wei en de kalfjes verhuizen van het oude erf naar de boerderij met de lange stal aan de Dorpsweg.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **De melkstal naar de nieuwe boerderij.** De melkstal zit nu voorin de nieuwe stal achter de
+  lange stal. De koeien lopen in de smalle wei naast de heg en komen over het erf naar binnen. De kalfjes en de melkkar staan langs
+  het pad naast de stal. Op het oude erf blijft de groene schuur. Waar alles staat is verzonnen. Bestanden: `src/stal.js`,
+  `src/kudde.js`, `src/kalfjes.js`. Tests: `test/koeienstal.mjs`, `test/koeienwei.mjs`.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
