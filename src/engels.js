@@ -348,6 +348,33 @@ export const EN = {
   'zelf in de hakselaar': 'drive the harvester yourself',
   'terug naar de trekker': 'back to the tractor',
   'Grote knop': 'Big button',
+  'de akker in het oosten': 'the field in the east',
+  'de akker ten noorden van de Dorpsweg': 'the field north of the Dorpsweg',
+  'de akker in het westen': 'the field in the west',
+  'het hooiland achter het dorp': 'the hay meadow behind the village',
+  'het hooiland in het noorden': 'the hay meadow in the north',
+  'het hooiland bij de snelweg': 'the hay meadow by the motorway',
+  'Maïsakker van een andere boer': 'Maize field of another farmer',
+  'Hooiland van een andere boer': 'Hay meadow of another farmer',
+  'Waar: {0}': 'Where: {0}',
+  'Alle maïs is eraf. De boer is blij met je. Je kunt hier nu ploegen.':
+    'All the maize is in. The farmer is happy with you. You can plough here now.',
+  'Maïs hakselen': 'Harvest maize',
+  'Mijn maïs is rijp. Haal er {0} m² af met de hakselaar.':
+    'My maize is ripe. Harvest {0} m² with the forage harvester.',
+  'Gras inkuilen': 'Ensile grass',
+  'Breng een volle opraapwagen gras naar de kuilplaat.': 'Bring a full loader wagon of grass to the silage clamp.',
+  'Haal de kipper op het erf en stap dan zelf in de hakselaar.':
+    'Fetch the tipper in the farmyard, then get into the harvester yourself.',
+  'Haksel de maïs van een andere boer': "Harvest another farmer's maize",
+  'Jij rijdt de hakselaar op een akker in de buurt. Je collega brengt de maïs weg.':
+    'You drive the harvester on a field nearby. Your colleague takes the maize away.',
+  'Werk op het hooiland van een andere boer': "Work on another farmer's hay meadow",
+  'Maaien, harken of persen: je begint met de goede machine op het land.':
+    'Mowing, raking or baling: you start on the land with the right machine.',
+  'Bewerk de akker van een andere boer': "Work another farmer's field",
+  'Ploegen, eggen of zaaien op een akker in de buurt van het dorp.':
+    'Ploughing, harrowing or sowing on a field near the village.',
   'De akker is klaar': 'The field is finished',
   'De maïs groeit, nog {0} min': 'The maize is growing, {0} min to go',
   'Hier staat nog maïs': 'There is still maize here',

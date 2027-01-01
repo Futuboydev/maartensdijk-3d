@@ -77,6 +77,31 @@ export class Veld {
   }
 }
 
+/** een akker van een andere boer, zie velden.js */
+export class Buurveld extends Veld {
+  constructor(klus, maat) {
+    super(klus, maat.nr, 'akker_' + maat.id, maat);
+    Object.assign(this, { maat, id: maat.id });
+    this.lees();
+  }
+  lees() {
+    const { akker, maat } = this;
+    if (!akker.lees(this.klus.bewaar.lees(this.naam, null), Date.now()))
+      maat.begin === 'rijp' ? akker.rijpNu() : akker.nieuw();
+    akker.nieuws = false;
+    this.was = akker.stap;
+  }
+  /** geeft 'geoogst' als de maïs eraf is; de laatste planten haalt de boer zelf weg */
+  tik(dt) {
+    super.tik(dt);
+    const { akker } = this;
+    if (akker.gast || !akker.binnen) return null;
+    akker.nieuw();
+    akker.opWerk?.('leeg', 2);
+    return 'geoogst';
+  }
+}
+
 /** het maïsland: zolang er maïs staat is dat van de hakselaar (maiswerk.js); is het leeg, dan is het een akker zoals de andere */
 export class Maisland extends Veld {
   constructor(klus, nr, mais) {

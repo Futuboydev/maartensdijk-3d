@@ -34,6 +34,8 @@ export class Maiswerk {
     this.hooi = W.land; // het hooiland, voor de grasbek
     this.zinLeeg = null; // wat er met het lege maïsland moet gebeuren, zie akkerklus.js
     this.eigen = null; // je eigen akker (akker.js), als die er is
+    this.gehakseld = 0; // vierkante meters maïs die jij zelf haalde
+    this.buur = null; // is dat de akker van een andere boer, dan de plek van de inrit: { x, z, kijk }
     this.gras = false; // hangt de grasbek eraan?
     H.ver = 400;
     H.toon(true);
@@ -59,6 +61,11 @@ export class Maiswerk {
   }
   /** pakken wat er tussen twee standen van de messen ligt; geeft welk deel van een vracht dat was */
   pak(van, naar) {
+    const n = this.haalOp(van, naar);
+    if (!this.gras && this.zelf) this.gehakseld += n * VRACHT;
+    return n;
+  }
+  haalOp(van, naar) {
     const ver = Math.hypot(naar[0][0] - van[0][0], naar[0][1] - van[0][1]) > 6;
     if (!this.gras && this.opEigen) {
       const m2 = ver ? 0 : this.eigen.oogst(van, naar);

@@ -9,6 +9,7 @@ import { BAAN, VULPLEK } from './gierland.js';
 import { LAADPLEK, KUILWEG } from './maisplek.js';
 import { VOERPLEK } from './voerplek.js';
 import { start } from './akkerplek.js';
+import { AKKERS, HOOILANDEN, inrit } from './velden.js';
 import { getal, t } from './taal.js';
 import { ingangen, FABRIEK } from './ingangen.js';
 
@@ -190,6 +191,8 @@ export class GroteKaart {
       [LAADPLEK, 'Maïsakker – hakselaar'],
       [KUILWEG, 'Kuilplaat – maïs lossen'],
       [start(), 'Akker – ploegen en zaaien', true],
+      ...AKKERS.map((v) => [inrit(v), 'Maïsakker van een andere boer', true]),
+      ...HOOILANDEN.map((v) => [inrit(v), 'Hooiland van een andere boer', true]),
       [VOERPLEK, 'Koeien voeren – mengwagen', true],
       [VULPLEK, 'Mestsilo – giertank vullen', true],
       [BAAN, 'Perceel – mest uitrijden', true],

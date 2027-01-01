@@ -46,6 +46,7 @@ import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
 import { Land } from './land.js';
 import { Landbeeld } from './landbeeld.js';
+import { Hooilanden, hooiland, HOOILANDEN } from './velden.js';
 import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
@@ -2857,11 +2858,24 @@ function lus(nu) {
 function landAan() {
   const land = new Land();
   land.halverwege();
-  LB = new Landbeeld(M, land);
+  const beelden = new Map();
+  new Hooilanden(M, [land, ...HOOILANDEN.map(hooiland)], (l) => {
+    LB = beelden.get(l);
+    LB.sprieten();
+    BK.naarLand(l);
+  });
+  for (const l of M.weilanden.lijst) {
+    const beeld = new Landbeeld(M, l);
+    beelden.set(l, beeld);
+    M.leven.push(beeld);
+  }
+  LB = beelden.get(land);
+  LB.sprieten();
   new Dorpswegje(M);
   new Erfvloer(M);
 }
 function leef(dt) {
+  M.weilanden?.kies(R.v?.x ?? S.x, R.v?.z ?? S.z);
   LB?.tik();
   if (!V.klaar) return;
   const v = R.v,
@@ -3549,8 +3563,8 @@ async function robotsAan() {
       beeld: (soort) => missieTeken(['ploeg', 'kopeg', 'zaaier'].includes(soort) ? 'akker' : soort),
       volg: () => MI.volg('loonwerk'),
       mag: () => bezit('trekker'),
-      begin: (soort) => werk.begin(soort).catch((e) => console.error(e)),
-      stap: (soort) => werk.stap(soort),
+      begin: (soort, veld) => werk.begin(soort, veld).catch((e) => console.error(e)),
+      stap: (soort, veld) => werk.stap(soort, veld),
     });
     TB = new Taakbalk({
       doe: {

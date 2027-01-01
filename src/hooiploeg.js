@@ -24,7 +24,10 @@ export class Hooiploeg {
       gast: (id) => this.X?.sleper(id) || SM.gasten.G.get(id),
       vrij: () => ploeg.W.vrij,
     });
-    this.L = new Samenland(M.weiland, (id, soort) => this.W.werkte(id, soort, performance.now()));
+    const werkte = (id, soort) => this.W.werkte(id, soort, performance.now());
+    /** per hooiland een; het eerste is dat van de boerderij en neemt ook de werktuigen mee */
+    this.landen = (M.weilanden?.lijst || [M.weiland]).map((land) => new Samenland(land, werkte));
+    [this.L] = this.landen;
     // de maïs is er los van de rest
     if (BK.GK?.klaar) this.X = new Hakselploeg(BK.GK, SM, this.W, verstopt);
     this.T = 0;
@@ -33,22 +36,23 @@ export class Hooiploeg {
   }
   /** kwam je net in een kamer, of ging je eruit? */
   bijKamer(nu) {
-    const { SM, L } = this,
+    const { SM } = this,
       code = SM.aan ? SM.code + SM.id : null;
     if (code === this.code) return;
     this.code = code;
     this.W.leeg();
-    L.eind();
+    for (const l of this.landen) l.eind();
     if (this.gras) this.BK.GK.M.kuilplaat.zet('gras', this.BK.GK.M.kuilplaat.eigen.gras);
     this.mais = this.gras = null;
     this.BK.GK?.W?.samenOpslag(null);
     this.X?.bijKamer(!!code, nu);
-    if (code) L.begin(SM.id, nu);
+    if (code) for (const l of this.landen) l.begin(SM.id, nu);
   }
   hoor(id, d) {
     const nu = performance.now();
     this.bijKamer(nu);
     if (!this.L.aan) return;
+    if (d.a) return this.landen[d.a]?.hoor(id, d, nu);
     // Een extra werktuig kan nog laden of ontbreken. Laat de rest van de kamer dan doorgaan.
     const soort = WERKTUIGEN[d.w?.[0]];
     const geladen = !d.w || this.BK.klussen.some((k) => k.klaar && heeft(k, soort));
@@ -66,7 +70,7 @@ export class Hooiploeg {
   weg(id) {
     this.X?.weg(id);
     this.W.weg(id);
-    this.L.weg(id);
+    for (const l of this.landen) l.weg(id);
     this.mais?.weg(id);
     this.gras?.weg(id);
   }
@@ -108,6 +112,10 @@ export class Hooiploeg {
         b[k] = n;
       }
     if (b) this.SM.lijn.stuurLand(b);
+    this.landen.forEach((l, a) => {
+      const d = a && l.bericht(nu, null);
+      if (d) this.SM.lijn.stuurLand({ ...d, a });
+    });
   }
   tik(dt) {
     const nu = performance.now();
@@ -122,7 +130,7 @@ export class Hooiploeg {
       this.gras.meet(plaat.eigen.gras);
       if (plaat.stand.gras.vrachten !== this.gras.opslag) plaat.zet('gras', this.gras.opslag);
     }
-    this.L.nu = nu;
+    for (const l of this.landen) l.nu = nu;
     this.W.tik(dt, nu, this.verstopt());
     this.X?.tik(dt, nu);
     this.T += dt;

@@ -1,6 +1,7 @@
 // De akker: per halve meter hoe ver hij is, van stoppels tot rijpe maïs. Alleen rekenen: ploegen, eggen, zaaien, groeien en
 // bewaren. Hoe het eruitziet staat in akkerbeeld.js.
 import { CEL, Land } from './land.js';
+import { AKKERS } from './velden.js';
 
 /** het lange stuk gras tussen twee sloten, achter de voerplek; dat hier een akker ligt is verzonnen */
 export const AKKER = { x: 82, noord: -335, graden: 17.5, breed: 24, lang: 84 };
@@ -15,13 +16,15 @@ export const STOPPEL = 0,
   RIJ = 0.75; // meter tussen de rijen maïs
 const KAAL = 9; // grondsoort in grond.bin waar niets groeit
 export const STAPPEN = ['ploegen', 'eggen', 'zaaien', 'groeien', 'rijp'];
-const HIER = new Land(AKKER);
+const ALLE = [AKKER, ...AKKERS].map((maat) => new Land(maat));
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** er groeit geen gras op de akker. G = grond.bin, twee vakjes per meter */
 export function akkergrond(G, [x0, y0], breed) {
-  const A = new Akker(),
-    r = Math.hypot(A.breed, A.lang) / 2 + 1;
+  for (const maat of [AKKER, ...AKKERS]) kaal(G, [x0, y0], breed, new Land(maat));
+}
+function kaal(G, [x0, y0], breed, A) {
+  const r = Math.hypot(A.breed, A.lang) / 2 + 1;
   for (let x = A.x - r; x < A.x + r; x += 0.5)
     for (let z = A.z - r; z < A.z + r; z += 0.5) {
       const [p, q] = A.naar(x, z);
@@ -31,10 +34,11 @@ export function akkergrond(G, [x0, y0], breed) {
 }
 
 /** op de akker groeit ook niets, maar het is geen water */
-export const opAkker = (x, z) => {
-  const [p, q] = HIER.naar(x, z);
-  return p > -0.5 && q > -0.5 && p < HIER.breed + 0.5 && q < HIER.lang + 0.5;
-};
+export const opAkker = (x, z) =>
+  ALLE.some((A) => {
+    const [p, q] = A.naar(x, z);
+    return p > -0.5 && q > -0.5 && p < A.breed + 0.5 && q < A.lang + 0.5;
+  });
 
 export class Akker extends Land {
   constructor(maat = AKKER) {
@@ -53,6 +57,13 @@ export class Akker extends Land {
     this.som = 0;
     this.bezigMet = 0; // deze stap is nog niet als klaar gemeld
     this.nieuws = true;
+  }
+  /** overal rijpe maïs */
+  rijpNu() {
+    this.nieuw();
+    for (let stap = 0; stap < 3; stap++) this.vul(stap);
+    this.groeiStap(RIJP);
+    this.bezigMet = 3;
   }
   zet(k, i, j, soort, groei = 0) {
     this.telling[this.vak[k]]--;
