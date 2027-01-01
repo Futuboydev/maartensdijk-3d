@@ -742,6 +742,32 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de fietsenmaker: bellen in het water, pompen, een fietsbel en wat je pakt en doet */
+  fietsenmaker(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this,
+      tring = (w) => {
+        for (let i = 0; i < 5; i++) this.toon(2350, 0.05, 0.3, 'sine', uit, w + i * 0.06);
+      };
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'reken') {
+      this.bakker('reken');
+      tring(0.9);
+    } else if (wat === 'bubbel')
+      for (let i = 0; i < 9; i++) this.toon(420 + 260 * Math.random(), 0.05, 0.07, 'sine', uit, i * 0.13, 900);
+    else if (wat === 'slag') {
+      this.tikje(900, 0.13, 0.2, 0.7, uit, 0, 'bandpass');
+      this.tikje(2600, 0.06, 0.16, 0.8, uit, 0.26, 'bandpass');
+    } else if (wat === 'tehard') this.tikje(3600, 0.22, 0.9, 0.6, uit, 0, 'highpass');
+    else if (wat === 'belletje') tring(0.55);
+    else if (wat === 'olie')
+      for (let i = 0; i < 16; i++) this.tikje(2900, 0.1, 0.025, 5, uit, 0.3 + i * 0.07, 'bandpass');
+    else if (wat === 'plak') for (let i = 0; i < 6; i++) this.tikje(3100, 0.09, 0.08, 1, uit, i * 0.13, 'highpass');
+    else if (wat === 'zoek') this.tikje(650, 0.2, 0.35, 0.8, uit, 0, 'lowpass');
+    else if (wat === 'lamp' || wat === 'blokjes') {
+      for (let i = 0; i < 4; i++) this.tikje(2300, 0.1, 0.03, 7, uit, 0.2 + i * 0.12, 'bandpass');
+    } else this.tikje(1300, 0.12, 0.08, 3, uit, 0, 'bandpass');
+  }
   /** de dierenarts: een hartslag, blaffen, miauwen, en wat je pakt en doet */
   dierenarts(wat) {
     if (!this.c || !this.aan) return;

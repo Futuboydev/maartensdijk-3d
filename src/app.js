@@ -83,6 +83,7 @@ import { Slagersbezoek } from './slagersbezoek.js';
 import { Eetbezoek } from './eetbezoek.js';
 import { Kledingbezoek } from './kledingbezoek.js';
 import { Drogistbezoek } from './drogistbezoek.js';
+import { Fietsbezoek } from './fietsmaakbezoek.js';
 import { Dierenbezoek } from './dierenartsbezoek.js';
 import { IJsbezoek } from './ijsbezoek.js';
 import { Panbezoek } from './panbezoek.js';
@@ -1362,6 +1363,7 @@ function huizenAan() {
   erbij(Bloemistbezoek, $('#k_bloemist'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boeket(stuks, vlug)),
   });
+  erbij(Fietsbezoek, $('#k_maak'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.fietsenmaker(vlug, ster)) });
   erbij(Dierenbezoek, $('#k_dier'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.dierenarts(vlug, ster)) });
   erbij(IJsbezoek, $('#k_ijs'), {
     loon: (vlug, ster, koud) => (sandbox ? 0 : PR?.ijssalon(vlug, ster, koud)),
@@ -1426,6 +1428,7 @@ const PROEFRIT = 300; // zo ver mag je met de wagen van een klant
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
+  fietsenmaker = () => HZ.find((h) => h instanceof Fietsbezoek),
   dierenarts = () => HZ.find((h) => h instanceof Dierenbezoek),
   ijssalon = () => HZ.find((h) => h instanceof IJsbezoek),
   pannenkoek = () => HZ.find((h) => h instanceof Panbezoek),
@@ -3464,6 +3467,7 @@ async function robotsAan() {
       kledingwinkel,
       drogist,
       pannenkoek,
+      fietsenmaker,
       dierenarts,
       ijssalon,
       supermarkt,
@@ -3481,6 +3485,7 @@ async function robotsAan() {
         if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
+        if (h instanceof Fietsbezoek) return id === 'fietsenmaker' ? h.stap() : null;
         if (h instanceof Dierenbezoek) return id === 'dierenarts' ? h.stap() : null;
         if (h instanceof IJsbezoek) return id === 'ijssalon' ? h.stap() : null;
         if (h instanceof Panbezoek) return id === 'pannenkoek' ? h.stap() : null;
@@ -3782,6 +3787,9 @@ async function robotsAan() {
       },
       get BI() {
         return bloemist();
+      },
+      get FM() {
+        return fietsenmaker();
       },
       get DA() {
         return dierenarts();

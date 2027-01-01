@@ -18,11 +18,14 @@ const S = [
   ['.50,.52,.52,0.', '.13,.16,.20,.5', '1.,1.6,2.9,.74', '1.8,2.6,6.,0.', '.6,.4,.3,.6', '.3,.33'], // kantoor
   // de dierenarts: in het dorp een kantoor, zie DIERENARTS hieronder
   ['.60,.61,.57,0.', '.36,.39,.37,.5', '1.6,1.5,3.6,.90', '4.2,5.,7.5,0.', '.48,.9,.7,.8', '.26,.46'],
+  // de fietsenmaker: een van de twee kappers aan het Maertensplein
+  ['.13,.20,.25,0.', '.27,.265,.25,2.6', '.3,5.6,99.,.92', '7.3,8.,8.1,0.', '.5,1.,.6,.7', '.1,.3'],
 ];
-/** het nummer van de winkel op plek p: het kantoor aan de Dorpsweg is de dierenarts van dierenarts.js */
+/** het nummer van de winkel op plek p: een kantoor aan de Dorpsweg is de dierenarts, een kapper op het plein de fietsenmaker */
 export const DIERENARTS = `
     int winkelsoort(float laag,vec3 p){
       int n=int(laag-189.5);
+      if(n==3&&abs(p.x+552.9)<2.6&&abs(p.z-258.)<4.6)return 11;
       return n==9&&p.x>-340.?10:n;
     }
 `;
@@ -54,6 +57,11 @@ export const WINKEL =
       }
       vec3 k=clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);
       return mix(vec3(.9),k*k,vol*(.65+.35*b))*s.w*(.16+.58*b*b);
+    }
+    /** afstand van p tot een stang van a naar b */
+    float stang(vec2 p,vec2 a,vec2 b){
+      p-=a;b-=a;
+      return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));
     }
     /** planken vol waar; p = plek op het schap in meters, z = zaad */
     vec3 schap(vec2 p,int n,float z,float w){
@@ -166,6 +174,20 @@ export const WINKEL =
           po=max(po,.040-length(f-vec2(e*.082,.095-.035*abs(e))));
         }
         uit=mix(uit,vec4(.10,.36,.31,1.),bin(po,w));
+      } else if(n==11){
+        // fietsen van opzij op een laag podium, maten in meters vanaf de trapas
+        float i=floor(q.x/2.05),a=wr(vec2(i,z));
+        vec2 f=vec2(q.x-(i+.5)*2.05,q.y-.44-.29),g=vec2(f.x<.08?f.x+.47:f.x-.63,f.y-.055);
+        float r=length(g),h=atan(g.y,g.x);
+        uit=vec4(.45,.45,.45,bin(.003-abs(fract(h*2.5465)-.5)*r/2.5465,w)*step(r,.32));
+        uit=mix(uit,vec4(.022,.022,.022,1.),bin(.024-abs(r-.322),w));
+        float k=min(min(stang(f,vec2(0.),vec2(-.2,.52)),stang(f,vec2(0.),vec2(-.47,.055))),min(stang(f,vec2(-.2,.48),vec2(-.47,.055)),stang(f,vec2(.63,.055),vec2(.39,.57))));
+        k=min(k,min(stang(f,vec2(0.),vec2(.43,.44)),stang(f,a>.5?vec2(-.19,.49):vec2(-.1,.2),vec2(.40,.52))));
+        uit=mix(uit,vec4(waar(vec4(a,0.,.75,.8),.5,.75),1.),bin(.017-k,w));
+        k=min(stang(f,vec2(.39,.57),vec2(.34,.73)),min(stang(f,vec2(.34,.74),vec2(.08,.75)),stang(f,vec2(-.2,.52),vec2(-.24,.66))));
+        uit=mix(uit,vec4(.42,.42,.42,1.),bin(.012-k,w));
+        uit=mix(uit,vec4(.16,.07,.03,1.),bin(.030-stang(f,vec2(-.35,.68),vec2(-.13,.67)),w));
+        uit=mix(uit,vec4(.10,.09,.08,1.),bin(.012-abs(length(f)-.085),w));
       }
       return uit;
     }
@@ -230,6 +252,14 @@ export const WINKEL =
             float bo=bin(min(.51-abs(f.x),.27-abs(f.y)),w)*step(0.,g.y)*step(g.y,1.)*step(0.,g.x)*step(g.x,4.);
             float pl=bin(min(.18-abs(f.x+.27),.2-abs(f.y)),w),re=step(.35,wr(floor(vec2(f.x*9.,f.y*16.))+z))*step(-.02,f.x)*step(abs(f.y),.2);
             licht=bo*mix(mix(vec3(1.25,1.1,.8),waar(WAAR[7],wr(floor(g)),.9)*1.3,pl),vec3(.35,.2,.1),re*(1.-smoothstep(.02,.07,w)));
+          } else if(n==11&&ach){
+            // een bord met gereedschap boven de werkbank, en banden aan haken
+            float g=q.x-.25;
+            k=mix(k,vec3(.50,.47,.41),bin(min(min(g,5.2-g),min(q.y-1.18,2.-q.y)),w));
+            float i=floor(g/.17),x=g-(i+.5)*.17,a=wr(vec2(i,z)),l=.16+.3*a;
+            k=mix(k,a>.6?vec3(.30,.04,.03):vec3(.12,.12,.13),bin(min(.014+.012*step(1.78,q.y)-abs(x),min(q.y-1.9+l,1.9-q.y)),w)*step(0.,g)*step(g,5.1));
+            float y=mod(q.x-5.6,.86)-.43;
+            k=mix(k,vec3(.02),bin(.03-abs(length(vec2(y,q.y-1.84))-.32),w)*step(5.6,q.x));
           } else if(n==10)k=mix(k,vec3(.24,.44,.39),bin(1.-q.y,w));
           else if(n==9&&ach)k=mix(k,accent*.7,bin(min(.9-abs(q.x-b*.5),min(q.y-1.1,2.1-q.y)),w));
         }
@@ -265,7 +295,7 @@ export const WINKEL =
             // toonbank met een vitrine
             k=mix(vec3(.30,.17,.08),M.rgb*.8,step(.5,fract(z*7.)));
             k*=.92+.12*step(.5,fract(u.x*1.2));
-            if(u.y>.5&&u.y<C.w-.06&&n!=7)k=schap(u-vec2(0.,.5),n,z+9.,w)*1.25+.03;
+            if(u.y>.5&&u.y<C.w-.06&&n!=7&&n!=11)k=schap(u-vec2(0.,.5),n,z+9.,w)*1.25+.03;
             k=mix(k,vec3(.5,.49,.46),bin(u.y-C.w+.05,w));
           } else if(n==3)k=u.y<.4?vec3(.30):vec3(.050,.040,.036)*(1.+.8*smoothstep(.2,-.2,u.x-C.y*.5));
           else if(n==10)k=u.y>C.w-.05?vec3(.05):vec3(.24,.44,.39);
