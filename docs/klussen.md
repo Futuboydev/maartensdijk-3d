@@ -58,7 +58,7 @@ een geclaimde taak eruit:
   staat nu in de shop (€250). De hakselaar hoort bij je trekker. Bij Missies zie je wat je nodig hebt en wat het kost. Te voet
   verdien je genoeg: 100 meter lopen is een fiets, drie dozen worst bij 1906 minstens €480. De robots volgen dezelfde regel voor
   vracht en gras. De brandweerwagen en de proefrit van de wagenbouw blijven bij hun klus horen, en in Sandbox mag alles. De
-  loopbezorger en de Vierklank uit #503 staan hieronder nog open. Bestanden: `src/app.js`, `src/progressie.js`, `src/missies.js`,
+  loopbezorger en de Vierklank uit #503 staan hieronder. Bestanden: `src/app.js`, `src/progressie.js`, `src/missies.js`,
   `src/missiewerk.js`, `src/racescherm.js`, `src/winkel.js`, `src/dorp.js`, `test/bezit.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Geen gratis voertuigen na missies (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#502](https://github.com/leendertvang-dot/maartensdijk-3d/issues/502). Een voertuig dat je alleen voor een race, het ringenspel of een
@@ -69,7 +69,14 @@ een geclaimde taak eruit:
   [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Bestanden: `src/app.js`, `src/blusklus.js`, `src/heli.js`,
   `test/geenvrij.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
-- `Aan het werk` (Codex voor Wim, branch `codex/vierklank-20261231`, sinds 31-12-2026) **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Eerst de onafhankelijke missielogica en rekenproef in `src/vierklank.js` en `test/vierklank.mjs`; geen wijzigingen aan bestanden van de lopende reparatietaak. Integratie pas na afstemming.
+- `Afgerond` (Codex voor Wim en Leendert, 1-1-2027) **De Vierklank bezorgen.** Na 100 meter lopen kun je voor €40 een fiets kopen.
+  Kies bij Missies voor De Vierklank bezorgen, stap op met F of de fietsknop en stop in de groene ring bij de bakkerij.
+  Volg de pijl langs drie brievenbussen. Met de camera achter je (C) zie je de kranten uit de fietstassen verdwijnen.
+  Je verdient één keer €60 per ronde. De volgende ronde begint bij de supermarkt. In Sandbox kun je meteen fietsen zonder loon.
+  Bij opnieuw laden houd je je voortgang. Na een sprong via de kaart haal je alleen de resterende kranten opnieuw op.
+  Zie [#503](https://github.com/Futuboydev/maartensdijk-3d/issues/503) en de taakverdeling in #531. Bestanden zijn
+  `src/vierklank.js`, `src/krantklus.js`, `src/krantbeeld.js`, `src/progressie.js`, de missies en `src/app.js`.
+  Getest met `test/vierklank.mjs` en `test/bezit.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** De zeven uitnodigingen
   `help-*.txt` leggen nu stap voor stap uit hoe je een gratis GitHub-account maakt, je e-mailadres bevestigt, GitHub aan Codex of
   Claude koppelt, een fork maakt en een pull request indient. Voor werk aan gebouwen, straten en groen vragen ze de agent eerst in

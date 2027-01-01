@@ -121,6 +121,23 @@ export const EN = {
   'Stop even, je passagier stapt uit.': 'Stop for a moment, your passenger is getting out.',
   'Je passagier wacht achterin. Stap weer in.': 'Your passenger is waiting in the back. Get in again.',
   'Breng je passagier naar {0}. Nu {1}.': 'Take your passenger to {0}. Now {1}.',
+  // De Vierklank
+  'De Vierklank bezorgen': 'Deliver De Vierklank',
+  '{0} per krantenronde': '{0} per paper round',
+  'Vul je fietstassen en stop bij drie brievenbussen. Gebruik de fiets en volg de groene ringen.':
+    'Fill your panniers and stop at three letterboxes. Ride your bicycle and follow the green rings.',
+  'Koop eerst een fiets in de voertuigshop.': 'Buy a bicycle in the vehicle shop first.',
+  'Stap uit en pak je fiets.': 'Get out and take your bicycle.',
+  'Stap op je fiets om De Vierklank te bezorgen.': 'Get on your bicycle to deliver De Vierklank.',
+  'Sta even stil in de groene ring.': 'Stop briefly in the green ring.',
+  'Haal de kranten op bij {0}.': 'Pick up the newspapers at {0}.',
+  'Stop bij de brievenbus van {0}. Nog {1} te gaan.': 'Stop at the letterbox at {0}. {1} to go.',
+  'Haal de resterende kranten opnieuw op. Je bezorgingen blijven staan.':
+    'Pick up the remaining papers again. Your deliveries still count.',
+  'Fietstassen gevuld. Volg de pijl en stop in de groene ring.':
+    'Panniers loaded. Follow the arrow and stop in the green ring.',
+  'Krant bezorgd. Nog {0} te gaan.': 'Paper delivered. {0} to go.',
+  'Alle kranten bezorgd!': 'All papers delivered!',
   // pakjes bezorgen
   'Pakjes bezorgen in het dorp': 'Deliver parcels in the village',
   '{0} per pakje': '{0} per parcel',

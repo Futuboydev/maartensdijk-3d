@@ -2,6 +2,7 @@
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
 import { TREKKERNAMEN, trekkerVrij } from './trekkerkeuze.js';
 import { loon as vluchtloon, TOCHTEN } from './rondvlucht.js';
+import { KRANTLOON, wijk } from './vierklank.js';
 import { KORT, loon } from './taxi.js';
 import {
   BAAL,
@@ -39,6 +40,7 @@ const teken = {
   rondvlucht:
     '<path d="M4 4h16M12 4v4M6 13a6 5 0 0 1 12 0v2a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3zM12 8v5h6M7 21h10M9 18v3M15 18v3"/>',
   taxi: '<path d="M4 17v-4l2-5h12l2 5v4zM4 13h16M9 8V5h6v3"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
+  vierklank: '<path d="M5 18V4h16v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2M8 8h10M8 12h4v4H8zM15 12h3m-3 4h3"/>',
   bezorger: '<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9M8 6l8 4"/>',
   lopen: '<circle cx="13" cy="4" r="2"/><path d="M8 21l3-7-1-5 4 1 3 3M10 9l-3 3M11 14l4 3v4"/>',
   balen: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01"/>',
@@ -104,6 +106,14 @@ const LIJST = [
     loon: () => t('{0} per pakje', bedrag(PAKJE)),
     uitleg: () =>
       t('Haal pakjes op bij een winkel en breng ze te voet rond. Drie rondes leveren samen een trekker op.'),
+  },
+  {
+    id: 'vierklank',
+    groep: 0,
+    nodig: 'fiets',
+    naam: () => t('De Vierklank bezorgen'),
+    loon: () => t('{0} per krantenronde', bedrag(KRANTLOON)),
+    uitleg: () => t('Vul je fietstassen en stop bij drie brievenbussen. Gebruik de fiets en volg de groene ringen.'),
   },
   {
     id: 'taxi',
@@ -430,6 +440,10 @@ export class Missies extends Dorpsvenster {
   }
   /** hoe ver ben je: [nu, doel], of niets als dat niet te tellen is */
   stand(id) {
+    if (id === 'vierklank') {
+      const staat = this.kas.staat.vierklank;
+      return [staat.af.length, wijk(staat).naar.length];
+    }
     const m = MISSIES[id];
     if (!m) return null;
     const n = this.kas.stand[id];
