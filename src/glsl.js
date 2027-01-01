@@ -190,7 +190,7 @@ export const LICHT = `
       float r=dot(d.xz,d.xz);
       float bundel=1.-smoothstep(0.,l.y*l.y*3.1,r);
       float inval=max(0.,dot(n,d))*inversesqrt(max(.01,dot(d,d)));
-      c+=vec3(3.9,2.7,1.5)*bundel*inval*l.w*smoothstep(-.1,1.,d.y);
+      c+=vec3(3.35,2.75,1.95)*bundel*inval*l.w*smoothstep(-.1,1.,d.y);
     }
     if(uKoplamp.x>.5){
       vec2 d=p.xz-uVoet.xy;
