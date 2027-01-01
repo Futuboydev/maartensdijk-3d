@@ -201,6 +201,7 @@ een geclaimde taak eruit:
   snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
   de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
   `test/slagerij.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/verbouwd`, sinds 1-1-2027) **Anderen zien jouw verbouwing.** Gevel, kozijnen, dak, zonnepanelen, planten en lampen van je panden, ook bij wie in je kamer zit.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Munda opnieuw.** Wens van Leendert (30-12-2026). Zeven bestaande panden uit het dorp
   staan te koop, elk met een foto uit het spel en een straat. Bij wat je koopt komt een bord "Van jou" te staan. Je kunt de gevel
   schilderen, de kozijnen verven, een nieuw dak kiezen en zonnepanelen, planten en lampen erbij zetten. Dat zie je meteen aan het
@@ -242,14 +243,18 @@ een geclaimde taak eruit:
   luchtremmen. Ook andere spelers hoor en zie je zo. In `src/wegmodellen.js`, `src/motorklank.js`, `bouw/vrachtwagen.py` en
   `bouw/motorfiets.py`, getest met `test/wegmodellen.mjs`.
 - `Nieuw` **Een paar extra voertuigen.** Tweede deel van de wens hierboven. Welke het worden, mag Leendert zeggen.
-- `Aan het werk` (Claude voor Wim, branch `claude/sirene`, sinds 31-12-2026) **Verkeer gaat opzij voor je sirene, en samen blussen.**
-  Vervolg op het blussen hieronder: auto's maken ruimte, en anderen in je kamer zien de brand en kunnen helpen.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Verkeer gaat opzij voor je sirene, en samen blussen.** Rijd je met sirene, dan minderen
+  auto's en de trekker vaart, gaan naar de kant en blijven staan tot je voorbij bent, ook op de Tolakkerweg. Sta je zelf stil, dan rijden ze na
+  twintig tellen door. Dwars door het dorp ben je zo ongeveer twee keer zo snel. In een kamer is er een brand voor iedereen: je ziet elkaars
+  water, blust samen en wie echt meehielp verdient eraan. Gaat degene weg bij wie de brand begon, dan neemt een ander het over. De
+  auto's op de snelweg gaan niet opzij en de slang van een ander zie je niet. Bestanden: `src/sirene.js`, `src/samenblus.js`. Tests:
+  `test/sirene.mjs`, `test/samenblus.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert
   (30-12-2026). Soms breekt er in het dorp vanzelf brand uit, en bij Missies kun je er zelf een kiezen. Je haalt de brandweerwagen
   bij de kazerne, rijdt met sirene en zwaailicht op de rookpluim af, pakt de slang en blust. Je krijgt één tot drie sterren en
   geld. Er brandt een container, stro, hout, een oude auto of een schuurtje, op elf plekken op straat of in het gras; die dingen
   staan er alleen zolang het brandt en er brandt nooit een echt huis. Met T zet je de sirene aan of uit. Anderen in een kamer zien
-  je wagen met zwaailicht, maar de brand zelf nog niet. Het verkeer gaat nog niet voor je opzij. De wagen is een eigen ontwerp
+  je wagen met zwaailicht. De wagen is een eigen ontwerp
   zonder wapen, nummer en kenteken. Bestanden: `bouw/brandwagen.py`, `src/blus*.js`, `src/brandwagen.js`, `test/blussen.mjs`, en
   een paar regels in onder meer `src/app.js`, `src/auto.js`, `src/rit.js`, `src/wegmodellen.js` en `src/missies.js`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **De bakkerij aan de Dorpsweg van binnen.** Je loopt de winkel in, maakt deeg, vormt zes
@@ -693,8 +698,9 @@ een geclaimde taak eruit:
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Bij 60 huizen ontbrak de voordeur, omdat de achterdeur werd meegeteld. Die hebben nu een deur, meestal opzij, met een pad ernaartoe. Welke kant klopt, is een aanname. `python test/gevels.py` wijst nog 32 huizen aan in plaats van 118: de meeste horen zo, zoals een schuur of een garage onder het huis, en bij de rest is een foto nodig. Bestanden: `bouw/los.py`, `bouw/bijzonder.py`, `bouw/tuin.py`, `test/gevels.py`.
-- `Aan het werk` (Claude voor Wim, branch `claude/gevels-32`, sinds 31-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
-  32 van de 1.713 huizen die `python test/gevels.py` op 31-12-2026 nog aanwijst. Maak het
+- `Afgerond` (Claude voor Wim, 1-1-2027) **De laatste huizen uit de gevelcontrole.** Alle 32 aangewezen huizen bekeken. De meeste zijn goed: een garage of schuurdeur in plaats van een raam, dakramen, of met de hand zo opgeschreven. Ramen uit een recept konden stilletjes wegvallen; dat is hersteld bij een huis aan de Prinsenlaan en een pand aan het westeind van de Dorpsweg. `python test/gevels.py` meldt dat nu zelf en zwijgt over garages. Er blijven negen meldingen over: bij twee huizen is geen voordeur te zien, de andere zien er goed uit. Bestanden: `bouw/los.py`, `bouw/recept_rij.py` en `bouw/tabel_dorpsweg.py`.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open:
+  herkenbaarheid per straat; `python test/gevels.py` wijst niets meer aan dat echt kaal is. Maak het
   hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
   prestaties op telefoons.
 - `Afgerond` (Claude en Codex, 31-12-2026) **Huistypen per straat integreren.** De aanpassingen uit #404

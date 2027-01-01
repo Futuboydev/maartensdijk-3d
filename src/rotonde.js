@@ -2,10 +2,12 @@
 // Voorrang op de rotonde, langzamer in de bocht, stoppen voor wie oversteekt. Zet geen beeld neer: dat doet verkeer.js.
 import { Lijn, uitElkaar, volg } from './weg.js';
 import { maakFietsroutes, oversteek } from './fietspad.js';
+import { kruip } from './sirene.js';
 
 const MIDDEN = [-1359.4, -37.95], // van de rotonde, zoals in bouw/tolweg.py
   STRAAL = 13.1, // hart van de rijstrook
   RAND = 19, // zover van het midden begint en eindigt de bocht
+  KANT = 1.05, // zover gaat een auto naar rechts voor een sirene
   DRAAI = 0.36, // zoveel later (radialen) zit je op de ring dan de weg er aankomt
   NAAST = 1.45, // op de Dorpsweg rijdt een auto zover rechts van het midden
   STROOK = 1.65, // halve afstand tussen de twee richtingen waar de weg een lijn is
@@ -197,8 +199,8 @@ export class Rotonde {
     Object.assign(a, uit ? { s: this.dorp.lang, o: a.baan, r: -1 } : { s: 0, o: 0, r: 1 });
     return true;
   }
-  /** een stap voor een auto, de trekker of een fietser op een route; anderen = alles op de weg, jij met lopend = te voet */
-  rijd(a, anderen, dt) {
+  /** een stap voor een auto, de trekker of een fietser op een route; anderen = alles op de weg, jij met lopend = te voet, sirene = er moet ruimte komen */
+  rijd(a, anderen, dt, sirene = false) {
     const { lijn, top, haai, zebra, uit } = a.route,
       ik = a.route,
       half = a.maat[0] / 2,
@@ -263,11 +265,15 @@ export class Rotonde {
       if (Math.abs(w) < 3) a.wijk = w;
     }
     const mag = top[Math.min(top.length - 1, Math.max(0, Math.round((a.s + a.v) / lijn.d)))] * (a.wens / 13.2);
-    volg(a, kop, dt, a.wijk === undefined ? mag : Math.min(mag, 4), a.fiets ? 0.9 : 1.7, a.fiets ? 4 : 8);
+    // op de rotonde en bij het zebrapad blijft niemand staan: eerst doorrijden
+    const weg = ver(a.x, a.z),
+      kant = sirene && a.wijk === undefined && weg > RAND + 14,
+      naar = kant ? KANT : (a.wijk ?? 0);
+    if (kant) volg(a, kop, dt, Math.min(mag, kruip(naar - a.o)), 1.7, kop?.gat < 18 ? 8 : 3.5);
+    else volg(a, kop, dt, a.wijk === undefined ? mag : Math.min(mag, 4), a.fiets ? 0.9 : 1.7, a.fiets ? 4 : 8);
     const oud = a.o;
     a.vo +=
-      (Math.max(-1.3, Math.min(1.3, ((a.wijk ?? 0) - a.o) * 0.9)) * Math.min(1, a.v / 2.5) - a.vo) *
-      (1 - Math.exp(-dt * 2.5));
+      (Math.max(-1.3, Math.min(1.3, (naar - a.o) * 0.9)) * Math.min(1, a.v / 2.5) - a.vo) * (1 - Math.exp(-dt * 2.5));
     a.o += a.vo * dt;
     a.s += a.v * dt;
     return oud;

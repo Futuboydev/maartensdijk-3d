@@ -28,6 +28,7 @@ import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { Bandenrook } from './bandenrook.js';
 import { Schadebeeld } from './schadebeeld.js';
+import { Samenblus } from './samenblus.js';
 import { Samenschade } from './samenschade.js';
 import { Conditie, HOUDT, procent, welk } from './conditie.js';
 import { Crash } from './crash.js';
@@ -170,6 +171,7 @@ let M,
   BR, // rook en sporen van de banden
   SD, // schade na een botsing
   SX, // en die van de andere spelers
+  VU, // samen een brand blussen
   GA, // de garages
   CR, // total loss
   VO, // zet het parcours alvast klaar op de videokaart
@@ -2728,6 +2730,7 @@ function lus(nu) {
   RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
+  if (SM && BL) (VU ||= new Samenblus(SM, BL)).tik(dt);
   keerOm();
   ringBij(dt);
   RO?.tik(dt);
@@ -2822,7 +2825,16 @@ function leef(dt) {
     vliegt || (!v && huis()?.trein)
       ? null
       : v
-        ? { x: v.x, z: v.z, vx: -Math.sin(k) * vaart, vz: -Math.cos(k) * vaart, maat: maat(v), h: v.h }
+        ? {
+            x: v.x,
+            z: v.z,
+            vx: -Math.sin(k) * vaart,
+            vz: -Math.cos(k) * vaart,
+            maat: maat(v),
+            h: v.h,
+            kijk: k,
+            sirene: v.sirene,
+          }
         : { x: S.x, z: S.z, vx: S.vx, vz: S.vz, maat: S.fiets ? [1.8, 0.7, 1.7] : [0.6, 0.6, 1.8], h: S.h },
     stil,
     vliegt ? v.pos : v ? null : M.cam.position,
@@ -3229,11 +3241,13 @@ async function robotsAan() {
           BK.ploeg?.weg(id);
           BK.hooi?.weg(id);
           SX?.eraf(id);
+          VU?.eraf(id);
           if (!RO?.is(id)) melding(t('{0} is weg', wieIs(id)), 2600);
         },
         plaats: () => RO?.plaats(),
         eind(reden) {
           SX?.leeg();
+          VU?.leeg();
           SV.eind(reden);
           if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
         },
@@ -3254,6 +3268,7 @@ async function robotsAan() {
         balen: (id, b) => BK.ploeg?.hoor(id, b),
         land: (id, b) => BK.hooi?.hoor(id, b),
         haksel: (id, b) => BK.hooi?.hoorHaksel(id, b),
+        vuur: (id, b) => VU?.hoor(id, b),
         schade: (id, b) => SX?.hoor(id, b),
         hart() {
           RO?.hart();
@@ -3777,6 +3792,9 @@ async function robotsAan() {
       RG,
       RS,
       SM,
+      get VU() {
+        return VU;
+      },
       get SX() {
         return SX;
       },

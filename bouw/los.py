@@ -939,5 +939,11 @@ def recvul(p):
         for g in sorted(terug(p, 2.0, 7.5, 1.2), key=lambda g: -g.L):
             if g.n @ p.front > 0.75:
                 F_plek(H(g, p), dict(o, wat=o["hoog"], plint=None, top_hout=None))
+    for k in ("rechts", "links", "achterom"):  # wat aan de zijkant boven een aanbouw hoort
+        if p.rc is F_plek and len(p.__dict__.get("gezet_" + k, ())) < len(o.get(k, ())):
+            p.gezet = p.__dict__.setdefault("gezet_" + k, set())
+            for g in sorted(terug(p, 2.0, 7.5, 1.2), key=lambda g: -g.L):
+                if zijde(g, p) == k:
+                    F_plek(H(g, p), dict(o, wat=o[k], plint=None, top_hout=None))
     if o.get("extra"):
         globals()[o["extra"]](p)

@@ -99,6 +99,7 @@ export class Blus {
   constructor(kans = Math.random, gras = () => true) {
     Object.assign(this, { kans, gras });
     this.vorige = -1;
+    this.stralen = []; // het water van anderen: { p: [x, y, z, richting] }
     this.rust();
   }
   rust() {
@@ -110,6 +111,7 @@ export class Blus {
     this.rest = this.tijd = this.nat = 0;
     this.roet = 0; // hoe zwart het ding is
     this.klaar = 0; // hoeveel sterren, als de brand uit is
+    this.gast = false; // de brand van een ander: die houdt bij hoe hard het brandt, zie samenblus.js
   }
   get brandt() {
     return !!this.plek && !this.klaar;
@@ -131,7 +133,7 @@ export class Blus {
     this.vorige = nr;
     this.plek = PLEKKEN[nr];
     this.ding = DINGEN[this.plek.soort];
-    this.vuur = this.ding.vuur.map(([x, y, z, m], i) => ({ x, y, z, m, k: 0.45 + 0.1 * (i % 4), droog: 9 }));
+    this.vuur = this.ding.vuur.map(([x, y, z, m], i) => ({ x, y, z, m, k: 0.45 + 0.1 * (i % 4), droog: 9, weg: 0 }));
     this.ruim = (Math.hypot(this.plek.x - DEUR.x, this.plek.z - DEUR.z) * OMWEG) / VAART + BLUSTIJD;
     const [b, d] = this.ding.maat;
     this.groei = new Brandgroei(
@@ -192,14 +194,16 @@ export class Blus {
     const uit = [];
     if (!this.plek) return uit;
     if (!this.klaar) this.tijd += dt;
+    const { gast } = this;
     this.roet = Math.min(1, this.roet + this.kracht * dt * 0.012);
     for (const v of this.vuur) {
       v.droog += dt;
-      if (v.k > 0 && v.droog > 1.4) v.k = Math.min(1, v.k + GROEI * dt);
+      if (!gast && v.k > 0 && v.droog > 1.4) v.k = Math.min(1, v.k + GROEI * dt);
     }
-    const erbij = this.groei.erbij < GRAS && this.groei.tik(dt, this.vuur, (p) => this.gras(...this.uit(p.x, p.z)));
+    const erbij =
+      !gast && this.groei.erbij < GRAS && this.groei.tik(dt, this.vuur, (p) => this.gras(...this.uit(p.x, p.z)));
     if (erbij) {
-      this.vuur.push({ x: erbij.x, y: 0.25, z: erbij.z, m: 0.75, k: 0.25, droog: 9, gras: true, zwart: 0 });
+      this.gras1(erbij.x, erbij.z);
       uit.push(['groter', this.groei.erbij]);
     }
     for (const v of this.vuur) if (v.gras) v.zwart = Math.min(1, v.zwart + v.k * dt * 0.09);
@@ -216,14 +220,32 @@ export class Blus {
         this.druppels.push({ p: p.map((q, i) => q + v[i] * STRAAL * t), v: v.map((q) => (q + w()) * STRAAL) });
       }
     }
+    for (const straal of this.stralen) this.spuit(dt, straal);
     this.spat = [];
     this.druppels = this.druppels.filter((d) => this.valt(d, dt, uit));
     this.nat = Math.max(0, this.nat - dt * 0.01);
-    if (!this.klaar && !this.branden) {
+    if (!gast && !this.klaar && !this.branden) {
       this.klaar = this.sterren;
       uit.push(['klaar', this.klaar]);
     }
     return uit;
+  }
+  /** er brandt een stuk gras bij */
+  gras1(x, z) {
+    this.vuur.push({ x, y: 0.25, z, m: 0.75, k: 0.25, droog: 9, gras: true, zwart: 0, weg: 0 });
+  }
+  /** het water van een ander: alleen om te zien, want wat het doet vertelt die ander zelf */
+  spuit(dt, straal) {
+    const [x, y, z, ...v] = straal.p;
+    for (straal.rest = (straal.rest || 0) + (dt * PER_TEL) / 2; straal.rest >= 1; straal.rest--) {
+      const w = () => (this.kans() - 0.5) * 0.045,
+        t = this.kans() * dt;
+      this.druppels.push({
+        p: [x, y, z].map((q, i) => q + v[i] * STRAAL * t),
+        v: v.map((q) => (q + w()) * STRAAL),
+        ander: true,
+      });
+    }
   }
   /** een druppel verder; geeft of hij nog vliegt */
   valt(d, dt, uit) {
@@ -237,7 +259,13 @@ export class Blus {
       for (const f of this.vuur) {
         const ver = Math.hypot(r - f.x, p[1] - f.y, w - f.z);
         if (f.k <= 0 || ver > RAAK * f.m) continue;
-        f.k -= BLUS * (1.35 - ver / (RAAK * f.m));
+        if (d.ander) {
+          this.spat.push([...p]);
+          return false;
+        }
+        const af = Math.min(f.k, BLUS * (1.35 - ver / (RAAK * f.m)));
+        f.k -= af;
+        f.weg += af; // zoveel heb jij er zelf af gehaald
         f.droog = 0;
         this.groei.water();
         this.nat = Math.min(1, this.nat + 0.0006);
@@ -245,6 +273,8 @@ export class Blus {
         if (this.kans() < 0.2) uit.push(['raak', ...p]);
         if (f.k <= 0) {
           f.k = 0;
+          // bij de baas groeide het intussen door: een beetje extra, anders gaat hij daar nooit helemaal uit
+          if (this.gast) f.weg += 0.15;
           uit.push(['uitgeblust', this.branden]);
         }
         return false;
