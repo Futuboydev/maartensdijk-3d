@@ -12,13 +12,15 @@ export async function startscherm(p, mobiel, plek) {
     ? { nl: 'Ga naar deze plek', en: 'Go to this spot' }
     : { nl: 'Begin met lopen', en: 'Start walking' };
   await p.evaluate(() => document.fonts.ready);
+  // met alles open moet het ook passen
+  await p.evaluate(() => document.querySelector('#b_meer')?.click());
   for (const [width, height] of maten) {
     await p.setViewportSize({ width, height });
     for (const taal of mobiel ? ['en', 'nl'] : ['nl', 'en']) {
       assert.equal(await p.textContent('#looptekst'), teksten[taal]);
       const onbereikbaar = await p.evaluate(() => {
         const mis = [];
-        for (const knop of document.querySelectorAll('#begin button:not(.tekoop)')) {
+        for (const knop of document.querySelectorAll('#begin button:not(.tekoop, [hidden])')) {
           const r = knop.getBoundingClientRect();
           const midden = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           if (

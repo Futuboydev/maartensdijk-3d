@@ -85,6 +85,7 @@ await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
 // ---- van het startscherm naar parcours 1 ----
+await p.click('#b_meer');
 await p.click('#b_race');
 await p.waitForSelector('#racekies[open]');
 assert.equal(await p.locator('#ck_lijst button').count(), DORP + 1);

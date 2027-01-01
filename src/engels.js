@@ -9,10 +9,8 @@ export const EN = {
   'Ultra-trekker': 'Ultra tractor',
   'Missie voltooid! +€{0}. {1} vrijgespeeld. Koppel af, sta stil en kies een andere trekker.':
     'Mission complete! +€{0}. {1} unlocked. Detach, stop and switch tractors.',
-  '{0} beschikbaar': '{0} available',
   'Beloning: {0}': 'Reward: {0}',
   'Voltooi ook de balenmissie': 'Complete the bale mission too',
-  '{0} vracht(en) geleverd': '{0} load(s) delivered',
   // De taakbalk, missies volgen, robots en ieders saldo
   Menu: 'Menu',
   Motor: 'Motorbike',
@@ -560,6 +558,13 @@ export const EN = {
   Missies: 'Missions',
   'In bezit': 'Owned',
   Voltooid: 'Completed',
+  'Te voet verdien je genoeg voor je eerste fiets of trekker.':
+    'You can earn enough on foot for your first bicycle or tractor.',
+  'Geld verdienen met missies': 'Earn money with missions',
+  'Je voortgang blijft in deze browser bewaard.': 'Progress is saved in this browser.',
+  'Meer manieren om te beginnen': 'More ways to start',
+  'Maak op de Industrieweg 40 zelf ossenworst of paté, van koelcel tot pallet. Elke drie dozen geven €300 extra.':
+    'Make beef sausage or pâté yourself at Industrieweg 40, from cold store to pallet. Every three boxes give €300 extra.',
   '{0} gekocht.': '{0} purchased.',
   'Saldo: €{0}': 'Balance: €{0}',
   'Loop 100 meter': 'Walk 100 metres',
@@ -575,10 +580,6 @@ export const EN = {
   'Nog €{0} nodig voor {1}.': 'You need €{0} more for {1}.',
   'voertuigshop en missies': 'vehicle shop and missions',
   'Shift G': 'Shift G',
-  'Te voet verdien je genoeg voor je eerste fiets of trekker. Kijk bij Missies onder Begin hier.':
-    'You can earn enough on foot for your first bicycle or tractor. See Missions, under Start here.',
-  'Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Racen en vliegen doe je met je eigen voertuig. Je voortgang blijft in deze browser bewaard.':
-    'You also earn money by racing, flying through rings and driving the train. Racing and flying take your own vehicle. Progress is saved in this browser.',
   'Dit voertuig moet je eerst kopen.': 'You need to buy this vehicle first.',
   'Je racet met je eigen voertuig. Dit heb je nog niet: {0}.':
     'You race with your own vehicle. You do not have this one yet: {0}.',
@@ -1859,7 +1860,6 @@ export const EN = {
   '% klaar': '% done',
   'Akker – ploegen en zaaien': 'Field – ploughing and sowing',
   // de slagerij van 1906
-  '€300 extra per drie dozen': '€300 bonus per three boxes',
   'Maak bij 1906 drie dozen ossenworst of paté': 'Make three boxes of sausage or pâté at 1906',
   'Trek de jas aan': 'Put on the coat',
   'Maak zelf worst en paté in de slagerij, of haal een vracht op bij het laadperron.':
@@ -1868,8 +1868,6 @@ export const EN = {
     'Make sausage or pâté inside, or deliver a load with your own truck.',
   'Naar binnen': 'Go inside',
   '1906 · Werken of rijden': '1906 · Work or drive',
-  'Ga naar binnen op de Industrieweg 40 en maak zelf ossenworst of paté, van koelcel tot pallet.':
-    'Go inside at Industrieweg 40 and make beef sausage or pâté yourself, from cold store to pallet.',
   'Loop bij nummer 40 door de glazen deur naar binnen.': 'Walk in through the glass door at number 40.',
   'Trek een schone jas en een haarnet aan.': 'Put on a clean coat and a hairnet.',
   'Was je handen bij de wasbak.': 'Wash your hands at the sink.',
@@ -2260,8 +2258,6 @@ export const EN = {
   Meebouwen: 'Join in',
   'Wie bouwt mee?': 'Who is building?',
   'De ranglijst wordt geladen.': 'Loading the ranking.',
-  'De ranglijst is er nu even niet. Meebouwen kan wel.':
-    'The ranking is not available right now. You can still join in.',
   'Samengevoegde verbeteringen per GitHub-account': 'Merged improvements per GitHub account',
   'Bijgewerkt op {0}': 'Updated on {0}',
   'Wil jij ook meebouwen? Kopieer dit en geef het aan je AI-agent:':

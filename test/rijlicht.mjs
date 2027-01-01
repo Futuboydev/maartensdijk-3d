@@ -45,6 +45,7 @@ const [auto, schaduw] = await p.evaluate(() => {
 console.log('auto', auto, 'schaduw', schaduw);
 assert.ok(schaduw < auto * 0.3, `De schaduw van de auto is te fijn: ${schaduw}`);
 
+await p.click('#b_meer');
 await p.click('#b_race');
 await p.waitForSelector('#racekies[open]');
 await p.waitForTimeout(400);

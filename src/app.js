@@ -519,7 +519,8 @@ HULP.samen = [
   ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
 ];
 HULP.samenPad = HULP.samen;
-let hulpOpen = true,
+// de uitleg over de besturing zie je de eerste keer; daarna blijft hij zoals jij hem achterlaat
+let hulpOpen = bewaar.lees('uitleg', true),
   hulpT;
 function rijhulp(soort) {
   clearTimeout(hulpT);
@@ -543,7 +544,8 @@ function rijhulp(soort) {
   lijst.style.overflowY = 'auto';
   lijst.style.pointerEvents = 'auto';
   details.addEventListener('toggle', () => {
-    if (details.isConnected) hulpOpen = details.open;
+    if (!details.isConnected || hulpOpen === details.open) return;
+    bewaar.zet('uitleg', (hulpOpen = details.open));
   });
   lijst.append(
     ...(HULP[soort + (pad ? 'Pad' : '')] || []).map(([k, w]) => {
@@ -1803,6 +1805,12 @@ $('#f_maak').onclick = maakFoto;
 $('#f_zoom').oninput = (e) => (F.fov = 12 * (88 / 12) ** (1 - e.target.value / 100));
 $('#r_loop').onclick = () => rondleiding('lopend');
 $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
+$('#b_meer').onclick = () => {
+  $('#b_meer').hidden = true;
+  const L = [...document.querySelectorAll('#anders .extra')];
+  for (const k of L) k.classList.remove('extra');
+  L.find((k) => !k.classList.contains('tekoop'))?.focus();
+};
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
 $('#b_motorfiets').onclick = (e) => begin(plek, e.detail > 0, 'motorfiets');
 $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
@@ -2954,7 +2962,7 @@ async function robotsAan() {
     PR = new Progressie({ bewaar, sandbox, beloonKlus: (...a) => winkel?.beloon(...a) });
     garderobe();
     try {
-      winkel = new Winkel(PR, openVenster, melding);
+      winkel = new Winkel(PR, openVenster, melding, () => MI?.menu());
     } catch (e) {
       console.warn('Winkel niet geladen', e);
     }
