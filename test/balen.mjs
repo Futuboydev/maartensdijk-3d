@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { dorp, json, langs as rijdLangs } from './dorp.mjs';
 import { Balen } from '../src/balen.js';
 import { naarDorp, KIJK } from '../src/schuur.js';
+import { uit as erf } from '../src/erf.js';
+import { uit as voer } from '../src/voerplek.js';
 import { opslagvak } from '../src/baalopslag.js';
 import { KNIK } from '../src/kar.js';
 import { Kraan, knik } from '../src/kraan.js';
@@ -123,60 +125,50 @@ for (const b of BL.L) {
   Object.assign(M, { vast, hinder });
 }
 
-// ---- een hele rit: laden in het weiland, over de Dorpsweg naar de groene schuur, en daar kiepen ----
+// ---- een hele rit: laden in het weiland, over het erf naar de groene schuur, en daar kiepen ----
 const langs = (P, snelheid, onderweg) => rijdLangs(t, stap, P, snelheid, onderweg);
-begin(-34, -64, 198);
+const vanaf = (uit, P) => P.map(([a, b]) => ((p) => [p[0], -p[1]])(uit(a, b))),
+  [[BX, BY]] = vanaf(voer, [[31, 22]]);
+begin(BX, BY, 198);
 {
-  const LAND = [
-      [-34, -64],
-      [-36.3, -71.3],
-      [-40.9, -85.6],
-      [-45.6, -99.8],
-      [-50.3, -114],
-      [-55, -128.3],
-      [-59.7, -142.6],
-      [-63, -154],
-      [-62, -165],
-      [-54, -171],
-      [-45, -167],
-      [-39, -153],
-      [-33, -134],
-      [-26, -112],
-      [-19, -90],
-      [-20, -73],
-      [-28, -64],
-      [-37, -57],
-      [-40.6, -47],
-    ],
+  // tussen twee banen door naar achteren, daar omkeren en langs de buitenkant terug
+  const LAND = vanaf(voer, [
+      [31, 22],
+      [32, 28],
+      [38, 33],
+      [45, 34.5],
+      [47.5, 42],
+      [47.5, 62],
+      [44, 69],
+      [38.5, 71],
+      [34, 67.5],
+      [33, 61],
+      [33, 42],
+      [28.5, 30],
+    ]),
+    // langs de melkstal het erf op, langs de kuilplaat en de machines naar de groene schuur
     WEG = [
-      [-40.6, -47],
-      [-42, -38],
-      [-45.6, -29],
-      [-44.8, -20],
-      [-43.9, -13],
-      [-43, -7.5],
-      // de Dorpsweg af naar het oosten, en de inrit van de boerderij op
-      [-38, -4],
-      [-30, -4.5],
-      [-16, -5],
-      [0, -4.7],
-      [32, -1.1],
-      [64, 3.4],
-      [96, 10.5],
-      [110, 12.5],
-      [118, 11.5],
-      [127, 11.5],
-      [142, 15.5],
-      [156, 18.5],
-      [164, 16],
-      [168.5, 9],
-      [168, -2],
-      [166, -14],
-      [165, -28],
-      [167, -38],
-      [174, -45],
-      [186, -51],
-      [198, -56],
+      ...vanaf(voer, [
+        [28.5, 30],
+        [28.5, 10],
+        [32, -4],
+        [42, -12],
+        [47, -22],
+        [47, -46],
+        [51, -56],
+        [60, -61],
+        [74, -61],
+        [88, -62],
+      ]),
+      ...vanaf(erf, [
+        [96, 2],
+        [85, 0.5],
+        [60, 2],
+        [46, 9],
+        [34, 14],
+        [0, 14],
+        [-22, 14],
+      ]),
     ];
   // langs de balen rijden, stoppen zodra er een binnen bereik is en laden tot er niets meer ligt
   let tijd = 0,
@@ -235,7 +227,7 @@ begin(-34, -64, 198);
 // ---- op een trage computer gaat het even snel ----
 {
   const duur = [1 / 60, 1 / 4].map((dt) => {
-    begin(-37.5, -75, 198);
+    begin(109.3, -250, 198);
     wacht(20, () => !!BL.bereik, dt);
     BL.laden();
     const laden = wacht(60, () => !BL.laadt && !BL.bezig && BL.wagen.kraan.rust, dt),
@@ -255,7 +247,7 @@ begin(-34, -64, 198);
 }
 
 // ---- wegrijden terwijl de kraan nog reikt: de baal blijft liggen en het vak is weer vrij ----
-begin(-37.5, -75, 198);
+begin(109.3, -250, 198);
 wacht(20, () => !!BL.bereik);
 BL.laden();
 wacht(0.6);
@@ -267,11 +259,11 @@ assert.ok(zei('weggereden') && !BL.bezig && BL.vakken.every((b) => !b), 'De kraa
 
 // ---- een losse baal rolt voor de trekker uit, ook zonder wagen; de trekker rijdt er niet doorheen ----
 for (const dt of [1 / 60, 1 / 4]) {
-  begin(-37.5, -75, 198);
+  begin(109.3, -250, 198);
   BL.koppel(null);
   t.zetKar(null);
-  const b = BL.L[8],
-    k = Math.atan2(-(b.p.x + 40), -(b.p.z - 60));
+  const b = BL.L[11],
+    k = Math.atan2(-(b.p.x - 99.5), -(b.p.z - 229.6));
   t.neerzetten(b.p.x + Math.sin(k) * 7, b.p.z + Math.cos(k) * 7, k);
   t.v = 0;
   const van = b.p.clone();

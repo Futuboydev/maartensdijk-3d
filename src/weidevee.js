@@ -299,6 +299,7 @@ export class Weidevee {
         !M.vast(x, z) &&
         Math.hypot(x - WEILAND.x, z + WEILAND.noord) > 130 &&
         !opVeld(x, z, 12) &&
+        Math.hypot(x - 104, z - 262) > 45 && // tussen de balen hooi van de missie
         verVan(x, z) > SPOOR,
       (x, z) => this.tussenHuizen(x, z),
     );
