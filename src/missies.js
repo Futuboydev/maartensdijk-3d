@@ -678,6 +678,14 @@ export class Missies extends Dorpsvenster {
     this.vorig = zelfde;
     [this.naam.textContent, this.zin.textContent, this.ver.textContent] = nu;
     this.streep.hidden = !stand;
-    if (stand) this.streep.firstChild.style.width = (stand[0] / stand[1]) * 100 + '%';
+    if (stand) {
+      const [nu, doel] = stand;
+      this.streep.firstChild.style.width = Math.max(0, Math.min(100, doel > 0 ? (nu / doel) * 100 : 0)) + '%';
+      this.streep.setAttribute('role', 'progressbar');
+      this.streep.setAttribute('aria-label', m.naam());
+      this.streep.setAttribute('aria-valuemin', '0');
+      this.streep.setAttribute('aria-valuemax', String(Math.max(0, doel)));
+      this.streep.setAttribute('aria-valuenow', String(Math.max(0, Math.min(nu, doel))));
+    }
   }
 }
