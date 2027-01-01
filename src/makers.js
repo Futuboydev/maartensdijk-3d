@@ -57,8 +57,13 @@ export class Makers extends Dorpsvenster {
       'Maak een gratis GitHub-account aan en verbind Codex of Claude Code met GitHub.',
       'Kopieer de opdracht hierboven en laat je AI-agent één kleine vrije taak claimen.',
       'Laat je agent een pull request maken. Een beheerder beoordeelt de wijziging.',
-    ]) tekst(stappen, 'li', t(stap));
-    tekst(vak, 'p', t('Geen programmeerkennis nodig: meld een fout, geef feedback of beschrijf een plek die beter kan.'));
+    ])
+      tekst(stappen, 'li', t(stap));
+    tekst(
+      vak,
+      'p',
+      t('Geen programmeerkennis nodig: meld een fout, geef feedback of beschrijf een plek die beter kan.'),
+    );
     for (const [naam, href] of [
       ['GitHub-account maken', 'https://github.com/signup'],
       ['Takenlijst bekijken', 'https://github.com/Futuboydev/maartensdijk-3d/blob/main/docs/klussen.md'],
