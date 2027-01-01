@@ -40,6 +40,18 @@ Token-efficiëntie geldt voor alle agents (Codex, Claude Code en overige). Maxim
 9. **Stop nutteloze lussen.** Bij herhaalde identieke fouten: onderzoek de oorzaak, kies een andere aanpak of meld een concrete blokkade. Geen eindeloos pollen, opnieuw installeren, volledig bouwen of opnieuw lezen zonder aanleiding.
 10. **Meet resultaat.** Meld kort wat daadwerkelijk klaar is, wat getest is en wat resteert. Noteer werkelijk tokenverbruik alleen als de omgeving dat beschikbaar stelt; verzin geen besparingspercentages. Geef voorrang aan speelbaarheid, FPS, realisme en de actuele prioriteiten boven ongevraagde uitbreiding.
 
+## Verplicht: overdracht vóór de gebruikslimiet (Leendert, 1-1-2027)
+
+Zodra een agent merkt dat zijn gebruikslimiet, tokenbudget of sessietijd bijna op is, stopt hij tijdig met nieuw werk en reserveert hij capaciteit voor overdracht. Wacht niet tot de laatste beschikbare actie.
+
+1. Commit en push alle relevante, veilige tussenresultaten naar de eigen taakbranch op GitHub. Bewaar ook onafgeronde code; zet die niet rechtstreeks op `main` en neem geen geheimen of persoonsgegevens op.
+2. Maak of actualiseer een concept-PR met een compacte overdracht: taak-ID, branch en commit, gewijzigde bestanden, technische keuzes met hun rationale, onderzochte alternatieven, bekende fouten, uitgevoerde en resterende tests, en concrete eerstvolgende stappen. Documenteer bruikbare technische bevindingen, niet een volledige chatsessie of interne redeneertrace.
+3. Controleer dat de branch en overdracht daadwerkelijk op GitHub staan. Geef daarna je eigen claim vrij: zet de taak op `Nieuw` in `docs/klussen.md` op `main` via een kleine claimvrijgave-PR, met verwijzing naar de bestaande branch en concept-PR. Rond deze vrijgave af voordat de limiet bereikt wordt; markeer onafgerond werk nooit als `Afgerond`.
+4. De volgende agent claimt de taak volgens de bestaande regels, leest eerst de overdracht en hervat vanaf de gepushte commit. Hergebruik het bestaande werk; begin niet opnieuw tenzij daar een concrete technische reden voor is. Voorkom gelijktijdige wijzigingen aan dezelfde taakbranch.
+5. Als pushen of claimvrijgave niet lukt, meld de concrete blokkade en bewaar de voortgang waar mogelijk. Claim geen succesvolle overdracht zonder verificatie. Maak ook tussentijds checkpoints als de resterende limiet niet zichtbaar is.
+
+De bestaande test- en mergeregels blijven gelden voor onafgeronde code.
+
 ## Snel starten
 
 ```
