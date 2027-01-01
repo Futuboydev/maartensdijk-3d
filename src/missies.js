@@ -16,6 +16,7 @@ import {
   SLAGER,
   EET,
   KLEREN,
+  DROGIST,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -148,6 +149,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'drogist',
+    groep: 0,
+    naam: () => t('Maak zeep bij de drogist'),
+    loon: () => t('{0} per klant', bedrag(DROGIST.klant)),
+    uitleg: () => t('Meng zeep, badzout en shampoo met een lekkere geur. De drogist zit aan het Maertensplein.'),
   },
   {
     id: 'kledingwinkel',
