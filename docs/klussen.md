@@ -94,7 +94,7 @@ een geclaimde taak eruit:
   motorfiets vanaf 90; de trekker alleen als alle klappen samen te veel zijn. Vanaf 25% heel waarschuwt het spel. Gewoon landen en
   een tikje doen niets. Trekkers die je had vrijgespeeld krijg je terug met een nieuwe trekker. In Sandbox ben je niets kwijt, en
   in een race en het ringenspel blijft alles heel. In `src/crash.js`, `src/schade.js` en `src/conditie.js`, getest met
-  `test/crash.mjs`, ook als telefoon. Bij samen spelen zien anderen het wrak nog niet.
+  `test/crash.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026),
   [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510). Schade telt op en blijft bewaard, per voertuig, ook als
   je uitstapt of het spel sluit. Onder de snelheid staat hoe heel hij nog is. Helikopters en de F-35 gaan nu ook stuk van een harde
@@ -133,9 +133,10 @@ een geclaimde taak eruit:
   spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
   `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Geen meer meer tijdens het laden.** Onder het hele dorp ligt één watervlak. Zolang een stuk nog laadde zag je dat als een groot meer, ook op het startscherm. Nu zie je daar gras en straat. Sloten en vijvers zijn gelijk gebleven. Bestand: `src/dingen.js`. Test: `test/laadgrond.mjs`.
-- `Afgerond` (Claude voor Wim, 31-12-2026) - `Aan het werk` (Claude voor Wim, branch `claude/wrak`, sinds 1-1-2027) **Anderen zien je wrak.** Crasht een helikopter, Chinook of F-35, of rijd je een auto total loss, dan zien de anderen in je kamer de klap en het wrak.
-**Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Op elk scherm één knop Menu met alles erin, ook op de computer; de balken met knoppen van 30-12 zijn weg. Los in beeld staan alleen Menu, Camera en in een voertuig Uitstappen. Wat je nog niet hebt staat alleen in de shop. Dubbele knoppen zijn weg, de starttekst is korter, de draaitip is een smalle regel die vanzelf verdwijnt en de opdracht om te lopen blijft weg zolang je rijdt. Alle functies en missies zijn er nog. Niet gedaan: objecten in het dorp zelf. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css`. Tests: `test/taken.mjs`, `test/schermvrij.mjs` en `test/winkel.mjs`. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
-
+- `Afgerond` (Claude voor Wim, 31-12-2026) - `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
+  de anderen in je kamer staan, met dezelfde deuken en rook. Loop je 160 meter weg, dan is het opgeruimd. Dat laatste deed het spel
+  ook alleen spelend nog niet: je oude wrak bleef staan. Je kunt dwars door het wrak van een ander heen lopen. Bestanden:
+  `src/samenwrak.js`, `src/samenschade.js`, `src/crash.js`. Test: `test/samenschade.mjs`.
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
   van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,
   het werktuig of de voorlader afkoppelen. Oudere eindstanden tellen mee zonder een tweede betaling. Zie #498,
