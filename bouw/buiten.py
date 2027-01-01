@@ -50,6 +50,7 @@ GLAD = 9  # hout of zink zonder tekening; 6 tot 8 zijn de hekken
 DETAIL, DETAILVAK = 1000, 256  # goten en schoorstenen staan in eigen vakken, die buiten.js alleen dichtbij tekent
 KLEIN = 2000  # vakken vanaf dit nummer zijn de schuurtjes en hoekjes van bilthuizen.py
 GROF = 3000  # en vanaf hier een eenvoudig blok per rij huizen, voor van ver
+TUIN = 4000  # heggen en schuttingen van bilttuin.py
 OVER = 0.35  # zover steekt een dak over de muur
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
 STAAL = (0.32, 0.33, 0.33)
@@ -405,7 +406,8 @@ def huizen(P, foto, heggen, hekken):
             u = (b - a) / np.linalg.norm(b - a)
             schoorsteen(fijn, zaad, a + (b - a) * (0.5 + (0.5 - min(0.9 / l, 0.3)) * (1 if zaad & 4 else -1)), u, steen)
     vakken = {k: q for k, q in vakken.items() if q[0]}
-    for x0, y0, x1, y1, h, dik in heggen:
+    for x0, y0, x1, y1, h, dik, *anders in heggen:
+        soort, kleur = anders or (HEG, BLAD)  # een schutting van bilttuin.py heeft een eigen soort en kleur
         k = vakken.setdefault((int(((x0 + x1) / 2 - WEST) // VAK), int((NOORD - (y0 + y1) / 2) // VAK)), ([], []))
         zaad = int(rng.integers(256))
         l = np.hypot(x1 - x0, y1 - y0)
@@ -417,12 +419,12 @@ def huizen(P, foto, heggen, hekken):
             m = np.hypot(*(q - p))
             n = ((q - p)[1] / m, -(q - p)[0] / m, 0)
             i = [
-                punt(k, zaad, (*c, z), n, HEG, BLAD, s, z, m, h)
+                punt(k, zaad, (*c, z), n, soort, kleur, s, z, m, h)
                 for c, s, z in ((p, 0, 0), (q, m, 0), (q, m, h), (p, 0, h))
             ]
             k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
         i = [
-            punt(k, zaad, (*c, h), (0, 0, 1), HEG, BLAD, s, t, l, h)
+            punt(k, zaad, (*c, h), (0, 0, 1), soort, kleur, s, t, l, h)
             for c, s, t in zip(H, (0, l, l, 0), (0, 0, dik, dik))
         ]
         k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
