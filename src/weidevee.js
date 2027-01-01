@@ -3,12 +3,15 @@
 import * as T from 'three';
 import { Schaduwen } from './verkeer.js';
 import { WEILAND } from './land.js';
+import { verVan } from './spoorlijn.js';
 import { toeval } from './struiken.js';
 
 const VAK = 170,
   VER = 420,
+  SPOOR = 40, // zo ver blijft het vee van het midden van het spoor
   GRAS = 0, // zie buiten.js
   WEG = 1,
+  HUIS = 3,
   CODE = 15, // de shader van de koe in dingen.js
   KOE = {
     nr: 'koe',
@@ -24,8 +27,11 @@ const VAK = 170,
   // zoveel van elke houding in een kudde: koeien 0, 2 en 3 grazen, 1 en 4 staan, 5 ligt; schapen 0 graast, 1 staat, 2 ligt
   POSE = { koe: [0, 0, 1, 2, 2, 3, 3, 4, 5, 5], schaap: [0, 0, 0, 0, 1, 1, 2] };
 
-/** de kudde in vak i,j: een lijst dieren, vaak leeg. vrij(x, z) = open weiland waar niets staat */
-export function kudde(i, j, land, vrij) {
+/**
+ * de kudde in vak i,j: een lijst dieren, vaak leeg. vrij(x, z) = open weiland waar niets staat, dorp(x, z) = tussen de huizen: daar
+ * loopt geen vee op het gras
+ */
+export function kudde(i, j, land, vrij, dorp = () => false) {
   const t = (k) => toeval(i, j, 300 + k),
     s = t(0) < KOE.kans ? KOE : t(0) < KOE.kans + SCHAAP.kans ? SCHAAP : null,
     uit = [];
@@ -48,7 +54,7 @@ export function kudde(i, j, land, vrij) {
     const x = (i + t(10 + poging)) * VAK,
       z = (j + t(20 + poging)) * VAK;
     // bij Westbroek en Groenekan zijn de weilanden lang en smal
-    if (!wei(x, z) || !rond(x, z, 9) || !rond(x, z, land.smal?.(x, z) ? 11 : 22, 16)) continue;
+    if (!wei(x, z) || !rond(x, z, 9) || !rond(x, z, land.smal?.(x, z) ? 11 : 22, 16) || dorp(x, z)) continue;
     const n = 7 + Math.floor(t(30) * (s === KOE ? 9 : 14)),
       R = s === KOE ? 34 : 24;
     for (let k = 0; k < n * 2 && uit.length < n; k++) {
@@ -274,15 +280,35 @@ export class Weidevee {
     if (v) return v;
     const { M } = this;
     if (!M.buiten?.geladen((i + 0.5) * VAK, (j + 0.5) * VAK)) return null; // nog niet binnen
+    // ook de buren moeten er zijn: wat nog niet geladen is, lijkt gras
+    for (const a of [-0.4, 0.5, 1.4])
+      for (const b of [-0.4, 0.5, 1.4]) {
+        const x = (i + a) * VAK,
+          z = (j + b) * VAK;
+        if (M.buiten.op(x, z)?.klaar?.(x, z) === false) return null;
+      }
     v = kudde(
       i,
       j,
       M.buiten,
       // niet in het hooiland van de boerderij
-      (x, z) => M.buitenRand(x, z) && !M.vast(x, z) && Math.hypot(x - WEILAND.x, z + WEILAND.noord) > 130,
+      // en niet op het spoor over Bilthoven, dat er later bij kwam
+      (x, z) =>
+        M.buitenRand(x, z) &&
+        !M.vast(x, z) &&
+        Math.hypot(x - WEILAND.x, z + WEILAND.noord) > 130 &&
+        verVan(x, z) > SPOOR,
+      (x, z) => this.tussenHuizen(x, z),
     );
     this.vakken.set(k, v);
     return v;
+  }
+  /** staan hier veel huizen omheen? Dan is het gras een plantsoen en geen wei */
+  tussenHuizen(x, z) {
+    let n = 0;
+    for (let a = -5; a <= 5; a++)
+      for (let b = -5; b <= 5; b++) n += this.M.buiten.soort(x + a * 12, z + b * 12) === HUIS;
+    return n > 6;
   }
   bij(oog, f = 1) {
     const { M } = this,

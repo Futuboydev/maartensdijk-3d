@@ -14,6 +14,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
     [1387, 3119],
   ],
   DAKHOOGTE = 3.5, // boven het perron
+  STOPBORD = 2.15, // zo ver naast het spoor hangt het
   STAP = 4;
 
 export class Eilandperron {
@@ -49,6 +50,15 @@ export class Eilandperron {
         p.rotation.y = Math.atan2(kant * u.kx, kant * u.kz);
         this.g.add(p);
       }
+    // het stopbord voor een trein met vier bakken, aan allebei de kanten
+    const stop = prent(M, bord('4', 128, 128, 104));
+    for (const p of this.L) {
+      const u = p.l.op(this.doel(p, 4) + 1.6, -STOPBORD, {}),
+        m = new T.Mesh(new T.PlaneGeometry(0.5, 0.5), stop);
+      m.position.set(u.x, HOOG + 2.75, u.z);
+      m.rotation.y = Math.atan2(-u.dx, -u.dz);
+      this.g.add(m);
+    }
   }
   /** hier hoort de neus van een trein met n bakken te stoppen: midden langs het perron */
   doel(p, n, bak = 25) {

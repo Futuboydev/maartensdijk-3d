@@ -14,6 +14,9 @@ export const RAAK = 4, // zo dichtbij het stopbord is precies goed
     // voor = zoveel meter voor de overweg in de Dorpsweg; anders vanaf het begin van het spoor
     { naam: 'Langs het dorp', b: 1, voor: 1300 },
     { naam: 'Vanuit Hilversum', b: 0, vanaf: 260 },
+    // over de andere lijn, zie spoorlijn.js
+    { naam: 'Vanuit Utrecht naar Bilthoven', b: 1, vanaf: 260, bilthoven: true },
+    { naam: 'Vanuit Den Dolder naar Bilthoven', b: 0, vanaf: 260, bilthoven: true },
   ];
 
 export const kracht = (v, hendel) =>
@@ -31,18 +34,18 @@ export function rijtijd(meter, v) {
 }
 
 export class Machinist {
-  constructor(trein) {
-    this.trein = trein;
+  constructor() {
     this.t = null;
     this.in = { gas: 0, rem: 0, nood: 0 };
   }
   get aan() {
     return !!this.t;
   }
-  begin(n) {
+  /** trein = de spoorlijn waar je rijdt, een Trein uit trein.js */
+  begin(n, trein) {
     this.stop();
-    const { trein } = this,
-      rit = RITTEN[n],
+    this.trein = trein;
+    const rit = RITTEN[n],
       t = trein.stellen[rit.b],
       p = trein.perron.L[rit.b];
     t.vorige = 0;

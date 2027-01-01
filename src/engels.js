@@ -605,8 +605,11 @@ export const EN = {
   Trein: 'Train',
   'Rijd zelf de trein': 'Drive the train',
   'Zelf de trein rijden': 'Drive the train',
-  'Rijd de trein naar station Hollandsche Rading. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord met de 4. Een trein heeft een lange remweg!':
-    'Drive the train to Hollandsche Rading station. Arrive on time, and stop as close as you can to the blue sign with the 4. A train takes a long way to stop!',
+  'Vanuit Utrecht naar Bilthoven': 'From Utrecht to Bilthoven',
+  'Vanuit Den Dolder naar Bilthoven': 'From Den Dolder to Bilthoven',
+  'De trein komt eraan.': 'The train is on its way.',
+  'Rijd de trein naar het station. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord met de 4. Een trein heeft een lange remweg!':
+    'Drive the train to the station. Arrive on time, and stop as close as you can to the blue sign with the 4. A train takes a long way to stop!',
   'Verder rijden': 'Keep driving',
   'Langs het dorp': 'Past the village',
   'Vanuit Hilversum': 'From Hilversum',
