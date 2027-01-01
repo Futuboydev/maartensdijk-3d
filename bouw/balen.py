@@ -448,8 +448,9 @@ def textuur():
 # een weiland: eerste baal (x, noord), richting van de sloten in graden (0 = noord, 90 = oost), aantal banen, balen per baan,
 # meters tussen twee balen en tussen twee banen, groep. "land" hoort bij de groene schuur, de rest ligt er los van
 VELD = [
-    ((-23, -76), 198.2, 3, 6, 15, 9, "land"),
-    ((-92, 66), 16.1, 2, 3, 15, 11, "land"),
+    ((123.4, -251.8), 197.5, 3, 5, 6, 8.5, "land"),  # achter de plek waar je de koeien voert, tot aan de ploeg
+    ((89.3, -245.3), 197.5, 1, 3, 9, 9, "land"),  # aan de andere kant van het pad
+    ((-92, 66), 16.1, 2, 3, 15, -11, "ver"),
     ((-137, 326), 198.0, 2, 4, 17, 12, "ver"),
     ((-300, 330), 198.0, 2, 4, 17, 11, "ver"),
     ((-803, 150), 199.0, 2, 4, 16, 11, "ver"),
@@ -465,7 +466,7 @@ STAPEL = [
     ((150.0, -84.3), 18.3, 3, 1),
     ((146.8, -94.2), 18.3, 3, 1),
 ]
-SCHUUR = (-70.5, 60.0, 16.0)  # hier horen de balen uit het land: naast de groene schuur, en zo ver eromheen telt
+SCHUUR = (197.7, -38.1, 16.0)  # hier horen de balen uit het land: bij de groene schuur, en zo ver eromheen telt
 
 
 def kaarten():
@@ -491,8 +492,6 @@ def plekken():
     for (x, y), g, banen, n, stap, baan, groep in VELD:
         u = np.array([np.sin(np.radians(g)), np.cos(np.radians(g))])
         w = np.array([u[1], -u[0]])
-        if groep == "land" and g < 90:
-            w = -w
         for i in range(banen):
             for j in range(n):
                 # de pers laat ze niet precies op een lijn vallen
