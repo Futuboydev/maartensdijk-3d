@@ -1018,8 +1018,6 @@ opzoeken, dan bouwen.
   een borstelbeurt geven, kalfjes melk geven, en de koeien uit de wei halen.
   Klaar: melken, uitmesten en de koeien verzorgen (`src/stalwerk.js`, `src/schuur*.js`, `src/stalbezoek.js`). Nog niet: de kalfjes en
   de koeien uit de wei.
-- `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
-  tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
 - `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
   percelen uit de open gewassenkaart, met ander werk per veld en nieuwe opdrachten voor de boer.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het hele boerenbedrijf is verhuisd naar de
@@ -1028,6 +1026,7 @@ opzoeken, dan bouwen.
   percelen erachter. Het beton ligt zoals op de open luchtfoto van PDOK. Je personeelslid kent de nieuwe weg. De melkstal staat nog op
   de oude plek. Bestanden: `src/erf.js`, `src/erfvloer.js`, `src/kuilplaat.js`, `src/voerplek.js`, `src/bijrijder.js` en de plekken van
   de landen. Tests: alle boerentests.
+- `Aan het werk` (Claude voor Wim, branch `claude/stoppel`, sinds 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Wens van Wim. Is het maïsland leeg, dan blijven de stoppels staan tot je ploegt, egt en zaait. Daarna groeit er nieuwe maïs.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
