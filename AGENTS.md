@@ -839,6 +839,7 @@ Een huis aanpassen gaat zo:
   `BEELD=0` rekent alleen.
 - `node test/sprong.mjs` springt met een trage verbinding meteen na de start ver weg en kijkt of dat stuk er eerst staat.
 - `node test/soepel.mjs` bootst snelle en trage apparaten na en kijkt of het beeld snel vloeiend is en dat ook blijft.
+- `node test/sloot.mjs` kijkt langs de Kerkdijk in Westbroek of de sloot een oever heeft en het water lager ligt dan het gras.
 - `node test/fps.mjs` telt het rekenwerk en de tekenopdrachten per beeld, en vliegt een stuk om te zien of het beeld niet stilstaat als er land
   bij komt. Andere tests laten nieuwe dingen meteen zien; alleen hier staat het wachten op shaders aan (`voorwerk: true`).
 - `node test/soepelrace.mjs` telt hoe vaak de raceauto hapert, met en zonder rijhulp, en kijkt of je niet wint zonder te sturen.

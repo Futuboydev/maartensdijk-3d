@@ -157,6 +157,9 @@ def windvaan(p, z, h=2.2, haan=True):
 
 
 # --- de Hervormde kerk van Westbroek ---
+ZAND = (0.80, 0.76, 0.66)  # de zandsteen in de hoeken van de toren
+
+
 def gotisch():
     S = Stelsel((-4032.4, -755.2), (-4000.7, -746.9))
     t, dak = BAKSTEEN, (0.92, 0.95, 1.0)
@@ -262,8 +265,13 @@ def gotisch():
         for x in (0.45, g.L - 0.45):
             kist(g, x - 0.45, x + 0.45, 0, 12.6, 0.42, *t, f="new")
             kist(g, x - 0.45, x + 0.45, 12.6, 19.8, 0.22, *t, f="new")
-            for z, d in ((12.6, 0.42), (19.8, 0.22)):
-                kist(g, x - 0.5, x + 0.5, z, z + 0.12, d + 0.05, "stuc", LICHT, f="tnew")
+            # op de hoeken blokken zandsteen, om en om smal en breed
+            for q in range(17):
+                z, half = 0.95 + q * 1.13, 0.46 if q % 2 else 0.26
+                dik = 0.42 if z < 12.3 else 0.22
+                kist(g, x - half, x + half, z, z + 0.34, dik + 0.012, "stuc", ZAND, o0=dik - 0.05, f="tnewb")
+            for z, dik in ((12.6, 0.42), (19.8, 0.22)):
+                kist(g, x - 0.5, x + 0.5, z, z + 0.12, dik + 0.05, "stuc", LICHT, f="tnew")
         # de spits
         o = 0.35
         W = [
