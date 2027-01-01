@@ -268,6 +268,7 @@ export class Missiewerk {
         [naar] = B.L.filter((b) => b.waar === 'ligt' && !b.laag && !B.thuis(b))
           .map((b) => b.p)
           .sort((a, b) => ver(a) - ver(b));
+      if (!naar) return { zin: t('Er liggen geen balen meer. Pers eerst nieuwe met de balenpers.') };
       return { zin: t(tik ? 'Rijd naast een baal en tik op de kraan.' : 'Rijd naast een baal en druk op E.'), naar };
     }
     const land = M.weiland,
@@ -280,8 +281,11 @@ export class Missiewerk {
         ? { zin: t(tik ? 'Sta stil en tik op de bak om te kiepen.' : 'Sta stil en druk op E om te kiepen.') }
         : { zin: t('Rijd met de volle bak naar het weiland.'), naar };
     }
+    const klus = { maaier: BK.MK, hark: BK.HK, pers: BK.PK }[id],
+      { leeg } = klus;
+    if (leeg) return { zin: leeg };
     if (!erop) return { zin: t('Rijd naar het groene weiland op de kaart.'), naar };
-    const werkt = { maaier: BK.MK, hark: BK.HK, pers: BK.PK }[id].W.wil;
+    const werkt = klus.W.wil;
     if (id === 'maaier')
       return {
         zin: werkt ? t('Maai het hoge gras') : t(tik ? 'Tik op de schijven om te maaien' : 'Druk op E om te maaien'),

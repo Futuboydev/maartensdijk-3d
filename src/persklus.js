@@ -1,5 +1,6 @@
 // Balen persen op het scherm: uitleg, hoe vol de pers is, en op de kaart waar nog rijen liggen. Het werk zelf doet pers.js. De
 // rest gaat zoals bij het maaien, zie maaiklus.js.
+import { t } from './taal.js';
 import { RIJ } from './land.js';
 import { Maaiklus } from './maaiklus.js';
 import { Pers } from './pers.js';
@@ -94,6 +95,9 @@ export class Persklus extends Maaiklus {
     }
   }
   verder() {}
+  get leeg() {
+    return !(this.rij <= 40) || this.W.vol ? null : t('Er liggen geen rijen. Maai en hark eerst het gras.');
+  }
   /** ligt hier een rij? */
   teDoen({ hooi }) {
     return hooi > RIJ;

@@ -383,6 +383,14 @@ export const EN = {
   'Sta stil en druk op E om te lossen': 'Stop and press E to unload',
   'Breng het gras naar de kuilplaat en stop tussen de wanden':
     'Take the grass to the silage pad and stop between the walls',
+  'Alles is gemaaid. Til de maaier op, dan groeit het gras weer.':
+    'Everything is mown. Lift the mower and the grass will grow again.',
+  'Alles is gemaaid. Het gras is over tien minuten weer hoog.':
+    'Everything is mown. The grass will be tall again in ten minutes.',
+  'Er ligt geen gemaaid gras. Maai eerst met de maaier.': 'There is no cut grass. Mow with the mower first.',
+  'Alles ligt op rijen. Haal nu de pers.': 'Everything is in rows. Now get the baler.',
+  'Er liggen geen balen meer. Pers eerst nieuwe met de balenpers.':
+    'There are no bales left. Make new ones with the baler first.',
   'Er liggen geen rijen. Maai en hark eerst het gras.': 'There are no rows. Mow and rake the grass first.',
   'Rijd over de gele rijen op de kaart': 'Drive over the yellow rows on the map',
   'Tik op de wagen met de pijl om op te rapen': 'Tap the wagon with the arrow to pick up',
