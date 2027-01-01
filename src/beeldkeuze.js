@@ -31,7 +31,8 @@ export function beeldkeuze({ bewaar, tik, motor, maat, melding }) {
       const n = beginStand();
       stand(n, kwal === 'auto' ? lukte.fijn(n) : undefined);
     };
-  let traag = 0; // zoveel metingen op rij hapert een zelf gekozen stand
+  let traag = 0, // zoveel metingen op rij hapert een zelf gekozen stand
+    gezegd = false;
   const REGEL = new Regelaar();
   const meet = {
     regel: REGEL,
@@ -62,11 +63,14 @@ export function beeldkeuze({ bewaar, tik, motor, maat, melding }) {
       if (kwal !== 'auto') {
         // een eigen keuze blijft staan, maar zeg het wel als die te zwaar is
         traag = m > 45 ? traag + 1 : 0;
-        if (traag === 4)
+        // een keer per bezoek, en nooit over een melding van het spel heen
+        if (traag >= 4 && !gezegd && !document.querySelector('#melding.aan')) {
+          gezegd = true;
           melding(
             t('Het beeld hapert op deze beeldkwaliteit. Kies bij Instellingen, Beeldkwaliteit: Automatisch.'),
             9000,
           );
+        }
         return;
       }
       // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
@@ -89,6 +93,7 @@ export function beeldkeuze({ bewaar, tik, motor, maat, melding }) {
       bewaar.zet('kw', kwal);
       REGEL.hoger = true;
       traag = 0;
+      gezegd = false;
       start();
     };
   });
