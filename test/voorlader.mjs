@@ -629,6 +629,8 @@ async function proef(vorm) {
   assert.deepEqual(await p.evaluate(() => [__md.BK.B.aantal, __md.BK.B.L[3].waar]), [0, 'lader']);
   // de knop kijkt naar de snelheid van het vorige beeld: eerst een tel stilstaan
   await door(0.2);
+  // eerst stilstaan, anders legt hij niets neer
+  assert.ok(await door(6, {}, 'Math.abs(W.v) < 0.1'), 'de trekker rolt door');
   await druk('#d_los', 'q');
   assert.ok(await door(8, {}, '!W.baal'), 'hij legt de baal van de wagen niet neer');
   await door(5, { rem: 1 });
