@@ -35,11 +35,12 @@ export function werktuigStand(w, tijd) {
       neig: w.soort === 'opraapwagen' ? w.klep : w.kiep || 0,
       vaart: w.opzij,
       extra: [
-        w.inhoud === 'gras' ? 1 : w.laag,
+        w.soort === 'gelekipper' && w.inhoud === 'gras' ? 1 : w.laag,
         w.toeren,
         w.soort === 'pers' ? w.klep : (w.wentel ?? w.vol ?? 0),
         w.poot,
-        w.gelost || 0,
+        // bij de opraapwagen: zit er maïs in?
+        w.soort === 'opraapwagen' ? +(w.inhoud === 'mais') : w.gelost || 0,
       ],
     }),
   ];
@@ -74,6 +75,7 @@ class Gastwerktuig {
     if (W.soort === 'opraapwagen') {
       // de hoop zelf groeit via samenmais.js; hier zie je alleen de klep opengaan en de wagen leeglopen
       if (kiep > 0 && !W.klep) W.stapel = a;
+      W.inhoud = gelost > 0.5 ? 'mais' : 'gras';
       Object.assign(W, { klep: kiep, vol: a, glijdt: kiep > 0.9 && a < (this.vol ?? a) });
       this.vol = a;
     }

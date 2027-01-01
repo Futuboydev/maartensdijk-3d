@@ -1,6 +1,7 @@
 // De maïsmissie op het scherm. Aankoppelen en kiepen gaan net als bij de gewone kipper. Je kunt wisselen tussen de trekker met de
 // kipper en de hakselaar; de andere machine rijdt dan een personeelslid van het spel.
 import { Hakselaar } from './hakselaar.js';
+import { stip } from './maaiklus.js';
 import { Kipklus, HULP } from './kipklus.js';
 import { Bijrijder } from './bijrijder.js';
 import { Maiskipper } from './maiskipper.js';
@@ -82,6 +83,11 @@ export class Maisklus extends Kipklus {
   }
   naarLand(land) {
     this.land = this.W.land = this.mais.hooi = land;
+  }
+  /** ook in de opraapwagen kan maïs; wat hij lost telt mee als je eigen maïs */
+  neemRaap(raap) {
+    this.mais.raap = raap;
+    raap.op.mais = (n) => this.W.telMee(n);
   }
   /** rijd jij de hakselaar? */
   get zelf() {
@@ -310,17 +316,7 @@ export class Maisklus extends Kipklus {
           : W
         : this.naarKuil
           ? this.kuilplek
-          : H,
-      p = punt(doel.x, doel.z);
-    const m = x.canvas.width / 2,
-      ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / Math.max(1, m - 18),
-      [a, b] = ver > 1 ? [m + (p[0] - m) / ver, m + (p[1] - m) / ver] : p;
-    x.beginPath();
-    x.arc(a, b, 9, 0, Math.PI * 2);
-    x.fillStyle = '#ffab00';
-    x.strokeStyle = '#fff';
-    x.lineWidth = 3;
-    x.fill();
-    x.stroke();
+          : H;
+    stip(x, punt(doel.x, doel.z));
   }
 }

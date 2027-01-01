@@ -401,6 +401,18 @@ export const EN = {
   'De opraapwagen is nog bezig. Druk daarna nog een keer.': 'The loader wagon is still busy. Then press again.',
   'Los op de kuilplaat bij het erf, in het vak met gras. Zet de wagen midden tussen de wanden.':
     'Unload on the silage pad by the farmyard, in the grass bay. Stop the wagon in the middle between the walls.',
+  'Los op de kuilplaat bij het erf, in het vak met maïs. Zet de wagen midden tussen de wanden.':
+    'Unload on the silage pad by the farmyard, in the maize bay. Stop the wagon in the middle between the walls.',
+  'De wagen is vol. Breng de maïs naar de kuilplaat bij het erf.':
+    'The wagon is full. Take the maize to the silage pad by the farmyard.',
+  'Er zit maïs in de wagen. Los die eerst op de kuilplaat, daarna kun je weer gras oprapen.':
+    'There is maize in the wagon. Unload it on the silage pad first, then you can pick up grass again.',
+  'Rijd naast de hakselaar mee. Die blaast de maïs vanzelf in de wagen.':
+    'Drive alongside the forage harvester. It blows the maize into the wagon by itself.',
+  'Haal maïs: rijd naast de hakselaar mee': 'Get maize: drive alongside the forage harvester',
+  'Breng de maïs naar de kuilplaat en stop tussen de wanden':
+    'Take the maize to the silage pad and stop between the walls',
+  'Til eerst de opraper op': 'Lift the pick-up first',
   'De wagen is vol. Breng het gras naar de kuilplaat bij het erf.':
     'The wagon is full. Take the grass to the silage pad by the farmyard.',
   'De wagen is leeg. Rijd over de losse berg om hem aan te drukken.':

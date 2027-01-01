@@ -92,7 +92,7 @@ export class Balenklus {
     });
     this.TK = new Gierklus(app);
     this.VK = new Laadklus({ ...app, B: this.B });
-    this.RK = new Raapklus(app);
+    this.RK = new Raapklus({ ...app, GK: this.GK });
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
     this.EK = new Erfklus(app, this); // kiezen op het erf
     this.lijn = null; // { SM, verstopt, melding } voor samen spelen, zie balenploeg.js
@@ -425,6 +425,7 @@ export class Balenklus {
           for (const k of [this.GK, this.TK, this.VK, this.RK]) if (k.klaar) this.klussen.push(k);
           B.werktuigen = this.klussen.map((k) => k.W);
           if (this.GK.klaar) B.werktuigen.push(this.GK.H);
+          if (this.GK.klaar && this.RK.klaar) this.GK.neemRaap(this.RK.W);
           this.EK.begin();
         },
         (e) => console.warn('maaier, hark, pers of kipper niet geladen', e),

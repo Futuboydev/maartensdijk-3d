@@ -35,6 +35,8 @@ export async function server(map = path.join(WORTEL, 'public')) {
   const vast = eigen
     ? {
         '/app.js': await maak('src/app.js'),
+        // de vraag om toestemming staat anders voor de knoppen
+        '/statistiek.js': '// niet in de tests',
         '/test.js': await maak('test/test.js'),
         '/test.html': fs.readFileSync(path.join(WORTEL, 'test', 'test.html')),
       }

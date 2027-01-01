@@ -47,12 +47,12 @@ export class Hakselploeg {
     const s = this.slepers.get(id);
     return s?.v ? s : null;
   }
-  /** de VGM-kippers van de anderen in beeld */
+  /** de VGM-kippers en opraapwagens van de anderen in beeld */
   get kippers() {
     if (!this.X) return [];
     return [...this.W.G.keys()].flatMap((id) => {
       const W = this.W.werktuig(id);
-      if (W?.soort !== 'gelekipper') return [];
+      if (!['gelekipper', 'opraapwagen'].includes(W?.soort)) return [];
       W.van = id;
       return [W];
     });
@@ -65,7 +65,7 @@ export class Hakselploeg {
   tik(dt, nu) {
     const { X, GK } = this;
     if (!X) return;
-    const { mais, hulpje, W, H } = GK;
+    const { mais, hulpje, H } = GK;
     X.klaar = true;
     X.rijdt = GK.zelf;
     const baas = X.baas(nu);
@@ -77,7 +77,7 @@ export class Hakselploeg {
     this.ikBaas = baas === this.SM.id;
     const p = X.wie.get(baas);
     mais.leider = this.ikBaas ? null : { q: p?.volger.op(nu) || null, vlag: p?.d.f || 0, bak: this.bak(p?.d.b ?? -1) };
-    W.krijg(X.neem(), X.soort);
+    mais.wagen.krijg(X.neem(), X.soort);
     // rijdt er iemand anders met een kipper, dan gaat je personeelslid opzij
     mais.opzij = hulpje.wijk = GK.zelf && this.kippers.some((K) => K.mee && Math.hypot(K.x - H.x, K.z - H.z) < VER);
     this.trekkers(dt, nu);
@@ -88,7 +88,7 @@ export class Hakselploeg {
   }
   /** nummer van een speler naar zijn kipper */
   bak(id) {
-    return id === this.SM.id ? this.GK.W : this.kippers.find((K) => K.van === id) || null;
+    return id === this.SM.id ? this.GK.mais.wagen : this.kippers.find((K) => K.van === id) || null;
   }
   trekkers(dt, nu) {
     const { X } = this,
@@ -152,7 +152,7 @@ export class Hakselploeg {
         extra: [H.stuur, H.laag, H.toeren, H.pijp, H.klep],
       }),
       f,
-      b: mais.bak === this.GK.W ? this.SM.id : (mais.bak?.van ?? -1),
+      b: mais.vanMij(mais.bak) ? this.SM.id : (mais.bak?.van ?? -1),
     };
   }
   stuur(nu = performance.now()) {

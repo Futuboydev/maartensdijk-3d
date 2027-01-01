@@ -636,6 +636,7 @@ Een huis aanpassen gaat zo:
   beelden in `werk/harken_*.jpg`.
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
+- `node test/raapmais.mjs` (`MOB=1`, `REKEN=1`) laadt maïs met de opraapwagen naast de hakselaar en lost op de kuilplaat.
 - `node test/opraapwagen.mjs` raapt met elke trekker twee rijen op, rijdt over de kuil en lost, en doet het daarna als bezoeker.
   `REKEN=1` doet alleen het rekenen, `MOB=1` neemt een telefoon.
 - `node test/gier.mjs` vult de giertank, bemest het hele perceel met beide trekkers en doet het daarna als bezoeker. `REKEN=1` doet

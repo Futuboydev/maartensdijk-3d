@@ -66,15 +66,15 @@ Past het in meer lagen, splits het dan.
 Deze gelden voor de hele site, ook nadat jouw werk erbij is gekomen. Getallen met een ster (\*) zijn voorstellen tot er
 op echte apparaten is gemeten.
 
-| Eis              | Dat betekent                                                                                                               |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Mooi**         | De vier beelden van de maatlat worden niet slechter.                                                                       |
-| **Snel**         | 60 beelden per seconde op een gewone laptop, 30 op een telefoon.\* Hoogstens 450.000 driehoeken in beeld op stand Normaal. |
-| **Snel geladen** | Hoogstens 15 MB voor de startknop.\* Extra's laden daarna.                                                                 |
-| **Gelijk**       | Het gedraagt zich hetzelfde op een snel en een traag apparaat.                                                             |
-| **Betrouwbaar**  | Een fout in een extra maakt het lopen door het dorp niet stuk.                                                             |
-| **Bedienbaar**   | Het werkt met toetsenbord, aanraken en controller, in het Nederlands en Engels.                                            |
-| **Veilig**       | Niets over bewoners, geen merken, geen beeld van anderen, geen volgcode behalve door Leendert op 1-1-2027 toegestane Google Analytics na expliciete toestemming, zonder advertentiepersonalisatie.                                                   |
+| Eis              | Dat betekent                                                                                                                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mooi**         | De vier beelden van de maatlat worden niet slechter.                                                                                                                                               |
+| **Snel**         | 60 beelden per seconde op een gewone laptop, 30 op een telefoon.\* Hoogstens 450.000 driehoeken in beeld op stand Normaal.                                                                         |
+| **Snel geladen** | Hoogstens 15 MB voor de startknop.\* Extra's laden daarna.                                                                                                                                         |
+| **Gelijk**       | Het gedraagt zich hetzelfde op een snel en een traag apparaat.                                                                                                                                     |
+| **Betrouwbaar**  | Een fout in een extra maakt het lopen door het dorp niet stuk.                                                                                                                                     |
+| **Bedienbaar**   | Het werkt met toetsenbord, aanraken en controller, in het Nederlands en Engels.                                                                                                                    |
+| **Veilig**       | Niets over bewoners, geen merken, geen beeld van anderen, geen volgcode behalve door Leendert op 1-1-2027 toegestane Google Analytics na expliciete toestemming, zonder advertentiepersonalisatie. |
 
 Botsen twee eisen, dan gaat Veilig voor, dan Betrouwbaar, dan Mooi, dan de rest.
 
