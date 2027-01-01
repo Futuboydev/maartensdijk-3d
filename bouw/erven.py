@@ -224,6 +224,7 @@ def bilthoven():
         S = biltstraat.zet(a, west, noord, functie, dicht, B, D, namen)
         al += [q[:2] for q in S["auto"]]
         S["auto"] += langs(a, west, noord, al)
+        S["auto"] = [q for q in S["auto"] if not biltstraat.spoor().contains(shapely.Point(q[0] / 10, q[1] / 10))]
         for q in S["auto"]:
             biltstraat.dik(a, list(zip(*cellen(q, west, noord, a.shape))))
         tuin = bilttuin.Tuinen(a, west, noord, functie, dicht, percelen)
