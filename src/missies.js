@@ -92,10 +92,24 @@ const teken = {
   trein:
     '<path d="M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M12 3v8M9 18l-2.500 3.500M15 18l2.500 3.500"/>',
   huur: '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500"/>',
+  bloemist: '<circle cx="12" cy="8" r="3"/><path d="M12 11v10M12 17l-5-4M12 17l5-4M9 5l-3-2M15 5l3-2"/>',
+  bibliotheek: '<path d="M3 5h5v15H3zM10 5h5v15h-5zM17 5l4 14-4 1-3-14"/>',
+  tankstation: '<path d="M4 21V3h10v18M4 11h10M2 21h14M14 13h3v5a2 2 0 0 0 4 0V8l-3-3"/>',
+  fietsenmaker: '<circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="M5 17l5-9 5 9H5M15 17l4-9h-3M8 8h4"/>',
+  dierenarts: '<path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/>',
+  ijssalon: '<path d="M7 11l5 11 5-11zM7 11a5 5 0 1 1 10 0"/>',
+  pannenkoek: '<ellipse cx="9" cy="12" rx="7" ry="5"/><path d="M16 12h6M5 12h8M7 9h4"/>',
+  drogist: '<rect x="7" y="8" width="10" height="13" rx="2"/><path d="M10 8V3h7M12 12v5M9 14.5h6"/>',
+  kledingwinkel: '<path d="M8 4l4 3 4-3 6 5-4 5-2-2v9H8v-9l-2 2-4-5z"/>',
+  eethuis: '<path d="M12 3L3 20h18zM6 15h12"/><circle cx="12" cy="10" r="1"/><circle cx="9" cy="16" r="1"/>',
+  slagerswinkel: '<path d="M4 4h13v9H4zM17 9h4v3h-4M7 13v7"/>',
+  boekwinkel: '<path d="M12 6C8 3 4 4 2 5v15c4-2 7-1 10 1 3-2 6-3 10-1V5c-2-1-6-2-10 1zM12 6v15"/>',
+  kapper: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8 15L19 3M16 15L5 3"/>',
+  snackbar: '<path d="M5 10h14l-2 11H7zM7 10L6 3M11 10V2M15 10l2-7"/>',
 };
 // werk voor een andere boer heeft hetzelfde teken als dat werk op je eigen land
 Object.assign(teken, { buurmais: teken.hakselaar, buurgras: teken.maaier, buurakker: teken.akker });
-export const svg = (naam) => `<svg viewBox="0 0 24 24" aria-hidden="true">${teken[naam]}</svg>`;
+export const svg = (naam) => `<svg viewBox="0 0 24 24" aria-hidden="true">${teken[naam] ?? teken.werk}</svg>`;
 
 /** groep, naam, wat het oplevert en in een zin wat je doet; de volgorde is die van makkelijk naar moeilijk */
 const LIJST = [
