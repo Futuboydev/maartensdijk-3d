@@ -1,8 +1,5 @@
-// De twee bekken van de hakselaar: de brede voor maïs en de smalle met tanden voor gras. Eén hangt aan de hakselaar, de andere
-// staat op de grond naast het maïsland.
+// De twee bekken van de hakselaar: de brede voor maïs en de smalle met tanden voor gras. Je ziet alleen de bek die eraan hangt.
 import { groep } from './maaier.js';
-import { BEKPLEK } from './maisplek.js';
-import { Voertuig } from './voertuig.js';
 
 const VOUW = 2.72, // zo ver klappen de vleugels om, in radialen
   VOL = 0.28; // zo ver draaien haspel en vijzel ten opzichte van de trommels
@@ -52,34 +49,5 @@ export class Bekken {
       this.haspel.rotation.x = -a * (1 + VOL);
       this.vijzel.rotation.x = -a * 2;
     }
-  }
-}
-
-/** de bek die er niet aan hangt */
-export class LosseBek {
-  constructor(M, model, lak, lak2) {
-    this.M = M;
-    const W = (this.W = new Voertuig(M, model, 0));
-    M.voertuigen.add(W.g);
-    M.sch?.add(W.sch);
-    W.U.uLak.value.copy(lak);
-    W.U.uLak2.value.copy(lak2);
-    this.B = new Bekken(W, W.g);
-    this.zet(true);
-  }
-  zet(gras) {
-    const { W, M } = this,
-      { x, z, kijk } = BEKPLEK;
-    this.B.zet(gras);
-    W.toon(true);
-    W.sprong = true;
-    W.g.rotation.set(0, kijk, 0);
-    W.zet(W.g.position.clone().set(x, (M.ophoging?.(x, z, 0) || 0) + W.model.ophang[1], z), W.g.quaternion.clone());
-  }
-  bij(oog, f) {
-    this.W.g.visible = Math.hypot(oog.x - BEKPLEK.x, oog.z - BEKPLEK.z, oog.y) < 260 * f;
-  }
-  dingen() {
-    return [];
   }
 }
