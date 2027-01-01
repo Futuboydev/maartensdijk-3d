@@ -32,6 +32,7 @@ export class Wegennet {
     this.wegen = [];
     this.knoop = new Map();
     this.vakken = new Map();
+    this.deuren = [];
     this.erbij(w);
     /** zoveel namen en wegen had het eerste bestand; de andere tellen daarop door, in welke volgorde ze ook komen */
     this.eerst = [this.namen.length, this.wegen.length];
@@ -39,9 +40,11 @@ export class Wegennet {
   /**
    * nog een stuk land erbij, zie bouw/noord.py en bouw/kernland.py
    * w.open = wegen uit het eerste bestand die doodliepen aan de rand: [nummer, richting]; w.los = de namen beginnen bij 1
+   * w.deuren = hetzelfde, maar dan als [kruispunt, kruispunt, richting]: dat land kan ook later pas komen, zie bouw/biltwegen.py
    */
   erbij(w) {
     for (const [i, richting] of w.open || []) this.wegen[i].richting = richting;
+    this.deuren.push(...(w.deuren || []));
     this.vergeet();
     const n = this.wegen.length,
       [oud] = this.eerst || [0],
@@ -56,6 +59,9 @@ export class Wegennet {
       }));
     this.namen.push(...w.namen);
     this.wegen.push(...nieuw);
+    for (const [a, e, richting] of this.deuren)
+      for (const q of w.deuren ? this.wegen : nieuw)
+        if (q.a === a && q.e === e && q.richting === 2) q.richting = richting;
     for (const q of nieuw) {
       q.L = [0];
       for (let i = 1; i < q.P.length; i++)
@@ -184,8 +190,9 @@ export class Route {
       [k0, k1] = om ? [q.e, q.a] : [q.a, q.e],
       o = this.opzij(q),
       v = this.tempo(q),
-      s0 = Math.max(van, net.hap(q, k0)),
       s1 = q.lang - net.hap(q, k1),
+      // wie vlak voor een doodlopend eind begint, heeft toch een stukje weg voor zich
+      s0 = van ? Math.min(Math.max(van, net.hap(q, k0)), s1 - 1) : net.hap(q, k0),
       n = Math.max(1, Math.ceil((s1 - s0) / 3));
     const p = net.op(q, s0, o, om);
     if (this.eindP) {

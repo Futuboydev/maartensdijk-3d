@@ -201,6 +201,9 @@ export class Gasten {
         maat: g.v.maten || MAAT[g.soort],
         vx: -Math.sin(g.kijk) * (g.vaart || 0),
         vz: -Math.cos(g.kijk) * (g.vaart || 0),
+        kijk: g.kijk,
+        // de sirene zelf gaat niet over de lijn: met zwaailicht en vaart is hij onderweg naar een brand
+        sirene: !!g.v.zwaai && Math.abs(g.vaart || 0) > 4,
       }));
   }
   /** wat iemand draagt, als rij uit garderobe.js, of niets */

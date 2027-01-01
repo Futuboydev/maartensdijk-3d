@@ -897,10 +897,13 @@ def F_plek(h, o):
         sier(g, o["sier"], golf=o.get("golf", False))
     plek = plaats(g, p)
     al = p.__dict__.setdefault("gezet", set())
+    p.__dict__.setdefault("lijsten", {})[id(o["wat"])] = o["wat"], al  # test/gevels.py kijkt of alles een plek kreeg
     p.eigenluifel = True
     for i, (wat, x, z, w, hh, *rest) in enumerate(o["wat"]):
         s = plek(x, w)
-        if i in al or not -0.02 <= s + w / 2 <= L + 0.02 or ztop(g, max(0, s), min(L, s + w)) < z + min(hh, 0.6):
+        # een kleurvlak in een topgevel wordt langs het dak afgesneden, dus daar telt het hoogste punt
+        top = g.zmax if wat == "vlak" else ztop(g, max(0, s), min(L, s + w))
+        if i in al or not -0.02 <= s + w / 2 <= L + 0.02 or top < z + min(hh, 0.6):
             continue
         al.add(i)
         kl = rest[0] if rest and rest[0] is not None else None

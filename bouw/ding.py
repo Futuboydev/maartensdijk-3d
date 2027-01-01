@@ -1,6 +1,7 @@
 """Losse dingen: bomen, struiken, lantaarns, borden, banken, auto's, koeien. Schrijft lijsten van 8 byte per stuk."""
 
 import bloesem
+import struiksnoei
 import winkel
 from tuin import *
 
@@ -497,6 +498,14 @@ for g in sorted(WEI, key=lambda g: g.distance(Point(-300, 60)))[1:22:3]:
             n -= 1
         if n <= 0:
             break
+OBJ["struik"], geteld = struiksnoei.snoei(
+    OBJ["struik"],
+    {(round(q[0], 2), round(q[1], 2)) for q in winkel.PLANTEN},
+    lambda x, y: np.isin(hs(SO, x, y), struiksnoei.HARD),
+    PADEN,
+    vrij,
+)
+print("struiken gesnoeid", geteld)
 for i, o in enumerate(OBJ["struik"]):
     if o[3] > 1.15 and o[4] in (0, 1, 2):
         OBJ["struik"][i] = (*o[:4], 7 if o[4] != 1 else 8, o[5])

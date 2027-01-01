@@ -304,6 +304,7 @@ assert.equal(await knop(), 'Laat zakken');
 await p.click('#k_wagen');
 assert.ok(await hijs());
 await bouten('vast');
+const gemaakt = await p.evaluate(() => __md.WB.K.kleur);
 await spuiten('verf', PLEK.verf);
 w = await p.evaluate(() => ({ fase: __md.WB.K.fase, sterren: __md.WB.K.sterren, geld: __md.PR.geld }));
 assert.equal(w.fase, 'klaar');
@@ -337,7 +338,30 @@ w = await p.evaluate(() => {
 });
 await foto('rijden');
 assert.ok(naarHal(w[0], w[1])[0] - naarHal(w[2], w[3])[0] > 1.5, 'de wagen rijdt niet weg');
-assert.ok(OPBOUW.includes(wil));
+// wie nog geen dichte bak heeft, krijgt die als eerste opdracht, en de wagen is van jou: ook verder dan een proefrit
+assert.equal(wil, 'kast');
+const eigen = await p.evaluate(() => {
+  const { R, PR } = __md,
+    [x, z, k] = R.wegplek(-20, 6, 0, R.v);
+  R.v.neerzetten(x, z, k);
+  __frame(4);
+  return { wagens: PR.staat.wagens, vracht: PR.vracht, variant: R.v?.variant, maak: R.v?.maak };
+});
+assert.deepEqual(eigen, { wagens: { kast: gemaakt }, vracht: true, variant: 'bakwagen', maak: 'kast' + gemaakt });
+// opnieuw laden: dezelfde wagen in dezelfde kleur, met de gewone knop
+await p.reload();
+await p.waitForFunction(() => window.__md?.R?.vloot?.auto && __md.WB, null, { timeout: 90000, polling: 200 });
+await p.evaluate(() => document.querySelector('#loop').click());
+await p.waitForTimeout(1200);
+w = await p.evaluate(async () => {
+  __frame(4);
+  __md.rijd('vrachtwagen');
+  for (let i = 0; i < 400 && !(__md.R.v && !__md.R.wacht); i++) await new Promise((r) => setTimeout(r, 50));
+  __frame(3);
+  return { variant: __md.R.v?.variant, maak: __md.R.v?.maak };
+});
+assert.deepEqual(w, { variant: 'bakwagen', maak: 'kast' + gemaakt });
+await foto('eigen');
 assert.deepEqual(fouten, []);
 await b.close();
 s.stop();

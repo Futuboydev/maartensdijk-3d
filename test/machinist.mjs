@@ -1,5 +1,6 @@
 // Zelf de trein rijden: is elke rit te halen, stop je echt bij het perron, en werken de cabine, de knoppen en het uitstappen?
 //   node test/machinist.mjs          alles, zonder plaatjes
+//   LIJN=1 node test/machinist.mjs   de twee ritten naar Bilthoven
 //   node test/machinist.mjs beeld    ook plaatjes in werk/machinist_*.jpg;  MOB=1 als telefoon
 import assert from 'node:assert/strict';
 import path from 'path';
@@ -7,6 +8,7 @@ import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const beeld = process.argv.includes('beeld'),
   mob = !!process.env.MOB,
+  bilthoven = !!process.env.LIJN,
   s = await server(),
   b = await browser(),
   c = await b.newContext(
@@ -47,29 +49,17 @@ const stap = (n, blind = true) => p.evaluate(([n, b]) => __stap(n, b), [n, blind
     await p.waitForTimeout(1500);
     await stap(2, false);
     await p.evaluate(() => __md.M.R.getContext().finish());
-    await p.screenshot({ path: path.join(WERK, `machinist_${naam}${mob ? '_mob' : ''}.jpg`), type: 'jpeg' });
+    await p.screenshot({
+      path: path.join(WERK, `machinist_${bilthoven ? 'b_' : ''}${naam}${mob ? '_mob' : ''}.jpg`),
+      type: 'jpeg',
+    });
   };
-await p.goto(s.url);
-await p.click('#loop');
-await p.waitForFunction(() => window.__md?.V?.klaar && __md.TM, null, { polling: 200 });
-await stap(1, false);
-const van = await p.evaluate(() => [__md.S.x, __md.S.z]);
-await p.evaluate(() => document.querySelector('#treinknop').click());
-await p.waitForSelector('#treinkies[open]');
-await p.click('#tk_lijst button');
-await stap(2);
-await p.waitForSelector('#treinstand:not([hidden])');
-assert.ok(await p.evaluate(() => __md.TM.binnen && __md.TM.rit.t.v > 15 && __md.TM.cabine.g.visible));
-await stap(90);
-await foto('cabine');
-if (process.argv.includes('kort')) process.exit(console.log('cabine getekend'));
 /** rijdt snel vooruit, met een nette machinist; geeft wat er onderweg gebeurde */
 const rijd = (tot, rem = 0.75) =>
   p.evaluate(
     ([tot, rem]) => {
       const { TM, V, S } = __md,
         r = TM.rit,
-        W = V.trein.overweg,
         uit = { dicht: 0, open: 0, vol: 0, max: 0 };
       for (let i = 0; i < 30 * 400; i++) {
         if (r.fase !== 'rijdt' || (tot !== null && r.over < tot)) break;
@@ -80,8 +70,12 @@ const rijd = (tot, rem = 0.75) =>
         if (r.over < 6 && r.t.v < 1.4 && r.over > 0.6) Object.assign(S.t, { v: 0, a: 0 });
         V.tik(1 / 30, null, []);
         TM.tik(1 / 30);
+        // onderweg schuift de camera mee, anders denkt het spel dat je nog bij het begin bent
+        if (i % 30 === 0) __md.M.cam.position.set(S.x, 3, S.z);
         uit.max = Math.max(uit.max, r.t.v);
-        const q = r.t.s - W.kruis[r.t.b];
+        // op de lijn over Bilthoven komt de overweg pas als de weg geladen is
+        const W = r.trein.overwegen[0],
+          q = W ? r.t.s - W.kruis[r.t.b] : 1e9;
         if (q > -5 && q < 100) W.stand > 0 ? uit.open++ : uit.dicht++;
       }
       S.t.v = S.t.a = 0;
@@ -89,6 +83,96 @@ const rijd = (tot, rem = 0.75) =>
     },
     [tot, rem],
   );
+await p.goto(s.url);
+await p.click('#loop');
+await p.waitForFunction(() => window.__md?.V?.klaar && __md.TM, null, { polling: 200 });
+await stap(1, false);
+if (bilthoven) {
+  await p.waitForFunction(() => __md.M.buitenKlaar, null, { polling: 200 });
+  for (const [i, waar] of ['utrecht', 'dolder'].entries()) {
+    await p.evaluate(() => document.querySelector('#k_spoor').click());
+    await p.waitForSelector('#treinkies[open]');
+    assert.equal(await p.locator('#tk_lijst li').count(), 4);
+    await p.click(`#tk_lijst li:nth-child(${3 + i}) button`);
+    await p.waitForFunction(() => __md.TM.binnen, null, { polling: 200 });
+    await stap(90);
+    const q = await p.evaluate(() => {
+      const { TM, V } = __md;
+      return { lijn: V.hier === V.spoorlijn && TM.rit.trein === V.spoorlijn, aan: V.spoorlijn.aan, over: TM.rit.over };
+    });
+    assert.ok(q.lijn && q.aan && q.over > 1200, JSON.stringify(q));
+    await stap(1, false);
+    await foto(waar);
+    if (beeld) {
+      await rijd(300);
+      await p.evaluate(() => __md.M.rondom(1340, 3130));
+      await foto(waar + '_station');
+      await rijd(25);
+      await foto(waar + '_bord');
+    }
+    const u = await rijd(null);
+    console.log(waar, u);
+    assert.equal(u.fase, 'perron');
+    assert.ok(Math.abs(u.over) < 4 && u.tijd < u.mag && (beeld || u.max > 30));
+    if (!i) assert.equal(u.open, 0, 'de overweg is nog open als de trein er is');
+    await p.waitForSelector('#treinuit[open]');
+    assert.equal(
+      await p.textContent('#tn_ander'),
+      await p.evaluate((i) => document.querySelectorAll('#tk_lijst .naam')[(3 + i) % 4].textContent, i),
+    );
+    await p.click('#tn_uit');
+    await stap(1, false);
+    await stap(3);
+    const op = await p.evaluate(() => {
+      const { S, V, M } = __md,
+        q = V.spoorlijn.perron.op(S.x, S.z);
+      return [q?.[0].b, M.ophoging(S.x, S.z) > 0.9, !!M.hinder(S.x, S.z, S), V.hier === V.spoorlijn];
+    });
+    assert.deepEqual(op, [1 - i, true, false, true], 'je staat niet goed op het perron');
+    await foto(waar + '_uit');
+    // is die trein weg, dan kun je hier weer zelf gaan rijden
+    await p.evaluate(() => {
+      const { V } = __md;
+      for (let i = 0; i < 30 * 90 && V.spoorlijn.stellen.some((t) => t.deur > 0 || t.open); i++)
+        V.tik(1 / 30, null, []);
+    });
+    await stap(2);
+    await p.waitForSelector('#k_trein:not([hidden])');
+  }
+  // geen koeien op de rails of op het gras tussen de huizen bij het station
+  const vee = await p.evaluate(async () => {
+    const { M } = __md,
+      V = M.leven.find((q) => q.koeien && q.tussenHuizen);
+    await M.rondom(1976, 2805);
+    return [
+      [11, 16],
+      [12, 16],
+    ].map(([i, j]) => {
+      V.vakken.delete(i + ',' + j);
+      return V.vak(i, j)?.length;
+    });
+  });
+  assert.deepEqual(vee, [0, 0], 'er lopen koeien bij het station');
+  // en de eerste rit gaat gewoon weer over het oude spoor
+  await p.evaluate(() => __md.TM.begin(0));
+  await stap(5);
+  assert.ok(await p.evaluate(() => __md.TM.rit.trein === __md.V.trein && __md.V.hier === __md.V.trein));
+  assert.deepEqual(fouten, []);
+  console.log('goed');
+  await b.close();
+  s.stop();
+  process.exit();
+}
+const van = await p.evaluate(() => [__md.S.x, __md.S.z]);
+await p.evaluate(() => document.querySelector('#k_spoor').click());
+await p.waitForSelector('#treinkies[open]');
+await p.click('#tk_lijst button');
+await stap(2);
+await p.waitForSelector('#treinstand:not([hidden])');
+assert.ok(await p.evaluate(() => __md.TM.binnen && __md.TM.rit.t.v > 15 && __md.TM.cabine.g.visible));
+await stap(90);
+await foto('cabine');
+if (process.argv.includes('kort')) process.exit(console.log('cabine getekend'));
 if (beeld) {
   await rijd(2360);
   await foto('dorp');

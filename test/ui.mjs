@@ -44,6 +44,8 @@ const stap = (n) =>
   }, n);
 const druk = (toets) => p.keyboard.press(toets);
 const focus = async (s) => assert.ok(await p.locator(s + ':focus-visible').count(), 'Geen zichtbare focus op ' + s);
+// na een venster kom je weer op de knop Menu uit
+const terug = () => p.waitForSelector('#k_alles:focus-visible', { timeout: 5000 });
 const plek = () => p.evaluate(() => [__md.S.x, __md.S.z]);
 await p.goto(s.url + (process.env.HASH || ''));
 await foto(0);
@@ -57,34 +59,30 @@ if (mob) await p.tap('#loop');
 else {
   await druk('Tab');
   await focus('#loop');
-  const startknoppen = [
-    '#b_auto',
-    '#b_motorfiets',
-    '#b_trekker',
-    '#b_heli',
-    '#b_f35',
-    '#b_race',
-    '#b_ringen',
-    '#b_chinook',
-    '#b_voetbal',
-    '#b_rond',
-    '#b_film',
-    '#b_samen',
-    '#plekstart',
-  ];
+  const startknoppen = ['#b_auto', '#b_trekker', '#b_heli', '#b_f35', '#b_samen', '#plekstart', '#b_meer'];
   for (const k of startknoppen) {
     await druk('Tab');
     await focus(k);
   }
+  // de rest komt na Meer, en dan sta je meteen op de eerste
+  const rest = ['#b_motorfiets', '#b_chinook', '#b_race', '#b_ringen', '#b_voetbal', '#b_rond', '#b_film'];
+  for (const k of rest) assert.equal(await p.isVisible(k), false, k + ' hoort pas na Meer in beeld');
+  await druk('Enter');
+  assert.equal(await p.isVisible('#b_meer'), false);
+  for (const k of rest) {
+    await focus(k);
+    if (k !== rest.at(-1)) await druk('Tab');
+  }
   // Sandbox staat rechtsboven bij de taal en komt daarom pas na de laatste startknop
   await druk('Tab');
   await focus('#modusknop');
-  await druk('Shift+Tab');
+  for (let i = 0; i <= rest.length; i++) await druk('Shift+Tab');
+  await focus('#plekstart');
   await druk('Enter');
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < startknoppen.length; i++) await druk('Shift+Tab');
+  for (let i = 0; i < startknoppen.indexOf('#plekstart') + 1; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
@@ -225,10 +223,12 @@ if (mob) {
   await stap(1);
   assert.equal(await p.evaluate(() => __md.S.snelheid), 0);
   await druk('Tab');
+  await focus('#k_alles');
+  await druk('Tab');
   await focus('#k_camera');
-  await druk('Tab');
-  await focus('#k_samen');
-  await druk('Tab');
+  await druk('Shift+Tab');
+  await druk('Enter');
+  await p.focus('#k_kaart');
   await focus('#k_kaart');
   await druk('Enter');
   await druk('Shift+ArrowLeft');
@@ -241,12 +241,13 @@ if (mob) {
     return S.vrij(M.I.rand[0] + parseFloat(stip.style.left), parseFloat(stip.style.top) - M.I.rand[3]);
   });
   await druk('Enter');
-  await focus('#k_kaart');
+  await terug();
   await p.waitForFunction(([x, z]) => Math.hypot(__md.S.x - x, __md.S.z - z) < 0.01, doel, {
     polling: 50,
     timeout: 3000,
   });
-  for (let i = 0; i < 3; i++) await druk('Tab');
+  await druk('Enter');
+  await p.focus('#k_menu');
   await focus('#k_menu');
   await druk('Enter');
   await focus('#menu .dicht');
@@ -307,7 +308,7 @@ if (mob) {
   }
 } else {
   await druk('Escape');
-  await focus('#k_menu');
+  await terug();
 }
 assert.equal(await p.locator('dialog[open]').count(), 0);
 await c.close();

@@ -5,7 +5,19 @@ import { CEL } from './land.js';
 import { SOORTEN, keurStand } from './samen.js';
 import { MAX_MAIS } from './samenmais.js';
 
-export const WERKTUIGEN = ['maaier', 'hark', 'pers', 'kipper', 'gelekipper', 'giertank', 'voorlader', 'opraapwagen'];
+export const WERKTUIGEN = [
+  'maaier',
+  'hark',
+  'pers',
+  'kipper',
+  'gelekipper',
+  'giertank',
+  'voorlader',
+  'opraapwagen',
+  'ploeg',
+  'kopeg',
+  'zaaier',
+];
 const MAAI = 0,
   RAAP = 1,
   VEEG = 2,
@@ -24,11 +36,12 @@ const MAAI = 0,
 const cm = (n) => Math.round(n * 100),
   heelTussen = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
 
-/** een bericht nakijken: { t: tijd, w: [werktuig, stand], 0 of niets nieuws, s: streken, h: controlegetallen, b: stukjes land, v: vragen } */
-export function keurLand(d) {
+/** een bericht nakijken: { t: tijd, w: [werktuig, stand], 0 of niets nieuws, s: streken, h: controlegetallen, b: stukjes land, v: vragen }; meest en mag: zie samenakker.js */
+export function keurLand(d, meest = GROEI, mag = null) {
   if (!d || typeof d !== 'object' || !heelTussen(d.t, 0, 1e12)) return null;
-  const { t, w = null, s = [], h = 0, b = [], v = [], m } = d;
-  if (m !== undefined && !heelTussen(m, 0, MAX_MAIS)) return null;
+  const { t, w = null, s = [], h = 0, b = [], v = [], m, k } = d;
+  // wat er op de maïskuil en op de graskuil ligt
+  if ([m, k].some((n) => n !== undefined && !heelTussen(n, 0, MAX_MAIS))) return null;
   if (w !== 0 && w !== null) {
     if (!Array.isArray(w) || w.length !== 2 || !WERKTUIGEN[w[0]] || !keurStand(w[1])) return null;
     if (SOORTEN[w[1][0]] !== 'trekker') return null;
@@ -43,7 +56,8 @@ export function keurLand(d) {
         r.length === LANG &&
         r.every((n) => heelTussen(n, -VER, 1e9)) &&
         r[0] > 0 &&
-        heelTussen(r[1], 0, 3) &&
+        heelTussen(r[1], 0, meest) &&
+        (!mag || mag(r)) &&
         (r[1] !== GROEI || heelTussen(r[2], 1, 255)),
     )
   )
@@ -54,10 +68,12 @@ export function keurLand(d) {
   )
     return null;
   if (!rij(v, 999, (n) => heelTussen(n, 0, 998))) return null;
-  return m === undefined ? { t, w, s, h, b, v } : { t, w, s, h, b, v, m };
+  return { t, w, s, h, b, v, ...(m !== undefined && { m }), ...(k !== undefined && { k }) };
 }
 
 export class Samenland {
+  soorten = ['maai', 'raap', 'veeg'];
+  seinen = { groei: GROEI }; // wat alleen de maker van de kamer rondstuurt
   /** gewerkt(id, soort) = een ander deed daar net iets met het gras */
   constructor(land, gewerkt) {
     Object.assign(this, { land, gewerkt });
@@ -92,8 +108,12 @@ export class Samenland {
   }
   /** jij deed iets: van en naar zijn [[x, z], [x, z]], of hoeveel het gras groeide */
   werk(soort, van, naar, achter = 0) {
-    if (soort === 'groei') return this.noteer([++this.nr, GROEI, van, 0, 0, 0, 0, 0, 0, 0, 0]);
-    const s = ['maai', 'raap', 'veeg'].indexOf(soort),
+    const sein = this.seinen[soort];
+    if (sein) {
+      this.sluit();
+      return this.noteer([++this.nr, sein, van, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+    const s = this.soorten.indexOf(soort),
       { bezig: b } = this,
       punt = (l) => l.flat().map(cm),
       eind = punt(naar);
@@ -152,11 +172,10 @@ export class Samenland {
   }
   /** de streek van een ander nadoen */
   neem(id, r) {
-    const { land } = this,
-      [nr, soort, ax, az, bx, bz, cx, cz, dx, dz, achter] = r;
+    const [nr, soort, ax, az, bx, bz, cx, cz, dx, dz, achter] = r;
     if (nr <= (this.klaar.get(id) ?? 0)) return;
     this.klaar.set(id, nr);
-    if (soort === GROEI) return id ? undefined : land.groeiStap(ax);
+    if (!this.soorten[soort]) return id ? undefined : this.seintje(soort, ax);
     const van = [
         [ax / 100, az / 100],
         [bx / 100, bz / 100],
@@ -168,6 +187,13 @@ export class Samenland {
     // geen werktuig is zo breed of zo snel
     if ([van[1], ...naar].some((p) => Math.hypot(p[0] - van[0][0], p[1] - van[0][1]) > 15)) return;
     this.raak(van, naar);
+    this.doe(id, soort, van, naar, achter);
+  }
+  seintje(soort, n) {
+    this.land.groeiStap(n);
+  }
+  doe(id, soort, van, naar, achter) {
+    const { land } = this;
     if (soort === MAAI) {
       land.maai(van, naar);
       land.hulp = true;
@@ -221,10 +247,14 @@ export class Samenland {
     const { land } = this;
     V.forEach(([p, i, j], q) => {
       if (land.vak[p] === W[q][0] && land.vak[p + 1] === W[q][1]) return;
-      [land.vak[p], land.vak[p + 1]] = W[q];
-      land.raakAan(i, j);
+      this.leg(p, i, j, W[q]);
     });
     this.vraag.delete(k);
+  }
+  leg(p, i, j, [a, b]) {
+    this.land.vak[p] = a;
+    this.land.vak[p + 1] = b;
+    this.land.raakAan(i, j);
   }
   /** wat er nu de lijn op moet; w = [werktuig, stand] of 0 */
   bericht(nu, w) {

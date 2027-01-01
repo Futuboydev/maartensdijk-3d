@@ -68,7 +68,7 @@ const frag =
     flat in vec3 vT;
     flat in float vS;
     uniform sampler2D tBord,tNaam,tAuto;
-    uniform vec2 uNaam;
+    uniform vec3 uNaam; // hoeveel er naast en onder elkaar staan, en de rij waar Bilthoven en De Bilt beginnen
     uniform float uNr,uRem;
     out vec4 o;
     void main(){
@@ -98,8 +98,11 @@ const frag =
       } else if(vM>6.5&&vM<7.5){
         // er zijn meer dan 256 teksten: de rest van het nummer zit in het eerste kleurgetal
         float nr=vS+floor(vT.r*255.+.5)*256.;
+        bool bilt=nr>2047.5;
+        if(bilt)nr+=uNaam.z*uNaam.x-2048.;
         vec2 c=vec2(mod(nr,uNaam.x),floor(nr/uNaam.x));
-        a=pow(texture(tNaam,(c+vec2(vU.x,1.-vU.y))/uNaam).rgb,vec3(2.2));
+        a=pow(texture(tNaam,(c+vec2(vU.x,1.-vU.y))/uNaam.xy).rgb,vec3(2.2));
+        if(bilt&&uNaam.z<.5)a=vec3(.0,.02,.21); // de plaat komt er nog aan
         gl=.12;
       }
       float klr=0.;
@@ -165,7 +168,7 @@ const frag =
       plek(vP,l1,l2);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl+omgevingp(N,l1,l2)*ao;
       vec3 c=a*(E+kunstlicht(vP,N))*PI1+vec3(1.,.05,.03)*klr;
-      if(vM>3.5&&vM<4.5)c+=vec3(5.,3.2,1.55)*uDaglicht.z;
+      if(vM>3.5&&vM<4.5)c+=vec3(4.6,3.5,2.2)*uDaglicht.z;
       if(uNr>.5&&vM>7.5&&vM<9.5)c+=(vM<8.5?vec3(3.2,2.9,2.4):vec3(1.25,.04,.01))*uDaglicht.z;
       vec3 H=normalize(V+uZon);
       c+=EZ*zl*pow(max(dot(N,H),0.),mix(18.,320.,ru))*mix(.02,.70,ru)*max(dot(N,uZon),0.);
@@ -411,7 +414,7 @@ export class Dingen {
       frag,
       {
         ...U,
-        uNaam: { value: new T.Vector2(...meta.namen) },
+        uNaam: { value: new T.Vector3(...meta.namen, 0) },
         uNr: nul(),
         uRem: nul(),
         uDeuk: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
@@ -769,6 +772,7 @@ export function water(sc, U, buf) {
       `in vec3 position;uniform mat4 projectionMatrix,viewMatrix;out vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));}`,
     KOP +
       LICHT +
+      JAAR +
       VLAKTE +
       `
         in vec3 vP;
@@ -779,11 +783,27 @@ export function water(sc, U, buf) {
         float dz(float d){
           return uVs.z/(d*2.-1.+uVs.w);
         }
+        float soort(vec2 p){
+          return floor(textureLod(tGrond,kuv(p),0.).r*255.+.5);
+        }
+        bool nat(vec2 p){
+          return abs(soort(p)-9.)<.5;
+        }
         void main(){
           vec3 V=uOog-vP;
           float ds=length(V);
           V/=ds;
           vec2 x=vP.xz;
+          // het vlak ligt ook onder de straten: zolang de grond daar nog laadt zie je gras en steen, geen meer
+          if(!nat(x)&&!nat(x+vec2(2.,0.))&&!nat(x-vec2(2.,0.))&&!nat(x+vec2(0.,2.))&&!nat(x-vec2(0.,2.))){
+            float v=texture(tRuis,x*.19).a*.6+texture(tRuis,x*1.3).b*.4;
+            bool weg=abs(soort(x)-1.)<.5;
+            vec3 b=vec3(0.,1.,0.),a=(weg?vec3(.150,.145,.135):jaargras(vec3(.048,.070,.024),v))*(.7+.6*v);
+            a=mix(a,SNEEUW,sneeuwdek(vP,b,weg?.40:1.));
+            vec3 c=a*(EZ*uZon.y*zonlicht(vP+vec3(0.,.1,0.),b)+omgeving(b)*textureLod(tAO,kuv(x),0.).r*1.25)*PI1;
+            o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
+            return;
+          }
           float r1=texture(tRuis,x*.19+uTijd*vec2(.010,.007)).a,r2=texture(tRuis,x.yx*.41-uTijd*vec2(.014,.009)).a;
           float am=.016/(1.+ds*.10);
           vec3 N=normalize(vec3((r1-.5)*am+(r2-.5)*am,1.,(r2-.5)*am-(r1-.5)*am*.6));
@@ -812,8 +832,7 @@ export function water(sc, U, buf) {
             float t0=(.02-vP.y)/R.y;
             if(t0<14.){
               vec2 q=x+R.xz*t0;
-              float g=floor(textureLod(tGrond,kuv(q),0.).r*255.+.5);
-              if(g<8.5||g>9.5)h=vec3(.17,.17,.12);
+              if(!nat(q))h=vec3(.17,.17,.12);
             }
           }
           vec3 lh=lin(h);

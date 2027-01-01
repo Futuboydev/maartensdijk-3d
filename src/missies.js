@@ -1,14 +1,26 @@
 // Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
+import { TREKKERNAMEN, trekkerVrij } from './trekkerkeuze.js';
 import { loon as vluchtloon, TOCHTEN } from './rondvlucht.js';
 import { KORT, loon } from './taxi.js';
 import {
   BAAL,
   BAKKER,
+  BOEKET,
   BOSBRAND,
   BRAND,
   DRONES,
   BOODSCHAP,
+  SNACK,
+  KNIP,
+  BOEK,
+  SLAGER,
+  EET,
+  KLEREN,
+  DROGIST,
+  PANNENKOEK,
+  DIERENARTS,
+  IJSSALON,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -78,8 +90,11 @@ const LIJST = [
     id: 'werk',
     groep: 0,
     naam: () => t('Worst maken bij 1906'),
-    loon: () => LOON.map(bedrag).join(' – ') + ' · ' + t('€300 extra per drie dozen'),
-    uitleg: () => t('Ga naar binnen op de Industrieweg 40 en maak zelf ossenworst of paté, van koelcel tot pallet.'),
+    loon: () => LOON.map(bedrag).join(' – '),
+    uitleg: () =>
+      t(
+        'Maak op de Industrieweg 40 zelf ossenworst of paté, van koelcel tot pallet. Elke drie dozen geven €300 extra.',
+      ),
   },
   {
     id: 'bezorger',
@@ -103,10 +118,10 @@ const LIJST = [
   {
     id: 'vracht',
     groep: 0,
-    nodig: 'vrachtwagen',
+    wagen: true, // eerst zelf bouwen, zie dorp.js
     naam: () => t('Een vracht bezorgen'),
     loon: () => '€55 – €200',
-    uitleg: () => t('Rijd met je eigen vrachtwagen van 1906 naar het dorp en los de lading.'),
+    uitleg: () => t('Rijd met de vrachtwagen die je zelf bouwde van 1906 naar het dorp en los de lading.'),
   },
   {
     id: 'wagen',
@@ -134,6 +149,83 @@ const LIJST = [
     naam: () => t('Bak brood in de bakkerij'),
     loon: () => t('{0} per brood', bedrag(BAKKER.stuk)),
     uitleg: () => t('Maak deeg, bak het goudbruin en verkoop het in de winkel aan de Dorpsweg.'),
+  },
+  {
+    id: 'bloemist',
+    groep: 0,
+    naam: () => t('Bind een boeket in de bloemenwinkel'),
+    loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
+    uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'dierenarts',
+    groep: 0,
+    naam: () => t('Maak dieren beter bij de dierenarts'),
+    loon: () => t('{0} per dier', bedrag(DIERENARTS.dier)),
+    uitleg: () => t('Luister naar het hart, help het dier en geef iets lekkers. De dierenarts zit aan de Dorpsweg.'),
+  },
+  {
+    id: 'ijssalon',
+    groep: 0,
+    naam: () => t('Schep ijs in de ijssalon'),
+    loon: () => t('{0} per klant', bedrag(IJSSALON.klant)),
+    uitleg: () => t('Schep bolletjes of draai softijs, en geef het voor het smelt. De ijssalon zit aan de Dorpsweg.'),
+  },
+  {
+    id: 'pannenkoek',
+    groep: 0,
+    naam: () => t('Bak pannenkoeken'),
+    loon: () => t('{0} per gast', bedrag(PANNENKOEK.gast)),
+    uitleg: () => t('Bak een pannenkoek, gooi hem om en vang hem weer. Het pannenkoekenhuis zit bij de Dorpsweg.'),
+  },
+  {
+    id: 'drogist',
+    groep: 0,
+    naam: () => t('Maak zeep bij de drogist'),
+    loon: () => t('{0} per klant', bedrag(DROGIST.klant)),
+    uitleg: () => t('Meng zeep, badzout en shampoo met een lekkere geur. De drogist zit aan het Maertensplein.'),
+  },
+  {
+    id: 'kledingwinkel',
+    groep: 0,
+    naam: () => t('Help klanten in de kledingwinkel'),
+    loon: () => t('{0} per klant', bedrag(KLEREN.klant)),
+    uitleg: () => t('Zoek kleren uit, laat ze passen en naai een te lange zoom. De winkel zit aan het Maertensplein.'),
+  },
+  {
+    id: 'eethuis',
+    groep: 0,
+    naam: () => t('Bak pizza in het eethuis'),
+    loon: () => t('{0} per gast', bedrag(EET.gast)),
+    uitleg: () => t('Rol deeg uit, beleg de pizza en bak hem in de steenoven. Het eethuis zit aan het Maertensplein.'),
+  },
+  {
+    id: 'slagerswinkel',
+    groep: 0,
+    naam: () => t('Werk bij de slager'),
+    loon: () => t('{0} per klant', bedrag(SLAGER.klant + SLAGER.stuk)),
+    uitleg: () => t('Snijd ham en biefstuk, draai gehakt en weeg het af. De slager zit aan het Maertensplein.'),
+  },
+  {
+    id: 'boekwinkel',
+    groep: 0,
+    naam: () => t('Help in de boekwinkel'),
+    loon: () => t('{0} per klant', bedrag(BOEK.klant)),
+    uitleg: () => t('Zoek het goede boek voor elke klant, en pak cadeaus mooi in. De winkel zit aan de Dorpsweg.'),
+  },
+  {
+    id: 'kapper',
+    groep: 0,
+    naam: () => t('Knip haar bij de kapper'),
+    loon: () => t('{0} per klant', bedrag(KNIP.klant)),
+    uitleg: () => t('Was, verf, knip en föhn het haar van de klanten bij de kapper aan de Dorpsweg.'),
+  },
+  {
+    id: 'snackbar',
+    groep: 0,
+    naam: () => t('Bak friet in de snackbar'),
+    loon: () => t('{0} per friet of snack', bedrag(SNACK.stuk)),
+    uitleg: () => t('Bak friet en snacks goudbruin en help de klanten in de snackbar aan de Dorpsweg.'),
   },
   {
     id: 'brand',
@@ -363,15 +455,31 @@ export class Missies extends Dorpsvenster {
         }
         const mist = m.nodig && !this.kas.mag(m.nodig) && VOERTUIGEN[m.nodig];
         if (mist) tekst(v, 'small', t('Eerst nodig: {0}, {1}', t(mist.naam), bedrag(mist.prijs)), 'nodig');
+        const prijs = { balen: 'akkerpro', gelekipper: 'ultra' }[m.id];
+        if (prijs && !trekkerVrij(prijs, this.kas))
+          tekst(
+            v,
+            'small',
+            t('Beloning: {0}', t(TREKKERNAMEN[prijs])) +
+              (prijs === 'ultra' && !trekkerVrij('akkerpro', this.kas) ? ' · ' + t('Voltooi ook de balenmissie') : ''),
+            'nodig',
+          );
+        const bouw = m.wagen && !this.kas.vracht;
+        if (bouw) tekst(v, 'small', t('Eerst nodig: een zelfgebouwde vrachtwagen met een dichte bak'), 'nodig');
         const r = tekst(li, 'div', null, 'rechts');
         if (!this.kas.sandbox) tekst(r, 'strong', this.loon(m));
-        const k = tekst(r, 'button', klaar ? t('Gedaan') : t(mist ? 'Shop' : vaker ? 'Nog een keer' : 'Begin'));
+        const k = tekst(
+          r,
+          'button',
+          klaar ? t('Gedaan') : t(bouw ? 'Bouwen' : mist ? 'Shop' : vaker ? 'Nog een keer' : 'Begin'),
+        );
         k.disabled = klaar;
         k.onclick = () => {
           this.d.close();
           if (mist && !this.bezit(m.nodig)) return;
-          this.volg(m.id);
-          this.begin(m.id);
+          const id = bouw ? 'wagen' : m.id;
+          this.volg(id);
+          this.begin(id);
         };
       }
     });

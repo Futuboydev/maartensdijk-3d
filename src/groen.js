@@ -40,6 +40,7 @@ export const bladVert =
     flat out vec3 vTx,vTy,vT;
     flat out float vBr;
     flat out vec4 vJ;
+    out vec3 vLa;
     out vec4 vL;
     out vec4 vA,vB;
     void main(){
@@ -75,6 +76,7 @@ export const bladVert =
       te=min(te,uDicht>.5?boomschaduw(p):zonkroon(p));
       vL=vec4(.85*pow(max(te,1e-3),1.35)*bs,a_n.w,f,bs);
       plek(p,vA,vB);
+      vLa=kunstlicht(p,normalize(n));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
     }
   `;
@@ -129,7 +131,7 @@ export const bladFrag =
   JAAR +
   OVERGANG +
   TWIJG +
-  `in vec2 vU;in vec3 vN,vP;flat in vec3 vTx,vTy,vT;flat in float vBr;flat in vec4 vJ;uniform float uLoof;in vec4 vL,vA,vB;uniform sampler2D tBlad,tBladN;uniform float uPlaatje,uKant,uFijn,uDoor;out vec4 o;` +
+  `in vec2 vU;in vec3 vN,vP,vLa;flat in vec3 vTx,vTy,vT;flat in float vBr;flat in vec4 vJ;uniform float uLoof;in vec4 vL,vA,vB;uniform sampler2D tBlad,tBladN;uniform float uPlaatje,uKant,uFijn,uDoor;out vec4 o;` +
   BLADLICHT +
   `
     void main(){
@@ -182,7 +184,8 @@ export const bladFrag =
         o=vec4(sqrt(clamp(c*.25,0.,1.)),1.);
         return;
       }
-      o=vec4(klaar(c,vP),1.);
+      // lantaarns en koplampen; dieper in het blad komt minder
+      o=vec4(klaar(c+echtgroen(al)*vLa*hol*(.25+.3*vL.y)*PI1,vP),1.);
     }
   `;
 export const houtVert =
@@ -276,7 +279,7 @@ export const houtFrag =
         o=vec4(sqrt(clamp(c*.25,0.,1.)),1.);
         return;
       }
-      o=vec4(klaar(c,vP),1.);
+      o=vec4(klaar(c+a*kunstlicht(vP,N)*PI1,vP),1.);
     }
   `;
 // verre bomen: plaatje, naar de kijker gedraaid; van boven bekeken komt het uit een tweede vel met drie kijkhoogten
@@ -572,7 +575,14 @@ const grasVert =
         vU=vec2((cx+position.x*sx*.975+.5)*.25,(cy+.5*hf+.498-position.y*.462)/6.);
       }
       vRt=g>13.5?vec4((position.x+.5)*br,position.y*h,h,r+position.z*.31+.01):g>11.5?vec4(position.x+.5,position.y,h,-.01-r-position.z*.31):vec4(0.);
-      if(h<.012)p.y=-99.;
+      // wat je niet ziet hoeft ook geen schaduw en kleur: dat scheelt het meeste rekenwerk
+      if(h<.012){
+        vZ=vA_=vK=vec3(0.);
+        vB=vec4(0.);
+        vH=0.;
+        gl_Position=vec4(0.,0.,2.,1.);
+        return;
+      }
       vec3 o0=vec3(b.x,max(y0,0.)+.10,b.y);
       float zl=gebouwschaduw(o0,vec3(0.))*smoothstep(.02,.85,boomschaduw(o0));
       // rond het dorp weet een kaart waar de zon komt, in het noorden niet
@@ -594,7 +604,7 @@ const grasVert =
         vK*=zweem;
       }
       vZ=EZ*zl;
-      vA_=omgeving(vec3(0.,1.,0.))*ao;
+      vA_=omgeving(vec3(0.,1.,0.))*ao+kunstlicht(o0,vec3(0.,1.,0.));
       vB=vec4(0.);
       if(uBuiten>.5&&buiten(kuv(b))&&g>1.5&&g<5.5){
         // verderop zijn er geen sprieten meer: reken uit hoe omgeving.js de grond daar kleurt, dan zie je geen kring om je heen
@@ -673,6 +683,10 @@ const grasFrag =
         *smoothstep(.02,.20,u.x)*smoothstep(.78,.50,u.x)));
     }
     void main(){
+      bool rt=vRt.w>0.;
+      // het grootste deel van een kaartje is leeg: dat gaat eruit voor er iets anders wordt opgezocht
+      vec4 t=rt?vec4(0.):texture(tBlad,vU,LB);
+      if(vRt.w==0.&&t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
       // rand van het gras: per spriet net wat verder of minder ver, dat geeft een losse overgang naar de weg
       vec2 kv=kuv(vP.xz);
       float ra=textureLod(tRand,kv,0.).r;
@@ -681,11 +695,12 @@ const grasFrag =
         ra=clamp(.5+min(.75-v,v-.25)*6.,0.,1.);
       }
       float sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
-      bool rt=vRt.w>0.;
       if(!rt&&ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
       float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
-      vec4 t=rt?riet(vRt.xy,vRt.z,vRt.w):texture(tBlad,vU,LB);
-      if(rt?t.a<.06+.88*ign(gl_FragCoord.xy):vRt.w<0.?false:t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
+      if(rt){
+        t=riet(vRt.xy,vRt.z,vRt.w);
+        if(t.a<.06+.88*ign(gl_FragCoord.xy))discard;
+      }
       if(vRt.w<0.){
         // een pol in het bos: sprieten uit een punt, die uitwaaieren en opzij doorbuigen
         float x=vRt.x*2.-1.,y=vRt.y,dek=0.,n=vRt.w;
@@ -1051,7 +1066,17 @@ export class Groen {
     for (let j = 0; j < m; j++) {
       const a = j / m,
         b = (j + 1) / m,
-        s = [x0 + (x1 - x0) * a, -(y0 + (y1 - y0) * a), x0 + (x1 - x0) * b, -(y0 + (y1 - y0) * b), hoog, dik, ...tint],
+        s = [
+          x0 + (x1 - x0) * a,
+          -(y0 + (y1 - y0) * a),
+          x0 + (x1 - x0) * b,
+          -(y0 + (y1 - y0) * b),
+          hoog,
+          dik,
+          ...tint,
+          !j,
+          j === m - 1,
+        ],
         k = (Math.floor((s[0] + s[2]) / 40) + 500) * 1000 + Math.floor((s[1] + s[3]) / 40) + 500;
       let r = this.hg.get(k);
       r || this.hg.set(k, (r = []));
@@ -1246,9 +1271,12 @@ export class Groen {
     const k = this.kant,
       ver = this.U.uVer.value.y,
       stap = 8 + hh * 0.1,
-      duik = kegel ? kegel.y : 9;
+      duik = kegel ? kegel.y : 9,
+      // is het uit de lucht te druk, dan staan er voorbij een kilometer minder bomen, die iets breder zijn
+      deel = hh ? Math.min(1, Math.max(0.5, 2 * this.krap)) : 1;
     if (
       k &&
+      Math.abs(deel - k[8]) < 0.1 &&
       Math.hypot(cx - k[0], cz - k[1]) < stap &&
       kx * k[2] + kz * k[3] > 0.9988 && // 0,05 rad
       Math.abs(hoek - k[4]) < 0.01 &&
@@ -1257,7 +1285,7 @@ export class Groen {
       Math.abs(duik - k[7]) < 0.04
     )
       return;
-    this.kant = [cx, cz, kx, kz, hoek, ver, hh, duik];
+    this.kant = [cx, cz, kx, kz, hoek, ver, hh, duik, deel];
     const sh = Math.sqrt(1 - hoek * hoek),
       d2 = (ver * 1.01 + stap + 10) ** 2;
     for (const n of this.soorten) {
@@ -1270,6 +1298,8 @@ export class Groen {
           dz = a[i + 1] - cz;
         const q2 = dx * dx + dz * dz;
         if (q2 > d2) continue;
+        const dun = q2 > 1e6 && deel < 1;
+        if (dun && ((i >> 2) * 0.618034) % 1 > deel) continue;
         if (kegel) {
           const dy = H * a[i + 3] - hh - 9,
             langs = dx * kegel.x + dy * kegel.y + dz * kegel.z,
@@ -1280,7 +1310,16 @@ export class Groen {
           const m = R * a[i + 3] + stap + 2 + (hh && 0.7 * Math.max(0, hh + 9 - 0.36 * Math.sqrt(q2)));
           if (Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
         }
-        zicht.zet(a[i], a[i + 1], a[i + 2], a[i + 3], b[i], b[i + 1], b[i + 3], b[i + 2]);
+        zicht.zet(
+          a[i],
+          a[i + 1],
+          a[i + 2],
+          a[i + 3] * (dun ? 1.2 - 0.2 * deel : 1),
+          b[i],
+          b[i + 1],
+          b[i + 3],
+          b[i + 2],
+        );
       }
       zicht.eind();
     }
@@ -1539,6 +1578,7 @@ export class Groen {
         flat out vec3 vTx,vTy,vT;
         flat out float vBr;
         flat out vec4 vJ;
+        out vec3 vLa;
         out vec4 vL,vA,vB;
         // i_b.z: 0 = opstaand takje op de rand, .5 = huid op de zijkant, 1 = huid bovenop
         void main(){
@@ -1583,8 +1623,9 @@ export class Groen {
           float d=distance(b.xz,uOog.xz);
           vec3 bo=b+(boven>.5||huid<.5?vec3(0.,.10,0.):Nz*.12);
           float bs=nabijschaduw(bo,vec3(0.),gebouwschaduw(b,vec3(0.))*boomschaduw(b))*mix(1.,smoothstep(-.10,.25,dot(Nz,uZon)),huid*(1.-boven));
-          vL=vec4(bs,mix(1.,.27+.36*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
+          vL=vec4(bs,mix(1.,.40+.32*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
           plek(b+uit*.3,vA,vB);
+          vLa=kunstlicht(p,vN);
           gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
         }
       `;
@@ -1670,7 +1711,8 @@ export class Groen {
   }
   /** Alleen de pollen gras die in beeld kunnen komen; de shader zet ze zelf op hun plek rond de kijker. */
   kiesGras(cx, cz, kx, kz, hoek, alles, hh) {
-    const RUIM = 3, // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+    const RING = 24,
+      RUIM = 3, // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
       // uit de lucht wordt het gras dunner als de huizen al ver zijn ingeschikt
       dun = hh ? Math.min(1, Math.max(0, 4 * this.krap - 1)) : 1;
     for (const o of this.gr) {
@@ -1688,6 +1730,8 @@ export class Groen {
         const g = this.soortGrond ? this.soortGrond(x + cx, z + cz) : 2;
         return g > 1 && g !== 7 && g !== 9; // op straat, tegels en water groeit niets, zie grasVert
       };
+      const tel = new Uint32Array(RING + 1),
+        bij = (o.userData.bij ||= new Uint32Array(o.userData.n * 2));
       let n = 0;
       for (let i = 0; i < aan * 4; i += 4) {
         const x = alle[i] - cx - L * Math.floor((alle[i] - cx) / L + 0.5),
@@ -1696,8 +1740,17 @@ export class Groen {
           x2 = L - Math.abs(x) < half ? x - Math.sign(x) * L : x,
           z2 = L - Math.abs(z) < half ? z - Math.sign(z) * L : z;
         if (!(kan(x, z) || (x2 !== x && kan(x2, z)) || (z2 !== z && kan(x, z2)))) continue;
-        for (let k = 0; k < 4; k++) uit[n * 4 + k] = alle[i + k];
-        n++;
+        const ring = Math.min(RING - 1, (Math.sqrt(Math.min(x * x + z * z, x2 * x2 + z2 * z2)) / half) * RING) | 0;
+        tel[ring + 1]++;
+        bij[n * 2] = i;
+        bij[n++ * 2 + 1] = ring;
+      }
+      // van dichtbij naar veraf: wat achter een pol staat hoeft de videokaart dan niet te kleuren
+      for (let i = 1; i < RING; i++) tel[i] += tel[i - 1];
+      for (let j = 0; j < n; j++) {
+        const i = bij[j * 2],
+          q = tel[bij[j * 2 + 1]]++ * 4;
+        for (let k = 0; k < 4; k++) uit[q + k] = alle[i + k];
       }
       o.geometry.instanceCount = n;
       at.clearUpdateRanges();
@@ -1808,7 +1861,7 @@ export class Groen {
       for (let i = a0; i <= a1; i++)
         for (let j = b0; j <= b1; j++)
           for (const s of this.hg.get((i + 500) * 1000 + j + 500) || []) {
-            const [x0, z0, x1, z1, h, dk, r, g] = s,
+            const [x0, z0, x1, z1, h, dk, r, , , begin, eind] = s,
               L = Math.hypot(x1 - x0, z1 - z0);
             if (L < 0.05) continue;
             const ux = (x1 - x0) / L,
@@ -1818,6 +1871,26 @@ export class Groen {
               rij = Math.max(1, Math.round((h - 0.05) / 0.27)),
               top = Math.max(1, Math.round(dk / 0.36)),
               T_ = Math.min(255, r * 128);
+            // de twee korte uiteinden, als je die kant ziet
+            for (const [x, z, k, er] of [
+              [x0, z0, -1, begin],
+              [x1, z1, 1, eind],
+            ]) {
+              const d = Math.hypot(x - cx, z - cz);
+              if (!er || d > 25 || ((cx - x) * ux + (cz - z) * uz) * k < 0) continue;
+              if (!alles && d > 4 && (x - cx) * kx + (z - cz) * kz < d * hoek - 1.5) continue;
+              const br = Math.max(2, Math.round(dk / 0.2)),
+                tal = br * (rij + 1);
+              for (let q = 0; q < tal; q++) {
+                const v = Math.abs((Math.sin(x * 127.1 + z * 311.7 + q * 74.7 + k) * 43758.5453) % 1),
+                  v3 = (v * 41.7) % 1,
+                  v4 = (v * 713.1) % 1,
+                  o = (((q % br) + 0.5 + (v4 - 0.5) * 0.7) / br - 0.5) * Math.max(0.1, dk - 0.12),
+                  y = 0.2 + ((Math.floor(q / br) + v3 * 0.8) / (rij + 1)) * Math.max(0.05, h - 0.34),
+                  uit = k * 0.02 * v;
+                R.zet(x - uz * o + ux * uit, z + ux * o + uz * uit, an + Math.PI / 2, y, T_, v * 255, v3 * 255, 128);
+              }
+            }
             for (let q = 0; q < n; q++) {
               const e = ((q + 0.5) / n) * L,
                 x = x0 + ux * e,

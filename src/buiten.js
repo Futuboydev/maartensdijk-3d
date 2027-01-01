@@ -23,7 +23,13 @@ export const GRAS = 0,
   HUIS = 3;
 const DETAIL = 1000, // vakken vanaf dit nummer zijn goten en schoorstenen, zie bouw/buiten.py
   DETAILVAK = 256,
-  DETAILVER = 260;
+  DETAILVER = 260,
+  KLEIN = 2000, // en vanaf dit nummer schuurtjes en hoekjes, zie bouw/bilthuizen.py
+  KLEINVER = 420,
+  BLOK = 3000, // en vanaf hier een eenvoudig blok per rij huizen, voor van ver
+  BLOKVER = 480,
+  TUIN = 4000, // heggen en schuttingen, zie bouw/bilttuin.py
+  TUINVER = 380;
 const vert =
   KOP +
   `
@@ -33,8 +39,9 @@ const vert =
     out vec3 vP,vN,vK;
     out vec2 vU;
     flat out vec2 vM;
-    flat out float vS,vZ;
+    flat out float vS,vZ,vD;
     void main(){
+      vD=a_n.w;
       vP=vec3(a_p.x/15.9+uMidden.x,a_p.y*.01-.02,a_p.z/15.9-uMidden.y);
       vN=a_n.xyz;
       vK=a_k.rgb*a_k.rgb;
@@ -45,16 +52,17 @@ const vert =
       gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
     }
   `;
-const frag = (puien) =>
+const frag = (puien, woning) =>
   KOP +
   LICHT +
   JAAR +
   (puien ? '#define PUIEN\n' + WINKEL : '') +
+  (woning ? '#define WONING\n#define LAGEN 30.\n' : '#define LAGEN 4.\n') +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
     flat in vec2 vM; // lengte en hoogte van de muur
-    flat in float vS,vZ;
+    flat in float vS,vZ,vD; // vD: -1 altijd een deur, 1 nooit, 0 soms
     uniform sampler2DArray tLaag;
     out vec4 o;
     // tekening van een materiaal uit het dorp, zonder zijn kleur
@@ -133,7 +141,13 @@ const frag = (puien) =>
       else{
         ao=mix(.55,1.,smoothstep(-.2,2.6,vP.y))*mix(1.,.72,smoothstep(.5,.0,vM.y-vU.y));
         a*=.86+.28*vlek;
-        float n=floor((vM.x-.7)/2.7),x=vU.x-.5*vM.x+n*1.35,i=floor(x/2.7),e=floor(vU.y/2.75);
+        float n=floor((vM.x-.7)/2.7),br=2.7;
+        #ifdef WONING
+          // een rijtjeshuis is smal: een deur met een raam ernaast
+          n=floor((vM.x-.3)/2.35);
+          br=min((vM.x-.3)/max(n,1.),2.7);
+        #endif
+        float x=vU.x-.5*vM.x+n*br*.5,i=floor(x/br),e=floor(vU.y/2.75);
         if(vS<2.5||vS>3.5){
           // de tekening komt van rode steen: op een andere kleur telt alleen licht en donker, en verf vult de voegen bijna dicht
           vec3 st=stof(vU*.45,0.);
@@ -145,9 +159,9 @@ const frag = (puien) =>
           vec3 lk=fract(vZ*21.)<.6?vec3(.025,.075,.04):vec3(.05,.07,.13);
           // plint van donkere stenen
           a*=1.-.38*(1.-smoothstep(-w.y,w.y,vU.y-.32))*step(vU.y,1.);
-          if(n>.5&&i>=0.&&i<n&&(e+1.)*2.75<vM.y+.45&&e<4.){
-            vec2 q=vec2(x-(i+.5)*2.7,vU.y-e*2.75-1.50);
-            float h=fract(vZ*7.31+i*.37+e*.59+vM.x*.13),deur=step(e,.5)*step(abs(i-floor(vZ*n)),.1)*step(n<1.5?.6:.25,fract(vM.x*3.7+vZ*17.));
+          if(n>.5&&i>=0.&&i<n&&(e+1.)*2.75<vM.y+.45&&e<LAGEN){
+            vec2 q=vec2(x-(i+.5)*br,vU.y-e*2.75-1.50);
+            float h=fract(vZ*7.31+i*.37+e*.59+vM.x*.13),deur=step(e,.5)*step(abs(i-floor(vZ*n)),.1)*(vD>.5?0.:vD<-.5?1.:step(n<1.5?.6:.25,fract(vM.x*3.7+vZ*17.)));
             if(deur>.5){
               vec3 dk=fract(vZ*11.)>.66?vec3(.025,.06,.04):fract(vZ*11.)>.33?vec3(.10,.03,.022):vec3(.03,.045,.08);
               a=mix(a,vec3(.20,.19,.17),blok(q+vec2(0.,1.46),vec2(.72,.07),w)); // stoep
@@ -195,7 +209,7 @@ const frag = (puien) =>
       if(vS<5.5)a=mix(a,SNEEUW,sneeuwdek(vP,N,1.));
       // op de zijkant van een heg blijft wat sneeuw hangen, bovenin het meest
       if(vS>4.5&&vS<5.5)a=mix(a*mix(1.,.62,uJaar.z),SNEEUW,uJaar.z*smoothstep(.35,.62,vlek*.55+.45*texture(tRuis,vP.xz*.9+vP.y*.7).r+.10*(vU.y/max(vM.y,.3)-.5))*.62);
-      vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N)*ao)*PI1;
+      vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N)*ao+kunstlicht(vP,N))*PI1;
       if(glas>0.){
         vec3 R=reflect(-V,N);
         float f=.06+.94*pow(1.-max(dot(N,V),0.),5.);
@@ -217,27 +231,56 @@ const frag = (puien) =>
     }
   `;
 
+/** een bestand van schrijf(klein=True) in bouw/buiten.py weer in de gewone volgorde */
+export function pakUit(buf) {
+  const [n] = new Uint32Array(buf, 0, 1),
+    kop = new Uint32Array(buf, 4, n * 4),
+    alle = (i) => kop.reduce((s, v, j) => (j % 4 === i ? s + v : s), 0),
+    begin = 4 + n * 16,
+    bron = new Uint8Array(buf, begin),
+    nv = alle(2),
+    ni = alle(3),
+    K = PUNT / 2,
+    heel = new ArrayBuffer(begin + nv * PUNT + ni * 2),
+    uit = new Uint16Array(heel, begin);
+  new Uint8Array(heel).set(new Uint8Array(buf, 0, begin));
+  let p = 0;
+  const rij = (lang, van, stap) => {
+    for (let i = 0, v = 0; i < lang; i++)
+      uit[van + i * stap] = v = (v + bron[p + i] + (bron[p + lang + i] << 8)) & 65535;
+    p += 2 * lang;
+  };
+  for (let k = 0; k < K; k++) rij(nv, k, K);
+  rij(ni, nv * K, 1);
+  return heel;
+}
+
 /**
  * Zet alle huizen uit een bestand van bouw/buiten.py in groep g, per vak een ding. west en noord zijn de hoek van het land,
  * hoog = zoveel bytes zitten er tussen de hoekpunten en de hoeken. Geeft de plek van die bytes.
+ * puien = winkelruiten, woning = panden uit bouw/bilthuizen.py: smalle gevels en flats.
  */
-export function panden(buf, U, g0, west, noord, hoog = 0, puien = false) {
+export function panden(buf, U, g0, west, noord, hoog = 0, puien = false, woning = false) {
   const [n] = new Uint32Array(buf, 0, 1),
     kop = new Uint32Array(buf, 4, n * 4),
     mat = new T.RawShaderMaterial({
       glslVersion: T.GLSL3,
       vertexShader: vert,
-      fragmentShader: frag(puien),
+      fragmentShader: frag(puien, woning),
       uniforms: { ...U, uMidden: { value: new T.Vector2(west + MAAT / 2, noord - MAAT / 2) } },
     }),
-    alle = (i) => Array.from({ length: n }, (_, j) => kop[j * 4 + i]).reduce((a, b) => a + b, 0);
+    alle = (i) => Array.from({ length: n }, (_, j) => kop[j * 4 + i]).reduce((a, b) => a + b, 0),
+    blokken = kop.some((nr, j) => j % 4 === 0 && nr >= BLOK);
   let v = 4 + n * 16,
     i = v + alle(2) * PUNT + hoog;
   const los = i - hoog;
   for (let j = 0; j < n; j++) {
     const [nr, b, nv, ni] = kop.subarray(j * 4, j * 4 + 4),
-      detail = nr >= DETAIL,
-      a = detail ? nr - DETAIL : nr,
+      tuin = nr >= TUIN,
+      blok = nr >= BLOK && !tuin,
+      klein = nr >= KLEIN && nr < BLOK,
+      detail = nr >= DETAIL && nr < KLEIN,
+      a = nr % DETAIL,
       vak = detail ? DETAILVAK : VAK,
       g = new T.BufferGeometry(),
       zet = (naam, A, bytes, van, norm) =>
@@ -261,7 +304,12 @@ export function panden(buf, U, g0, west, noord, hoog = 0, puien = false) {
     );
     const m = new T.Mesh(g, mat);
     m.matrixAutoUpdate = false;
-    m.userData.detail = detail;
+    Object.assign(m.userData, {
+      detail,
+      ver: tuin ? TUINVER : klein ? KLEINVER : detail ? DETAILVER : blokken ? BLOKVER : 0,
+      blok,
+      wissel: blokken && !klein && !detail,
+    });
     g0.add(m);
     v += nv * PUNT;
     i += ni * 2;
@@ -269,13 +317,21 @@ export function panden(buf, U, g0, west, noord, hoog = 0, puien = false) {
   return los;
 }
 
-/** wat verder weg is dan je kunt zien, hoeft niet getekend te worden */
-export function dichtbij(g, oog, ver) {
+/** wat verder weg is dan je kunt zien, hoeft niet getekend te worden; krap = hoe ver het inschikt bij drukte, zie telling() in groen.js */
+export function dichtbij(g, oog, ver, krap = 1) {
   for (const m of g.children) {
     const { center: c, radius: r } = m.geometry.boundingSphere,
-      d = Math.hypot(c.x - oog.x, c.z - oog.z);
+      { ver: bij, blok, wissel } = m.userData,
+      dx = Math.abs(c.x - oog.x),
+      dz = Math.abs(c.z - oog.z),
+      d = Math.hypot(dx, dz);
+    m.visible = d < ver + r;
+    if (!m.visible || !bij) continue;
+    // een blok en de huizen in zijn vak ruilen precies om, dus daar telt de afstand tot het vak zelf; bij een tuin ook
+    if (wissel)
+      m.visible = Math.hypot(Math.max(0, dx - VAK / 2), Math.max(0, dz - VAK / 2), oog.y) < bij * krap !== blok;
     // een goot of schoorsteen is van ver kleiner dan een beeldpunt
-    m.visible = d < ver + r && (!m.userData.detail || Math.hypot(d, oog.y) < DETAILVER + r);
+    else m.visible = Math.hypot(d, oog.y) < bij * krap + r;
   }
 }
 

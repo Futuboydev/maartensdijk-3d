@@ -5,10 +5,15 @@ export const WATER = 16,
   BOS = 50,
   STAM = 52,
   HUIS = 64,
+  // een oneven getal vanaf hier: daar staat iets waar je tegenaan loopt, zoals een lantaarn of een auto
   ASFALT = 160,
+  GRIJS = 180, // grijze klinkers
   KLINKER = 200,
+  PAD = 220, // zand of grind
   STOEP = 240;
 export const MAAT = 2048;
+// de nummers van WEG in bouw/wegsoort.py
+const STOF = { [KLINKER]: 2, [GRIJS]: 3, [STOEP]: 4, [PAD]: 6 };
 export const PLAATSEN = [
   { naam: 'De Bilt · Hessenweg', x: -267, y: -5400, k: 23 },
   { naam: 'Bilthoven · Julianalaan', x: 1526, y: -3216, k: 112 },
@@ -40,7 +45,7 @@ export class BiltGrond {
   }
   vast(x, z) {
     const n = this.cel(x, z);
-    return !n || n === WATER || n === STAM || (n >= HUIS && n < ASFALT);
+    return !n || n === WATER || n === STAM || (n >= HUIS && (n < ASFALT || (n & 1) === 1));
   }
   soort(x, z) {
     const n = this.cel(x, z);
@@ -52,8 +57,8 @@ export class BiltGrond {
     return n >= HUIS && n < ASFALT ? n - HUIS : 0;
   }
   stof(x, z) {
-    const n = this.cel(x, z);
-    return n === BOS ? 11 << 4 : n === KLINKER ? 2 : n === STOEP ? 4 : 0;
+    const n = this.cel(x, z) & ~1;
+    return n === BOS ? 11 << 4 : STOF[n] || 0;
   }
   // Alleen bij landen buiten de wereld. Zoek binnen de gebogen grens,
   // eerst grof, dan op de meter. De aanroeper vergelijkt ook de andere dorpen.

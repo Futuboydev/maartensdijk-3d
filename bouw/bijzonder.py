@@ -247,9 +247,12 @@ def gevelvul(p):
     elif getattr(p, "rc", None):
         recvul(p)
         aanvullen(p)
+        zijdeur(p)
     elif groot.kan(p):
         groot.maak(p)
+        zijdeur(p)
     else:
         _gv(p)
         if p.s == "huis":
             aanvullen(p)
+            zijdeur(p)

@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import { dorp } from './dorp.mjs';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 import { Balen } from '../src/balen.js';
+import { Balenwagen } from '../src/balenwagen.js';
 import { Land } from '../src/land.js';
 import { Rit } from '../src/rit.js';
-import { maakBaal } from '../src/samenbalen.js';
+import { keurBalen, maakBaal, Samenbalen } from '../src/samenbalen.js';
 import { laadModel } from '../src/voertuig.js';
 import { laaghoogte, Voorlader } from '../src/voorlader.js';
 
@@ -180,6 +181,206 @@ for (const vorm of ['klein', 'groot'])
     assert.ok(M.hinder(...W.uit(2, 0), t), 'je rijdt dwars door de losse voorlader');
     console.log(vorm, `stappen van ${dt.toFixed(2)} s:`, gezegd.join(' '));
   }
+
+// ---- op de balenwagen: eerst je eigen, dan die van een ander ----
+for (const vorm of ['klein', 'groot'])
+  for (const gast of [false, true])
+    for (const dt of [1 / 60, 0.2]) {
+      const { M, t, B, W, gezegd } = await klaarzetten(vorm),
+        wat = `${vorm}${gast ? ' bij een ander' : ''} ${dt.toFixed(2)}`,
+        H = gast ? (await klaarzetten('klein')).B : B, // van wie de wagen is
+        gepakt = [],
+        afgepakt = [];
+      let K = [],
+        nu = 0;
+      if (gast) {
+        // hun wagen, zoals wij hem zien
+        const w = new Balenwagen(M, B.m, B.trekkermodel);
+        B.wagen.toon(false);
+        B.gasten = { G: new Map([[0, w]]) };
+        w.verzet({ x: 0, z: 0, kijk: 0 });
+        w.toon(true);
+        K = [
+          new Samenbalen(H, () => null, { gepakt: (b) => afgepakt.push(b.waar) }),
+          new Samenbalen(B, () => w, { gepakt: (b) => gepakt.push(b.i) }),
+        ];
+        K.forEach((k, i) => k.begin(i, 0));
+        B.L = [];
+      }
+      const ziet = gast ? B.gasten.G.get(0) : B.wagen,
+        stap = () => {
+          nu += dt * 1000;
+          t.tik(dt);
+          B.tik(dt);
+          W.tik(dt);
+          if (!gast) return;
+          H.tik(dt);
+          ziet.plaats();
+          K.forEach((k, i) => {
+            k.tik(dt, nu);
+            const d = k.bericht(nu, 0);
+            if (d) K[1 - i].hoor(i, keurBalen(JSON.parse(JSON.stringify(d))));
+          });
+        },
+        wacht = (tellen, klaar = () => false) => {
+          for (let n = 0; n < tellen; n += dt) {
+            if (klaar()) return true;
+            stap();
+          }
+          return klaar();
+        },
+        stil = () => {
+          Object.assign(t.in, { gas: 0, rem: 0 });
+          t.v = 0;
+        },
+        rijd = (tellen, klaar) =>
+          wacht(tellen, () => {
+            t.in.gas = t.v > 1 ? 0 : 0.4;
+            return klaar();
+          }),
+        dwars = langs + Math.PI / 2, // de wagen staat met zijn zijkant naar je toe
+        begin = land.uit(27.5, 20),
+        ver = (v, l = 0) => [
+          begin[0] - Math.sin(langs) * v - Math.cos(langs) * l,
+          begin[1] - Math.cos(langs) * v + Math.sin(langs) * l,
+        ];
+      W.koppel(t);
+      for (const w of new Set([ziet, H.wagen])) {
+        const [x, z] = ver(14);
+        w.verzet({ x, z, kijk: dwars });
+        w.toon(true);
+        w.plaats();
+      }
+      let n = 0;
+      // vier vakken aan deze kant, daarna is die vol
+      for (const [k, [vx, vy]] of B.m.vakken.entries()) {
+        // welk vak ligt er aan jouw kant? zet de trekker daar recht voor
+        const [x, z] = ziet.uit(vx, vy);
+        if (Math.hypot(x - begin[0], z - begin[1]) > Math.hypot(ziet.x - begin[0], ziet.z - begin[1]) + 0.3) continue;
+        const opzij = -((x - begin[0]) * Math.cos(langs) - (z - begin[1]) * Math.sin(langs));
+        t.neerzetten(...ver(0, opzij + 0.1), langs);
+        stil();
+        W.hoog = W.model.laag;
+        W.wil = false;
+        W.net = null;
+        const b = B.erbij(k, ...W.uit(W.bord + 0.7, 0));
+        b.kijk = langs;
+        B.neer(b);
+        assert.ok(
+          wacht(1, () => W.baal === b),
+          `${wat}: de baal komt niet aan de tanden`,
+        );
+        W.wil = true;
+        wacht(6, () => W.hoog === W.doel);
+        assert.ok(
+          rijd(50, () => W.in(x, z)[0] < W.bord + 0.75),
+          `${wat}: hij komt niet bij de wagen`,
+        );
+        stil();
+        wacht(0.3);
+        const p = W.plek();
+        assert.equal(p.vak, k, `${wat}: verkeerd vak: ` + JSON.stringify(typeof p === 'string' ? p : p.vak));
+        assert.equal(W.leg(), null);
+        assert.ok(
+          wacht(8, () => !W.baal),
+          `${wat}: hij legt hem niet op de wagen`,
+        );
+        wacht(1);
+        n++;
+        assert.equal(W.gestapeld, n);
+        assert.equal(gezegd.at(-1), 'opwagen');
+        assert.equal(H.aantal, n, `${wat}: de wagen telt hem niet`);
+        const daar = H.vakken[k];
+        assert.deepEqual([daar.i, daar.waar, b.waar], [b.i, 'kar', gast ? 'ver' : 'kar']);
+        assert.ok(Math.hypot(b.p.x - x, b.p.z - z) < 0.03 && Math.abs(b.p.y - ziet.h - 1.765) < 0.03, `${wat}: scheef`);
+        assert.equal(W.baal, null, 'hij pakt hem meteen terug');
+        // achteruit, met de armen nog hoog
+        t.in.rem = 1;
+        assert.ok(
+          wacht(8, () => W.in(x, z)[0] > W.bord + 2.5),
+          `${wat}: hij komt niet bij de wagen weg`,
+        );
+        stil();
+        assert.equal(H.aantal, n);
+        if (k % 2) continue;
+        // en weer van de wagen af, zo van dezelfde kant: de armen zijn nog omhoog en zoeken zelf de hoogte
+        wacht(3);
+        assert.ok(Math.abs(W.hoog + W.h - b.p.y) < 0.05, `${wat}: de tanden mikken niet op de baal: ` + W.hoog);
+        const wagen = gast ? ziet : B.wagen;
+        // rijdt of kiept die wagen, dan blijf je er af
+        Object.assign(wagen, { kiep: 0.1 });
+        assert.equal(W.vanWagen(b), null);
+        wagen.kiep = 0;
+        assert.ok(
+          rijd(40, () => W.baal === b),
+          `${wat}: hij pakt de baal niet van de wagen`,
+        );
+        stil();
+        wacht(0.5);
+        assert.equal(gezegd.at(-1), 'vanwagen');
+        assert.deepEqual([H.aantal, !!H.vakken[k], b.waar], [n - 1, false, 'lader'], wat);
+        if (gast) assert.deepEqual([afgepakt.at(-1), H.L.find((q) => q.i === b.i).waar], ['kar', 'ver']);
+        // achteruit en ernaast op de grond
+        t.in.rem = 1;
+        wacht(8, () => W.in(x, z)[0] > W.bord + 3.2);
+        stil();
+        wacht(0.3);
+        assert.equal(W.leg(), null, wat);
+        assert.ok(
+          wacht(8, () => !W.baal),
+          `${wat}: hij legt hem niet op de grond`,
+        );
+        assert.equal(b.waar, 'ligt');
+        // en voor de rest van de proef er weer op
+        W.net = null;
+        B.verlies(b);
+        b.zet('lader');
+        H.L.find((q) => q.i === b.i).p.copy(b.p);
+        W.baal = b;
+        W.van = [b.p.x, b.p.z];
+        W.scheef = { l: 0, kijk: 0, d: 0 };
+        wacht(6, () => W.hoog === W.doel);
+        assert.ok(rijd(50, () => W.in(x, z)[0] < W.bord + 0.75));
+        stil();
+        wacht(0.3);
+        assert.equal(W.leg(), null);
+        assert.ok(wacht(8, () => !W.baal));
+        wacht(1);
+        assert.equal(H.aantal, n, `${wat}: hij ligt er niet opnieuw op`);
+        t.in.rem = 1;
+        wacht(8, () => W.in(x, z)[0] > W.bord + 2.5);
+        stil();
+        W.gestapeld = n;
+      }
+      assert.equal(n, 4);
+      // dezelfde kant nog een keer, en van achteren: dat kan niet
+      const b = B.erbij(20, ...W.uit(W.bord + 0.7, 0));
+      B.neer(b);
+      W.prik(b);
+      const bij = (v, l, draai) => {
+        const [x, z] = ziet.uit(v, l),
+          kijk = ziet.kijk + draai,
+          d = W.bord + W.diep(kijk);
+        t.neerzetten(x + Math.sin(kijk) * d, z + Math.cos(kijk) * d, kijk);
+        W.hoog = 3;
+        W.scheef.kijk = 0;
+        W.scheef.l = W.scheef.d = 0;
+        W.neem(0);
+        // niet de plek zelf: daar hangt het hele dorp aan, en dat past niet in een foutmelding
+        const p = W.plek();
+        return p.vak ?? (typeof p === 'string' ? p : 'grond');
+      };
+      const kant = Math.sign(ziet.in(...begin)[1]);
+      assert.equal(bij(0.92, 0.6 * kant, (-kant * Math.PI) / 2), 'anderekant');
+      assert.equal(bij(-1.6, 0.6, 0), 'vanopzij');
+      if (!gast) {
+        // en dan gewoon weg ermee, en kiepen
+        H.wagen.wilKiep = true;
+        assert.equal(bij(0.92, 0.6 * kant, (-kant * Math.PI) / 2), 'wagenbezig');
+      }
+      assert.deepEqual([...new Set(gepakt)], gast ? [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => H.vakken[i]) : []);
+      console.log(wat, 'vier balen op de wagen');
+    }
 console.log('rekenen goed');
 if (process.env.REKEN) process.exit(0);
 
@@ -372,6 +573,68 @@ async function proef(vorm) {
   await foto('stapel');
   await kijk('naast', 6, 7, 2, -1.2, -0.08);
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_erf')).voorlader), 1);
+  // en een baal op de losse balenwagen, in het vak dat recht voor je ligt
+  await p.evaluate(() => {
+    const { BK, R } = __md,
+      { B } = BK,
+      W = BK.VK.W,
+      w = B.wagen,
+      b = B.L[3];
+    R.v.v = 0;
+    W.net = null;
+    W.wil = false;
+    W.hoog = W.model.laag;
+    const [x, z] = W.uit(13, 0),
+      kijk = R.v.kijk + Math.PI / 2,
+      [vx, vy] = B.m.vakken[5];
+    // de wagen dwars voor je, met vak 5 recht vooruit
+    w.verzet({ x, z, kijk });
+    const [mx, mz] = w.uit(vx, vy);
+    w.verzet({ x: x + x - mx, z: z + z - mz, kijk });
+    w.toon(true);
+    for (const o of B.L.slice(0, 3)) o.p.x += 400;
+    B.los(b);
+    [b.p.x, b.p.z] = W.uit(W.bord + 0.7, 0);
+    b.kijk = R.v.kijk;
+    B.neer(b);
+  });
+  assert.ok(await door(3, {}, 'W.baal'), 'hij pakt de baal voor de wagen niet');
+  await druk('#d_laad', 'e');
+  await door(6, {}, 'W.hoog === W.doel');
+  assert.ok(await door(50, { gas: 0.4 }, 'W.plek().w'), 'hij komt niet boven de wagen');
+  await door(0.2);
+  await foto('wagenboven');
+  await druk('#d_los', 'q');
+  assert.ok(await door(8, {}, '!W.baal'), 'hij legt hem niet op de wagen');
+  await door(0.6);
+  await beeld(2);
+  assert.match(await tekst('#melding'), telefoon ? /The bale is on the wagon/ : /De baal ligt op de wagen/);
+  assert.deepEqual(await p.evaluate(() => [__md.BK.B.aantal, __md.BK.B.L[3].waar]), [1, 'kar']);
+  await kijk('wagen', 4, 7, 2.6, -1.2, -0.12);
+  await door(5, { rem: 1 });
+  await foto('wagen');
+  // en er weer af: armen staan nog hoog, dus gewoon weer naar voren
+  await p.evaluate(() => {
+    const { R, BK } = __md;
+    R.v.v = 0;
+    R.v.neerzetten(...BK.VK.W.uit(10, 0), R.v.kijk);
+  });
+  await door(1);
+  assert.ok(await door(60, { gas: 0.5 }, 'W.baal'), 'hij pakt de baal niet van de wagen');
+  await door(1);
+  await beeld(2);
+  assert.match(await tekst('#melding'), telefoon ? /off the wagon/ : /Je hebt hem van de wagen/);
+  await door(4, { rem: 1 });
+  await foto('vanwagen');
+  assert.deepEqual(await p.evaluate(() => [__md.BK.B.aantal, __md.BK.B.L[3].waar]), [0, 'lader']);
+  // de knop kijkt naar de snelheid van het vorige beeld: eerst een tel stilstaan
+  await door(0.2);
+  // eerst stilstaan, anders legt hij niets neer
+  assert.ok(await door(6, {}, 'Math.abs(W.v) < 0.1'), 'de trekker rolt door');
+  await druk('#d_los', 'q');
+  assert.ok(await door(8, {}, '!W.baal'), 'hij legt de baal van de wagen niet neer');
+  await door(5, { rem: 1 });
+  await druk('#d_laad', 'e');
   // afkoppelen: eerst zakken, dan los, en de andere knoppen komen terug
   await druk('#d_kar', 'b');
   assert.match(await tekst('#melding'), telefoon ? /still coming down/ : /zakken nog/);

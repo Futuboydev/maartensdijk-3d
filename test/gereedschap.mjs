@@ -48,6 +48,8 @@ export async function server(map = path.join(WORTEL, 'public')) {
     if (vast[pad]) return stuur(vast[pad]);
     fs.readFile(path.join(map, pad), (e, d) => {
       if (!e) return stuur(d);
+      // de ranglijst van bouwers ontstaat pas bij het publiceren, zie dev/makers.mjs
+      if (pad === '/data/makers.json') return stuur('{"makers":[]}');
       console.log('404', pad);
       antwoord.writeHead(404);
       antwoord.end();

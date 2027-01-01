@@ -3,7 +3,7 @@ import { KOP, LICHT, VLAKTE, BETON } from './glsl.js';
 import { FOTO } from './omgeving.js';
 import { JAAR } from './seizoen.js';
 import { NAT } from './regen.js';
-import { WINKEL } from './winkelruit.js';
+import { DIERENARTS, WINKEL } from './winkelruit.js';
 export const wereldVert =
   KOP +
   `
@@ -65,6 +65,7 @@ export const wereldFrag =
     }
     ` +
   WINKEL +
+  DIERENARTS +
   `
     uniform vec4 uGat[6];
     uniform int uGaten;
@@ -157,6 +158,11 @@ export const wereldFrag =
           alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
         } else{
           vec3 kl=vK;
+          // het blok onder de losse blaadjes van een heg krijgt hun kleur, anders schijnt het er geel doorheen
+          if(li==23){
+            alb=dot(alb,vec3(.3,.6,.1))*vec3(.62,1.16,.30);
+            kl=vec3(dot(vK,vec3(.3333)));
+          }
           if((li==10||li==25)&&!ijzer&&!(li==10&&abs(vP.y-.01)<.004&&abs(vK.r-.72)<.02)&&uFoto>.5&&N.y>.9&&vP.y<.1&&!droog){
             // een breed erf is nooit egaal: lichte en donkere plekken, zand en sporen komen van de luchtfoto
             vec3 gem=li==10?vec3(.229,.223,.187):vec3(.300,.271,.223),f=textureLod(tFotoB,fotob(vP.xz),1.).rgb;
@@ -304,13 +310,16 @@ export const wereldFrag =
         float z=li_*smoothstep(.12,.75,hol);
         E=EZ*z*(mix(1.,.36,door)*max(nl,0.)+door*.66*max(-nl,0.)*vec3(.98,1.05,.92)+door*.18)+om*ao*(vL>22.5&&vL<23.5?.05+.55*hol*hol:(.10+.55*hol)*(abs(N.y)<.5?1.55:1.));
       } else E=EZ*max(nl,0.)*li_*mix(1.,smoothstep(.0,.6,hol),.8)*(1.-.62*glas)+om*ao*hol;
-      vec3 c=alb*(E+kunstlicht(vP,N))*PI1;
+      // onder een lantaarn is gras fletser groen dan overdag, niet geel
+      vec3 lamp=alb;
+      if(vL>20.5&&vL<22.5||vL>25.5&&vL<26.5)lamp=mix(alb,vec3(dot(alb,vec3(.3,.6,.1))),.30)*vec3(.74,1.,1.15);
+      vec3 c=(alb*E+lamp*kunstlicht(vP,N))*PI1;
       if(vL>189.5){
         // in de tientallen van vU staat waar de linkermuur van de winkel is en hoe breed hij is, zie bouw/winkel.py
         vec2 cijfers=floor(vU*.1),q=vU-cijfers*10.-1.;
         vec3 Tn=normalize(cross(vec3(0.,1.,0.),N)+vec3(1e-5));
         float s=dot(vP.xz,Tn.xz),links=cijfers.y>30.5?0.:floor(s-q.x-cijfers.x*.5),zaad=mod(links*7.31+floor(N.x*9.+N.z*23.),97.);
-        c=winkel(int(vL-189.5),vec2(s-links,vP.y),vec3(-dot(V,Tn),-V.y,max(dot(V,N),.03)),cijfers.y*.5,zaad,min(length(px),length(py))/ds,ds,om*ao*PI1,vM.x<.1);
+        c=winkel(winkelsoort(vL,vP),vec2(s-links,vP.y),vec3(-dot(V,Tn),-V.y,max(dot(V,N),.03)),cijfers.y*.5,zaad,min(length(px),length(py))/ds,ds,om*ao*PI1,vM.x<.1);
       }
       if(schijn>0.){
         vec3 H=normalize(V+uZon);
@@ -341,7 +350,8 @@ export const wereldFrag =
         h=mix(h,vec3(.075,.075,.065),smoothstep(.75,.25,vis+max(R.y,0.)*.9)*.85)*min(l2.x*1.2,1.);
         c=mix(c,h,fr);
       }
-      if(binnen>0.)c+=vec3(1.15,.62,.24)*glas*(.05+alb*1.9)*.55;
+      // een lamp binnen valt pas op als het buiten donker wordt
+      if(binnen>0.)c+=vec3(1.15,.62,.24)*glas*(.05+alb*1.9)*mix(.06,.66,max(uDaglicht.z,1.-uDaglicht.x));
       if(glas>0.02){
         vec3 Nr=normalize(N+(vec3(rand(floor(vP.xz*.5+vP.y)),rand(floor(vP.zx*.5+3.)),.5)-.5)*.035);
         vec3 R=reflect(-V,Nr);

@@ -1,5 +1,6 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
-import { beurswaarde, handel, leesBeurs, tikNu, verreken } from './beurs.js';
+import { Bank, leesBank, LOOPTIJD } from './bank.js';
+import { beurswaarde, handel, leesBeurs, opbrengst, tikNu, verreken } from './beurs.js';
 import { lees as leesBezorger, perPakje } from './bezorger.js';
 import { geldig, keuzes, VERBOUW } from './pand.js';
 
@@ -35,6 +36,17 @@ export const MISSIE = { balen: 8, geld: 250 },
   DRONES = 200, // en voor drones neerhalen met de F-35
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
+  BOEKET = { stuk: 5, vlug: 15 }, // per bloem in het boeket, en extra als je vlug bent
+  DIERENARTS = { dier: 42, vlug: 10, goed: 14 }, // per dier bij de dierenarts, en wat er extra bij kan
+  IJSSALON = { klant: 38, vlug: 12, lekker: 12, koud: 6 }, // per klant in de ijssalon, en wat er extra bij kan
+  PANNENKOEK = { gast: 44, vlug: 12, lekker: 14, schoon: 6 }, // per gast in het pannenkoekenhuis, en wat er extra bij kan
+  DROGIST = { klant: 40, vlug: 12, lekker: 12, cadeau: 10 }, // per klant bij de drogist, en wat er extra bij kan
+  KLEREN = { klant: 42, vlug: 12, tevreden: 10, naad: 16 }, // per klant in de kledingwinkel, en wat er extra bij kan
+  EET = { gast: 48, vlug: 15, lekker: 14, schoon: 6 }, // per gast in het eethuis, en wat er extra bij kan
+  SLAGER = { klant: 22, stuk: 10, vlug: 12, precies: 12, schoon: 5 }, // per klant bij de slager en per soort vlees, en wat er extra bij kan
+  BOEK = { klant: 25, cadeau: 15, vlug: 12, raak: 8 }, // per klant in de boekwinkel, en wat er extra bij kan
+  KNIP = { klant: 35, verf: 15, vlug: 12, mooi: 10, schoon: 5 }, // per klant bij de kapper, en wat er extra bij kan
+  SNACK = { stuk: 9, vlug: 12, goud: 6 }, // per friet of snack, en extra voor vlug en voor goudbruin
   BOODSCHAP = { stuk: 7, vlug: 18 }, // per ding van je lijstje, en extra als je vlug bent
   STER = 30, // per ster in het ringenspel, in de trein en bij het voeren
   SAMEN = 50, // race of ringen via internet
@@ -54,6 +66,13 @@ export const MISSIES = {
   opraapwagen: { doel: 1, loon: 200 },
 };
 const WAARDE = 0.8; // deel van de prijs dat je bezit nog waard is
+/** de wagens die je zelf bouwde: per opbouw de kleur, de laatste achteraan. Welke er zijn weet bakwagen.js */
+const leesWagens = (oud) =>
+  Object.fromEntries(
+    Object.entries(oud && typeof oud === 'object' ? oud : {}).filter(
+      ([k, kleur]) => ['kast', 'kipper', 'laadbak'].includes(k) && /^(wit|rood|blauw|groen|geel|oranje)$/.test(kleur),
+    ),
+  );
 const aantal = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
 
 // Een kalenderdag in UTC. Een teruggezette klok mag geen extra huur opleveren.
@@ -93,6 +112,9 @@ export class Progressie {
         : null,
       beurs: leesBeurs(oud?.beurs),
     };
+    this.staat.wagens = leesWagens(oud?.wagens);
+    this.staat.bank = leesBank(oud?.bank, (id) => this.bezitVastgoed(id));
+    this.bank = new Bank(this);
     for (const id of this.staat.vastgoed) {
       const wat = geldig(id, oud?.verbouwd?.[id]);
       if (Object.keys(wat).length) this.staat.verbouwd[id] = wat;
@@ -120,7 +142,26 @@ export class Progressie {
     if (soort === 'brandwagen' || soort === 'bakwagen') return true;
     // de hakselaar staat klaar op de akker voor wie een trekker heeft
     // en de taxi is een uitvoering van je eigen auto
+    if (soort === 'vrachtwagen' && this.eigenWagen()) return true;
     return this.eigen({ hakselaar: 'trekker', taxi: 'auto' }[soort] || soort);
+  }
+  /** de wagen die je zelf bouwde: die met deze opbouw, of de laatste; { opbouw, kleur } of niets */
+  eigenWagen(opbouw = Object.keys(this.staat.wagens).at(-1)) {
+    const kleur = this.staat.wagens[opbouw];
+    return kleur ? { opbouw, kleur } : null;
+  }
+  /** vrachten van 1906 rijd je met een dichte bak die je er zelf op zette */
+  get vracht() {
+    return this.sandbox || !!this.staat.wagens.kast;
+  }
+  /** hij is af en blijft van jou; geeft of je deze opbouw nog niet had */
+  kreegWagen(opbouw, kleur) {
+    const { wagens } = this.staat,
+      nieuw = !wagens[opbouw];
+    delete wagens[opbouw];
+    wagens[opbouw] = kleur;
+    this.bewaarNu();
+    return nieuw;
   }
   voltooid(id) {
     return !!this.staat.missies[id];
@@ -150,16 +191,30 @@ export class Progressie {
   }
   /** total loss: weg, en opnieuw te koop; beloningstrekkers doen het weer zodra je een nieuwe trekker hebt */
   verlies(soort) {
+    if (soort.startsWith('bak_')) {
+      const { wagens } = this.staat,
+        opbouw = soort.slice(4);
+      if (this.sandbox || !wagens[opbouw]) return false;
+      delete wagens[opbouw];
+      this.bewaarNu();
+      return true;
+    }
     const n = this.staat.voertuigen.indexOf(soort);
     if (this.sandbox || n < 0) return false;
     this.staat.voertuigen.splice(n, 1);
     this.bewaarNu();
     return true;
   }
-  verkoopVastgoed(id) {
+  /** Een hypotheek gaat er meteen af. Met dwang verkoopt de bank, ook als er dan nog schuld overblijft. */
+  verkoopVastgoed(id, dwang = false) {
     if (!this.bezitVastgoed(id)) return false;
-    const na = this.geld + this.verkoopprijs(id);
-    if (!Number.isSafeInteger(na)) return false;
+    const q = this.sandbox ? null : this.bank.hypotheek(id);
+    let na = this.geld + this.verkoopprijs(id) - (q?.rest || 0);
+    if (!Number.isSafeInteger(na) || (na < 0 && !dwang)) return false;
+    if (na < 0) {
+      q.rest = -na;
+      na = 0;
+    } else if (q) this.bank.klaar(q);
     this.staat.vastgoed.splice(this.staat.vastgoed.indexOf(id), 1);
     delete this.staat.verbouwd[id];
     this.staat.geld = na;
@@ -182,25 +237,50 @@ export class Progressie {
   /** 80% van wat je erin stak */
   verkoopprijs(id) {
     if (this.sandbox) return 0;
-    const { prijs } = VASTGOED[id],
-      werk = Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), 0);
-    return Math.floor((prijs + werk) * WAARDE);
+    return Math.floor(this.kostte(id) * WAARDE);
+  }
+  /** de prijs van een pand met alles wat je eraan verbouwde */
+  kostte(id) {
+    const { prijs } = VASTGOED[id];
+    return Object.keys(this.staat.verbouwd[id] || {}).reduce((s, w) => s + Math.ceil(prijs * VERBOUW[w].prijs), prijs);
   }
   /**
    * Alles bij elkaar: je geld, en wat je panden, aandelen en voertuigen nu waard zijn. Een pand telt voor wat verkopen oplevert, een
-   * voertuig voor hetzelfde deel van de prijs. Schulden bestaan in het spel niet.
+   * voertuig voor hetzelfde deel van de prijs. Wat je de bank schuldig bent gaat eraf, dus het kan onder nul komen.
    */
   get vermogen() {
     return (
       this.geld +
-      this.staat.voertuigen.reduce((s, k) => s + Math.floor(VOERTUIGEN[k].prijs * WAARDE), 0) +
+      this.staat.voertuigen.reduce((s, k) => s + this.voertuigwaarde(k), 0) +
       this.staat.vastgoed.reduce((s, id) => s + this.verkoopprijs(id), 0) +
-      (this.sandbox ? 0 : beurswaarde(this.staat.beurs))
+      (this.sandbox ? 0 : beurswaarde(this.staat.beurs)) -
+      this.bank.schuld
     );
   }
-  /** Wat er in de collectezak zou gaan. Bezit wordt nooit verkocht: is er te weinig geld, dan is het wat je hebt, zonder schuld. */
+  voertuigwaarde(soort) {
+    return Math.floor(VOERTUIGEN[soort].prijs * WAARDE);
+  }
+  /** je aandelen per bedrijf, met wat ze nu opbrengen */
+  aandelen(tik = Math.max(tikNu(), this.staat.beurs.tot)) {
+    return Object.entries(this.staat.beurs.bezit).map(([id, { n }]) => ({
+      ...{ id, waarde: opbrengst(id, n, tik) },
+      doe: () => this.handel(id, -n, tik) !== null,
+    }));
+  }
+  /** failliet: alles weg, behalve je kleren en welke dag het is */
+  opnieuw() {
+    const { staat } = this;
+    Object.assign(staat, { geld: 0, voertuigen: [], vastgoed: [], verbouwd: {}, missies: {}, wagens: {} });
+    for (const id of Object.keys(this.stand)) this.stand[id] = 0;
+    this.afstand = 0;
+    staat.bezorger = leesBezorger(null);
+    staat.beurs = leesBeurs(null);
+    this.bank.schoon();
+    this.bewaarNu();
+  }
+  /** Wat er in de collectezak zou gaan. Bezit wordt nooit verkocht: is er te weinig geld, dan is het wat je hebt. */
   get collectegeld() {
-    return this.sandbox ? 0 : Math.min(this.geld, Math.floor(this.vermogen * COLLECTE));
+    return this.sandbox ? 0 : Math.max(0, Math.min(this.geld, Math.floor(this.vermogen * COLLECTE)));
   }
   gaf(dag) {
     return !this.sandbox && this.staat.collecte === dag;
@@ -239,6 +319,30 @@ export class Progressie {
     if (this.geld < prijs) return false;
     this.staat.geld -= prijs;
     this.staat.vastgoed.push(id);
+    this.bewaarNu();
+    return true;
+  }
+  /** een koop ongedaan maken: alles wat je betaalde komt terug en de hypotheek vervalt */
+  draaiTerug(id) {
+    if (!this.bezitVastgoed(id)) return false;
+    const { lening } = this.staat.bank,
+      q = this.bank.hypotheek(id);
+    if (!this.sandbox) this.staat.geld += this.kostte(id) - (q?.rest || 0);
+    if (q) lening.splice(lening.indexOf(q), 1);
+    this.staat.vastgoed.splice(this.staat.vastgoed.indexOf(id), 1);
+    delete this.staat.verbouwd[id];
+    this.bewaarNu();
+    return true;
+  }
+  /** een deel zelf betalen en de rest lenen, met het pand als onderpand; n = in hoeveel speldagen */
+  koopMetHypotheek(id, n) {
+    if (typeof id !== 'string' || !Object.hasOwn(VASTGOED, id) || this.bezitVastgoed(id)) return false;
+    if (!this.bank.magHypotheek || !LOOPTIJD.hypotheek.includes(n)) return false;
+    const { inleg, som } = this.bank.aanbod(VASTGOED[id].prijs, n);
+    if (this.geld < inleg) return false;
+    this.staat.geld -= inleg;
+    this.staat.vastgoed.push(id);
+    this.bank.erbij('hypotheek', som, n, { pand: id });
     this.bewaarNu();
     return true;
   }
@@ -360,6 +464,76 @@ export class Progressie {
   /** een klant geholpen in de bakkerij; ster 3 = alles was goudbruin */
   brood(stuks, vlug, ster) {
     return this.beloon(stuks * BAKKER.stuk + (vlug ? BAKKER.vlug : 0) + (ster > 2 ? BAKKER.goud : 0), 'bakker');
+  }
+  /** een boeket gebonden en verkocht in de bloemenwinkel */
+  boeket(stuks, vlug) {
+    return this.beloon(stuks * BOEKET.stuk + (vlug ? BOEKET.vlug : 0), 'bloemist');
+  }
+  /** een dier beter gemaakt; ster 3 = goed geteld, het goede middel en het goede lekkers */
+  dierenarts(vlug, ster) {
+    return this.beloon(DIERENARTS.dier + (vlug && DIERENARTS.vlug) + (ster > 2 && DIERENARTS.goed), 'dierenarts');
+  }
+  /** een klant geholpen in de ijssalon; ster 3 = precies wat hij vroeg, koud = gegeven voor het smolt */
+  ijssalon(vlug, ster, koud) {
+    return this.beloon(
+      IJSSALON.klant + (vlug && IJSSALON.vlug) + (ster > 2 && IJSSALON.lekker) + (koud && IJSSALON.koud),
+      'ijssalon',
+    );
+  }
+  /** een gast geholpen in het pannenkoekenhuis; ster 3 = goudbruin, gevangen en met het goede erop */
+  pannenkoek(vlug, ster, schoon) {
+    return this.beloon(
+      PANNENKOEK.gast + (vlug && PANNENKOEK.vlug) + (ster > 2 && PANNENKOEK.lekker) + (schoon && PANNENKOEK.schoon),
+      'pannenkoek',
+    );
+  }
+  /** een klant geholpen bij de drogist; ster 3 = precies goed gemengd, cadeau = ook ingepakt */
+  drogist(vlug, ster, cadeau) {
+    return this.beloon(
+      DROGIST.klant + (vlug && DROGIST.vlug) + (ster > 2 && DROGIST.lekker) + (cadeau && DROGIST.cadeau),
+      'drogist',
+    );
+  }
+  /** een klant geholpen in de kledingwinkel; ster 3 = alles goed, naad = ook de zoom genaaid */
+  kledingwinkel(vlug, ster, naad) {
+    return this.beloon(
+      KLEREN.klant + (vlug && KLEREN.vlug) + (ster > 2 && KLEREN.tevreden) + (naad && KLEREN.naad),
+      'kledingwinkel',
+    );
+  }
+  /** een gast geholpen in het eethuis; ster 3 = goed belegd en goed gebakken, schoon = geen vuile borden */
+  eethuis(vlug, ster, schoon) {
+    return this.beloon(EET.gast + (vlug && EET.vlug) + (ster > 2 && EET.lekker) + (schoon && EET.schoon), 'eethuis');
+  }
+  /** een klant geholpen in de slagerswinkel; stuks = hoeveel soorten vlees */
+  slager(stuks, vlug, precies, schoon) {
+    return this.beloon(
+      SLAGER.klant +
+        stuks * SLAGER.stuk +
+        (vlug && SLAGER.vlug) +
+        (precies && SLAGER.precies) +
+        (schoon && SLAGER.schoon),
+      'slagerswinkel',
+    );
+  }
+  /** een klant geholpen in de boekwinkel; ster 3 = in een keer het goede boek */
+  boek(cadeau, vlug, ster) {
+    return this.beloon(
+      BOEK.klant + (cadeau && BOEK.cadeau) + (vlug && BOEK.vlug) + (ster > 2 && BOEK.raak),
+      'boekwinkel',
+    );
+  }
+  /** een klant geholpen bij de kapper; ster 3 = precies wat hij wilde, schoon = de vloer was geveegd */
+  knip(verf, vlug, ster, schoon) {
+    const { klant, mooi } = KNIP;
+    return this.beloon(
+      klant + (verf && KNIP.verf) + (vlug && KNIP.vlug) + (ster > 2 && mooi) + (schoon && KNIP.schoon),
+      'kapper',
+    );
+  }
+  /** een klant geholpen in de snackbar; ster 3 = alles was goudbruin */
+  snack(stuks, vlug, ster) {
+    return this.beloon(stuks * SNACK.stuk + (vlug ? SNACK.vlug : 0) + (ster > 2 ? SNACK.goud : 0), 'snackbar');
   }
   /** boodschappen gedaan en betaald in de supermarkt */
   boodschappen(stuks, vlug) {

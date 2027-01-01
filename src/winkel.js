@@ -1,7 +1,7 @@
 // De winkel leest alleen het kasboek. Instappen, lopen en de machines blijven bij het spel.
-import { BAAL, MISSIES, VOERTUIGEN } from './progressie.js';
+import { BAAL, VOERTUIGEN } from './progressie.js';
 import { t, bijTaal } from './taal.js';
-import { TREKKERNAMEN, trekkerVrij } from './trekkerkeuze.js';
+import { TREKKERNAMEN } from './trekkerkeuze.js';
 
 const $ = (s) => document.querySelector(s);
 const namen = {
@@ -21,17 +21,17 @@ const namen = {
 const SPELLEN = { heli: ['#b_rond', '#r_vlieg'], f35: ['#b_ringen', '#k_ringen'] };
 
 export class Winkel {
-  constructor(kas, open, melding) {
+  constructor(kas, open, melding, missies) {
     this.kas = kas;
     this.open = open;
     this.melding = melding;
     this.venster = $('#shop');
-    $('#shopknop').onclick = () => {
-      $('#menu').close();
-      this.toon();
-    };
     $('#shopnee').onclick = () => this.overzicht(this.keuze);
     $('#shopja').onclick = () => this.koop();
+    $('#shopmissies').onclick = () => {
+      this.venster.close();
+      missies();
+    };
     this.venster.addEventListener('cancel', (e) => {
       if (!this.keuze) return;
       e.preventDefault();
@@ -99,8 +99,7 @@ export class Winkel {
       ? 'Sandbox: alle voertuigen zijn gratis beschikbaar.'
       : kas.voltooid('balen')
         ? t('Elke baal die je thuisbrengt is €{0} waard.', BAAL)
-        : t('Te voet verdien je genoeg voor je eerste fiets of trekker. Kijk bij Missies onder Begin hier.');
-    $('#shopknop').textContent = t('Voertuigshop · €{0}', kas.geld);
+        : t('Te voet verdien je genoeg voor je eerste fiets of trekker.');
     $('#shopgeld').textContent = t('Saldo: €{0}', kas.geld);
     for (const [id, v] of Object.entries(VOERTUIGEN)) {
       const knop = this.knoppen[id];
@@ -114,31 +113,6 @@ export class Winkel {
         else toegang.removeAttribute('aria-haspopup');
       }
     }
-    $('#shopmissies').replaceChildren(
-      ...Object.entries(MISSIES).map(([id, { doel, loon }]) => {
-        const regel = document.createElement('li'),
-          tekst = document.createElement('span'),
-          stand = document.createElement('b');
-        const n = kas.stand[id],
-          klaar = (id === 'lopen' || id === 'balen') && n >= doel;
-        tekst.textContent = namen[id]();
-        if (id === 'balen' || id === 'gelekipper') {
-          const vorm = id === 'balen' ? 'akkerpro' : 'ultra',
-            vrij = trekkerVrij(vorm, kas);
-          tekst.textContent += ' · ' + t(vrij ? '{0} beschikbaar' : 'Beloning: {0}', t(TREKKERNAMEN[vorm]));
-          if (id === 'gelekipper' && !trekkerVrij('akkerpro', kas))
-            tekst.textContent += ' · ' + t('Voltooi ook de balenmissie');
-        }
-        stand.textContent =
-          klaar || (id === 'gelekipper' && n >= doel)
-            ? id === 'gelekipper'
-              ? t('{0} vracht(en) geleverd', n)
-              : t('Voltooid')
-            : (n % doel) + '/' + doel + ' · +€' + loon;
-        regel.append(tekst, stand);
-        return regel;
-      }),
-    );
   }
   bevestig(id) {
     if (this.keuze || this.knoppen[id].disabled) return;

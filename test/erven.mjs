@@ -42,9 +42,9 @@ for (const [naam, [x, z]] of Object.entries(PLEKKEN)) {
         B = M.buiten,
         mis = [];
       for (const a of bij) {
-        // de auto zelf is vast, en er ligt geen weg, water of huis onder
+        // de auto zelf is vast, en er ligt geen weg, water of huis onder; in Bilthoven mag een parkeervak wel
         if (!B.op(a.x, a.z)?.vast(a.x, a.z)) mis.push(['los', a.x, a.z]);
-        if (B.op(a.x, a.z)?.soort(a.x, a.z)) mis.push(['op', a.x, a.z]);
+        if (B.op(a.x, a.z)?.soort(a.x, a.z) > (a.dorp === 'bilt' ? 1 : 0)) mis.push(['op', a.x, a.z]);
       }
       const staan = new Set(M.D.alle('auto').map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)));
       return {

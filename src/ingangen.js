@@ -12,6 +12,17 @@ import { DEUR as grotestal } from './grotestal.js';
 import { DEUR as slagerij, naarDorp as bijSlagerij } from './slagerij.js';
 import { DEUR as wagenbouw } from './wagenbouw.js';
 import { DEUR as bakker } from './bakker.js';
+import { DEUR as bloemist } from './bloemist.js';
+import { DEUR as boekwinkel } from './boekwinkel.js';
+import { DEUR as kapper } from './kapper.js';
+import { DEUR as dierenarts } from './dierenarts.js';
+import { DEUR as ijssalon } from './ijssalon.js';
+import { DEUR as pannenkoek } from './pannenkoek.js';
+import { DEUR as drogist } from './drogist.js';
+import { DEUR as kledingwinkel } from './kledingwinkel.js';
+import { DEUR as eethuis } from './eethuis.js';
+import { DEUR as slagerswinkel } from './slagerswinkel.js';
+import { DEUR as snackbar } from './snackbar.js';
 import { DEUR as supermarkt } from './supermarkt.js';
 import { BOER as boerderij } from './dorpswegerf.js';
 import { t } from './taal.js';
@@ -34,6 +45,17 @@ export function ingangen() {
     [slagerij, FABRIEK.naam],
     [wagenbouw, t('Wagenbouw')],
     [bakker, t('Bakkerij')],
+    [bloemist, t('Bloemenwinkel')],
+    [boekwinkel, t('Boekwinkel')],
+    [kapper, t('Kapper')],
+    [dierenarts, t('Dierenarts')],
+    [ijssalon, t('IJssalon')],
+    [pannenkoek, t('Pannenkoekenhuis')],
+    [drogist, t('Drogist')],
+    [kledingwinkel, t('Kledingwinkel')],
+    [eethuis, t('Eethuis')],
+    [slagerswinkel, t('Slagerswinkel')],
+    [snackbar, t('Snackbar')],
     [supermarkt, t('Supermarkt')],
     [boerderij, t('Boerderij aan de Dorpsweg')],
   ].map(([plek, naam]) => {

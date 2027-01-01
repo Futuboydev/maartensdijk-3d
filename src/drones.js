@@ -47,6 +47,11 @@ export class Drones {
     this.rust();
   }
   rust() {
+    this.gast = false; // een ander rekent uit hoe ze vliegen, zie samendrones.js
+    this.spel = 0; // nummer van deze missie
+    this.mijn = new Set(); // nummers van de drones die jij neerhaalde
+    this.af = new Set(); // en van allemaal
+    this.teller = 0;
     this.aan = this.klaar = false;
     this.golf = -1;
     this.drones = [];
@@ -65,12 +70,14 @@ export class Drones {
   start(nr) {
     this.rust();
     this.aan = true;
+    this.spel = 1 + Math.floor(Math.random() * 1e9);
     this.plek = PLEKKEN[nr ?? Math.floor(this.kans() * PLEKKEN.length)];
     this.volgende();
     return this.plek;
   }
   volgende() {
-    const g = GOLVEN[++this.golf];
+    const g = GOLVEN[++this.golf],
+      van = GOLVEN.slice(0, this.golf).reduce((n, q) => n + q.drones, 0);
     this.tijd = g.tijd;
     this.vul();
     for (let i = 0; i < g.drones; i++) {
@@ -79,6 +86,7 @@ export class Drones {
         x = this.plek.x + Math.cos(w) * r,
         z = this.plek.z + Math.sin(w) * r;
       this.drones.push({
+        i: van + i,
         ...{ x, z, y: 190 + this.kans() * 170, r, kijk: 0, rol: 0, neig: 0, vx: 0, vy: 0, vz: 0 },
         ...{ hoog: 190 + this.kans() * 170, kant: this.kans() < 0.5 ? 1 : -1, fase: this.kans() * 6, leven: TAAI },
       });
@@ -102,7 +110,8 @@ export class Drones {
   tik(dt, j, vuur) {
     const uit = [];
     if (!this.aan) return uit;
-    this.vliegen(dt, j, uit);
+    if (this.gast) this.volgen(dt, j, uit);
+    else this.vliegen(dt, j, uit);
     if (j) {
       this.zoek(dt, j, uit);
       this.schiet(dt, j, vuur, uit);
@@ -113,6 +122,7 @@ export class Drones {
     if (this.doel?.af) this.doel = null;
     if (this.klaar) return uit;
     this.tijd = Math.max(0, this.tijd - dt);
+    if (this.gast) return uit;
     if (!this.drones.length) {
       this.pauze += dt;
       if (this.golf === GOLVEN.length - 1) {
@@ -143,6 +153,7 @@ export class Drones {
         vaart = g.vaart * (this.tijd ? 1 : 1.7),
         bodem = this.grond(d.x, d.z) + LAAG,
         hoog = Math.max(bodem, d.hoog + Math.sin(d.fase * 0.5) * 25 + (this.tijd ? 0 : 200));
+      d.draai = draai;
       d.kijk += draai * dt;
       d.rol += (klem(draai * 1.6, -1.1, 1.1) - d.rol) * Math.min(1, dt * 4);
       d.vx = -Math.sin(d.kijk) * vaart;
@@ -152,20 +163,52 @@ export class Drones {
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       d.z += d.vz * dt;
-      if (j && ver(d, j) < SPAN) {
-        this.haalNeer(d, uit);
-        uit.push(['bots', d]);
-      } else if (!this.tijd && r > 2600) {
+      if (this.geramd(d, j, uit)) continue;
+      if (!this.tijd && r > 2600) {
         d.af = true;
         uit.push(['weg', d]);
       }
+    }
+  }
+  geramd(d, j, uit) {
+    if (!j || ver(d, j) >= SPAN) return false;
+    this.haalNeer(d, uit);
+    uit.push(['bots', d]);
+    return true;
+  }
+  /** de drones van een ander: rechtdoor of in dezelfde bocht, tot hij vertelt waar ze echt zijn */
+  volgen(dt, j, uit) {
+    const k = Math.min(1, dt * 4);
+    for (const d of this.drones) {
+      const vaart = Math.hypot(d.vx, d.vz);
+      d.kijk += d.draai * dt;
+      [d.vx, d.vz] = [-Math.sin(d.kijk) * vaart, -Math.cos(d.kijk) * vaart];
+      const fout = d.fout.map((q) => q * k);
+      d.fout = d.fout.map((q, i) => q - fout[i]);
+      d.x += d.vx * dt + fout[0];
+      d.y += d.vy * dt + fout[1];
+      d.z += d.vz * dt + fout[2];
+      this.geramd(d, j, uit);
     }
   }
   haalNeer(d, uit) {
     if (d.af) return;
     d.af = true;
     this.neer++;
+    this.mijn.add(d.i);
+    this.af.add(d.i);
     uit.push(['raak', d]);
+  }
+  /** een ander haalde drone nummer i neer; geeft hem terug als je hem hier nog zag */
+  doorAnder(i) {
+    if (this.af.has(i)) return null;
+    this.af.add(i);
+    this.neer++;
+    const d = this.drones.find((q) => q.i === i && !q.af);
+    if (d) d.af = true;
+    this.drones = this.drones.filter((q) => q !== d);
+    if (this.doel === d) this.doel = null;
+    return d;
   }
   /** hoe ver een punt naast de neus ligt: opzij en omhoog, in radialen */
   naast(j, d) {
@@ -224,6 +267,7 @@ export class Drones {
     if (!this.vast) return uit.push(['geenlock']);
     over[w]--;
     const q = {
+      n: ++this.teller,
       ...{ soort: w, doel, x: j.x, y: j.y - 1.2, z: j.z, vx: j.vx, vy: j.vy - 4, vz: j.vz, t: 0, plaats: over[w] },
     };
     this.raketten.push(q);
@@ -282,10 +326,11 @@ export class Drones {
       q.z += q.vz * dt;
       if (!doel.af && langs(q, doel, dt) < RAKET_RAAK) {
         q.af = true;
-        this.haalNeer(doel, uit);
+        // een raket van een ander zie je alleen; of hij raak is zegt hij zelf
+        if (!q.vreemd) this.haalNeer(doel, uit);
       } else if (q.t > 9 || q.y < this.grond(q.x, q.z)) {
         q.af = true;
-        uit.push(['inslag', { x: q.x, z: q.z, raket: true }]);
+        if (!q.vreemd) uit.push(['inslag', { x: q.x, z: q.z, raket: true }]);
       }
     }
     this.raketten = this.raketten.filter((q) => !q.af);

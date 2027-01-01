@@ -264,11 +264,11 @@ const langs = await p.evaluate(async () => {
           8,
       0,
     ),
-    // elk bord met een tekst staat naast de weg, en die tekst staat ook in de tekening
+    // elk bord, elke lantaarn en elk paaltje staat naast de weg, en die tekst staat ook in de tekening
     kom: d.kombord.length / 4,
     straat: d.naambord.length / 4,
     // midden op de weg of in de sloot; de kaart is per meter, dus de rand telt niet mee
-    fout: [...d.kombord, ...d.naambord, ...wijs.wijzer].filter((_, i, l) => {
+    fout: [...d.kombord, ...d.naambord, ...wijs.wijzer, ...d.lamp, ...d.bord, ...d.paaltje].filter((_, i, l) => {
       const [x, z] = [l[i] / 10, -l[i + 1] / 10],
         rond = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => M.buiten.soort(x + a, z + b)));
       return i % 4 === 0 && M.buitenRand(x, z) && (rond.every((s) => s === 1) || rond[4] === 2);
@@ -286,7 +286,7 @@ assert.ok(
 );
 assert.ok(
   langs.kom > 9 && langs.straat > 50 && langs.fout === 0,
-  'Naamborden ontbreken of staan op de weg of in de sloot: ' + JSON.stringify(langs),
+  'Naamborden ontbreken, of er staat iets op de weg of in de sloot: ' + JSON.stringify(langs),
 );
 assert.ok(langs.tekst >= 0 && langs.tekst < 8, 'De borden en de tekening met namen horen niet bij elkaar');
 assert.ok(langs.lamp > 0.98 && langs.heg > 0.98, 'Je loopt dwars door een lantaarn of heg: ' + JSON.stringify(langs));
@@ -697,10 +697,7 @@ await p.keyboard.press('v');
 await stap(2);
 assert.equal(await p.evaluate(() => __md.wedstrijd()[0]), null);
 assert.equal(await p.isVisible('#stand'), false);
-assert.ok(
-  (await p.isVisible('#taken')) || (await p.isVisible('#k_alles')),
-  'De knoppen komen niet terug na de wedstrijd',
-);
+assert.ok(await p.isVisible('#k_alles'), 'De knoppen komen niet terug na de wedstrijd');
 
 // ---- trekker: instappen, wegrijden, alle camera's, uitstappen ----
 // op een leeg stuk weg, anders staat de auto van net ervoor

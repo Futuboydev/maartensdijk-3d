@@ -707,7 +707,8 @@ def aanvullen(p):
     voor = [h for g in p.G for h in delen(g) if h.n @ p.front > 0.75 and h.L > 1.5 and h.zmax > 2.0]
     voor = [h for h in voor if tuple(np.round(h.a, 1)) not in getattr(p, "dicht", ())]
     if o.get("kopdicht"):  # een dichte topgevel blijft dicht
-        voor = [h for h in voor if h.L < 5 or h.zmax - ztop(h, 0.2, h.L - 0.2) < 1.6]
+        over = [h for h in voor if h.L < 5 or h.zmax - ztop(h, 0.2, h.L - 0.2) < 1.6]
+        voor = over if over or onder else voor  # is de topgevel de hele voorkant, dan hoort er beneden wel een raam
 
     def vrij(g, z0, z1):  # lege stukken van een muur tussen twee hoogtes
         v = []
@@ -763,20 +764,56 @@ def aanvullen(p):
             )
             if w > 0.9 and ztop(g, s, s + w) > 4.75:
                 raam(g, sv, float(s), 3.38, w, min(1.2, ztop(g, s, s + w) - 3.6), koz)
-    # nog geen voordeur: dan zit hij opzij, zoals bij veel echte huizen, of in een smalle strook aan de voorkant
-    if p.deur is None and p.s == "huis" and not any(q[0].startswith("deur") for q in R_):
-        kan = [
-            (abs(float(g.n @ p.front)) < 0.5, b - a, g, a, b)
-            for g in p.G
-            if g.n @ p.front > -0.5 and g.L > 1.3
-            for a, b in vrij(g, 0.1, 2.3)
-            if ztop(g, a, min(b, a + 1.1)) > 2.0
-        ]
-        if kan:
-            _, _, g, a, b = min(kan, key=lambda q: (q[0], -q[1]))
+
+
+def zijdeur(p):
+    """nog geen voordeur: dan zit hij opzij, zoals bij veel echte huizen, of in een smalle strook aan de voorkant
+
+    Een deur in de achtermuur telt niet mee. Van een huis dat los is nagemaakt kennen we de voorkant, dus daar komt hij
+    alleen opzij.
+    """
+    o = getattr(p, "o", None) or {}
+    R_ = getattr(p, "ramen", [])
+    if p.deur is not None or p.s != "huis" or p.opp < 30 or o.get("schuurdeur") is not None or o.get("extra"):
+        return
+    if any(q[0].startswith("deur") and np.array(q[3]) @ p.front > -0.5 for q in R_):
+        return
+
+    def vrij(g):  # lege stukken muur op deurhoogte
+        v = []
+        for _, a, u, n, z, w, h, _k in R_:
+            d = np.array(a) - g.a
+            if np.array(n) @ g.n > 0.9 and abs(d @ g.n) < 1.3 and z < 2.3:
+                s = sorted((d @ g.u, (d + np.array(u) * w) @ g.u))
+                v.append((s[0] - 0.3, s[1] + 0.3))
+        x, uit = 0.3, []
+        for a, b in sorted(v) + [(g.L - 0.3, 99)]:
+            if a - x > 0.8:
+                uit.append((x, min(a, g.L - 0.3)))
+            x = max(x, b)
+        return uit
+
+    def open_(g, s):  # je kunt voor de deur staan: daar is geen ander gebouw
+        q = Point(*(g.a[:2] + g.u[:2] * s + g.n[:2] * 0.8))
+        return not any(b is not p and b.fp.distance(q) < 0.3 for b in PN) and not p.fp.contains(q)
+
+    laagst = 1.88 if p.jaar < 1960 else 2.2  # een oude boerderij heeft een lage zijmuur met een lage deur
+    kan, voorst = [], max(np.array(p.fp.exterior.coords)[:, :2] @ p.front[:2])
+    for g in p.G:
+        c = float(g.n @ p.front)
+        if c < -0.5 or g.L < 1.3 or c > 0.5 and o.get("vast"):
+            continue
+        for a, b in vrij(g):
             w = min(0.95, b - a)
-            deur(g, "deurglas", a, w, min(2.12, ztop(g, a, a + w) - 0.12))
-            p.deur = (pt(g, a + w / 2, 0, 1.0), g.n)
+            for s in np.arange(a, b - w + 0.01, 0.25):
+                if ztop(g, s, s + w) > laagst and open_(g, s + w / 2):
+                    # liefst opzij, in de lange muur en niet te ver van de straat
+                    ver = (voorst - (g.a[:2] + g.u[:2] * (s + w / 2)) @ p.front[:2]) if abs(c) < 0.5 else 0
+                    kan.append((abs(c) >= 0.5, g.L < 2.5, abs(ver - 2.5), -g.L, s, w, g))
+    if kan:
+        *_, s, w, g = min(kan, key=lambda q: q[:5])
+        deur(g, "deurglas", s, w, min(2.12, ztop(g, s, s + w) - 0.12))
+        p.deur = (pt(g, s + w / 2, 0, 1.0), g.n)
 
 
 def kapelstukken(g):
@@ -902,5 +939,11 @@ def recvul(p):
         for g in sorted(terug(p, 2.0, 7.5, 1.2), key=lambda g: -g.L):
             if g.n @ p.front > 0.75:
                 F_plek(H(g, p), dict(o, wat=o["hoog"], plint=None, top_hout=None))
+    for k in ("rechts", "links", "achterom"):  # wat aan de zijkant boven een aanbouw hoort
+        if p.rc is F_plek and len(p.__dict__.get("gezet_" + k, ())) < len(o.get(k, ())):
+            p.gezet = p.__dict__.setdefault("gezet_" + k, set())
+            for g in sorted(terug(p, 2.0, 7.5, 1.2), key=lambda g: -g.L):
+                if zijde(g, p) == k:
+                    F_plek(H(g, p), dict(o, wat=o[k], plint=None, top_hout=None))
     if o.get("extra"):
         globals()[o["extra"]](p)

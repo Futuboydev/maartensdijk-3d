@@ -172,7 +172,7 @@ for (const antwoord of [
   await p.unroute('**/data/makers.json');
   await p.route('**/data/makers.json', antwoord);
   await p.evaluate(() => ((__md.MB.stand = null), __md.MB.haal()));
-  assert.match(await p.textContent('#makers'), /nu even niet/);
+  assert.match(await p.textContent('#makers'), /Wil jij ook meebouwen/);
   assert.ok(await p.locator('#makers .kopieer').isVisible());
 }
 await b.close();

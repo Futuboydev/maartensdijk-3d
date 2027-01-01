@@ -52,8 +52,9 @@ export class Droneklus {
     }
     const { v } = this;
     if (!v) return;
-    this.beeld ||= new Dronebeeld(M, W);
-    const p = W.start(nr),
+    this.maakBeeld();
+    // is een ander in je kamer al bezig, dan help je die
+    const p = W.gast && W.aan && !W.klaar ? W.plek : W.start(nr),
       x = p.x,
       z = p.z + AFSTAND;
     this.gezegd = {};
@@ -67,6 +68,13 @@ export class Droneklus {
     op.klaargezet();
     this.G.drone?.('golf');
     op.melding(t('Onbekende drones boven het dorp! Haal ze neer voor ze wegvliegen.'), 6000);
+  }
+  maakBeeld() {
+    this.beeld ||= new Dronebeeld(this.M, this.W);
+  }
+  /** aan welk toestel de rook en brokstukken hangen: dat van jou, of van wie er vliegt */
+  get rook() {
+    return this.v || this.ander?.() || null;
   }
   weg() {
     this.W.rust();
@@ -134,12 +142,12 @@ export class Droneklus {
     if (knop.hidden === aan) knop.hidden = !aan;
     if (!W.aan) return;
     // ringenspel, race of te lang weg: dan is het over
-    this.uit = v ? 0 : this.uit + dt;
+    this.uit = v || W.gast ? 0 : this.uit + dt;
     if (op.bezig() ? op.anders() : this.uit > WEG) return this.weg();
     if (!aan || v.staat) this.vuur = false;
     if (v?.staat && !v.motor) W.vul(); // op de grond wordt alles weer gevuld
     for (const e of W.tik(dt, this.toestel(), this.vuur)) this.gebeurt(e);
-    beeld.tik(dt, v);
+    beeld.tik(dt, v, this.rook);
     this.klok += dt;
     if (aan && W.lock > 0 && !W.vast && W.wapen !== 'kanon' && this.klok > 0.18) {
       this.klok = 0;
@@ -150,9 +158,13 @@ export class Droneklus {
     const { G, op, v, beeld } = this,
       ver = d?.x === undefined || !v ? 0 : Math.hypot(d.x - v.x, d.z - v.z);
     if (wat === 'raak') {
-      beeld.knal(d, v);
+      beeld.knal(d, this.rook);
       G.drone?.('raak', ver);
       if (this.W.drones.some((q) => !q.af)) op.melding(t('Raak!'), 900);
+    } else if (wat === 'ander') {
+      // een ander had hem; d kan hier al weg zijn
+      beeld.knal(d, this.rook);
+      if (v) G.drone?.('raak', ver);
     } else if (wat === 'treffer') {
       beeld.vonk(d, v);
       G.drone?.('treffer', ver);
@@ -192,7 +204,8 @@ export class Droneklus {
       ster = '★'.repeat(sterren) + '☆'.repeat(3 - sterren) + ' ';
     if (!sterren) return op.melding(ster + t('Te veel drones zijn ontsnapt. Probeer het nog eens.'), 7000);
     G.brandweer?.('klaar');
-    const geld = op.loon(sterren),
+    // in een kamer kan een ander alles hebben neergehaald, dan verdien jij niets
+    const geld = W.mijn.size ? op.loon(sterren) : 0,
       zin = ster + t('{0} van de {1} drones neergehaald!', W.neer, this.alle);
     op.melding(geld ? zin + ' ' + t('Je verdient {0}.', bedrag(geld)) : zin, 7000);
   }
@@ -257,11 +270,11 @@ export class Droneklus {
   }
   /** stippen op de grote kaart: [x, noord, soort] */
   stippen() {
-    return this.W.aan ? this.W.drones.map((d) => [d.x, -d.z, 'vuur']) : [];
+    return this.W.aan && (this.v || !this.W.gast) ? this.W.drones.map((d) => [d.x, -d.z, 'vuur']) : [];
   }
   /** en op de minikaart; wat buiten beeld ligt, staat op de rand */
   mini(c, punt) {
-    if (!this.W.aan) return;
+    if (!this.W.aan || (this.W.gast && !this.v)) return;
     for (const d of this.W.drones) {
       const [a, b] = punt(d.x, d.z),
         k = Math.max(1, Math.hypot(a - 168, b - 168) / 150);

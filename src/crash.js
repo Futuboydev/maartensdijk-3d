@@ -11,7 +11,7 @@ const KIJK = 1.8, // tellen kijken naar de rook voor het venster komt
 
 export class Crash {
   /**
-   * op = { PR, CO: conditie, SD: schadebeeld, open(venster), eruit(v) = zet je veilig naast het wrak, klap(v), winkel(soort),
+   * op = { PR, CO: conditie, SD: schadebeeld, open(venster), eruit(v) = zet je veilig naast het wrak, klap(v), winkel(soort), bouwen(),
    * vrij() = mag het venster nu, klaar() = venster dicht }
    */
   constructor(op) {
@@ -22,13 +22,15 @@ export class Crash {
   }
   /** v = waar je in zit, x en z = waar je bent; elk beeld, voordat er iets beweegt */
   tik(dt, v, x, z) {
-    if (v?.total) this.total(v);
     const { wrak } = this;
     if (wrak && v === wrak) this.wrak = null;
     else if (wrak && Math.hypot(wrak.x - x, wrak.z - z) > WEG && !wrak.hangt) {
       wrak.toon(false);
+      this.op.SD.geruimd(wrak);
       this.wrak = null;
     }
+    // pas hierna: nu zit je er nog in, en dan zou hij meteen vergeten worden
+    if (v?.total) this.total(v);
     if (this.wacht > 0 && this.op.vrij()) {
       this.wacht -= dt;
       if (this.wacht <= 0) this.toon();
@@ -55,7 +57,8 @@ export class Crash {
   }
   toon() {
     const { op, naam } = this,
-      { naam: heet, prijs } = VOERTUIGEN[naam],
+      zelf = naam.startsWith('bak_'), // die koop je niet, die bouw je
+      { naam: heet, prijs } = VOERTUIGEN[zelf ? 'vrachtwagen' : naam],
       d = this.venster.toon(t('Total loss')),
       { PR } = op;
     tekst(d, 'p', t('Met jou gaat het goed. Je voertuig is niet meer te maken: {0}.', t(heet)), 'prijs');
@@ -64,15 +67,17 @@ export class Crash {
       'p',
       PR.sandbox
         ? t('In Sandbox staat er meteen een nieuwe voor je klaar.')
-        : t('Een nieuwe kost {0}. Je hebt {1}.', bedrag(prijs), bedrag(PR.geld)),
+        : zelf
+          ? t('Een nieuwe bouw je zelf in de wagenbouw.')
+          : t('Een nieuwe kost {0}. Je hebt {1}.', bedrag(prijs), bedrag(PR.geld)),
     );
     if (naam === 'trekker' && !PR.sandbox)
       tekst(d, 'p', t('Trekkers die je had vrijgespeeld, krijg je er dan weer bij.'));
     const rij = tekst(d, 'div', null, 'knoppen');
     if (!PR.sandbox)
-      tekst(rij, 'button', t('Naar de shop'), 'ja').onclick = () => {
+      tekst(rij, 'button', zelf ? t('Naar de wagenbouw') : t('Naar de shop'), 'ja').onclick = () => {
         this.venster.d.close();
-        op.winkel(naam);
+        zelf ? op.bouwen() : op.winkel(naam);
       };
     tekst(rij, 'button', t('Verder lopen'), PR.sandbox ? 'ja' : 'licht').onclick = () => this.venster.d.close();
   }

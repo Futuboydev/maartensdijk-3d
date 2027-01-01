@@ -5,17 +5,20 @@ import { Hakselploeg } from './hakselploeg.js';
 import { Samenland, WERKTUIGEN } from './samenland.js';
 import { Samenmais } from './samenmais.js';
 
-const BEURT = 1 / 20;
+const BEURT = 1 / 20,
+  heeft = (k, soort) => k.W?.soort === soort || !!k.tuigen?.some((w) => w.soort === soort);
 
 export class Hooiploeg {
   /** BK = Balenklus met alles geladen, SM = Samenspel, verstopt() = nu geen andere spelers in beeld */
   constructor(BK, SM, { verstopt }) {
     Object.assign(this, { BK, SM, verstopt });
     const { M, B, ploeg } = BK,
-      klus = (soort) => BK.klussen.find((k) => k.W.soort === soort);
+      klus = (soort) => BK.klussen.find((k) => heeft(k, soort));
     this.W = new Gastwerktuigen(M, {
       maak(soort) {
-        const { wat, W, land } = klus(soort);
+        const k = klus(soort);
+        if (k.tuigen) return k.maakGast(soort);
+        const { wat, W, land } = k;
         return new wat.Soort(M, W.model, B.trekkermodel, land);
       },
       gast: (id) => this.X?.sleper(id) || SM.gasten.G.get(id),
@@ -36,7 +39,8 @@ export class Hooiploeg {
     this.code = code;
     this.W.leeg();
     L.eind();
-    this.mais = null;
+    if (this.gras) this.BK.GK.M.kuilplaat.zet('gras', this.BK.GK.M.kuilplaat.eigen.gras);
+    this.mais = this.gras = null;
     this.BK.GK?.W?.samenOpslag(null);
     this.X?.bijKamer(!!code, nu);
     if (code) L.begin(SM.id, nu);
@@ -47,10 +51,11 @@ export class Hooiploeg {
     if (!this.L.aan) return;
     // Een extra werktuig kan nog laden of ontbreken. Laat de rest van de kamer dan doorgaan.
     const soort = WERKTUIGEN[d.w?.[0]];
-    const geladen = !d.w || this.BK.klussen.some((k) => k.klaar && k.W?.soort === soort);
+    const geladen = !d.w || this.BK.klussen.some((k) => k.klaar && heeft(k, soort));
     if (d.w !== null && geladen) this.W.stand(id, d.w, nu);
     this.maakMais();
     if (d.m !== undefined) this.mais?.hoor(id, d.m);
+    if (d.k !== undefined) this.gras?.hoor(id, d.k);
     this.L.hoor(id, d, nu);
   }
   hoorHaksel(id, d) {
@@ -63,14 +68,16 @@ export class Hooiploeg {
     this.W.weg(id);
     this.L.weg(id);
     this.mais?.weg(id);
+    this.gras?.weg(id);
   }
   /** het werktuig waar je mee bezig bent of dat je ergens hebt laten staan; op het erf heeft iedereen zijn eigen rij */
   get eigen() {
     const { BK } = this,
       nu = BK.klussen.find((k) => k.W.trekker);
-    if (['mengwagen', 'ploeg', 'kopeg', 'zaaier'].includes(nu?.W.soort)) {
+    if (nu?.W.soort === 'mengwagen' || nu?.tuigen) {
       this.laatste = null;
-      return 0;
+      // wat los bij de akker staat heeft iedereen zelf ook staan
+      return nu.tuigen ? werktuigStand(nu.W, performance.now()) : 0;
     }
     if (nu) this.laatste = nu.W;
     const w = this.laatste;
@@ -82,17 +89,24 @@ export class Hooiploeg {
     return werktuigStand(w, performance.now());
   }
   maakMais() {
-    if (!this.mais && this.L.aan && this.BK.GK?.klaar) this.mais = new Samenmais(this.SM.id, this.BK.GK.W.opslag);
+    const { GK } = this.BK;
+    if (this.mais || !this.L.aan || !GK?.klaar) return;
+    this.mais = new Samenmais(this.SM.id, GK.W.opslag);
+    // de graskuil werkt net zo
+    this.gras = new Samenmais(this.SM.id, GK.M.kuilplaat.eigen.gras);
   }
   stuur() {
     const nu = performance.now();
     this.X?.stuur(nu);
     let b = this.L.bericht(nu, this.eigen);
-    const m = this.mais?.bericht(nu);
-    if (m !== undefined) {
-      b ||= { t: Math.round(nu) };
-      b.m = m;
-    }
+    for (const [k, n] of [
+      ['m', this.mais?.bericht(nu)],
+      ['k', this.gras?.bericht(nu)],
+    ])
+      if (n !== undefined) {
+        b ||= { t: Math.round(nu) };
+        b[k] = n;
+      }
     if (b) this.SM.lijn.stuurLand(b);
   }
   tik(dt) {
@@ -104,6 +118,9 @@ export class Hooiploeg {
       const W = this.BK.GK.W;
       this.mais.meet(W.opslag);
       W.samenOpslag(this.mais.opslag);
+      const plaat = this.BK.GK.M.kuilplaat;
+      this.gras.meet(plaat.eigen.gras);
+      if (plaat.stand.gras.vrachten !== this.gras.opslag) plaat.zet('gras', this.gras.opslag);
     }
     this.L.nu = nu;
     this.W.tik(dt, nu, this.verstopt());

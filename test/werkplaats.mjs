@@ -37,7 +37,11 @@ async function site(map, streep) {
         if (!pad.endsWith('/') && streep) return weg(301, { location: pad + '/' + search });
         f = path.join(f, 'index.html');
       }
-      if (!fs.existsSync(f)) return (mis.push(pad), weg(404));
+      if (!fs.existsSync(f)) {
+        // de ranglijst ontstaat pas bij het publiceren
+        if (!pad.endsWith('/data/makers.json')) mis.push(pad);
+        return weg(404);
+      }
       antwoord.writeHead(200, { 'content-type': soort[path.extname(f)] || 'application/octet-stream' });
       fs.createReadStream(f).pipe(antwoord);
     });

@@ -1,6 +1,7 @@
 // Een robot die meespeelt zoals een andere speler: hij loopt, fietst en rijdt door het dorp, werkt voor zijn geld, koopt er
 // voertuigen en panden van, komt bij je langs en racet mee. Voor de anderen in de kamer is hij een gewone speler: hij stuurt
 // dezelfde berichten, zie verbinding.js. Weet niets van beeld, internet of de pagina.
+import { Kadaster } from './eigenaar.js';
 import { maakStand } from './samen.js';
 import { FASE, SamenRace } from './samenrace.js';
 import { Progressie, VASTGOED, VOERTUIGEN } from './progressie.js';
@@ -34,6 +35,7 @@ export class Robotspeler {
       sandbox: W.sandbox,
       bewaar: { lees: () => staat, zet: (_, s) => zet(s) },
     });
+    this.KD = new Kadaster((id) => this.PR.draaiTerug(id));
     this.id = null;
     this.x = this.z = this.y = 0;
     this.kijk = this.v = this.rem = this.wacht = 0;
@@ -77,7 +79,14 @@ export class Robotspeler {
       for (const n of [...this.R.A.keys()]) if (!this.kamer.includes(n)) this.R.eraf(n);
     }
     for (const [n, s] of d.s || []) this.ken(n, { x: s[2], z: s[4], y: s[3], kijk: s[5], v: s[8], soort: s[0] });
-    for (const [n, w] of d.saldi || []) this.ken(n, { geld: w.geld, robot: !!w.robot, bezit: w.bezit || [] });
+    for (const [n, w] of d.saldi || [])
+      this.ken(n, { geld: w.geld, robot: !!w.robot, bezit: w.sandbox ? [] : w.bezit || [] });
+    if (d.saldi)
+      this.KD.kijk(
+        { id: this.id, robot: true },
+        [...this.mensen].map(([id, { robot, bezit }]) => ({ id, robot, saldo: { bezit } })),
+        this.klok(),
+      );
     for (const [n, b] of d.races || []) this.R.hoor(n, b);
     for (const [n, tekst] of d.chats || []) if (!this.mensen.get(n)?.robot) this.W.gehoord(this, n, tekst);
   }
@@ -277,6 +286,7 @@ export class Robotspeler {
     const [doe, id, prijs] = wens[0] || [];
     // hij houdt altijd wat over
     if (!doe || PR.geld < prijs * 1.15 + 10 || !PR[doe](id)) return;
+    if (doe === 'koopVastgoed') this.KD.gekocht(id, this.mensen.keys(), this.klok());
     this.nieuw = [doe, id, this.klok()]; // daar vertelt hij nog over
     yield* this.sta(2.5);
     this.zeg(

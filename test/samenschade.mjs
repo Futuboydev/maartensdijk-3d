@@ -4,6 +4,7 @@
 //   BEELD=0 node test/samenschade.mjs     zonder beelden
 import assert from 'node:assert/strict';
 import { dorp } from './dorp.mjs';
+import { maakStand } from '../src/samen.js';
 import { Schade } from '../src/schade.js';
 import { eigenSchade, keurSchade } from '../src/samenschade.js';
 import { bezoeker, fouten, klaar, mob } from './bezoekers.mjs';
@@ -19,7 +20,7 @@ import { bezoeker, fouten, klaar, mob } from './bezoekers.mjs';
     om: Array(999).fill([1, 2, 3, 4, 1e9, -5]),
     hek: Array(99).fill([1e9, 0, 0, 1, 1, 1]),
     blik: Array(99).fill([1, 1, 1, 9]),
-    wrak: [1, 1, 1, 99],
+    wrak: { s: Array(14).fill(0), t: 1 },
   });
   assert.deepEqual([veel.v, veel.d.length, veel.om.length, veel.hek.length, veel.blik.length], [[3, 1], 6, 40, 0, 8]);
   assert.deepEqual(veel.om[0], [1, 2, 0.6, 0.8, 60, 0]);
@@ -117,11 +118,14 @@ import { bezoeker, fouten, klaar, mob } from './bezoekers.mjs';
   tellen(30);
   assert.equal(B.S.gaten.length, 6);
   assert.equal(B.gebeurd.length, voor, 'het hek vliegt steeds opnieuw in het rond');
-  // een total loss is maar even nieuws
-  wrak = { x: 1, y: 0, z: 2, t: 1 };
-  assert.deepEqual(keurSchade(post()).wrak, [1, 0, 2, 1]);
-  wrak.t = 9;
-  assert.equal(keurSchade(post()).wrak, null);
+  // een wrak: alleen iets waar je in kunt crashen, en met hooguit zes deuken
+  wrak = { s: maakStand('heli', 0, { x: 1, y: 0, z: 2, kijk: 1 }), t: 1, d: [[1, 1, 1, 9]] };
+  const goed = keurSchade(post()).wrak;
+  assert.deepEqual([goed.s[2], goed.t, goed.d], [1, 1, [[1, 1, 1, 0.24]]]);
+  for (const soort of ['loop', 'weg', 'parachute']) {
+    wrak.s = maakStand(soort, 0, { x: 1, z: 2, kijk: 1 });
+    assert.equal(keurSchade(post()).wrak, null);
+  }
 }
 console.log('rekenen goed');
 
@@ -136,7 +140,9 @@ const tot = async (q, f, wat) => {
     if (await q.p.evaluate(f)) return;
     await samen(300);
   }
-  assert.fail(wat);
+  assert.fail(
+    wat + ' ' + (await q.p.evaluate(() => JSON.stringify([__md.R.v?.soort, __md.R.v?.total, __md.R.v?.schade]))),
+  );
 };
 for (const q of [A, B])
   await q.p.addInitScript(() => localStorage.setItem('md_progressie', JSON.stringify({ voertuigen: ['auto'] })));
@@ -231,7 +237,15 @@ await A.p.evaluate(() => {
 });
 await tot(
   B,
-  () => __md.SD.wolk.pufjes.length > 4 && __md.M.D.mat.uniforms.uDeuken.value === 1,
+  () => {
+    // onderweg kan A ook al een andere auto hebben geraakt
+    const { M, SD } = __md,
+      [x, z] = M.D.alle('auto')[0],
+      { uDeuk, uDeuken } = M.D.mat.uniforms;
+    return (
+      SD.wolk.pufjes.length > 4 && uDeuk.value.slice(0, uDeuken.value).some((d) => Math.hypot(d.x - x, d.z - z) < 0.1)
+    );
+  },
   'B ziet geen rook of geen deuk',
 );
 await samen(1500);
@@ -252,6 +266,73 @@ await tot(B, () => !__md.SM.gasten.G.get(0).v.U.uDeuken.value, 'bij B blijven de
 await B.p.evaluate(() => (__md.SD.wolk.pufjes.length = 0));
 await A.p.evaluate(() => (__md.R.v.total = true));
 await tot(B, () => __md.SD.wolk.pufjes.length > 5, 'B ziet geen wolk van de total loss');
+// en daarna staat het wrak er, op dezelfde plek en met de deuken; A staat ernaast
+await tot(A, () => !!__md.CR.wrak, 'A heeft geen wrak: ');
+const echt = await A.p.evaluate(() => [__md.CR.wrak.x, __md.CR.wrak.z, __md.CR.wrak.deuken.length]);
+await tot(B, () => !!__md.SX.W.L.get(0)?.wie.v, 'B ziet het wrak van A niet');
+await samen(1500);
+const wrak = await B.p.evaluate(() => {
+  const { SX, SM } = __md,
+    { v } = SX.W.L.get(0).wie;
+  return {
+    x: v.x,
+    z: v.z,
+    zien: v.g.visible,
+    deuken: v.U.uDeuken.value,
+    soort: v.soort,
+    hij: SM.gasten.G.get(0).soort,
+  };
+});
+assert.ok(Math.hypot(wrak.x - echt[0], wrak.z - echt[1]) < 0.1, JSON.stringify([wrak, echt]));
+assert.deepEqual([wrak.zien, wrak.deuken, wrak.soort, wrak.hij], [true, echt[2], 'auto', 'loop']);
+await B.p.evaluate(() => {
+  const { S, SX, SD } = __md,
+    { v } = SX.W.L.get(0).wie,
+    X = v.x + 6,
+    Z = v.z + 6;
+  S.zet(X, Z, Math.atan2(X - v.x, Z - v.z));
+  for (let i = 0; i < 60; i++) {
+    SX.tik(1 / 30, S.x, S.z);
+    SD.tik(1 / 30, null, S.x, S.z);
+  }
+  __frame(3);
+});
+await B.foto('stuk_wrak');
+// het is hard, maar niet als het bovenop jou verschijnt: dan moet je er eerst uit kunnen
+const hard = await B.p.evaluate(() => {
+  const { S, SX, M } = __md,
+    q = SX.W.L.get(0),
+    { v } = q.wie,
+    zijn = __md.SM.gasten.G.get(0),
+    raak = (x, z) => !!SX.W.raak(x, z, v.h ?? 0),
+    uit = [raak(v.x, v.z), !!M.hinder(v.x, v.z, S), raak(v.x + 4, v.z + 4), SX.W.hindernissen().length];
+  q.hard = false;
+  SX.W.tik(0.01, v.x, v.z);
+  uit.push(raak(v.x, v.z), !!zijn);
+  SX.W.tik(0.01, v.x + 9, v.z);
+  uit.push(raak(v.x, v.z));
+  return uit;
+});
+assert.deepEqual(hard, [true, true, false, 1, false, true, true]);
+// en echt ertegenaan lopen: je komt er niet doorheen
+const loop = await B.p.evaluate(() => {
+  const { S, SX } = __md,
+    { v } = SX.W.L.get(0).wie;
+  let dichtst = 9;
+  S.zet(v.x + 6, v.z, Math.PI / 2);
+  S.t.v = 1;
+  for (let i = 0; i < 150; i++) {
+    S.tik(1 / 30);
+    dichtst = Math.min(dichtst, Math.hypot(S.x - v.x, S.z - v.z));
+  }
+  S.t.v = 0;
+  return [dichtst, v.voet[0]];
+});
+assert.ok(loop[0] > loop[1] - 0.1, 'je loopt door het wrak: ' + loop);
+// A gaat ver weg, dan is het opgeruimd, ook bij B
+await A.p.evaluate(() => __md.S.zet(__md.S.x + 400, __md.S.z, 0));
+await tot(A, () => !__md.CR.wrak, 'bij A blijft het wrak staan');
+await tot(B, () => !__md.SX.W.L.size, 'bij B blijft het wrak staan');
 // uit de kamer: niets blijft hangen
 await B.p.evaluate(() => __md.SM.stop());
 await B.stap(3);

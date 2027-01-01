@@ -158,18 +158,28 @@ try {
   assert.equal(await geld(), 175);
   console.log('Slagerij in en uit, kopen, verhuren en verkopen goed');
   await klik('#vracht');
-  // de vrachtwagen is niet te leen: eerst kopen
-  await klik('#neem_wagen');
+  // vrachten rijd je alleen met een dichte wagen die je zelf bouwde: een gekochte of een kipper is niet genoeg
+  assert.equal(await p.locator('#neem_wagen').count(), 0);
+  assert.equal(await p.locator('#naar_bouw').count(), 1);
   await p.evaluate(() => {
     __md.PR.verdien(250);
-    document.querySelector('#shop').close();
+    __md.PR.koop('vrachtwagen');
+    __md.PR.kreegWagen('kipper', 'geel');
+    __md.dorp.d.close();
   });
-  assert.equal(await p.evaluate(() => __md.R.v ?? null), null);
-  await p.evaluate(() => __md.PR.koop('vrachtwagen'));
+  await klik('#vracht');
+  assert.equal(await p.locator('#naar_bouw').count(), 1);
+  await p.evaluate(() => {
+    __md.PR.kreegWagen('kast', 'rood');
+    __md.PR.kreegWagen('laadbak', 'groen');
+    __md.dorp.d.close();
+  });
   await klik('#vracht');
   await klik('#neem_wagen');
-  await wacht(() => __md.R.v?.variant === 'vrachtwagen');
+  await wacht(() => __md.R.v?.variant === 'bakwagen');
   await stap();
+  // de wagen met de dichte bak, in je eigen kleur
+  assert.equal(await p.evaluate(() => __md.R.v.maak), 'kastrood');
   await klik('#vracht');
   await klik('[data-rit=Tolakkerweg]');
   assert.ok(await p.evaluate(() => !!__md.dorp.rit));
@@ -183,7 +193,7 @@ try {
     __md.R.klaar();
     stap(3);
   });
-  await klik('#k_motorfiets');
+  await klik('#k_shop');
   await klik('[data-voertuig=motorfiets]');
   await klik('#shopja');
   await klik('#shop .dicht');
@@ -224,6 +234,7 @@ try {
   const normaal = await p.evaluate(() => localStorage.getItem('md_progressie'));
   await p.goto(s.url + '?modus=sandbox');
   await wacht(() => window.__md);
+  await klik('#b_meer');
   await p.press('#b_motorfiets', 'Enter');
   await wacht(() => __md.R.v?.variant === 'motorfiets');
   await stap();

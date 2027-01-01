@@ -2,8 +2,13 @@
 // De browsers praten rechtstreeks met elkaar (WebRTC). Alleen om elkaar te vinden is er een openbare server nodig,
 // die krijgt de kamercode te zien en verder niets van het spel.
 import { Peer } from 'peerjs';
+import { keurVerbouwd } from './pand.js';
 import { PLEK, keurKleren, keurStand, nieuweCode } from './samen.js';
+import { keurAkker } from './samenakker.js';
 import { keurBal } from './samenbal.js';
+import { keurVuur } from './samenblus.js';
+import { keurBos } from './samenbos.js';
+import { keurDrones } from './samendrones.js';
 import { keurBalen } from './samenbalen.js';
 import { keurLand } from './samenland.js';
 import { keurHaksel } from './samenhaksel.js';
@@ -25,18 +30,26 @@ const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten ver
     ['saldo', 'saldi', keurSaldo, 'saldo'],
     ['haksel', 'haksels', keurHaksel, 'haksel'],
     ['stuk', 'stukken', keurSchade, 'schade'],
+    ['vuur', 'vuren', (w) => keurVuur(w), 'vuur'],
+    ['akker', 'akkers', keurAkker, 'akker'],
+    ['bos', 'bossen', keurBos, 'bos'],
+    ['drone', 'dronen', keurDrones, 'drones'],
   ];
 
-/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda en zijn kleren */
+/** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda, wat hij daaraan verbouwde en zijn kleren */
 export function keurSaldo(w) {
   if (!w || !Number.isSafeInteger(w.geld) || w.geld < 0 || typeof w.sandbox !== 'boolean') return null;
-  const bezit = Array.isArray(w.bezit) ? w.bezit.slice(0, 60) : [];
+  const bezit = (Array.isArray(w.bezit) ? w.bezit.slice(0, 60) : []).filter(
+      (id) => typeof id === 'string' && /^[a-z0-9_-]{1,24}$/.test(id),
+    ),
+    verbouwd = w.sandbox ? null : keurVerbouwd(w.verbouwd, bezit);
   return {
     geld: w.sandbox ? 0 : w.geld,
     sandbox: w.sandbox,
     stoel: [1, 2, 3].includes(w.stoel) ? w.stoel : 0,
     robot: w.robot === true,
-    bezit: bezit.filter((id) => typeof id === 'string' && /^[a-z0-9_-]{1,24}$/.test(id)),
+    bezit,
+    ...(verbouwd && { verbouwd }),
     ...(keurKleren(w.kleren) && { kleren: w.kleren }),
   };
 }
@@ -280,6 +293,22 @@ export class Verbinding {
   /** wat jij kapot hebt gereden aan iedereen */
   stuurSchade(b) {
     this.post(POST[7], b);
+  }
+  /** de brand en jouw water aan iedereen */
+  stuurVuur(b) {
+    this.post(POST[8], b);
+  }
+  /** wat je op de akker doet aan iedereen */
+  stuurAkker(b) {
+    this.post(POST[9], b);
+  }
+  /** de bosbrand, jouw water en je waterzak aan iedereen */
+  stuurBos(b) {
+    this.post(POST[10], b);
+  }
+  /** de drones en jouw raketten aan iedereen */
+  stuurDrones(b) {
+    this.post(POST[11], b);
   }
   stuurSaldo(saldo) {
     const w = keurSaldo(saldo);

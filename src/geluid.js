@@ -726,6 +726,199 @@ export class Geluid {
     else if (wat === 'vraag') this.toon(440, 0.05, 0.16, 'triangle');
     else this.tikje(210, 0.45, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de bloemenwinkel: winkelbel, bloemen uit het water, schaar, touw, papier en kassa */
+  bloemist(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'geef') this.bakker('reken');
+    else if (wat === 'snij') {
+      this.tikje(4200, 0.25, 0.04, 2);
+      this.tikje(2600, 0.3, 0.06, 1.4, this.uit, 0.07);
+    } else if (wat === 'papier')
+      for (let i = 0; i < 9; i++) this.tikje(2400 + 700 * (i % 4), 0.12, 0.07, 0.7, this.uit, i * 0.06);
+    else if (wat === 'bind') for (let i = 0; i < 3; i++) this.tikje(1400, 0.12, 0.09, 0.8, this.uit, i * 0.13);
+    else if (wat === 'pak' || wat === 'terug') {
+      this.tikje(3000, 0.08, 0.08, 0.8);
+      [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
+    } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
+  }
+  /** de dierenarts: een hartslag, blaffen, miauwen, en wat je pakt en doet */
+  dierenarts(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'geef') {
+      this.bakker('reken');
+      for (let i = 0; i < 6; i++)
+        this.tikje(1900 + 700 * Math.random(), 0.1, 0.05, 1.4, uit, 0.5 + i * 0.2, 'bandpass');
+    } else if (wat === 'hart') {
+      // boem-boem
+      this.tikje(95, 0.9, 0.1, 1.2, uit, 0, 'lowpass');
+      this.tikje(125, 0.6, 0.08, 1.2, uit, 0.17, 'lowpass');
+    } else if (wat === 'hond')
+      for (const w of [0, 0.28]) {
+        this.toon(310, 0.1, 0.13, 'sawtooth', uit, w);
+        this.tikje(720, 0.35, 0.12, 1.4, uit, w, 'bandpass');
+      }
+    else if (wat === 'poes')
+      [620, 760, 830, 720, 560].forEach((f, i) => this.toon(f, 0.045, 0.2, 'triangle', uit, i * 0.1));
+    else if (wat === 'konijn') for (let i = 0; i < 3; i++) this.tikje(210, 0.35, 0.07, 1, uit, i * 0.14, 'lowpass');
+    else if (wat === 'kam') for (let i = 0; i < 4; i++) this.tikje(3300, 0.08, 0.13, 1, uit, i * 0.2, 'highpass');
+    else if (wat === 'verband') for (let i = 0; i < 5; i++) this.tikje(1500, 0.09, 0.1, 0.7, uit, i * 0.15, 'bandpass');
+    else if (wat === 'spuit') this.tikje(4200, 0.1, 0.16, 2, uit, 0.3, 'bandpass');
+    else if (wat === 'tang') this.tikje(2500, 0.14, 0.05, 6, uit, 0.4, 'bandpass');
+    else this.tikje(1300, 0.12, 0.08, 3, uit, 0, 'bandpass');
+  }
+  /** de ijssalon: een schep door het ijs, de softijsmachine, spikkels en een lepel in een bakje */
+  ijssalon(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'geef') this.bakker('reken');
+    else if (wat === 'brom') this.tikje(120 + 14 * Math.random(), 0.16, 0.16, 3, uit, 0, 'bandpass');
+    else if (wat === 'schep') {
+      for (let i = 0; i < 7; i++) this.tikje(1500 + 900 * Math.random(), 0.09, 0.08, 0.8, uit, i * 0.05, 'bandpass');
+      this.tikje(260, 0.3, 0.1, 1, uit, 0.72, 'lowpass');
+    } else if (wat === 'draai' || wat === 'stop') this.tikje(620, 0.25, 0.05, 2, uit, 0, 'bandpass');
+    else if (wat === 'hoog') this.tikje(1760, 0.13, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'val' || wat === 'weg') this.tikje(150, 0.5, 0.16, 0.8, uit, 0, 'lowpass');
+    else if (wat === 'top')
+      for (let i = 0; i < 9; i++) this.tikje(3800 + 2200 * Math.random(), 0.05, 0.03, 2, uit, i * 0.04, 'bandpass');
+    else this.tikje(1100, 0.12, 0.08, 3, uit, 0, 'bandpass');
+  }
+  /** het pannenkoekenhuis: beslag kloppen, sissen in de pan, de zwiep omhoog en de plof terug */
+  pannenkoek(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'sis') this.tikje(4200 + 1800 * Math.random(), 0.035, 0.2, 0.7, uit, 0, 'highpass');
+    else if (wat === 'vuur') this.tikje(700 + 1500 * Math.random(), 0.08, 0.03, 2, uit, 0, 'bandpass');
+    else if (wat === 'klop')
+      for (let i = 0; i < 8; i++) this.tikje(1700 + 250 * (i % 2), 0.07, 0.07, 5, uit, i * 0.11, 'bandpass');
+    else if (wat === 'giet')
+      for (let i = 0; i < 9; i++) this.tikje(3200 + 1500 * Math.random(), 0.1, 0.22, 0.6, uit, i * 0.08, 'highpass');
+    else if (wat === 'gooi')
+      for (let i = 0; i < 5; i++) this.tikje(500 + 260 * i, 0.1, 0.1, 1.2, uit, i * 0.045, 'bandpass');
+    else if (wat === 'vang' || wat === 'plof') {
+      this.tikje(170, 0.5, 0.14, 0.8, uit, 0, 'lowpass');
+      this.tikje(4300, 0.1, 0.3, 0.6, uit, 0.03, 'highpass');
+    } else if (wat === 'gaar') this.tikje(1568, 0.14, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'beleg' || wat === 'top')
+      for (let i = 0; i < 4; i++) this.tikje(1400 + 500 * Math.random(), 0.08, 0.06, 1, uit, i * 0.06, 'bandpass');
+    else this.tikje(900, 0.14, 0.12, 3, uit, 0, 'bandpass');
+  }
+  /** de drogist: glas, de kraan, druppels, roeren en cadeaupapier */
+  drogist(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'kraan') this.tikje(700 + 900 * Math.random(), 0.07, 0.12, 1.4, uit, 0, 'bandpass');
+    else if (wat === 'druppel') this.tikje(1250, 0.2, 0.09, 12, uit, 0.42, 'bandpass');
+    else if (wat === 'roer')
+      for (let i = 0; i < 6; i++) this.tikje(2900 + 300 * (i % 2), 0.08, 0.07, 9, uit, i * 0.14, 'bandpass');
+    else if (wat === 'streep') this.tikje(1568, 0.14, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'papier' || wat === 'tas')
+      for (let i = 0; i < 6; i++) this.tikje(2600 + 900 * Math.random(), 0.12, 0.07, 0.6, uit, i * 0.07, 'highpass');
+    else if (wat === 'over' || wat === 'spoel')
+      for (let i = 0; i < 5; i++) this.tikje(480 + 90 * i, 0.16, 0.14, 1, uit, i * 0.09, 'bandpass');
+    else if (wat === 'pak' || wat === 'dop' || wat === 'stop') this.tikje(2300, 0.14, 0.12, 7, uit, 0, 'bandpass');
+  }
+  /** de kledingwinkel: hangers, het gordijn, de naaimachine en de schaar */
+  kledingwinkel(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'pak') for (let i = 0; i < 2; i++) this.tikje(3100, 0.1, 0.07, 5, uit, i * 0.09, 'bandpass');
+    else if (wat === 'steek')
+      for (let i = 0; i < 2; i++) this.tikje(i ? 1500 : 700, 0.09, 0.03, 1.4, uit, i * 0.05, 'bandpass');
+    else if (wat === 'speld') this.tikje(1568, 0.14, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'stop') this.tikje(420, 0.16, 0.09, 1, uit, 0, 'lowpass');
+    else if (wat === 'past' || wat === 'lang')
+      for (let i = 0; i < 6; i++) this.tikje(2600, 0.07, 0.04, 3, uit, i * 0.05, 'bandpass');
+    else if (wat === 'vouw' || wat === 'tas' || wat === 'neem' || wat === 'geef')
+      this.tikje(wat === 'tas' ? 3200 : 900, 0.12, 0.22, 0.6, uit, 0, 'bandpass');
+  }
+  /** het eethuis: knetterend vuur, deeg, de oven en het snijwiel */
+  eethuis(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'vuur')
+      for (let i = 0; i < 3; i++)
+        this.tikje(900 + 2200 * Math.random(), 0.05, 0.03, 1.2, uit, Math.random() * 0.25, 'bandpass');
+    else if (wat === 'gaar') this.tikje(1568, 0.16, 0.5, 9, uit, 0, 'bandpass');
+    else if (wat === 'rol') for (let i = 0; i < 4; i++) this.tikje(260, 0.22, 0.12, 0.8, uit, i * 0.13, 'lowpass');
+    else if (wat === 'saus' || wat === 'kaas' || wat === 'beleg')
+      for (let i = 0; i < 4; i++) this.tikje(1500 + 500 * Math.random(), 0.07, 0.05, 0.7, uit, i * 0.06, 'bandpass');
+    else if (wat === 'oven' || wat === 'haal') this.tikje(520, 0.2, 0.32, 0.7, uit, 0, 'bandpass');
+    else if (wat === 'snij') for (let i = 0; i < 4; i++) this.tikje(2300, 0.1, 0.12, 1.1, uit, i * 0.22, 'bandpass');
+    else if (wat === 'breng' || wat === 'ruim') this.tikje(2700, 0.12, 0.09, 6, uit, 0, 'bandpass');
+    else if (wat === 'deeg') this.tikje(150, 0.4, 0.1, 0.8, uit, 0, 'lowpass');
+  }
+  /** de slagerswinkel: snijmachine, gehaktmolen, mes op het blok en de weegschaal */
+  slagerswinkel(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'ham')
+      for (let i = 0; i < 8; i++) this.tikje(2100 + 160 * i, 0.09, 0.09, 1.5, uit, i * 0.055, 'bandpass');
+    else if (wat === 'molen') {
+      this.tikje(130, 0.3, 0.26, 1.2, uit, 0, 'lowpass');
+      this.tikje(620, 0.08, 0.26, 1, uit, 0, 'bandpass');
+    } else if (wat === 'biefstuk') this.tikje(190, 0.6, 0.1, 0.8, uit, 0.22, 'lowpass');
+    else if (wat === 'weeg') this.tikje(1900, 0.12, 0.08, 6, uit, 0.12, 'bandpass');
+    else if (wat === 'pak')
+      for (let i = 0; i < 6; i++) this.tikje(2600 + 900 * Math.random(), 0.12, 0.07, 0.6, uit, i * 0.07, 'highpass');
+    else if (wat === 'poets') for (let i = 0; i < 4; i++) this.tikje(1300, 0.12, 0.13, 0.7, uit, i * 0.16, 'bandpass');
+    else this.tikje(420, 0.2, 0.09, 0.8, uit, 0, 'lowpass');
+  }
+  /** de boekwinkel: winkelbel, boeken, ritselend papier en kassa */
+  boekwinkel(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'reken') this.bakker('reken');
+    else if (wat === 'papier' || wat === 'vouw')
+      for (let i = 0; i < 7; i++)
+        this.tikje(2600 + 900 * Math.random(), 0.13, 0.07, 0.6, this.uit, i * 0.07, 'highpass');
+    else if (wat === 'strik') this.tikje(3400, 0.14, 0.25, 0.6, this.uit, 0, 'highpass');
+    else if (wat === 'doos') this.tikje(420, 0.28, 0.14, 0.7, this.uit, 0, 'lowpass');
+    else {
+      this.tikje(1700, 0.08, 0.12, 0.6, this.uit, 0, 'highpass');
+      this.tikje(210, 0.4, 0.09, 0.8, this.uit, 0.1, 'lowpass');
+    }
+  }
+  /** de kapper: winkelbel, schaar, water, föhn, bezem en kassa */
+  kapper(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'klaar' || wat === 'telang') this.bakker('ping');
+    else if (wat === 'reken') this.bakker('reken');
+    else if (wat === 'knip')
+      for (const [i, f] of [5200, 6400, 5400, 6800].entries())
+        this.tikje(f, 0.12, 0.035, 3, this.uit, 0.02 + i * 0.075);
+    else if (wat === '_water') this.tikje(1500 + 700 * Math.random(), 0.06, 0.2, 0.5, this.uit, 0, 'highpass');
+    else if (wat === '_wind') this.tikje(620 + 60 * Math.random(), 0.16, 0.24, 0.7, this.uit, 0, 'bandpass');
+    else if (wat === 'veeg')
+      for (let i = 0; i < 4; i++) this.tikje(2400, 0.1, 0.2, 0.5, this.uit, i * 0.34, 'highpass');
+    else if (wat === 'mantel') this.tikje(900, 0.16, 0.25, 0.5, this.uit, 0, 'highpass');
+    else if (wat === 'pak' || wat === 'verf') this.tikje(320, 0.3, 0.1, 0.8, this.uit, 0, 'lowpass');
+  }
+  /** de snackbar: winkelbel, bruisend vet, mandjes, saus en kassa */
+  snackbar(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'rook') this.bakker(wat);
+    else if (wat === 'klaar') this.bakker('ping');
+    else if (wat === 'geef') this.bakker('reken');
+    else if (wat === '_bakt') this.tikje(3600 + 900 * Math.random(), 0.05, 0.22, 0.6, this.uit, 0, 'highpass');
+    else if (wat === 'erin') {
+      this.tikje(1500, 0.2, 0.1, 1.2);
+      this.tikje(3200, 0.3, 0.9, 0.5, this.uit, 0.08, 'highpass');
+    } else if (wat === 'eruit') this.bakker('eruit');
+    else if (wat === 'stort' || wat === 'schep')
+      for (let i = 0; i < 8; i++) this.tikje(1900 + 420 * (i % 3), 0.1, 0.05, 0.8, this.uit, i * 0.04);
+    else if (wat === 'saus') this.tikje(420, 0.3, 0.28, 0.7, this.uit, 0, 'lowpass');
+    else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
+  }
   /** de supermarkt: schuifdeur, wagentje, piep van de kassa en de poort */
   supermarkt(wat) {
     if (!this.c || !this.aan) return;

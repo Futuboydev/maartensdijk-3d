@@ -6,6 +6,17 @@ import { start } from './akkerplek.js';
 import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK, ingangen } from './ingangen.js';
 import { DEUR as BAKKER } from './bakker.js';
+import { DEUR as BLOEMIST } from './bloemist.js';
+import { DEUR as DIERENARTS } from './dierenarts.js';
+import { DEUR as IJSSALON } from './ijssalon.js';
+import { DEUR as PANNENKOEK } from './pannenkoek.js';
+import { DEUR as DROGIST } from './drogist.js';
+import { DEUR as KLEDINGWINKEL } from './kledingwinkel.js';
+import { DEUR as EETHUIS } from './eethuis.js';
+import { DEUR as SLAGERSWINKEL } from './slagerswinkel.js';
+import { DEUR as BOEKWINKEL } from './boekwinkel.js';
+import { DEUR as KAPPER } from './kapper.js';
+import { DEUR as SNACKBAR } from './snackbar.js';
 import { DEUR as SUPERMARKT } from './supermarkt.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
@@ -48,16 +59,27 @@ export class Missiewerk {
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
+    if (id === 'bloemist') return dorp?.naar(ingangen().find((q) => q.plek === BLOEMIST));
+    if (id === 'dierenarts') return dorp?.naar(ingangen().find((q) => q.plek === DIERENARTS));
+    if (id === 'ijssalon') return dorp?.naar(ingangen().find((q) => q.plek === IJSSALON));
+    if (id === 'pannenkoek') return dorp?.naar(ingangen().find((q) => q.plek === PANNENKOEK));
+    if (id === 'drogist') return dorp?.naar(ingangen().find((q) => q.plek === DROGIST));
+    if (id === 'kledingwinkel') return dorp?.naar(ingangen().find((q) => q.plek === KLEDINGWINKEL));
+    if (id === 'eethuis') return dorp?.naar(ingangen().find((q) => q.plek === EETHUIS));
+    if (id === 'slagerswinkel') return dorp?.naar(ingangen().find((q) => q.plek === SLAGERSWINKEL));
+    if (id === 'boekwinkel') return dorp?.naar(ingangen().find((q) => q.plek === BOEKWINKEL));
+    if (id === 'kapper') return dorp?.naar(ingangen().find((q) => q.plek === KAPPER));
+    if (id === 'snackbar') return dorp?.naar(ingangen().find((q) => q.plek === SNACKBAR));
     if (id === 'boodschappen') return dorp?.naar(ingangen().find((q) => q.plek === SUPERMARKT));
     if (id === 'kerk') return dorp?.naar(ingangen().find((q) => q.plek === DORPSKERK));
     if (id === 'werk') return dorp?.naar(FABRIEK);
-    if (id !== 'vracht' || !dorp || dorp.rit || !app.bezit('vrachtwagen')) return;
-    const vrachtwagen = () => app.R.v?.variant === 'vrachtwagen';
+    if (id !== 'vracht' || !dorp || dorp.rit) return;
     dorp.naar(FABRIEK);
+    if (!dorp.PR.vracht) return setTimeout(() => dorp.loket(), 700);
     // eerst staan, dan instappen
     await new Promise((klaar) => setTimeout(klaar, 700));
-    if (!vrachtwagen()) await app.rijd('vrachtwagen');
-    if (vrachtwagen()) dorp.loket();
+    if (!dorp.past(app.R.v)) await app.rijd('vrachtwagen', 'kast');
+    if (dorp.past(app.R.v)) dorp.loket();
   }
   /** in de trekker, vanaf waar je ook bent. Geeft of dat gelukt is; er = staat de machine al klaar? */
   async inTrekker(er) {
@@ -117,6 +139,7 @@ export class Missiewerk {
     switch (id) {
       case 'lopen': {
         const nog = Math.ceil(100 - PR.stand.lopen);
+        if (nog > 0 && this.app.R.v) return null; // in een voertuig valt er niets te lopen
         return {
           zin:
             nog > 0
@@ -150,6 +173,28 @@ export class Missiewerk {
         return this.app.wagenbouw()?.stap();
       case 'bakker':
         return this.app.bakker()?.stap();
+      case 'bloemist':
+        return this.app.bloemist()?.stap();
+      case 'dierenarts':
+        return this.app.dierenarts()?.stap();
+      case 'ijssalon':
+        return this.app.ijssalon()?.stap();
+      case 'pannenkoek':
+        return this.app.pannenkoek()?.stap();
+      case 'drogist':
+        return this.app.drogist()?.stap();
+      case 'kledingwinkel':
+        return this.app.kledingwinkel()?.stap();
+      case 'eethuis':
+        return this.app.eethuis()?.stap();
+      case 'slagerswinkel':
+        return this.app.slagerswinkel()?.stap();
+      case 'boekwinkel':
+        return this.app.boekwinkel()?.stap();
+      case 'kapper':
+        return this.app.kapper()?.stap();
+      case 'snackbar':
+        return this.app.snackbar()?.stap();
       case 'boodschappen':
         return this.app.supermarkt()?.stap();
       case 'huur':
@@ -160,9 +205,7 @@ export class Missiewerk {
         if (rit) return { zin: t('Breng de lading naar {0}.', rit.doel.naam), naar: plaats(rit.doel) };
         return {
           zin: t(
-            R.v?.variant === 'vrachtwagen'
-              ? 'Rijd naar 1906 en laad de vrachtwagen.'
-              : 'Stap bij 1906 in je vrachtwagen.',
+            this.app.dorp()?.past(R.v) ? 'Rijd naar 1906 en laad de vrachtwagen.' : 'Stap bij 1906 in je vrachtwagen.',
           ),
           naar: FABRIEKSDEUR,
         };

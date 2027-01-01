@@ -22,10 +22,7 @@
       <h1 class="kom">
         <span>Gemeente<br />De Bilt</span><small>in 3D</small>
       </h1>
-      <p class="uitleg">
-        Begin te voet. Loop 100 meter voor je eerste €40, en verdien meer bij 1906 of de bakker. Koop je voertuigen via
-        Meer.
-      </p>
+      <p class="uitleg">Loop 100 meter voor je eerste €40. Wat je verder kunt doen en kopen, staat onder Menu.</p>
       <div class="keuze">
         <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
         <div id="anders" hidden>
@@ -35,15 +32,6 @@
               <circle cx="17.4" cy="16" r="2.2" />
               <path d="M4.800 16H2.500v-3.200l3.400-.9L9.300 8h5l3.600 3.500 3.600.9V16h-1.900M9.200 16h6" /></svg
             >Auto
-          </button>
-          <button id="b_motorfiets" class="kaal">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <g id="motoricoon">
-                <circle cx="5" cy="16.5" r="3.5" />
-                <circle cx="19" cy="16.5" r="3.5" />
-                <path d="M5 16.5h7l4.5-6H12L10 12H7l-2-2H2M7 12l5 4.5M19 16.5L15 6h-3M16 8h3" />
-              </g></svg
-            >Motorfiets
           </button>
           <button id="b_trekker" class="kaal">
             <svg viewBox="0 0 24 24">
@@ -66,45 +54,6 @@
               /></svg
             >F-35
           </button>
-          <button id="b_race" class="kaal">
-            <svg viewBox="0 0 24 24">
-              <path d="M5 21V3.500M5 4.500h14v9H5M9.700 4.500v9M14.300 4.500v9M5 9h14" /></svg
-            >Race
-          </button>
-          <button id="b_ringen" class="kaal">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <circle cx="12" cy="12" r="5.500" />
-              <path d="M12 9.500l2 5-2-1-2 1z" /></svg
-            >Ringenspel
-          </button>
-          <button id="b_chinook" class="kaal">
-            <svg viewBox="0 0 24 24">
-              <path
-                d="M2 5h9M13 4h9M6.500 5v3M17.500 4v4M3 11.500C3.500 9 5 8 7.500 8H20l1.500 3-3.500 5H5.500C3.500 16 2.700 14 3 11.500zM7.500 16v2.500M16 16v2.500M9.500 11.500h.01M12.500 11.500h.01M15.500 11.500h.01"
-              /></svg
-            >Chinook
-          </button>
-          <button id="b_voetbal" class="kaal">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <path
-                d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3.200M16 11l4.500-1.500M14.500 15.500l2.800 4M9.500 15.500l-2.800 4M8 11L3.500 9.500"
-              /></svg
-            >Voetbal
-          </button>
-          <button id="b_rond" class="kaal">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 21c4-4.600 6-7.900 6-11a6 6 0 0 0-12 0c0 3.100 2 6.400 6 11z" />
-              <circle cx="12" cy="10" r="2.200" /></svg
-            >Rondvlucht
-          </button>
-          <button id="b_film" class="kaal">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <path d="M10 9l5 3-5 3z" /></svg
-            ><span>Film</span>
-          </button>
           <button id="b_samen" class="kaal" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24">
               <circle cx="8.500" cy="8" r="3.500" />
@@ -121,6 +70,57 @@
                 d="M14 6l4 4M3 21l3.500-1L18 8.500 15.500 6 4 17.500zM5 4v5M2.500 6.500h5M19 15v5M16.500 17.500h5"
               /></svg
             >Meebouwen
+          </button>
+          <button id="b_meer" class="kaal" aria-label="Meer manieren om te beginnen">
+            <svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4" /></svg>Meer
+          </button>
+          <button id="b_motorfiets" class="kaal extra">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g id="motoricoon">
+                <circle cx="5" cy="16.5" r="3.5" />
+                <circle cx="19" cy="16.5" r="3.5" />
+                <path d="M5 16.5h7l4.5-6H12L10 12H7l-2-2H2M7 12l5 4.5M19 16.5L15 6h-3M16 8h3" />
+              </g></svg
+            >Motorfiets
+          </button>
+          <button id="b_chinook" class="kaal extra">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M2 5h9M13 4h9M6.500 5v3M17.500 4v4M3 11.500C3.500 9 5 8 7.500 8H20l1.500 3-3.500 5H5.500C3.500 16 2.700 14 3 11.500zM7.500 16v2.500M16 16v2.500M9.500 11.500h.01M12.500 11.500h.01M15.500 11.500h.01"
+              /></svg
+            >Chinook
+          </button>
+          <button id="b_race" class="kaal extra">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 21V3.500M5 4.500h14v9H5M9.700 4.500v9M14.300 4.500v9M5 9h14" /></svg
+            >Race
+          </button>
+          <button id="b_ringen" class="kaal extra">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5.500" />
+              <path d="M12 9.500l2 5-2-1-2 1z" /></svg
+            >Ringenspel
+          </button>
+          <button id="b_voetbal" class="kaal extra">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path
+                d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3.200M16 11l4.500-1.500M14.500 15.500l2.800 4M9.500 15.500l-2.800 4M8 11L3.500 9.500"
+              /></svg
+            >Voetbal
+          </button>
+          <button id="b_rond" class="kaal extra">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 21c4-4.600 6-7.900 6-11a6 6 0 0 0-12 0c0 3.100 2 6.400 6 11z" />
+              <circle cx="12" cy="10" r="2.200" /></svg
+            >Rondvlucht
+          </button>
+          <button id="b_film" class="kaal extra">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M10 9l5 3-5 3z" /></svg
+            ><span>Film</span>
           </button>
         </div>
       </div>
@@ -155,14 +155,14 @@
       <button id="k_uit" hidden>
         <svg viewBox="0 0 24 24"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4" /></svg><b>Uitstappen</b>
       </button>
+      <button id="k_camera" title="Andere camera (C)" aria-label="Andere camera" aria-keyshortcuts="C">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z" />
+          <circle cx="12" cy="13" r="3.600" /></svg
+        ><b>Camera</b>
+      </button>
       <div id="boven">
         <nav id="knoppen" class="balk" aria-label="Bediening">
-          <button id="k_camera" title="Andere camera (C)" aria-label="Andere camera" aria-keyshortcuts="C">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z" />
-              <circle cx="12" cy="13" r="3.600" /></svg
-            ><b>Camera</b>
-          </button>
           <button
             id="k_samen"
             title="Samen spelen (U)"
@@ -282,8 +282,8 @@
           </button>
           <button
             id="k_munda"
-            title="Munda, huizen kopen en beleggen"
-            aria-label="Munda, huizen kopen en beleggen"
+            title="Munda, huizen kopen, beleggen en lenen"
+            aria-label="Munda, huizen kopen, beleggen en lenen"
             aria-haspopup="dialog"
           >
             <svg viewBox="0 0 24 24"><path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6" /></svg
@@ -579,6 +579,17 @@
       <button id="k_brandweer" aria-keyshortcuts="E" hidden><span>Luid het alarm</span> <kbd>E</kbd></button>
       <button id="k_maarten" aria-keyshortcuts="E" hidden><span>Steek een kaarsje aan</span> <kbd>E</kbd></button>
       <button id="k_bakker" aria-keyshortcuts="E" hidden><span>Maak deeg</span> <kbd>E</kbd></button>
+      <button id="k_bloemist" aria-keyshortcuts="E" hidden><span>Pak een roos</span> <kbd>E</kbd></button>
+      <button id="k_dier" aria-keyshortcuts="E" hidden><span>Pak de stethoscoop</span> <kbd>E</kbd></button>
+      <button id="k_ijs" aria-keyshortcuts="E" hidden><span>Pak een hoorntje</span> <kbd>E</kbd></button>
+      <button id="k_pan" aria-keyshortcuts="E" hidden><span>Klop het beslag</span> <kbd>E</kbd></button>
+      <button id="k_drogist" aria-keyshortcuts="E" hidden><span>Doe de dop erop</span> <kbd>E</kbd></button>
+      <button id="k_kleding" aria-keyshortcuts="E" hidden><span>Vouw het op</span> <kbd>E</kbd></button>
+      <button id="k_eet" aria-keyshortcuts="E" hidden><span>Zet de pizza neer</span> <kbd>E</kbd></button>
+      <button id="k_slager" aria-keyshortcuts="E" hidden><span>Pak het in</span> <kbd>E</kbd></button>
+      <button id="k_boek" aria-keyshortcuts="E" hidden><span>Geef het boek</span> <kbd>E</kbd></button>
+      <button id="k_knip" aria-keyshortcuts="E" hidden><span>Was het haar</span> <kbd>E</kbd></button>
+      <button id="k_snackbar" aria-keyshortcuts="E" hidden><span>Schep een friet</span> <kbd>E</kbd></button>
       <button id="k_super" aria-keyshortcuts="E" hidden><span>Pak een wagentje</span> <kbd>E</kbd></button>
       <button id="k_garage" aria-keyshortcuts="E" hidden><span>Repareren</span> <kbd>E</kbd></button>
       <button id="k_wagen" aria-keyshortcuts="E" hidden><span>Bekijk de opdracht</span> <kbd>E</kbd></button>
@@ -630,8 +641,10 @@
           <rect x="8" y="2.500" width="10" height="17" rx="2" />
           <path d="M3 14a7 7 0 0 0 7 7M10 21l-2.700.8M10 21l-.8-2.700" />
         </svg>
-        <p>Draai je telefoon een kwartslag, dan zie je meer van het dorp.</p>
-        <button class="kaal">Toch staand spelen</button>
+        <p>Draai je telefoon, dan zie je meer.</p>
+        <button aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
     </div>
 
@@ -750,8 +763,8 @@
         </button>
       </header>
       <p>
-        Rijd de trein naar station Hollandsche Rading. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord
-        met de 4. Een trein heeft een lange remweg!
+        Rijd de trein naar het station. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord met de 4. Een
+        trein heeft een lange remweg!
       </p>
       <ol id="tk_lijst"></ol>
     </dialog>
@@ -865,8 +878,6 @@
       >
       <label class="vink"><input type="checkbox" id="leven" checked /><span>Verkeer, vogels en eenden</span></label>
       <div class="rij">
-        <button id="treinknop" class="kaal">Zelf de trein rijden</button>
-        <button id="shopknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+G">Voertuigshop</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
         <a id="werkplaatsknop" class="kaal" href="dev/" hreflang="nl">Werkplaats</a>
@@ -900,18 +911,9 @@
       <p id="shopbericht" role="status"></p>
       <div id="shopinhoud">
         <div id="shoplijst" role="group" aria-label="Voertuigen"></div>
-        <h3>Missies</h3>
-        <div class="trekkerkeuze">
-          <label for="trekkershop">Trekker kiezen</label>
-          <select id="trekkershop"></select>
-          <span role="status"></span>
-        </div>
         <p id="shoptip"></p>
-        <ul id="shopmissies"></ul>
-        <p>
-          Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Racen en vliegen doe je met je eigen
-          voertuig. Je voortgang blijft in deze browser bewaard.
-        </p>
+        <button id="shopmissies" class="kaal">Geld verdienen met missies</button>
+        <p>Je voortgang blijft in deze browser bewaard.</p>
       </div>
       <div id="shopvraag" hidden>
         <p id="kooptekst"></p>

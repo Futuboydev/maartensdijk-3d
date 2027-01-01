@@ -3,8 +3,10 @@
 python test/gevels.py          lijst van verdachte huizen per straat
 python test/gevels.py alles    ook de aantallen per straat
 
-Gemeld wordt: geen raam beneden, geen raam boven bij een muur van twee lagen, geen voordeur, een muur van meer dan
-zes meter breed met maar een raam, of een hoog stuk muur dat boven helemaal dicht is.
+Gemeld wordt: geen raam beneden, geen raam boven bij een muur van twee lagen, geen voordeur (ook niet opzij), een muur van
+meer dan zes meter breed met maar een raam en een kaal stuk van meer dan drieënhalve meter, een hoog stuk muur dat boven helemaal dicht is,
+of iets uit een recept dat op geen enkele muur past en dus stilletjes wegvalt.
+Niet gemeld: een garage of schuurdeur in plaats van een raam, en gevels die met de hand compleet zijn opgeschreven (vast=1).
 """
 
 import collections
@@ -69,13 +71,33 @@ for p in PN:
         )
         dicht_boven += plek and not ziet
     m = []
-    if not onder:
+    for wat, al in getattr(p, "lijsten", {}).values():
+        m += ["%s valt weg" % q[0] for i, q in enumerate(wat) if i not in al]
+    o = getattr(p, "o", None) or {}
+    # met de hand compleet, of een laag dak met dakramen (F_oudlaag): dan zijn de dichte stukken zo bedoeld
+    klaar = o.get("vast") or getattr(getattr(p, "rc", None), "__name__", "") == "F_oudlaag"
+    poort = any(q[0].startswith(("garage", "schuurdeur")) for q in r)
+    if klaar:
+        onder, hoog, dicht_boven = [1], 0, 0
+    if not onder and not poort:
         m.append("geen raam beneden")
     if hoog > 3 and not boven:
         m.append("geen raam boven")
     if p.deur is None:
         m.append("geen deur")
-    if breed > 6 and len(onder) + len(boven) < 2:
+    # een deur, een garage en een breed raam vullen een lage voorkant ook; het gaat om muur waar niets in zit
+    leeg_ = 0
+    for g in voor:
+        x = 0
+        for a, b in sorted(
+            sorted((d @ g.u, (d + q[2] * q[5]) @ g.u))
+            for q in getattr(p, "ramen", [])
+            if q[3] @ g.n > 0.9 and q[4] < 2.5
+            for d in [q[1] - g.a]
+            if abs(d @ g.n) < 1.3
+        ) + [(g.L, g.L)]:
+            leeg_, x = max(leeg_, min(a, g.L) - x), max(x, b)
+    if not klaar and not poort and breed > 6 and len(onder) + len(boven) < 2 and leeg_ > 3.5:
         m.append("maar een raam op %.0f m" % breed)
     if dicht_boven:
         m.append("dichte muur boven")

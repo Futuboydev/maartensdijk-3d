@@ -32,6 +32,7 @@ npm ci
 npm start                              # http://localhost:8080, bouwt mee terwijl je werkt
 npx playwright install chromium        # eenmalig, alleen voor de tests
 npm test                               # alles als bezoeker: vertaling, lopen, kaart, vliegen, rijden, foto, rondvlucht
+npm run test:alles                     # dezelfde lijst, drie tegelijk: ongeveer een uur, met achter -- een stuk van een naam alleen die
 MOB=1 node test/ui.mjs                 # het lopen, de kaart en het menu als telefoon
 npm run rit -- heli "-30,-7,266" "op 6" "camera cockpit" "beeld a"   # vlieg of rijd na, beeld in werk/rit_a.jpg
 npm run beeld -- werk/a.jpg "-20.5,-6,268.6,1.6"   # een plek als plaatje
@@ -105,11 +106,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `robotweg.js`                    | De route van een robot over de straten, om geparkeerde auto's heen, en te voet naar een deur; weet niets van beeld                      |
 | `robotrace.js`                   | Robots in een race via de kamer, met het rijgedrag van `race.js` en `luchtrace.js`                                                      |
 | `saldobalk.js`                   | Bovenaan in beeld: ieders saldo, met een kroontje voor wie voor staat                                                                   |
-| `taakbalk.js`                    | De knoppen onderin op de computer, en het uitklapmenu op de telefoon                                                                    |
+| `taakbalk.js`                    | Het uitklapmenu met alle knoppen, en de losse knop om uit te stappen                                                                    |
 | `missies.js`                     | Het venster met alle missies en het kaartje van de missie die je volgt                                                                  |
 | `missiewerk.js`                  | Per missie: je naar het begin brengen, en wat je nu moet doen en waarheen                                                               |
 | `samenrace.js`                   | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld                      |
 | `samenlijst.js`                  | De spelers in de uitslag van een race of ringenspel via internet                                                                        |
+| `samenakker.js`                  | Samen op de akker, het rekenwerk: streken, groeien en wie er geld voor krijgt                                                           |
 | `samenbal.js`                    | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld                        |
 | `samenbalen.js`                  | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                                               |
 | `balenploeg.js`                  | Knoopt samen balen halen aan de lijn van samen spelen                                                                                   |
@@ -117,7 +119,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenland.js`                   | Samen op het hooiland: ieders streken nadoen en het land gelijk houden; weet niets van beeld                                            |
 | `hooiploeg.js`                   | Knoopt samen hooien aan de lijn van samen spelen                                                                                        |
 | `samenhaksel.js`                 | Samen hakselen: wie de hakselaar rijdt, een gelijke akker en hoeveel er in wiens kipper ging; weet niets van beeld                      |
+| `samenblus.js`                   | Samen een brand blussen: een houdt bij hoe hard het brandt, de anderen vertellen wat hun water eraf haalt                               |
+| `samenbos.js`                    | Samen een bosbrand blussen: zoals `samenblus.js`, met de waterzak onder de Chinook van de anderen                                       |
+| `samendrones.js`                 | Samen drones onderscheppen: een rekent ze uit, wie schiet bepaalt zelf of het raak is                                                   |
+| `sirene.js`                      | Wanneer het verkeer ruimte maakt voor de brandweer, en hoe lang                                                                         |
 | `samenschade.js`                 | Schade bij samen spelen: wat je de anderen elke tel vertelt, nakijken wat binnenkomt, deuken en rook van de anderen                     |
+| `samenwrak.js`                   | Het wrak van een ander na een total loss, met zijn deuken en rook                                                                       |
 | `hakselploeg.js`                 | Knoopt samen hakselen aan de lijn, met de trekker van andermans personeelslid in beeld                                                  |
 | `gastwerktuig.js`                | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                                      |
 | `auto.js`, `heli.js`             | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                                         |
@@ -150,6 +157,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `racescherm.js`                  | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                                                   |
 | `winkel.js`                      | Voertuigshop, aankoopbevestiging, missievoortgang en toegang tot voertuigen                                                             |
 | `progressie.js`                  | Geld, missies en eigen voertuigen; de bedragen staan bovenaan                                                                           |
+| `eigenaar.js`                    | Van wie is welk pand als je samen speelt, en wie het houdt als er twee tegelijk kopen, zonder pagina                                    |
+| `bank.js`                        | De bank: lening, hypotheek, de termijn per speldag, verkoop door de bank en faillissement, zonder pagina                                |
+| `bankscherm.js`                  | Het tabblad Bank in Munda, en de bode die elke speldag de termijn int                                                                   |
 | `beurs.js`                       | De dorpsbeurs: verzonnen koersen die alleen uit de tijd volgen, dividend en het rekenwerk, zonder pagina                                |
 | `beursscherm.js`                 | Het tabblad Beleggen in Munda: koersen, grafiek, kopen en verkopen, winst en dividend                                                   |
 | `munda.js`                       | Het venster waarin je panden koopt, verbouwt en verkoopt                                                                                |
@@ -172,7 +182,6 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `koffieplek.js`                  | Plek van het verzonnen koffiehuisje en de muren eromheen                                                                                |
 | `koffiekamer.js`                 | De kamer, de meubels, het servies en het gebak als vormen                                                                               |
 | `koffiebeeld.js`                 | De kamer in beeld met eigen licht, de gastheer en je eigen hand (`Motor.zaal`)                                                          |
-| `koffiebuiten.js`                | Het koffiehuisje van buiten                                                                                                             |
 | `koffiehuis.js`                  | Knoopt verhaal, beeld, geluid en knop aan elkaar                                                                                        |
 | `schuur.js`                      | De groene schuur van binnen: waar je loopt, de koeien en wat je er doet; weet niets van beeld of geluid                                 |
 | `schuurvorm.js`                  | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                                                  |
@@ -247,6 +256,51 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bakkervorm.js`                  | De vormen van de winkel, de oven, de kneder en het brood                                                                                |
 | `bakkerbeeld.js`                 | De bakkerij van binnen in beeld: licht, korst, damp, krijtbord en kassa                                                                 |
 | `bakkerbezoek.js`                | In en uit de bakkerij lopen: knop, teksten, geluid en geld                                                                              |
+| `bloemist.js`                    | De bloemenwinkel van binnen, alleen rekenen: bestellingen, emmers, snijden, binden, inpakken en klanten                                 |
+| `bloemistvorm.js`                | De vormen van de winkel, zeven soorten bloemen, de potplanten, touw en papier                                                           |
+| `bloemistbeeld.js`               | De bloemenwinkel van binnen in beeld: licht, doorschijnende bladen, het boeket, kaartjes en kassa                                       |
+| `bloemistbezoek.js`              | In en uit de bloemenwinkel lopen: knop, teksten, geluid en geld                                                                         |
+| `snackbar.js`                    | De snackbar van binnen, alleen rekenen: vriezer, frituur, vitrine, saus, bestellingen en klanten                                        |
+| `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
+| `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
+| `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `ijssalon.js`                    | De ijssalon, alleen rekenen: bolletjes scheppen, softijs draaien, iets erop, en geven voor het smelt                                    |
+| `ijsvorm.js`                     | De ijssalon als vormen: de vitrine met zes bakken ijs, de softijsmachine, hoorntjes, bakjes en bolletjes                                |
+| `ijsbeeld.js`                    | De ijssalon in beeld: de schep die een bolletje haalt, softijs dat omhoog draait, en ijs dat smelt                                      |
+| `ijsbezoek.js`                   | In en uit de ijssalon lopen: knop, teksten, geluid en geld                                                                              |
+| `eetzaal.js`                     | Gedeeld door het eethuis en het pannenkoekenhuis, alleen rekenen: een gast die gaat zitten, eet, afrekent en een leeg bord laat staan   |
+| `pannenkoek.js`                  | Het pannenkoekenhuis van binnen, alleen rekenen: beslag, bakken, gooien en vangen, stroop of suiker, en afrekenen                       |
+| `panvorm.js`                     | Het pannenkoekenhuis van binnen als vormen: schouw, blauwe tegels, fornuis, en de pannenkoek met wat erin gaat                          |
+| `panbeeld.js`                    | Het pannenkoekenhuis van binnen in beeld: haardvuur, tegelprentjes en een pannenkoek die bruin wordt en door de lucht gaat              |
+| `panbezoek.js`                   | In en uit het pannenkoekenhuis lopen: knop, teksten, geluid en geld                                                                     |
+| `drogist.js`                     | De drogist van binnen, alleen rekenen: vullen tot de streep, geur erin druppelen, roeren, inpakken en afrekenen                         |
+| `drogistvorm.js`                 | De drogist van binnen als vormen: schappen, mengbank, geurflesjes, toonbank, en wat je maakt en inpakt                                  |
+| `drogistbeeld.js`                | De drogist van binnen in beeld: glas met een inhoud die kleurt en mengt, etiketten en een cadeautje met een strik                       |
+| `drogistbezoek.js`               | In en uit de drogist lopen: knop, teksten, geluid en geld                                                                               |
+| `kledingwinkel.js`               | De kledingwinkel van binnen, alleen rekenen: kleren pakken, passen, de zoom naaien, vouwen en afrekenen                                 |
+| `kledingvorm.js`                 | De vormen van de kleren, de rekken, de etalagepoppen, de paskamers en de naaimachine                                                    |
+| `kledingbeeld.js`                | De kledingwinkel van binnen in beeld: stof, een klant die zich omkleedt, een echte spiegel en de naald                                  |
+| `kledingbezoek.js`               | In en uit de kledingwinkel lopen: knop, teksten, geluid en geld                                                                         |
+| `eethuis.js`                     | Het eethuis van binnen, alleen rekenen: deeg, saus, beleg, bakken op tijd, snijden, brengen en afrekenen                                |
+| `eetvorm.js`                     | De vormen van de tafels, de werkbank, de steenoven, de pizza en het beleg                                                               |
+| `eetbeeld.js`                    | Het eethuis van binnen in beeld: vuur, een pizza die bakt en opgegeten wordt, en de gast aan tafel                                      |
+| `eetbezoek.js`                   | In en uit het eethuis lopen: knop, teksten, geluid en geld                                                                              |
+| `slagerswinkel.js`               | De slagerswinkel van binnen, alleen rekenen: ham snijden, gehakt draaien, biefstuk afsnijden, wegen en inpakken                         |
+| `slagersvorm.js`                 | De vormen van de vitrine, de toonbank, de werkbank met de machines, en het vlees                                                        |
+| `slagersbeeld.js`                | De slagerswinkel van binnen in beeld: tegels, staal, vlees, de weegschaal en de poster                                                  |
+| `slagersbezoek.js`               | In en uit de slagerswinkel lopen: knop, teksten, geluid en geld                                                                         |
+| `boekwinkel.js`                  | De boekwinkel van binnen, alleen rekenen: zoeken, geven, inpakken als cadeau, afrekenen en de kast bijvullen                            |
+| `boekvorm.js`                    | De vormen van de kasten vol boeken, de etalage, de tafel, de balie, het cadeaupapier en de strik                                        |
+| `boekbeeld.js`                   | De boekwinkel van binnen in beeld: getekende kaften, ruggen, cadeaupapier en de kassa                                                   |
+| `boekbezoek.js`                  | In en uit de boekwinkel lopen: knop, teksten, geluid en geld                                                                            |
+| `kapper.js`                      | De kapper van binnen, alleen rekenen: verven, wassen, knippen, föhnen, vegen en afrekenen                                               |
+| `kapperhaar.js`                  | Het haar van een klant als vorm, links, achter en rechts met een eigen lengte                                                           |
+| `kappervorm.js`                  | De vormen van de stoelen, de spiegels, de wasbak, de kast, de balie en het gereedschap                                                  |
+| `kapperbeeld.js`                 | De kapper van binnen in beeld: haar, verf, schuim, plukken op de vloer en spiegels die echt spiegelen                                   |
+| `kapperbezoek.js`                | In en uit de kapper lopen: knop, teksten, geluid en geld                                                                                |
+| `winkelbaas.js`                  | Wat elke winkel deelt waar jij achter de toonbank staat, alleen rekenen: de deur, de klant en welke knop er kan                         |
+| `winkelbeeld.js`                 | Wat het beeld van elke winkel deelt: licht, de straat achter de ruit, de klant en de plaat met tekst                                    |
+| `winkelbezoek.js`                | Wat elke winkel deelt bij in en uit lopen: deur, laden, meldingen en knop                                                               |
 | `supermarkt.js`                  | De supermarkt van binnen, alleen rekenen: schappen, lijstje, wagentje, kassa en klanten                                                 |
 | `supermarktvorm.js`              | De vormen van de schappen, de kassa's, het wagentje en elke soort verpakking                                                            |
 | `supermarktbeeld.js`             | De supermarkt van binnen in beeld: licht, etiketten, borden, klanten en de band                                                         |
@@ -427,6 +481,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN                                           |
 | `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                                               |
 | `erven.py`                           | Auto's op opritten en in de berm van de andere dorpen: als laatste, na `buiten.py`, `noord.py`, `bilt.py` en `kernen.py`   |
+| `biltstraat.py`                      | De straten van De Bilt en Bilthoven uit de BGT: bestrating, parkeervakken, lantaarns, borden; `erven.py` zet ze neer       |
+| `bilthuizen.py`                      | De panden van De Bilt en Bilthoven uit 3D BAG, na `bilt.py`; daarna `erven.py` en `biltwegen.py`                           |
+| `bilttuin.py`                        | Heggen en schuttingen op de erfgrenzen van De Bilt en Bilthoven; `erven.py` zet ze neer                                    |
+| `biltwegen.py`                       | Het wegennet van De Bilt en Bilthoven voor het verkeer, aangesloten op dat van de andere dorpen                            |
 | `radingheg.py`                       | Heggen van Hollandsche Rading van de luchtfoto, voor `erven.py`                                                            |
 | `grondkaart.py`                      | Leest terug wat er op de grond ligt uit de gebouwde bestanden                                                              |
 | `spoorlijn.py`                       | De spoorlijn over Bilthoven van ProRail, en het land daar vrij maken: na `bilt.py`                                         |
@@ -555,7 +613,7 @@ Een huis aanpassen gaat zo:
   `REKEN=1` doet alleen het rekenen, `MOB=1` neemt een telefoon.
 - `node test/gier.mjs` vult de giertank, bemest het hele perceel met beide trekkers en doet het daarna als bezoeker. `REKEN=1` doet
   alleen het rekenwerk. Met `beeld` erachter komen er beelden in `werk/gier_*.jpg`.
-- `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
+- `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem, legt hem op de balenwagen en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
   Met `beeld` erachter komen er beelden in `werk/voorlader_*.jpg`.
 - `node test/baalplek.mjs` kiept bij elke boerderij een volle wagen balen en kijkt of je precies een keer geld krijgt. `REKEN=1`
   doet alleen het rekenwerk, `MOB=1` alleen de telefoon. Met `beeld` erachter komen er beelden in `werk/baalplek_*.jpg`.
@@ -563,6 +621,8 @@ Een huis aanpassen gaat zo:
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/munda.mjs` koopt een pand, verbouwt het, kijkt of het huis verandert en verkoopt het weer. `MOB=1` = telefoon.
+- `node test/bank.mjs` rekent leningen, hypotheek, verkoop door de bank en faillissement na en klikt door het tabblad Bank. `MOB=1` = telefoon.
+- `node test/eigenaar.mjs` laat twee spelers panden kopen, ook tegelijk hetzelfde, en kijkt of je de verbouwing van een ander ziet. `REKEN=1` = alleen het rekenwerk.
 - `node test/beurs.mjs` rekent koersen, dividend, kopen en verkopen na en klikt door het tabblad Beleggen. `MOB=1` = telefoon.
 - `node test/grasbek.mjs` wisselt de bek, hakselt gras van het hooiland en laat de kipper over de brug naar de kuilplaat gaan.
 - `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
@@ -620,6 +680,26 @@ Een huis aanpassen gaat zo:
   erachter komen er beelden in `werk/supermarkt_*.jpg`.
 - `node test/bakker.mjs` rekent het werk in de bakkerij na, bakt in het spel een plaat vol en helpt een klant. `MOB=1` doet dat op een
   telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
+- `node test/bloemist.mjs` rekent dertig boeketten na en bindt en verkoopt er in het spel een. `MOB=1` doet dat op een telefoon, en met
+  `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
+- `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
+  dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
+- `node test/ijssalon.mjs` rekent 24 klanten in de ijssalon na, en schept er in het spel een ijsje. `MOB=1` doet hetzelfde op een
+  telefoonscherm, `beeld` erachter zet plaatjes in `werk/ijs_*.jpg`.
+- `node test/pannenkoek.mjs` rekent 21 gasten in het pannenkoekenhuis na, en bakt er in het spel een pannenkoek. `MOB=1` doet hetzelfde op
+  een telefoonscherm, `beeld` erachter zet plaatjes in `werk/pan_*.jpg`.
+- `node test/drogist.mjs` rekent 24 klanten bij de drogist na, en maakt er in het spel badzout en shampoo. `MOB=1` doet hetzelfde op een
+  telefoonscherm, `beeld` erachter zet plaatjes in `werk/drogist_*.jpg`.
+- `node test/kledingwinkel.mjs` rekent 24 klanten in de kledingwinkel na, en laat er in het spel een passen en een zoom naaien. `MOB=1` doet
+  dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/kleding_*.jpg`.
+- `node test/eethuis.mjs` rekent 21 gasten in het eethuis na, en maakt, bakt en brengt een pizza in het spel. `MOB=1` doet dat op een
+  telefoon, en met `beeld` erachter komen er beelden in `werk/eet_*.jpg`.
+- `node test/slagerswinkel.mjs` rekent 36 klanten in de slagerswinkel na, en snijdt, draait, weegt en rekent af in het spel. `MOB=1` doet
+  dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/slager_*.jpg`.
+- `node test/boekwinkel.mjs` rekent dertig klanten in de boekwinkel na, en zoekt een boek en pakt het in het spel in als cadeau. `MOB=1`
+  doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/boek_*.jpg`.
+- `node test/kapper.mjs` rekent twintig klanten bij de kapper na, en verft, knipt en föhnt er een in het spel. `MOB=1` doet dat op een
+  telefoon, en met `beeld` erachter komen er beelden in `werk/kapper_*.jpg`.
 - `node test/wagenbouw.mjs` rekent alle opdrachten van de wagenbouw na en bouwt in het spel een wagen om, tot hij buiten rijdt.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/wagenbouw_*.jpg`.
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.
@@ -635,6 +715,7 @@ Een huis aanpassen gaat zo:
 - `node test/taxi.mjs` (ook met `MOB=1`) doet een hele taxirit: de klant op de stoep, instappen, meerijden, uitstappen en betalen. Kijkt of niemand ergens heen springt en of afbreken, een sprong via de kaart en opnieuw laden niets opleveren.
 - `node test/bezorger.mjs` (ook met `MOB=1`) loopt alle rondes met pakjes vanaf een nieuw spel en rekent na dat je daarna een trekker kunt kopen. Zoekt ook
   vanaf elke winkel een looproute naar elke deur. Draai hem als je iets aan het geld, de deuren of de botsingen verandert.
+- `node test/laadgrond.mjs` kijkt of je gras en straat ziet, en geen meer, zolang een stuk dorp nog laadt.
 - `node test/bezit.mjs` begint met niets en probeert elke weg naar een voertuig: races, ringen, rondvlucht, missies, toetsen en knoppen. Zonder
   eigen voertuig hoort de shop open te gaan. De andere tests spelen als iemand die alles al heeft; `browser({ leeg: true })` begint met niets.
 - `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
@@ -646,6 +727,12 @@ Een huis aanpassen gaat zo:
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `node test/reiziger.mjs` stapt in de trein, rijdt langs het dorp en terug, en stapt bij het station weer uit. `MOB=1` is de telefoon. Met
   `beeld` erachter komen er beelden in `werk/reiziger_*.jpg`. `LIJN=1` doet het op station Bilthoven.
+- `node test/biltstraat.mjs` kijkt of in Bilthoven en De Bilt alles op een goede plek langs de straat staat, of de straten vrij zijn en of
+  het beeld op de drukste plekken licht genoeg blijft. `REKEN=1` zonder beeld, `beeld` erachter geeft foto's in `werk/biltstraat_*.png`.
+- `node test/bilttuin.mjs` kijkt of heggen in Bilthoven en De Bilt niet op straat staan en of elk huis bereikbaar blijft. `REKEN=1` zonder beeld.
+- `node test/biltnamen.mjs` kijkt of de straatnaamborden in Bilthoven en De Bilt er staan en of de plaat met namen goed ruilt. Met `beeld` erbij plaatjes in `werk`.
+- `node test/biltverkeer.mjs` maakt ritten over de straten van Bilthoven en De Bilt: blijven auto's en fietsers op de weg, uit de huizen en in
+  beweging. `REKEN=1` zonder beeld.
 - `node test/erven.mjs` kijkt of de auto's bij de huizen van de andere dorpen goed staan en de heggen van Hollandsche Rading er zijn. Met
   `beeld` erachter komen er beelden in `werk/erven_*.jpg`.
 - `node test/spoorlijn.mjs` kijkt naar de lijn over Bilthoven: het perron, de treinen, de slagbomen en of er niets op het spoor staat.
@@ -657,6 +744,7 @@ Een huis aanpassen gaat zo:
 - `node test/overweg.mjs` kijkt of het verkeer bij station Hollandsche Rading voor de trein wacht. Met `beeld` erachter komen er
   beelden in `werk/overweg_*.jpg`.
 - `node test/machinist.mjs` rijdt beide treinritten, stopt bij het perron, loopt daar rond en schiet er ook een keer voorbij.
+  Met `LIJN=1` zijn het de twee ritten naar Bilthoven.
   `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
 - `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
   telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.
@@ -697,6 +785,15 @@ Een huis aanpassen gaat zo:
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
 - `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
+- `node test/alles.mjs` speelt de lijst van `npm test` na met drie tegelijk en vertelt aan het eind wat er mis ging. Doe dat na een
+  dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
+- `node test/eigenmais.mjs` hakselt je eigen akker zonder browser, met je collega op de kipper.
+- `node test/samenakker.mjs` laat drie spelers op een slechte lijn en twee echte bezoekers samen ploegen. `REKEN=1` = alleen het
+  rekenwerk.
+- `node test/samendrones.mjs` haalt met twee vliegers alle drones neer op een slechte lijn, en daarna in een kamer. `REKEN=1` doet alleen het rekenwerk.
+- `node test/samenbos.mjs` blust met twee bezoekers een bosbrand, en kijkt of ze elkaars waterzak zien. `REKEN=1` doet alleen het rekenwerk.
+- `node test/samenblus.mjs` laat twee bezoekers een brand samen blussen, `node test/sirene.mjs` rijdt acht keer met sirene door het
+  verkeer en kijkt of niemand botst of vast blijft staan. Met `ZAAD=2` is het ander toeval.
 - `node test/samenschade.mjs` laat wat de een omver rijdt ook bij de ander omvallen, op een slechte lijn en dan met twee bezoekers.
 - `node test/samenhaksel.mjs` laat drie spelers op een slechte lijn samen hakselen, en dan twee bezoekers omwisselen tussen hakselaar en kipper.
   `REKEN=1` doet alleen het rekenwerk.

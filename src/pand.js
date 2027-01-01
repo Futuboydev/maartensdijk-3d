@@ -142,6 +142,18 @@ export function geldig(id, wat) {
   return Object.fromEntries(Object.entries(wat || {}).filter(([k, v]) => Object.hasOwn(kan, k) && kan[k].includes(v)));
 }
 
+/** wat een ander aan zijn panden verbouwde, nagekeken; bezit = de panden die hij heeft. Niets als er niets bijzonders is */
+export function keurVerbouwd(w, bezit) {
+  if (!w || typeof w !== 'object') return null;
+  const uit = {};
+  for (const id of bezit) {
+    if (!Object.hasOwn(PANDEN, id) || !Object.hasOwn(w, id) || typeof w[id] !== 'object') continue;
+    const wat = geldig(id, w[id]);
+    if (Object.keys(wat).length) uit[id] = wat;
+  }
+  return Object.keys(uit).length ? uit : null;
+}
+
 const as = ({ a, b }) => {
   const breed = Math.hypot(b[0] - a[0], b[1] - a[1]);
   return { u: [(b[0] - a[0]) / breed, (b[1] - a[1]) / breed], breed };

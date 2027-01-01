@@ -3,6 +3,8 @@ import * as T from 'three';
 import { zonnestand } from './daglicht.js';
 
 export const AANTAL = 6;
+const VER = 95, // zo ver weg geeft een lantaarn nog licht, zie ook kunstlicht() in glsl.js
+  OVERGANG = 12; // over zoveel meter gaat hij langzaam aan
 export class Zon {
   constructor() {
     this.U = {
@@ -30,27 +32,29 @@ export class Zon {
     U.uStrooi.value.set(0.112 + 0.888 * dag + 0.09 * rood, 0.16 + 0.84 * dag, 0.26 + 0.74 * dag - 0.06 * rood);
   }
 
-  /** Alleen bij schemer of nacht en na een paar meter lopen de dichtstbijzijnde lantaarns zoeken. */
+  /** Alleen bij schemer of nacht en na een meter lopen de dichtstbijzijnde lantaarns zoeken. */
   lampen(oog, lijst, voertuig) {
     if (!this.U.uDaglicht.value.z) return;
     const aan = voertuig?.motor && voertuig.g.visible && ['auto', 'trekker'].includes(voertuig.soort);
     this.U.uKoplamp.value.set(aan ? 1 : 0, aan ? voertuig.g.position.y : 0);
     const { x, z } = oog;
-    if (lijst.length === this.aantal && (x - this.x) ** 2 + (z - this.z) ** 2 < 9) return;
+    if (lijst.length === this.aantal && (x - this.x) ** 2 + (z - this.z) ** 2 < 1) return;
     this.x = x;
     this.z = z;
     this.aantal = lijst.length;
     const nabij = [];
     for (const l of lijst) {
       const d = (l.x - x) ** 2 + (l.z - z) ** 2;
-      if (d < 55 ** 2) nabij.push({ l, d });
+      if (d < VER ** 2) nabij.push({ l, d });
     }
     nabij.sort((a, b) => a.d - b.d);
-    const uit = this.U.uLantaarns.value;
+    // er branden er hooguit zes: de verste dooft uit voor een ander zijn plek krijgt
+    const grens = nabij.length > AANTAL ? Math.sqrt(nabij[AANTAL].d) : VER,
+      uit = this.U.uLantaarns.value;
     uit.fill(0);
     for (let i = 0; i < Math.min(nabij.length, AANTAL); i++) {
       const { l, d } = nabij[i];
-      uit.set([l.x, l.y, l.z, Math.min(1, (55 - Math.sqrt(d)) / 18)], i * 4);
+      uit.set([l.x, l.y, l.z, Math.min(1, (grens - Math.sqrt(d)) / OVERGANG)], i * 4);
     }
   }
 }
