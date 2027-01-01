@@ -256,6 +256,40 @@ assert.ok(
 await zet(8, 92);
 await toets('b');
 assert.equal(await hangt(), null);
+// zelf hakselen: de hakselaar snijdt hier ook, en is alles eraf dan krijg je geld en begin je opnieuw
+await p.waitForFunction(() => __md.BK.GK?.klaar && __md.BK.GK.mais.eigen, null, { timeout: 60000, polling: 100 });
+const haksel = (q0, q1) =>
+  p.evaluate(
+    ([q0, q1]) => {
+      const { mais, H } = __md.BK.GK,
+        { akker } = __md.AK,
+        lijn = (q) => [akker.uit(24.5, q), akker.uit(-0.5, q)],
+        [x, z] = akker.uit(12, q1);
+      H.verzet({ x, z, kijk: 0 });
+      let deel = 0;
+      for (let q = q0; q < q1; q += 2) deel += mais.pak(lijn(q), lijn(q + 2));
+      return deel;
+    },
+    [q0, q1],
+  );
+await p.evaluate(() => (window.__rijp = JSON.parse(JSON.stringify(__md.AK.akker.schrijf(Date.now())))));
+assert.ok((await haksel(0, 40)) > 3, 'de hakselaar haalt niets van je eigen akker');
+await werk(0.2);
+assert.equal(await p.evaluate(() => __md.AK.akker.stap), 4);
+await foto('gehakseld', [-9, 6, 24], [14, 0.5, 46]);
+const halve = await geld();
+await haksel(40, 84);
+await werk(0.2);
+assert.match(await p.textContent('#melding'), /eigen maïs gehakseld/);
+assert.ok((await geld()) > halve, 'zelf hakselen levert niets op');
+assert.equal(await p.evaluate(() => __md.AK.akker.stap), 0);
+// en nog een keer rijp, voor de loonwerker
+await p.evaluate(() => {
+  const { AK, BK } = __md;
+  AK.akker.lees(window.__rijp, Date.now());
+  BK.GK.mais.begin();
+});
+await werk(0.5);
 const eerst = await geld();
 await p.evaluate(() => {
   __md.R.v.neerzetten(-64.5, 159, 0);

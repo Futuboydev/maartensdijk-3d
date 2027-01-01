@@ -761,6 +761,7 @@ Een huis aanpassen gaat zo:
 - `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
 - `node test/alles.mjs` speelt de lijst van `npm test` na met drie tegelijk en vertelt aan het eind wat er mis ging. Doe dat na een
   dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
+- `node test/eigenmais.mjs` hakselt je eigen akker zonder browser, met je collega op de kipper.
 - `node test/samenakker.mjs` laat drie spelers op een slechte lijn en twee echte bezoekers samen ploegen. `REKEN=1` = alleen het
   rekenwerk.
 - `node test/samenblus.mjs` laat twee bezoekers een brand samen blussen, `node test/sirene.mjs` rijdt acht keer met sirene door het

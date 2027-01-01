@@ -174,7 +174,7 @@ export class Samenland {
     const [nr, soort, ax, az, bx, bz, cx, cz, dx, dz, achter] = r;
     if (nr <= (this.klaar.get(id) ?? 0)) return;
     this.klaar.set(id, nr);
-    if (soort >= GROEI) return id ? undefined : this.seintje(soort, ax);
+    if (!this.soorten[soort]) return id ? undefined : this.seintje(soort, ax);
     const van = [
         [ax / 100, az / 100],
         [bx / 100, bz / 100],

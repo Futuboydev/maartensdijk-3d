@@ -100,6 +100,13 @@ import { keurLand } from '../src/samenland.js';
   assert.equal(S[0].land.stap, 4, 'de maïs is niet rijp: ' + S[0].land.hoog);
   stap(6);
   assert.deepEqual(anders(), [0, 0], 'De maïs groeit niet gelijk');
+  // een gast hakselt een stuk zelf: dat ziet iedereen, en tussen de maïs door wordt er niet geploegd
+  const haksel = baan(S[1], 'oogst', 0, 9);
+  stap(5, haksel);
+  stap(6);
+  assert.deepEqual(anders(), [0, 0], 'Het hakselen komt niet over');
+  assert.ok(S[0].land.gehaald > 0.3 && S[0].land.stap === 4 && !S[0].land.binnen);
+  telt();
   S[0].land.nieuw();
   S[0].land.opWerk('leeg', 1);
   stap(6);
@@ -119,7 +126,7 @@ import { keurLand } from '../src/samenland.js';
     goed = { t: 5, s: [r] };
   assert.ok(keurAkker(goed));
   assert.equal(keurLand(goed), null, 'dit hoort niet op het hooiland');
-  for (const s of [[r.with(1, 6)], [r.with(2, 4)], [r.with(2, 0)], [[4]]])
+  for (const s of [[r.with(1, 7)], [r.with(2, 4)], [r.with(2, 0)], [[4]]])
     assert.equal(keurAkker({ t: 5, s }), null, JSON.stringify(s));
   const was = S[2].land.vak.slice();
   S[2].K.hoor(1, keurAkker({ t: Math.round(nu) + 9, s: [r, [1e6 + 1, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0]] }), nu + 9000);
@@ -151,6 +158,10 @@ import { keurLand } from '../src/samenland.js';
   assert.ok(D.stap(1, false));
   assert.ok(D.oogst(false), 'je deed een deel van de ronde');
   assert.ok(!D.stap(2, true), 'een gast die niets deed krijgt niets');
+  assert.ok(!D.oogst(true));
+  D.hakselt(30);
+  D.hakselt(30);
+  assert.ok(D.oogst(true), 'wie zelf hakselt deelt mee');
   assert.ok(!D.oogst(true));
   console.log('rekenen goed');
 }
