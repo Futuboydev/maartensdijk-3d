@@ -2843,6 +2843,7 @@ function leef(dt) {
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }))
       .concat(SM?.aan ? SM.gasten.hindernissen() : [])
+      .concat(SX?.W.hindernissen() || [])
       .concat(BK.klaar ? BK.B.hindernis() : []);
   V.tik(
     dt,

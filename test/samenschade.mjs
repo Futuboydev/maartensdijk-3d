@@ -298,6 +298,37 @@ await B.p.evaluate(() => {
   __frame(3);
 });
 await B.foto('stuk_wrak');
+// het is hard, maar niet als het bovenop jou verschijnt: dan moet je er eerst uit kunnen
+const hard = await B.p.evaluate(() => {
+  const { S, SX, M } = __md,
+    q = SX.W.L.get(0),
+    { v } = q.wie,
+    zijn = __md.SM.gasten.G.get(0),
+    raak = (x, z) => !!SX.W.raak(x, z, v.h ?? 0),
+    uit = [raak(v.x, v.z), !!M.hinder(v.x, v.z, S), raak(v.x + 4, v.z + 4), SX.W.hindernissen().length];
+  q.hard = false;
+  SX.W.tik(0.01, v.x, v.z);
+  uit.push(raak(v.x, v.z), !!zijn);
+  SX.W.tik(0.01, v.x + 9, v.z);
+  uit.push(raak(v.x, v.z));
+  return uit;
+});
+assert.deepEqual(hard, [true, true, false, 1, false, true, true]);
+// en echt ertegenaan lopen: je komt er niet doorheen
+const loop = await B.p.evaluate(() => {
+  const { S, SX } = __md,
+    { v } = SX.W.L.get(0).wie;
+  let dichtst = 9;
+  S.zet(v.x + 6, v.z, Math.PI / 2);
+  S.t.v = 1;
+  for (let i = 0; i < 150; i++) {
+    S.tik(1 / 30);
+    dichtst = Math.min(dichtst, Math.hypot(S.x - v.x, S.z - v.z));
+  }
+  S.t.v = 0;
+  return [dichtst, v.voet[0]];
+});
+assert.ok(loop[0] > loop[1] - 0.1, 'je loopt door het wrak: ' + loop);
 // A gaat ver weg, dan is het opgeruimd, ook bij B
 await A.p.evaluate(() => __md.S.zet(__md.S.x + 400, __md.S.z, 0));
 await tot(A, () => !__md.CR.wrak, 'bij A blijft het wrak staan');

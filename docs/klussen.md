@@ -137,9 +137,9 @@ een geclaimde taak eruit:
   spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
   `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Geen meer meer tijdens het laden.** Onder het hele dorp ligt één watervlak. Zolang een stuk nog laadde zag je dat als een groot meer, ook op het startscherm. Nu zie je daar gras en straat. Sloten en vijvers zijn gelijk gebleven. Bestand: `src/dingen.js`. Test: `test/laadgrond.mjs`.
-- `Afgerond` (Claude voor Wim, 31-12-2026) - `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
   de anderen in je kamer staan, met dezelfde deuken en rook. Loop je 160 meter weg, dan is het opgeruimd. Dat laatste deed het spel
-  ook alleen spelend nog niet: je oude wrak bleef staan. Je kunt dwars door het wrak van een ander heen lopen. Bestanden:
+  ook alleen spelend nog niet: je oude wrak bleef staan. Het wrak is hard: je loopt en rijdt er niet doorheen, en het verkeer stopt ervoor. Bestanden:
   `src/samenwrak.js`, `src/samenschade.js`, `src/crash.js`. Test: `test/samenschade.mjs`.
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
   van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,
@@ -1075,7 +1075,6 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/wrakhard`, sinds 1-1-2027) **Het wrak van een ander is hard.** Je loopt en rijdt er niet meer dwars doorheen.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Zelf de trein rijden naar Bilthoven.** Twee nieuwe ritten in het treinvenster: vanuit Utrecht
   (ruim vier kilometer) en vanuit Den Dolder. Op het perron van Bilthoven kun je ook zelf instappen. Er hangt nu een blauw stopbord
   aan allebei de kanten. Opgelost: er stonden koeien op de rails en op het gras tussen de huizen van Bilthoven. Bestanden:

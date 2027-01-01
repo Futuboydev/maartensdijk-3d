@@ -7,7 +7,16 @@ import { Schaduwen } from './verkeer.js';
 const ROOKT = 45, // tellen, net als bij jezelf: zie crash in schadebeeld.js
   ZIEN = 250, // verder weg geen rook
   ZICHT = 900,
-  BEURT = 0.5; // zo vaak nakijken of het model er al is
+  BEURT = 0.5, // zo vaak nakijken of het model er al is
+  RUIM = 2.5, // pas hard als jij er zo ver vandaan bent: anders zit je erin vast
+  /** ligt deze plek binnen het wrak, met zoveel meter eromheen? */
+  binnen = (v, x, z, ruim = 0) => {
+    const dx = x - v.x,
+      dz = z - v.z,
+      s = Math.sin(v.kijk),
+      c = Math.cos(v.kijk);
+    return Math.abs(dx * c - dz * s) < v.voet[0] + ruim && Math.abs(dx * s + dz * c) < v.voet[1] + ruim;
+  };
 
 export class Samenwrak {
   /** SD = Schadebeeld, verstopt() = nu geen andere spelers in beeld */
@@ -50,9 +59,23 @@ export class Samenwrak {
         this.zet(q);
       }
       const { v } = q.wie;
+      if (v) q.hard ||= !binnen(v, x, z, RUIM);
       if (v && q.t < ROOKT && Math.hypot(v.x - x, v.z - z) < ZIEN && !this.verstopt())
         this.SD.walm(dt, v, 6 + (ROOKT - q.t) * 0.6, q);
     }
+  }
+  /** de wrakken waar je nu tegenaan kunt lopen of rijden */
+  get harde() {
+    return this.verstopt() ? [] : [...this.L.values()].filter((q) => q.hard && q.wie.v).map((q) => q.wie.v);
+  }
+  /** voor hinder() in motor.js */
+  raak(x, z, h) {
+    const v = this.harde.find((v) => Math.abs((v.h ?? 0) - h) < 2 && binnen(v, x, z));
+    return v ? { kijk: v.kijk, v: 0 } : null;
+  }
+  /** en voor het verkeer, dat er netjes voor stopt */
+  hindernissen() {
+    return this.harde.map((v) => ({ x: v.x, z: v.z, maat: v.maten || MAAT[v.soort] || LUCHT[v.soort] }));
   }
   /** neerzetten zoals hij bij de ander staat: motor uit en met dezelfde deuken */
   zet(q) {
