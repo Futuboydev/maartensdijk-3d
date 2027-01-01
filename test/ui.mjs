@@ -87,18 +87,20 @@ else {
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
 }
-await p.waitForTimeout(500);
-await stap(3);
-await p.waitForTimeout(700);
-await stap(2);
-await p.waitForTimeout(500);
-await foto(2);
-// op de telefoon: vragen om liggend, en anders om te draaien
+// Controleer de tip meteen bij het starten. De eerste beelden kosten op een trage computer
+// soms meer dan de acht seconden die de tip in beeld blijft.
 const draai = () => p.isVisible('#draai');
 assert.deepEqual(await p.evaluate(() => window.__liggend), mob ? ['vol', 'landscape'] : []);
 assert.equal(await draai(), mob, 'De draaiaanwijzing hoort alleen op een staande telefoon');
 if (mob) {
   await foto('draaien');
+  await p.locator('#draai').evaluate((tip) =>
+    tip
+      .getAnimations()
+      .find((a) => a.animationName === 'draaiweg')
+      .finish(),
+  );
+  assert.equal(await draai(), false, 'De tip moet vanzelf verdwijnen');
   await p.setViewportSize({ width: 844, height: 390 });
   assert.equal(await draai(), false, 'Liggend hoort er geen draaiaanwijzing te zijn');
   await p.setViewportSize({ width: 390, height: 844 });
@@ -106,6 +108,12 @@ if (mob) {
   await p.tap('#draai button');
   assert.equal(await draai(), false, 'De draaiaanwijzing gaat niet weg');
 }
+await p.waitForTimeout(500);
+await stap(3);
+await p.waitForTimeout(700);
+await stap(2);
+await p.waitForTimeout(500);
+await foto(2);
 assert.equal(await p.getAttribute('#k_geluid', 'aria-pressed'), 'false');
 if (mob) await p.tap('#k_geluid');
 else await druk('g');
