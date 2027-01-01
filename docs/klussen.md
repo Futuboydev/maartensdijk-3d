@@ -897,6 +897,7 @@ opzoeken, dan bouwen.
 
 **Stap 3: het hele jaar rond**
 
+- `Aan het werk` (Claude voor Wim, branch `claude/eigenmais`, sinds 1-1-2027) **Je eigen maïs zelf hakselen.** Is de maïs op je akker rijp, dan rijd je er zelf met de hakselaar doorheen. Je collega rijdt met de kipper mee en brengt de vracht naar de kuilplaat. Ook samen.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Samen op de akker.** In een kamer is er een akker, die van de maker. Je ploegt, egt en zaait samen,
   ziet elkaars werktuig en de voren, en de maïs groeit bij iedereen even hard. Is een stap klaar, dan krijgt wie minstens 40 vierkante
   meter deed geld. Je eigen akker blijft bewaard en staat er weer als je weggaat. Ook is een fout weg waardoor het "klaar" kon
