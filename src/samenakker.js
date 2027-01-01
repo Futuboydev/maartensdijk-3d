@@ -14,7 +14,8 @@ const HIELP = 40, // zoveel vierkante meter moet je zelf gedaan hebben om mee te
 /** een bericht nakijken, zie keurLand; hier zijn er drie soorten meer */
 export const keurAkker = (d) => {
   const goed = keurLand(d, OOGST, (r) => r[1] !== VUL || (r[2] >= 1 && r[2] <= 3));
-  return goed && { t: goed.t, s: goed.s, h: goed.h, b: goed.b, v: goed.v };
+  // a = welk veld, niets is de eigen akker van de maker
+  return goed && { t: goed.t, s: goed.s, h: goed.h, b: goed.b, v: goed.v, ...(goed.a && { a: goed.a }) };
 };
 
 export class Samenakker extends Samenland {

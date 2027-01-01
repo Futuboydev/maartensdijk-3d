@@ -81,6 +81,9 @@ export class Maisklus extends Kipklus {
     if (this.beeld) M.leven.push(this.beeld, this.H.zetLos());
     this.klaar = true;
   }
+  naarLand(land) {
+    this.land = this.W.land = this.mais.hooi = land;
+  }
   /** rijd jij de hakselaar? */
   get zelf() {
     return !!this.O && this.R.v === this.O;
@@ -223,11 +226,12 @@ export class Maisklus extends Kipklus {
     if (mais.opEigen && !mais.eigen.telling[3]) return t('Hier staat nu geen maïs.');
     if (mais.opEigen && mais.stroom)
       return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.eigen.gehaald * 100));
-    if (mais.klaar && !mais.opEigen) return t('De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.');
+    if (mais.klaar && !mais.opEigen) return mais.zinLeeg?.() || t('De akker is klaar');
     if (mais.stroom) return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.veld.deel * 100));
     if (hulpje.wijk) {
       // een ander in de kamer rijdt de kipper
-    } else if (hulpje.wat === 'heen') return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
+    } else if (hulpje.wat === 'heen' || hulpje.wat === 'weg')
+      return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
     else if (hulpje.wat === 'lost') return t('Je collega lost de maïs op de kuilplaat.');
     else if (hulpje.wat === 'terug') return t('Je collega komt terug met de lege kipper.');
     if (hulpje.verdwaald) return t('Rijd naar de maïs op de kaart');
@@ -284,7 +288,7 @@ export class Maisklus extends Kipklus {
           : this.mais.gras && !this.mais.stroom && !this.samenwerk?.bezet
             ? t('De grasbek zit eraan. Stap zelf in de hakselaar met Q.')
             : this.mais.klaar
-              ? t('De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.')
+              ? this.mais.zinLeeg?.() || t('De akker is klaar')
               : this.mais.stroom
                 ? t('Maïs laden – rijd rustig mee')
                 : this.mais.inDeWeg

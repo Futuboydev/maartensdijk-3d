@@ -301,8 +301,6 @@ export const EN = {
   'De hakselaar keert. Keer mee en ga er weer naast rijden.':
     'The harvester is turning. Turn as well and pull up alongside again.',
   'Je staat voor de hakselaar. Ga opzij.': 'You are in front of the harvester. Move aside.',
-  'De akker is klaar. Rijd weg, dan staat er straks nieuwe maïs.':
-    'The field is finished. Drive away and new maize will be standing here later.',
   'Maïsakker: {0} m · volg de kaart': 'Maize field: {0} m · follow the map',
   'De hakselaar rijdt terug naar zijn baan.': 'The harvester is driving back to its row.',
   'De grasbek zit eraan. Rijd naar het hooiland achter de maïs en pak de zwaden op.':
@@ -330,8 +328,6 @@ export const EN = {
   Buis: 'Spout',
   'Druk op RB om in de hakselaar te stappen.': 'Press RB to get into the harvester.',
   'Druk op E om in de hakselaar te stappen.': 'Press E to get into the harvester.',
-  'De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.':
-    'The field is finished! Drive off the land and new maize will grow.',
   'Hakselen: {0}% van de akker klaar': 'Harvesting: {0}% of the field done',
   'De kipper is vol. Je collega brengt de maïs naar de kuilplaat.':
     'The trailer is full. Your colleague takes the maize to the silage pad.',
@@ -352,6 +348,45 @@ export const EN = {
   'zelf in de hakselaar': 'drive the harvester yourself',
   'terug naar de trekker': 'back to the tractor',
   'Grote knop': 'Big button',
+  'de akker in het oosten': 'the field in the east',
+  'de akker ten noorden van de Dorpsweg': 'the field north of the Dorpsweg',
+  'de akker in het westen': 'the field in the west',
+  'het hooiland achter het dorp': 'the hay meadow behind the village',
+  'het hooiland in het noorden': 'the hay meadow in the north',
+  'het hooiland bij de snelweg': 'the hay meadow by the motorway',
+  'Maïsakker van een andere boer': 'Maize field of another farmer',
+  'Hooiland van een andere boer': 'Hay meadow of another farmer',
+  'Waar: {0}': 'Where: {0}',
+  'Alle maïs is eraf. De boer is blij met je. Je kunt hier nu ploegen.':
+    'All the maize is in. The farmer is happy with you. You can plough here now.',
+  'Maïs hakselen': 'Harvest maize',
+  'Mijn maïs is rijp. Haal er {0} m² af met de hakselaar.':
+    'My maize is ripe. Harvest {0} m² with the forage harvester.',
+  'Gras inkuilen': 'Ensile grass',
+  'Breng een volle opraapwagen gras naar de kuilplaat.': 'Bring a full loader wagon of grass to the silage clamp.',
+  'Haal de kipper op het erf en stap dan zelf in de hakselaar.':
+    'Fetch the tipper in the farmyard, then get into the harvester yourself.',
+  'Haksel de maïs van een andere boer': "Harvest another farmer's maize",
+  'Jij rijdt de hakselaar op een akker in de buurt. Je collega brengt de maïs weg.':
+    'You drive the harvester on a field nearby. Your colleague takes the maize away.',
+  'Werk op het hooiland van een andere boer': "Work on another farmer's hay meadow",
+  'Maaien, harken of persen: je begint met de goede machine op het land.':
+    'Mowing, raking or baling: you start on the land with the right machine.',
+  'Bewerk de akker van een andere boer': "Work another farmer's field",
+  'Ploegen, eggen of zaaien op een akker in de buurt van het dorp.':
+    'Ploughing, harrowing or sowing on a field near the village.',
+  'De akker is klaar': 'The field is finished',
+  'De maïs groeit, nog {0} min': 'The maize is growing, {0} min to go',
+  'Hier staat nog maïs': 'There is still maize here',
+  'Hier staat nog maïs. Die moet er eerst af met de hakselaar.': 'There is still maize here. Harvest it first.',
+  'Het maïsland is leeg. Ploeg, eg en zaai het, dan groeit er nieuwe maïs.':
+    'The maize field is empty. Plough, harrow and sow it and new maize will grow.',
+  'Er staat weer rijpe maïs op het maïsland. De hakselaar kan erin.':
+    'There is ripe maize on the maize field again. The harvester can go in.',
+  'Het maïsland is leeg: haal de ploeg bij je eigen akker':
+    'The maize field is empty: fetch the plough at your own field',
+  'Het maïsland is geploegd: haal de rotorkopeg': 'The maize field is ploughed: fetch the power harrow',
+  'Het zaaibed is klaar: haal de zaaimachine': 'The seedbed is ready: fetch the seeder',
   'Achter de hakselaar': 'Behind the harvester',
   'Op het dak': 'On the roof',
   'Naast het achterwiel': 'Beside the rear wheel',
@@ -996,6 +1031,23 @@ export const EN = {
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
   // zorgen voor de koeien
+  'Vul twee flessen melk': 'Fill two bottles of milk',
+  'Geef het kalfje melk': 'Give the calf milk',
+  'Vul flessen met warme melk bij de melkkar.': 'Fill bottles with warm milk at the milk cart.',
+  'Hang een fles in de houder bij een kalfje met honger.': 'Hang a bottle in the holder by a hungry calf.',
+  'Alle kalfjes hebben een fles. Even wachten tot ze leeg zijn.':
+    'All the calves have a bottle. Wait until they are empty.',
+  'Loop achter de koeien en drijf ze rustig naar de stal. Nog {0}.':
+    'Walk behind the cows and calmly drive them to the barn. {0} to go.',
+  'Goed zo, de laatste koeien lopen zelf naar binnen.': 'Well done, the last cows are walking in by themselves.',
+  'Alle koeien zijn binnen. Je kunt ze nu melken!': 'All the cows are in. You can milk them now!',
+  'Alle kalfjes hebben een volle buik!': 'All the calves have a full belly!',
+  'Haal de koeien uit de wei': 'Bring in the cows from the pasture',
+  'Loop om de koeien heen en drijf ze voor je uit naar de melkstal. Blijf rustig.':
+    'Walk around the cows and drive them ahead of you to the milking parlour. Stay calm.',
+  'Geef de kalfjes melk': 'Give the calves milk',
+  'Vul flessen bij de melkkar en hang ze bij de zes kalfjes in hun witte hokken.':
+    'Fill bottles at the milk cart and hang them by the six calves in their white hutches.',
   'Schep de mest op': 'Scoop up the muck',
   'Pak een arm vol stro': 'Take an armful of straw',
   'Strooi het stro': 'Spread the straw',
@@ -1882,7 +1934,6 @@ export const EN = {
   'Koeien voeren – mengwagen': 'Feed the cows – feed mixer',
   'Het werktuig staat los.': 'The implement is detached.',
   'De maïs is rijp: haal de hakselaar': 'The maize is ripe: fetch the harvester',
-  'De maïs groeit': 'The maize is growing',
   'Eerst ploegen: haal de ploeg': 'Plough first: fetch the plough',
   'Nu eggen: haal de rotorkopeg': 'Now harrow: fetch the power harrow',
   'Nu zaaien: haal de zaaimachine': 'Now sow: fetch the planter',

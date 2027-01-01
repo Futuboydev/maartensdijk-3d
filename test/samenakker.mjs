@@ -264,6 +264,52 @@ const na = [await stand(A), await stand(B)];
 for (const i of [0, 1]) assert.ok(na[i].geld > voor[i].geld, 'AB'[i] + ' krijgt niets');
 await samen(2500);
 assert.deepEqual((await stand(B)).telling, (await stand(A)).telling);
+// het maïsland: A heeft het leeg, B ziet de stoppels en ploegt mee, en als de maïs rijp is staat hij er bij allebei weer
+const maisland = (q) => q.p.evaluate(() => [...__md.AK.maisland.akker.telling]);
+for (const q of [A, B]) await tot(q, () => !!__md.AK.maisland && !!__md.BK.GK.mais, 'het maïsland');
+await A.p.evaluate(() => __md.BK.GK.mais.veld.leeg());
+await tot(B, () => __md.AK.maisland.open && __md.AK.maisland.akker.stap === 0, 'B ziet de stoppels');
+await B.p.evaluate(() => {
+  const W = __md.AK.tuigen[0],
+    { akker } = __md.AK.maisland,
+    eigen = W.land;
+  W.land = akker;
+  W.v = 2;
+  for (let q = 0; q < 70; q += 6)
+    W.werk([akker.uit(6, q), akker.uit(2, q)], [akker.uit(6, q + 6), akker.uit(2, q + 6)]);
+  W.land = eigen;
+});
+await tot(A, () => __md.AK.maisland.akker.telling[1] > 1000, 'A ziet de voren op het maïsland');
+await samen(2500);
+assert.deepEqual(await maisland(A), await maisland(B));
+await A.p.evaluate(() => {
+  const { akker } = __md.AK.maisland;
+  for (let i = 0; i < 3; i++) (akker.vul(i), akker.opWerk('vul', i + 1));
+  (akker.groeiStap(255), akker.opWerk('groei', 255));
+});
+await tot(A, () => !__md.AK.maisland.open, 'de maïs is rijp bij A');
+await tot(B, () => !__md.AK.maisland.open && __md.BK.GK.mais.veld.deel === 0, 'de maïs is rijp bij B');
+// de velden van andere boeren: A maait in het noorden en hakselt in het oosten, B ziet dat allebei
+for (const q of [A, B]) await tot(q, () => !!__md.BK.hooi?.landen[3], 'de hooilanden');
+await A.p.evaluate(() => {
+  const maai = (land, doe, soort) => {
+    for (let q = 0; q < 30; q += 5) {
+      const van = [land.uit(8, q), land.uit(2, q)],
+        naar = [land.uit(8, q + 5), land.uit(2, q + 5)];
+      land[doe](van, naar);
+      land.opWerk(soort, van, naar);
+    }
+  };
+  maai(__md.M.weilanden.zoek('noord'), 'maai', 'maai');
+  maai(__md.AK.velden.find((v) => v.id === 'oost').akker, 'oogst', 'oogst');
+});
+await tot(B, () => __md.M.weilanden.zoek('noord').tel().gemaaid > 170, 'B ziet het gemaaide gras in het noorden');
+await tot(
+  B,
+  () => __md.AK.velden.find((v) => v.id === 'oost').akker.telling[0] > 650,
+  'B ziet de stoppels in het oosten',
+);
+assert.ok(await B.p.evaluate(() => __md.M.weilanden.zoek('noord').gast && !__md.M.weilanden.zoek('dorp').tel().hoog));
 // B gaat weg: zijn eigen maïs staat er weer
 await B.p.evaluate(() => __md.SM.stop());
 await tot(B, () => !__md.AK.akker.gast && __md.AK.akker.stap === 3, 'B heeft zijn eigen akker terug');

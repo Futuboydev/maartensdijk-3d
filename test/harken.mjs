@@ -183,6 +183,12 @@ await p.click('#b_trekker');
 await p.waitForFunction(() => __md.R.v?.soort === 'trekker', null, { timeout: 60000, polling: 100 });
 await beeld(2);
 await p.waitForFunction(() => __md.BK.HK.klaar && __md.BK.MK.klaar, null, { timeout: 60000, polling: 100 });
+// alles gebeurt hier op het land van de boerderij
+await p.evaluate(() => {
+  const H = __md.M.weilanden;
+  H.kies(H.lijst[0].x, H.lijst[0].z);
+  H.kies = () => null;
+});
 await p.evaluate(() => {
   const { R, LB, BK } = __md,
     { L } = LB,

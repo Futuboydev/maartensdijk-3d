@@ -4,8 +4,10 @@ import * as T from 'three';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
 import { CEL, RIJ } from './land.js';
 import { JAAR } from './seizoen.js';
+import { verVan } from './velden.js';
 
-const BLOK = 20, // vakken per blok met rijen
+const VER = 700, // meter
+  BLOK = 20, // vakken per blok met rijen
   HOOGTE = 0.42, // meter, van een volle rij
   TOP = 200; // zoveel gras is een volle rij
 
@@ -111,9 +113,8 @@ const mat = (U, v, f, o) =>
 
 export class Landbeeld {
   constructor(M, land) {
-    const { U } = M;
+    const U = { ...M.U, tLand: { value: null }, uLand: { value: new T.Vector4() }, uLandM: { value: new T.Vector4() } };
     Object.assign(this, { M, L: land, U });
-    M.weiland = land; // voor wie erop werkt
     const { n, m, langs } = land,
       t = new T.DataTexture(land.vak, n, m, T.RGFormat);
     t.unpackAlignment = 1;
@@ -157,8 +158,18 @@ export class Landbeeld {
   }
   /** aan of uit; uit is het weer een gewoon weiland */
   zet(aan) {
-    this.g.visible = aan;
+    this.aan = this.g.visible = aan;
     this.U.uLandM.value.set(aan ? 1 / this.L.breed : 0, 1 / this.L.lang, HOOGTE / TOP, RIJ);
+    if (this.M.U.tLand.value === this.tex) this.sprieten();
+  }
+  /** de sprieten van groen.js horen bij het land waar je bent */
+  sprieten() {
+    this.M.U.tLand.value = this.tex;
+    for (const k of ['uLand', 'uLandM']) this.M.U[k].value.copy(this.U[k].value);
+  }
+  /** elk beeld: te ver weg hoeft het niet */
+  bij(oog, f) {
+    this.g.visible = this.aan && verVan(this.L, oog.x, oog.z) < VER * f;
   }
   /** elk beeld: bijwerken wat er veranderd is */
   tik() {

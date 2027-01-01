@@ -46,6 +46,13 @@ const ZIN = {
 const TEKEN =
   '<circle cx="6.500" cy="16" r="3.500"/><circle cx="17.500" cy="16" r="3.500"/><path d="M6.500 16h.01M17.500 16h.01M4 10C4 7 3 5 2 4M9 10c0-3 1-5 2-6M14 10c0-3-1-5-1.500-6M20 10c0-3 1-5 2-6"/>';
 
+/** welk deel is er gemaaid, 0 tot 1 */
+function gemaaid({ vak }) {
+  let n = 0;
+  for (let k = 0; k < vak.length; k += 2) if (vak[k] > STAAT) n++;
+  return 1 - n / (vak.length / 2);
+}
+
 export class Maaiklus {
   /** app zoals in balenklus.js; wat = wat bij de hark anders is */
   constructor(app, wat = {}) {
@@ -84,6 +91,16 @@ export class Maaiklus {
     this.W = new this.wat.Soort(this.M, m, trekker, land, { zeg: (wat) => this.zeg(wat) });
     this.M.leven.push(this.W);
     this.klaar = true;
+  }
+  /** een ander hooiland: wat af was blijft af */
+  naarLand(land) {
+    // de giertank en de ploeg hebben hun eigen land
+    if (land === this.land || !this.M.weilanden.lijst.includes(this.land)) return;
+    const { soort } = this.W;
+    (this.land.af ||= {})[soort] = this.af;
+    this.land = this.W.land = land;
+    this.af = !!land.af?.[soort];
+    this.meet();
   }
   /** staat deze trekker bij het weiland? */
   bijLand(v) {
@@ -152,10 +169,7 @@ export class Maaiklus {
     return this.W.wil;
   }
   meet() {
-    const { vak } = this.land;
-    let n = 0;
-    for (let k = 0; k < vak.length; k += 2) if (vak[k] > STAAT) n++;
-    this.deel = 1 - n / (vak.length / 2);
+    this.deel = gemaaid(this.land);
     this.teller.textContent = this.deel > KLAAR ? 100 : Math.floor(this.deel * 100);
   }
   beweeg(dt) {
@@ -171,6 +185,7 @@ export class Maaiklus {
   /** is alles gemaaid, dan groeit het gras terug */
   verder(dt) {
     const { land, W } = this;
+    this.elders(dt);
     if (!this.af && this.deel > KLAAR && (W.gemaaid || land.hulp)) {
       this.af = true;
       if (W.trekker) this.zeg('af');
@@ -183,6 +198,21 @@ export class Maaiklus {
     land.hulp = false;
     land.groei(dt * GROEI);
     if (this.deel < 0.05) this.af = false;
+  }
+  /** op de andere hooilanden groeit het gras ook terug als alles eraf is */
+  elders(dt) {
+    const T = (this.T = (this.T || 0) + dt);
+    if (T < 5 || this.W.soort !== 'maaier') return;
+    this.T = 0;
+    for (const l of this.M.weilanden?.lijst || []) {
+      if (l === this.land || l.gast) continue;
+      const af = (l.af ||= {});
+      if (!af.maaier && l.hulp) af.maaier = gemaaid(l) > KLAAR;
+      if (!af.maaier) continue;
+      l.hulp = false;
+      l.groei(T * GROEI);
+      if (gemaaid(l) < 0.05) af.maaier = false;
+    }
   }
   /** is er niets meer te doen, dan de zin die zegt wat je wel kunt doen; anders niets */
   get leeg() {

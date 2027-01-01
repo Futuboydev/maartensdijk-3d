@@ -45,7 +45,7 @@ een geclaimde taak eruit:
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
-- `Aan het werk` (Codex, branch `codex/vliegbeeld-1jan`, sinds 1-1-2027) **Terrein tijdens vluchten met de Chinook, helikopter en F-35.** Vervolg op [#504](https://github.com/Futuboydev/maartensdijk-3d/issues/504). Na vier mislukte vliegproeven de oorzaak opsporen, verhelpen en beide beeldstanden opnieuw controleren.
+- `Afgerond` (Codex, 1-1-2027) **Terrein tijdens vluchten met de Chinook, helikopter en F-35.** Bij De Bilt en Bilthoven laadt het volgende vak zodra een plek vrijkomt. In de andere dorpen komen huizen en grond langs de route eerder binnen. `src/bilt.js`, `src/kernen.js`, `src/kernland.js` en `src/motor.js`. `test/bilt.mjs` en `test/vliegbeeld.mjs` controleren de laadvolgorde en twaalf vaste plekken per vlucht. Zeven vluchten, maximaal 0,41% beeldverschil. Zie [#504](https://github.com/Futuboydev/maartensdijk-3d/issues/504).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504). Het land wordt vooruit geladen op de plek waar je over
   een paar tellen bent, ook als je klaarzit om op te stijgen. De Bilt en Bilthoven zie je nu van ver liggen in plaats van vanaf 600
@@ -139,6 +139,7 @@ een geclaimde taak eruit:
   betalen: de bank verkoopt je bezit, en is dat niet genoeg, dan is het game over en begin je opnieuw. Sandbox heeft geen bank en bots
   lenen niet. Van niemand is iets gewist. Bestanden: `src/bank.js` en `src/bankscherm.js`. Test: `test/bank.mjs`.
 - `Nieuw` **Realistische economie en eenmalig opnieuw beginnen (prioriteit 1).** Tweede deel van #528, na de bank. Wens van Leendert (31-12-2026). Begint met het eenmalig wissen van alle geld en bezit van iedereen: spreek eerst met Leendert en Wim af wanneer. Zie [#528](https://github.com/leendertvang-dot/maartensdijk-3d/issues/528).
+- `Aan het werk` (Codex, branch `codex/pandenkaart-1jan`, sinds 1-1-2027) **Panden en eigenaren op de grote kaart.** Vervolg op [#529](https://github.com/Futuboydev/maartensdijk-3d/issues/529). Met een aparte keuze op de kaart de zeven panden van Munda, de eigenaar of verkoopstatus en de plek voor de deur laten zien.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Elk pand een eigenaar bij samen spelen.** Heeft een ander in de kamer een pand op Munda, dan
   staat dat er met zijn kleur bij, ook op het bord voor het huis, en kun je het niet kopen. Kopen er twee tegelijk, dan houdt wie het eerst in
   de kamer was het, en een mens gaat voor een robot; de ander krijgt alles terug. Er is geen spelserver: iedereen neemt zijn eigen
@@ -1013,21 +1014,28 @@ opzoeken, dan bouwen.
   maaier is nu een frontmaaier van 3,10 meter met een maaier van 3,50 meter rechts achter de trekker. Eigen ontwerp zonder merk.
   Bestanden: `bouw/hakselaar.py`, `bouw/maaier.py`, `src/bekken.js`, `src/maaier.js`, `src/oogster.js`. Tests:
   `test/oogstmachines.mjs`, `test/maaien.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/koeienzorg`, sinds 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
+- `Afgerond` (Claude voor Wim, 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
   (1-1-2027). Opdrachten met geld: melken in de melkstal, de groene schuur uitmesten en vers stro strooien, de koeien water, hooi en
   een borstelbeurt geven, kalfjes melk geven, en de koeien uit de wei halen.
-  Klaar: melken, uitmesten en de koeien verzorgen (`src/stalwerk.js`, `src/schuur*.js`, `src/stalbezoek.js`). Nog niet: de kalfjes en
-  de koeien uit de wei.
-- `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
-  tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
-- `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
-  percelen uit de open gewassenkaart, met ander werk per veld en nieuwe opdrachten voor de boer.
+  In de stallen: `src/stalwerk.js`, `src/schuur*.js` en `src/stalbezoek.js` (`test/schuur.mjs`, `test/koeienstal.mjs`). Buiten:
+  `src/kudde.js`, `src/kalfjes.js`, `src/koeienerf.js` en `src/koeienerfbeeld.js` (`test/koeienwei.mjs`). De plek van de wei en de
+  kalverhokken is verzonnen.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het hele boerenbedrijf is verhuisd naar de
   boerderij ten zuiden van de Dorpsweg. De machines staan langs de heg naast de lange stal, de kuilplaat ligt op de plek van de echte
   sleufsilo's, de koeien eten achter de nieuwe stal en het hooiland, de maïs, de strook voor de giertank en je eigen akker liggen in de
   percelen erachter. Het beton ligt zoals op de open luchtfoto van PDOK. Je personeelslid kent de nieuwe weg. De melkstal staat nog op
   de oude plek. Bestanden: `src/erf.js`, `src/erfvloer.js`, `src/kuilplaat.js`, `src/voerplek.js`, `src/bijrijder.js` en de plekken van
   de landen. Tests: alle boerentests.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels
+  staan. Je ploegt, egt en zaait er met dezelfde werktuigen als op je eigen akker, en na acht minuten is de maïs weer rijp. De
+  hakselaar gaat zo lang naast het land staan. Het land blijft bewaard en werkt ook samen in een kamer. Bestanden:
+  `src/akkerveld.js`, `src/akkerklus.js`, `src/maiswerk.js`. Test: `test/maisland.mjs`.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Drie maïsakkers en drie hooilanden erbij, op
+  echte percelen uit de open kaart van de Basisregistratie Gewaspercelen. Alle machines werken er, ook samen in een kamer. Drie
+  nieuwe missies en loonwerk op die velden; hakselen en gras inkuilen staan nu ook op de lijst met loonwerk. Hakselt iemand bij een
+  andere boer, dan rijdt de kipper naar de inrit en komt hij na het lossen daar terug. Bestanden: `src/velden.js`,
+  `src/akkerveld.js`, `src/loonklus.js`, `src/missiewerk.js`. Test: `test/velden.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/melkstal`, sinds 1-1-2027) **De melkstal naar de nieuwe boerderij.** Wens van Wim. De melkstal, de koeien in de wei en de kalfjes verhuizen van het oude erf naar de boerderij met de lange stal aan de Dorpsweg.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 

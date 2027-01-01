@@ -227,7 +227,7 @@ const tot = async (q, f, wat, a) => {
   assert.fail('Duurt te lang: ' + wat);
 };
 await Promise.all([A.open(), B.open()]);
-await Promise.all([A, B].map((q) => q.wacht(() => __md.BK.klaar && __md.M.weiland)));
+await Promise.all([A, B].map((q) => q.wacht(() => __md.BK.klaar && __md.M.weilanden.lijst[0])));
 // klein tekenen gaat veel sneller; alleen de foto's zijn groot
 const maat = (q, k) => q.p.evaluate((k) => __md.M.maat(innerWidth * k, innerHeight * k, 1), k);
 for (const q of [A, B]) await maat(q, 0.25);
@@ -249,7 +249,7 @@ const koppel = (naam, p, q) =>
     ([naam, p, q]) => {
       const { BK, M } = __md,
         v = BK.trekker,
-        L = M.weiland,
+        L = M.weilanden.lijst[0],
         k = BK.klussen.find((k) => k.W.soort === naam),
         oud = BK.werktuig;
       if (oud) {
@@ -264,7 +264,7 @@ const koppel = (naam, p, q) =>
 const kijk = (p, q, dp, dq) =>
   B.p.evaluate(
     ([p, q, dp, dq]) => {
-      const L = __md.M.weiland,
+      const L = __md.M.weilanden.lijst[0],
         [x, z] = L.uit(p + dp, q + dq),
         [ax, az] = L.uit(p, q);
       __md.S.zet(x, z, Math.atan2(-(ax - x), -(az - z)));
@@ -273,7 +273,7 @@ const kijk = (p, q, dp, dq) =>
   );
 const gas = (aan) => A.p.keyboard[aan ? 'down' : 'up']('KeyW');
 const anders = async () => {
-  const [a, b] = await Promise.all([A, B].map((q) => q.p.evaluate(() => Array.from(__md.M.weiland.vak))));
+  const [a, b] = await Promise.all([A, B].map((q) => q.p.evaluate(() => Array.from(__md.M.weilanden.lijst[0].vak))));
   let n = 0;
   for (let k = 0; k < a.length; k += 2) n += a[k] !== b[k] || a[k + 1] !== b[k + 1];
   return n;
@@ -300,7 +300,7 @@ for (const [naam, p, q0] of [
   ]);
   assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.06, `${naam} staat bij B ergens anders`);
   assert.equal(b[3], null);
-  const voor = await B.p.evaluate(() => __md.M.weiland.vak.reduce((s, n, i) => s + (i % 2 ? 0 : n), 0));
+  const voor = await B.p.evaluate(() => __md.M.weilanden.lijst[0].vak.reduce((s, n, i) => s + (i % 2 ? 0 : n), 0));
   await A.p.evaluate(() => __md.BK.werktuig.werk());
   if (naam === 'kipper') {
     await tot(B, () => __md.BK.hooi.W.werktuig(0).kiep > 0.6 && __md.BK.hooi.W.werktuig(0).gelost > 0.2, 'kiepen');
@@ -314,15 +314,15 @@ for (const [naam, p, q0] of [
     await A.p.evaluate(() => __md.BK.trekker.snelheid !== undefined && (__md.BK.trekker.v = 0));
     await samen(300);
     if (naam === 'maaier') {
-      const na = await B.p.evaluate(() => __md.M.weiland.vak.reduce((s, n, i) => s + (i % 2 ? 0 : n), 0));
-      const bijA = await A.p.evaluate(() => __md.M.weiland.vak.reduce((s, n, i) => s + (i % 2 ? 0 : n), 0));
+      const na = await B.p.evaluate(() => __md.M.weilanden.lijst[0].vak.reduce((s, n, i) => s + (i % 2 ? 0 : n), 0));
+      const bijA = await A.p.evaluate(() => __md.M.weilanden.lijst[0].vak.reduce((s, n, i) => s + (i % 2 ? 0 : n), 0));
       assert.ok(na < voor - 5000, `B ziet het gras niet vallen: ${voor} ${na}, bij A ${bijA}`);
     }
     assert.ok((await anders()) < 300, `${naam}: het land loopt te ver uiteen`);
   }
   const [x, z] = await B.p.evaluate(() => {
     const W = __md.BK.hooi.W.werktuig(0);
-    return __md.M.weiland.naar(W.x, W.z);
+    return __md.M.weilanden.lijst[0].naar(W.x, W.z);
   });
   await kijk(x, z, 7, 5);
   await maat(B, 1);
@@ -380,7 +380,10 @@ await tot(
 await A.p.evaluate(() => __md.SM.stop());
 await tot(B, () => !__md.SM.aan, 'de kamer stopt');
 await samen(400);
-assert.deepEqual(await B.p.evaluate(() => [!!__md.BK.hooi.W.werktuig(0), __md.M.weiland.gast]), [false, false]);
+assert.deepEqual(await B.p.evaluate(() => [!!__md.BK.hooi.W.werktuig(0), __md.M.weilanden.lijst[0].gast]), [
+  false,
+  false,
+]);
 assert.equal(await B.p.evaluate(() => __md.BK.GK.W.kamerOpslag), null);
 assert.equal(await B.p.evaluate(() => __md.BK.GK.W.opslag), 1);
 assert.equal(await B.p.evaluate(() => __md.M.kuilplaat.stand.gras.vrachten), 2);

@@ -4,6 +4,7 @@ import * as T from 'three';
 import { Schaduwen } from './verkeer.js';
 import { WEILAND } from './land.js';
 import { verVan } from './spoorlijn.js';
+import { opVeld } from './velden.js';
 import { toeval } from './struiken.js';
 
 const VAK = 170,
@@ -291,12 +292,13 @@ export class Weidevee {
       i,
       j,
       M.buiten,
-      // niet in het hooiland van de boerderij
+      // niet in het hooiland van de boerderij of op een veld van een ander
       // en niet op het spoor over Bilthoven, dat er later bij kwam
       (x, z) =>
         M.buitenRand(x, z) &&
         !M.vast(x, z) &&
         Math.hypot(x - WEILAND.x, z + WEILAND.noord) > 130 &&
+        !opVeld(x, z, 12) &&
         verVan(x, z) > SPOOR,
       (x, z) => this.tussenHuizen(x, z),
     );

@@ -400,6 +400,10 @@ export class Balenklus {
     knop.setAttribute('aria-label', t(knop.dataset.nlarialabel));
     if (klus) knop.classList.remove('in', 'kan');
   }
+  /** je bent nu op dit hooiland: daar werken alle machines */
+  naarLand(land) {
+    for (const k of [...this.klussen, this.GK, this.RK]) if (k?.klaar) k.naarLand?.(land);
+  }
   /** elk beeld, nadat de trekker heeft gereden */
   beweeg(dt) {
     if (!this.klaar) return;

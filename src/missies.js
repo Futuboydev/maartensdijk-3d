@@ -62,8 +62,14 @@ const teken = {
   melken:
     '<path d="M6 9h12l-1.500 12h-9zM5 6.500h14V9H5zM8 6.500a4 4 0 0 1 8 0M12 12.500c1.500 2 2 2.700 2 3.700a2 2 0 0 1-4 0c0-1 .5-1.700 2-3.700z"/>',
   uitmesten: '<path d="M12 21v-9M7 3v6a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V3M10.300 3v9M13.700 3v9M4 21h16"/>',
+  ophalen:
+    '<path d="M3 20h18M4 20v-6M9.500 20v-6M15 20v-6M20 20v-6M3 16h18M6 5h7a2 2 0 0 1 2 2v3H6zM15 7h3M7.500 10v2M13 10v2M4 5l2 2"/>',
+  kalfjes:
+    '<path d="M9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM8.500 9h7V6.500h-7zM10.500 6.500C10.500 5 11 4.500 11 3h2c0 1.500.5 2 .5 3.500M9 13h3M9 16.500h3"/>',
   koeien:
     '<path d="M3 7h13a2 2 0 0 1 2 2v3H3zM18 9.500h3M5 12v4M7.500 12v4M10 12v4M12.500 12v4M15 12v4M5 21c2-1.500 4 1.500 6 0s4 1.500 6 0"/>',
+  hakselaar:
+    '<path d="M3 20h18M9 17V9h7v8M9 12H4v5M16 10l3-6h3"/><circle cx="11" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   akker: '<path d="M3 6l15 3M7 7c0 5-1 8-4 10M12 8c0 5-1 8-4 10M17 9c0 5-1 8-4 10M2 21h20"/>',
   brand:
     '<path d="M12 2.500c.6 3.600 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.300 1-3.700 2.300-5 .2 1.700 1 2.500 1.900 2.700C10 8.500 10.500 5 12 2.500zM12 19.500a2.300 2.300 0 0 0 2.300-2.300c0-1.500-1.300-2.200-2.300-3.700-1 1.500-2.300 2.200-2.300 3.700a2.300 2.300 0 0 0 2.300 2.300z"/>',
@@ -86,6 +92,8 @@ const teken = {
     '<path d="M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M12 3v8M9 18l-2.500 3.500M15 18l2.500 3.500"/>',
   huur: '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500"/>',
 };
+// werk voor een andere boer heeft hetzelfde teken als dat werk op je eigen land
+Object.assign(teken, { buurmais: teken.hakselaar, buurgras: teken.maaier, buurakker: teken.akker });
 export const svg = (naam) => `<svg viewBox="0 0 24 24" aria-hidden="true">${teken[naam]}</svg>`;
 
 /** groep, naam, wat het oplevert en in een zin wat je doet; de volgorde is die van makkelijk naar moeilijk */
@@ -287,6 +295,30 @@ const LIJST = [
     uitleg: () => t('Kies een klus van een boer in de buurt. Hoe sneller je klaar bent, hoe meer sterren en geld.'),
   },
   {
+    id: 'buurmais',
+    groep: 1,
+    nodig: 'trekker',
+    naam: () => t('Haksel de maïs van een andere boer'),
+    loon: () => t('per klus'),
+    uitleg: () => t('Jij rijdt de hakselaar op een akker in de buurt. Je collega brengt de maïs weg.'),
+  },
+  {
+    id: 'buurgras',
+    groep: 1,
+    nodig: 'trekker',
+    naam: () => t('Werk op het hooiland van een andere boer'),
+    loon: () => t('per klus'),
+    uitleg: () => t('Maaien, harken of persen: je begint met de goede machine op het land.'),
+  },
+  {
+    id: 'buurakker',
+    groep: 1,
+    nodig: 'trekker',
+    naam: () => t('Bewerk de akker van een andere boer'),
+    loon: () => t('per klus'),
+    uitleg: () => t('Ploegen, eggen of zaaien op een akker in de buurt van het dorp.'),
+  },
+  {
     id: 'balen',
     groep: 1,
     nodig: 'trekker',
@@ -357,6 +389,20 @@ const LIJST = [
     naam: () => t('Melk de koeien'),
     loon: () => t('{0} per ster', bedrag(VEE)),
     uitleg: () => t('Melk in de melkstal zestien koeien: uier schoonmaken, melkstel eraan en op tijd de volgende.'),
+  },
+  {
+    id: 'ophalen',
+    groep: 1,
+    naam: () => t('Haal de koeien uit de wei'),
+    loon: () => t('{0} per ster', bedrag(VEE)),
+    uitleg: () => t('Loop om de koeien heen en drijf ze voor je uit naar de melkstal. Blijf rustig.'),
+  },
+  {
+    id: 'kalfjes',
+    groep: 1,
+    naam: () => t('Geef de kalfjes melk'),
+    loon: () => t('{0} per ster', bedrag(VEE)),
+    uitleg: () => t('Vul flessen bij de melkkar en hang ze bij de zes kalfjes in hun witte hokken.'),
   },
   {
     id: 'uitmesten',

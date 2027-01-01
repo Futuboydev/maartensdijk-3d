@@ -204,13 +204,16 @@ export class Land {
   lijn(p0, p1, q) {
     return [this.uit(p0, q), this.uit(p1, q)];
   }
-  /** zo ligt het erbij als je komt kijken: de boer is halverwege. Een deel op rijen, een deel gemaaid, de rest staat nog. */
-  halverwege() {
+  /**
+   * zo ligt het erbij als je komt kijken: de boer is halverwege. Een deel op rijen, een deel gemaaid, de rest staat nog. tot = zoveel meter is
+   * gemaaid, en het laatste stuk daarvan ligt nog niet op rijen */
+  halverwege(tot = 35) {
     this.nieuw();
-    const { lang } = this,
+    const { lang, breed } = this,
       werk = 5; // meter per baan
-    for (let p = 0; p < 35; p += werk) this.maai(this.lijn(p, p + werk, 0), this.lijn(p, p + werk, lang));
-    for (let p = 0; p < 15; p += werk)
+    for (let p = 0; p < Math.min(tot, breed); p += werk)
+      this.maai(this.lijn(p, p + werk, 0), this.lijn(p, p + werk, lang));
+    for (let p = 0; p < Math.min(tot - 20, breed); p += werk)
       for (let j = 0; j < this.m; j++) {
         const q = j * CEL;
         this.hark(this.lijn(p, p + werk, q), this.lijn(p, p + werk, q + CEL), this.uit(p + werk / 2, q + CEL / 2));
