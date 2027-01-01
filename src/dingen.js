@@ -165,7 +165,7 @@ const frag =
       plek(vP,l1,l2);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl+omgevingp(N,l1,l2)*ao;
       vec3 c=a*(E+kunstlicht(vP,N))*PI1+vec3(1.,.05,.03)*klr;
-      if(vM>3.5&&vM<4.5)c+=vec3(5.,3.2,1.55)*uDaglicht.z;
+      if(vM>3.5&&vM<4.5)c+=vec3(4.6,3.5,2.2)*uDaglicht.z;
       if(uNr>.5&&vM>7.5&&vM<9.5)c+=(vM<8.5?vec3(3.2,2.9,2.4):vec3(1.25,.04,.01))*uDaglicht.z;
       vec3 H=normalize(V+uZon);
       c+=EZ*zl*pow(max(dot(N,H),0.),mix(18.,320.,ru))*mix(.02,.70,ru)*max(dot(N,uZon),0.);
