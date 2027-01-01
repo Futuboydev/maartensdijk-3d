@@ -12,6 +12,7 @@ const HAAK = 0.55, // zo hoog zit de haak onder de romp, boven de wielen
   GENOEG = 0.35, // met minder water kun je beter eerst vullen
   LAAG = 60, // boven deze hoogte verwaait er te veel
   OUD = 1500,
+  HIELP = 0.5, // zoveel vuur moet jouw water weghalen voor een beloning als een ander meehielp
   HOOG = 55; // zo hoog begin je
 const getal = (n) => n.toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'nl-NL');
 const $ = (q) => document.querySelector(q);
@@ -60,6 +61,7 @@ export class Bosklus {
     this.beeld ||= new Bosbeeld(this.M, this.W, this.Z, (x, z) => this.M.hoogte(x, z));
   }
   brand(nr) {
+    this.gedeeld = false; // er blust een ander mee, zie samenbos.js
     this.boete = null; // wat je betaalde omdat je deze brand zelf veroorzaakte, zie verdwaald.js
     const { W, op, S } = this,
       { v } = this;
@@ -238,10 +240,12 @@ export class Bosklus {
     if (W.branden && W.ver(w.x, w.z) < 70 && Math.random() < 0.5) G.brandweer?.('knetter');
   }
   klaar(sterren) {
-    const { G, op } = this;
+    const { W, G, op } = this;
     G.brandweer?.('klaar');
     const eigen = this.boete !== null,
-      geld = eigen ? op.terug(this.boete) : op.loon(sterren),
+      // in een kamer kan een ander hem hebben geblust, dan verdien jij niets
+      hielp = !(W.gast || this.gedeeld) || W.vuur.reduce((s, f) => s + f.weg, 0) > HIELP,
+      geld = !hielp ? 0 : eigen ? op.terug(this.boete) : op.loon(sterren),
       zin = '★'.repeat(sterren) + '☆'.repeat(3 - sterren) + ' ' + t('De bosbrand is uit!');
     this.boete = null;
     op.melding(

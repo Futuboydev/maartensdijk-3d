@@ -26,15 +26,17 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Beleggen op de dorpsbeurs.** Munda heeft een tweede tabblad: tien plekken uit het spel met verzonnen koersen die voor iedereen gelijk zijn, een grafiek per uur, dag, week of maand, kopen en verkopen, winst en verlies, en dividend dat niet elke dag komt. Bestanden: `src/beurs.js`, `src/beursscherm.js` en `src/munda.js`. Test: `test/beurs.mjs`. Zie [#512](https://github.com/leendertvang-dot/maartensdijk-3d/issues/512).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zendmast Lopik (Gerbrandytoren) aan de horizon.** Hij staat op de echte plek bij IJsselstein, bijna 19 kilometer van het dorp, en is even groot in beeld als in het echt: ruim één graad hoog. Je ziet hem vanaf open land, vanaf de kerktoren en uit de lucht, maar niet in dichte regen. In de winter branden 's avonds 120 lampen langs twaalf kabels, met een piek en voetlichten. De stand van de drie blokken om de toren is geschat. Wens van Leendert (31-12-2026). Bestand: `src/zendmast.js`.
 
-- `Aan het werk` (Claude voor Wim, branch `claude/samenbos`, sinds 1-1-2027) **Bosbrand samen blussen.** In een kamer zie je de waterzak onder de Chinook van een ander en dezelfde bosbrand, en je blust hem samen.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Bosbrand samen blussen.** In een kamer brandt het bos voor iedereen op dezelfde plek. Je ziet de
+  waterzak onder de Chinook van een ander slingeren, vollopen en leegstorten, en zijn water telt ook bij jou. Wie meehielp wordt betaald.
+  Gaat degene weg bij wie de brand begon, dan neemt een ander het over. Zonder eigen Chinook zie je de brand wel. Met echte telefoons
+  is het niet geprobeerd. Bestanden: `src/samenbos.js`, `src/samenblus.js`, `src/bos*.js`. Test: `test/samenbos.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van
   Leendert (31-12-2026), zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495). Kies de missie bij Missies of
   druk in de Chinook op B. Er hangt een oranje waterzak van 7.500 liter onder, die echt slingert. Hang op 9 meter boven een plas
   of brede sloot en hij loopt vol; boven het vuur gooi je hem leeg met B, RB of de druppel op je telefoon. Met drie tot vijf
   ladingen is de brand uit, en je krijgt één tot drie sterren en geld. Er zijn negen plekken, midden in bos binnen de gemeente en
   ver van elk huis. Je hebt er een eigen Chinook voor nodig (of Sandbox), zoals in
-  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503) staat. Hoe diep een plas is weten we niet; dat volgt uit hoe breed hij is. Bij
-  samen spelen zien anderen de zak en de brand nog niet, en bomen worden niet zwart. In het spel heet het waterzak, want de naam
+  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503) staat. Hoe diep een plas is weten we niet; dat volgt uit hoe breed hij is. Bomen worden niet zwart. In het spel heet het waterzak, want de naam
   uit de wens is een merk. Bestanden: `src/bos{brand,beeld,klus}.js`, `src/waterzak.js`, `src/vuurvel.js` (vuur en rook, uit
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
