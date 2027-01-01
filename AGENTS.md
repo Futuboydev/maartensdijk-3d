@@ -261,6 +261,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
 | `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
 | `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `drogist.js`                     | De drogist van binnen, alleen rekenen: vullen tot de streep, geur erin druppelen, roeren, inpakken en afrekenen                         |
+| `drogistvorm.js`                 | De drogist van binnen als vormen: schappen, mengbank, geurflesjes, toonbank, en wat je maakt en inpakt                                  |
+| `drogistbeeld.js`                | De drogist van binnen in beeld: glas met een inhoud die kleurt en mengt, etiketten en een cadeautje met een strik                       |
+| `drogistbezoek.js`               | In en uit de drogist lopen: knop, teksten, geluid en geld                                                                               |
 | `kledingwinkel.js`               | De kledingwinkel van binnen, alleen rekenen: kleren pakken, passen, de zoom naaien, vouwen en afrekenen                                 |
 | `kledingvorm.js`                 | De vormen van de kleren, de rekken, de etalagepoppen, de paskamers en de naaimachine                                                    |
 | `kledingbeeld.js`                | De kledingwinkel van binnen in beeld: stof, een klant die zich omkleedt, een echte spiegel en de naald                                  |
@@ -664,6 +668,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
+- `node test/drogist.mjs` rekent 24 klanten bij de drogist na, en maakt er in het spel badzout en shampoo. `MOB=1` doet hetzelfde op een
+  telefoonscherm, `beeld` erachter zet plaatjes in `werk/drogist_*.jpg`.
 - `node test/kledingwinkel.mjs` rekent 24 klanten in de kledingwinkel na, en laat er in het spel een passen en een zoom naaien. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/kleding_*.jpg`.
 - `node test/eethuis.mjs` rekent 21 gasten in het eethuis na, en maakt, bakt en brengt een pizza in het spel. `MOB=1` doet dat op een
