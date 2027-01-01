@@ -25,6 +25,21 @@ gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je kl
    De zes kernen zijn Maartensdijk, Westbroek, Hollandsche Rading, Groenekan, De Bilt en Bilthoven.
    Het bestaande land bij Hilversum blijft staan. Breid het daar niet verder uit.
 
+## Verplicht: token-efficiënt werken (Leendert, 1-1-2027)
+
+Token-efficiëntie geldt voor alle agents (Codex, Claude Code en overige). Maximaliseer bruikbare, afgeronde verbeteringen per token, zonder kwaliteit, veiligheid of bestaande test- en mergeregels op te offeren.
+
+1. **Beperk context.** Lees AGENTS.md en de verplichte SDD-instructie; zoek daarna gericht naar de taak, relevante symbolen en bestanden met `rg`, `git diff` en kleine regelbereiken. Lees niet telkens de volledige takenlijst, geschiedenis, grote databestanden of gegenereerde modellen. Gebruik een actieve takenindex zodra die beschikbaar is.
+2. **Claim en baken af.** Controleer actuele main, bestaande claims en open PR's. Werk aan één samenhangend onderwerp per branch. Bundel overlappende wensen en kleine wijzigingen in hetzelfde onderdeel; voorkom dubbel werk en stem gedeelde bestanden af.
+3. **Hergebruik.** Zoek eerst bestaande functies, tests, componenten, materialen en Blender-modellen. Vermijd herschrijven, onnodige refactors, nieuwe afhankelijkheden en grote gegenereerde diffs. Pas alleen aan wat nodig is.
+4. **Kies passende capaciteit.** Gebruik indien beschikbaar een goedkoper/snel model voor mechanische wijzigingen, documentatie en eenvoudige bugs; reserveer zwaardere redeneercapaciteit voor architectuur, lastige fouten en integratie. Geen extra agents zonder duidelijke onafhankelijke taak.
+5. **Beperk uitvoer.** Toon alleen relevante zoekresultaten, diffs en foutmeldingen; bewaar volledige logs lokaal. Herhaal geen lange plannen, bronbestanden of succesvolle testuitvoer. Gebruik scripts voor repetitieve bewerkingen en controles.
+6. **Test doelgericht tijdens ontwikkeling.** Draai eerst de kleinste relevante test, herstel de oorzaak en herhaal alleen wat nodig is. Draai de verplichte eindcontroles volgens de bestaande mergeregels eenmaal op de uiteindelijke versie; sla ze niet over vanwege tokenbesparing. Bij een expliciete uitzondering van Leendert: documenteer welke controles niet zijn uitgevoerd.
+7. **Parallel zonder conflicten.** Verdeel werk op module- of bestandseigenaarschap (gameplay, economie/multiplayer, UI, modellen, tests). Houd branches kort, synchroniseer vóór integratie en voorkom dat meerdere agents tegelijk hetzelfde grote bestand herschrijven.
+8. **Bewaar voortgang compact.** Noteer bij overdracht taak-ID, branch, gewijzigde bestanden, relevante beslissingen, testresultaten en eerstvolgende stap. Gebruik dit in plaats van de hele chatsessie opnieuw te reconstrueren. Archiveer afgeronde taken bij een afzonderlijke opschoontaak, met behoud van historie en verwijzingen.
+9. **Stop nutteloze lussen.** Bij herhaalde identieke fouten: onderzoek de oorzaak, kies een andere aanpak of meld een concrete blokkade. Geen eindeloos pollen, opnieuw installeren, volledig bouwen of opnieuw lezen zonder aanleiding.
+10. **Meet resultaat.** Meld kort wat daadwerkelijk klaar is, wat getest is en wat resteert. Noteer werkelijk tokenverbruik alleen als de omgeving dat beschikbaar stelt; verzin geen besparingspercentages. Geef voorrang aan speelbaarheid, FPS, realisme en de actuele prioriteiten boven ongevraagde uitbreiding.
+
 ## Snel starten
 
 ```
