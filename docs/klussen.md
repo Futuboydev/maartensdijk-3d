@@ -959,6 +959,9 @@ opzoeken, dan bouwen.
   en pak je de zwaden op; het personeelslid rijdt de kipper ernaast en lost op de kuilplaat. Alleen wie zelf rijdt gebruikt de
   grasbek. Bestanden: `bouw/hakselaar.py`, `src/bekken.js`, `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`,
   `src/bijrijder.js`. Test: `test/grasbek.mjs`.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Geen losse bek meer bij het maïsland.** Wens van Wim. Je ziet nu maar één hakselaar. Wisselen
+  doe je op het land zelf: druk op het hooiland op E voor de grasbek, en op het maïsland voor de maïsbek. Bestanden: `src/bekken.js`,
+  `src/hakselaar.js`, `src/maiswerk.js`, `src/maisklus.js`. Test: `test/grasbek.mjs`.
 - `Afgerond` **Een serieuze kuilplaat.** Twee vakken van 22 meter tussen betonnen wanden, op het westen van het erf: een voor maïs
   en een voor gras. Je rijdt over de kuil heen, stopt tussen de wanden en kiept. De losse berg druk je met je wielen aan, en zo
   wordt de kuil met elke vracht hoger. Je collega doet hetzelfde als jij hakselt, met maïs en met gras. In een kamer groeit de maïskuil voor iedereen; de
