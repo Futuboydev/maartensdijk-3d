@@ -31,6 +31,8 @@ een geclaimde taak eruit:
 
 ## Leenderts laatste wensen (1-1-2027)
 
+- `Nieuw` **Nederlandstalige dorpsradio in voertuigen.** Voeg in voertuigen met een zitplaats/interieur een duidelijk radioknopje toe (desktop en telefoon) waarmee de speler de radio aan/uit zet en het volume regelt. Speel standaard zacht op de achtergrond een doorlopende Nederlandstalige uitzending met actuele nieuwsberichten over daadwerkelijke gebeurtenissen in het spel (ook in multiplayer), afgewisseld met muziek, voorgedragen gedichten over het dorp en feitelijk gecontroleerde verhalen over de lokale geschiedenis van gemeente De Bilt. Gebruik originele, rechtenvrije of correct gelicentieerde muziek en teksten; voorkom herhaling, verzonnen nieuws en onnodige netwerk- of renderbelasting. Onthoud de persoonlijke volume-instelling en laat de radio stoppen bij uitstappen.
+
 - `Nieuw` **Voertuigenshop met voertuigafbeeldingen zoals Munda.** Toon bij elk voertuig een herkenbare afbeelding van het daadwerkelijke 3D-model, ook voordat het gekocht of vrijgespeeld is. Niet in bezit: afbeelding in grijstinten; in bezit: dezelfde afbeelding in volledige kleur, direct na aankoop. Toon naam, prijs en eventuele vrijspeelvoorwaarden. Zorg dat spelers vooraf alle toekomstige voertuigen kunnen bekijken, op desktop en telefoon. Hergebruik lichte thumbnails en de bestaande eigendomsstatus; voorkom extra 3D-renderbelasting.
 
 - `Aan het werk` (Codex, branch `codex/kamerwensen-1jan`, sinds 1-1-2027) **[#717](https://github.com/Futuboydev/maartensdijk-3d/issues/717) Eigen spelersnaam naast je kleur.** Kies en wijzig een roepnaam in de kamer. Houd identiteit en bezit gelijk, onthoud de naam en toon hem bij spelers, chat en uitslagen.
