@@ -28,7 +28,8 @@ const SPAN = 9, // zo dichtbij raak je hem met je eigen toestel, in meter
   LOCK = 0.7, // zo lang moet een doel voor je neus blijven, in seconden
   DICHTBIJ = 700, // hier neemt het kanon het over
   PAUZE = 4,
-  LAAG = 110; // lager komt een drone niet
+  LAAG = 110, // lager komt een drone niet
+  ZAKT = 0.25; // zo snel buigt een raket zonder doel naar de grond
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   ver = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -44,6 +45,8 @@ export class Drones {
   /** grond(x, z) = hoogte van wat er staat */
   constructor(kans = Math.random, grond = () => 0) {
     Object.assign(this, { kans, grond });
+    this.kies = null; // 'raket' of 'kanon' als de vlieger zelf kiest, anders het beste voor de afstand
+    this.vul();
     this.rust();
   }
   rust() {
@@ -62,13 +65,28 @@ export class Drones {
     this.doel = null;
     this.lock = this.rond = this.pauze = this.tijd = 0;
     this.vast = false;
-    this.vul();
   }
   vul() {
     this.over = Object.fromEntries(Object.entries(WAPENS).map(([k, w]) => [k, w.aantal]));
   }
+  /** zoveel raketten hangen er nog */
+  get stuks() {
+    return this.over.amraam + this.over.sidewinder;
+  }
+  get vol() {
+    return Object.entries(WAPENS).every(([k, w]) => this.over[k] === w.aantal);
+  }
+  /** geen drones om achteraan te gaan: dan gaat elk schot rechtdoor */
+  get vrij() {
+    return !this.aan || this.klaar;
+  }
+  /** het volgende wapen: zelf laten kiezen, raketten, kanon */
+  wissel() {
+    return (this.kies = { raket: 'kanon', kanon: null }[this.kies] ?? (this.kies ? null : 'raket'));
+  }
   start(nr) {
     this.rust();
+    this.vul();
     this.aan = true;
     this.spel = 1 + Math.floor(Math.random() * 1e9);
     this.plek = PLEKKEN[nr ?? Math.floor(this.kans() * PLEKKEN.length)];
@@ -98,10 +116,14 @@ export class Drones {
     const k = this.neer / TOTAAL;
     return k >= 0.9 ? 3 : k >= 0.6 ? 2 : k >= 0.3 ? 1 : 0;
   }
-  /** welk wapen nu het beste past; dat kiest hij zelf */
+  /** het wapen dat nu schiet: wat de vlieger koos, of anders wat het beste past */
   get wapen() {
-    const { over, doel } = this,
+    const { over, doel, kies } = this,
       d = doel ? this.afstand : Infinity;
+    if (kies === 'kanon' || (!kies && this.vrij && over.kanon)) return 'kanon';
+    if (kies === 'raket' && !this.stuks) return 'amraam';
+    if (kies === 'raket')
+      return over.sidewinder && (d < WAPENS.sidewinder.ver * 0.7 || !over.amraam) ? 'sidewinder' : 'amraam';
     if (over.kanon && d < DICHTBIJ) return 'kanon';
     if (over.sidewinder && (d < WAPENS.sidewinder.ver * 0.7 || !over.amraam)) return 'sidewinder';
     return over.amraam ? 'amraam' : 'kanon';
@@ -109,7 +131,13 @@ export class Drones {
   /** j = het toestel: plek, vaart en de richting van de neus; vuur = de knop is in. Geeft wat er gebeurde */
   tik(dt, j, vuur) {
     const uit = [];
-    if (!this.aan) return uit;
+    if (this.vrij) this.doel = null;
+    if (!this.aan) {
+      if (j) this.schiet(dt, j, vuur, uit);
+      this.was = vuur;
+      this.projectielen(dt, uit);
+      return uit;
+    }
     if (this.gast) this.volgen(dt, j, uit);
     else this.vliegen(dt, j, uit);
     if (j) {
@@ -253,7 +281,7 @@ export class Drones {
       this.rond = vuur ? this.rond + dt * PER_TEL : 0;
       if (vuur && !this.was) this.rond = 1;
       if (vuur && !over.kanon) {
-        if (!this.was) uit.push(['leeg']);
+        if (!this.was) uit.push(['leeg', { wapen: w }]);
         return;
       }
       for (; this.rond >= 1 && over.kanon; this.rond--) {
@@ -264,16 +292,46 @@ export class Drones {
       return;
     }
     if (!vuur || this.was) return;
-    if (!this.vast) return uit.push(['geenlock']);
-    over[w]--;
-    const q = {
-      n: ++this.teller,
-      ...{ soort: w, doel, x: j.x, y: j.y - 1.2, z: j.z, vx: j.vx, vy: j.vy - 4, vz: j.vz, t: 0, plaats: over[w] },
-    };
-    this.raketten.push(q);
+    if (!over[w]) return uit.push(['leeg', { wapen: w }]);
+    if (!this.vrij && !this.vast) return uit.push(['geenlock']);
+    const q = this.valt(w, j, doel);
+    if (this.vrij) q.koers = [j.nx, j.ny, j.nz];
     this.lock = 0;
     this.vast = false;
     uit.push(['raket', q]);
+  }
+  /** een raket laat los van de vleugel */
+  valt(soort, j, doel) {
+    this.over[soort]--;
+    const q = {
+      n: ++this.teller,
+      ...{
+        soort,
+        doel,
+        x: j.x,
+        y: j.y - 1.2,
+        z: j.z,
+        vx: j.vx,
+        vy: j.vy - 4,
+        vz: j.vz,
+        t: 0,
+        plaats: this.over[soort],
+      },
+    };
+    this.raketten.push(q);
+    return q;
+  }
+  /** alle raketten laten vallen, zonder motor; geeft hoeveel het er waren */
+  werpAf(j) {
+    let n = 0;
+    for (const soort of ['amraam', 'sidewinder'])
+      while (this.over[soort]) {
+        const q = this.valt(soort, j, null);
+        q.los = true;
+        q.x += (n % 2 ? -1 : 1) * (2 + (n >> 1));
+        q.vy -= n++;
+      }
+    return n;
   }
   /** ligt het doel zo recht voor de neus dat het kanon zelf richt */
   richt(j) {
@@ -304,12 +362,25 @@ export class Drones {
       const w = WAPENS[q.soort],
         { doel } = q;
       q.t += dt;
+      if (q.los) {
+        q.vy -= 9.81 * dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        q.z += q.vz * dt;
+        if (q.y < this.grond(q.x, q.z)) this.neergekomen(q, uit);
+        continue;
+      }
       let v = Math.hypot(q.vx, q.vy, q.vz) || 1,
         [x, y, z] = [q.vx / v, q.vy / v, q.vz / v];
       // na een halve tel valt hij los en slaat de motor aan
       if (q.t > 0.35) {
         v = Math.min(w.top, v + 300 * dt);
-        if (!doel.af) {
+        if (!doel) {
+          const { koers } = q;
+          if (q.t > 1) koers[1] -= ZAKT * dt;
+          const n = Math.hypot(...koers) || 1;
+          [x, y, z] = koers.map((k) => k / n);
+        } else if (!doel.af) {
           const t = ver(q, doel) / v,
             [a, b, c] = [doel.x + doel.vx * t - q.x, doel.y + doel.vy * t - q.y, doel.z + doel.vz * t - q.z],
             l = Math.hypot(a, b, c) || 1,
@@ -324,14 +395,11 @@ export class Drones {
       q.x += q.vx * dt;
       q.y += q.vy * dt;
       q.z += q.vz * dt;
-      if (!doel.af && langs(q, doel, dt) < RAKET_RAAK) {
+      if (doel && !doel.af && langs(q, doel, dt) < RAKET_RAAK) {
         q.af = true;
         // een raket van een ander zie je alleen; of hij raak is zegt hij zelf
         if (!q.vreemd) this.haalNeer(doel, uit);
-      } else if (q.t > 9 || q.y < this.grond(q.x, q.z)) {
-        q.af = true;
-        if (!q.vreemd) uit.push(['inslag', { x: q.x, z: q.z, raket: true }]);
-      }
+      } else if (q.t > (doel ? 9 : 20) || q.y < this.grond(q.x, q.z)) this.neergekomen(q, uit);
     }
     this.raketten = this.raketten.filter((q) => !q.af);
     for (const k of this.kogels) {
@@ -339,10 +407,14 @@ export class Drones {
       k.x += k.vx * dt;
       k.y += k.vy * dt;
       k.z += k.vz * dt;
-      if (k.t > 1.3 || k.y < 0) {
+      const grond = k.y < 120 && k.y < this.grond(k.x, k.z);
+      if (k.t > 1.3 || k.y < 0 || grond) {
         k.af = true;
+        if (grond) uit.push(['stof', k]);
         // losse kogels zijn niets, een heel salvo ernaast wel; ze vallen nog een eind door
-        if (++this.ernaast % SALVO === 0) uit.push(['inslag', { x: k.x + k.vx, z: k.z + k.vz, raket: false }]);
+        const door = grond ? 0 : 1;
+        if (++this.ernaast % SALVO === 0)
+          uit.push(['inslag', { x: k.x + k.vx * door, z: k.z + k.vz * door, raket: false, vrij: this.vrij }]);
       }
       for (const d of this.drones) {
         if (k.af || d.af || langs(k, d, dt) > KOGEL_RAAK) continue;
@@ -352,5 +424,12 @@ export class Drones {
       }
     }
     this.kogels = this.kogels.filter((k) => !k.af);
+  }
+  neergekomen(q, uit) {
+    q.af = true;
+    // wat een ander schiet of laat vallen, rekent hij zelf af
+    if (q.vreemd) return;
+    const { x, y, z, los } = q;
+    uit.push(['inslag', { x, z, raket: true, los: !!los, vrij: !q.doel, y: y < this.grond(x, z) ? y : null }]);
   }
 }

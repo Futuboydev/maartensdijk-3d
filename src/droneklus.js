@@ -1,13 +1,16 @@
 // Drones onderscheppen met de F-35: de missie, de vuurknop, wat je in je helm ziet, de stippen op de kaart en de beloning. Hoe de
 // drones vliegen en wanneer iets raak is rekent drones.js uit, en hoe het eruitziet staat in dronebeeld.js.
+import { Bijladen, VELD } from './bijladen.js';
 import { Dronebeeld } from './dronebeeld.js';
 import { Drones, GOLVEN, WAPENS } from './drones.js';
+import { LADING } from './f35.js';
 import { bedrag } from './saldobalk.js';
 import { t } from './taal.js';
 
 const HOOG = 260, // zo hoog begin je
   AFSTAND = 1700, // en zo ver van de drones
-  WEG = 25; // zo lang mag je uit het toestel zijn, in seconden
+  WEG = 25, // zo lang mag je uit het toestel zijn, in seconden
+  HOUD = 1.2; // zo lang houd je de wapenknop vast om de raketten af te werpen
 const $ = (q) => document.querySelector(q);
 
 export class Droneklus {
@@ -19,9 +22,12 @@ export class Droneklus {
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
     this.W = new Drones(Math.random, (x, z) => M.hoogte(x, z));
+    this.L = new Bijladen();
     this.vuur = false;
+    this.houdt = null; // zo lang is de wapenknop al in
     this.uit = this.klok = 0;
     this.gezegd = {};
+    this.wapenknop();
     const b = (this.knop = $('#d_vuur')),
       zet = (aan) => () => {
         this.trekker(aan);
@@ -34,6 +40,18 @@ export class Droneklus {
     for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(e, zet(false));
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   }
+  wapenknop() {
+    const b = (this.keus = $('#d_wapen'));
+    b.addEventListener('pointerdown', (e) => {
+      b.setPointerCapture(e.pointerId);
+      this.wapen(true);
+    });
+    b.addEventListener('pointerup', () => this.wapen(false));
+    for (const e of ['pointercancel', 'lostpointercapture']) b.addEventListener(e, () => (this.houdt = null));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    // met een toetsenbord of een schermlezer
+    b.addEventListener('click', (e) => e.detail || this.wissel());
+  }
   /** de F-35, als jij erin zit */
   get v() {
     const { v } = this.op.R;
@@ -41,6 +59,35 @@ export class Droneklus {
   }
   get aan() {
     return !!this.v && this.W.aan && !this.op.bezig();
+  }
+  /** jij vliegt en mag zelf schieten, met of zonder drones */
+  get los() {
+    return !!this.v && !this.op.bezig();
+  }
+  /** de wapenknop in of los: kort is wisselen, lang is de raketten afwerpen */
+  wapen(in_) {
+    if (!this.los) return (this.houdt = null);
+    if (in_) this.houdt ??= 0;
+    else if (this.houdt !== null) {
+      const kort = this.houdt < HOUD;
+      this.houdt = null;
+      if (kort) this.wissel();
+    }
+  }
+  wissel() {
+    if (!this.los) return;
+    const k = this.W.wissel();
+    this.op.melding(
+      t(k === 'raket' ? 'Wapen: raketten' : k === 'kanon' ? 'Wapen: kanon' : 'Wapen: kiest vanzelf'),
+      1600,
+    );
+  }
+  werpAf() {
+    const { op, W, v } = this;
+    if (v.staat) return op.melding(t('Eerst opstijgen'), 1600);
+    const n = W.werpAf(this.toestel());
+    op.melding(n ? t('{0} raketten afgeworpen.', n) : t('Er hangen geen raketten meer onder.'), 2600);
+    if (n) v.stoot(0.3, true);
   }
   /** een missie: je hangt in de lucht met de drones voor je */
   async begin(nr) {
@@ -83,20 +130,26 @@ export class Droneklus {
   }
   /** de vuurknop in of los; geeft of dat hier iets betekent */
   trekker(aan) {
-    this.vuur = !!aan && this.aan && !this.v.staat;
-    if (aan && this.aan && this.v.staat) this.op.melding(t('Eerst opstijgen'), 1600);
-    return this.aan;
+    this.vuur = !!aan && this.los && !this.v.staat;
+    if (aan && this.los && this.v.staat) this.op.melding(t('Eerst opstijgen'), 1600);
+    return this.los;
   }
-  /** de toets B: in de F-35 zonder drones begint de missie */
+  /** de toets B: schieten, of aan de grond de missie met de drones; N is het andere wapen */
   toets(code) {
-    if (code !== 'KeyB' || !this.v || this.op.bezig()) return false;
-    if (this.aan) return this.trekker(true);
+    if (!this.los) return false;
+    if (code === 'KeyN') {
+      this.wapen(true);
+      return true;
+    }
+    if (code !== 'KeyB') return false;
+    if (!this.v.staat || (this.W.aan && !this.W.klaar)) return this.trekker(true);
     this.op.missie('drones');
     this.begin().catch((e) => console.error(e));
     return true;
   }
   toetsUit(code) {
     if (code === 'KeyB') this.vuur = false;
+    if (code === 'KeyN') this.wapen(false);
   }
   get druk() {
     return this.op.tik ? t('Tik op het vizier') : this.op.pad() ? t('Druk op RB') : t('Druk op B');
@@ -138,21 +191,58 @@ export class Droneklus {
     const { W, op, beeld } = this,
       { v } = this,
       knop = this.knop,
-      aan = this.aan;
-    if (knop.hidden === aan) knop.hidden = !aan;
-    if (!W.aan) return;
-    // ringenspel, race of te lang weg: dan is het over
-    this.uit = v || W.gast ? 0 : this.uit + dt;
-    if (op.bezig() ? op.anders() : this.uit > WEG) return this.weg();
+      aan = this.los;
+    for (const k of [knop, this.keus]) if (k.hidden === aan) k.hidden = !aan;
     if (!aan || v.staat) this.vuur = false;
-    if (v?.staat && !v.motor) W.vul(); // op de grond wordt alles weer gevuld
+    if (!aan) this.houdt = null;
+    else if (this.houdt !== null && this.houdt < HOUD && (this.houdt += dt) >= HOUD) this.werpAf();
+    if (aan || !op.bezig()) this.laad(dt);
+    // ringenspel, race of te lang weg: dan is het over
+    this.uit = !W.aan || v || W.gast ? 0 : this.uit + dt;
+    const anders = op.bezig() && op.anders();
+    if (W.aan && (anders || (!op.bezig() && this.uit > WEG))) return this.weg();
+    if (!W.aan && (anders || !(v || W.raketten.length || W.kogels.length || beeld?.bezig))) {
+      // niets meer te zien: een keer leeg maken is genoeg
+      if (this.leeg) return;
+      this.leeg = true;
+      return this.weg();
+    }
+    this.leeg = false;
+    this.maakBeeld();
     for (const e of W.tik(dt, this.toestel(), this.vuur)) this.gebeurt(e);
-    beeld.tik(dt, v, this.rook);
+    this.beeld.tik(dt, v, this.rook);
     this.klok += dt;
-    if (aan && W.lock > 0 && !W.vast && W.wapen !== 'kanon' && this.klok > 0.18) {
+    if (this.aan && W.lock > 0 && !W.vast && W.wapen !== 'kanon' && this.klok > 0.18) {
       this.klok = 0;
       this.G.drone?.('zoek');
     }
+  }
+  /** het toestel dat bijlaadt: waar je in zit, of dat van jou dat er geparkeerd staat als je al bent uitgestapt */
+  get toestelbij() {
+    return this.v || this.op.R.vloot?.f35;
+  }
+  /** is alles vol */
+  get vol() {
+    return this.W.vol && this.toestelbij.aantalFlares === LADING;
+  }
+  /** op het veld van Vliegtuigonderhoud wordt alles vanzelf bijgeladen */
+  laad(dt) {
+    const { L, W, op } = this,
+      v = this.toestelbij,
+      wat = v ? L.tik(dt, v, this.vol) : null;
+    if (wat === 'begin') op.melding(t('Bijladen: blijf even staan.'), 2600);
+    else if (wat === 'weg') op.melding(t('Te vroeg weg, er is niets bijgeladen.'), 2600);
+    else if (wat === 'klaar') {
+      W.vul();
+      v.aantalFlares = LADING;
+      op.verdwaald?.begin();
+      this.G.drone?.('lock');
+      op.melding(t('Bijgeladen: {0} raketten, {1} kogels en {2} flares.', W.stuks, W.over.kanon, LADING), 4000);
+    }
+  }
+  /** is er zo weinig over dat je beter kunt bijladen */
+  get moetLaden() {
+    return this.los && (!this.W.stuks || !this.W.over.kanon || !this.v.aantalFlares);
   }
   gebeurt([wat, d]) {
     const { G, op, v, beeld } = this,
@@ -175,7 +265,14 @@ export class Droneklus {
     } else if (wat === 'schot') G.drone?.('schot');
     else if (wat === 'lock') this.W.wapen !== 'kanon' && G.drone?.('lock');
     else if (wat === 'geenlock') this.eens('lock', t('Houd je neus op de drone tot de cirkel dicht is.'), 3600);
-    else if (wat === 'leeg') op.melding(t('Alles is op. Land om bij te vullen, of wacht op de volgende golf.'), 3000);
+    else if (wat === 'leeg')
+      op.melding(
+        t(d.wapen === 'kanon' ? 'Het kanon is leeg.' : 'De raketten zijn op.') +
+          ' ' +
+          t('Kies een ander wapen of laad bij op het veld van Vliegtuigonderhoud.'),
+        3600,
+      );
+    else if (wat === 'stof') beeld.stof(d, this.rook);
     else if (wat === 'inslag') this.inslag(d);
     else if (wat === 'weg') this.eens('weg' + this.W.golf, t('Er is een drone ontsnapt.'), 2600);
     else if (wat === 'golf') {
@@ -185,6 +282,13 @@ export class Droneklus {
   }
   /** een schot ernaast: soms breekt er brand uit, en dat kost geld */
   inslag(q) {
+    if (q.y != null) {
+      const { M } = this,
+        ver = this.v ? Math.hypot(q.x - this.v.x, q.z - this.v.z) : 0;
+      // op een dak, een boom of het water komt geen zwarte plek
+      this.beeld?.raakt(q, M.hoogte(q.x, q.z) < 0.3 && M.bodem(q.x, q.z) !== 9, this.rook);
+      if (!q.los) this.G.drone?.('raak', ver);
+    }
     const w = this.op.verdwaald?.inslag(q);
     if (!w) return;
     const waar = t(
@@ -211,14 +315,15 @@ export class Droneklus {
   }
   /** in de helm: om elke drone een hoekje, om het doel een cirkel die dichtloopt, en je wapen met wat er nog is */
   helm(H) {
-    if (!this.aan) return;
+    if (!this.los) return;
     const { W } = this,
       { x, u, b, h } = H,
       groen = '#8dffa6',
       rood = '#ff5a46',
       mx = b / 2,
       my = h * (b < h ? 0.47 : 0.5),
-      { wapen } = W;
+      { wapen } = W,
+      aan = W.aan && !W.klaar;
     x.save();
     for (const d of W.drones) {
       if (d === W.doel) continue;
@@ -237,7 +342,7 @@ export class Droneklus {
       x.stroke();
       if (W.vast) H.tekst(t('DOEL VAST'), p[0], p[1] - 40 * u, 15);
     }
-    if (wapen === 'kanon') {
+    if (wapen === 'kanon' && (aan || W.kies) && !this.v.staat) {
       // waar het kanon heen wijst
       const n = this.toestel(),
         q = n && H.plek(W.richt(n) ? W.doel : { x: n.x + n.nx * 600, y: n.y + n.ny * 600, z: n.z + n.nz * 600 });
@@ -250,22 +355,51 @@ export class Droneklus {
         H.lijn([q[0], q[1] - 3], [q[0], q[1] + 3]);
       }
     }
-    // onder de snelheid, waar het de drones niet in de weg zit
-    x.fillStyle = W.over[wapen] ? groen : rood;
-    x.strokeStyle = groen;
-    H.tekst(
-      `${WAPENS[wapen].naam}  ${W.over[wapen]}`,
-      Math.max(122 * u, mx - Math.min(b / 2 - 78 * u, 285 * u)),
-      my + 154 * u,
-      18,
-      'right',
-    );
+    // onder de snelheid, waar het de drones niet in de weg zit: wat er nog is, met een blokje achter wat nu schiet
+    // rechts als er plek is naast de minikaart, want links ligt de uitleg
+    const opzij = Math.min(b / 2 - 78 * u, 285 * u),
+      breed = 104 * u,
+      plek = !this.op.tik && mx + opzij + breed - 18 * u < b - 184,
+      l = plek ? mx + opzij - 14 * u : Math.max(6 * u, mx - opzij - breed + 4 * u),
+      rij = (i, naam, n, nu) => {
+        const y = my + (158 + i * 23) * u;
+        if (nu) {
+          x.fillStyle = '#03140ab0';
+          x.fillRect(l - 4 * u, y - 11 * u, breed, 22 * u);
+          x.strokeStyle = n ? groen : rood;
+          x.lineWidth = 1.8;
+          x.strokeRect(l - 4 * u, y - 11 * u, breed, 22 * u);
+        }
+        x.fillStyle = n ? groen : rood;
+        x.strokeStyle = groen;
+        H.tekst(naam, l + 2 * u, y, 15, 'left');
+        H.tekst(String(n), l + breed - 9 * u, y, 15, 'right');
+      };
+    rij(0, t('RAKETTEN'), W.stuks, wapen !== 'kanon');
+    rij(1, t('KANON'), W.over.kanon, wapen === 'kanon');
+    rij(2, 'FLARES', this.v.aantalFlares, false);
+    x.fillStyle = groen;
+    if (!W.kies) H.tekst(t('KIEST ZELF'), l + 2 * u, my + 226 * u, 12, 'left');
+    const bezig = this.L.deel || (this.houdt > 0.35 && this.houdt < HOUD && !this.v.staat ? this.houdt / HOUD : 0);
+    if (bezig) {
+      const l = 90 * u,
+        y = my + 60 * u;
+      x.fillStyle = '#03140ab0';
+      x.fillRect(mx - l, y, l * 2, 30 * u);
+      x.fillStyle = this.L.deel ? groen : rood;
+      x.fillRect(mx - l, y + 24 * u, l * 2 * bezig, 6 * u);
+      H.tekst(t(this.L.deel ? 'BIJLADEN' : 'AFWERPEN') + ` ${Math.round(bezig * 100)}%`, mx, y + 12 * u, 15);
+    }
     x.restore();
   }
   /** het doel voor de helm: hoeken en een pijl als het buiten beeld ligt */
   get doel() {
     const { doel } = this.W;
-    if (!this.aan || !doel) return null;
+    if (!this.los) return null;
+    // zonder drones wijst hij naar het veld als er iets op is
+    if (!doel && this.W.vrij && this.moetLaden && !this.v.staat)
+      return { x: VELD.x, y: 2, z: VELD.z, r: 12, naam: t('BIJLADEN') };
+    if (!doel) return null;
     return { x: doel.x, y: doel.y, z: doel.z, r: 4 };
   }
   /** stippen op de grote kaart: [x, noord, soort] */
@@ -274,6 +408,17 @@ export class Droneklus {
   }
   /** en op de minikaart; wat buiten beeld ligt, staat op de rand */
   mini(c, punt) {
+    if (this.moetLaden) {
+      const [a, b] = punt(VELD.x, VELD.z),
+        k = Math.max(1, Math.hypot(a - 168, b - 168) / 150);
+      c.beginPath();
+      c.rect(168 + (a - 168) / k - 9, 168 + (b - 168) / k - 9, 18, 18);
+      c.fillStyle = '#ffb13d';
+      c.strokeStyle = '#fff';
+      c.lineWidth = 4;
+      c.fill();
+      c.stroke();
+    }
     if (!this.W.aan || (this.W.gast && !this.v)) return;
     for (const d of this.W.drones) {
       const [a, b] = punt(d.x, d.z),

@@ -461,7 +461,8 @@ HULP.f35 = tik
       ['Pijlen', 'omhoog en omlaag'],
       ['Links slepen', 'gas, rem en sturen'],
       ['Helemaal naar voren', 'naverbrander'],
-      ['Vizier', 'schieten op drones'],
+      ['Vizier', 'schieten'],
+      ['Raket', 'ander wapen, vasthouden is afwerpen'],
       ['Ster', 'flares'],
       ['Berg', 'laag over de daken scheren'],
       ...HULP.heli.slice(2),
@@ -474,7 +475,8 @@ HULP.f35 = tik
       ['A D', 'draaien'],
       ['L', 'laag over de daken scheren'],
       ['T', 'flares'],
-      ['B', 'drones onderscheppen, schieten'],
+      ['B', 'schieten, aan de grond: drones onderscheppen'],
+      ['N', 'ander wapen, vasthouden is afwerpen'],
       ['C', 'andere camera'],
       ['I', 'ringenspel'],
       ['J', 'landen en uitstappen'],
@@ -484,7 +486,8 @@ HULP.f35Pad = [
   ['Linker stick', 'gas, rem en sturen'],
   ['Helemaal naar voren', 'naverbrander'],
   ['X', 'flares'],
-  ['RB', 'drones onderscheppen, schieten'],
+  ['RB', 'schieten, aan de grond: drones onderscheppen'],
+  ['LB', 'ander wapen, vasthouden is afwerpen'],
   ['B', 'laag over de daken scheren'],
   ['Y', 'andere camera'],
   ['Kruisje rechts', 'ringenspel'],
@@ -928,7 +931,7 @@ function toeter(a) {
 function flares() {
   if (R?.v?.soort !== 'f35' || F.aan) return false;
   if (!R.v.flares() && !R.v.salvo)
-    melding(t(R.v.staat ? 'Eerst opstijgen' : 'De flares zijn op. Land om bij te vullen.'), 2200);
+    melding(t(R.v.staat ? 'Eerst opstijgen' : 'De flares zijn op. Laad bij op het veld van Vliegtuigonderhoud.'), 2200);
   return true;
 }
 /** laagvliegen aan of uit; geeft of je in de F-35 zit */
@@ -1975,6 +1978,7 @@ addEventListener('keyup', (e) => {
 });
 addEventListener('blur', () => {
   DK?.trekker(false);
+  if (DK) DK.houdt = null;
   toeter(false);
   OS?.losAlles();
 });
@@ -2443,13 +2447,14 @@ const PAD = new Pad({
     !$('dialog[open]') &&
     (ZK?.toets('KeyB') || DK?.toets('KeyB') || BK?.toets('KeyE') || TS?.toets('KeyE')),
   lb: (in_) =>
+    (in_ || DK?.toetsUit('KeyN')) &&
     in_ &&
     staat === 'lopen' &&
     !W &&
     !RG.aan &&
     !RC.aan &&
     !$('dialog[open]') &&
-    (BK?.toets('KeyQ') || TS?.toets('KeyQ') || wisselTrekker()),
+    (DK?.toets('KeyN') || BK?.toets('KeyQ') || TS?.toets('KeyQ') || wisselTrekker()),
 });
 let jaarloop; // alleen als het seizoen vanzelf wisselt
 /** het gekozen seizoen; vanzelf begint met wat je nu ziet, of gaat verder waar je de vorige keer was */
