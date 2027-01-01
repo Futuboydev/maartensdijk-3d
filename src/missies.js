@@ -538,8 +538,18 @@ export class Missies extends Dorpsvenster {
     [this.naam, this.zin, this.ver, this.streep] = this.vak.children;
     el.querySelector('.stop').onclick = () => this.volg(null);
     this.vak.onclick = () => this.menu();
+    this.vak.tabIndex = 0;
+    this.vak.setAttribute('role', 'button');
+    this.vak.onkeydown = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.menu();
+    };
     bijTaal(() => {
       el.querySelector('.stop').setAttribute('aria-label', t('Missie niet meer volgen'));
+      this.vak.setAttribute('aria-label', t('Missies'));
+      this.vak.title = t('Missies');
       this.vorig = null;
       this.tik();
     });
@@ -567,6 +577,11 @@ export class Missies extends Dorpsvenster {
   menu() {
     const d = this.toon(t('Missies'));
     tekst(d, 'p', t('Kies een missie. Je begint meteen op de goede plek, en in beeld staat wat je moet doen.'));
+    const zoekveld = tekst(d, 'input');
+    zoekveld.type = 'search';
+    zoekveld.placeholder = t('Zoek een missie');
+    zoekveld.setAttribute('aria-label', t('Zoek een missie'));
+    zoekveld.className = 'missiezoek';
     const actief = LIJST.find((m) => m.id === this.volgt)?.groep ?? 0;
     const groepen = [actief, ...GROEP.map((_, g) => g).filter((g) => g !== actief)];
     groepen.forEach((g) => {
@@ -624,6 +639,20 @@ export class Missies extends Dorpsvenster {
         };
       }
     });
+    zoekveld.oninput = () => {
+      const term = zoekveld.value.trim().toLocaleLowerCase();
+      for (const vak of d.querySelectorAll('details')) {
+        let aantal = 0;
+        for (const kaart of vak.querySelectorAll('li[data-missie]')) {
+          kaart.hidden = !`${kaart.textContent} ${vak.querySelector('summary').textContent}`
+            .toLocaleLowerCase()
+            .includes(term);
+          if (!kaart.hidden) aantal++;
+        }
+        vak.hidden = !aantal;
+        vak.open = term ? aantal > 0 : vak === d.querySelector('details');
+      }
+    };
   }
   gedaan(id) {
     return id === 'balen' ? this.kas.voltooid('balen') : this.kas.stand[id] >= MISSIES[id].doel;
@@ -668,6 +697,14 @@ export class Missies extends Dorpsvenster {
     this.vorig = zelfde;
     [this.naam.textContent, this.zin.textContent, this.ver.textContent] = nu;
     this.streep.hidden = !stand;
-    if (stand) this.streep.firstChild.style.width = (stand[0] / stand[1]) * 100 + '%';
+    if (stand) {
+      const [nu, doel] = stand;
+      this.streep.firstChild.style.width = Math.max(0, Math.min(100, doel > 0 ? (nu / doel) * 100 : 0)) + '%';
+      this.streep.setAttribute('role', 'progressbar');
+      this.streep.setAttribute('aria-label', m.naam());
+      this.streep.setAttribute('aria-valuemin', '0');
+      this.streep.setAttribute('aria-valuemax', String(Math.max(0, doel)));
+      this.streep.setAttribute('aria-valuenow', String(Math.max(0, Math.min(nu, doel))));
+    }
   }
 }

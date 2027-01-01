@@ -2615,6 +2615,12 @@ body:has(
   padding: 9px 4px 7px 11px;
   cursor: pointer;
 }
+#missie > div:focus-visible,
+#missie .stop:focus-visible {
+  outline: 2px solid #075940;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
 #missie b {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2713,11 +2719,26 @@ body:has(
   margin: 6px 0 -4px;
   font-size: 17px;
 }
+#missies .missiezoek {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--inkt);
+  background: var(--wit);
+  border: 1px solid #9db9b2;
+  border-radius: 8px;
+}
+#missies .missielijst li[hidden],
+#missies details[hidden] {
+  display: none;
+}
 #missies details {
   min-width: 0;
 }
-/* Op brede schermen twee compacte missiekaarten naast elkaar. */
-@media (min-width: 900px) {
+/* Ook op liggende telefoons twee compacte missiekaarten naast elkaar. */
+@media (min-width: 650px) {
   #missies .missielijst {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   }
@@ -2840,6 +2861,24 @@ body:has(
   }
   .missielijst strong {
     white-space: normal;
+  }
+}
+
+/* Op smalle telefoons blijft de tekst leesbaar en de actie goed aanraakbaar. */
+@media (max-width: 520px) {
+  #missies summary {
+    padding: 9px 10px;
+    font-size: 16px;
+  }
+  #missies .missielijst li {
+    padding: 8px 10px;
+  }
+  #missies .missielijst .beeld {
+    width: 36px;
+    height: 36px;
+  }
+  #missies .missielijst button {
+    min-height: 44px;
   }
 }
 
