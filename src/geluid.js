@@ -742,6 +742,33 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de dierenarts: een hartslag, blaffen, miauwen, en wat je pakt en doet */
+  dierenarts(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'geef') {
+      this.bakker('reken');
+      for (let i = 0; i < 6; i++)
+        this.tikje(1900 + 700 * Math.random(), 0.1, 0.05, 1.4, uit, 0.5 + i * 0.2, 'bandpass');
+    } else if (wat === 'hart') {
+      // boem-boem
+      this.tikje(95, 0.9, 0.1, 1.2, uit, 0, 'lowpass');
+      this.tikje(125, 0.6, 0.08, 1.2, uit, 0.17, 'lowpass');
+    } else if (wat === 'hond')
+      for (const w of [0, 0.28]) {
+        this.toon(310, 0.1, 0.13, 'sawtooth', uit, w);
+        this.tikje(720, 0.35, 0.12, 1.4, uit, w, 'bandpass');
+      }
+    else if (wat === 'poes')
+      [620, 760, 830, 720, 560].forEach((f, i) => this.toon(f, 0.045, 0.2, 'triangle', uit, i * 0.1));
+    else if (wat === 'konijn') for (let i = 0; i < 3; i++) this.tikje(210, 0.35, 0.07, 1, uit, i * 0.14, 'lowpass');
+    else if (wat === 'kam') for (let i = 0; i < 4; i++) this.tikje(3300, 0.08, 0.13, 1, uit, i * 0.2, 'highpass');
+    else if (wat === 'verband') for (let i = 0; i < 5; i++) this.tikje(1500, 0.09, 0.1, 0.7, uit, i * 0.15, 'bandpass');
+    else if (wat === 'spuit') this.tikje(4200, 0.1, 0.16, 2, uit, 0.3, 'bandpass');
+    else if (wat === 'tang') this.tikje(2500, 0.14, 0.05, 6, uit, 0.4, 'bandpass');
+    else this.tikje(1300, 0.12, 0.08, 3, uit, 0, 'bandpass');
+  }
   /** de ijssalon: een schep door het ijs, de softijsmachine, spikkels en een lepel in een bakje */
   ijssalon(wat) {
     if (!this.c || !this.aan) return;
