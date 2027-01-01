@@ -1011,6 +1011,9 @@ opzoeken, dan bouwen.
   maaier is nu een frontmaaier van 3,10 meter met een maaier van 3,50 meter rechts achter de trekker. Eigen ontwerp zonder merk.
   Bestanden: `bouw/hakselaar.py`, `bouw/maaier.py`, `src/bekken.js`, `src/maaier.js`, `src/oogster.js`. Tests:
   `test/oogstmachines.mjs`, `test/maaien.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/koeienzorg`, sinds 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
+  (1-1-2027). Opdrachten met geld: melken in de melkstal, de groene schuur uitmesten en vers stro strooien, de koeien water, hooi en
+  een borstelbeurt geven, kalfjes melk geven, en de koeien uit de wei halen.
 - `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
   tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
 - `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
