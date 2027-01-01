@@ -12,7 +12,8 @@ const EERST = [240, 420], // na zoveel seconden spelen breekt er vanzelf brand u
   OUD = 900, // en zo lang blijft hij branden als je niet komt
   AANKOMST = 42, // meter: de sirene gaat uit
   BLUSBAAR = 34, // zo ver van de wagen mag het vuur zijn
-  BIJ_KAZERNE = 16;
+  BIJ_KAZERNE = 16,
+  HIELP = 0.15; // zoveel vuur moet je zelf uit hebben gemaakt voor het geld
 
 const KNOP = {
     neem: () => t('Rijd de brandweerwagen'),
@@ -71,6 +72,7 @@ export class Blusklus {
     return v && v === this.wagen ? v : null;
   }
   brand(nr) {
+    this.gedeeld = false; // er blust een ander mee, zie samenblus.js
     this.boete = null; // wat je betaalde omdat je deze brand zelf veroorzaakte, zie verdwaald.js
     const { W, M, S, op } = this;
     laadBrandwagen(M).catch((e) => console.error(e));
@@ -261,7 +263,9 @@ export class Blusklus {
     if (this.wagen) this.zetSirene(this.wagen, false);
     G.brandweer?.('klaar');
     const eigen = this.boete !== null,
-      geld = eigen ? op.terug(this.boete) : op.loon(sterren),
+      // in een kamer kan een ander hem hebben geblust, dan verdien jij niets
+      hielp = !(W.gast || this.gedeeld) || W.vuur.reduce((s, f) => s + f.weg, 0) > HIELP,
+      geld = !hielp ? 0 : eigen ? op.terug(this.boete) : op.loon(sterren),
       zin = '★'.repeat(sterren) + '☆'.repeat(3 - sterren) + ' ' + t('Brand meester!');
     this.boete = null;
     op.melding(

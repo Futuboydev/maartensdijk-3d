@@ -4,6 +4,7 @@
 import { Peer } from 'peerjs';
 import { PLEK, keurKleren, keurStand, nieuweCode } from './samen.js';
 import { keurBal } from './samenbal.js';
+import { keurVuur } from './samenblus.js';
 import { keurBalen } from './samenbalen.js';
 import { keurLand } from './samenland.js';
 import { keurHaksel } from './samenhaksel.js';
@@ -25,6 +26,7 @@ const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten ver
     ['saldo', 'saldi', keurSaldo, 'saldo'],
     ['haksel', 'haksels', keurHaksel, 'haksel'],
     ['stuk', 'stukken', keurSchade, 'schade'],
+    ['vuur', 'vuren', keurVuur, 'vuur'],
   ];
 
 /** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda en zijn kleren */
@@ -280,6 +282,10 @@ export class Verbinding {
   /** wat jij kapot hebt gereden aan iedereen */
   stuurSchade(b) {
     this.post(POST[7], b);
+  }
+  /** de brand en jouw water aan iedereen */
+  stuurVuur(b) {
+    this.post(POST[8], b);
   }
   stuurSaldo(saldo) {
     const w = keurSaldo(saldo);

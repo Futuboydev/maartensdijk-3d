@@ -118,6 +118,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenland.js`                   | Samen op het hooiland: ieders streken nadoen en het land gelijk houden; weet niets van beeld                                            |
 | `hooiploeg.js`                   | Knoopt samen hooien aan de lijn van samen spelen                                                                                        |
 | `samenhaksel.js`                 | Samen hakselen: wie de hakselaar rijdt, een gelijke akker en hoeveel er in wiens kipper ging; weet niets van beeld                      |
+| `samenblus.js`                   | Samen een brand blussen: een houdt bij hoe hard het brandt, de anderen vertellen wat hun water eraf haalt                               |
+| `sirene.js`                      | Wanneer het verkeer ruimte maakt voor de brandweer, en hoe lang                                                                         |
 | `samenschade.js`                 | Schade bij samen spelen: wat je de anderen elke tel vertelt, nakijken wat binnenkomt, deuken en rook van de anderen                     |
 | `hakselploeg.js`                 | Knoopt samen hakselen aan de lijn, met de trekker van andermans personeelslid in beeld                                                  |
 | `gastwerktuig.js`                | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                                      |
@@ -746,6 +748,8 @@ Een huis aanpassen gaat zo:
 - `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
 - `node test/alles.mjs` speelt de lijst van `npm test` na met drie tegelijk en vertelt aan het eind wat er mis ging. Doe dat na een
   dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
+- `node test/samenblus.mjs` laat twee bezoekers een brand samen blussen, `node test/sirene.mjs` rijdt acht keer met sirene door het
+  verkeer en kijkt of niemand botst of vast blijft staan. Met `ZAAD=2` is het ander toeval.
 - `node test/samenschade.mjs` laat wat de een omver rijdt ook bij de ander omvallen, op een slechte lijn en dan met twee bezoekers.
 - `node test/samenhaksel.mjs` laat drie spelers op een slechte lijn samen hakselen, en dan twee bezoekers omwisselen tussen hakselaar en kipper.
   `REKEN=1` doet alleen het rekenwerk.

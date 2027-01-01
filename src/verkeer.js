@@ -5,12 +5,15 @@ import { AUTO_MAAT } from './dingen.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Lijn, doorgaand, volg } from './weg.js';
 import { Rotonde, NAAD } from './rotonde.js';
+import { kruip, maakPlaats } from './sirene.js';
 import { Trekker } from './trekker.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
   RIJBAAN = 1.45, // auto's: zoveel meter rechts van het midden
-  STROOK = 2.35; // fietsers: op de rode strook
+  STROOK = 2.35, // fietsers: op de rode strook
+  // zover gaat iemand naar rechts voor een sirene; iets breeds rijdt met een wiel door de berm
+  naarKant = (breed) => klem(breed / 2 + 1.85, 2.8, 3.3);
 // lengte, breedte en hoogte van de vier auto's uit bouw/model.py
 export const MAAT = [
   [4.3, 1.8, 1.46],
@@ -191,7 +194,7 @@ export class Verkeer {
     this.aan = a;
     this.g.visible = a;
   }
-  /** jij: lopend, op de fiets of in een voertuig; jij = {x, z, vx, vz, maat} of niets als je vliegt */
+  /** jij: lopend, op de fiets of in een voertuig; jij = {x, z, vx, vz, maat, kijk, sirene} of niets als je vliegt */
   tik(dt, jij, stil = [], overweg = null) {
     if (!this.aan) return;
     const { lijn, L } = this,
@@ -201,7 +204,8 @@ export class Verkeer {
         eigen: true,
         lopend: j === jij && j.maat[1] < 0.65,
       })),
-      nieuw = new Set(L.filter((a) => !a.route));
+      nieuw = new Set(L.filter((a) => !a.route)),
+      sirenes = los0.filter((j) => j.sirene);
     for (const j of jij ? [jij, ...stil] : stil) {
       const [s, o, e] = lijn.bij(j.x, j.z);
       if (e > 7) continue;
@@ -226,6 +230,28 @@ export class Verkeer {
       const w = a.maat[1],
         snel = !a.fiets,
         baan = a.r * (snel ? RIJBAAN : STROOK);
+      // een sirene: naar de kant, maar niet boven op een fietser die daar rijdt
+      const komt = maakPlaats(a, sirenes, dt),
+        // wie net wordt ingehaald rijdt door, anders staan er twee naast elkaar
+        kant =
+          komt &&
+          snel &&
+          (a.wacht > 1 ||
+            !L.some(
+              (b) =>
+                b.inhaal !== undefined &&
+                b !== a &&
+                !b.route &&
+                b.r === a.r &&
+                Math.abs(b.s - a.s) < (a.maat[0] + b.maat[0]) / 2 + 3,
+            )),
+        naast =
+          kant &&
+          L.some((b) => {
+            const ds = (b.s - a.s) * a.r,
+              lang = a.maat[0] / 2;
+            return b.fiets && !b.route && b.r === a.r && ds > -lang - 1 - b.v * 1.8 && ds < lang + 2;
+          });
       let kop = null,
         tegen = 1e9,
         doel = baan;
@@ -257,7 +283,7 @@ export class Verkeer {
         if (!kop || streep < kop.gat) kop = { gat: streep, v: 0, b: { o: a.o, maat: a.maat }, rood: true };
       }
       // langzaam verkeer inhalen als de andere helft vrij is
-      const traag = kop && kop.v < a.wens - 2.5;
+      const traag = kop && !komt && kop.v < a.wens - 2.5;
       // reken uit hoe ver er vrij moet zijn: langs een fietser ben je zo, langs een trekker met kipper duurt het
       let ruimte = 60 + a.v * 4,
         spoor = 130;
@@ -285,17 +311,28 @@ export class Verkeer {
         for (const b of [...L, ...los]) {
           if (b === a || b.route) continue;
           const ds = (b.s - a.s) * a.r;
-          if (ds > -(a.maat[0] + b.maat[0]) / 2 - 1.5 && ds < 24 && Math.abs(b.o - baan) < (w + b.maat[1]) / 2 + 0.4)
+          if (
+            ds > -(a.maat[0] + b.maat[0]) / 2 - 1.5 &&
+            ds < (komt ? (a.maat[0] + b.maat[0]) / 2 + 2 : 24) &&
+            Math.abs(b.o - baan) < (w + b.maat[1]) / 2 + 0.4
+          )
             vrij = false;
         }
         if (vrij) a.inhaal = undefined;
       }
       doel = a.inhaal ?? baan;
-      volg(a, kop, dt, a.wens, snel ? 1.7 : 0.9, snel ? 8 : 4);
-      if (snel) this.toeter(a, kop?.eigen && a.wacht > 5, dt);
+      if (kant) {
+        // was hij aan het inhalen, dan laat hij de ander eerst voorgaan en schuift daarna terug
+        if (a.inhaal === undefined && !naast) doel = a.r * naarKant(w);
+        volg(a, kop, dt, a.inhaal !== undefined ? 0.4 : naast ? 1 : kruip(doel - a.o), 1.7, kop?.gat < 18 ? 8 : 3.5);
+      } else volg(a, kop, dt, a.wens, snel ? 1.7 : 0.9, snel ? 8 : 4);
+      if (snel) this.toeter(a, !sirenes.length && kop?.eigen && a.wacht > 5, dt);
+      // naast een ander en neus aan neus met de brandweer: een stukje achteruit, dan kan hij er weer achter
+      if (kant && a.inhaal !== undefined && a.v < 0.6 && kop?.eigen && kop.gat < 14 && this.achterVrij(a))
+        a.s -= 1.6 * a.r * dt;
       const oud = a.o;
       // wie neus aan neus vaststaat op de verkeerde helft, draait langzaam terug naar zijn eigen kant
-      const stuur = Math.max(Math.min(1, a.v / 2.5), a.wacht > 3 && a.inhaal === undefined ? 0.35 : 0);
+      const stuur = Math.max(Math.min(1, a.v / 2.5), a.inhaal !== undefined ? 0 : kant ? 0.45 : a.wacht > 3 ? 0.35 : 0);
       a.vo = (a.vo || 0) + (klem((doel - a.o) * 0.9, -1.3, 1.3) * stuur - (a.vo || 0)) * naar(dt, 2.5);
       a.o += a.vo * dt;
       a.s += a.v * a.r * dt;
@@ -311,12 +348,23 @@ export class Verkeer {
     const weg = [...L, ...los0];
     for (const a of L) {
       if (!a.route || nieuw.has(a)) continue;
-      const oud = this.rotonde.rijd(a, weg, dt);
+      const oud = this.rotonde.rijd(a, weg, dt, !a.fiets && maakPlaats(a, sirenes, dt));
       if (!a.fiets)
-        this.toeter(a, a.wacht > 5 && a.wijk === undefined && jij && Math.hypot(jij.x - a.x, jij.z - a.z) < 9, dt);
+        this.toeter(
+          a,
+          !sirenes.length && a.wacht > 5 && a.wijk === undefined && jij && Math.hypot(jij.x - a.x, jij.z - a.z) < 9,
+          dt,
+        );
       this.rotonde.eind(a, L);
       this.plaats(a, a.route ? oud : a.o, dt);
     }
+  }
+  /** staat er niemand vlak achter a op dezelfde plek van de weg? */
+  achterVrij(a) {
+    return !this.L.some((b) => {
+      const gat = (a.s - b.s) * a.r - (a.maat[0] + b.maat[0]) / 2;
+      return b !== a && !b.route && gat > -3 && gat < 1.5 && Math.abs(a.o - b.o) < (a.maat[1] + b.maat[1]) / 2 + 0.2;
+    });
   }
   /** wie lang voor jou staat te wachten, toetert */
   toeter(a, moe, dt) {

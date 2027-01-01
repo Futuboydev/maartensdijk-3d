@@ -56,7 +56,7 @@ jobs:
             tests: node test/samenringen.mjs && MOB=1 node test/samenringen.mjs
           - naam: Samen voetballen
             bestand: samenvoetbal
-            tests: node test/samenbal.mjs && MOB=1 node test/samenbal.mjs && BEELD=0 node test/eigenaar.mjs && node test/samenschade.mjs && MOB=1 node test/samenschade.mjs
+            tests: node test/samenbal.mjs && MOB=1 node test/samenbal.mjs && BEELD=0 node test/eigenaar.mjs && node test/sirene.mjs && BEELD=0 node test/samenblus.mjs && node test/samenschade.mjs && MOB=1 node test/samenschade.mjs
           - naam: Terrein, gebouwen en fietsen
             bestand: terrein
             tests: node test/terrein.mjs && node test/fiets.mjs && node test/boerderij.mjs && node test/landhuizen.mjs && node test/toren.mjs && node test/dorpsweg.mjs && node test/koffie.mjs && node test/schuur.mjs && node test/grotestal.mjs && MOB=1 node test/grotestal.mjs

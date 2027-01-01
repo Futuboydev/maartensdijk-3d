@@ -242,14 +242,18 @@ een geclaimde taak eruit:
   luchtremmen. Ook andere spelers hoor en zie je zo. In `src/wegmodellen.js`, `src/motorklank.js`, `bouw/vrachtwagen.py` en
   `bouw/motorfiets.py`, getest met `test/wegmodellen.mjs`.
 - `Nieuw` **Een paar extra voertuigen.** Tweede deel van de wens hierboven. Welke het worden, mag Leendert zeggen.
-- `Aan het werk` (Claude voor Wim, branch `claude/sirene`, sinds 31-12-2026) **Verkeer gaat opzij voor je sirene, en samen blussen.**
-  Vervolg op het blussen hieronder: auto's maken ruimte, en anderen in je kamer zien de brand en kunnen helpen.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Verkeer gaat opzij voor je sirene, en samen blussen.** Rijd je met sirene, dan minderen
+  auto's en de trekker vaart, gaan naar de kant en blijven staan tot je voorbij bent, ook op de Tolakkerweg. Sta je zelf stil, dan rijden ze na
+  twintig tellen door. Dwars door het dorp ben je zo ongeveer twee keer zo snel. In een kamer is er een brand voor iedereen: je ziet elkaars
+  water, blust samen en wie echt meehielp verdient eraan. Gaat degene weg bij wie de brand begon, dan neemt een ander het over. De
+  auto's op de snelweg gaan niet opzij en de slang van een ander zie je niet. Bestanden: `src/sirene.js`, `src/samenblus.js`. Tests:
+  `test/sirene.mjs`, `test/samenblus.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Branden blussen met de brandweerwagen (hoge prioriteit).** Wens van Leendert
   (30-12-2026). Soms breekt er in het dorp vanzelf brand uit, en bij Missies kun je er zelf een kiezen. Je haalt de brandweerwagen
   bij de kazerne, rijdt met sirene en zwaailicht op de rookpluim af, pakt de slang en blust. Je krijgt één tot drie sterren en
   geld. Er brandt een container, stro, hout, een oude auto of een schuurtje, op elf plekken op straat of in het gras; die dingen
   staan er alleen zolang het brandt en er brandt nooit een echt huis. Met T zet je de sirene aan of uit. Anderen in een kamer zien
-  je wagen met zwaailicht, maar de brand zelf nog niet. Het verkeer gaat nog niet voor je opzij. De wagen is een eigen ontwerp
+  je wagen met zwaailicht. De wagen is een eigen ontwerp
   zonder wapen, nummer en kenteken. Bestanden: `bouw/brandwagen.py`, `src/blus*.js`, `src/brandwagen.js`, `test/blussen.mjs`, en
   een paar regels in onder meer `src/app.js`, `src/auto.js`, `src/rit.js`, `src/wegmodellen.js` en `src/missies.js`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **De bakkerij aan de Dorpsweg van binnen.** Je loopt de winkel in, maakt deeg, vormt zes
