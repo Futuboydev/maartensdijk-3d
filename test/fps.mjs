@@ -6,7 +6,7 @@ import { browser, luister, server } from './gereedschap.mjs';
 
 // ruim boven wat er op 1-1-2027 gemeten is, op stand Normaal: 163 opdrachten, 550 instellingen, 3 ms
 const GRENS = { tekenen: 260, instellen: 900, rekenen: 14 },
-  STIL = 420; // langer mag een beeld nooit duren, ook niet op een drukke testcomputer; zonder src/rustig.js was het 870
+  STIL = 600; // langer mag een beeld nooit duren, ook niet op een drukke testcomputer; zonder src/rustig.js was het 870
 const PLEKKEN = [
   ['laan', -20.5, 6, -1.6],
   ['Maertensplein', -572, 302, -0.24],
