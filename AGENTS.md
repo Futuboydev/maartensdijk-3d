@@ -731,6 +731,7 @@ Een huis aanpassen gaat zo:
   het beeld op de drukste plekken licht genoeg blijft. `REKEN=1` zonder beeld, `beeld` erachter geeft foto's in `werk/biltstraat_*.png`.
 - `node test/bilttuin.mjs` kijkt of heggen in Bilthoven en De Bilt niet op straat staan en of elk huis bereikbaar blijft. `REKEN=1` zonder beeld.
 - `node test/biltnamen.mjs` kijkt of de straatnaamborden in Bilthoven en De Bilt er staan en of de plaat met namen goed ruilt. Met `beeld` erbij plaatjes in `werk`.
+- `node test/tunnelverkeer.mjs` laat auto's en fietsers door de spoortunnels in Bilthoven rijden. `REKEN=1` zonder beeld, met `beeld` een plaatje in `werk`.
 - `node test/biltverkeer.mjs` maakt ritten over de straten van Bilthoven en De Bilt: blijven auto's en fietsers op de weg, uit de huizen en in
   beweging. `REKEN=1` zonder beeld.
 - `node test/erven.mjs` kijkt of de auto's bij de huizen van de andere dorpen goed staan en de heggen van Hollandsche Rading er zijn. Met

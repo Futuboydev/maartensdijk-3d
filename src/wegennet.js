@@ -56,6 +56,7 @@ export class Wegennet {
         i: n + i,
         richting: w.wegen[i][6],
         straat: !!w.wegen[i][7],
+        onder: !!w.wegen[i][8], // door een tunnel, zie bouw/biltwegen.py
       }));
     this.namen.push(...w.namen);
     this.wegen.push(...nieuw);
@@ -165,7 +166,7 @@ export class Wegennet {
 /** De weg die een auto of fietser aflegt: hij wordt vooraan langer en achteraan korter */
 export class Route {
   constructor(net, { q, s, om }, fiets, gok = Math.random) {
-    Object.assign(this, { net, fiets, gok, P: [], S: [], klem: [], kruis: [], q, om, eind: false });
+    Object.assign(this, { net, fiets, gok, P: [], S: [], klem: [], laag: [], kruis: [], q, om, eind: false });
     this.stuk(q, om, s);
   }
   opzij(q) {
@@ -174,13 +175,14 @@ export class Route {
   tempo(q) {
     return this.fiets ? 5 : q.straat ? 7.5 : q.h < 2.2 ? 10 : 14.5;
   }
-  punt(x, z, v) {
-    const { P, S, klem } = this,
+  punt(x, z, v, onder = false) {
+    const { P, S, klem, laag } = this,
       n = P.length;
     if (n && Math.hypot(x - P[n - 1][0], z - P[n - 1][1]) < 0.05) return;
     S.push(n ? S[n - 1] + Math.hypot(x - P[n - 1][0], z - P[n - 1][1]) : 0);
     P.push([x, z]);
     klem.push(v);
+    laag.push(onder);
   }
   get tot() {
     return this.S[this.S.length - 1];
@@ -200,12 +202,12 @@ export class Route {
         draai = Math.max(-1, Math.min(1, e[2] * p[2] + e[3] * p[3])),
         // recht door mag met gewone vaart, haaks de hoek om stapvoets
         rustig = draai < -0.8 ? 2.2 : Math.max(this.fiets ? 3 : 3.6, v * Math.max(0, draai) ** 1.5);
-      for (const [x, z] of bocht(e, p, 1.2)) this.punt(x, z, rustig);
+      for (const [x, z] of bocht(e, p, 1.2)) this.punt(x, z, rustig, q.onder || this.q.onder);
     }
     for (const kr of this.kruis) if (kr.uit === undefined) kr.uit = this.S.length ? this.tot + 1 : 0;
     for (let i = 0; i <= n; i++) {
       const w = net.op(q, s0 + ((s1 - s0) * i) / n, o, om);
-      this.punt(w[0], w[1], v);
+      this.punt(w[0], w[1], v, q.onder);
       this.eindP = w;
     }
     this.q = q;
@@ -250,8 +252,14 @@ export class Route {
       this.P.shift();
       this.S.shift();
       this.klem.shift();
+      this.laag.shift();
     }
     while (this.kruis.length && this.kruis[0].uit < s - 8) this.kruis.shift();
+  }
+  /** gaat hij hier door een tunnel? Dan geldt de diepte daar, en niet de brug erboven */
+  onder(s) {
+    const i = this.S.findIndex((v) => v >= s);
+    return this.laag[i < 0 ? this.laag.length - 1 : i];
   }
   /** plek op s meter; de richting wordt over de lengte van het voertuig genomen, zo snijdt het geen bocht aan stukken */
   op(s, uit = {}) {

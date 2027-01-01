@@ -3,7 +3,7 @@
 python bouw/biltwegen.py      een minuut; na kernen.py en biltstraat.py haal
 
 Lijnen, kruispunten en rijrichting komen uit het Nationaal Wegenbestand, het midden en de breedte van de rijbaan uit de BGT. Een
-weg over het spoor is dicht tot het spel er slagbomen zet, en door de tunnels rijdt geen verkeer.
+weg over het spoor is dicht tot het spel er slagbomen zet, en een weg door een van de tunnels van tunnels.py krijgt een 1 achteraan: daar volgt het verkeer de helling.
 """
 
 import json
@@ -82,6 +82,53 @@ def midden(P, ver):
     return Q + w * o[:, None]
 
 
+class Bak:
+    """een tunnel uit tunnels.json: waar ligt de rijbaan, en waar het pad"""
+
+    def __init__(self, t):
+        self.P = np.array(t["P"]) * (
+            1,
+            -1,
+            1,
+            1,
+            1,
+            1,
+            1,
+        )  # x, y, links, rechts, diepte, grens met het pad, diepte van het pad
+        self.as_ = LineString(self.P[:, :2])
+        self.L = np.r_[0, np.cumsum(np.hypot(*np.diff(self.P[:, :2], axis=0).T))]
+
+    def plek(self, p):
+        """meters langs de as, meters rechts ervan, en de maten daar; of niets als het voor of voorbij de bak is"""
+        s = self.as_.project(shapely.Point(p))
+        if not 0.05 < s < self.L[-1] - 0.05:
+            return None
+        m = [np.interp(s, self.L, self.P[:, k]) for k in range(7)]
+        a, b = (np.array(self.as_.interpolate(s + o).coords[0]) for o in (-1, 1))
+        u = (b - a) / np.hypot(*(b - a))
+        return s, float((np.array(p) - m[:2]) @ (u[1], -u[0])), m, u
+
+    def door(self, Q, soort):
+        """de lijn midden op zijn eigen strook, en hoe breed die is; of niets als hij er niet doorheen gaat"""
+        lijn = LineString(Q)
+        W = [np.array(lijn.interpolate(t).coords[0]) for t in np.linspace(0, lijn.length, max(2, int(lijn.length / 3)))]
+        K = [self.plek(p) for p in W]
+        binnen = [k is not None and k[2][2] < k[1] < k[2][3] for k in K]
+        if np.mean(binnen) < 0.6 or min(k[2][4] for k, b in zip(K, binnen) if b) > -0.3:
+            return None
+        ruim = 9.0
+        for i, (k, b) in enumerate(zip(K, binnen)):
+            if not b:
+                continue
+            _, _, m, u = k
+            pad = m[3] - m[5] > 1.5
+            van, tot = (m[5], m[3]) if soort and pad else (m[2], m[5])
+            ruim = min(ruim, (tot - van) / 2)
+            if 0 < i < len(K) - 1:
+                W[i] = np.array(m[:2]) + np.array([u[1], -u[0]]) * (van + tot) / 2
+        return np.array(W), ruim
+
+
 def maak():
     D, V, _ = biltstraat.lees()
     P, rijen = punten()
@@ -98,9 +145,9 @@ def maak():
         spoor + [LineString(np.array(q[5]) / 100) for q in D["net"] + kernland.straten() if q[1] == "snelweg"]
     )
     with open(f"{SITE}/tunnels.json") as f:
-        tunnel = shapely.union_all(
-            [LineString(np.array([p[:2] for p in t["P"]], float) * [1, -1]).buffer(4) for t in json.load(f)]
-        )
+        bakken = [Bak(t) for t in json.load(f)]
+    # waar de weg nog gelijk ligt met de straat hoort hij niet bij de tunnel
+    tunnel = shapely.union_all([LineString(t.P[t.P[:, 4] < -0.1, :2]).buffer(4) for t in bakken])
     ver = kaarten(V)
     # hoeveel er om een plek heen gebouwd is: waar huizen staan rijdt iedereen rustig
     huis = np.zeros((HOOG, BREED), bool)
@@ -120,8 +167,11 @@ def maak():
         Q = midden(np.array(lijn.coords), ver[soort])
         if kant == "O":
             Q, a, e = Q[::-1], e, a
-        lijn = LineString(Q)
         h = float(np.clip(np.percentile(ver[soort][cel(Q)], 35), 1.0, 5.0))
+        onder = next((q for q in (t.door(Q, soort) for t in bakken) if q), None)
+        if onder:
+            Q, h = onder[0], float(np.clip(onder[1] - 0.4, 1.0, 2.2 if soort else 5.0))
+        lijn = LineString(Q)
         naam = buiten.FOUT.get(naam, naam)
         if any(t in naam for t in "0123456789") or naam == "Fietspad":
             naam = ""
@@ -136,14 +186,17 @@ def maak():
                 continue
             j, i = cel(np.array([l.interpolate(t).coords[0] for t in np.arange(0, l.length, 0.5)]))
             kaal = kaal or huis[j // FIJN, i // FIJN].sum() > 2
-        dicht = kaal or not overal.contains(lijn) or lijn.intersects(hek) or lijn.intersects(tunnel)
+        dicht = not onder and (kaal or lijn.intersects(hek) or lijn.intersects(tunnel)) or not overal.contains(lijn)
         j, i = cel(Q)
         straat = np.median(bebouwd[j // (4 * FIJN), i // (4 * FIJN)]) > 0.07
         k = np.rint(np.array(lijn.simplify(0.12).coords) * 10).astype(int)
         d = np.diff(k, axis=0, prepend=[[0, 0]]).ravel().tolist()
         a, e = (P.setdefault(v, len(P)) for v in (a, e))
         richting = 2 if dicht else 0 if kant == "B" else 1
-        uit.append([namen.index(naam) + 1 if naam else 0, soort, round(h * 10), a, e, d, richting, int(straat)])
+        uit.append(
+            [namen.index(naam) + 1 if naam else 0, soort, round(h * 10), a, e, d, richting, int(straat)]
+            + [1] * bool(onder)
+        )
     # wegen die in een ander bestand ophielden omdat hier nog geen land lag, als [kruispunt, kruispunt, richting]
     deuren = []
     for n, bestand in (("buiten", "buiten_wegen"), ("kern", "kern/land")):
@@ -157,7 +210,16 @@ def maak():
     with open(NAAM, "w") as f:
         f.write(json.dumps(dict(los=True, namen=namen, wegen=uit, deuren=deuren), separators=(",", ":")))
     print(
-        "wegen", len(uit), "dicht", sum(w[6] == 2 for w in uit), "straat", sum(w[7] for w in uit), "deuren", len(deuren)
+        "wegen",
+        len(uit),
+        "dicht",
+        sum(w[6] == 2 for w in uit),
+        "straat",
+        sum(w[7] for w in uit),
+        "deuren",
+        len(deuren),
+        "onderdoor",
+        sum(len(w) > 8 for w in uit),
     )
 
 

@@ -2861,7 +2861,7 @@ function leef(dt) {
       q.maten || { auto: [4.5, 2, 1.3], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] }[q.soort] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
-      .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }))
+      .map((q) => ({ x: q.x, z: q.z, maat: maat(q), h: q.lucht ? 0 : q.h }))
       .concat(SM?.aan ? SM.gasten.hindernissen() : [])
       .concat(SX?.W.hindernissen() || [])
       .concat(BK.klaar ? BK.B.hindernis() : []);

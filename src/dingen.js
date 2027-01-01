@@ -202,7 +202,9 @@ const fragRij = frag
   .replace('void main(){', 'uniform float uDicht; void main(){')
   .replace('vec3 N=normalize(vN)', 'if(ign(gl_FragCoord.xy+11.)<uDicht)discard; vec3 N=normalize(vN)');
 const vertRij = vert
-  .replace('uniform mat4', 'uniform float uRol;uniform mat4')
+  .replace('uniform mat4', 'uniform float uRol,uHel;uniform mat4')
+  .replace('l.xz=R*l.xz;', 'mat2 hel=mat2(cos(uHel),sin(uHel),-sin(uHel),cos(uHel));l.xy=hel*l.xy;l.xz=R*l.xz;')
+  .replace('n.xz=R*n.xz;', 'n.xy=hel*n.xy;n.xz=R*n.xz;')
   .replace('position*.001*i_a.w', `position*${(0.001 * AUTO_MAAT).toFixed(5)}`)
   .replace('i_a.x,.02,i_a.y', 'i_a.x,i_a.w,i_a.y')
   .replace('a_u*224.', '(mat2(cos(uRol),sin(uRol),-sin(uRol),cos(uRol))*(a_u-.5)+.5)*224.');
@@ -515,6 +517,7 @@ export class Dingen {
         ...this.mat.uniforms,
         uNr: { value: nr },
         uRol: { value: 0 },
+        uHel: { value: 0 },
         uRem: { value: 0 },
         uDicht: { value: 0 },
         uDeuken: { value: 0 },
@@ -539,12 +542,13 @@ export class Dingen {
     L[0].IB.needsUpdate = true;
     return {
       g,
-      zet(x, y, z, kijk, rol, rem) {
+      zet(x, y, z, kijk, rol, rem, hel = 0) {
         // het model kijkt naar +x, de rest van de wereld naar -z
         L[0].IA.array.set([x, z, kijk + Math.PI / 2, y]);
         L[0].IA.needsUpdate = true;
         mat.uniforms.uRol.value = rol % (2 * Math.PI);
         mat.uniforms.uRem.value = rem;
+        mat.uniforms.uHel.value = hel;
       },
       /** hoeveel ervan vervaagd is, van 0 tot 1 */
       dicht(k) {

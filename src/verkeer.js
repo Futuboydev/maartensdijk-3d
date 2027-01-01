@@ -86,7 +86,7 @@ export class Fietser extends Voertuig {
     this.e = new T.Euler(0, 0, 0, 'YXZ');
     this.tijd = i;
   }
-  beweeg(x, y, z, kijk, v, hel, dt) {
+  beweeg(x, y, z, kijk, v, hel, dt, helling = 0) {
     const m = this.model;
     this.tijd += dt;
     for (const w of this.wielen) w.rotation.x -= (v / m.straal) * dt;
@@ -108,7 +108,7 @@ export class Fietser extends Voertuig {
     const w = Math.sin(this.trap) * 0.012 * Math.min(1, v / 3);
     this.kop.rotation.z = w;
     this.kop.position.x = -w * 0.9;
-    this.zet(this.p.set(x, y, z), this.q.setFromEuler(this.e.set(0, kijk, hel + w * 0.4)));
+    this.zet(this.p.set(x, y, z), this.q.setFromEuler(this.e.set(helling, kijk, hel + w * 0.4)));
   }
 }
 
