@@ -356,6 +356,16 @@
   background: #075940;
   color: #fff;
 }
+.pandkaart:has(i.ander) img {
+  filter: grayscale(0.85);
+}
+.pandkaart i.ander {
+  background: #8b2635;
+  color: #fff;
+}
+.pandkaart.eigen {
+  box-shadow: inset 0 0 0 2px #075940;
+}
 #mundapand > * + * {
   margin-top: 14px;
 }
