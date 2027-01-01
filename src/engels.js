@@ -1293,6 +1293,9 @@ export const EN = {
   'Plattegrond van Maartensdijk': 'Street plan of Maartensdijk',
   'Zelf een plek kiezen': 'Pick your own spot',
   'Waar wil je heen?': 'Where to?',
+  'Naar home': 'Back to home',
+  'Terug naar home? Je verlaat de huidige sessie. Niet-opgeslagen voortgang kan verloren gaan.':
+    'Return to home? You will leave the current session. Unsaved progress may be lost.',
   'Rondleiding te voet': 'Walking tour',
   'Kies een bord of tik op de kaart. Zoom uit voor de andere dorpen van de gemeente.':
     'Pick a sign or tap the map. Zoom out for the other villages of the municipality.',
