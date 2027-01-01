@@ -95,7 +95,8 @@ const teken = {
   bloemist: '<circle cx="12" cy="8" r="3"/><path d="M12 11v10M12 17l-5-4M12 17l5-4M9 5l-3-2M15 5l3-2"/>',
   bibliotheek: '<path d="M3 5h5v15H3zM10 5h5v15h-5zM17 5l4 14-4 1-3-14"/>',
   tankstation: '<path d="M4 21V3h10v18M4 11h10M2 21h14M14 13h3v5a2 2 0 0 0 4 0V8l-3-3"/>',
-  fietsenmaker: '<circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="M5 17l5-9 5 9H5M15 17l4-9h-3M8 8h4"/>',
+  fietsenmaker:
+    '<circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="M5 17l5-9 5 9H5M15 17l4-9h-3M8 8h4"/>',
   dierenarts: '<path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/>',
   ijssalon: '<path d="M7 11l5 11 5-11zM7 11a5 5 0 1 1 10 0"/>',
   pannenkoek: '<ellipse cx="9" cy="12" rx="7" ry="5"/><path d="M16 12h6M5 12h8M7 9h4"/>',
