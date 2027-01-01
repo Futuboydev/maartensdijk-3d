@@ -185,6 +185,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `koffiehuis.js`                  | Knoopt verhaal, beeld, geluid en knop aan elkaar                                                                                        |
 | `schuur.js`                      | De groene schuur van binnen: waar je loopt, de koeien en wat je er doet; weet niets van beeld of geluid                                 |
 | `stalwerk.js`                    | Mest scheppen, stro strooien, de drinkbak vullen en de koeien borstelen in de groene schuur: plekken, tijd en sterren                   |
+| `kudde.js`                       | De koeien in de wei: weglopen voor je, bij elkaar blijven en de weg naar de melkstal; alleen rekenen                                    |
+| `kalfjes.js`                     | De kalfjes in hun witte hokken: flessen vullen, drinken, tijd en sterren; alleen rekenen                                                |
+| `koeienerfbeeld.js`              | Lopende koeien, kalfjes, hokken en de melkkar in beeld                                                                                  |
+| `koeienerf.js`                   | Knoopt kudde, kalfjes, beeld, geluid en knop aan elkaar                                                                                 |
 | `schuurvorm.js`                  | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                                                  |
 | `schuurbeeld.js`                 | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                                       |
 | `schuurbezoek.js`                | In en uit lopen, de knop en het geluid van de schuur                                                                                    |
@@ -663,6 +667,8 @@ Een huis aanpassen gaat zo:
   buiten. Met `beeld` erachter komen er beelden in `werk/raadhuis_*.jpg`.
 - `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
+- `node test/koeienwei.mjs` geeft de zes kalfjes melk en haalt de acht koeien uit de wei. Met `REKEN=1` ervoor rekent hij alleen.
+  Met `beeld` erachter komen er beelden in `werk/koeienwei_*.jpg`.
 - `node test/slagerij.mjs` loopt bij 1906 naar binnen, maakt ossenworst en paté en loopt weer naar buiten, `MOB=1` als telefoon en
   `MOB=2` als telefoon rechtop. Met `beeld` erachter komen er beelden in `werk/slagerij_*.jpg`, met `REKEN=1` alleen het rekenwerk.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes, mest de stal uit, borstelt de koeien en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.

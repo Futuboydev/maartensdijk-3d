@@ -988,6 +988,23 @@ export const EN = {
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
   // zorgen voor de koeien
+  'Vul twee flessen melk': 'Fill two bottles of milk',
+  'Geef het kalfje melk': 'Give the calf milk',
+  'Vul flessen met warme melk bij de melkkar.': 'Fill bottles with warm milk at the milk cart.',
+  'Hang een fles in de houder bij een kalfje met honger.': 'Hang a bottle in the holder by a hungry calf.',
+  'Alle kalfjes hebben een fles. Even wachten tot ze leeg zijn.':
+    'All the calves have a bottle. Wait until they are empty.',
+  'Loop achter de koeien en drijf ze rustig naar de stal. Nog {0}.':
+    'Walk behind the cows and calmly drive them to the barn. {0} to go.',
+  'Goed zo, de laatste koeien lopen zelf naar binnen.': 'Well done, the last cows are walking in by themselves.',
+  'Alle koeien zijn binnen. Je kunt ze nu melken!': 'All the cows are in. You can milk them now!',
+  'Alle kalfjes hebben een volle buik!': 'All the calves have a full belly!',
+  'Haal de koeien uit de wei': 'Bring in the cows from the pasture',
+  'Loop om de koeien heen en drijf ze voor je uit naar de melkstal. Blijf rustig.':
+    'Walk around the cows and drive them ahead of you to the milking parlour. Stay calm.',
+  'Geef de kalfjes melk': 'Give the calves milk',
+  'Vul flessen bij de melkkar en hang ze bij de zes kalfjes in hun witte hokken.':
+    'Fill bottles at the milk cart and hang them by the six calves in their white hutches.',
   'Schep de mest op': 'Scoop up the muck',
   'Pak een arm vol stro': 'Take an armful of straw',
   'Strooi het stro': 'Spread the straw',
