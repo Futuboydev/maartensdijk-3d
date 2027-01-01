@@ -11,7 +11,7 @@ import { keurLand } from '../src/samenland.js';
 import { Rit } from '../src/rit.js';
 import { laadModel } from '../src/voertuig.js';
 import { Kuilplaat } from '../src/kuilplaat.js';
-import { KUIL, KUILWEG, LAADPLEK, MAIS, uitPerceel } from '../src/maisplek.js';
+import { KUIL, KUILWEG, LAADPLEK, MAIS, RUST, uitPerceel } from '../src/maisplek.js';
 import { plek } from '../src/erf.js';
 
 const M0 = dorp(),
@@ -165,7 +165,18 @@ for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
   }
   assert.ok(A.klaar, 'de hakselaar komt niet klaar');
   assert.ok(A.veld.deel > 0.99, `er bleef maïs staan: ${A.veld.deel}`);
-  // je bent bij de kuil, dus er staat nieuwe maïs en hij begint opnieuw
+  // je bent bij de kuil: er komt niets vanzelf terug, en de hakselaar gaat naast het land staan
+  A.tik(1 / 30);
+  assert.ok(A.klaar && A.veld.over === 0 && Math.hypot(H.x - RUST.x, H.z - RUST.z) < 0.1);
+  for (const [v, l] of [
+    [H.voor, 3.1],
+    [H.voor, -3.1],
+    [H.model.achter, 1.4],
+    [H.model.achter, -1.4],
+  ])
+    assert.ok(!M.vast(...H.uit(v, l)) && A.veld.bij(...H.uit(v, l)) < 0, 'de hakselaar staat in de weg');
+  // pas als de maïs rijp is begint hij opnieuw
+  A.nieuw();
   A.tik(1 / 30);
   assert.ok(!A.klaar && A.veld.deel === 0 && A.s === 0);
   console.log('hele akker gehakseld, banen en bochten vrij');

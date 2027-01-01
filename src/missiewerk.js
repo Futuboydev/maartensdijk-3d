@@ -53,7 +53,7 @@ export class Missiewerk {
     if (id === 'voeren') return this.naarWerk(app.VK, app.VK.W, VOERPLEK);
     if (id === 'akker' || NODIG.includes(id)) {
       const { AK } = app,
-        i = id === 'akker' ? Math.max(0, NODIG.indexOf(NODIG[AK.akker.stap])) : NODIG.indexOf(id);
+        i = id === 'akker' ? Math.max(0, NODIG.indexOf(NODIG[AK.werkveld.akker.stap])) : NODIG.indexOf(id);
       return this.naarWerk(AK, AK.tuigen?.[i], start(AK.akker));
     }
     if (id === 'huur') return app.munda();
@@ -250,10 +250,11 @@ export class Missiewerk {
     if (id === 'voeren')
       return v && VK.hangt(v) ? { zin: VK.stap } : { zin: t('Haal de mengwagen op het erf.'), naar: STAL };
     if (id === 'akker' || NODIG.includes(id)) {
-      const { akker, tuigen } = AK,
+      const { tuigen, werkveld } = AK,
+        { akker } = werkveld,
         nodig = tuigen?.[akker.stap];
       if (v && AK.hangt(v) && (!nodig || AK.W === nodig))
-        return { zin: AK.zin, naar: AK.bijLand(v) ? undefined : { x: akker.x, z: akker.z } };
+        return { zin: AK.zin, naar: AK.veld === werkveld && AK.bijLand(v) ? undefined : { x: akker.x, z: akker.z } };
       if (akker.stap > 2) return { zin: AK.zin };
       return { zin: t('Haal het werktuig bij de akker.'), naar: nodig };
     }

@@ -415,8 +415,10 @@ const pol = (i, j) =>
   });
 
 export class Akkerbeeld {
-  constructor(M, akker) {
+  /** van = een ander akkerbeeld, om de plant en de plaatjes van te lenen */
+  constructor(M, akker, van) {
     Object.assign(this, { M, akker });
+    this.uit = false; // niet te zien, want hier staat andere maïs
     const { n, m, langs, dwars, breed, lang } = akker,
       t = new T.DataTexture(akker.vak, n, m, T.RGFormat);
     t.unpackAlignment = 1;
@@ -456,7 +458,7 @@ export class Akkerbeeld {
     this.grond = new T.Mesh(g, mat('Akkergrond', grondVert, grondFrag));
     this.grond.renderOrder = 2;
     // losse planten om je heen
-    const p = (this.plant = plant()),
+    const p = (this.plant = van?.plant || plant()),
       los = new T.InstancedBufferGeometry();
     for (const k of ['position', 'a_n', 'a_m']) los.setAttribute(k, p.attributes[k]);
     los.setIndex(p.index);
@@ -494,7 +496,8 @@ export class Akkerbeeld {
       this.g.add(o);
     }
     M.sc.add(this.g);
-    this.bak(mat);
+    if (van) U.tPol.value = van.U.tPol.value;
+    else this.bak(mat);
   }
   /** midden van een meter rij, in de wereld */
   midden(i, j) {
@@ -553,7 +556,7 @@ export class Akkerbeeld {
       [p, q] = akker.naar(oog.x, oog.z),
       ver = Math.hypot(Math.max(0, -p, p - akker.breed), Math.max(0, -q, q - akker.lang)),
       mais = akker.telling[ZAAI] > 0;
-    this.g.visible = ver < VER * f;
+    this.g.visible = !this.uit && ver < VER * f;
     this.kaart.visible = mais;
     this.los.visible = mais && ver < BIJ && oog.y < 9;
     if (!this.los.visible) {

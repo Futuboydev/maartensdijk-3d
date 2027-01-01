@@ -1025,7 +1025,10 @@ opzoeken, dan bouwen.
   percelen erachter. Het beton ligt zoals op de open luchtfoto van PDOK. Je personeelslid kent de nieuwe weg. De melkstal staat nog op
   de oude plek. Bestanden: `src/erf.js`, `src/erfvloer.js`, `src/kuilplaat.js`, `src/voerplek.js`, `src/bijrijder.js` en de plekken van
   de landen. Tests: alle boerentests.
-- `Aan het werk` (Claude voor Wim, branch `claude/stoppel`, sinds 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Wens van Wim. Is het maïsland leeg, dan blijven de stoppels staan tot je ploegt, egt en zaait. Daarna groeit er nieuwe maïs.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels
+  staan. Je ploegt, egt en zaait er met dezelfde werktuigen als op je eigen akker, en na acht minuten is de maïs weer rijp. De
+  hakselaar gaat zo lang naast het land staan. Het land blijft bewaard en werkt ook samen in een kamer. Bestanden:
+  `src/akkerveld.js`, `src/akkerklus.js`, `src/maiswerk.js`. Test: `test/maisland.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/velden`, sinds 1-1-2027) **Maïsland en grasland in de hele omgeving.** Wens van Wim. Meer maïsakkers en hooilanden verspreid door de gemeente, op echte percelen uit de open gewassenkaart van PDOK, en nieuwe boerenopdrachten op die velden.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
