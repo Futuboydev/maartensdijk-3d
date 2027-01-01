@@ -39,6 +39,7 @@ export class Kuilplaat {
     /** alles met wielen dat over de kuil kan rijden: x, z en v */
     this.wagens = () => [];
     // vrachten = alles wat er ligt, los = wat daarvan nog niet is aangereden, h = de hoogte die je nu ziet
+    this.eigen = { mais: 0, gras: 0 }; // alles wat jij hier bracht, ook als de kamer meer heeft
     this.stand = { mais: { vrachten: 0, los: 0, h: 0 }, gras: { vrachten: 0, los: 0, h: 0 } };
   }
   /** op de kuilplaat of er een wagenlengte omheen */
@@ -55,6 +56,7 @@ export class Kuilplaat {
   erbij(wat, n) {
     const s = this.stand[wat];
     s.vrachten += n;
+    this.eigen[wat] += n;
     s.los = min(1, s.los + n);
   }
   /** in een kamer telt wat iedereen samen bracht */

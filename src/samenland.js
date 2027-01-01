@@ -39,8 +39,9 @@ const cm = (n) => Math.round(n * 100),
 /** een bericht nakijken: { t: tijd, w: [werktuig, stand], 0 of niets nieuws, s: streken, h: controlegetallen, b: stukjes land, v: vragen }; meest en mag: zie samenakker.js */
 export function keurLand(d, meest = GROEI, mag = null) {
   if (!d || typeof d !== 'object' || !heelTussen(d.t, 0, 1e12)) return null;
-  const { t, w = null, s = [], h = 0, b = [], v = [], m } = d;
-  if (m !== undefined && !heelTussen(m, 0, MAX_MAIS)) return null;
+  const { t, w = null, s = [], h = 0, b = [], v = [], m, k } = d;
+  // wat er op de maïskuil en op de graskuil ligt
+  if ([m, k].some((n) => n !== undefined && !heelTussen(n, 0, MAX_MAIS))) return null;
   if (w !== 0 && w !== null) {
     if (!Array.isArray(w) || w.length !== 2 || !WERKTUIGEN[w[0]] || !keurStand(w[1])) return null;
     if (SOORTEN[w[1][0]] !== 'trekker') return null;
@@ -67,7 +68,7 @@ export function keurLand(d, meest = GROEI, mag = null) {
   )
     return null;
   if (!rij(v, 999, (n) => heelTussen(n, 0, 998))) return null;
-  return m === undefined ? { t, w, s, h, b, v } : { t, w, s, h, b, v, m };
+  return { t, w, s, h, b, v, ...(m !== undefined && { m }), ...(k !== undefined && { k }) };
 }
 
 export class Samenland {
