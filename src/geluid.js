@@ -742,6 +742,23 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de ijssalon: een schep door het ijs, de softijsmachine, spikkels en een lepel in een bakje */
+  ijssalon(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'geef') this.bakker('reken');
+    else if (wat === 'brom') this.tikje(120 + 14 * Math.random(), 0.16, 0.16, 3, uit, 0, 'bandpass');
+    else if (wat === 'schep') {
+      for (let i = 0; i < 7; i++) this.tikje(1500 + 900 * Math.random(), 0.09, 0.08, 0.8, uit, i * 0.05, 'bandpass');
+      this.tikje(260, 0.3, 0.1, 1, uit, 0.72, 'lowpass');
+    } else if (wat === 'draai' || wat === 'stop') this.tikje(620, 0.25, 0.05, 2, uit, 0, 'bandpass');
+    else if (wat === 'hoog') this.tikje(1760, 0.13, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'val' || wat === 'weg') this.tikje(150, 0.5, 0.16, 0.8, uit, 0, 'lowpass');
+    else if (wat === 'top')
+      for (let i = 0; i < 9; i++) this.tikje(3800 + 2200 * Math.random(), 0.05, 0.03, 2, uit, i * 0.04, 'bandpass');
+    else this.tikje(1100, 0.12, 0.08, 3, uit, 0, 'bandpass');
+  }
   /** het pannenkoekenhuis: beslag kloppen, sissen in de pan, de zwiep omhoog en de plof terug */
   pannenkoek(wat) {
     if (!this.c || !this.aan) return;

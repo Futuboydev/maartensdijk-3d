@@ -137,9 +137,9 @@ een geclaimde taak eruit:
   spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
   `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Geen meer meer tijdens het laden.** Onder het hele dorp ligt één watervlak. Zolang een stuk nog laadde zag je dat als een groot meer, ook op het startscherm. Nu zie je daar gras en straat. Sloten en vijvers zijn gelijk gebleven. Bestand: `src/dingen.js`. Test: `test/laadgrond.mjs`.
-- `Afgerond` (Claude voor Wim, 31-12-2026) - `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
   de anderen in je kamer staan, met dezelfde deuken en rook. Loop je 160 meter weg, dan is het opgeruimd. Dat laatste deed het spel
-  ook alleen spelend nog niet: je oude wrak bleef staan. Je kunt dwars door het wrak van een ander heen lopen. Bestanden:
+  ook alleen spelend nog niet: je oude wrak bleef staan. Het wrak is hard: je loopt en rijdt er niet doorheen, en het verkeer stopt ervoor. Bestanden:
   `src/samenwrak.js`, `src/samenschade.js`, `src/crash.js`. Test: `test/samenschade.mjs`.
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
   van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,
@@ -299,8 +299,8 @@ een geclaimde taak eruit:
   melding van. Bestanden: `src/voorlader.js`, `src/balenploeg.js`. Test: `test/voorlader.mjs`.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Balen met de voorlader op de balenwagen leggen.** Koppel de balenwagen ergens los, haal
   de voorlader en rijd er van opzij naartoe met een baal omhoog. De knop licht op als de baal boven een leeg vak hangt. Vier vakken per
-  kant, daarna moet je naar de andere kant. In een kamer leg je hem ook op de wagen van een ander, die moet dan stilstaan. Van de wagen
-  af pakken met de voorlader kan nog niet. Bestanden: `src/voorlader.js`, `src/laadklus.js`, `src/balen.js`, `src/samenbalen.js`.
+  kant, daarna moet je naar de andere kant. In een kamer leg je hem ook op de wagen van een ander, die moet dan stilstaan.
+  Bestanden: `src/voorlader.js`, `src/laadklus.js`, `src/balen.js`, `src/samenbalen.js`.
 - `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
   tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
   trekkers en de anderen zien het. Op een echte telefoon is het niet
@@ -424,8 +424,12 @@ een geclaimde taak eruit:
   stroop of poedersuiker erop, naar de tafel en afrekenen. Alles binnen is verzonnen, zonder merk of naam. Test:
   `node test/pannenkoek.mjs` (ook met `MOB=1`). Bestanden: `src/pannenkoek.js`, `src/panvorm.js`, `src/panbeeld.js`,
   `src/panbezoek.js` en, samen met het eethuis, `src/eetzaal.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/ijssalon`, sinds 01-01-2027) **De ijssalon aan de Dorpsweg van binnen.** Deel van gebouwen betreden: de eetzaak naast de boekwinkel; naar binnen, bolletjes scheppen, softijs draaien, versieren en geven voor het smelt.
-- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper, een boekwinkel en een pannenkoekenhuis aan de Dorpsweg, en de supermarkt, de slager, het eethuis, de kledingwinkel en de drogist aan het Maertensplein zijn klaar.
+- `Afgerond` (Claude voor Wim, 01-01-2027) **De ijssalon aan de Dorpsweg van binnen.** De eetzaak naast de boekwinkel. Pak een
+  hoorntje of bakje, schep bolletjes uit zes bakken of draai softijs, doe er spikkels, chocoladesaus of slagroom op, en geef het voor
+  het smelt. Draai je te lang, dan valt het softijs om. Alles binnen is verzonnen, zonder merk of naam. Test: `node test/ijssalon.mjs`
+  (ook met `MOB=1`). Bestanden: `src/ijssalon.js`, `src/ijsvorm.js`, `src/ijsbeeld.js`, `src/ijsbezoek.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/minder`, sinds 01-01-2027) **Less is more 1: rustiger vensters.** Wens van Leendert, zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499). Dubbele lijsten en knoppen weg uit shop, instellingen en kaart, overal dezelfde sluitknop, en op de telefoon klapt de uitleg van de besturing vanzelf in.
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper, een boekwinkel, een ijssalon en een pannenkoekenhuis aan de Dorpsweg, en de supermarkt, de slager, het eethuis, de kledingwinkel en de drogist aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
   (31-12-2026). Een nieuw gebouw is een klasse in de lijst
@@ -883,8 +887,9 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **De spoorlijn over Bilthoven.** Ruim zes kilometer dubbel spoor van Groenekan tot de grens met Den Dolder,
   met een zijspoor, stalen palen en draden, station Bilthoven met zijn lange dak, en overwegen in de Groenekanseweg, de Leyenseweg en
   de Soestdijkseweg Noord. De stoptrein stopt en je kunt instappen en meerijden. Het spoor staat ook op de kaart. De ligging komt van ProRail
-  (CC BY 4.0). Zelf de trein rijden kan hier nog niet. Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn.js`, `src/eilandperron.js`,
+  (CC BY 4.0). Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn.js`, `src/eilandperron.js`,
   `src/spoorpalen.js`, `src/leven.js`, `src/trein.js`. Tests: `test/spoorlijn.mjs` en `LIJN=1 node test/reiziger.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/samenkuil`, sinds 1-1-2027) **Samen één graskuil.** Wat iemand in je kamer met de opraapwagen lost, ligt ook bij jou op de kuil.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een opraapwagen.** De negende machine op het erf. Raap met E de rijen gras op in het
   hooiland; na ruim een rij is hij vol. Los op de kuilplaat, in het vak met gras: de klep gaat open en de bodemketting schuift het
   gras eruit. Er hoort een missie bij van €200. In een kamer telt de graskuil alleen voor jezelf. Eigen ontwerp zonder merk.
@@ -1073,6 +1078,10 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Zelf de trein rijden naar Bilthoven.** Twee nieuwe ritten in het treinvenster: vanuit Utrecht
+  (ruim vier kilometer) en vanuit Den Dolder. Op het perron van Bilthoven kun je ook zelf instappen. Er hangt nu een blauw stopbord
+  aan allebei de kanten. Opgelost: er stonden koeien op de rails en op het gras tussen de huizen van Bilthoven. Bestanden:
+  `src/machinist.js`, `src/machinistbezoek.js`, `src/eilandperron.js`, `src/weidevee.js`. Test: `LIJN=1 node test/machinist.mjs`.
 - `Afgerond` (Claude) **Zelf de trein rijden.** Kies in Meer "Zelf de trein rijden", of druk op E op het perron. Je rijdt langs het
   dorp of vanuit Hilversum naar station Hollandsche Rading, met gas, rem, fluit en een kijkje van buiten. De overweg gaat voor je
   dicht. Je verdient sterren met goed stoppen, precies stoppen en op tijd zijn. Het station heeft nu de twee echte perrons, waar je
