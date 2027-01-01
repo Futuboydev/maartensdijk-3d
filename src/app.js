@@ -250,8 +250,8 @@ function balenGeld() {
 // ---- lopen, springen ----
 const WACHT = 9000; // zo lang wacht een sprong hooguit op zijn stuk van het dorp, in ms
 let sprong = 0; // nummer van de laatste sprong
-function spring(p, vlot) {
-  krant?.onderbreek();
+function spring(p, vlot, eerstePlek = false) {
+  if (!eerstePlek) krant?.onderbreek();
   dorp?.onderbreek();
   const nr = ++sprong;
   const w = $('#waas');
@@ -331,7 +331,7 @@ function begin(p, metMuis, hoe) {
   $('#spel').hidden = false;
   S.aan = true;
   geluid(bewaar.lees('geluid', true));
-  spring(p);
+  spring(p, false, true); // na herladen houd je de kranten die nog in je fietstassen zitten
   doek.focus();
   if (!tik && metMuis && !['rond', 'voetbal', 'ringen', 'race'].includes(hoe)) {
     try {
