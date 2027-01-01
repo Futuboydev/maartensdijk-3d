@@ -1,7 +1,8 @@
 // Het eethuis aan het Maertensplein, alleen rekenen: deeg uitrollen, saus, kaas en beleg, bakken in de steenoven, snijden, naar de tafel
 // brengen en afrekenen. Weet niets van beeld, geluid of knoppen. De plek en de deur komen van het pand; alles binnen, de kaart en de gasten
 // zijn verzonnen.
-import { maten, Winkel } from './winkelbaas.js';
+import { Eetzaal, STOEL } from './eetzaal.js';
+import { maten } from './winkelbaas.js';
 
 /** midden van de deur, en de richting recht naar binnen (X en Z van three.js) */
 export const DEUR = { x: -578.362, z: 249.044, u: [-0.94114, -0.33802] };
@@ -28,7 +29,6 @@ export const TAFELS = [
   [1.5, 3.6],
   [3.3, 3.7],
 ];
-export const STOEL = 0.62; // zover van het midden van de tafel
 /** meubels waar je tegenaan loopt: van en tot in de diepte, van en tot naar rechts */
 export const MEUBELS = {
   werkbank: [4.4, 5.1, 0.55, 4.6],
@@ -53,8 +53,7 @@ export const PLEK = {
   ...Object.fromEntries(TAFELS.map(([l, r], i) => ['tafel' + i, [l, r - 0.78, 0.55]])),
 };
 export const GOED = [9, 15], // tellen in de oven: eerder is hij bleek, later te donker
-  ZWART = 21,
-  ETEN = 9;
+  ZWART = 21;
 const KAART = [
     ['salami'],
     ['ham', 'ananas'],
@@ -98,55 +97,32 @@ export const vlugIn = (n) => 52 + 4 * n;
 /** 0 = goed, 1 = bleek of te donker, 2 = verbrand */
 export const mis = (gaar) => (gaar > ZWART ? 2 : gaar < GOED[0] || gaar > GOED[1] ? 1 : 0);
 
-export class Eethuis extends Winkel {
+export class Eethuis extends Eetzaal {
   constructor() {
-    super(DEUR, vastIn);
+    super(DEUR, vastIn, pad);
     this.leeg();
   }
   leeg() {
     this.pizza = null; // { rol 0..3, saus, kaas, beleg, gaar, plek: 'bank' | 'oven' | 'tafel', heet, snee }
-    this.vuil = new Set(); // tafels met een leeg bord
+    this.vuil.clear();
   }
   nieuw(nr) {
-    const vrij = [0, 1, 2].map((i) => (nr + i) % 3),
-      tafel = vrij.find((i) => !this.vuil.has(i)) ?? vrij[0];
-    this.vuil.delete(tafel);
-    return { beleg: wens(nr), ster: 3, tafel, zit: 0, eet: 0, pad: pad(tafel) };
+    return { beleg: wens(nr), ...this.gast(nr) };
   }
   stop() {
     this.binnen = false;
     this.leeg();
     this.geenKlant();
   }
-  get wacht() {
-    const k = this.klant;
-    return k?.fase === 'wacht' ? k : null;
-  }
-  /** ook 'gaar' en 'zwart' voor de pizza in de oven, en 'op' als de gast klaar is met eten */
+  /** ook 'gaar' en 'donker' voor de pizza in de oven */
   tik(dt, s) {
     const uit = super.tik(dt, s),
-      { klant: k, pizza: p } = this;
-    if (!this.binnen) return uit;
-    if (p?.plek === 'oven') {
+      { pizza: p } = this;
+    if (this.binnen && p?.plek === 'oven') {
       const was = p.gaar;
       p.gaar += dt;
       if (was < GOED[0] && p.gaar >= GOED[0]) uit.push('gaar');
       if (was < GOED[1] && p.gaar >= GOED[1]) uit.push('donker');
-    }
-    if (k) {
-      const naar = k.fase === 'wacht' || k.fase === 'eet' || k.fase === 'klaar' ? 1 : 0;
-      k.zit += Math.max(-dt * 1.8, Math.min(dt * 1.8, naar - k.zit));
-      // zittend kijkt hij recht vooruit
-      if (k.fase === 'wacht') this.draai(k, dt * 2, 0);
-      if (k.fase === 'eet' && (k.eet += dt) > ETEN) {
-        k.eet = ETEN;
-        k.fase = 'klaar';
-        uit.push('op');
-      }
-      if (k.fase === 'staat' && k.zit < 0.02) {
-        k.zit = 0;
-        k.fase = 'weg';
-      }
     }
     return uit;
   }
@@ -176,10 +152,8 @@ export class Eethuis extends Winkel {
     if (wat === 'ruim') this.vuil.delete(soort);
     else if (wat === 'reken') {
       const uit = [wat, k.ster, k.t < vlugIn(k.beleg.length), k.ster, !this.vuil.size];
-      this.vuil.add(k.tafel);
       this.pizza = null;
-      Object.assign(k, { fase: 'staat', weg: [...pad(k.tafel).reverse(), [-1.4, 0]] });
-      this.keer++;
+      this.sta();
       return uit;
     } else if (wat === 'deeg')
       this.pizza = { rol: 0, saus: false, kaas: false, beleg: [], gaar: 0, plek: 'bank', snee: false };

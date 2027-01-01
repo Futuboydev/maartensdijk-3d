@@ -7,6 +7,7 @@ import { START as ERF, MACHINES } from './erf.js';
 import { FABRIEK, ingangen } from './ingangen.js';
 import { DEUR as BAKKER } from './bakker.js';
 import { DEUR as BLOEMIST } from './bloemist.js';
+import { DEUR as PANNENKOEK } from './pannenkoek.js';
 import { DEUR as DROGIST } from './drogist.js';
 import { DEUR as KLEDINGWINKEL } from './kledingwinkel.js';
 import { DEUR as EETHUIS } from './eethuis.js';
@@ -57,6 +58,7 @@ export class Missiewerk {
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
     if (id === 'bloemist') return dorp?.naar(ingangen().find((q) => q.plek === BLOEMIST));
+    if (id === 'pannenkoek') return dorp?.naar(ingangen().find((q) => q.plek === PANNENKOEK));
     if (id === 'drogist') return dorp?.naar(ingangen().find((q) => q.plek === DROGIST));
     if (id === 'kledingwinkel') return dorp?.naar(ingangen().find((q) => q.plek === KLEDINGWINKEL));
     if (id === 'eethuis') return dorp?.naar(ingangen().find((q) => q.plek === EETHUIS));
@@ -169,6 +171,8 @@ export class Missiewerk {
         return this.app.bakker()?.stap();
       case 'bloemist':
         return this.app.bloemist()?.stap();
+      case 'pannenkoek':
+        return this.app.pannenkoek()?.stap();
       case 'drogist':
         return this.app.drogist()?.stap();
       case 'kledingwinkel':

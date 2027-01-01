@@ -1839,6 +1839,7 @@ body:has(
 #k_eet,
 #k_kleding,
 #k_drogist,
+#k_pan,
 #k_super,
 #k_erf,
 #k_grap,
@@ -1881,6 +1882,7 @@ body:has(
 #k_eet kbd,
 #k_kleding kbd,
 #k_drogist kbd,
+#k_pan kbd,
 #k_super kbd,
 #k_erf kbd,
 #k_grap kbd,
@@ -2028,6 +2030,7 @@ body:has(
       #k_eet,
       #k_kleding,
       #k_drogist,
+      #k_pan,
       #k_super,
       #k_erf,
       #k_grap,
@@ -2074,6 +2077,7 @@ body:has(
 #k_eet,
 #k_kleding,
 #k_drogist,
+#k_pan,
 #k_super,
 #k_erf,
 #k_grap {
@@ -2225,6 +2229,7 @@ body:has(
     #k_eet,
     #k_kleding,
     #k_drogist,
+    #k_pan,
     #k_super,
     #k_erf
   ) {
@@ -2263,6 +2268,7 @@ body:has(
   #k_eet,
   #k_kleding,
   #k_drogist,
+  #k_pan,
   #k_super {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
@@ -2294,6 +2300,7 @@ body:has(
   #k_eet,
   #k_kleding,
   #k_drogist,
+  #k_pan,
   #k_super,
   #k_erf,
   #k_grap,

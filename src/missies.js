@@ -17,6 +17,7 @@ import {
   EET,
   KLEREN,
   DROGIST,
+  PANNENKOEK,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -149,6 +150,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'pannenkoek',
+    groep: 0,
+    naam: () => t('Bak pannenkoeken'),
+    loon: () => t('{0} per gast', bedrag(PANNENKOEK.gast)),
+    uitleg: () => t('Bak een pannenkoek, gooi hem om en vang hem weer. Het pannenkoekenhuis zit bij de Dorpsweg.'),
   },
   {
     id: 'drogist',
