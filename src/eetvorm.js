@@ -1,7 +1,8 @@
 // Het eethuis als vormen: tafels en stoelen, de werkbank met bakken beleg, de steenoven en de pizza zelf.
 // Maten: x = naar binnen vanaf de deur, y = omhoog, z = naar rechts. Alles is bedacht, zonder merken.
 import { muur, vloer } from './bakkervorm.js';
-import { BAK, MEUBELS, STOEL, TAFELS, ZAAL } from './eethuis.js';
+import { BAK, MEUBELS, TAFELS, ZAAL } from './eethuis.js';
+import { STOEL } from './eetzaal.js';
 import { draai, kussen } from './koffiekamer.js';
 import { staaf } from './schuurvorm.js';
 import { Vorm } from './vorm.js';
@@ -36,7 +37,7 @@ export const K = {
   KAAS: 26,
   BAK: 30, // en de vijf erna: beleg in de bakken en op de pizza
 };
-const { diep: D, links: L, rechts: R, hoog: Y, deur: DB, deurhoog: DH, ruiten } = ZAAL,
+const { diep: D, links: L, rechts: R, hoog: Y } = ZAAL,
   toeval = (i, q = 0) => {
     const s = Math.sin((i + 1) * 12.9898 + q * 78.233) * 43758.5453;
     return s - Math.floor(s);
@@ -62,8 +63,9 @@ export const LIJSTEN = [
   [3.3, 4.05, 1.45, 1.95],
 ];
 
-export function zaal() {
-  const v = new Vorm(),
+/** vloer, muren, plafond en de voorgevel met zwarte kozijnen, voor elke zaal */
+export function doos(v, ZAAL, PUI) {
+  const { diep: D, links: L, rechts: R, hoog: Y, deur: DB, deurhoog: DH, ruiten } = ZAAL,
     [g0, g1, , gr] = PUI;
   vloer(v, 0, D, L, R, 0, 1, K.VLOER);
   vloer(v, -0.6, 0, -DB, DB, 0, 1, K.VLOER);
@@ -100,6 +102,10 @@ export function zaal() {
   ruit(0.36, DH - 0.14, -DB, DB);
   ruit(DH + 0.03, g1, -DB, DB);
   staaf(v, [0, 0.9, DB - 0.16], [0, 1.4, DB - 0.16], 0.014, K.STAAL);
+}
+export function zaal() {
+  const v = new Vorm();
+  doos(v, ZAAL, PUI);
   // balken en een houten lambrisering
   for (const x of [0.9, 2.4, 3.9, 5.4, 6.9]) v.doos(x - 0.08, x + 0.08, Y - 0.16, Y, L, R, K.DONKER);
   for (const [z, s] of [
@@ -179,7 +185,7 @@ export function zaal() {
   }
   return v;
 }
-function plant(v, x, z, m) {
+export function plant(v, x, z, m) {
   draai(
     v,
     [x, 0, z],
@@ -245,7 +251,7 @@ function tafel(v, [x, z], nr) {
   for (const s of [-1, 1]) stoel(v, x + s * STOEL, z, s, nr);
 }
 /** stoel; s = -1 kijkt naar de keuken, 1 naar het raam */
-function stoel(v, x, z, s) {
+export function stoel(v, x, z, s) {
   const zit = 0.45;
   kussen(v, x - 0.2, x + 0.2, zit - 0.03, zit + 0.012, z - 0.2, z + 0.2, K.HOUT, 0.25);
   for (const a of [-1, 1])

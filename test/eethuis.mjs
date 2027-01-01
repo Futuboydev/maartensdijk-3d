@@ -7,7 +7,6 @@ import {
   BELEG,
   DEUR,
   Eethuis,
-  ETEN,
   GOED,
   KIJK,
   MEUBELS,
@@ -20,6 +19,7 @@ import {
   wens,
   ZWART,
 } from '../src/eethuis.js';
+import { ETEN } from '../src/eetzaal.js';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const MOB = !!process.env.MOB,

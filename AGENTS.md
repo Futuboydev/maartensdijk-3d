@@ -262,6 +262,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
 | `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
 | `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `eetzaal.js`                     | Gedeeld door het eethuis en het pannenkoekenhuis, alleen rekenen: een gast die gaat zitten, eet, afrekent en een leeg bord laat staan   |
+| `pannenkoek.js`                  | Het pannenkoekenhuis van binnen, alleen rekenen: beslag, bakken, gooien en vangen, stroop of suiker, en afrekenen                       |
+| `panvorm.js`                     | Het pannenkoekenhuis van binnen als vormen: schouw, blauwe tegels, fornuis, en de pannenkoek met wat erin gaat                          |
+| `panbeeld.js`                    | Het pannenkoekenhuis van binnen in beeld: haardvuur, tegelprentjes en een pannenkoek die bruin wordt en door de lucht gaat              |
+| `panbezoek.js`                   | In en uit het pannenkoekenhuis lopen: knop, teksten, geluid en geld                                                                     |
 | `drogist.js`                     | De drogist van binnen, alleen rekenen: vullen tot de streep, geur erin druppelen, roeren, inpakken en afrekenen                         |
 | `drogistvorm.js`                 | De drogist van binnen als vormen: schappen, mengbank, geurflesjes, toonbank, en wat je maakt en inpakt                                  |
 | `drogistbeeld.js`                | De drogist van binnen in beeld: glas met een inhoud die kleurt en mengt, etiketten en een cadeautje met een strik                       |
@@ -669,6 +674,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
+- `node test/pannenkoek.mjs` rekent 21 gasten in het pannenkoekenhuis na, en bakt er in het spel een pannenkoek. `MOB=1` doet hetzelfde op
+  een telefoonscherm, `beeld` erachter zet plaatjes in `werk/pan_*.jpg`.
 - `node test/drogist.mjs` rekent 24 klanten bij de drogist na, en maakt er in het spel badzout en shampoo. `MOB=1` doet hetzelfde op een
   telefoonscherm, `beeld` erachter zet plaatjes in `werk/drogist_*.jpg`.
 - `node test/kledingwinkel.mjs` rekent 24 klanten in de kledingwinkel na, en laat er in het spel een passen en een zoom naaien. `MOB=1` doet
