@@ -1054,7 +1054,17 @@ export class Groen {
     for (let j = 0; j < m; j++) {
       const a = j / m,
         b = (j + 1) / m,
-        s = [x0 + (x1 - x0) * a, -(y0 + (y1 - y0) * a), x0 + (x1 - x0) * b, -(y0 + (y1 - y0) * b), hoog, dik, ...tint],
+        s = [
+          x0 + (x1 - x0) * a,
+          -(y0 + (y1 - y0) * a),
+          x0 + (x1 - x0) * b,
+          -(y0 + (y1 - y0) * b),
+          hoog,
+          dik,
+          ...tint,
+          !j,
+          j === m - 1,
+        ],
         k = (Math.floor((s[0] + s[2]) / 40) + 500) * 1000 + Math.floor((s[1] + s[3]) / 40) + 500;
       let r = this.hg.get(k);
       r || this.hg.set(k, (r = []));
@@ -1587,7 +1597,7 @@ export class Groen {
           float d=distance(b.xz,uOog.xz);
           vec3 bo=b+(boven>.5||huid<.5?vec3(0.,.10,0.):Nz*.12);
           float bs=nabijschaduw(bo,vec3(0.),gebouwschaduw(b,vec3(0.))*boomschaduw(b))*mix(1.,smoothstep(-.10,.25,dot(Nz,uZon)),huid*(1.-boven));
-          vL=vec4(bs,mix(1.,.27+.36*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
+          vL=vec4(bs,mix(1.,.40+.32*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
           plek(b+uit*.3,vA,vB);
           vLa=kunstlicht(p,vN);
           gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
@@ -1813,7 +1823,7 @@ export class Groen {
       for (let i = a0; i <= a1; i++)
         for (let j = b0; j <= b1; j++)
           for (const s of this.hg.get((i + 500) * 1000 + j + 500) || []) {
-            const [x0, z0, x1, z1, h, dk, r, g] = s,
+            const [x0, z0, x1, z1, h, dk, r, , , begin, eind] = s,
               L = Math.hypot(x1 - x0, z1 - z0);
             if (L < 0.05) continue;
             const ux = (x1 - x0) / L,
@@ -1823,6 +1833,26 @@ export class Groen {
               rij = Math.max(1, Math.round((h - 0.05) / 0.27)),
               top = Math.max(1, Math.round(dk / 0.36)),
               T_ = Math.min(255, r * 128);
+            // de twee korte uiteinden, als je die kant ziet
+            for (const [x, z, k, er] of [
+              [x0, z0, -1, begin],
+              [x1, z1, 1, eind],
+            ]) {
+              const d = Math.hypot(x - cx, z - cz);
+              if (!er || d > 25 || ((cx - x) * ux + (cz - z) * uz) * k < 0) continue;
+              if (!alles && d > 4 && (x - cx) * kx + (z - cz) * kz < d * hoek - 1.5) continue;
+              const br = Math.max(2, Math.round(dk / 0.2)),
+                tal = br * (rij + 1);
+              for (let q = 0; q < tal; q++) {
+                const v = Math.abs((Math.sin(x * 127.1 + z * 311.7 + q * 74.7 + k) * 43758.5453) % 1),
+                  v3 = (v * 41.7) % 1,
+                  v4 = (v * 713.1) % 1,
+                  o = (((q % br) + 0.5 + (v4 - 0.5) * 0.7) / br - 0.5) * Math.max(0.1, dk - 0.12),
+                  y = 0.2 + ((Math.floor(q / br) + v3 * 0.8) / (rij + 1)) * Math.max(0.05, h - 0.34),
+                  uit = k * 0.02 * v;
+                R.zet(x - uz * o + ux * uit, z + ux * o + uz * uit, an + Math.PI / 2, y, T_, v * 255, v3 * 255, 128);
+              }
+            }
             for (let q = 0; q < n; q++) {
               const e = ((q + 0.5) / n) * L,
                 x = x0 + ux * e,
