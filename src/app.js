@@ -87,6 +87,7 @@ import { Eetbezoek } from './eetbezoek.js';
 import { Kledingbezoek } from './kledingbezoek.js';
 import { Drogistbezoek } from './drogistbezoek.js';
 import { Biebbezoek } from './bibliotheekbezoek.js';
+import { Tankbezoek } from './tankbezoek.js';
 import { Fietsbezoek } from './fietsmaakbezoek.js';
 import { Dierenbezoek } from './dierenartsbezoek.js';
 import { IJsbezoek } from './ijsbezoek.js';
@@ -1373,6 +1374,7 @@ function huizenAan() {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boeket(stuks, vlug)),
   });
   erbij(Biebbezoek, $('#k_bieb'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.bibliotheek(vlug, ster)) });
+  erbij(Tankbezoek, $('#k_tank'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.tankstation(vlug, ster)) });
   erbij(Fietsbezoek, $('#k_maak'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.fietsenmaker(vlug, ster)) });
   erbij(Dierenbezoek, $('#k_dier'), { loon: (vlug, ster) => (sandbox ? 0 : PR?.dierenarts(vlug, ster)) });
   erbij(IJsbezoek, $('#k_ijs'), {
@@ -1440,6 +1442,7 @@ const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
   bibliotheek = () => HZ.find((h) => h instanceof Biebbezoek),
+  tankstation = () => HZ.find((h) => h instanceof Tankbezoek),
   fietsenmaker = () => HZ.find((h) => h instanceof Fietsbezoek),
   koeienerf = () => HZ.find((h) => h instanceof Koeienerf),
   melkstal = () => HZ.find((h) => h instanceof Stalbezoek),
@@ -3511,6 +3514,7 @@ async function robotsAan() {
       drogist,
       pannenkoek,
       bibliotheek,
+      tankstation,
       fietsenmaker,
       dierenarts,
       koeienerf,
@@ -3533,6 +3537,7 @@ async function robotsAan() {
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
         if (h instanceof Biebbezoek) return id === 'bibliotheek' ? h.stap() : null;
+        if (h instanceof Tankbezoek) return id === 'tankstation' ? h.stap() : null;
         if (h instanceof Fietsbezoek) return id === 'fietsenmaker' ? h.stap() : null;
         if (h instanceof Stalbezoek) return id === 'melken' ? h.stap() : null;
         if (h instanceof Schuurbezoek) return id === 'uitmesten' || id === 'koeien' ? h.stap(id) : null;
@@ -3843,6 +3848,9 @@ async function robotsAan() {
       },
       get BIEB() {
         return bibliotheek();
+      },
+      get TANK() {
+        return tankstation();
       },
       get FM() {
         return fietsenmaker();

@@ -21,6 +21,7 @@ import {
   DROGIST,
   PANNENKOEK,
   BIBLIOTHEEK,
+  TANKSTATION,
   FIETSENMAKER,
   DIERENARTS,
   IJSSALON,
@@ -191,6 +192,16 @@ const LIJST = [
     uitleg: () =>
       t(
         'Zoek het goede boek op onderwerp en letter, scan het en zet teruggebrachte boeken op hun plek. De bibliotheek zit in De Vierstee.',
+      ),
+  },
+  {
+    id: 'tankstation',
+    groep: 0,
+    naam: () => t('Help klanten in het tankstation'),
+    loon: () => t('{0} per klant', bedrag(TANKSTATION.klant)),
+    uitleg: () =>
+      t(
+        'Pak wat de klant wil, kies op de kassa de goede pomp en reken af. Het tankstation staat aan de Koningin Wilhelminaweg.',
       ),
   },
   {
