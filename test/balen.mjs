@@ -154,20 +154,29 @@ begin(-34, -64, 198);
       [-45.6, -29],
       [-44.8, -20],
       [-43.9, -13],
-      [-43.4, -6],
-      [-43.3, 2],
-      [-42.5, 10],
-      [-38, 22],
-      [-34.6, 30],
-      [-34.2, 33.6],
-      [-37.5, 37.2],
-      [-44, 40],
-      [-52, 41.8],
-      [-60, 43.6],
-      [-67, 46.5],
-      [-71, 53],
-      [-69.5, 62],
-      [-67, 71],
+      [-43, -7.5],
+      // de Dorpsweg af naar het oosten, en de inrit van de boerderij op
+      [-38, -4],
+      [-30, -4.5],
+      [-16, -5],
+      [0, -4.7],
+      [32, -1.1],
+      [64, 3.4],
+      [96, 10.5],
+      [110, 12.5],
+      [118, 11.5],
+      [127, 11.5],
+      [142, 15.5],
+      [156, 18.5],
+      [164, 16],
+      [168.5, 9],
+      [168, -2],
+      [166, -14],
+      [165, -28],
+      [167, -38],
+      [174, -45],
+      [186, -51],
+      [198, -56],
     ];
   // langs de balen rijden, stoppen zodra er een binnen bereik is en laden tot er niets meer ligt
   let tijd = 0,
@@ -190,7 +199,7 @@ begin(-34, -64, 198);
   assert.ok(zei('vol'), 'Je krijgt niet te horen dat de wagen vol is');
   for (const b of BL.vakken) assert.ok(b.waar === 'kar' && Math.hypot(b.p.x - BL.wagen.x, b.p.z - BL.wagen.z) < 3.5);
   const weg = langs(WEG, 2.6);
-  assert.notEqual(weg, null, 'Met een volle wagen kom je niet bij de schuur');
+  assert.notEqual(weg, null, `Met een volle wagen kom je niet bij de schuur, tot ${t.x}, ${t.z}`);
   assert.ok(weg < 3, `Onderweg naar de schuur raakt hij ${weg} keer iets`);
   for (const k in t.in) t.in[k] = 0;
   wacht(3, () => ((t.in.rem = t.v > 0.35 ? 1 : 0), Math.abs(t.v) < 0.1));
