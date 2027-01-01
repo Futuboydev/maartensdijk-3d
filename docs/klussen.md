@@ -900,6 +900,7 @@ opzoeken, dan bouwen.
 
 **Stap 3: het hele jaar rond**
 
+- `Aan het werk` (Claude voor Wim, branch `claude/samenakker`, sinds 1-1-2027) **Samen op de akker.** In een kamer is er een akker, die van de maker. Je ploegt, egt en zaait samen en ziet elkaars werktuig. Je eigen akker blijft bewaard.
 - `Afgerond` **Ploegen en zaaien.** Op een eigen akker aan de noordkant ploeg je de stoppel om, maak je een zaaibed en zaai je
   maïs, elk met een eigen machine achter je trekker. De maïs groeit in acht minuten, ook als je weg bent. Als hij rijp is haalt
   de loonwerker hem weg zodra je ver genoeg bent, en begin je opnieuw (Claude voor Wim). De plek van de akker is verzonnen.
