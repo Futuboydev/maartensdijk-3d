@@ -1181,6 +1181,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Codex voor Wim, 31-12-2026) **De hakselaar en de gele kipper in de werkplaats tonen.** Beide machines
   staan in `dev/werktuigen.js`. De controles in `dev/oogstbediening.mjs`, `dev/dorp.mjs` en `dev/modellen.mjs` gebruiken de
   huidige modellen. De opraapwagen doet ook mee in de bedieningsproef.
+- `Nieuw` **Werkplaats bijwerken voor de nieuwe maïs- en grasbek.** Vervolg op #672: de maïshakselaar heeft nu een inklapbare zesmeterbek en een zakkende uitwerppijp. Voeg deze standen en de verwisselbare grasbek toe aan de bediening in de werkplaats. Werk de bestaande model- en aanraakproeven bij: de oude controle verwacht 4,4–4,7 meter en 3248 trommeldriehoeken, het actuele model is 6 meter en heeft 5440 trommeldriehoeken. Controleer ook de gele kipper, zonder iets aan missies, spelopslag of bronmodellen te veranderen. Bestanden uitsluitend in `dev/`.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
