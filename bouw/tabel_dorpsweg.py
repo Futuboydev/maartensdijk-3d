@@ -257,7 +257,7 @@ LOS = {
                  wat=[*[("vlak", x, 5.72, w, 3.0, ("rabat", R("navy"))) for x, w in ((-3.4, 3.8), (1.0, 3.3))], ("slaap", -1.40, 4.10, 1.55, 1.30), ("slaap", 1.12, 4.10, 1.35, 1.30), ("een2", -2.95, 0.70, 2.60, 1.55), ("smalr", 1.90, 0.80, 1.85, 1.38)]),
     "682522": RV(("steen_bruin", (0.80, 0.80, 0.80)), DP, rc=F_plek, vast=1, plint=V("antraciet"), ph=0.62, dk="wit", goot=WIT, luik=R("zwart"), kap=("verf", V("antraciet")), kp=[(0.47, 1.30, 3.85, "slaap")], schoor=0, straat=0,
                  wat=[("een2", -1.70, 0.72, 1.10, 2.10), ("vlak", -2.35, 0.72, 0.60, 2.10, ("rabat", R("zwart"))), ("stolp", 2.05, 0.72, 2.65, 2.08), ("stolp", 5.62, 0.72, 2.35, 2.08), ("kist", 1.95, 2.42, 2.85, 0.16, V("antraciet"), 0.22)]),
-    "672866": RV(ST, DP, koz=A_, ro="een", maat=(1.2, 1.5), nb=1, dp=0.75, kap=("rabat", R("antraciet")), kraam=("slaap", 1.4), schoor=0, straat=0),
+    "672866": RV(ST, DP, koz=A_, ro="een", maat=(1.2, 1.5), nb=2, dp=0.75, kap=("rabat", R("antraciet")), kraam=("slaap", 1.4), schoor=0, straat=0),
     "660345": RV(("steen_geel", (0.62, 0.66, 0.74)), ("pan_donker", (1.50, 1.36, 1.20)), rc=F_plek, vast=1, dk="wit", schoor=1, plint=VF(0.10, 0.045, 0.035), ph=0.5,
                  wat=[("een2", -4.9, 0.75, 2.4, 1.45), ("dubbel", -0.5, 0.1, 2.2, 2.15), ("klein", 2.7, 0.75, 0.8, 1.45), ("een2", 3.65, 0.75, 1.9, 1.45)]),
     "674730": RV(("steen_oud", (1.60, 1.02, 0.78)), RT, rc=F_plek, vast=1, luik=R("wit"), schoor=1,

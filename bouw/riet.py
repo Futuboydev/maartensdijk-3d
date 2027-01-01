@@ -125,6 +125,9 @@ class Kap:
         u = u.buffer(-0.2, join_style=2).buffer(0.2, quad_segs=3)
         if dicht is not None and not dicht.is_empty:  # en geen splinters laten staan
             u = u.difference(dicht).buffer(-0.15, join_style=2).buffer(0.15, join_style=2).difference(dicht)
+            u = unary_union(
+                [Polygon(d.exterior, [r for r in d.interiors if Polygon(r).area > 0.05]) for d in ringen(u)]
+            )
         return u
 
     def deel(s, a, b):
@@ -333,6 +336,27 @@ def hoger(kap, FA, TR, eigen):
     return unary_union(uit) if uit else Polygon()
 
 
+def gelijk(kap, buur, stap=0.1, speling=0.28):
+    """waar het overstek van kap over of onder een buurkap valt die daar bijna even hoog is, zoals bovenaan een dakkapel:
+    daar is geen rand te zien, het riet loopt door"""
+    g = kap.P.buffer(kap.over + 0.05, join_style=2).difference(kap.P).intersection(buur.P)
+    if g.is_empty:
+        return Polygon()
+    x0, y0, x1, y1 = g.bounds
+    X, Y = np.meshgrid(np.arange(x0, x1 + stap, stap), np.arange(y0, y1 + stap, stap))
+    Q = np.stack([X.ravel(), Y.ravel()], 1)
+    Q = Q[shapely.contains_xy(g.buffer(stap * 0.7), Q[:, 0], Q[:, 1])]
+    Q = Q[np.abs(kap.hoog(Q) - buur.hoog(Q)) < speling]
+    u = unary_union([shapely.box(x, y, x + stap, y + stap) for x, y in Q - stap / 2])
+    return (
+        u.buffer(stap, join_style=2)
+        .buffer(-stap, join_style=2)
+        .simplify(stap * 0.6)
+        .intersection(buur.P.buffer(0.02))
+        .difference(kap.P)
+    )
+
+
 def leg(PN, FA, TR, E, NB, L, drop, blokken):
     """maakt de kappen, een lijst per blok: (pand, lagen, vlakken). Zet bij elk rieten vlak zijn kap in q.kap"""
     uit = []
@@ -346,8 +370,10 @@ def leg(PN, FA, TR, E, NB, L, drop, blokken):
         hoofd, los = kapjes(vl, E, NB, L, drop)
         eigen = {id(q) for q in vl}
         lagen = []
-        for k in [Kap(hoofd)] + [Kap([q], 0.24, 0.22, 0.12) for q in los]:
-            lagen.append((k, k.omtrek(hoger(k, FA, TR, eigen))))
+        ks = [Kap(hoofd)] + [Kap([q], 0.24, 0.22, 0.12) for q in los]
+        for k in ks:
+            buren = ks[1:] if k is ks[0] else ks[:1]
+            lagen.append((k, k.omtrek(unary_union([hoger(k, FA, TR, eigen), *(gelijk(k, b) for b in buren)]))))
             for q in k.vl:
                 q.kap = k
         uit.append((max(ps, key=lambda p: p.opp), ps, lagen))

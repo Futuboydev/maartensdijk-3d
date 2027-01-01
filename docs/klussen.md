@@ -802,12 +802,7 @@ een geclaimde taak eruit:
   straat te zien is, staat in [waarnemingen.md](waarnemingen.md). De plekken staan in `test/straatplekken.json`.
   De vier ijkpunten vóór en na de integratie telden respectievelijk 377.818 en 376.447, 191.203 en 191.095,
   221.140 en 204.272, 291.058 en 290.558 driehoeken.
-- `Aan het werk` (Claude voor Wim, branch `claude/volgende`, sinds 01-01-2027) **Gevels uit de laatste bouwronde visueel nalopen.** Controleer de huizen uit `5ddda69` met het straatbeeld en
-  de smalle dakkapellen op het rieten huis aan de Dorpsweg bij de Bantamlaan.
-  Winkels en het blauwe houten huis
-  met zijn buren horen er niet bij. Bestanden: `bouw/tabel_straten.py`, `bouw/tabel_dorpsweg.py`, `bouw/recept.py`,
-  `bouw/recept_rij.py`, `bouw/boog.py`, `bouw/blokken.py`, `bouw/bedrijf.py`, `bouw/vormen.py`, `bouw/kapel.py`,
-  `bouw/stijl.py`, `bouw/huis.py`, `bouw/los.py`, `bouw/tuin.py`, `bouw/ding.py`.
+- `Afgerond` (Claude voor Wim, 01-01-2027) **Gevels uit de laatste bouwronde visueel nagelopen.** 20 losse huizen en ruim 40 rijen uit `5ddda69` in het spel bekeken en vergeleken met [waarnemingen.md](waarnemingen.md). Twee dingen hersteld: bij de smalle rieten dakkapellen aan de Dorpsweg bij de Bantamlaan staken losse rollen riet door de nok, en een wit huisje aan de Dorpsweg miste beneden zijn raam. Niet opnieuw met het straatbeeld zelf vergeleken. Bestanden: `bouw/riet.py`, `bouw/tabel_dorpsweg.py`.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
