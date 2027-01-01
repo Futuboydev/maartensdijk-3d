@@ -1,5 +1,6 @@
 // De klok, de zonnestand en de keuze in het echte spel, inclusief de verlichting van de Dorpsweg.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { Dagklok, DAGDUUR, zonnestand } from '../src/daglicht.js';
 import { lantaarn, Zon } from '../src/zon.js';
 import { browser, server, luister } from './gereedschap.mjs';
@@ -119,6 +120,40 @@ try {
     await p.evaluate(() => __md.M.D.lampen.some((l) => Math.hypot(l.x + 20, l.z - 6) < 20)),
     'bij het begin staat geen lantaarn die licht geeft',
   );
+  // een lamp binnen zie je vooral in het donker, en gras onder een lantaarn blijft groen
+  const plekken = JSON.parse(fs.readFileSync(new URL('straatplekken.json', import.meta.url)));
+  const kleuren = async (naam, q) => {
+    await p.tap('#tijdstip label:has(input[value=' + naam + '])');
+    return p.evaluate((q) => {
+      const { M } = __md,
+        gl = M.R.getContext(),
+        b = gl.drawingBufferWidth,
+        h = gl.drawingBufferHeight,
+        d = new Uint8Array(b * h * 4);
+      for (let i = 0; i < 3; i++) M.teken(q.x, 1.65, -q.y, (-q.kijk * Math.PI) / 180, 0, 0);
+      gl.readPixels(0, 0, b, h, gl.RGBA, gl.UNSIGNED_BYTE, d);
+      let oranje = 0,
+        groen = 0,
+        geel = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const [R, G, B] = d.subarray(i, i + 3);
+        if (R > 130 && R > B * 1.6 && G > B * 1.15 && G < R * 0.9) oranje++;
+        // alleen de grond: de onderste helft van het beeld
+        if (i < d.length / 2 && G > 60 && G > B * 1.25) {
+          if (G > R * 1.03) groen++;
+          if (B < G * 0.45) geel++;
+        }
+      }
+      return { oranje, groen, geel };
+    }, q);
+  };
+  const raamDag = await kleuren('middag', plekken.t102),
+    raamNacht = await kleuren('nacht', plekken.t102),
+    gras = await kleuren('nacht', plekken.u6);
+  console.log({ raamDag, raamNacht, gras });
+  assert.ok(raamNacht.oranje > 100, "'s nachts brandt er geen lamp achter het raam");
+  assert.ok(raamDag.oranje < raamNacht.oranje * 0.3, 'midden op de dag gloeit het raam oranje');
+  assert.ok(gras.groen > 100 && gras.geel < gras.groen * 0.2, 'het gras onder de lantaarn is geel');
   assert.deepEqual(fouten, []);
 } finally {
   await b.close();
