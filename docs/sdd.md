@@ -74,7 +74,7 @@ op echte apparaten is gemeten.
 | **Gelijk**       | Het gedraagt zich hetzelfde op een snel en een traag apparaat.                                                             |
 | **Betrouwbaar**  | Een fout in een extra maakt het lopen door het dorp niet stuk.                                                             |
 | **Bedienbaar**   | Het werkt met toetsenbord, aanraken en controller, in het Nederlands en Engels.                                            |
-| **Veilig**       | Niets over bewoners, geen merken, geen beeld van anderen, geen volgcode.                                                   |
+| **Veilig**       | Niets over bewoners, geen merken, geen beeld van anderen, geen volgcode behalve door Leendert op 1-1-2027 toegestane Google Analytics na expliciete toestemming, zonder advertentiepersonalisatie.                                                   |
 
 Botsen twee eisen, dan gaat Veilig voor, dan Betrouwbaar, dan Mooi, dan de rest.
 
