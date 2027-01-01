@@ -551,7 +551,12 @@ export class Motor {
     if (this.buiten) this.kernen = new Kernen(this);
     if (this.buiten) this.kernland = new Kernland(this);
     if (this.buiten) this.erven = new Erven(this);
-    if (this.buiten) new Tankbuiten(this);
+    if (this.buiten)
+      try {
+        new Tankbuiten(this);
+      } catch (e) {
+        console.error('geen tankstation', e);
+      }
     if (this.buiten)
       this.G.wild = (i, j) => {
         const land = this.buiten.geladen((i + 0.5) * VAK, (j + 0.5) * VAK);
