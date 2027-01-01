@@ -49,7 +49,29 @@ export class Makers extends Dorpsvenster {
     if (this.d.open) this.menu();
   }
   menu() {
-    this.vul(this.toon(t('Wie bouwt mee?')));
+    const vak = this.toon(t('Wie bouwt mee?'));
+    this.vul(vak);
+    tekst(vak, 'h3', t('Zo kun je helpen'));
+    const stappen = tekst(vak, 'ol');
+    for (const stap of [
+      'Maak een gratis GitHub-account aan en verbind Codex of Claude Code met GitHub.',
+      'Kopieer de opdracht hierboven en laat je AI-agent één kleine vrije taak claimen.',
+      'Laat je agent een pull request maken. Een beheerder beoordeelt de wijziging.',
+    ])
+      tekst(stappen, 'li', t(stap));
+    tekst(
+      vak,
+      'p',
+      t('Geen programmeerkennis nodig: meld een fout, geef feedback of beschrijf een plek die beter kan.'),
+    );
+    for (const [naam, href] of [
+      ['GitHub-account maken', 'https://github.com/signup'],
+      ['Takenlijst bekijken', 'https://github.com/Futuboydev/maartensdijk-3d/blob/main/docs/klussen.md'],
+      ['Feedback of fout melden', 'https://github.com/Futuboydev/maartensdijk-3d/issues/new'],
+    ]) {
+      const regel = tekst(vak, 'p');
+      Object.assign(tekst(regel, 'a', t(naam)), { href, target: '_blank', rel: 'noopener' });
+    }
   }
   vul(vak) {
     const { stand } = this;

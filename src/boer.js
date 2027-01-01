@@ -90,16 +90,18 @@ export const VORMEN = {
   },
 };
 
-// De twee missie-uitvoeringen gebruiken de gedetailleerde grote carrosserie. De maten en trekhaak blijven gelijk,
-// maar herkenbare lak en velgen, sterkere lagere versnellingen en eigen rijgedrag maken ze ook functioneel anders.
+// De twee missie-uitvoeringen hebben een eigen carrosserie uit bouw/trekkervormen.py en eigen rijgedrag. De maten en de
+// trekhaak zijn die van de grote trekker, dus alle werktuigen passen.
 VORMEN.akkerpro = {
   ...VORMEN.groot,
+  model: 'akkerpro',
   lak: [0.23, 0.42, 0.017],
   velg: [0.48, 0.025, 0.014],
   wat: { ...GROOT, trek: [4.6, 4.0, 3.2, 2.4], greep: { weg: 9, los: 8.3, gras: 8.5 } },
 };
 VORMEN.ultra = {
   ...VORMEN.groot,
+  model: 'ultratrekker',
   lak: [0.025, 0.08, 0.36],
   velg: [0.65, 0.4, 0.08],
   wat: {

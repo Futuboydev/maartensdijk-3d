@@ -1305,6 +1305,7 @@ function huizenAan() {
     vrijRijden: () => sandbox,
     lever: () => wagenTerug(t('De brandweerwagen gaat terug naar de kazerne.')),
     stapIn: () => stapIn('auto', 'brandwagen'),
+    zak: () => ZK?.dorpstap(),
     bord: () => TS?.toon(),
     loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
     terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
@@ -1316,6 +1317,7 @@ function huizenAan() {
     tik,
     pad: () => pad,
     bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || !!W || staat !== 'lopen',
+    dorp: () => BL,
     eigen: () => !PR || PR.mag('chinook'),
     // zonder eigen Chinook wijst de winkel je de weg
     mag: () => bezit('chinook'),
@@ -1796,6 +1798,11 @@ const K = new GroteKaart({
   open: openVenster,
   zacht: (aan) => G.zacht(aan),
   ga(p, metMuis) {
+    if (!sandbox && staat !== 'begin') {
+      K.wijs(...K.punt(p.x, p.y));
+      K.toon(K.kx, K.ky);
+      return;
+    }
     RL.stop();
     K.sluit();
     staat === 'begin' ? begin(p, metMuis) : spring(p);
@@ -1810,7 +1817,17 @@ document.querySelectorAll('dialog').forEach((d) =>
 // De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
 $('#plekken').onmousedown = (e) => e.preventDefault();
 const MB = new Makers(openVenster);
-$('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
+$('#k_kaart').onclick =
+  $('#mini').onclick =
+  $('#plekstart').onclick =
+    () => {
+      $('#kaarthulp').textContent = t(
+        sandbox || staat === 'begin'
+          ? 'Kies een bord of tik op de kaart. Zoom uit voor de andere dorpen van de gemeente.'
+          : 'Kies een plek om deze op de kaart te bekijken. Reis zelf te voet of met een voertuig.',
+      );
+      K.open();
+    };
 const menu = spelmenu({ bewaar, rustig, openVenster, ververs: () => winkel?.ververs() });
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 for (const k of WEGMODELLEN) $('#k_' + k).onclick = () => rijd(k);

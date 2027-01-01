@@ -12,6 +12,7 @@ const VELLEN = 760, // zoveel vlakjes tegelijk
   ZIJDEN = 9,
   DIK = 0.034,
   BEWEEGT = 19, // nummer voor wat snel verandert, zie beeld.js
+  HERSTEL = 150, // zoveel tellen tot de gebouwen weer heel zijn
   VER = 2400; // zo ver zie je de rook
 
 const A = new T.Vector3(),
@@ -85,6 +86,22 @@ export class Blusbeeld {
   wolk(soort, p, v, duur, sterk, m, groei) {
     if (this.wolken.length < 300) this.wolken.push({ soort, p, v, duur, sterk, m, groei, t: 0, z: Math.random() });
   }
+  /** brandschade op de gebouwen; is de brand weg, dan zijn ze na een tijdje weer opgeknapt */
+  schroei(dt) {
+    const { W, M } = this,
+      P = W.panden;
+    if (P.length)
+      this.schade = P.map((f) => {
+        const [x, z] = W.uit(f.x, f.z);
+        return { x, z, zwart: f.zwart };
+      });
+    else if (!this.schade) return;
+    else for (const q of this.schade) q.zwart -= dt / HERSTEL;
+    const L = this.schade.filter((q) => q.zwart > 0);
+    M.U.uSchroeiN.value = L.length;
+    L.forEach((q, i) => M.U.uSchroei.value[i]?.set(q.x, q.z, q.zwart));
+    if (!L.length) this.schade = null;
+  }
   tik(dt) {
     const { W, D } = this;
     if (!W.plek || !D) return;
@@ -101,14 +118,23 @@ export class Blusbeeld {
     // rook: hoe meer er brandt, hoe dikker. Na het blussen dampt het nog even na
     const s = Math.sin(W.plek.kijk),
       c = Math.cos(W.plek.kijk);
-    this.rook += dt * (W.branden ? 5 + 9 * W.kracht : 1.2);
+    const panden = W.vuur.reduce((n, f) => n + (f.pand && f.k > 0 ? 1 : 0), 0);
+    this.rook += dt * (W.branden ? 5 + 9 * W.kracht + Math.min(6, panden * 0.5) : 1.2);
     for (; this.rook > 1; this.rook--) {
       const v = W.vuur[Math.floor(Math.random() * W.vuur.length)],
         r = () => Math.random() - 0.5,
         [x, z] = [v.x + r() * 0.5, v.z + r() * 0.5],
         p = [x * c - z * s, v.y + 0.6, -x * s - z * c];
       if (v.k > 0)
-        this.wolk(ROOK, p, [r() * 0.5, 2.9 + Math.random() * 1.4, r() * 0.5], 19, 0.24 + 0.4 * v.k, 0.45, 0.42);
+        this.wolk(
+          ROOK,
+          p,
+          [r() * 0.5, 2.9 + Math.random() * 1.4, r() * 0.5],
+          19,
+          0.24 + 0.4 * v.k,
+          v.pand ? 1.8 : 0.45,
+          v.pand ? 0.75 : 0.42,
+        );
       else this.wolk(STOOM, p, [r() * 0.3, 0.9, r() * 0.3], 4, 0.13, 0.3, 0.35);
     }
     // de wind neemt de pluim mee, boven meer dan onder
@@ -137,6 +163,7 @@ export class Blusbeeld {
     veld.begin(oog);
     veld.plat([0, 0.035, 0], Math.max(b, d) * 1.75, ROET, Math.min(1, W.roet * 2.4));
     for (const f of W.vuur) {
+      if (f.pand && f.k > 0) veld.bol([f.x * c - f.z * s, f.y + 1, -f.x * s - f.z * c], 9, GLOED, 0.5 * f.k * flakker);
       if (!f.gras) continue;
       const [x, z] = [f.x * c - f.z * s, -f.x * s - f.z * c];
       veld.plat([x, 0.04, z], 1.9, ROET, 0.85 * f.zwart);
@@ -151,8 +178,9 @@ export class Blusbeeld {
       if (f.k <= 0) return;
       for (let j = 0; j < VLAMMEN; j++) {
         const h = i * 7 + j * 3,
-          x = f.x + Math.sin(h * 1.7) * 0.36 * f.m,
-          w = f.z + Math.cos(h * 2.3) * 0.3 * f.m,
+          wijd = f.pand ? 1.2 : 0.36,
+          x = f.x + Math.sin(h * 1.7) * wijd * f.m,
+          w = f.z + Math.cos(h * 2.3) * wijd * 0.85 * f.m,
           hoog = f.m * (0.95 + 0.35 * Math.sin(h)) * (0.45 + 0.75 * f.k);
         vlammen.push([[x * c - w * s, f.y - 0.42 + hoog, -x * s - w * c], hoog, 0.5 * f.m * (0.6 + 0.4 * f.k), f.k, h]);
       }

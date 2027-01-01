@@ -95,7 +95,8 @@ const teken = {
   bloemist: '<circle cx="12" cy="8" r="3"/><path d="M12 11v10M12 17l-5-4M12 17l5-4M9 5l-3-2M15 5l3-2"/>',
   bibliotheek: '<path d="M3 5h5v15H3zM10 5h5v15h-5zM17 5l4 14-4 1-3-14"/>',
   tankstation: '<path d="M4 21V3h10v18M4 11h10M2 21h14M14 13h3v5a2 2 0 0 0 4 0V8l-3-3"/>',
-  fietsenmaker: '<circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="M5 17l5-9 5 9H5M15 17l4-9h-3M8 8h4"/>',
+  fietsenmaker:
+    '<circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="M5 17l5-9 5 9H5M15 17l4-9h-3M8 8h4"/>',
   dierenarts: '<path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/>',
   ijssalon: '<path d="M7 11l5 11 5-11zM7 11a5 5 0 1 1 10 0"/>',
   pannenkoek: '<ellipse cx="9" cy="12" rx="7" ry="5"/><path d="M16 12h6M5 12h8M7 9h4"/>',
@@ -121,7 +122,7 @@ const LIJST = [
   },
   {
     id: 'werk',
-    groep: 0,
+    groep: 5,
     naam: () => t('Worst maken bij 1906'),
     loon: () => LOON.map(bedrag).join(' – '),
     uitleg: () =>
@@ -131,7 +132,7 @@ const LIJST = [
   },
   {
     id: 'bezorger',
-    groep: 0,
+    groep: 4,
     naam: () => t('Pakjes bezorgen in het dorp'),
     loon: () => t('{0} per pakje', bedrag(PAKJE)),
     uitleg: () =>
@@ -139,7 +140,7 @@ const LIJST = [
   },
   {
     id: 'vierklank',
-    groep: 0,
+    groep: 4,
     nodig: 'fiets',
     naam: () => t('De Vierklank bezorgen'),
     loon: () => t('{0} per krantenronde', bedrag(KRANTLOON)),
@@ -147,7 +148,7 @@ const LIJST = [
   },
   {
     id: 'taxi',
-    groep: 0,
+    groep: 4,
     nodig: 'auto',
     naam: () => t('Taxiritten'),
     loon: () => t('{0} – {1} per rit', bedrag(loon(KORT, 0).rit), bedrag(50)),
@@ -158,7 +159,7 @@ const LIJST = [
   },
   {
     id: 'vracht',
-    groep: 0,
+    groep: 4,
     wagen: true, // eerst zelf bouwen, zie dorp.js
     naam: () => t('Een vracht bezorgen'),
     loon: () => '€55 – €200',
@@ -166,7 +167,7 @@ const LIJST = [
   },
   {
     id: 'wagen',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bouw een vrachtwagen'),
     loon: () => `${bedrag(WAGEN.wassen)} – ${bedrag(WAGEN.ombouw * 3)}`,
     uitleg: () =>
@@ -186,14 +187,14 @@ const LIJST = [
   },
   {
     id: 'bakker',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak brood in de bakkerij'),
     loon: () => t('{0} per brood', bedrag(BAKKER.stuk)),
     uitleg: () => t('Maak deeg, bak het goudbruin en verkoop het in de winkel aan de Dorpsweg.'),
   },
   {
     id: 'bloemist',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
@@ -235,21 +236,21 @@ const LIJST = [
   },
   {
     id: 'ijssalon',
-    groep: 0,
+    groep: 5,
     naam: () => t('Schep ijs in de ijssalon'),
     loon: () => t('{0} per klant', bedrag(IJSSALON.klant)),
     uitleg: () => t('Schep bolletjes of draai softijs, en geef het voor het smelt. De ijssalon zit aan de Dorpsweg.'),
   },
   {
     id: 'pannenkoek',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak pannenkoeken'),
     loon: () => t('{0} per gast', bedrag(PANNENKOEK.gast)),
     uitleg: () => t('Bak een pannenkoek, gooi hem om en vang hem weer. Het pannenkoekenhuis zit bij de Dorpsweg.'),
   },
   {
     id: 'drogist',
-    groep: 0,
+    groep: 5,
     naam: () => t('Maak zeep bij de drogist'),
     loon: () => t('{0} per klant', bedrag(DROGIST.klant)),
     uitleg: () => t('Meng zeep, badzout en shampoo met een lekkere geur. De drogist zit aan het Maertensplein.'),
@@ -263,14 +264,14 @@ const LIJST = [
   },
   {
     id: 'eethuis',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak pizza in het eethuis'),
     loon: () => t('{0} per gast', bedrag(EET.gast)),
     uitleg: () => t('Rol deeg uit, beleg de pizza en bak hem in de steenoven. Het eethuis zit aan het Maertensplein.'),
   },
   {
     id: 'slagerswinkel',
-    groep: 0,
+    groep: 5,
     naam: () => t('Werk bij de slager'),
     loon: () => t('{0} per klant', bedrag(SLAGER.klant + SLAGER.stuk)),
     uitleg: () => t('Snijd ham en biefstuk, draai gehakt en weeg het af. De slager zit aan het Maertensplein.'),
@@ -291,7 +292,7 @@ const LIJST = [
   },
   {
     id: 'snackbar',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak friet in de snackbar'),
     loon: () => t('{0} per friet of snack', bedrag(SNACK.stuk)),
     uitleg: () => t('Bak friet en snacks goudbruin en help de klanten in de snackbar aan de Dorpsweg.'),
@@ -480,7 +481,7 @@ const LIJST = [
   },
   {
     id: 'trein',
-    groep: 2,
+    groep: 4,
     naam: () => t('Rijd de trein op tijd'),
     loon: () => t('{0} per ster', bedrag(STER)),
     uitleg: () => t('Vertrek op tijd en stop precies bij het bord op het perron.'),
@@ -514,6 +515,8 @@ const GROEP = [
   () => t('Op de boerderij'),
   () => t('Racen, vliegen en rijden'),
   () => t('Geld laten werken'),
+  () => t('Vervoer'),
+  () => t('Productie'),
 ];
 
 export class Missies extends Dorpsvenster {
@@ -535,8 +538,18 @@ export class Missies extends Dorpsvenster {
     [this.naam, this.zin, this.ver, this.streep] = this.vak.children;
     el.querySelector('.stop').onclick = () => this.volg(null);
     this.vak.onclick = () => this.menu();
+    this.vak.tabIndex = 0;
+    this.vak.setAttribute('role', 'button');
+    this.vak.onkeydown = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.menu();
+    };
     bijTaal(() => {
       el.querySelector('.stop').setAttribute('aria-label', t('Missie niet meer volgen'));
+      this.vak.setAttribute('aria-label', t('Missies'));
+      this.vak.title = t('Missies');
       this.vorig = null;
       this.tik();
     });
@@ -564,10 +577,21 @@ export class Missies extends Dorpsvenster {
   menu() {
     const d = this.toon(t('Missies'));
     tekst(d, 'p', t('Kies een missie. Je begint meteen op de goede plek, en in beeld staat wat je moet doen.'));
-    GROEP.forEach((groep, g) => {
-      const L = LIJST.filter((m) => m.groep === g);
-      tekst(d, 'h3', groep());
-      const ul = tekst(d, 'ul', null, 'missielijst');
+    const zoekveld = tekst(d, 'input');
+    zoekveld.type = 'search';
+    zoekveld.placeholder = t('Zoek een missie');
+    zoekveld.setAttribute('aria-label', t('Zoek een missie'));
+    zoekveld.className = 'missiezoek';
+    const actief = LIJST.find((m) => m.id === this.volgt)?.groep ?? 0;
+    const groepen = [actief, ...GROEP.map((_, g) => g).filter((g) => g !== actief)];
+    groepen.forEach((g) => {
+      const L = LIJST.filter((m) => m.groep === g).sort(
+        (a, b) => Number(b.id === this.volgt) - Number(a.id === this.volgt),
+      );
+      const vak = tekst(d, 'details');
+      vak.open = g === actief;
+      tekst(vak, 'summary', GROEP[g]() + ' (' + L.length + ')');
+      const ul = tekst(vak, 'ul', null, 'missielijst');
       for (const m of L) {
         const li = tekst(ul, 'li'),
           stand = this.stand(m.id),
@@ -615,6 +639,20 @@ export class Missies extends Dorpsvenster {
         };
       }
     });
+    zoekveld.oninput = () => {
+      const term = zoekveld.value.trim().toLocaleLowerCase();
+      for (const vak of d.querySelectorAll('details')) {
+        let aantal = 0;
+        for (const kaart of vak.querySelectorAll('li[data-missie]')) {
+          kaart.hidden = !`${kaart.textContent} ${vak.querySelector('summary').textContent}`
+            .toLocaleLowerCase()
+            .includes(term);
+          if (!kaart.hidden) aantal++;
+        }
+        vak.hidden = !aantal;
+        vak.open = term ? aantal > 0 : vak === d.querySelector('details');
+      }
+    };
   }
   gedaan(id) {
     return id === 'balen' ? this.kas.voltooid('balen') : this.kas.stand[id] >= MISSIES[id].doel;
@@ -659,6 +697,14 @@ export class Missies extends Dorpsvenster {
     this.vorig = zelfde;
     [this.naam.textContent, this.zin.textContent, this.ver.textContent] = nu;
     this.streep.hidden = !stand;
-    if (stand) this.streep.firstChild.style.width = (stand[0] / stand[1]) * 100 + '%';
+    if (stand) {
+      const [nu, doel] = stand;
+      this.streep.firstChild.style.width = Math.max(0, Math.min(100, doel > 0 ? (nu / doel) * 100 : 0)) + '%';
+      this.streep.setAttribute('role', 'progressbar');
+      this.streep.setAttribute('aria-label', m.naam());
+      this.streep.setAttribute('aria-valuemin', '0');
+      this.streep.setAttribute('aria-valuemax', String(Math.max(0, doel)));
+      this.streep.setAttribute('aria-valuenow', String(Math.max(0, Math.min(nu, doel))));
+    }
   }
 }

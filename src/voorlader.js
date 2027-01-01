@@ -64,16 +64,17 @@ export class Voorlader extends Maaier {
     });
     this.klem = groep(W.g, 0, 0, 0);
     W.deel('klem', this.klem);
-    this.kleed(0);
+    this.kleed('klein');
   }
-  /** welke van de twee maten je ziet */
-  kleed(maat) {
+  /** welke van de twee maten je ziet, in de kleur van de trekker */
+  kleed(vorm) {
+    const maat = vorm === 'klein' ? 0 : 1;
     this.maat = this.opzij = maat;
     this.maten.forEach((m, i) => {
       m.g.visible = i === maat;
       m.g.traverse((d) => d.userData.schaduw && (d.userData.schaduw.visible = i === maat));
     });
-    this.W.U.uLak.value.set(...VORMEN[maat ? 'groot' : 'klein'].lak);
+    this.W.U.uLak.value.set(...VORMEN[vorm].lak);
   }
   // ---- maten ----
   get lang() {
@@ -87,7 +88,7 @@ export class Voorlader extends Maaier {
   }
   /** opzij kan hij niet; bij een andere speler staat hier welke maat het is */
   zetOpzij(v) {
-    if (this.maten && this.maat !== (v > 0.5 ? 1 : 0)) this.kleed(v > 0.5 ? 1 : 0);
+    if (this.maten && this.maat !== (v > 0.5 ? 1 : 0)) this.kleed(v > 0.5 ? 'groot' : 'klein');
   }
   get x() {
     return this.trekker?.x ?? this.kar.q.x;
@@ -177,7 +178,7 @@ export class Voorlader extends Maaier {
     this.wil = false;
     if (trekker) {
       if (!this.zichtbaar) this.toon(true);
-      this.kleed(trekker.vorm === 'groot' ? 1 : 0);
+      this.kleed(trekker.vorm);
       this.hoog = this.model.laag;
       trekker.sch.add(this.sch);
       this.sprong = true;

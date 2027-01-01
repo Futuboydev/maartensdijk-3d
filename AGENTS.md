@@ -251,8 +251,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `brandweervorm.js`               | De hal, de brandweerwagen, het oefenhuis, de pakken en de straalpijp als vormen                                                         |
 | `brandweerbeeld.js`              | De kazerne in beeld: vuur, zwaailichten, water, stoom en een natte vloer (`Motor.zaal`)                                                 |
 | `brandweerbezoek.js`             | In en uit lopen, de knop en het geluid van de kazerne                                                                                   |
-| `brandgroei.js`                  | Hoe een brand zich uitbreidt als niemand blust: met de wind mee, tot een grens; voor `blus.js` en `bosbrand.js`                         |
-| `blus.js`                        | Een brand in het dorp: waar, hoe het vuur groeit, het water, de sterren; weet niets van beeld of geluid                                 |
+| `brandgroei.js`                  | Hoe een brand zich uitbreidt als niemand blust: met de wind mee, tot een grens; voor `blus.js` (gras en gebouwen) en `bosbrand.js`      |
+| `blus.js`                        | Een brand in het dorp: waar, hoe het vuur groeit en overslaat op daken (`PAND`), het water van slang en Chinook, de sterren             |
 | `blusding.js`                    | Wat er in brand staat, en de straalpijp, als vormen                                                                                     |
 | `blusbeeld.js`                   | De brand in beeld: vlammen, rookpluim, slang, water en stoom                                                                            |
 | `blusklus.js`                    | Branden blussen in het spel: melding, knop, sirene en beloning                                                                          |
@@ -550,6 +550,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                                                            |
 | `mengwagen.py`                       | De mengwagen om koeien te voeren                                                                                                         |
 | `ploeg.py`                           | De wentelploeg, de rotorkopeg en de maïszaaier                                                                                           |
+| `trekkervormen.py`                   | De Akkerpro en de Ultra, op het onderstel van `grotetrekker.py`                                                                          |
 | `vierwieler.py`                      | De zware trekker met vier even grote wielen                                                                                              |
 | `bakwagen.py`                        | De bakwagen met drie opbouwen: gesloten bak, zandkipper en open laadbak                                                                  |
 | `brandwagen.py`                      | De brandweerwagen waar je zelf mee rijdt                                                                                                 |
@@ -587,7 +588,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/opraapwagen.py`, `python bouw/voorlader.py`, `python bouw/vrachtwagen.py`, `python bouw/motorfiets.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/trekkervormen.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/opraapwagen.py`, `python bouw/voorlader.py`, `python bouw/vrachtwagen.py`, `python bouw/motorfiets.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -646,6 +647,7 @@ Een huis aanpassen gaat zo:
 - `node test/baalplek.mjs` kiept bij elke boerderij een volle wagen balen en kijkt of je precies een keer geld krijgt. `REKEN=1`
   doet alleen het rekenwerk, `MOB=1` alleen de telefoon. Met `beeld` erachter komen er beelden in `werk/baalplek_*.jpg`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
+- `node test/trekkervormen.mjs` kijkt of de Akkerpro en de Ultra een eigen model hebben en alle werktuigen nog passen.
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/munda.mjs` koopt een pand, verbouwt het, kijkt of het huis verandert en verkoopt het weer. `MOB=1` = telefoon.
@@ -735,6 +737,7 @@ Een huis aanpassen gaat zo:
 - `node test/dorpswegerf.mjs` kijkt of de machines op het erf aan de Dorpsweg vrij staan en neemt in het spel een klus aan bij de boer.
   `REKEN=1` doet alleen het rekenwerk, en met `beeld` erachter komen er beelden in `werk/dorpswegerf_*.jpg`.
 - `node test/blussen.mjs` rekent aan vuur en water, kijkt of het gras pas vlam vat als je laat bent en nooit bij een huis, rijdt met de brandweerwagen naar een brand, blust hem en wordt betaald.
+- `node test/dorpsbrand.mjs` laat een brand overslaan op de huizen, kijkt naar de meldingen, de zwarte muren en het rekenwerk, en blust met de waterzak onder de Chinook.
   `MOB=1` doet dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/blussen_*.jpg`.
 - `node test/drones.mjs` rekent aan de drones, raketten en het kanon, en speelt de missie met de F-35 tot de beloning. Daarna schiet hij
   zonder drones, wisselt van wapen, werpt de raketten af en laadt bij op het veld. `REKEN=1` doet alleen het rekenwerk. `MOB=1` doet dat op

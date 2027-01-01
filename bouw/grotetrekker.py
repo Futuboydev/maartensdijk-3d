@@ -94,7 +94,17 @@ def neus(M):
     blok(M, D, (1.40, -0.37, 1.10), (1.50, 0.37, 2.02), "kunststof")
 
 
-def onderstel(M):
+def frontgewicht(M, lak="kunststof"):
+    """met trekpen, rond afgewerkt"""
+    R = Rooster((3.66, 0, 0.55), (4.42, 0.56, 1.14), 0.016)
+    g = doos(R, (4.08, 0, 0.84), (0.27, 0.48, 0.23), 0.09)
+    g = smax(g, R.x + 0.5 * R.y**2 - 4.32, 0.05)
+    stel(M, D, R, g, 220, lak)
+    blok(M, D, (3.62, 0.16, 0.76), (3.86, 0.26, 0.92), "metaal", True)
+    blok(M, D, (4.305, -0.30, 0.86), (4.33, 0.30, 0.885), "remklauw")
+
+
+def onderstel(M, gewicht=frontgewicht):
     blok(M, D, (1.0, -0.30, 0.78), (3.72, 0.30, 1.14), "kunststof")
     blok(M, D, (-0.62, -0.36, 0.72), (1.1, 0.36, 1.30), "kunststof")
     pijp(M, D, [(0, -0.70, RA), (0, 0.70, RA)], 0.21, "kunststof", 14)
@@ -102,13 +112,7 @@ def onderstel(M):
     blok(M, D, (AS - 0.24, -0.26, 0.62), (AS + 0.24, 0.26, 1.02), "kunststof")
     # veerpoten van de vooras
     pijp(M, D, [(AS - 0.05, 0.40, 0.80), (AS - 0.30, 0.31, 1.16)], 0.045, "chroom", 8, True)
-    # frontgewicht met trekpen, rond afgewerkt
-    R = Rooster((3.66, 0, 0.55), (4.42, 0.56, 1.14), 0.016)
-    g = doos(R, (4.08, 0, 0.84), (0.27, 0.48, 0.23), 0.09)
-    g = smax(g, R.x + 0.5 * R.y**2 - 4.32, 0.05)
-    stel(M, D, R, g, 220, "kunststof")
-    blok(M, D, (3.62, 0.16, 0.76), (3.86, 0.26, 0.92), "metaal", True)
-    blok(M, D, (4.305, -0.30, 0.86), (4.33, 0.30, 0.885), "remklauw")
+    gewicht(M)
     # tank links en accubak rechts, met treden links
     R = Rooster((1.05, 0.28, 0.55), (2.00, 0.88, 1.36), 0.018)
     stel(M, "half", R, doos(R, (1.55, 0.55, 0.95), (0.36, 0.27, 0.34), 0.10), 130, "kunststof")
@@ -155,7 +159,8 @@ def boven(P):
     return [(x - 0.24 * np.clip((x - 0.2) / 1.2, 0, 1) - 0.02, y * 1.055, DAK) for x, y, _ in P]
 
 
-def cabine(M):
+def ruiten(M, boven=boven):
+    """glas, stijlen, vloer en wanden; boven = waar een lijn onder het glas aan de dakrand uitkomt"""
     for P, n in ((ONDER, 6), (ZIJ, 1), (ZIJ2, 1), (ACHTER, 1)):
         P = kromme(P, 4)
         V, T, N = ruit(M, P, boven([tuple(p) for p in P]), n)
@@ -179,12 +184,15 @@ def cabine(M):
         binnen = N[:, 1] < -0.5
         V[:, 1] += 0.565 + 0.21 * np.clip((V[:, 2] - 1.5) / 0.45, 0, 1)
         M.spiegel(D, V, T, N, np.where(binnen, MAT["stof"], MAT["kunststof"]), ao=0.75)
-    # dak: bol, met een zwarte onderrand waar de lampen in zitten
+
+
+def dak(M):
+    # bol, met een zwarte onderrand waar de lampen in zitten
     R = Rooster((-1.10, 0, 2.90), (1.50, 1.00, 3.36), 0.016)
-    dak = doos(R, (0.14, 0, 3.09), (1.08, 0.87, 0.17), 0.12)
-    dak = smax(dak, R.z + 0.09 * R.y**2 + 0.06 * (R.x - 0.1) ** 2 - 3.245, 0.05)
-    dak = smax(dak, R.x + 0.30 * R.y**2 - 1.22, 0.05)
-    stel(M, D, R, dak, 520, lambda v, n: np.where(v[:, 2] < 3.045, MAT["pianolak"], MAT["lak"]))
+    d = doos(R, (0.14, 0, 3.09), (1.08, 0.87, 0.17), 0.12)
+    d = smax(d, R.z + 0.09 * R.y**2 + 0.06 * (R.x - 0.1) ** 2 - 3.245, 0.05)
+    d = smax(d, R.x + 0.30 * R.y**2 - 1.22, 0.05)
+    stel(M, D, R, d, 520, lambda v, n: np.where(v[:, 2] < 3.045, MAT["pianolak"], MAT["lak"]))
     # luifel boven de voorruit
     R = Rooster((0.85, 0, 2.96), (1.48, 0.90, 3.14), 0.014)
     l = doos(R, (1.12, 0, 3.05), (0.26, 0.74, 0.045), 0.03)
@@ -267,37 +275,35 @@ def scherm(M, c, b, h, draai, helft):
 
 
 def rest(M):
+    pijpen(M)
+    spiegels(M)
+
+
+def pijpen(M):
     # uitlaat rechts langs de voorstijl: gelakte koker met een glimmende pijp
     pijp(M, D, [(1.42, -0.56, 1.36), (1.42, -0.62, 1.60), (1.42, -0.64, 2.44)], 0.088, "pianolak", 14)
     pijp(M, D, [(1.42, -0.64, 2.42), (1.42, -0.64, 2.86), (1.34, -0.64, 3.06)], 0.052, "chroom", 12)
     # luchtinlaat links, half zo hoog
     pijp(M, D, [(1.40, 0.55, 1.36), (1.40, 0.60, 1.60), (1.40, 0.62, 2.10)], 0.070, "pianolak", 12)
-    # spiegels aan een stevige arm
+
+
+def spiegels(M):
+    # aan een stevige arm, en de ruitenwisser
     pijp(M, D, [(1.00, 0.80, 2.86), (1.16, 1.12, 2.84), (1.16, 1.18, 2.70)], 0.017, "pianolak", 6, True)
     V, T, N = plat(rond([(1.06, 2.28), (1.30, 2.28), (1.30, 2.74), (1.06, 2.74)], 0.05, 4), 0.03, "x", 1.18)
     M.spiegel(D, V, T, N, "pianolak")
     V, T, N = plat(rond([(1.08, 2.30), (1.28, 2.30), (1.28, 2.72), (1.08, 2.72)], 0.04, 4), 0.004, "x", 1.147)
     M.spiegel(D, V, T, N, "spiegel")
-    # ruitenwisser
     pijp(M, D, [(1.43, 0.02, 2.04), (1.33, -0.34, 2.42)], 0.008, "kunststof", 5)
 
 
-if __name__ == "__main__":
-    M = Model()
-    neus(M)
-    onderstel(M)
-    spatborden(M)
-    cabine(M)
-    binnen(M)
-    rest(M)
+def schrijf(M, naam, rv=RV):
     for q in M.delen.pop("half"):
         M.spiegel(D, q["V"], q["T"], q["N"], q["m1"], ao=q["ao"], binnen=q["bin"])
-    wiel(M, "achterwiel", RA, BA, 20, 0.60)
-    wiel(M, "voorwiel", RV, BV, 18, 0.44)
     M.schrijf(
-        "grotetrekker",
+        naam,
         dict(
-            wielen=dict(achter=[0, YA, RA], voor=[AS, YV, RV]),
+            wielen=dict(achter=[0, YA, RA], voor=[AS, YV, rv]),
             haak=HAAK,
             voor=4.35,
             stoel=[0.15, 1.80],
@@ -305,3 +311,17 @@ if __name__ == "__main__":
             stuurhoek=0.68,
         ),
     )
+
+
+if __name__ == "__main__":
+    M = Model()
+    neus(M)
+    onderstel(M)
+    spatborden(M)
+    ruiten(M)
+    dak(M)
+    binnen(M)
+    rest(M)
+    wiel(M, "achterwiel", RA, BA, 20, 0.60)
+    wiel(M, "voorwiel", RV, BV, 18, 0.44)
+    schrijf(M, "grotetrekker")
