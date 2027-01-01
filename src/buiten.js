@@ -195,7 +195,7 @@ const frag = (puien) =>
       if(vS<5.5)a=mix(a,SNEEUW,sneeuwdek(vP,N,1.));
       // op de zijkant van een heg blijft wat sneeuw hangen, bovenin het meest
       if(vS>4.5&&vS<5.5)a=mix(a*mix(1.,.62,uJaar.z),SNEEUW,uJaar.z*smoothstep(.35,.62,vlek*.55+.45*texture(tRuis,vP.xz*.9+vP.y*.7).r+.10*(vU.y/max(vM.y,.3)-.5))*.62);
-      vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N)*ao)*PI1;
+      vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N)*ao+kunstlicht(vP,N))*PI1;
       if(glas>0.){
         vec3 R=reflect(-V,N);
         float f=.06+.94*pow(1.-max(dot(N,V),0.),5.);
