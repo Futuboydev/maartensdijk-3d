@@ -1,4 +1,4 @@
-// De gedeelde maïskuil. Elke bezoeker meldt hoeveel hij sinds het betreden van de kamer heeft gelost.
+// De gedeelde maïskuil, en net zo de graskuil. Elke bezoeker meldt hoeveel hij sinds het betreden van de kamer heeft gelost.
 // De kamerhouder telt alleen de nieuwe hoeveelheden bij elkaar op. Een laat of dubbel bericht telt nooit dubbel.
 export const MAX_MAIS = 1e9; // duizendsten van een vracht, begrenst ook berichten van andere spelers
 const eenheden = (v) => Math.min(MAX_MAIS, Math.max(0, Math.round(v * 1000)));

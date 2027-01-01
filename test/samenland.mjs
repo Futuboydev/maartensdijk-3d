@@ -42,6 +42,7 @@ import { maakStand } from '../src/samen.js';
   assert.deepEqual(keurLand({ t: 1, w, m: 0 }).w, w);
   assert.equal(keurLand({ t: 1, m: 0 }).m, 0);
   assert.equal(keurLand({ t: 1 }).m, undefined);
+  assert.deepEqual([keurLand({ t: 1, k: 5 }).k, keurLand({ t: 1, k: -5 }), keurLand({ t: 1 }).k], [5, null, undefined]);
   console.log('gedeelde maïskuil rekenen goed');
 }
 // ---- rekenen: van elk bericht raakt een kwart kwijt, en ze halen elkaar in ----
@@ -365,12 +366,24 @@ assert.deepEqual(
     [1.75, 0],
   ],
 );
+// de graskuil net zo, en daar blijft wat je zelf bracht van jou
+await A.p.evaluate(() => __md.M.kuilplaat.erbij('gras', 0.5));
+await B.p.evaluate(() => __md.M.kuilplaat.erbij('gras', 2));
+for (const q of [A, B]) await tot(q, () => __md.M.kuilplaat.stand.gras.vrachten === 2.5, 'de graskuil is niet gelijk');
+await samen(800);
+await A.p.evaluate(() => __md.M.kuilplaat.erbij('gras', 1));
+await tot(
+  B,
+  () => __md.M.kuilplaat.stand.gras.vrachten === 3.5 && __md.M.kuilplaat.stand.gras.h > 0.3,
+  'hij groeit niet',
+);
 await A.p.evaluate(() => __md.SM.stop());
 await tot(B, () => !__md.SM.aan, 'de kamer stopt');
 await samen(400);
 assert.deepEqual(await B.p.evaluate(() => [!!__md.BK.hooi.W.werktuig(0), __md.M.weiland.gast]), [false, false]);
 assert.equal(await B.p.evaluate(() => __md.BK.GK.W.kamerOpslag), null);
 assert.equal(await B.p.evaluate(() => __md.BK.GK.W.opslag), 1);
+assert.equal(await B.p.evaluate(() => __md.M.kuilplaat.stand.gras.vrachten), 2);
 assert.equal(fouten(), 0);
 await klaar();
 console.log('goed');

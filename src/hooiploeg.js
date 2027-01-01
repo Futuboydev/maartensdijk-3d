@@ -39,7 +39,8 @@ export class Hooiploeg {
     this.code = code;
     this.W.leeg();
     L.eind();
-    this.mais = null;
+    if (this.gras) this.BK.GK.M.kuilplaat.zet('gras', this.BK.GK.M.kuilplaat.eigen.gras);
+    this.mais = this.gras = null;
     this.BK.GK?.W?.samenOpslag(null);
     this.X?.bijKamer(!!code, nu);
     if (code) L.begin(SM.id, nu);
@@ -54,6 +55,7 @@ export class Hooiploeg {
     if (d.w !== null && geladen) this.W.stand(id, d.w, nu);
     this.maakMais();
     if (d.m !== undefined) this.mais?.hoor(id, d.m);
+    if (d.k !== undefined) this.gras?.hoor(id, d.k);
     this.L.hoor(id, d, nu);
   }
   hoorHaksel(id, d) {
@@ -66,6 +68,7 @@ export class Hooiploeg {
     this.W.weg(id);
     this.L.weg(id);
     this.mais?.weg(id);
+    this.gras?.weg(id);
   }
   /** het werktuig waar je mee bezig bent of dat je ergens hebt laten staan; op het erf heeft iedereen zijn eigen rij */
   get eigen() {
@@ -86,17 +89,24 @@ export class Hooiploeg {
     return werktuigStand(w, performance.now());
   }
   maakMais() {
-    if (!this.mais && this.L.aan && this.BK.GK?.klaar) this.mais = new Samenmais(this.SM.id, this.BK.GK.W.opslag);
+    const { GK } = this.BK;
+    if (this.mais || !this.L.aan || !GK?.klaar) return;
+    this.mais = new Samenmais(this.SM.id, GK.W.opslag);
+    // de graskuil werkt net zo
+    this.gras = new Samenmais(this.SM.id, GK.M.kuilplaat.eigen.gras);
   }
   stuur() {
     const nu = performance.now();
     this.X?.stuur(nu);
     let b = this.L.bericht(nu, this.eigen);
-    const m = this.mais?.bericht(nu);
-    if (m !== undefined) {
-      b ||= { t: Math.round(nu) };
-      b.m = m;
-    }
+    for (const [k, n] of [
+      ['m', this.mais?.bericht(nu)],
+      ['k', this.gras?.bericht(nu)],
+    ])
+      if (n !== undefined) {
+        b ||= { t: Math.round(nu) };
+        b[k] = n;
+      }
     if (b) this.SM.lijn.stuurLand(b);
   }
   tik(dt) {
@@ -108,6 +118,9 @@ export class Hooiploeg {
       const W = this.BK.GK.W;
       this.mais.meet(W.opslag);
       W.samenOpslag(this.mais.opslag);
+      const plaat = this.BK.GK.M.kuilplaat;
+      this.gras.meet(plaat.eigen.gras);
+      if (plaat.stand.gras.vrachten !== this.gras.opslag) plaat.zet('gras', this.gras.opslag);
     }
     this.L.nu = nu;
     this.W.tik(dt, nu, this.verstopt());
