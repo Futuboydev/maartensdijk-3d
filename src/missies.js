@@ -14,6 +14,7 @@ import {
   KNIP,
   BOEK,
   SLAGER,
+  EET,
   EERSTE,
   MISSIES,
   PAKJE,
@@ -146,6 +147,13 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'eethuis',
+    groep: 0,
+    naam: () => t('Bak pizza in het eethuis'),
+    loon: () => t('{0} per gast', bedrag(EET.gast)),
+    uitleg: () => t('Rol deeg uit, beleg de pizza en bak hem in de steenoven. Het eethuis zit aan het Maertensplein.'),
   },
   {
     id: 'slagerswinkel',
