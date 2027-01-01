@@ -37,6 +37,24 @@ assert.equal(zon.U.uLantaarns.value[3], 1);
 zon.lampen({ x: 150, z: 0 }, [lamp], null);
 assert.equal(zon.U.uKoplamp.value.x, 0);
 assert.equal(zon.U.uLantaarns.value[3], 0);
+// zijn er meer dan zes in de buurt, dan dooft de verste uit voor een ander zijn plek krijgt: nooit een sprong
+{
+  const rij = Array.from({ length: 30 }, (_, i) => ({ x: i * 11, y: 5, z: (i % 3) * 4 })),
+    sterk = () => {
+      const a = new Map(),
+        L = zon.U.uLantaarns.value;
+      for (let i = 0; i < L.length; i += 4) if (L[i + 3]) a.set(Math.round(L[i]), L[i + 3]);
+      return a;
+    };
+  let was = null;
+  for (let x = 0; x < 300; x += 1) {
+    zon.lampen({ x, z: 0 }, rij, null);
+    const nu = sterk();
+    for (const k of new Set([...nu.keys(), ...(was || nu).keys()]))
+      if (was) assert.ok(Math.abs((nu.get(k) || 0) - (was.get(k) || 0)) < 0.2, 'een lantaarn springt aan of uit');
+    was = nu;
+  }
+}
 for (let i = 0; i < 1440; i++) {
   const u = i / 60;
   const a = zonnestand(u),
@@ -96,6 +114,11 @@ try {
   assert.equal(nacht.uur, 0);
   assert.ok(nacht.lamp > 0 && nacht.licht > 3 && nacht.licht < middag.licht * 0.85);
   assert.ok(ochtend.hoek > 0 && avond.hoek < 0);
+  // waar je begint staat er een lantaarn die brandt
+  assert.ok(
+    await p.evaluate(() => __md.M.D.lampen.some((l) => Math.hypot(l.x + 20, l.z - 6) < 20)),
+    'bij het begin staat geen lantaarn die licht geeft',
+  );
   assert.deepEqual(fouten, []);
 } finally {
   await b.close();

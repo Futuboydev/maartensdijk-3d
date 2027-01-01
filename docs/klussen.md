@@ -137,9 +137,9 @@ een geclaimde taak eruit:
   spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
   `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Geen meer meer tijdens het laden.** Onder het hele dorp ligt één watervlak. Zolang een stuk nog laadde zag je dat als een groot meer, ook op het startscherm. Nu zie je daar gras en straat. Sloten en vijvers zijn gelijk gebleven. Bestand: `src/dingen.js`. Test: `test/laadgrond.mjs`.
-- `Afgerond` (Claude voor Wim, 31-12-2026) - `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
   de anderen in je kamer staan, met dezelfde deuken en rook. Loop je 160 meter weg, dan is het opgeruimd. Dat laatste deed het spel
-  ook alleen spelend nog niet: je oude wrak bleef staan. Je kunt dwars door het wrak van een ander heen lopen. Bestanden:
+  ook alleen spelend nog niet: je oude wrak bleef staan. Het wrak is hard: je loopt en rijdt er niet doorheen, en het verkeer stopt ervoor. Bestanden:
   `src/samenwrak.js`, `src/samenschade.js`, `src/crash.js`. Test: `test/samenschade.mjs`.
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
   van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,
@@ -735,6 +735,7 @@ een geclaimde taak eruit:
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkelruit.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkelruit.mjs`. Welke winkel waar zit is een aanname.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Huizen zonder voordeur of met een kale voorkant.** Bij 60 huizen ontbrak de voordeur, omdat de achterdeur werd meegeteld. Die hebben nu een deur, meestal opzij, met een pad ernaartoe. Welke kant klopt, is een aanname. `python test/gevels.py` wijst nog 32 huizen aan in plaats van 118: de meeste horen zo, zoals een schuur of een garage onder het huis, en bij de rest is een foto nodig. Bestanden: `bouw/los.py`, `bouw/bijzonder.py`, `bouw/tuin.py`, `test/gevels.py`.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Mooier in het donker.** De lantaarns aan de Dorpsweg waar je begint brandden niet; nu wel. Lantaarns en koplampen schijnen ook op heggen, struiken, stammen en gras, ook buiten het dorp, lantaarns geven tot 95 meter licht en gaan zonder sprong aan en uit, hun licht is minder oranje, en sloten worden 's nachts niet meer bruin. Bij regen in het donker staat er geen lichte streep meer langs de horizon. Bestanden: `src/zon.js`, `src/glsl.js`, `src/groen.js`, `src/omgeving.js`, `src/buiten.js`, `bouw/d1.py`, `test/daglicht.mjs`.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Ook in de winter sneeuw waar het land nog laadt.** Het tijdelijke gras bleef knalgroen. Bestanden: `src/dingen.js`, `test/laadgrond.mjs`. Het ongebruikte `src/koffiebuiten.js` is weg.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De laatste huizen uit de gevelcontrole.** Alle 32 aangewezen huizen bekeken. De meeste zijn goed: een garage of schuurdeur in plaats van een raam, dakramen, of met de hand zo opgeschreven. Ramen uit een recept konden stilletjes wegvallen; dat is hersteld bij een huis aan de Prinsenlaan en een pand aan het westeind van de Dorpsweg. `python test/gevels.py` meldt dat nu zelf en zwijgt over garages. Er blijven negen meldingen over: bij twee huizen is geen voordeur te zien, de andere zien er goed uit. Bestanden: `bouw/los.py`, `bouw/recept_rij.py` en `bouw/tabel_dorpsweg.py`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open:
@@ -895,7 +896,8 @@ opzoeken, dan bouwen.
   `src/spoorpalen.js`, `src/leven.js`, `src/trein.js`. Tests: `test/spoorlijn.mjs` en `LIJN=1 node test/reiziger.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een opraapwagen.** De negende machine op het erf. Raap met E de rijen gras op in het
   hooiland; na ruim een rij is hij vol. Los op de kuilplaat, in het vak met gras: de klep gaat open en de bodemketting schuift het
-  gras eruit. Er hoort een missie bij van €200. In een kamer telt de graskuil alleen voor jezelf. Eigen ontwerp zonder merk.
+  gras eruit. Er hoort een missie bij van €200. In een kamer bouwen jullie samen aan één graskuil,
+  net als bij maïs; je beloning blijft van jezelf. Eigen ontwerp zonder merk.
   Bestanden: `bouw/opraapwagen.py`, `src/opraapwagen.js`, `src/raapklus.js`, `src/erf.js`, `src/erfklus.js`,
   `src/gastwerktuig.js`. Test: `test/opraapwagen.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **De hakselaar in groen en geel.** Groene kap met een zwart zijpaneel vol luchtsleuven,
@@ -1081,7 +1083,6 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/wrakhard`, sinds 1-1-2027) **Het wrak van een ander is hard.** Je loopt en rijdt er niet meer dwars doorheen.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Zelf de trein rijden naar Bilthoven.** Twee nieuwe ritten in het treinvenster: vanuit Utrecht
   (ruim vier kilometer) en vanuit Den Dolder. Op het perron van Bilthoven kun je ook zelf instappen. Er hangt nu een blauw stopbord
   aan allebei de kanten. Opgelost: er stonden koeien op de rails en op het gras tussen de huizen van Bilthoven. Bestanden:
