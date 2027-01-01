@@ -20,6 +20,7 @@ import {
   KLEREN,
   DROGIST,
   PANNENKOEK,
+  BIBLIOTHEEK,
   FIETSENMAKER,
   DIERENARTS,
   IJSSALON,
@@ -167,6 +168,16 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'bibliotheek',
+    groep: 0,
+    naam: () => t('Help lezers in de bibliotheek'),
+    loon: () => t('{0} per boek', bedrag(BIBLIOTHEEK.boek)),
+    uitleg: () =>
+      t(
+        'Zoek het goede boek op onderwerp en letter, scan het en zet teruggebrachte boeken op hun plek. De bibliotheek zit in De Vierstee.',
+      ),
   },
   {
     id: 'fietsenmaker',

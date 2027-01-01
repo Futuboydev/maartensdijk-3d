@@ -38,6 +38,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
   BOEKET = { stuk: 5, vlug: 15 }, // per bloem in het boeket, en extra als je vlug bent
+  BIBLIOTHEEK = { boek: 38, vlug: 9, goed: 13 }, // per boek in de bibliotheek, en wat er extra bij kan
   FIETSENMAKER = { fiets: 44, vlug: 10, goed: 14 }, // per fiets bij de fietsenmaker, en wat er extra bij kan
   DIERENARTS = { dier: 42, vlug: 10, goed: 14 }, // per dier bij de dierenarts, en wat er extra bij kan
   IJSSALON = { klant: 38, vlug: 12, lekker: 12, koud: 6 }, // per klant in de ijssalon, en wat er extra bij kan
@@ -472,6 +473,10 @@ export class Progressie {
   /** een boeket gebonden en verkocht in de bloemenwinkel */
   boeket(stuks, vlug) {
     return this.beloon(stuks * BOEKET.stuk + (vlug ? BOEKET.vlug : 0), 'bloemist');
+  }
+  /** een boek uitgeleend of teruggezet; ster 3 = meteen de goede kast en de goede letter */
+  bibliotheek(vlug, ster) {
+    return this.beloon(BIBLIOTHEEK.boek + (vlug && BIBLIOTHEEK.vlug) + (ster > 2 && BIBLIOTHEEK.goed), 'bibliotheek');
   }
   /** een fiets gemaakt; ster 3 = het lek op tijd gezien, het goede onderdeel en precies hard genoeg gepompt */
   fietsenmaker(vlug, ster) {

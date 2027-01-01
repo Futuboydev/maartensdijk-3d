@@ -19,6 +19,8 @@ export function naarDorp(l, r) {
   return [DEUR.x + l * a - r * b, DEUR.z + l * b + r * a];
 }
 
+/** tot hier naar rechts kom je in de sporthal; de rechter glazen deur is van de bibliotheek */
+const RECHTS = 1.48;
 export const MAAT = { diep: 18, half: 15, hoog: 7.6, deur: 1.45, deurhoog: 2.5 };
 /** het veld: van, tot naar binnen, en de halve lengte */
 export const VELD = { l0: 2.2, l1: 16.2, half: 13 };
@@ -229,7 +231,7 @@ export class Sporthal {
     const [l, r] = naarHal(s.x, s.z),
       vaart = s.vx * DEUR.u[0] + s.vz * DEUR.u[1],
       uit = [];
-    if (!this.binnen) return l > -1.1 && l < 0.6 && Math.abs(r) < 3.6 && vaart > 0.2 ? ['in'] : uit;
+    if (!this.binnen) return l > -1.1 && l < 0.6 && r > -3.6 && r < RECHTS && vaart > 0.2 ? ['in'] : uit;
     if (l < 0.55 && vaart < -0.2) return ['uit'];
     if (this.mikt) this.fase = (this.fase + dt) % METER;
     this.wacht = Math.max(0, this.wacht - dt);
@@ -280,6 +282,6 @@ export class Sporthal {
   }
   dichtbij(x, z) {
     const [l, r] = naarHal(x, z);
-    return !this.binnen && l < 0.6 && Math.hypot(l, r) < 10;
+    return !this.binnen && l < 0.6 && r < RECHTS && Math.hypot(l, r) < 10;
   }
 }
