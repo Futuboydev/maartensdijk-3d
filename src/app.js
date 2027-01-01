@@ -1796,6 +1796,11 @@ const K = new GroteKaart({
   open: openVenster,
   zacht: (aan) => G.zacht(aan),
   ga(p, metMuis) {
+    if (!sandbox && staat !== 'begin') {
+      K.wijs(...K.punt(p.x, p.y));
+      K.toon(K.kx, K.ky);
+      return;
+    }
     RL.stop();
     K.sluit();
     staat === 'begin' ? begin(p, metMuis) : spring(p);
