@@ -2414,6 +2414,7 @@ export const EN = {
   // wie bouwt er mee
   Meebouwen: 'Join in',
   'Help mee bouwen': 'Help build the game',
+  'Zoek een missie': 'Search missions',
   'Zo kun je helpen': 'How to contribute',
   'Maak een gratis GitHub-account aan en verbind Codex of Claude Code met GitHub.':
     'Create a free GitHub account and connect Codex or Claude Code to GitHub.',
