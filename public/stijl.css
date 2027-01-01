@@ -2719,6 +2719,21 @@ body:has(
   margin: 6px 0 -4px;
   font-size: 17px;
 }
+#missies .missiezoek {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--inkt);
+  background: var(--wit);
+  border: 1px solid #9db9b2;
+  border-radius: 8px;
+}
+#missies .missielijst li[hidden],
+#missies details[hidden] {
+  display: none;
+}
 #missies details {
   min-width: 0;
 }
