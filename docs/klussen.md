@@ -1019,8 +1019,6 @@ opzoeken, dan bouwen.
   In de stallen: `src/stalwerk.js`, `src/schuur*.js` en `src/stalbezoek.js` (`test/schuur.mjs`, `test/koeienstal.mjs`). Buiten:
   `src/kudde.js`, `src/kalfjes.js`, `src/koeienerf.js` en `src/koeienerfbeeld.js` (`test/koeienwei.mjs`). De plek van de wei en de
   kalverhokken is verzonnen.
-- `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
-  percelen uit de open gewassenkaart, met ander werk per veld en nieuwe opdrachten voor de boer.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het hele boerenbedrijf is verhuisd naar de
   boerderij ten zuiden van de Dorpsweg. De machines staan langs de heg naast de lange stal, de kuilplaat ligt op de plek van de echte
   sleufsilo's, de koeien eten achter de nieuwe stal en het hooiland, de maïs, de strook voor de giertank en je eigen akker liggen in de
@@ -1028,6 +1026,7 @@ opzoeken, dan bouwen.
   de oude plek. Bestanden: `src/erf.js`, `src/erfvloer.js`, `src/kuilplaat.js`, `src/voerplek.js`, `src/bijrijder.js` en de plekken van
   de landen. Tests: alle boerentests.
 - `Aan het werk` (Claude voor Wim, branch `claude/stoppel`, sinds 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Wens van Wim. Is het maïsland leeg, dan blijven de stoppels staan tot je ploegt, egt en zaait. Daarna groeit er nieuwe maïs.
+- `Aan het werk` (Claude voor Wim, branch `claude/velden`, sinds 1-1-2027) **Maïsland en grasland in de hele omgeving.** Wens van Wim. Meer maïsakkers en hooilanden verspreid door de gemeente, op echte percelen uit de open gewassenkaart van PDOK, en nieuwe boerenopdrachten op die velden.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
