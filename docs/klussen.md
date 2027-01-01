@@ -299,8 +299,8 @@ een geclaimde taak eruit:
   melding van. Bestanden: `src/voorlader.js`, `src/balenploeg.js`. Test: `test/voorlader.mjs`.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Balen met de voorlader op de balenwagen leggen.** Koppel de balenwagen ergens los, haal
   de voorlader en rijd er van opzij naartoe met een baal omhoog. De knop licht op als de baal boven een leeg vak hangt. Vier vakken per
-  kant, daarna moet je naar de andere kant. In een kamer leg je hem ook op de wagen van een ander, die moet dan stilstaan. Van de wagen
-  af pakken met de voorlader kan nog niet. Bestanden: `src/voorlader.js`, `src/laadklus.js`, `src/balen.js`, `src/samenbalen.js`.
+  kant, daarna moet je naar de andere kant. In een kamer leg je hem ook op de wagen van een ander, die moet dan stilstaan.
+  Bestanden: `src/voorlader.js`, `src/laadklus.js`, `src/balen.js`, `src/samenbalen.js`.
 - `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
   tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
   trekkers en de anderen zien het. Op een echte telefoon is het niet
@@ -885,7 +885,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **De spoorlijn over Bilthoven.** Ruim zes kilometer dubbel spoor van Groenekan tot de grens met Den Dolder,
   met een zijspoor, stalen palen en draden, station Bilthoven met zijn lange dak, en overwegen in de Groenekanseweg, de Leyenseweg en
   de Soestdijkseweg Noord. De stoptrein stopt en je kunt instappen en meerijden. Het spoor staat ook op de kaart. De ligging komt van ProRail
-  (CC BY 4.0). Zelf de trein rijden kan hier nog niet. Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn.js`, `src/eilandperron.js`,
+  (CC BY 4.0). Bestanden: `bouw/spoorlijn.py`, `src/spoorlijn.js`, `src/eilandperron.js`,
   `src/spoorpalen.js`, `src/leven.js`, `src/trein.js`. Tests: `test/spoorlijn.mjs` en `LIJN=1 node test/reiziger.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Een opraapwagen.** De negende machine op het erf. Raap met E de rijen gras op in het
   hooiland; na ruim een rij is hij vol. Los op de kuilplaat, in het vak met gras: de klep gaat open en de bodemketting schuift het
@@ -1075,7 +1075,10 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/treinbilthoven`, sinds 1-1-2027) **Zelf de trein rijden naar Bilthoven.** Ritten op de nieuwe spoorlijn, van beide kanten naar station Bilthoven.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Zelf de trein rijden naar Bilthoven.** Twee nieuwe ritten in het treinvenster: vanuit Utrecht
+  (ruim vier kilometer) en vanuit Den Dolder. Op het perron van Bilthoven kun je ook zelf instappen. Er hangt nu een blauw stopbord
+  aan allebei de kanten. Opgelost: er stonden koeien op de rails en op het gras tussen de huizen van Bilthoven. Bestanden:
+  `src/machinist.js`, `src/machinistbezoek.js`, `src/eilandperron.js`, `src/weidevee.js`. Test: `LIJN=1 node test/machinist.mjs`.
 - `Afgerond` (Claude) **Zelf de trein rijden.** Kies in Meer "Zelf de trein rijden", of druk op E op het perron. Je rijdt langs het
   dorp of vanuit Hilversum naar station Hollandsche Rading, met gas, rem, fluit en een kijkje van buiten. De overweg gaat voor je
   dicht. Je verdient sterren met goed stoppen, precies stoppen en op tijd zijn. Het station heeft nu de twee echte perrons, waar je

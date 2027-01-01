@@ -734,6 +734,7 @@ Een huis aanpassen gaat zo:
 - `node test/overweg.mjs` kijkt of het verkeer bij station Hollandsche Rading voor de trein wacht. Met `beeld` erachter komen er
   beelden in `werk/overweg_*.jpg`.
 - `node test/machinist.mjs` rijdt beide treinritten, stopt bij het perron, loopt daar rond en schiet er ook een keer voorbij.
+  Met `LIJN=1` zijn het de twee ritten naar Bilthoven.
   `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
 - `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
   telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.

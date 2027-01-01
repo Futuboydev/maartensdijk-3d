@@ -10,7 +10,7 @@ const $ = (s) => document.querySelector(s),
   ster = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
 export class Machinistbezoek {
-  /** op = zie huizenAan in app.js; hier ook gebruikt: trein(), open(venster), uitVoertuig(), bewaar, verdien(uitslag) */
+  /** op = zie huizenAan in app.js; hier ook gebruikt: trein(), lijn() = het spoor waar je bij bent, bilthoven(), open(venster), uitVoertuig(), bewaar, verdien(uitslag) */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op, naam: '', trein: true });
     this.beste = op.bewaar.lees('trein', {});
@@ -23,7 +23,7 @@ export class Machinistbezoek {
     $('#tn_verder').onclick = () => this.verder();
     $('#tn_uit').onclick = () => this.naarBuiten();
     $('#tn_weer').onclick = () => this.begin(this.rit.n);
-    $('#tn_ander').onclick = () => this.begin(1 - this.rit.n);
+    $('#tn_ander').onclick = () => this.begin(this.volgende);
     // sluiten met Escape: dan rijd je gewoon verder
     $('#treinuit').addEventListener('close', () => this.verder());
   }
@@ -33,11 +33,15 @@ export class Machinistbezoek {
   get zit() {
     return this.binnen;
   }
+  /** de rit die hierna op de lijst staat */
+  get volgende() {
+    return (this.rit.n + 1) % RITTEN.length;
+  }
   /** op een perron kun je ook instappen */
   kan() {
     const { S, op } = this,
-      T = op.trein();
-    if (this.binnen || !T?.aan || !op.vrij() || !op.rustig() || Math.abs(S.z + 2200) > 300) return false;
+      T = op.lijn();
+    if (this.binnen || !T?.aan || !op.vrij() || !op.rustig()) return false;
     const q = T.perron.op(S.x, S.z);
     // staat hier een trein met open deuren, dan kun je als reiziger mee, zie reisbezoek.js
     return !!q && !(T.stellen[q[0].b].deur > 0.6);
@@ -47,7 +51,7 @@ export class Machinistbezoek {
     this.kiezen();
     return true;
   }
-  /** het venster met de twee ritten */
+  /** het venster met de ritten */
   kiezen() {
     const T = this.op.trein();
     if (!T?.aan) return this.op.melding(t('Zet eerst Verkeer, vogels en eenden aan.'), 3600);
@@ -72,9 +76,19 @@ export class Machinistbezoek {
     this.op.open($('#treinkies'));
     $('#tk_lijst button').focus();
   }
+  /** de lijn over Bilthoven is er pas als je hem nodig hebt */
+  async haal(n) {
+    this.op.melding(t('De trein komt eraan.'), 3000);
+    const T = await this.op.bilthoven.haal();
+    if (!T) return this.op.melding(t('De trein wil nu niet mee. Probeer het later nog eens.'), 3000);
+    if (this.wacht === n) this.begin(n);
+  }
   begin(n) {
     const { M, S, op } = this,
-      T = op.trein();
+      { bilthoven } = RITTEN[n],
+      T = bilthoven ? op.bilthoven.lijn() : op.trein();
+    this.wacht = T ? null : n;
+    if (!T) return this.haal(n);
     this.herbegin = true;
     for (const d of ['#treinkies', '#treinuit']) if ($(d).open) $(d).close();
     this.herbegin = false;
@@ -82,7 +96,8 @@ export class Machinistbezoek {
       if (!op.uitVoertuig()) return;
       this.terug = { x: S.x, z: S.z, kijk: S.kijk };
     }
-    this.rit ||= new Machinist(T);
+    if (bilthoven) T.toon(true); // ver weg staat hij uit
+    this.rit ||= new Machinist();
     try {
       this.cabine ||= new Cabine(M, 20);
     } catch (e) {
@@ -90,10 +105,13 @@ export class Machinistbezoek {
       console.error(e);
       this.buiten = true;
     }
-    this.rit.begin(n);
+    this.rit.begin(n, T);
     T.tik(0);
     const k = this.rit.t.bak[0];
     op.deur({ x: k.x, z: k.z, kijk: k.kijk }, false);
+    // meteen ook de camera: die zegt bij welke spoorlijn je bent
+    M.cam.position.set(k.x, 3, k.z);
+    op.bilthoven.kijk();
     this.kijk = k.kijk;
     document.body.classList.add('treint');
     $('#treinstand').hidden = false;
@@ -160,7 +178,7 @@ export class Machinistbezoek {
     const { t: trein, p } = this.rit,
       s = trein.s - 4,
       bij = trein.v < 0.5 && s > p.s0 && s < p.s1 - 1,
-      u = bij && p.l.op(s, 3.2, {});
+      u = bij && p.l.op(s, 3.2 * (p.kant || 1), {});
     this.uit();
     this.op.deur(bij ? { x: u.x, z: u.z, kijk: Math.atan2(u.dx, u.dz) } : this.terug, false);
   }
@@ -183,7 +201,7 @@ export class Machinistbezoek {
       return;
     }
     // het verkeer is uitgezet: dan is er ook geen trein meer
-    if (!op.trein().aan) return this.naarBuiten();
+    if (!this.rit.trein.aan) return this.naarBuiten();
     this.invoer();
     const wat = this.rit.tik(dt);
     this.plaats(dt);
@@ -269,7 +287,7 @@ export class Machinistbezoek {
     ]
       .filter(Boolean)
       .join(' ');
-    $('#tn_ander').textContent = t(RITTEN[1 - u.n].naam);
+    $('#tn_ander').textContent = t(RITTEN[this.volgende].naam);
     op.open($('#treinuit'));
     $('#tn_ander').focus();
   }

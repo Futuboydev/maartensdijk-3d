@@ -1251,6 +1251,8 @@ function huizenAan() {
       plekken: uitzicht,
       trein: () => (V.klaar ? V.trein : null),
       lijn: () => (V.klaar ? V.hier : null),
+      // de spoorlijn over Bilthoven: is hij er al, haal hem op, en kijk opnieuw bij welke lijn je bent
+      bilthoven: { lijn: () => V.spoorlijn, haal: () => V.laadSpoor(), kijk: () => V.spoor() },
       open: openVenster,
       bewaar,
       verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),
