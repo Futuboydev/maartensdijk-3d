@@ -402,10 +402,25 @@ export const EN = {
   'Hier is geen plek voor de baal.': 'There is no room for the bale here.',
   'Hier is geen plek voor de voorlader. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the front loader here. Drive to a straight road or into the field.',
-  'Hij zit eraan! Til hem op met de armen en leg hem neer met de knop met de baal.':
-    'Got it! Lift it with the arms button and put it down with the bale button.',
-  'Hij zit eraan! Til hem op met RB en leg hem neer met LB.': 'Got it! Lift it with RB and put it down with LB.',
-  'Hij zit eraan! Til hem op met E en leg hem neer met Q.': 'Got it! Lift it with E and put it down with Q.',
+  'Hij zit eraan! Til hem op met de armen en leg hem neer met de knop met de baal, ook op de balenwagen.':
+    'Got it! Lift it with the arms button and put it down with the bale button, on the bale wagon too.',
+  'Hij zit eraan! Til hem op met RB en leg hem neer met LB, ook op de balenwagen.':
+    'Got it! Lift it with RB and put it down with LB, on the bale wagon too.',
+  'Hij zit eraan! Til hem op met E en leg hem neer met Q, ook op de balenwagen.':
+    'Got it! Lift it with E and put it down with Q, on the bale wagon too.',
+  'Til de baal eerst op, dan kan hij op de wagen.': 'Lift the bale first, then it can go on the wagon.',
+  'Rijd van opzij naar de wagen, dan kan de baal erop.':
+    'Drive up to the wagon from the side, then the bale can go on.',
+  'Rijd nog iets naar voren, tot de baal boven de wagen hangt.':
+    'Drive a little further forward, until the bale hangs over the wagon.',
+  'Hier ligt al een baal op de wagen. Probeer het een stukje verder naar voren of naar achteren.':
+    'There is already a bale on the wagon here. Try a little further forward or back.',
+  'Deze kant van de wagen is vol. Rijd naar de andere kant.':
+    'This side of the wagon is full. Drive round to the other side.',
+  'De wagen is vol.': 'The wagon is full.',
+  'De wagen moet eerst stilstaan, met de kraan en de vloer in rust.':
+    'The wagon has to stand still first, with the crane and the floor at rest.',
+  'De baal ligt op de wagen. Rijd een stukje achteruit.': 'The bale is on the wagon. Back up a little.',
   'De baal ligt. Rijd een stukje achteruit.': 'The bale is down. Back up a little.',
   'Netjes gestapeld! Rijd een stukje achteruit.': 'Neatly stacked! Back up a little.',
   'De balen zijn de gele stippen op de kaart. Rijd er rustig recht in met de tanden.':

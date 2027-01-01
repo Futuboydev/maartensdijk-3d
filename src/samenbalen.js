@@ -122,7 +122,7 @@ export class Samenbalen {
     // zelfde teller en eigenaar: alleen de eigenaar weet het beter
     if (zelfde ? van === this.ik || id !== van || b.waar !== 'ver' : n < b.n || (n === b.n && van > b.van)) return;
     if (!zelfde) {
-      if (b.waar !== 'ver' && b.waar !== 'ligt') this.op.gepakt?.();
+      if (b.waar !== 'ver' && b.waar !== 'ligt') this.op.gepakt?.(b);
       B.verlies(b);
       if (b.waar === 'ligt') this.schaduw = true;
       b.n = n;
@@ -144,6 +144,7 @@ export class Samenbalen {
         soort = WAAR[waar],
         w = this.wagen(van);
       b.laag = 0;
+      b.opKar = soort === 'kar';
       if (soort === 'kar' || soort === 'klauw') {
         if (!w) continue; // zijn wagen is nog niet geladen
         b.vak = p;
@@ -182,7 +183,10 @@ export class Samenbalen {
         if (h > 0) B.opStapel(b, Math.min(h, 3));
         this.schaduw = true;
         this.bracht = van;
-      } else B.opGrond(b, straal + b.val);
+      } else {
+        B.opGrond(b, straal + b.val);
+        if (soort === 'rolt' && B.krijgt(b, dt)) continue;
+      }
     }
     if (this.schaduw) B.beeld.schaduw(B.L);
     this.schaduw = false;

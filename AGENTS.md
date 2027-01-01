@@ -598,7 +598,7 @@ Een huis aanpassen gaat zo:
   `REKEN=1` doet alleen het rekenen, `MOB=1` neemt een telefoon.
 - `node test/gier.mjs` vult de giertank, bemest het hele perceel met beide trekkers en doet het daarna als bezoeker. `REKEN=1` doet
   alleen het rekenwerk. Met `beeld` erachter komen er beelden in `werk/gier_*.jpg`.
-- `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
+- `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem, legt hem op de balenwagen en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
   Met `beeld` erachter komen er beelden in `werk/voorlader_*.jpg`.
 - `node test/baalplek.mjs` kiept bij elke boerderij een volle wagen balen en kijkt of je precies een keer geld krijgt. `REKEN=1`
   doet alleen het rekenwerk, `MOB=1` alleen de telefoon. Met `beeld` erachter komen er beelden in `werk/baalplek_*.jpg`.
