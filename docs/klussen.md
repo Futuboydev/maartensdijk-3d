@@ -31,6 +31,8 @@ een geclaimde taak eruit:
 
 ## Leenderts laatste wensen (1-1-2027)
 
+- `Nieuw` **Springen met spatie tijdens lopen.** Laat de speler te voet springen met de spatiebalk, met passende animatie, zwaartekracht en botsingen. Voeg een zichtbare springknop toe op telefoon en behoud de bestaande spatiebediening in voertuigen en andere contexten. Werk de besturingsuitleg bij.
+
 - `Nieuw` **Chinook: gewone branden blussen.** Verifieer in de code en met een speltest dat de waterzak ook normale dorpsbranden kan blussen, buiten de bosbrandmissie; herstel zo nodig en test multiplayer.
 - `Nieuw` **Chinook: zichtbare fictieve gebouwschade.** Breid bestaande taak #715 uit met dezelfde gebouwschade en gedeelde spelstatus als de F-35; hergebruik de bestaande inslagpipeline (#709), geen dubbele implementatie.
 - `Nieuw` **Winkels op de werkelijke locatie en juiste branche.** Controleer bestaande winkels aan de hand van openbare Google Maps/bedrijfsvermeldingen en officiële adressen. Controleer specifiek de bedoelde snackbar (naam/adres eerst verifiëren) en Nagel als kledingwinkel. Corrigeer bestaande modellen, namen en locaties, geen nieuwe winkelinterieurs.
