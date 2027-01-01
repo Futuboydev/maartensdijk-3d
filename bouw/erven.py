@@ -18,6 +18,7 @@ import buiten
 import cv2
 import grondkaart
 import kernbron
+import naamborden
 import numpy as np
 import radingheg
 import shapely
@@ -212,14 +213,14 @@ def bilthoven():
         info = json.load(f)["vakken"]
     al = [[round(q[0] * 10), round(-q[1] * 10)] for v in info if v[7] for q in v[7]["auto"]]
     D, uit, vakken = biltstraat.lees(), {}, {}
-    percelen, heggen = bilttuin.lees(), {1: 0, 2: 0, 3: 0}
+    percelen, heggen, namen = bilttuin.lees(), {1: 0, 2: 0, 3: 0}, {}
     for x, y, u, v, b, h, *_ in info:
         naam = f"bilt/{x}_{y}.bin"
         data = grondkaart.pak(naam)
         a = np.frombuffer(data, np.uint8, b * h).reshape(h, b).copy()
         west, noord = x + u, y - v
         functie, dicht, B, rand = biltstraat.verf(a, west, noord, biltstraat.bomen(data[b * h :]), D)
-        S = biltstraat.zet(a, west, noord, functie, dicht, B, D)
+        S = biltstraat.zet(a, west, noord, functie, dicht, B, D, namen)
         al += [q[:2] for q in S["auto"]]
         S["auto"] += langs(a, west, noord, al)
         for q in S["auto"]:
@@ -235,7 +236,7 @@ def bilthoven():
             uit.setdefault(n, []).extend(L)
     biltstraat.kaart(vakken)
     print("lage heggen, hoge heggen, schuttingen", heggen)
-    return uit
+    return uit, list(namen)
 
 
 def dorpen(vorig, plaats):
@@ -293,7 +294,7 @@ def maak():
         kern=dorpen(vorig["kern"], kernbron.land().buffer(-3)),
         rading=rading(vorig["rading"], heggen, kernbron.rading()),
     )
-    straat = bilthoven()
+    straat, namen = bilthoven()
     A["bilt"] = straat.pop("auto")
     vakken = {}
     for dorp, L in [
@@ -309,8 +310,9 @@ def maak():
         for (d, i, j), v in sorted(vakken.items())
     ]
     with open(NAAM, "w") as f:
-        f.write(json.dumps(dict(heghoek=heg_vorm(heggen), vakken=uit), separators=(",", ":")))
+        f.write(json.dumps(dict(heghoek=heg_vorm(heggen), namen=namen, vakken=uit), separators=(",", ":")))
     print({k: len(L) for k, L in (A | straat).items()}, "vakken", len(uit), os.path.getsize(NAAM) // 1000, "kB")
+    naamborden.bilt()
 
 
 if __name__ == "__main__":

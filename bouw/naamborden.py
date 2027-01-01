@@ -12,11 +12,13 @@ import os
 
 import cairocffi as cairo
 import cv2
+import numpy as np
 from paden import SITE, WERK
 
 LIJSTEN = ("buiten_ding", "noord_ding", "wijzers", "kern/ding")  # eerst buiten.py, noord.py, wegwijzers.py en kernen.py
 K = 8  # naast elkaar
 B, H = 512, 128
+BILT = 2048  # het eerste nummer van de namen in Bilthoven en De Bilt
 LETTER = "Inter"  # sudo apt install fonts-inter; zonder krijg je een andere schreefloze letter
 
 
@@ -30,9 +32,9 @@ def teksten():
     return nm
 
 
-def teken():
+def teken(nm=None, K=K, naam="namen"):
     """maakt werk/namen.png; geeft hoeveel borden er naast en onder elkaar staan"""
-    nm = teksten()
+    nm = teksten() if nm is None else nm
     rijen = math.ceil(len(nm) / K)
     sf = cairo.ImageSurface(cairo.FORMAT_RGB24, B * K, H * rijen)
     c = cairo.Context(sf)
@@ -68,7 +70,7 @@ def teken():
             c.move_to(14, H - 14)
             c.line_to(B - 14, 14)
             c.stroke()
-    sf.write_to_png(WERK + "/namen.png")
+    sf.write_to_png(f"{WERK}/{naam}.png")
     print("\nnaamborden", len(nm), B * K, H * rijen)
     return K, rijen
 
@@ -78,6 +80,28 @@ def schrijf():
     im = cv2.imread(WERK + "/namen.png")
     im = cv2.resize(im, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
     cv2.imwrite(SITE + "/namen.webp", im, [cv2.IMWRITE_WEBP_QUALITY, 88])
+    bilt()
+
+
+def bilt():
+    """bilt/namen.webp: de gewone plaat met eronder de straten van Bilthoven en De Bilt uit erven.json. Die is te groot voor wie er
+    niet komt, dus src/erven.js ruilt hem pas om als je in de buurt bent. De nummers daar beginnen bij BILT"""
+    with open(SITE + "/erven.json", encoding="utf-8") as f:
+        nieuw = json.load(f).get("namen")
+    if not nieuw:
+        return
+    breed, h, b = 2 * K, H // 2, B // 2
+    teken(nieuw, breed, "biltnamen")
+    im = cv2.resize(cv2.imread(WERK + "/biltnamen.png"), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    # de gewone borden houden hun nummer, maar staan hier met twee keer zoveel naast elkaar
+    oud = cv2.imread(SITE + "/namen.webp")
+    if oud.shape[0] // h % 2:
+        oud = np.concatenate([oud, np.zeros_like(oud[:h])])
+    oud = np.concatenate([oud.reshape(-1, 2, h, K * b, 3)[:, n] for n in (0, 1)], 2).reshape(-1, breed * b, 3)
+    heel = np.concatenate([oud, im])
+    assert heel.shape[0] <= 4096
+    cv2.imwrite(SITE + "/bilt/namen.webp", heel, [cv2.IMWRITE_WEBP_QUALITY, 80])
+    print("bilt/namen.webp", heel.shape, os.path.getsize(SITE + "/bilt/namen.webp") // 1000, "kB")
 
 
 if __name__ == "__main__":
