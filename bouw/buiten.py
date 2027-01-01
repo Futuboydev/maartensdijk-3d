@@ -28,6 +28,7 @@ import kernbron
 import landgoed
 import numpy as np
 import shapely
+import wegrand
 import wegsoort
 import zuidrand
 from omgeving import BIN, RAND, lin
@@ -642,7 +643,7 @@ def maak():
     fijn = 2
     kaart = vlakken(D, fijn)
     w = 0.5 + 0.5 * (rand(kaart["weg"], fijn) - rand(kaart["water"], fijn))
-    cv2.imwrite(SITE + "/buiten_vlak.webp", (w * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
+    wegrand.schrijf(w)
 
     foto = cv2.imread(SITE + "/omg_binnen.webp")[..., ::-1]
     foto = lin(foto.astype(np.float32) / 255)
@@ -705,7 +706,7 @@ def sloten():
 
     kaart = vlakken(json.load(gzip.open(NAAM, "rt")), 2)
     w = 0.5 + 0.5 * (rand(kaart["weg"], 2) - rand(kaart["water"], 2))
-    cv2.imwrite(SITE + "/buiten_vlak.webp", (w * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
+    wegrand.schrijf(w)
     b, n = grondkaart.pak("buiten_grond.bin"), MAAT * MAAT // 2
     vast, soort = grondkaart.bits(b[:n], MAAT).copy(), grondkaart.soorten(b[n:], MAAT).copy()
     nat = (kaart["water"] > 0) & (grondkaart.dubbel(soort) == 0)
