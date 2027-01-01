@@ -17,12 +17,15 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude voor Wim, branch `claude/samendrones`, sinds 1-1-2027) **Samen drones onderscheppen.** In een kamer zien jullie dezelfde drones, en wie ook een F-35 heeft helpt mee ze neer te halen.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Samen drones onderscheppen.** In een kamer zie je dezelfde drones als degene die de missie begon.
+  Zit je ook in een F-35, dan doe je mee. Je ziet elkaars raketten, niet elkaars kogels. Wie er minstens een neerhaalt wordt betaald.
+  Stapt de eerste uit, dan gaat een ander die vliegt verder. Wie geen F-35 heeft ziet de drones alleen. Met echte telefoons niet
+  geprobeerd. Bestanden: `src/samendrones.js`, `src/drones.js`, `src/droneklus.js`. Test: `test/samendrones.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Een missie voor wie een F-35 heeft: drie
   golven met samen 18 zelfbedachte drones zonder piloot, die na een tijd wegvliegen. Een knop (B, RB of het vizier op je telefoon)
   doet alles; het toestel kiest zelf tussen AIM-120, AIM-9X en GAU-22/A. Die hangen zichtbaar onder de vleugels en de romp. In de
   helm zie je de drones, of je doel vast is en wat je nog hebt. Alleen drones kunnen geraakt worden, brokstukken branden op in de
-  lucht. Elke golf en elke landing vult je bij. €200 per ster. Andere spelers zien jouw drones niet. `src/drones.js`,
+  lucht. Elke golf en elke landing vult je bij. €200 per ster. `src/drones.js`,
   `src/droneklus.js`, `src/dronebeeld.js`, `test/drones.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Beleggen op de dorpsbeurs.** Munda heeft een tweede tabblad: tien plekken uit het spel met verzonnen koersen die voor iedereen gelijk zijn, een grafiek per uur, dag, week of maand, kopen en verkopen, winst en verlies, en dividend dat niet elke dag komt. Bestanden: `src/beurs.js`, `src/beursscherm.js` en `src/munda.js`. Test: `test/beurs.mjs`. Zie [#512](https://github.com/leendertvang-dot/maartensdijk-3d/issues/512).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zendmast Lopik (Gerbrandytoren) aan de horizon.** Hij staat op de echte plek bij IJsselstein, bijna 19 kilometer van het dorp, en is even groot in beeld als in het echt: ruim één graad hoog. Je ziet hem vanaf open land, vanaf de kerktoren en uit de lucht, maar niet in dichte regen. In de winter branden 's avonds 120 lampen langs twaalf kabels, met een piek en voetlichten. De stand van de drie blokken om de toren is geschat. Wens van Leendert (31-12-2026). Bestand: `src/zendmast.js`.
@@ -291,6 +294,7 @@ een geclaimde taak eruit:
   grootte van de hal kloppen; de gevel, het erf en alles binnen zijn verzonnen, en er staat geen naam of logo op. Bestanden:
   `bouw/bakwagen.py`, `src/wagenbouw*.js`, `src/bakwagen.js`, `src/eigenwagens.js`, `test/wagenbouw.mjs`, en een paar regels in
   onder meer `src/app.js`, `src/missies.js` en `src/progressie.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/afladen`, sinds 1-1-2027) **Balen met de voorlader van de wagen af pakken.** Ook van de wagen van een ander, als die stilstaat.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Balen met de voorlader op de balenwagen leggen.** Koppel de balenwagen ergens los, haal
   de voorlader en rijd er van opzij naartoe met een baal omhoog. De knop licht op als de baal boven een leeg vak hangt. Vier vakken per
   kant, daarna moet je naar de andere kant. In een kamer leg je hem ook op de wagen van een ander, die moet dan stilstaan. Van de wagen

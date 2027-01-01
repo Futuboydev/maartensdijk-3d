@@ -2222,6 +2222,8 @@ export const EN = {
   'Onderschep drones met de F-35': 'Intercept drones with the F-35',
   'Er vliegen onbekende drones zonder piloot rond. Haal ze neer met raketten en het kanon.':
     'Unknown unmanned drones are flying around. Take them down with missiles and the cannon.',
+  'Drones boven het dorp! {0} onderschept ze. Help mee met je F-35.':
+    'Drones over the village! {0} is intercepting them. Help with your F-35.',
   'Onbekende drones boven het dorp! Haal ze neer voor ze wegvliegen.':
     'Unknown drones over the village! Take them down before they get away.',
   'Je hebt een eigen F-35 nodig. Die koop je in de shop.': 'You need your own F-35. You can buy one in the shop.',

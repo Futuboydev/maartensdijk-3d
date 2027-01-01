@@ -232,7 +232,7 @@ assert.ok(na[1] > voor[1], 'B krijgt niets');
 // de kamer uit: geen zak van een ander meer
 await A.p.evaluate(() => __md.SM.stop());
 await A.stap(3);
-assert.equal(await A.p.evaluate(() => __md.SZB.zakken.size), 0);
+assert.deepEqual(await A.p.evaluate(() => [__md.SZB.zakken.size, __md.ZK.W.gast]), [0, false]);
 assert.equal(fouten(), 0);
 console.log('goed');
 await klaar();
