@@ -30,6 +30,7 @@ import { Bandenrook } from './bandenrook.js';
 import { Schadebeeld } from './schadebeeld.js';
 import { Samenblus } from './samenblus.js';
 import { Samenbos } from './samenbos.js';
+import { Samendrones } from './samendrones.js';
 import { Samenschade } from './samenschade.js';
 import { Conditie, HOUDT, procent, welk } from './conditie.js';
 import { Crash } from './crash.js';
@@ -176,6 +177,7 @@ let M,
   SX, // en die van de andere spelers
   VU, // samen een brand blussen
   SZB, // en een bosbrand
+  SDR, // en drones
   GA, // de garages
   CR, // total loss
   VO, // zet het parcours alvast klaar op de videokaart
@@ -2743,6 +2745,7 @@ function lus(nu) {
   SD?.tik(dt, R.v, S.x, S.z);
   if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
   if (SM && BL) (VU ||= new Samenblus(SM, BL)).tik(dt);
+  if (SM && DK) (SDR ||= new Samendrones(SM, DK)).tik(dt);
   if (SM && ZK) (SZB ||= new Samenbos(SM, ZK)).tik(dt);
   keerOm();
   ringBij(dt);
@@ -3258,6 +3261,7 @@ async function robotsAan() {
           SX?.eraf(id);
           VU?.eraf(id);
           SZB?.eraf(id);
+          SDR?.eraf(id);
           AK?.eraf(id);
           if (!RO?.is(id)) melding(t('{0} is weg', wieIs(id)), 2600);
         },
@@ -3266,6 +3270,7 @@ async function robotsAan() {
           SX?.leeg();
           VU?.leeg();
           SZB?.leeg();
+          SDR?.leeg();
           SV.eind(reden);
           if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
         },
@@ -3288,6 +3293,7 @@ async function robotsAan() {
         haksel: (id, b) => BK.hooi?.hoorHaksel(id, b),
         vuur: (id, b) => VU?.hoor(id, b),
         bos: (id, b) => SZB?.hoor(id, b),
+        drones: (id, b) => SDR?.hoor(id, b),
         akker: (id, b) => AK?.hoor(id, b),
         schade: (id, b) => SX?.hoor(id, b),
         hart() {
@@ -3825,6 +3831,9 @@ async function robotsAan() {
       SM,
       get VU() {
         return VU;
+      },
+      get SDR() {
+        return SDR;
       },
       get SZB() {
         return SZB;

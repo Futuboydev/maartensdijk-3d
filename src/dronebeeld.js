@@ -282,8 +282,8 @@ export class Dronebeeld {
     [this.p, this.s, this.r] = [new T.Vector3(), new T.Vector3(1, 1, 1), new T.Vector3()];
     this.voor = new T.Vector3(0, 0, -1);
   }
-  /** v = de F-35 als jij erin vliegt, anders niets */
-  tik(dt, v) {
+  /** v = de F-35 als jij erin vliegt, anders niets; rook = het toestel waar de rooksporen aan hangen */
+  tik(dt, v, rook = v) {
     const { W, m, M4, q, e, p, s, r } = this,
       zet = (wat) => {
         const k = m[wat];
@@ -298,10 +298,10 @@ export class Dronebeeld {
       q.setFromUnitVectors(this.voor, r.set(w.vx, w.vy, w.vz).normalize());
       M4.compose(p.set(w.x, w.y, w.z), q, s);
       zet(w.soort);
-      if (v && w.t > 0.35)
+      if (rook && w.t > 0.35)
         for (let i = 0; i < 2; i++) {
           const k = i / 2;
-          v.sporen.puf(w.x - w.vx * dt * k - r.x * 2, w.y - w.vy * dt * k - r.y * 2, w.z - w.vz * dt * k - r.z * 2, {
+          rook.sporen.puf(w.x - w.vx * dt * k - r.x * 2, w.y - w.vy * dt * k - r.y * 2, w.z - w.vz * dt * k - r.z * 2, {
             ...{ vy: 0.3, duur: 1.6, van: 0.3, tot: 1.7, dek: 0.45, gloed: 1 },
           });
         }

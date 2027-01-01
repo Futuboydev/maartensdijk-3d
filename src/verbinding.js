@@ -8,6 +8,7 @@ import { keurAkker } from './samenakker.js';
 import { keurBal } from './samenbal.js';
 import { keurVuur } from './samenblus.js';
 import { keurBos } from './samenbos.js';
+import { keurDrones } from './samendrones.js';
 import { keurBalen } from './samenbalen.js';
 import { keurLand } from './samenland.js';
 import { keurHaksel } from './samenhaksel.js';
@@ -32,6 +33,7 @@ const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten ver
     ['vuur', 'vuren', (w) => keurVuur(w), 'vuur'],
     ['akker', 'akkers', keurAkker, 'akker'],
     ['bos', 'bossen', keurBos, 'bos'],
+    ['drone', 'dronen', keurDrones, 'drones'],
   ];
 
 /** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda, wat hij daaraan verbouwde en zijn kleren */
@@ -303,6 +305,10 @@ export class Verbinding {
   /** de bosbrand, jouw water en je waterzak aan iedereen */
   stuurBos(b) {
     this.post(POST[10], b);
+  }
+  /** de drones en jouw raketten aan iedereen */
+  stuurDrones(b) {
+    this.post(POST[11], b);
   }
   stuurSaldo(saldo) {
     const w = keurSaldo(saldo);
