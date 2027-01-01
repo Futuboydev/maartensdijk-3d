@@ -6,7 +6,7 @@ import { Hakselweg, Maisveld } from './maisveld.js';
 import { RIJ } from './land.js';
 import { bijAkker } from './akkerplek.js';
 import { inPerceel, MAIS, PERCEEL } from './maisplek.js';
-import { VLAG } from './samenhaksel.js';
+import { BUIS, VLAG } from './samenhaksel.js';
 
 const HAKSELT = 2, // m/s, ruim 7 km/u
   KEERT = 2.4,
@@ -153,6 +153,7 @@ export class Maiswerk {
   neemOver(oogster) {
     if (this.zelf && !oogster) this.kwijt = true;
     if (oogster) this.terug = null;
+    else this.H.wil.buis = 0;
     this.zelf = oogster;
     this.v = 0;
     this.keert = this.inDeWeg = false;
@@ -185,8 +186,12 @@ export class Maiswerk {
     H.wil.laag = +!!zelf.wil;
     H.wil.toeren = +!!zelf.wil;
     H.wil.klep = 0.35;
+    this.klap();
     if (!naast && this.ver(this.bak) > 25) H.wil.pijp = 0;
-    const gericht = naast && Math.abs(hoek(H.pijp - H.wil.pijp)) < 0.35;
+    // de pijp zakt alleen recht naar achteren, en komt omhoog zodra er een kipper naast je rijdt
+    if (zelf.buis && !naast) H.wil.pijp = 0;
+    H.wil.buis = +(!!zelf.buis && !naast && Math.abs(H.pijp) < 0.15);
+    const gericht = naast && H.buis < 0.05 && Math.abs(hoek(H.pijp - H.wil.pijp)) < 0.35;
     this.haal(dt, this.vorigeMessen || H.messen, gericht);
     this.vorigeMessen = H.messen;
     H.tik(dt);
@@ -200,6 +205,13 @@ export class Maiswerk {
       buiten = p < MAIS.p - 4 || p > MAIS.p + MAIS.breed + 4 || q < MAIS.q - 5 || q > MAIS.q + MAIS.lang + 5;
     if (this.klaar && buiten && this.alleen) this.begin();
   }
+  /** van het maïsland af klapt de bek in zodra hij omhoog is; uitklappen gaat alleen waar plek is */
+  klap() {
+    const { H, zelf } = this,
+      dicht = !this.gras && !H.wil.laag && !opPerceel(H) && !this.opEigen;
+    if (!dicht && H.wil.vouw && zelf && !zelf.ruimte) return;
+    H.wil.vouw = +dicht;
+  }
   /** terug naar de eerste baan waar nog maïs staat; geeft { s, punten } */
   zoekBaan() {
     const { H, veld, weg } = this,
@@ -212,8 +224,8 @@ export class Maiswerk {
             c = Math.cos(p.kijk),
             n = Math.sin(p.kijk);
           for (const [v, l] of [
-            [3.4, 2.2],
-            [3.4, -2.2],
+            [3.9, 2.95],
+            [3.9, -2.95],
             [-4.4, 1.4],
             [-4.4, -1.4],
           ]) {
@@ -292,7 +304,8 @@ export class Maiswerk {
     if (q.sprong || Math.hypot(x - H.x, z - H.z) > 30) H.sprong = true;
     H.verzet({ x, z, kijk });
     Object.assign(H, { v, stuur, laag, toeren, pijp, klep });
-    Object.assign(H.wil, { stuur, laag, toeren, pijp, klep });
+    Object.assign(H.wil, { stuur, laag, toeren, pijp, klep, buis: +!!(vlag & BUIS) });
+    this.klap();
     H.tik(dt);
     this.mik();
   }
@@ -307,6 +320,7 @@ export class Maiswerk {
     }
     if (this.zelf) return this.rijdZelf(dt);
     this.vorigeMessen = null;
+    H.wil.vouw = 0;
     if (this.gras || this.opEigen) {
       // alleen jij rijdt met de grasbek en op je eigen akker; ben je echt weg, dan staat hij weer klaar op het maïsland
       this.sta(dt);

@@ -9,7 +9,7 @@ const VER = 160,
   WERKT = 300, // zo lang na een streek vliegt er nog gras op, in ms
   // lengte, breedte en hoogte van de schaduw, en waar het midden zit
   MAAT = {
-    maaier: [2.2, 2.9, 1],
+    maaier: [1.9, 2.6, 1],
     hark: [3.4, 2.6, 1.2],
     pers: [2.6, 2.4, 2.2],
     kipper: [4.7, 2.4, 1.9],
@@ -89,7 +89,7 @@ class Gastwerktuig {
     const [ox, oz] = W.kar.oog(),
       vast = gast?.soort === 'trekker' && gast.v && Math.hypot(gast.x - ox, gast.z - oz) < 4;
     const raapt = nu - this.werkte < WERKT ? 1 : 0;
-    W.mee = !!vast;
+    W.mee = vast ? gast.v : false;
     W.v = vast ? gast.vaart : 0;
     if (AKKER.includes(W.soort)) {
       W.trilt = raapt;
@@ -108,7 +108,7 @@ class Gastwerktuig {
     W.toon(false);
     W.H?.toon(false);
     W.hoop = undefined;
-    for (const s of [W.snippers, W.sprieten]) if (s) s.o.visible = false;
+    for (const s of [W.snippers, W.snippersVoor, W.sprieten]) if (s) s.o.visible = false;
   }
 }
 

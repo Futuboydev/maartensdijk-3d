@@ -2,7 +2,7 @@
 // Alleen rekenen; het beeld staat in maisbeeld.js.
 import { MAIS, NOORD, PLANT, RIJ, inPerceel, uitPerceel } from './maisplek.js';
 
-const BEK = 4.5, // zo breed is een baan
+const BEK = 6, // zo breed is een baan
   STRAAL = 5, // van de bocht op de kopakker
   DOOR = 4.3, // zo ver rijdt hij door voor hij keert, anders staat de bek na de bocht al in de maïs
   AANLOOP = 5; // en zo ver voor de maïs begint hij

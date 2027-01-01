@@ -1,4 +1,4 @@
-// Maaien zonder beeld: draait de maaier netjes opzij, loopt hij goed mee, maait hij een baan zonder strepen en komt het hele
+// Maaien zonder beeld: klapt de zijmaaier netjes uit, loopt hij goed mee, maait hij een baan zonder strepen en komt het hele
 // weiland af? Met beeld erachter komen er beelden in werk/maaien_*.jpg.
 //   node test/maaien.mjs          node test/maaien.mjs beeld
 import path from 'path';
@@ -69,20 +69,22 @@ const stop = () => {
 
 // ---- opzij, zakken en draaien ----
 begin(10, 10);
-assert.equal(W.zij, 0);
+assert.equal(W.opzij, 0);
 assert.equal(W.hooguit, 0);
 W.wil = true;
 const duurt = wacht(12, () => W.maait);
 console.log('maait na', duurt.toFixed(1), 's, dissel los', (naad * 1000).toFixed(1), 'mm');
 assert.ok(duurt > 2 && duurt < 7, 'uitklappen duurt ' + duurt);
 assert.ok(naad < 0.03, 'de dissel raakt los van de trekker: ' + naad);
-assert.ok(Math.abs(W.zij - 2.4) < 1e-6);
-// de messen staan rechts naast de trekker, en niet eronder
+assert.equal(W.opzij, 1);
+// de messen staan rechts naast de trekker, en de frontmaaier haalt het stuk ervoor
 {
   const [[lx, lz], [rx, rz]] = W.messen,
     [l] = land.naar(lx, lz),
     [r] = land.naar(rx, rz);
-  assert.ok(Math.abs(r - l - 3) < 0.01 && l - 10 > 0.8 && l - 10 < 1.05, `messen van ${l} tot ${r}`);
+  assert.ok(Math.abs(r - l - 3.5) < 0.01 && Math.abs(l - 11.3) < 0.1, `messen van ${l} tot ${r}`);
+  const [p, q] = land.naar(W.voor.x, W.voor.z);
+  assert.ok(Math.abs(p - 10) < 0.05 && q - land.naar(t.x, t.z)[1] > 2.8, `frontmaaier op ${p}, ${q}`);
 }
 
 // ---- een baan is overal kaal, ook met trage beelden ----
@@ -98,12 +100,12 @@ for (const [p, dt] of [
   assert.ok(rijd(p, 90, dt), 'de trekker komt niet aan de overkant');
   let mis = 0;
   for (let q = 25; q < 80; q += 0.5)
-    for (let d = 1.4; d < 3.4; d += 0.5) if (land.bij(...land.uit(p + d, q)).gras !== STOPPEL) mis++;
+    for (let d = -1; d < 4.5; d += 0.5) if (land.bij(...land.uit(p + d, q)).gras !== STOPPEL) mis++;
   console.log('baan', (W.gemaaid - m0).toFixed(0), 'm2 bij', (t.v * 3.6).toFixed(0), 'km/u, gemiste vakken', mis);
   assert.equal(mis, 0, 'er staan sprieten in de baan');
   assert.ok(t.v < WERKTOP * 1.1 && t.v > 3, 'snelheid tijdens het maaien: ' + t.v);
-  // onder de trekker zelf staat het gras nog
-  assert.ok(land.bij(...land.uit(p - 0.5, 50)).gras > STOPPEL);
+  // links van de frontmaaier staat het gras nog
+  assert.ok(land.bij(...land.uit(p - 2.5, 50)).gras > STOPPEL);
 }
 
 // ---- optillen: dan maait hij niet meer, en hij blijft opzij tot je van het land af bent ----
@@ -128,21 +130,21 @@ assert.equal(W.opzij, 0, 'hij klapt niet in');
   wacht(6, () => gezegd.length);
   M.vast = vast;
   assert.deepEqual(gezegd, ['geenplek']);
-  assert.ok(!W.wil && W.zij < 1.7);
+  assert.ok(!W.wil && W.opzij < 0.95);
 }
 
 // ---- het hele weiland, heen en terug: aan elk eind keren ----
 land.nieuw();
 naad = 0;
 let tijd = 0;
-for (let i = 0; i < 9; i++) {
+for (let i = 0; i < 5; i++) {
   // heen aan de linkerkant beginnen, terug aan de rechterkant: de maaier zit altijd rechts
   for (const om of [false, true]) {
-    const p = om ? WEILAND.breed - i * 2.8 + 0.8 : i * 2.8 - 0.8;
+    const p = om ? WEILAND.breed - i * 5.8 - 1 : i * 5.8 + 1;
     begin(p, om ? WEILAND.lang + 12 : -12, om);
     W.wil = true;
     tijd += wacht(12, () => W.maait);
-    const [a, b] = [rijd(p, om ? -3 : WEILAND.lang + 8), land.naar(t.x, t.z)];
+    const [a, b] = [rijd(p, om ? -2 : WEILAND.lang + 6), land.naar(t.x, t.z)];
     assert.ok(a, `baan ${i} ${om ? 'terug' : 'heen'} lukt niet, hij staat op ${b.map((v) => v.toFixed(1))}`);
   }
 }
@@ -161,7 +163,7 @@ t.zetKar(null);
 const [wx, wz] = [W.x, W.z];
 rijd(land.naar(t.x, t.z)[0], land.naar(t.x, t.z)[1] - 10);
 assert.deepEqual([W.x, W.z], [wx, wz]);
-assert.equal(M.hinder(...W.uit(1, 0), t), W, 'je rijdt door de losse maaier heen');
+assert.equal(M.hinder(...W.uit(0, 0), t), W, 'je rijdt door de losse maaier heen');
 console.log('rekenen goed');
 
 // ---- als bezoeker ----
@@ -233,7 +235,7 @@ assert.ok(await p.isVisible('#m_maaivak'), 'geen teller');
 assert.equal(await p.isVisible('#m_baalvak'), false);
 assert.match(await p.textContent('#rijhulp'), /maaien of optillen/, 'geen uitleg bij de maaier');
 const begonnen = +(await p.textContent('#m_maaivak b'));
-assert.ok(begonnen >= 69 && begonnen <= 71, 'teller begint op ' + begonnen);
+assert.ok(begonnen >= 69 && begonnen <= 72, 'teller begint op ' + begonnen);
 await foto('achter');
 await p.keyboard.press('e');
 await reken(6);
@@ -257,10 +259,10 @@ if (process.argv[2] === 'beeld') {
   });
   const { writeFileSync } = await import('fs');
   for (const [naam, ...a] of [
-    ['voor', 5.5, 4.5, 1.7, 0.7],
-    ['rechts', 3, -5, 1.6, 0.7],
-    ['achterkant', -4.8, 2.6, 1.6, 0.6],
-    ['boven', 0.5, 5.5, 5, 0.5],
+    ['voor', 12, 4.5, 2.2, 0.9],
+    ['rechts', 4.5, -7.5, 2.4, 0.7],
+    ['achterkant', -6.5, 2.6, 2.4, 0.7],
+    ['boven', 3, -12, 9, 0.5],
   ]) {
     const u = await p.evaluate((a) => __kijk(...a), [naam, ...a]);
     writeFileSync(path.join(WERK, `maaien_${naam}.jpg`), Buffer.from(u.split(',')[1], 'base64'));

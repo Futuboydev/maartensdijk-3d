@@ -115,3 +115,12 @@ export class Kar {
     return p;
   }
 }
+
+/** vast in de hef: hij kijkt altijd dezelfde kant op als de trekker */
+export class Hefkar extends Kar {
+  star = true;
+  mee(hx, hz, kijk) {
+    const p = this.achter(hx, hz, kijk);
+    return this.raakt(p).length ? null : p;
+  }
+}

@@ -23,19 +23,23 @@ const WERK = 3.4, // met de bek omlaag; in het land houdt hij daar ruim 2 m/s va
     voet: [1.55, 3.6],
     // hij draait om zijn voorwielen, dus alles is vanaf de vooras gemeten: [rechts, achteruit]
     hoeken: [
-      [-2.2, -3.55],
-      [2.2, -3.55],
-      [2.2, -1.9],
+      [-2.95, -3.9],
+      [2.95, -3.9],
+      [2.95, -1.9],
       [1.45, -1.4],
       [1.45, 4.45],
       [-1.45, 4.45],
       [-1.45, -1.4],
-      [-2.2, -1.9],
+      [-2.95, -1.9],
     ],
   };
 
 // met de smalle grasbek komt hij door een nauwer gat
-const SMAL = WAT.hoeken.map(([a, b]) => (Math.abs(a) > 2 ? [Math.sign(a) * 1.8, Math.max(b, -2.95)] : [a, b]));
+const smal = (half, voor) =>
+    WAT.hoeken.map(([a, b]) => (Math.abs(a) > 2 ? [Math.sign(a) * half, Math.max(b, voor)] : [a, b])),
+  SMAL = smal(1.8, -2.95),
+  // en de maïsbek past ingeklapt ook op de weg
+  DICHT = smal(1.62, -3.9);
 
 export class Oogster extends Auto {
   constructor(M, H) {
@@ -48,16 +52,27 @@ export class Oogster extends Auto {
     this.U = H.W.U;
     this.nu = H.W.nu;
     this.vorig = H.W.vorig;
-    this.maten = [8.1, 4.6, 3.8];
+    this.maten = [8.5, 6, 3.8];
     const [sx, sz] = H.model.stoel;
     this.oog = [sx + 0.1, 0, sz + 0.78];
     this.beeld = { kap: [0, 3.95, -0.6], wiel: [-2.6, 1.6, 2.2], ver: 12.5, op: 1.9, kijk: 0.2, buig: -0.3 };
     this.wil = true; // de bek omlaag en alles aan
+    this.buis = false; // de uitwerppijp omlaag, zoals op de weg
     this.stop = false; // staat er maïs voor de bek die er nu niet in kan?
     this.volg();
   }
   zetBek(gras) {
-    this.omtrek = omtrek(gras ? SMAL : WAT.hoeken);
+    this.gras = gras;
+    this.smal = this.H.smal;
+    this.omtrek = omtrek(gras ? SMAL : this.smal ? DICHT : WAT.hoeken);
+  }
+  /** is er hier plek om de vleugels van de maïsbek uit te klappen? */
+  get ruimte() {
+    const { omtrek: nu } = this;
+    this.omtrek = omtrek(WAT.hoeken);
+    const past = this.past(this.x, this.z, this.kijk);
+    this.omtrek = nu;
+    return past;
   }
   bouw() {}
   toon(a) {
@@ -82,6 +97,7 @@ export class Oogster extends Auto {
     super.tik(dt);
   }
   stap(dt) {
+    if (this.smal !== this.H.smal) this.zetBek(this.gras);
     this.wat.top = this.H.wil.laag ? WERK : 8.5;
     const { gas } = this.in,
       wacht = this.stop && this.v >= 0;
