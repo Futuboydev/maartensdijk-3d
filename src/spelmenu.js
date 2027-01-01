@@ -13,7 +13,8 @@ export function spelmenu({ bewaar, rustig, openVenster, ververs }) {
   $('#k_menu').onclick = openMenu;
   $('#naarhome').hidden = false;
   $('#naarhome').onclick = () => {
-    if (!confirm(t('Terug naar home? Je verlaat de huidige sessie. Niet-opgeslagen voortgang kan verloren gaan.'))) return;
+    if (!confirm(t('Terug naar home? Je verlaat de huidige sessie. Niet-opgeslagen voortgang kan verloren gaan.')))
+      return;
     const url = new URL(location.href);
     url.search = '';
     url.hash = '';

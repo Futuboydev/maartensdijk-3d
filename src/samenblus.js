@@ -1,7 +1,7 @@
 // Samen een brand blussen. In een kamer brandt het op een plek voor iedereen. Bij wie de brand uitbrak, die houdt bij hoe hard het
 // brandt en vertelt dat steeds; de anderen vertellen hoeveel zij er met hun water af hebben gehaald. Dat is een optelling vanaf het
 // begin, dus een gemist bericht maakt niets uit. Gaat hij weg, dan neemt een ander het over. Samenbos.js doet hetzelfde in het bos.
-import { PLEKKEN } from './blus.js';
+import { PAND, PLEKKEN } from './blus.js';
 
 const SNEL = 0.25, // tellen tussen twee berichten
   LANG = 1, // als er niets gebeurt
@@ -10,7 +10,7 @@ const SNEL = 0.25, // tellen tussen twee berichten
   NATUIT = 0.8, // zolang jouw water erop valt, geloof je je eigen ogen
   GELIJK = 3, // tellen verschil: dan is het laagste nummer de baas
   TE_OUD = 800, // die gaat zo vanzelf weg
-  MEEST = 24, // stukken vuur
+  MEEST = 24 + PAND.meest, // stukken vuur
   DICHTBIJ = 150,
   GRENS = 40000,
   klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -23,7 +23,10 @@ export const eigenVuur = (W, straal, plekken = PLEKKEN) => ({
   tijd: rond(W.tijd),
   klaar: W.klaar,
   k: W.gast ? [] : W.vuur.map((f) => rond(f.k)),
-  gras: W.gast ? [] : W.vuur.filter((f) => f.gras).map((f) => [rond(f.x), rond(f.z)]),
+  // wat er later bij kwam: gras, en met een hoogte erbij een gebouw
+  gras: W.gast
+    ? []
+    : W.vuur.filter((f) => f.gras || f.pand).map((f) => (f.pand ? [f.x, f.z, f.y] : [f.x, f.z]).map(rond)),
   weg: W.vuur.map((f) => rond(f.weg)),
   roet: rond(W.roet),
   straal: straal ? [...straal.p, ...straal.v].map(rond) : null,
@@ -33,7 +36,12 @@ export const eigenVuur = (W, straal, plekken = PLEKKEN) => ({
  * Alles wat van een ander komt eerst nakijken; geeft een schoon bericht of niets. Meest = zoveel stukken vuur kunnen er zijn,
  * mag(plek, nr) = kan het vuur daar overslaan.
  */
-export function keurVuur(w, plekken = PLEKKEN, meest = MEEST, mag = (r) => Math.hypot(...r) < 12) {
+export function keurVuur(
+  w,
+  plekken = PLEKKEN,
+  meest = MEEST,
+  mag = ([x, z, y]) => (y === undefined ? Math.hypot(x, z) < 12 : Math.hypot(x, z) < PAND.ver + 1 && y >= 0 && y < 70),
+) {
   if (!w || typeof w !== 'object' || !plekken[w.nr] || !Number.isInteger(w.nr)) return null;
   const rij = (L, max) =>
       Array.isArray(L) ? L.slice(0, meest).map((n) => (Number.isFinite(n) ? klem(n, 0, max) : 0)) : [],
@@ -44,7 +52,9 @@ export function keurVuur(w, plekken = PLEKKEN, meest = MEEST, mag = (r) => Math.
     tijd: Number.isFinite(w.tijd) ? klem(w.tijd, 0, 1e5) : 0,
     klaar: [1, 2, 3].includes(w.klaar) ? w.klaar : 0,
     k: rij(w.k, 1),
-    gras: Array.isArray(w.gras) ? w.gras.slice(0, meest).filter((r) => getallen(r, 2) && mag(r, w.nr)) : [],
+    gras: Array.isArray(w.gras)
+      ? w.gras.slice(0, meest).filter((r) => (getallen(r, 2) || getallen(r, 3)) && mag(r, w.nr))
+      : [],
     weg: rij(w.weg, 1e4),
     roet: Number.isFinite(w.roet) ? klem(w.roet, 0, 1) : 0,
     straal:
@@ -65,14 +75,15 @@ export function verwerk(W, weg, was) {
     f.k = Math.max(0, f.k - af);
     f.droog = 0;
     W.groei.water();
+    W.pandgroei?.water();
   });
   return weg;
 }
 /** neem de stand over van wie de brand bijhoudt; natuit = zo lang na je eigen water geloof je je eigen ogen */
 export function neemOver(W, b, natuit = NATUIT) {
   const { gras } = b,
-    had = W.vuur.filter((f) => f.gras).length;
-  for (const [x, z] of gras.slice(had)) W.gras1(x, z);
+    had = W.vuur.filter((f) => f.gras || f.pand).length;
+  for (const [x, z, y] of gras.slice(had)) y === undefined ? W.gras1(x, z) : W.pand1?.(x, z, y);
   W.tijd = b.tijd;
   W.roet = Math.max(W.roet, b.roet);
   b.k.forEach((k, i) => {
@@ -102,7 +113,7 @@ export class Samenblus {
     const { W, wagen, op } = this.BL,
       { S } = this.BL,
       { x, z } = op.R.v || S;
-    return W.brandt && (!!wagen || W.slang || W.ver(x, z) < DICHTBIJ);
+    return W.brandt && (!!wagen || W.slang || W.naaste(x, z).ver < DICHTBIJ);
   }
   /** kan de brand van een ander hier beginnen */
   get kan() {
@@ -196,7 +207,7 @@ export class Samenblus {
   /** is er nu iets te zien van wat jij doet */
   get spuit() {
     const { W } = this.BL;
-    return W.slang && W.water;
+    return (W.slang && W.water) || W.lucht > 0;
   }
   stuur(spuit) {
     const { BL, SM } = this,
@@ -204,6 +215,6 @@ export class Samenblus {
     if (W.gast && (W.klaar || !W.vuur.some((f) => f.weg))) {
       if (!spuit) return;
     }
-    SM.lijn.stuurVuur(eigenVuur(W, spuit ? W.straalpijp(BL.S) : null));
+    SM.lijn.stuurVuur(eigenVuur(W, W.slang && W.water ? W.straalpijp(BL.S) : null));
   }
 }

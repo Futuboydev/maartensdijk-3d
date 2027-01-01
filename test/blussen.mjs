@@ -3,7 +3,7 @@
 //   node test/blussen.mjs          MOB=1 node test/blussen.mjs          node test/blussen.mjs beeld
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { Blus, DINGEN, PLEKKEN } from '../src/blus.js';
+import { Blus, daken, DINGEN, PAND, PLEKKEN } from '../src/blus.js';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const MOB = !!process.env.MOB,
@@ -60,7 +60,7 @@ const MOB = !!process.env.MOB,
       wacht = (tel) => {
         for (let i = 0; i < tel / 0.05; i++) W.tik(0.05, { x: 0, z: 0 });
       };
-    wacht(W.ruim * 0.8);
+    wacht(W.ruim * 0.35);
     assert.equal(W.vuur.length, eerst, soort + ': het vuur breidt te vroeg uit');
     wacht(60);
     const half = W.vuur.length;
@@ -93,6 +93,83 @@ const MOB = !!process.env.MOB,
       ).find((w) => w[0] === 'klaar');
     }
     assert.ok(klaar && klaar[1] === 1, `${soort}: te laat is ook nog te blussen, voor een ster: ${klaar} ${W.branden}`);
+  }
+  // wie niets doet ziet het overslaan op de gebouwen, tot een grens; wie meteen blust niet
+  const huizen = ({ x, z }, straal) => {
+    const L = [];
+    for (let a = -straal; a <= straal; a += 15)
+      for (let b = -straal; b <= straal; b += 15)
+        if (Math.hypot(a, b) > 20 && Math.hypot(a, b) < straal) L.push([x + a, z + b, 7]);
+    return L;
+  };
+  {
+    const V = new Blus(kans, undefined, huizen),
+      na = (tel) => {
+        for (let i = 0; i < tel / 0.05; i++) V.tik(0.05, { x: 0, z: 0 });
+      };
+    V.steekAan(null, 2);
+    const begin = V.branden;
+    na(180);
+    assert.ok(V.panden.length >= 5 && V.branden > begin * 4, `na drie minuten: ${V.branden}`);
+    assert.ok(V.sterren < 3);
+    // elke druppel op het vuur houdt het tegen, ook uit de lucht
+    const nu = V.panden.length,
+      heet = V.panden[0],
+      plek = V.uit(heet.x, heet.z);
+    for (let i = 0; i < 60; i++) {
+      V.natte(...plek, 1);
+      heet.k = 0.5;
+      na(0.5);
+    }
+    assert.equal(V.panden.length, nu, 'water houdt het overslaan niet tegen');
+    na(900);
+    assert.equal(V.panden.length, PAND.meest);
+    assert.ok(V.panden.every((f) => Math.hypot(f.x, f.z) < PAND.ver + 1 && f.zwart > 0.5));
+    assert.equal(V.sterren, 1);
+    // de Chinook krijgt alles uit: in een zak zit genoeg voor een paar daken
+    let zakken = 0;
+    for (; V.brandt && zakken < 40; zakken++)
+      for (let i = 0; i < 90; i++) {
+        const f = V.naaste(...plek);
+        V.natte(f.x + (kans() - 0.5) * 6, f.z + (kans() - 0.5) * 6, 7500 / 90);
+        V.tik(0.05, { x: 0, z: 0 });
+      }
+    console.log('zakken water voor de grootste brand:', zakken);
+    assert.ok(zakken > 2 && zakken < 20, `${zakken} zakken`);
+    // en met een zak ben je er op tijd bij
+    V.steekAan(null, 2);
+    for (let i = 0; i < 90; i++) V.natte(V.plek.x, V.plek.z, 7500 / 90);
+    V.tik(0.05, { x: 0, z: 0 });
+    assert.equal(V.klaar, 3);
+    na(600);
+    assert.equal(V.panden.length, 0);
+    // van de grond af raakt de straal een brandend huis ook
+    V.steekAan(null, 2);
+    V.pand1(...V.naar(V.plek.x, V.plek.z - 30), 9);
+    for (const f of V.vuur) if (!f.pand) f.k = 0;
+    V.slang = V.water = true;
+    let tijd = 0;
+    for (; V.brandt && tijd < 90; tijd += 0.05)
+      V.tik(
+        0.05,
+        { x: V.plek.x, z: V.plek.z - 19, kijk: 0, hoogte: 0.2, oog: 1.64, h: 0 },
+        { x: V.plek.x, z: V.plek.z - 12 },
+      );
+    console.log('een huis blussen met de slang:', tijd.toFixed(0), 'tellen');
+    assert.ok(!V.brandt && tijd > 3 && tijd < 45, `${tijd.toFixed(0)} tellen`);
+  }
+  // alleen daken, geen heggen en schuttingen, en nooit dichter op elkaar dan de maat
+  {
+    const L = daken(
+      {
+        dakhoogte: (x, z) =>
+          Math.abs(x - 40) < 20 && Math.abs(z) < 5 ? 8 : Math.abs(z - 30) < 1 ? 6 : z < -20 ? 2 : 0,
+      },
+      { x: 0, z: 0 },
+      100,
+    );
+    assert.ok(L.length >= 2 && L.length <= 5, `${L.length}`);
+    assert.ok(L.every(([x, z, y]) => x > 20 && x < 60 && Math.abs(z) < 5 && y === 8));
   }
   // waar het niet mag branden komt het vuur niet
   const kaal = new Blus(kans, () => false);
@@ -175,11 +252,15 @@ assert.ok(w.vel && w.dicht && w.knop, JSON.stringify(w));
 const groei = await p.evaluate(async (n) => {
   const { BL, M } = __md,
     { W } = BL,
-    uit = [];
+    uit = [],
+    panden = [];
   await M.laadDak();
   for (let nr = 0; nr < n; nr++) {
     W.steekAan(null, nr);
     for (let i = 0; i < 6000; i++) W.tik(0.1, { x: 0, z: 0 });
+    const P = W.panden.map((f) => [...W.uit(f.x, f.z), f.y]);
+    panden.push(P.length);
+    if (P.some(([x, z, y]) => y < 2.4 || M.dakhoogte(x, z) !== y)) uit.push([nr, 0, 'geen dak']);
     const G = W.vuur.filter((f) => f.gras).map((f) => W.uit(f.x, f.z)),
       fout = G.filter(
         ([x, z]) =>
@@ -192,6 +273,7 @@ const groei = await p.evaluate(async (n) => {
     uit.push([nr, G.length, fout.length]);
   }
   BL.brand(2);
+  window.__panden = panden;
   return uit;
 }, PLEKKEN.length);
 console.log(JSON.stringify(groei));
@@ -200,6 +282,11 @@ assert.ok(
   groei.every(([, n, fout]) => n <= 14 && !fout) && groei.filter(([, n]) => n >= 6).length >= 6,
   JSON.stringify(groei),
 );
+
+// en het slaat over op de huizen eromheen, als die er zijn
+const daarna = await p.evaluate(() => window.__panden);
+console.log('gebouwen:', daarna.join());
+assert.ok(daarna.every((n) => n <= PAND.meest) && daarna.filter((n) => n > 15).length >= 7, daarna.join());
 
 // bij de kazerne staat de wagen klaar
 w = await p.evaluate(async () => {

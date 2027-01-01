@@ -1,5 +1,6 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { PAND } from './blus.js';
 import { inPanden } from './pand.js';
 import { Zon } from './zon.js';
 import { SEIZOENEN } from './seizoen.js';
@@ -136,6 +137,9 @@ export class Motor {
       tZV: { value: null },
       tBin: { value: null },
       uBin: { value: new T.Vector4() },
+      // brandschade: x, z en hoe zwart, zie blusbeeld.js
+      uSchroei: { value: Array.from({ length: PAND.meest }, () => new T.Vector3()) },
+      uSchroeiN: { value: 0 },
       uSchuur: { value: new T.Vector4() },
       uSchuurM: { value: new T.Vector4(0, 0, 0, 0) },
       uBinM: { value: new T.Vector4(0, 0, 0, 0) }, // een Vector4 begint met w = 1, en dan ligt alles binnen

@@ -1,6 +1,6 @@
 // Branden blussen in het spel: de melding, met de brandweerwagen erheen, de slang, het water en de beloning. Het vuur en het water
 // rekent blus.js uit, hoe het eruitziet staat in blusbeeld.js.
-import { BIJ, Blus } from './blus.js';
+import { BIJ, Blus, daken, PAND } from './blus.js';
 import { Blusbeeld } from './blusbeeld.js';
 import { DEUR, KIJK } from './brandweer.js';
 import { laadBrandwagen } from './brandwagen.js';
@@ -11,6 +11,7 @@ const EERST = [240, 420], // na zoveel seconden spelen breekt er vanzelf brand u
   DAARNA = [540, 900],
   OUD = 900, // en zo lang blijft hij branden als je niet komt
   AANKOMST = 42, // meter: de sirene gaat uit
+  MELD = [1, 5, 15, PAND.meest], // bij zoveel gebouwen klinkt het alarm
   BLUSBAAR = 34, // zo ver van de wagen mag het vuur zijn
   BIJ_KAZERNE = 16,
   HIELP = 0.15; // zoveel vuur moet je zelf uit hebben gemaakt voor het geld
@@ -34,7 +35,7 @@ export class Blusklus {
   /**
    * op = { R, knop, melding, vrij() = te voet en nergens binnen, bezig() = race of rondvlucht,
    * vrijRijden() = mag de wagen ook zonder brand mee, lever() = uitstappen en de wagen inleveren, stapIn(), uitVoertuig(),
-   * bord() = het snelheidsbord bijwerken,
+   * bord() = het snelheidsbord bijwerken, zak() = de volgende stap als je met de waterzak onder de Chinook vliegt,
    * missie(id) = kaartje in beeld, loon(sterren) = wat je verdient, terug(euro) = een boete terug }
    */
   constructor(M, S, G, op) {
@@ -51,7 +52,7 @@ export class Blusklus {
       ) &&
       Math.hypot(x - S.x, z - S.z) > 2.5 &&
       !(this.wagen && Math.hypot(x - this.wagen.x, z - this.wagen.z) < 5.5);
-    this.K = this.W = new Blus(Math.random, gras);
+    this.K = this.W = new Blus(Math.random, gras, (plek, straal) => (M.dak ? daken(M, plek, straal) : null));
     this.wacht = this.over(EERST);
     this.klok = this.maat = 0;
   }
@@ -86,6 +87,7 @@ export class Blusklus {
       return false;
     }
     W.steekAan(op.R.v || S, nr);
+    this.gemeld = 0;
     this.beeld.zet();
     this.G.brandweer?.('alarm');
     op.melding(t('Brand! In het dorp staat {0} in brand. Ga naar de brandweerkazerne.', WAT[W.plek.soort]()), 7000);
@@ -109,12 +111,15 @@ export class Blusklus {
     const { W, S, op } = this,
       { wagen, rijdt } = this;
     if (W.slang) return W.klaar ? null : W.water ? 'dicht' : 'open';
-    if (rijdt) return W.brandt && Math.abs(rijdt.v) < 1.2 && W.ver(rijdt.x, rijdt.z) < BLUSBAAR ? 'slang' : null;
+    if (rijdt) return W.brandt && Math.abs(rijdt.v) < 1.2 && this.dichtbij(rijdt) ? 'slang' : null;
     if (!op.vrij()) return null;
     const bij = wagen && this.vanWagen(wagen) < BIJ;
-    if (bij)
-      return W.brandt && W.ver(wagen.x, wagen.z) < BLUSBAAR ? 'slang' : W.brandt || op.vrijRijden() ? 'instap' : null;
+    if (bij) return W.brandt && this.dichtbij(wagen) ? 'slang' : W.brandt || op.vrijRijden() ? 'instap' : null;
     return W.brandt && Math.hypot(S.x - DEUR.x, S.z - DEUR.z) < BIJ_KAZERNE ? 'neem' : null;
+  }
+  /** brandt er iets waar de slang vanaf deze wagen bij kan? */
+  dichtbij({ x, z }) {
+    return this.W.naaste(x, z).ver < BLUSBAAR;
   }
   /** hoe ver sta je van de zijkant van de wagen? */
   vanWagen(v) {
@@ -132,7 +137,7 @@ export class Blusklus {
     if (!wat) return false;
     if (wat === 'neem' || wat === 'instap') this.stapIn();
     else if (wat === 'slang') {
-      const { x, z } = W.plek;
+      const { x, z } = W.naaste(S.x, S.z);
       if (this.rijdt) op.uitVoertuig();
       W.slang = true;
       // meteen de goede kant op kijken
@@ -169,7 +174,7 @@ export class Blusklus {
   /** bij de brand gaat de sirene uit, maar blijven de lampen aan */
   zetSirene(v, aan) {
     v.sirene = aan;
-    v.zwaai = aan || (this.W.brandt && this.W.ver(v.x, v.z) < AANKOMST);
+    v.zwaai = aan || (this.W.brandt && this.W.naaste(v.x, v.z).ver < AANKOMST);
     this.op.bord();
   }
   sirene() {
@@ -180,10 +185,15 @@ export class Blusklus {
   }
   /** voor het kaartje in beeld */
   stap() {
-    const { W, S, rijdt, wagen } = this;
+    const { W, S, op, rijdt, wagen } = this;
     if (!W.brandt)
       return { zin: t(W.plek ? 'Brand meester!' : 'Er is nu geen brand. Kies de missie om uit te rukken.') };
-    const naar = { x: W.plek.x, z: W.plek.z };
+    // met de Chinook ga je water halen
+    const zak = op.zak?.();
+    if (zak) return zak;
+    const hier = rijdt || (W.slang ? S : W.plek),
+      vuur = W.naaste(hier.x, hier.z),
+      naar = { x: vuur.x, z: vuur.z };
     if (W.slang)
       return {
         zin: t(W.water ? 'Richt op het vuur tot het uit is.' : 'Richt op het vuur en zet het water aan.'),
@@ -191,10 +201,10 @@ export class Blusklus {
         stap: [W.vuur.length - W.branden, W.vuur.length],
       };
     if (rijdt)
-      return W.ver(rijdt.x, rijdt.z) < BLUSBAAR
+      return this.dichtbij(rijdt)
         ? { zin: t('Stop hier en pak de slang.'), naar }
         : { zin: t('Rijd naar de brand. De rook wijst je de weg.'), naar };
-    if (wagen && W.ver(wagen.x, wagen.z) < BLUSBAAR)
+    if (wagen && this.dichtbij(wagen))
       return { zin: t('Pak de slang bij de brandweerwagen.'), naar: { x: wagen.x, z: wagen.z } };
     if (wagen && Math.hypot(S.x - wagen.x, S.z - wagen.z) < 60)
       return { zin: t('Stap in de brandweerwagen.'), naar: { x: wagen.x, z: wagen.z } };
@@ -203,6 +213,7 @@ export class Blusklus {
   tik(dt) {
     const { W, S, G, op } = this,
       v = op.R.v;
+    this.beeld?.schroei(dt);
     if (!W.plek) {
       if (this.rijdt) this.leverIn();
       if (this.kapot || op.bezig() || !(op.vrij() || v)) return;
@@ -222,8 +233,12 @@ export class Blusklus {
       else if (w[0] === 'strak') op.melding(t('De slang is niet langer. Zet de wagen dichterbij.'), 3500);
       else if (w[0] === 'klaar') this.klaar(w[1]);
     }
+    // ook wie met de brand van een ander meedoet hoort dit
+    const n = W.panden.length;
+    if (n > this.gemeld) for (const k of MELD) if (k > this.gemeld && k <= n) this.pand(k);
+    this.gemeld = n;
     if (rijdt) {
-      const er = W.ver(rijdt.x, rijdt.z) < AANKOMST;
+      const er = W.naaste(rijdt.x, rijdt.z).ver < AANKOMST;
       if (er && !this.er && rijdt.sirene) this.zetSirene(rijdt, false);
       this.er = er;
     }
@@ -245,6 +260,19 @@ export class Blusklus {
         : t('De brand is nu veel groter. Schiet op!'),
       5000,
     );
+    G.brandweer?.('alarm');
+  }
+  /** het vuur sloeg over op een gebouw: dat gaat het hele dorp aan */
+  pand(n) {
+    const { G, op } = this,
+      zin = {
+        1: t('Het vuur slaat over op een gebouw! Blus het met de brandweerwagen of de Chinook.'),
+        5: t('Al vijf gebouwen in brand. Elke druppel water houdt het vuur tegen.'),
+        15: t('Een hele buurt staat in brand! Haal water met de Chinook.'),
+        [PAND.meest]: t('Een groot deel van het dorp staat in brand!'),
+      }[n];
+    if (!zin || op.bezig()) return;
+    op.melding(zin, 6000);
     G.brandweer?.('alarm');
   }
   geluid(dt) {

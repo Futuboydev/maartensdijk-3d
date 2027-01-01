@@ -1,6 +1,6 @@
 // Huizen en schuren rond het dorp, met hun echte vorm, en de kaarten met wegen, sloten en schaduwen voor omgeving.js.
 import * as T from 'three';
-import { KOP, LICHT } from './glsl.js';
+import { KOP, LICHT, SCHROEI } from './glsl.js';
 import { WINKEL } from './winkelruit.js';
 import { JAAR } from './seizoen.js';
 
@@ -55,6 +55,7 @@ const vert =
 const frag = (puien, woning) =>
   KOP +
   LICHT +
+  SCHROEI +
   JAAR +
   (puien ? '#define PUIEN\n' + WINKEL : '') +
   (woning ? '#define WONING\n#define LAGEN 30.\n' : '#define LAGEN 4.\n') +
@@ -206,6 +207,7 @@ const frag = (puien, woning) =>
         }
       }
       if(vS>4.5&&vS<5.5)a=jaargras(a,vlek);
+      if(vS<4.5)a=mix(a,ROETZWART,schroei(vP));
       if(vS<5.5)a=mix(a,SNEEUW,sneeuwdek(vP,N,1.));
       // op de zijkant van een heg blijft wat sneeuw hangen, bovenin het meest
       if(vS>4.5&&vS<5.5)a=mix(a*mix(1.,.62,uJaar.z),SNEEUW,uJaar.z*smoothstep(.35,.62,vlek*.55+.45*texture(tRuis,vP.xz*.9+vP.y*.7).r+.10*(vU.y/max(vM.y,.3)-.5))*.62);

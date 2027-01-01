@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { KOP, LICHT, VLAKTE, BETON } from './glsl.js';
+import { KOP, LICHT, VLAKTE, BETON, SCHROEI } from './glsl.js';
 import { FOTO } from './omgeving.js';
 import { JAAR } from './seizoen.js';
 import { NAT } from './regen.js';
@@ -66,6 +66,7 @@ export const wereldFrag =
     ` +
   WINKEL +
   DIERENARTS +
+  SCHROEI +
   `
     uniform vec4 uGat[6];
     uniform int uGaten;
@@ -170,6 +171,12 @@ export const wereldFrag =
             alb=mix(gem,alb,.6);
           }
           alb*=kl;
+        }
+        float zwart=schroei(vP);
+        if(zwart>0.){
+          alb=mix(alb,ROETZWART,zwart);
+          nm*=1.-.5*zwart;
+          door*=1.-zwart;
         }
         if(uJaar.x+uJaar.y+uJaar.z>0.&&!droog){
           bool grond=N.y>.9&&li>15&&vP.y<1.;
