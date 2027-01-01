@@ -575,7 +575,14 @@ const grasVert =
         vU=vec2((cx+position.x*sx*.975+.5)*.25,(cy+.5*hf+.498-position.y*.462)/6.);
       }
       vRt=g>13.5?vec4((position.x+.5)*br,position.y*h,h,r+position.z*.31+.01):g>11.5?vec4(position.x+.5,position.y,h,-.01-r-position.z*.31):vec4(0.);
-      if(h<.012)p.y=-99.;
+      // wat je niet ziet hoeft ook geen schaduw en kleur: dat scheelt het meeste rekenwerk
+      if(h<.012){
+        vZ=vA_=vK=vec3(0.);
+        vB=vec4(0.);
+        vH=0.;
+        gl_Position=vec4(0.,0.,2.,1.);
+        return;
+      }
       vec3 o0=vec3(b.x,max(y0,0.)+.10,b.y);
       float zl=gebouwschaduw(o0,vec3(0.))*smoothstep(.02,.85,boomschaduw(o0));
       // rond het dorp weet een kaart waar de zon komt, in het noorden niet
@@ -676,6 +683,10 @@ const grasFrag =
         *smoothstep(.02,.20,u.x)*smoothstep(.78,.50,u.x)));
     }
     void main(){
+      bool rt=vRt.w>0.;
+      // het grootste deel van een kaartje is leeg: dat gaat eruit voor er iets anders wordt opgezocht
+      vec4 t=rt?vec4(0.):texture(tBlad,vU,LB);
+      if(vRt.w==0.&&t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
       // rand van het gras: per spriet net wat verder of minder ver, dat geeft een losse overgang naar de weg
       vec2 kv=kuv(vP.xz);
       float ra=textureLod(tRand,kv,0.).r;
@@ -684,11 +695,12 @@ const grasFrag =
         ra=clamp(.5+min(.75-v,v-.25)*6.,0.,1.);
       }
       float sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
-      bool rt=vRt.w>0.;
       if(!rt&&ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
       float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
-      vec4 t=rt?riet(vRt.xy,vRt.z,vRt.w):texture(tBlad,vU,LB);
-      if(rt?t.a<.06+.88*ign(gl_FragCoord.xy):vRt.w<0.?false:t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
+      if(rt){
+        t=riet(vRt.xy,vRt.z,vRt.w);
+        if(t.a<.06+.88*ign(gl_FragCoord.xy))discard;
+      }
       if(vRt.w<0.){
         // een pol in het bos: sprieten uit een punt, die uitwaaieren en opzij doorbuigen
         float x=vRt.x*2.-1.,y=vRt.y,dek=0.,n=vRt.w;
@@ -1699,7 +1711,8 @@ export class Groen {
   }
   /** Alleen de pollen gras die in beeld kunnen komen; de shader zet ze zelf op hun plek rond de kijker. */
   kiesGras(cx, cz, kx, kz, hoek, alles, hh) {
-    const RUIM = 3, // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+    const RING = 24,
+      RUIM = 3, // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
       // uit de lucht wordt het gras dunner als de huizen al ver zijn ingeschikt
       dun = hh ? Math.min(1, Math.max(0, 4 * this.krap - 1)) : 1;
     for (const o of this.gr) {
@@ -1717,6 +1730,8 @@ export class Groen {
         const g = this.soortGrond ? this.soortGrond(x + cx, z + cz) : 2;
         return g > 1 && g !== 7 && g !== 9; // op straat, tegels en water groeit niets, zie grasVert
       };
+      const tel = new Uint32Array(RING + 1),
+        bij = (o.userData.bij ||= new Uint32Array(o.userData.n * 2));
       let n = 0;
       for (let i = 0; i < aan * 4; i += 4) {
         const x = alle[i] - cx - L * Math.floor((alle[i] - cx) / L + 0.5),
@@ -1725,8 +1740,17 @@ export class Groen {
           x2 = L - Math.abs(x) < half ? x - Math.sign(x) * L : x,
           z2 = L - Math.abs(z) < half ? z - Math.sign(z) * L : z;
         if (!(kan(x, z) || (x2 !== x && kan(x2, z)) || (z2 !== z && kan(x, z2)))) continue;
-        for (let k = 0; k < 4; k++) uit[n * 4 + k] = alle[i + k];
-        n++;
+        const ring = Math.min(RING - 1, (Math.sqrt(Math.min(x * x + z * z, x2 * x2 + z2 * z2)) / half) * RING) | 0;
+        tel[ring + 1]++;
+        bij[n * 2] = i;
+        bij[n++ * 2 + 1] = ring;
+      }
+      // van dichtbij naar veraf: wat achter een pol staat hoeft de videokaart dan niet te kleuren
+      for (let i = 1; i < RING; i++) tel[i] += tel[i - 1];
+      for (let j = 0; j < n; j++) {
+        const i = bij[j * 2],
+          q = tel[bij[j * 2 + 1]]++ * 4;
+        for (let k = 0; k < 4; k++) uit[q + k] = alle[i + k];
       }
       o.geometry.instanceCount = n;
       at.clearUpdateRanges();
