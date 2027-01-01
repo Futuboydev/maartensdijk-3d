@@ -1,6 +1,8 @@
 // De groene schuur van binnen: waar je loopt, waar je tegenaan stoot en wat je er kunt doen. Weet niets van beeld, geluid
 // of knoppen. De buitenmaten komen van het gebouw in het dorp; de inrichting is verzonnen.
 
+import { Stalwerk } from './stalwerk.js';
+
 /** midden van de grote deuren in de kopgevel, en de richting recht naar binnen (X en Z van three.js) */
 export const DEUR = { x: -57.02, z: -45.22, u: [0.2889, -0.9574] };
 /** kijkrichting recht naar binnen */
@@ -21,6 +23,8 @@ export function naarDorp(l, r) {
 export const MAAT = { diep: 24.6, half: 7.3, goot: 4.6, nok: 7.2, deur: 1.95, deurhoog: 3.5 };
 /** het voerhek langs het stro, met de koeien erachter: plek, soort (model in koe.py) */
 export const HEK = { r: -2.45, van: 2.6, tot: 18.4 };
+/** achterin zit een poortje in het hek: daar loop je het stro in, achter de koeien langs */
+export const POORT = { van: -6.9, tot: -4.9 };
 export const KOEIEN = [
   { l: 4.1, soort: 1 },
   { l: 6.3, soort: 4 },
@@ -33,22 +37,31 @@ export const KOEIEN = [
 export const SPUL = {
   balen: [12.2, 24.6, 3.1, 7.3],
   werkbank: [5.6, 8.6, 6.4, 7.3],
-  kruiwagen: [3, 4.6, 5.5, 6.4],
+  kruiwagen: [20.9, 22.5, -2.9, -2],
+  stro: [23.4, 24.6, -2.3, -0.7],
   zakken: [1, 2.6, 5.4, 6.9],
   silo: [20.2, 23.2, -6.2, -3.2],
 };
 export const RADIO = [8, 6.85];
 export const POES = [12.75, 3.75]; // op de voorste baal
 
-const BREED = 0.27;
+const BREED = 0.27,
+  DRINKBAK = [9, 10.6, -7.3, -6.68];
+/** sta je in het stro bij de koeien? */
+export const achterHek = (l, r) => l < HEK.tot + 0.1 && r < HEK.r - 0.2;
 /** staat hier iets vast, in maten van de schuur */
 export function vastIn(l, r) {
   const { diep, half, deur } = MAAT,
     b = BREED;
   if (l < b && Math.abs(r) > deur - b) return true;
   if (l > diep - b || Math.abs(r) > half - b) return true;
-  // achter het voerhek lopen de koeien, daar kom je niet
-  if (r < HEK.r + b && l < HEK.tot + b) return true;
+  if (r < HEK.r + b && l < HEK.tot + b) {
+    // door het poortje achterin, en dan om de koeien en de drinkbak heen
+    if (l > HEK.tot - b) return r < POORT.van + b || r > POORT.tot - b;
+    const [v, t, , e] = DRINKBAK;
+    if (r > HEK.r - 0.2 - b || (l > v - b && l < t + b && r < e + b)) return true;
+    return KOEIEN.some((k) => r > -5.25 - b && Math.abs(l - k.l) < 0.42 + b);
+  }
   return Object.values(SPUL).some(([a, c, d, e]) => l > a - b && l < c + b && r > d - b && r < e + b);
 }
 
@@ -57,17 +70,21 @@ export class Schuur {
     this.binnen = false;
     this.voer = 0; // hoeveel hooi er voor het hek ligt, 0 tot 1
     this.koeien = KOEIEN.map((k, i) => ({ ...k, eet: 0, aai: 0, wacht: 0.3 + ((i * 0.77) % 1.9) }));
+    this.werk = new Stalwerk(this.koeien);
     this.radio = false;
     this.poes = 0; // hoe lang de poes nog spint
     this.gooi = 0; // het hooi is onderweg
     this.vast = (x, z) => vastIn(...naarSchuur(x, z));
   }
   /**
-   * Wat de knop doet op deze plek: 'voer', 'aai', 'radio', 'poes' of niets. Ver weg van een koe kun je nog wel voeren.
+   * Wat de knop doet op deze plek: werk uit stalwerk.js, 'voer', 'aai', 'radio', 'poes' of niets. Ver weg van een koe kun je nog wel voeren.
    */
   kan(x, z) {
     if (!this.binnen) return null;
     const [l, r] = naarSchuur(x, z);
+    const werk = this.werk.kan(l, r, achterHek(l, r));
+    if (werk) return werk[0];
+    if (achterHek(l, r)) return null;
     if (Math.hypot(l - RADIO[0], r - RADIO[1]) < 1.7) return 'radio';
     if (Math.hypot(l - POES[0], r - POES[1]) < 1.6) return this.poes > 0 ? null : 'poes';
     if (r > -0.7 || l < HEK.van - 0.3 || l > HEK.tot + 0.3) return null;
@@ -82,6 +99,7 @@ export class Schuur {
   }
   doe(x, z) {
     const wat = this.kan(x, z);
+    if (this.werk.doe(...naarSchuur(x, z), achterHek(...naarSchuur(x, z)))) return wat;
     if (wat === 'voer') this.gooi = 0.9;
     else if (wat === 'aai') this.koe(naarSchuur(x, z)[0]).aai = 3;
     else if (wat === 'radio') this.radio = !this.radio;
@@ -99,6 +117,7 @@ export class Schuur {
     let uit = l < 0.6 && vaart < -0.2 ? 'uit' : null;
     if (this.gooi && (this.gooi = Math.max(0, this.gooi - dt)) === 0) {
       this.voer = 1;
+      this.werk.gevoerd = true;
       uit ||= 'gevoerd';
     }
     this.poes = Math.max(0, this.poes - dt);

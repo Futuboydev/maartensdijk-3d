@@ -20,6 +20,8 @@ import { DEUR as BOEKWINKEL } from './boekwinkel.js';
 import { DEUR as KAPPER } from './kapper.js';
 import { DEUR as SNACKBAR } from './snackbar.js';
 import { DEUR as SUPERMARKT } from './supermarkt.js';
+import { DEUR as MELKSTAL } from './stal.js';
+import { DEUR as SCHUUR } from './schuur.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
 import { DEUR as DORPSKERK } from './kerk.js';
@@ -60,6 +62,8 @@ export class Missiewerk {
     if (id === 'bezorger') return app.BZ()?.begin();
     if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
+    if (id === 'melken') return dorp?.naar(ingangen().find((q) => q.plek === MELKSTAL));
+    if (id === 'uitmesten' || id === 'koeien') return dorp?.naar(ingangen().find((q) => q.plek === SCHUUR));
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
     if (id === 'bloemist') return dorp?.naar(ingangen().find((q) => q.plek === BLOEMIST));
@@ -176,6 +180,11 @@ export class Missiewerk {
         return this.app.DK()?.stap();
       case 'kerk':
         return this.app.KD()?.stap();
+      case 'melken':
+        return this.app.melkstal()?.stap();
+      case 'uitmesten':
+      case 'koeien':
+        return this.app.schuur()?.stap(id);
       case 'wagen':
         return this.app.wagenbouw()?.stap();
       case 'bakker':

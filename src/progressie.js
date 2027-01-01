@@ -34,6 +34,7 @@ export const MISSIE = { balen: 8, geld: 250 },
   RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
   BRAND = 80, // per ster voor een brand die je blust
   BOSBRAND = 150, // en voor een bosbrand
+  VEE = 40, // per ster voor melken, uitmesten en de koeien verzorgen
   DRONES = 200, // en voor drones neerhalen met de F-35
   WAGEN = { ombouw: 90, nieuw: 70, wassen: 30 }, // per ster voor een wagen uit de wagenbouw
   BAKKER = { stuk: 6, vlug: 5, goud: 4 }, // per brood dat je verkoopt, en extra voor vlug en voor goudbruin
@@ -579,6 +580,10 @@ export class Progressie {
   /** de koeien zijn gevoerd */
   voer(sterren) {
     return this.beloon(sterren * STER, 'voeren');
+  }
+  /** zorgen voor de koeien: id = melken, uitmesten of koeien */
+  vee(id, sterren) {
+    return this.beloon(sterren * VEE, id);
   }
   /** een klus voor een andere boer; vanaf trede 2 (zie TREDEN in loonwerk.js) krijg je de vierwielgestuurde trekker erbij */
   loonwerk(geld, trede = 0) {

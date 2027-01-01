@@ -1,6 +1,6 @@
 // De melkstal in en uit lopen en de koeien melken: knoopt stal.js, het beeld, het geluid en de knop aan elkaar.
 import { getal, t } from './taal.js';
-import { KOEIEN, Stal } from './stal.js';
+import { DEUR, KOEIEN, naarDorp, naarStal, plekL, Stal, VLUG } from './stal.js';
 import { Stalbeeld } from './stalbeeld.js';
 
 const KNOP = {
@@ -9,10 +9,16 @@ const KNOP = {
     tap: () => t('Tap een glas melk'),
     opnieuw: () => t('Nieuwe melkronde'),
   },
+  ZIN = {
+    was: () => t('Loop de put in en maak een uier schoon, bij de rode lamp.'),
+    melk: () => t('Hang het melkstel eraan, bij de oranje lamp.'),
+    wacht: () => t('Wacht tot de melk eruit is.'),
+    klaar: () => t('Klaar! Kies je volgende missie.'),
+  },
   SLEUTEL = 'md_melkstal';
 
 export class Stalbezoek {
-  /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop: element, vrij() } */
+  /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop: element, vrij(), missie(id), loon(sterren) } */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
     this.K = new Stal();
@@ -33,6 +39,7 @@ export class Stalbezoek {
     const wat = K.doe(S);
     if (!wat) return false;
     G.stal?.(wat);
+    if (wat === 'was' && this.K.klaar + this.K.liter === 0) op.missie('melken');
     if (wat === 'was' && !this.uitleg) {
       this.uitleg = true;
       op.melding(t('Schoon! De lamp wordt oranje: hang nu het melkstel eraan.'), 4200);
@@ -117,16 +124,26 @@ export class Stalbezoek {
   klaar(tijd, liter, record) {
     this.G.stal?.('klaar');
     const s = getal(tijd, 1);
+    const geld = this.op.loon(3 - VLUG.filter((q) => tijd > q).length);
     this.op.melding(
-      record
+      (record
         ? t('Alle koeien gemolken: {0} liter in {1} seconden. Je snelste tijd!', liter, s)
-        : t('Alle koeien gemolken: {0} liter in {1} seconden. Goed gedaan!', liter, s),
+        : t('Alle koeien gemolken: {0} liter in {1} seconden. Goed gedaan!', liter, s)) +
+        (geld ? ' ' + t('Je verdient {0}.', '€' + geld) : ''),
       6500,
     );
     if (!record) return;
     try {
       localStorage.setItem(this.sleutel, String(tijd));
     } catch {}
+  }
+  /** voor het kaartje van de missie */
+  stap() {
+    const { K, S } = this;
+    if (!K.binnen) return { zin: t('Ga naar de melkstal.'), naar: { x: DEUR.x, z: DEUR.z } };
+    const [zin, k] = K.taak(naarStal(S.x, S.z)[0]),
+      [x, z] = k ? naarDorp(plekL(k.i), k.kant * 0.9) : [];
+    return { zin: ZIN[zin](), naar: k ? { x, z } : null, dichtbij: true, stap: [K.klaar, KOEIEN] };
   }
   knopBij() {
     const { K, S, op } = this,

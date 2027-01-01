@@ -1282,8 +1282,8 @@ function huizenAan() {
       };
     };
   erbij(Koffiehuis, $('#k_koffie'));
-  erbij(Schuurbezoek, $('#k_schuur'));
-  erbij(Stalbezoek, $('#k_stal'));
+  erbij(Schuurbezoek, $('#k_schuur'), { loon: (id, ster) => (sandbox ? 0 : PR?.vee(id, ster)) });
+  erbij(Stalbezoek, $('#k_stal'), { loon: (ster) => (sandbox ? 0 : PR?.vee('melken', ster)) });
   erbij(Raadhuisbezoek, $('#k_raadhuis'));
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
@@ -1435,6 +1435,8 @@ const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
   bibliotheek = () => HZ.find((h) => h instanceof Biebbezoek),
   fietsenmaker = () => HZ.find((h) => h instanceof Fietsbezoek),
+  melkstal = () => HZ.find((h) => h instanceof Stalbezoek),
+  schuur = () => HZ.find((h) => h instanceof Schuurbezoek),
   dierenarts = () => HZ.find((h) => h instanceof Dierenbezoek),
   ijssalon = () => HZ.find((h) => h instanceof IJsbezoek),
   pannenkoek = () => HZ.find((h) => h instanceof Panbezoek),
@@ -3491,6 +3493,8 @@ async function robotsAan() {
       bibliotheek,
       fietsenmaker,
       dierenarts,
+      melkstal,
+      schuur,
       ijssalon,
       supermarkt,
     });
@@ -3509,6 +3513,8 @@ async function robotsAan() {
         if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
         if (h instanceof Biebbezoek) return id === 'bibliotheek' ? h.stap() : null;
         if (h instanceof Fietsbezoek) return id === 'fietsenmaker' ? h.stap() : null;
+        if (h instanceof Stalbezoek) return id === 'melken' ? h.stap() : null;
+        if (h instanceof Schuurbezoek) return id === 'uitmesten' || id === 'koeien' ? h.stap(id) : null;
         if (h instanceof Dierenbezoek) return id === 'dierenarts' ? h.stap() : null;
         if (h instanceof IJsbezoek) return id === 'ijssalon' ? h.stap() : null;
         if (h instanceof Panbezoek) return id === 'pannenkoek' ? h.stap() : null;
@@ -3766,7 +3772,7 @@ async function robotsAan() {
         return HZ.find((h) => h instanceof Raadhuisbezoek);
       },
       get ST() {
-        return HZ.find((h) => h instanceof Stalbezoek);
+        return melkstal();
       },
       get SL() {
         return HZ.find((h) => h instanceof Slagerijbezoek);
