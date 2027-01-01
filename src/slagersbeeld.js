@@ -30,7 +30,7 @@ import {
 } from './slagersvorm.js';
 import { DEUR, MEUBELS, mesgram, SOORTEN, ZAAL } from './slagerswinkel.js';
 import { t } from './taal.js';
-import { BUITEN, f, glasfrag, klem, plaats, uv, vert, winkellicht, Winkelbeeld, zacht } from './winkelbeeld.js';
+import { f, glasfrag, klem, plaats, PLEIN, ruit, uv, vert, winkellicht, Winkelbeeld, zacht } from './winkelbeeld.js';
 
 export const NAAM = {
   ham: () => t('ham'),
@@ -60,8 +60,6 @@ const VLAKKEN = {
   scherm: [0, 730, 480, 280],
   schaal: [500, 730, 500, 210],
 };
-// op het plein ligt geen asfalt
-const PLEIN = BUITEN.replace(/float weg=.*?,q=/, 'float weg=0.,q=').replace('de Dorpsweg', 'het Maertensplein');
 const frag =
   KOP +
   LICHT +
@@ -375,28 +373,6 @@ export class Slagersbeeld extends Winkelbeeld {
     }
     m.klaar();
   }
-}
-/** van losse vierhoeken een vorm voor glas */
-function ruit(vlakken) {
-  const g = new T.BufferGeometry(),
-    P = [],
-    N = [],
-    I = [];
-  for (const q of vlakken) {
-    const k = P.length / 3,
-      [a, b, d] = [0, 1, 2].map((i) => new T.Vector3(...q[i])),
-      n = b.clone().sub(a).cross(d.clone().sub(a)).normalize();
-    for (const e of q) {
-      P.push(...e);
-      N.push(n.x, n.y, n.z);
-    }
-    I.push(k, k + 1, k + 2, k, k + 2, k + 3);
-  }
-  g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-  g.setAttribute('a_n', new T.Float32BufferAttribute(N, 3));
-  g.setAttribute('a_k', new T.Float32BufferAttribute(new Float32Array(P.length / 3), 1));
-  g.setIndex(I);
-  return g;
 }
 /** de poster: een koe van opzij met de delen erop */
 function koe(x, [a, b, w, h], zet) {
