@@ -294,14 +294,16 @@ een geclaimde taak eruit:
   grootte van de hal kloppen; de gevel, het erf en alles binnen zijn verzonnen, en er staat geen naam of logo op. Bestanden:
   `bouw/bakwagen.py`, `src/wagenbouw*.js`, `src/bakwagen.js`, `src/eigenwagens.js`, `test/wagenbouw.mjs`, en een paar regels in
   onder meer `src/app.js`, `src/missies.js` en `src/progressie.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/afladen`, sinds 1-1-2027) **Balen met de voorlader van de wagen af pakken.** Ook van de wagen van een ander, als die stilstaat.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Balen met de voorlader van de wagen af pakken.** Rijd er met de armen omhoog van opzij naartoe:
+  de tanden zoeken zelf de hoogte van de baal. Het kan ook bij de wagen van een ander, als die stilstaat. De ander krijgt daar een
+  melding van. Bestanden: `src/voorlader.js`, `src/balenploeg.js`. Test: `test/voorlader.mjs`.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Balen met de voorlader op de balenwagen leggen.** Koppel de balenwagen ergens los, haal
   de voorlader en rijd er van opzij naartoe met een baal omhoog. De knop licht op als de baal boven een leeg vak hangt. Vier vakken per
   kant, daarna moet je naar de andere kant. In een kamer leg je hem ook op de wagen van een ander, die moet dan stilstaan. Van de wagen
   af pakken met de voorlader kan nog niet. Bestanden: `src/voorlader.js`, `src/laadklus.js`, `src/balen.js`, `src/samenbalen.js`.
 - `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
   tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
-  trekkers en de anderen zien het. Balen op de balenwagen leggen kan er nog niet mee. Op een echte telefoon is het niet
+  trekkers en de anderen zien het. Op een echte telefoon is het niet
   geprobeerd. Bestanden: `bouw/voorlader.py`, `src/voorlader.js`, `src/laadklus.js`, `src/boer.js`, `src/balen.js`,
   `src/balenklus.js`, `src/samenbalen.js`, `src/erf.js`, `src/erfklus.js`, `test/voorlader.mjs`.
 - `Afgerond` (Claude, 31-12-2026) **Giertank met zodenbemester bij de boerderij.** Wens van Wim (issue #369). Kies op het erf de

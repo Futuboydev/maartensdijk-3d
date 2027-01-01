@@ -189,7 +189,8 @@ for (const vorm of ['klein', 'groot'])
       const { M, t, B, W, gezegd } = await klaarzetten(vorm),
         wat = `${vorm}${gast ? ' bij een ander' : ''} ${dt.toFixed(2)}`,
         H = gast ? (await klaarzetten('klein')).B : B, // van wie de wagen is
-        gepakt = [];
+        gepakt = [],
+        afgepakt = [];
       let K = [],
         nu = 0;
       if (gast) {
@@ -199,7 +200,10 @@ for (const vorm of ['klein', 'groot'])
         B.gasten = { G: new Map([[0, w]]) };
         w.verzet({ x: 0, z: 0, kijk: 0 });
         w.toon(true);
-        K = [new Samenbalen(H, () => null), new Samenbalen(B, () => w, { gepakt: (b) => gepakt.push(b.i) })];
+        K = [
+          new Samenbalen(H, () => null, { gepakt: (b) => afgepakt.push(b.waar) }),
+          new Samenbalen(B, () => w, { gepakt: (b) => gepakt.push(b.i) }),
+        ];
         K.forEach((k, i) => k.begin(i, 0));
         B.L = [];
       }
@@ -298,6 +302,55 @@ for (const vorm of ['klein', 'groot'])
         );
         stil();
         assert.equal(H.aantal, n);
+        if (k % 2) continue;
+        // en weer van de wagen af, zo van dezelfde kant: de armen zijn nog omhoog en zoeken zelf de hoogte
+        wacht(3);
+        assert.ok(Math.abs(W.hoog + W.h - b.p.y) < 0.05, `${wat}: de tanden mikken niet op de baal: ` + W.hoog);
+        const wagen = gast ? ziet : B.wagen;
+        // rijdt of kiept die wagen, dan blijf je er af
+        Object.assign(wagen, { kiep: 0.1 });
+        assert.equal(W.vanWagen(b), null);
+        wagen.kiep = 0;
+        assert.ok(
+          rijd(40, () => W.baal === b),
+          `${wat}: hij pakt de baal niet van de wagen`,
+        );
+        stil();
+        wacht(0.5);
+        assert.equal(gezegd.at(-1), 'vanwagen');
+        assert.deepEqual([H.aantal, !!H.vakken[k], b.waar], [n - 1, false, 'lader'], wat);
+        if (gast) assert.deepEqual([afgepakt.at(-1), H.L.find((q) => q.i === b.i).waar], ['kar', 'ver']);
+        // achteruit en ernaast op de grond
+        t.in.rem = 1;
+        wacht(8, () => W.in(x, z)[0] > W.bord + 3.2);
+        stil();
+        wacht(0.3);
+        assert.equal(W.leg(), null, wat);
+        assert.ok(
+          wacht(8, () => !W.baal),
+          `${wat}: hij legt hem niet op de grond`,
+        );
+        assert.equal(b.waar, 'ligt');
+        // en voor de rest van de proef er weer op
+        W.net = null;
+        B.verlies(b);
+        b.zet('lader');
+        H.L.find((q) => q.i === b.i).p.copy(b.p);
+        W.baal = b;
+        W.van = [b.p.x, b.p.z];
+        W.scheef = { l: 0, kijk: 0, d: 0 };
+        wacht(6, () => W.hoog === W.doel);
+        assert.ok(rijd(50, () => W.in(x, z)[0] < W.bord + 0.75));
+        stil();
+        wacht(0.3);
+        assert.equal(W.leg(), null);
+        assert.ok(wacht(8, () => !W.baal));
+        wacht(1);
+        assert.equal(H.aantal, n, `${wat}: hij ligt er niet opnieuw op`);
+        t.in.rem = 1;
+        wacht(8, () => W.in(x, z)[0] > W.bord + 2.5);
+        stil();
+        W.gestapeld = n;
       }
       assert.equal(n, 4);
       // dezelfde kant nog een keer, en van achteren: dat kan niet
@@ -325,7 +378,7 @@ for (const vorm of ['klein', 'groot'])
         H.wagen.wilKiep = true;
         assert.equal(bij(0.92, 0.6 * kant, (-kant * Math.PI) / 2), 'wagenbezig');
       }
-      assert.deepEqual(gepakt, gast ? [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => H.vakken[i]) : []);
+      assert.deepEqual([...new Set(gepakt)], gast ? [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => H.vakken[i]) : []);
       console.log(wat, 'vier balen op de wagen');
     }
 console.log('rekenen goed');
@@ -560,6 +613,23 @@ async function proef(vorm) {
   await kijk('wagen', 4, 7, 2.6, -1.2, -0.12);
   await door(5, { rem: 1 });
   await foto('wagen');
+  // en er weer af: armen staan nog hoog, dus gewoon weer naar voren
+  await p.evaluate(() => {
+    const { R, BK } = __md;
+    R.v.v = 0;
+    R.v.neerzetten(...BK.VK.W.uit(10, 0), R.v.kijk);
+  });
+  await door(1);
+  assert.ok(await door(60, { gas: 0.5 }, 'W.baal'), 'hij pakt de baal niet van de wagen');
+  await door(1);
+  await beeld(2);
+  assert.match(await tekst('#melding'), telefoon ? /off the wagon/ : /Je hebt hem van de wagen/);
+  await door(4, { rem: 1 });
+  await foto('vanwagen');
+  assert.deepEqual(await p.evaluate(() => [__md.BK.B.aantal, __md.BK.B.L[3].waar]), [0, 'lader']);
+  await druk('#d_los', 'q');
+  assert.ok(await door(8, {}, '!W.baal'), 'hij legt de baal van de wagen niet neer');
+  await door(5, { rem: 1 });
   await druk('#d_laad', 'e');
   // afkoppelen: eerst zakken, dan los, en de andere knoppen komen terug
   await druk('#d_kar', 'b');
