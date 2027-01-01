@@ -1041,6 +1041,7 @@ opzoeken, dan bouwen.
   lange stal. De koeien lopen in de smalle wei naast de heg en komen over het erf naar binnen. De kalfjes en de melkkar staan langs
   het pad naast de stal. Op het oude erf blijft de groene schuur. Waar alles staat is verzonnen. Bestanden: `src/stal.js`,
   `src/kudde.js`, `src/kalfjes.js`. Tests: `test/koeienstal.mjs`, `test/koeienwei.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/schuur`, sinds 1-1-2027) **De groene schuur naar de nieuwe boerderij.** Wens van Wim. Uitmesten, koeien verzorgen en balen lossen gebeurt straks in de groene stal op het erf met de lange stal aan de Dorpsweg.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
