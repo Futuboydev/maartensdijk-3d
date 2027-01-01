@@ -20,6 +20,7 @@ import {
   KLEREN,
   DROGIST,
   PANNENKOEK,
+  FIETSENMAKER,
   DIERENARTS,
   IJSSALON,
   EERSTE,
@@ -166,6 +167,14 @@ const LIJST = [
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
+  },
+  {
+    id: 'fietsenmaker',
+    groep: 0,
+    naam: () => t('Maak fietsen bij de fietsenmaker'),
+    loon: () => t('{0} per fiets', bedrag(FIETSENMAKER.fiets)),
+    uitleg: () =>
+      t('Plak een lekke band, maak de ketting of het licht en pomp de banden op. De winkel zit aan het Maertensplein.'),
   },
   {
     id: 'dierenarts',

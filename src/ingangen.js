@@ -15,6 +15,7 @@ import { DEUR as bakker } from './bakker.js';
 import { DEUR as bloemist } from './bloemist.js';
 import { DEUR as boekwinkel } from './boekwinkel.js';
 import { DEUR as kapper } from './kapper.js';
+import { DEUR as fietsenmaker } from './fietsenmaker.js';
 import { DEUR as dierenarts } from './dierenarts.js';
 import { DEUR as ijssalon } from './ijssalon.js';
 import { DEUR as pannenkoek } from './pannenkoek.js';
@@ -48,6 +49,7 @@ export function ingangen() {
     [bloemist, t('Bloemenwinkel')],
     [boekwinkel, t('Boekwinkel')],
     [kapper, t('Kapper')],
+    [fietsenmaker, t('Fietsenmaker')],
     [dierenarts, t('Dierenarts')],
     [ijssalon, t('IJssalon')],
     [pannenkoek, t('Pannenkoekenhuis')],
