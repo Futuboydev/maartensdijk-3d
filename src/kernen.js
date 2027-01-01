@@ -21,10 +21,14 @@ export class Kernen {
         y = delen.map((q) => q[4]);
       return { naam, delen, x: (Math.min(...x) + Math.max(...x)) / 2, z: -(Math.min(...y) + Math.max(...y)) / 2 };
     });
+    if (this.M.vooruit.lucht && this.straal) this.haalHuizen();
     return true;
   }
   /** elk beeld: oog = waar de camera is, ver = hoe ver huizen getekend worden */
   tik(oog, ver) {
+    // Vanuit de lucht zie je ook de hoek van een vak al voordat het midden in beeld is.
+    const { lucht } = this.M.vooruit;
+    this.straal = Math.min(ver, lucht ? 2700 : 1500) + (lucht ? STUK / Math.SQRT2 : STUK / 2) + RUIM;
     if (!this.huizen.length) {
       if (!this.bezig && !(performance.now() < this.opnieuw)) {
         this.opnieuw = performance.now() + 15000;
@@ -32,10 +36,18 @@ export class Kernen {
       }
       return;
     }
+    this.haalHuizen();
+  }
+  /** Begin bij de huizen die het dichtst bij de route liggen, ook als de lijst net binnen is. */
+  haalHuizen() {
     const { vooruit } = this.M,
-      straal = Math.min(ver, vooruit.lucht ? 2700 : 1500) + STUK / 2 + RUIM;
-    for (const q of this.huizen)
-      if (!q.bezig && vooruit.ver((x, z) => Math.hypot(q.x - x, q.z - z)) < straal) this.vul(q);
+      bij = [];
+    for (const q of this.huizen) {
+      if (q.bezig) continue;
+      q.nog = vooruit.ver((x, z) => Math.hypot(q.x - x, q.z - z));
+      if (q.nog < this.straal) bij.push(q);
+    }
+    for (const q of bij.sort((a, b) => a.nog - b.nog)) this.vul(q);
   }
   vul(q) {
     if (performance.now() < q.opnieuw) return Promise.resolve(false);

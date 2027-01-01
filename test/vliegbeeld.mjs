@@ -1,4 +1,4 @@
-// Vlieg hard over de gemeente en kijk of de wereld er al staat: elk beeld van de vlucht wordt vergeleken met hetzelfde
+// Vlieg hard over de gemeente en kijk of de wereld er al staat: twaalf beelden van de vlucht worden vergeleken met hetzelfde
 // beeld als alles geladen is. Het internet is nagebootst: 20 Mbit per seconde en 60 ms vertraging.
 //   node test/vliegbeeld.mjs [plaatjes]     VLUCHT=f35 of heli of chinook     K=laag|midden|hoog|ultra
 import fs from 'fs';
@@ -6,15 +6,16 @@ import http from 'http';
 import path from 'path';
 import assert from 'node:assert/strict';
 import { Vooruit } from '../src/vooruit.js';
+import { LANGSTE } from '../src/stappen.js';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const SNEL = +(process.env.MBIT || 20) * 125, // bytes per milliseconde
   WACHT = 60;
-// [vaart in m/s, hoogte, route in x en z]
+// [vaart in m/s, hoogte, twee meetmomenten uit de proef van 1 januari (seconden), route in x en z]
 const VLUCHTEN = {
-  f35: [230, 150, [300, 900], [100, 5200], [1500, 2900], [-1600, 1900], [-3000, 600]],
-  heli: [52, 90, [600, 1100], [500, 3200], [1500, 3300]],
-  chinook: [70, 220, [-1500, -900], [-4700, -500], [-3300, 1800]],
+  f35: [230, 150, [16.6, 51.3], [300, 900], [100, 5200], [1500, 2900], [-1600, 1900], [-3000, 600]],
+  heli: [52, 90, [17.8, 38.7], [600, 1100], [500, 3200], [1500, 3300]],
+  chinook: [70, 220, [15.6, 28], [-1500, -900], [-4700, -500], [-3300, 1800]],
 };
 
 /** geeft alles van de gewone server door, zo snel als het nagebootste internet het toelaat */
@@ -53,9 +54,11 @@ const s = await server(),
   b = await browser(),
   uit = {};
 for (const naam of (process.env.VLUCHT || 'f35').split(',')) {
-  const p = await b.newPage({ viewport: { width: 480, height: 270 } });
+  const p = await b.newPage({ viewport: { width: 480, height: 270 } }),
+    fouten = [];
+  p.on('pageerror', (e) => fouten.push(e.message));
   luister(p);
-  const [vaart, hoog, ...route] = VLUCHTEN[naam],
+  const [vaart, hoog, controle, ...route] = VLUCHTEN[naam],
     [x, z] = route[0];
   await p.goto(
     `${t.url}test.html?k=${process.env.K || 'midden'}&b=480&h=270&x=${x}&z=${z}&alles=1${process.env.KLEIN ? '&klein=1' : ''}&veld=0&balen=0&stal=0`,
@@ -63,7 +66,7 @@ for (const naam of (process.env.VLUCHT || 'f35').split(',')) {
   await p.evaluate(() => window.klaar);
   console.log('geladen', Math.round(performance.now() / 1000) + ' s');
   const u = await p.evaluate(
-    async ([vaart, hoog, route, plaatjes]) => {
+    async ([vaart, hoog, controle, route, plaatjes, langste]) => {
       M.s.max = 0;
       let open = 0;
       for (const n of ['bin', 'json', 'beeld']) {
@@ -122,20 +125,26 @@ for (const naam of (process.env.VLUCHT || 'f35').split(',')) {
       await rust();
       zie(plek(0), 0.1);
       await rust();
+      // Het uitlezen van één beeld kost zonder videokaart soms tientallen seconden. In het spel verstrijkt dan
+      // hooguit LANGSTE per stap. Sla geen kilometers of meetpunten over en wacht onderweg niet tot het land er is.
       const L = [],
-        t0 = performance.now();
-      let volgende = 1;
-      for (;;) {
-        const nu = (performance.now() - t0) / 1000,
-          m = nu * vaart;
-        if (m > lang) break;
-        const q = plek(m),
-          js = zie(q, 0.03);
-        if (nu > volgende) {
-          L.push({ t: +nu.toFixed(1), q, js, A: kiek(), laadt: open });
-          volgende = nu + Math.max(1.2, lang / vaart / 12);
+        tijden = Array.from({ length: 10 }, (_, i) => 1 + ((lang / vaart - 1) * i) / 9);
+      let tijd = 0;
+      for (const tel of tijden.concat(controle).sort((a, b) => a - b)) {
+        let vorig = performance.now();
+        while (tijd < tel) {
+          await new Promise((r) => setTimeout(r, 50));
+          const nu = performance.now();
+          tijd = Math.min(tel, tijd + Math.min(langste, (nu - vorig) / 1000));
+          vorig = nu;
+          if (tijd < tel) {
+            const [x, y, z] = plek(tijd * vaart);
+            M.landBij({ x, y, z });
+          }
         }
-        await new Promise((r) => setTimeout(r, 4));
+        const q = plek(tijd * vaart),
+          js = zie(q, 0.03);
+        L.push({ t: +tijd.toFixed(1), q, js, driehoeken: M.R.info.render.triangles, A: kiek(), laadt: open });
       }
       for (const l of L) {
         zie(l.q, 0.03);
@@ -167,8 +176,10 @@ for (const naam of (process.env.VLUCHT || 'f35').split(',')) {
       }
       return L;
     },
-    [vaart, hoog, route, process.argv.includes('plaatjes')],
+    [vaart, hoog, controle, route, process.argv.includes('plaatjes'), LANGSTE],
   );
+  assert.deepEqual(fouten, []);
+  assert.equal(u.length, 12, 'onvolledige vlucht');
   for (const [i, l] of u.entries()) {
     console.log(
       naam,
@@ -178,6 +189,10 @@ for (const naam of (process.env.VLUCHT || 'f35').split(',')) {
       l.laadt,
       'anders',
       l.mis + '%',
+      'tekenen (JS)',
+      l.js.toFixed(1) + ' ms',
+      l.driehoeken,
+      'driehoeken',
     );
     for (const [j, f] of (l.foto || []).entries())
       fs.writeFileSync(
