@@ -89,6 +89,23 @@ async function kijk(naam, opties, maten) {
             if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)
               uit.push(`#${e.id} over #${f.id}`);
         });
+        // een melding mag even over de uitleg heen, maar niet over de missie of een knop
+        const m = document.querySelector('#melding'),
+          was = m.textContent;
+        m.textContent = 'Loop door de grote groene deuren de melkstal in.';
+        const a = m.getBoundingClientRect();
+        if (a.top < 1 || a.left < 0 || a.right > innerWidth || a.bottom > innerHeight)
+          uit.push('#melding buiten beeld');
+        for (const [e, c] of L)
+          if (
+            (e.id === 'missie' || e.matches('button')) &&
+            a.left < c.right - 1 &&
+            c.left < a.right - 1 &&
+            a.top < c.bottom - 1 &&
+            c.top < a.bottom - 1
+          )
+            uit.push(`#melding over #${e.id}`);
+        m.textContent = was;
         return uit;
       });
       for (const f of fout) gevonden.push(`${naam} ${breed}x${hoog}, ${wat}: ${f}`);

@@ -833,6 +833,30 @@ a.kaal {
     display: none;
   }
 }
+/* en onder het kaartje van de missie */
+@media (pointer: coarse) and (min-width: 561px) {
+  body:not(.rondleiding, .foto):has(#missie:not([hidden])) #melding {
+    top: calc(var(--rij2) + 154px);
+  }
+}
+@media (pointer: coarse) and (max-height: 560px) {
+  body:not(.rondleiding, .foto):has(#missie:not([hidden])) #melding {
+    top: calc(var(--top) + 106px);
+  }
+}
+/* op een kleine telefoon zitten de knoppen voor je duim er vlakbij: dan links */
+@media (pointer: coarse) and (max-width: 740px) and (max-height: 700px) {
+  body:not(.rondleiding, .foto) #melding {
+    left: var(--rand);
+    transform: none;
+    max-width: calc(100vw - 190px);
+  }
+}
+@media (pointer: coarse) and (max-width: 740px) and (max-height: 560px) {
+  body:not(.rondleiding, .foto) #melding {
+    max-width: calc(100vw - 320px);
+  }
+}
 /* de melding komt onder de knoppen van het erf, en staand schuiven die onder het straatnaambord */
 @media (pointer: coarse) {
   body:has(#erfvak:not([hidden])) #melding {
@@ -2931,6 +2955,7 @@ body:has(
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
+  width: max-content;
   max-width: min(520px, 80vw);
   text-align: center;
 }
@@ -2940,7 +2965,7 @@ body:has(
 /* in een gebouw staat er vaak een knop: de melding komt daar dan boven */
 @media (pointer: fine) {
   body:has([id^='k_']:not([hidden])) #melding {
-    bottom: calc(max(30px, env(safe-area-inset-bottom)) + 92px + var(--balk));
+    bottom: calc(max(30px, env(safe-area-inset-bottom)) + 92px);
   }
 }
 /* met de teller van de balen erbij is er op een smaller scherm geen plek meer naast */
