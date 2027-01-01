@@ -17,6 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Aan het werk` (Claude voor Wim, branch `claude/samendrones`, sinds 1-1-2027) **Samen drones onderscheppen.** In een kamer zien jullie dezelfde drones, en wie ook een F-35 heeft helpt mee ze neer te halen.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Een missie voor wie een F-35 heeft: drie
   golven met samen 18 zelfbedachte drones zonder piloot, die na een tijd wegvliegen. Een knop (B, RB of het vizier op je telefoon)
   doet alles; het toestel kiest zelf tussen AIM-120, AIM-9X en GAU-22/A. Die hangen zichtbaar onder de vleugels en de romp. In de
