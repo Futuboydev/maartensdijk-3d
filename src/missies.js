@@ -644,7 +644,9 @@ export class Missies extends Dorpsvenster {
       for (const vak of d.querySelectorAll('details')) {
         let aantal = 0;
         for (const kaart of vak.querySelectorAll('li[data-missie]')) {
-          kaart.hidden = !kaart.textContent.toLocaleLowerCase().includes(term);
+          kaart.hidden = !`${kaart.textContent} ${vak.querySelector('summary').textContent}`
+            .toLocaleLowerCase()
+            .includes(term);
           if (!kaart.hidden) aantal++;
         }
         vak.hidden = !aantal;
