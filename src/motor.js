@@ -953,6 +953,16 @@ export class Motor {
     B.eind(cam);
     cam.updateProjectionMatrix();
   }
+  /** Volg de vliegroute en werk het land bij. Ook tussen twee opnamen kan het laden doorgaan. */
+  landBij(oog) {
+    this.vooruit.tik(oog, performance.now(), this.eigen?.soort);
+    this.buiten?.bij(oog, this.verBlok);
+    this.noord?.tik(oog, this.verBlok);
+    this.bilt?.tik(oog, this.verBlok);
+    this.kernen?.tik(oog, this.verBlok);
+    this.kernland?.tik(oog, this.verBlok);
+    this.erven?.tik(oog, this.verBlok);
+  }
   teken(x, y, z, kijk, hoogte, dt, o = {}) {
     if (this.zaal) return this.tekenZaal(x, y, z, kijk, hoogte, dt, o);
     const { cam, U, zon } = this;
@@ -974,13 +984,7 @@ export class Motor {
     this.schZwaar = this.R.info.render.triangles;
     this.blik.zet(cam, this.s.ver);
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
-    this.vooruit.tik(cam.position, performance.now(), this.eigen?.soort);
-    this.buiten?.bij(cam.position, this.verBlok);
-    this.noord?.tik(cam.position, this.verBlok);
-    this.bilt?.tik(cam.position, this.verBlok);
-    this.kernen?.tik(cam.position, this.verBlok);
-    this.kernland?.tik(cam.position, this.verBlok);
-    this.erven?.tik(cam.position, this.verBlok);
+    this.landBij(cam.position);
     this.dag.lampen(cam.position, this.D.lampen, this.eigen);
     this.tekenVoertuig();
     const l = this.laatst,

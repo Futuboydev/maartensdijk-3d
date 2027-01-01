@@ -47,6 +47,7 @@ export class Bilt {
     const bakken = await M.L.json('tunnels.json').catch(() => null);
     this.net = net;
     this.grond = grond;
+    if (M.vooruit.lucht) this.haalVakken();
     grond.kaart = (...a) => this.kaart(...a);
     await this.overzicht();
     if (bakken) {
@@ -126,6 +127,21 @@ export class Bilt {
       q.tuinOpnieuw = performance.now() + 15000;
     }
   }
+  /** Wat op de route ligt gaat voor. Vul een vrije plek meteen weer, ook als het volgende beeld even op zich laat wachten. */
+  haalVakken() {
+    const { vooruit } = this.M,
+      { vakken } = this.grond,
+      nu = performance.now();
+    for (const q of vakken) q.nog = vooruit.ver((x, z) => afstand(q, x, z));
+    let ruimte = TEGELIJK - vakken.filter((q) => q.bezig && !q.staat).length;
+    for (const q of vakken.filter((q) => !q.bezig && !(nu < q.opnieuw)).sort((a, b) => a.nog - b.nog)) {
+      if (q.nog >= NABIJ && (!vooruit.lucht || ruimte <= 0)) break;
+      ruimte--;
+      this.vul(q).then(() => {
+        if (vooruit.lucht) this.haalVakken();
+      });
+    }
+  }
   tik(oog, ver) {
     const { x, z } = oog,
       { vooruit } = this.M;
@@ -144,15 +160,15 @@ export class Bilt {
     if (this.wegen && this.M.wegennet) this.verkeer();
     const nu = performance.now(),
       { vakken } = this.grond;
-    for (const q of vakken) q.nog = vooruit.ver((a, b) => afstand(q, a, b));
-    let ruimte = TEGELIJK - vakken.filter((q) => q.bezig && !q.staat).length;
-    for (const q of vakken.filter((q) => !q.bezig && !(nu < q.opnieuw)).sort((a, b) => a.nog - b.nog))
-      if (q.nog < NABIJ || (vooruit.lucht && ruimte-- > 0)) this.vul(q);
+    this.haalVakken();
     for (const q of vakken) {
       const d = afstand(q, x, z);
       if (d > 2 * NABIJ) q.rand = null;
-      else if (d < NABIJ && !q.rand && !q.randBezig && !(nu < q.randOpnieuw)) this.randen(q);
-      if (d < NABIJ && !q.tuin && !(nu < q.tuinOpnieuw)) this.tuin(q);
+      // Ook straatranden en tuinen alvast ophalen op de vliegroute, binnen het bestaande geheugenvenster.
+      else if (d < NABIJ || (vooruit.lucht && q.nog < NABIJ)) {
+        if (!q.rand && !q.randBezig && !(nu < q.randOpnieuw)) this.randen(q);
+        if (!q.tuin && !(nu < q.tuinOpnieuw)) this.tuin(q);
+      }
     }
     if (vakken.some((q) => afstand(q, x, z) < NABIJ)) this.schuif(x, z);
     else this.M.U.uBilt.value.z = 0;

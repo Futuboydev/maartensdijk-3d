@@ -83,6 +83,7 @@ export class Kernland {
     this.gemeente = land.gemeente;
     this.klaar = true;
     this.wegen();
+    if (M.vooruit.lucht && this.straal) this.haalVakken();
     return true;
   }
   /** l = [x, y in dm, richting in 256sten, breedte in dm en 64 erbij als hij geknot is, ...] */
@@ -126,6 +127,7 @@ export class Kernland {
   }
   /** elk beeld: oog = waar de camera is, ver = hoe ver huizen getekend worden */
   tik(oog, ver) {
+    this.straal = ZICHT + Math.min(oog.y * 12, LUCHT);
     if (!this.klaar) {
       this.gewoon();
       if (!this.bezig && !(performance.now() < this.opnieuw) && (this.M.vooruit.lucht || this.bij(oog.x, oog.z)))
@@ -133,15 +135,17 @@ export class Kernland {
       return;
     }
     this.wegen();
-    const { vooruit } = this.M,
-      straal = ZICHT + Math.min(oog.y * 12, LUCHT),
-      G = this.grond;
-    for (const q of G.vakken) q.nog = vooruit.ver((x, z) => G.ver(q, x, z));
-    // wat het dichtste bij je vliegroute ligt eerst
-    for (const q of G.vakken.filter((q) => !q.bezig && q.nog < straal).sort((a, b) => a.nog - b.nog)) this.vul(q);
-    for (const q of G.vakken) if (q.lap && q.nog > straal + WEG_) this.leeg(q);
+    this.haalVakken();
+    for (const q of this.grond.vakken) if (q.lap && q.nog > this.straal + WEG_) this.leeg(q);
     dichtbij(this.g, oog, Math.min(ver, Math.max(700, oog.y * 12)));
     this.venster(oog);
+  }
+  /** Begin zodra de overzichtskaart er is, met wat het dichtst bij de vliegroute ligt. */
+  haalVakken() {
+    const { vooruit } = this.M,
+      G = this.grond;
+    for (const q of G.vakken) q.nog = vooruit.ver((x, z) => G.ver(q, x, z));
+    for (const q of G.vakken.filter((q) => !q.bezig && q.nog < this.straal).sort((a, b) => a.nog - b.nog)) this.vul(q);
   }
   /** ligt deze plek zo dichtbij dat je er iets van ziet */
   bij(x, z) {

@@ -5,6 +5,8 @@ import path from 'node:path';
 import { pakUit } from '../src/buiten.js';
 import { gunzipSync } from 'node:zlib';
 import { BiltGrond, PLAATSEN, ASFALT, KLINKER } from '../src/biltgrond.js';
+import { Bilt } from '../src/bilt.js';
+import { Vooruit } from '../src/vooruit.js';
 import { Wegennet } from '../src/wegennet.js';
 import { browser, server, WORTEL } from './gereedschap.mjs';
 
@@ -15,6 +17,47 @@ const grond = new BiltGrond(
   data.vakken.map(([x, y]) => Uint8Array.from(gunzipSync(lees(x + '_' + y + '.bin'))).buffer),
 );
 const net = new Wegennet(data, [-600, -500, 550, 450]);
+
+// Zonder volgend beeld moet het laden uit de lucht doorgaan. Wie landt, haalt geen verdere vakken meer op.
+{
+  const vooruit = new Vooruit(),
+    b = new Bilt({ vooruit, sc: { add() {} }, U: { uBilt: { value: {} } }, G: { krap: 1 } }),
+    vakken = [5000, 4000, 3000, 2000, 1100].map((links) => ({ links, boven: 0, w: 100, h: 100 })),
+    volgorde = [],
+    klaar = [];
+  b.grond = { vakken };
+  b.vak = (q) => {
+    volgorde.push(q.links);
+    return new Promise((r) => {
+      klaar.push(() => {
+        q.staat = true;
+        r(true);
+      });
+    });
+  };
+  const oog = { x: 0, y: 120, z: 0 };
+  vooruit.tik(oog, 0);
+  b.tik(oog, 2700);
+  assert.deepEqual(volgorde, [1100, 2000, 3000]);
+  klaar[0]();
+  await vakken.at(-1).bezig;
+  assert.deepEqual(volgorde, [1100, 2000, 3000, 4000]);
+  vooruit.tik({ ...oog, y: 2 }, 100);
+  for (const af of klaar.slice(1)) af();
+  await Promise.all(vakken.map((q) => q.bezig));
+  assert.equal(volgorde.length, 4);
+  // De straatranden en tuinen komen alleen mee aan de kant waar je heen vliegt.
+  const rand = [],
+    tuin = [];
+  b.randen = (q) => rand.push(q.links);
+  b.tuin = (q) => tuin.push(q.links);
+  for (let i = 1; i <= 20; i++) vooruit.tik({ ...oog, x: (i - 20) * 10 }, 100 + 50 * i);
+  b.tik(oog, 2700);
+  assert.deepEqual(rand, [1100]);
+  assert.deepEqual(tuin, [1100]);
+  klaar.at(-1)();
+  await vakken[0].bezig;
+}
 
 for (const p of PLAATSEN) {
   const z = -p.y;
