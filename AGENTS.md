@@ -111,6 +111,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `missiewerk.js`                  | Per missie: je naar het begin brengen, en wat je nu moet doen en waarheen                                                               |
 | `samenrace.js`                   | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld                      |
 | `samenlijst.js`                  | De spelers in de uitslag van een race of ringenspel via internet                                                                        |
+| `samenakker.js`                  | Samen op de akker, het rekenwerk: streken, groeien en wie er geld voor krijgt                                                           |
 | `samenbal.js`                    | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld                        |
 | `samenbalen.js`                  | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                                               |
 | `balenploeg.js`                  | Knoopt samen balen halen aan de lijn van samen spelen                                                                                   |
@@ -760,6 +761,8 @@ Een huis aanpassen gaat zo:
 - `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
 - `node test/alles.mjs` speelt de lijst van `npm test` na met drie tegelijk en vertelt aan het eind wat er mis ging. Doe dat na een
   dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
+- `node test/samenakker.mjs` laat drie spelers op een slechte lijn en twee echte bezoekers samen ploegen. `REKEN=1` = alleen het
+  rekenwerk.
 - `node test/samenblus.mjs` laat twee bezoekers een brand samen blussen, `node test/sirene.mjs` rijdt acht keer met sirene door het
   verkeer en kijkt of niemand botst of vast blijft staan. Met `ZAAD=2` is het ander toeval.
 - `node test/samenschade.mjs` laat wat de een omver rijdt ook bij de ander omvallen, op een slechte lijn en dan met twee bezoekers.

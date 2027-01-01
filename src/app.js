@@ -2745,6 +2745,7 @@ function lus(nu) {
   BK.beweeg(dt);
   VK.bij(BK);
   AK.bij(BK);
+  if (SM) AK.samen(dt, SM);
   LK?.tik(dt);
   GS.tik(dt);
   balenGeld();
@@ -3248,6 +3249,7 @@ async function robotsAan() {
           BK.hooi?.weg(id);
           SX?.eraf(id);
           VU?.eraf(id);
+          AK?.eraf(id);
           if (!RO?.is(id)) melding(t('{0} is weg', wieIs(id)), 2600);
         },
         plaats: () => RO?.plaats(),
@@ -3275,11 +3277,13 @@ async function robotsAan() {
         land: (id, b) => BK.hooi?.hoor(id, b),
         haksel: (id, b) => BK.hooi?.hoorHaksel(id, b),
         vuur: (id, b) => VU?.hoor(id, b),
+        akker: (id, b) => AK?.hoor(id, b),
         schade: (id, b) => SX?.hoor(id, b),
         hart() {
           RO?.hart();
           BK.ploeg?.stuur();
           BK.hooi?.stuur();
+          AK?.stuur();
         },
         race: {
           nodig: nodigUit,

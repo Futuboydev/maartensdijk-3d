@@ -1,4 +1,4 @@
-// De maaier, de hark, de balenpers, de kippers, de giertank, de voorlader en de opraapwagen van de andere spelers in beeld. Ze doen na wat hun
+// De maaier, de hark, de balenpers, de kippers, de giertank, de voorlader, de opraapwagen en de werktuigen voor de akker van de andere spelers in beeld. Ze doen na wat hun
 // eigenaar doet en staan net als de spelers zelf niet in de weg. Wat er met het gras gebeurt staat in samenland.js.
 import { PLEK, Volger, maakStand } from './samen.js';
 import { WERKTUIGEN } from './samenland.js';
@@ -17,7 +17,11 @@ const VER = 160,
     giertank: [6.8, 2.6, 2.7],
     voorlader: [2.4, 1.9, 1.6],
     opraapwagen: [6.9, 2.5, 3.6],
-  };
+    ploeg: [4.2, 2.9, 1.5],
+    kopeg: [1.5, 3, 1.2],
+    zaaier: [1.6, 3, 1.5],
+  },
+  AKKER = ['ploeg', 'kopeg', 'zaaier']; // die hangen in de hef en hebben nooit een eigen bewegingsnummer
 
 /** een werktuig als [soort, stand], zie samen.js */
 export function werktuigStand(w, tijd) {
@@ -33,7 +37,7 @@ export function werktuigStand(w, tijd) {
       extra: [
         w.inhoud === 'gras' ? 1 : w.laag,
         w.toeren,
-        w.soort === 'pers' ? w.klep : (w.vol ?? 0),
+        w.soort === 'pers' ? w.klep : (w.wentel ?? w.vol ?? 0),
         w.poot,
         w.gelost || 0,
       ],
@@ -64,6 +68,7 @@ class Gastwerktuig {
     Object.assign(W, { laag, toeren, poot });
     W.draai = (W.draai + toeren * dt * (W.soort === 'pers' ? 13 : 47)) % (Math.PI * 2);
     if (W.soort === 'pers') W.klep = a;
+    if (W.soort === 'ploeg') W.wentel = a;
     if (W.soort === 'giertank') W.vol = a;
     if (W.soort === 'voorlader') W.hoog = kiep * 2;
     if (W.soort === 'opraapwagen') {
@@ -83,11 +88,15 @@ class Gastwerktuig {
     if (!W.zichtbaar) W.toon(true);
     const [ox, oz] = W.kar.oog(),
       vast = gast?.soort === 'trekker' && gast.v && Math.hypot(gast.x - ox, gast.z - oz) < 4;
+    const raapt = nu - this.werkte < WERKT ? 1 : 0;
     W.mee = !!vast;
     W.v = vast ? gast.vaart : 0;
+    if (AKKER.includes(W.soort)) {
+      W.trilt = raapt;
+      W.tijd = (W.tijd || 0) + dt * Math.abs(W.v);
+    }
     W.plaats();
     W.W.U.uLamp.value.set(0, vast ? 0.35 : 0, vast && gast.v.in.rem ? 1 : 0, 0);
-    const raapt = nu - this.werkte < WERKT ? 1 : 0;
     // bij de opraapwagen vliegt het gras voorin op, en bij het lossen achterin
     W.sprieten?.tik(dt, raapt, W);
     W.snippers?.tik(dt, W.glijdt || (raapt && !W.sprieten) ? 1 : 0, W);
@@ -158,7 +167,7 @@ export class Gastwerktuigen {
     for (const id of this.G.keys()) {
       const q = this.nu(id);
       if (!q) continue;
-      const nr = vrij.shift() ?? LOS;
+      const nr = AKKER.includes(q.W.soort) ? LOS : (vrij.shift() ?? LOS);
       q.W.nr = q.W.W.nr = q.W.W.U.uNr.value = nr;
       q.volg(dt, nu, this.gast(id));
       if (!verstop || !q.W.zichtbaar) continue;
