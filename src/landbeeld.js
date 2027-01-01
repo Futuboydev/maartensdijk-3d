@@ -7,6 +7,7 @@ import { JAAR } from './seizoen.js';
 import { verVan } from './velden.js';
 
 const VER = 700, // meter
+  PLAT = 300, // verder weg zie je niet meer dat een rij hooi hoogte heeft; de kleur ligt op de grond
   BLOK = 20, // vakken per blok met rijen
   HOOGTE = 0.42, // meter, van een volle rij
   TOP = 200; // zoveel gras is een volle rij
@@ -169,7 +170,10 @@ export class Landbeeld {
   }
   /** elk beeld: te ver weg hoeft het niet */
   bij(oog, f) {
-    this.g.visible = this.aan && verVan(this.L, oog.x, oog.z) < VER * f;
+    const ver = verVan(this.L, oog.x, oog.z);
+    this.g.visible = this.aan && ver < VER * f;
+    const dicht = ver < PLAT * f || oog.y > 9;
+    for (const o of this.blokken) if (o) o.visible = dicht;
   }
   /** elk beeld: bijwerken wat er veranderd is */
   tik() {
