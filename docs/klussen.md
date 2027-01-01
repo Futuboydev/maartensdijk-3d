@@ -1034,6 +1034,7 @@ opzoeken, dan bouwen.
   nieuwe missies en loonwerk op die velden; hakselen en gras inkuilen staan nu ook op de lijst met loonwerk. Hakselt iemand bij een
   andere boer, dan rijdt de kipper naar de inrit en komt hij na het lossen daar terug. Bestanden: `src/velden.js`,
   `src/akkerveld.js`, `src/loonklus.js`, `src/missiewerk.js`. Test: `test/velden.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/melkstal`, sinds 1-1-2027) **De melkstal naar de nieuwe boerderij.** Wens van Wim. De melkstal, de koeien in de wei en de kalfjes verhuizen van het oude erf naar de boerderij met de lange stal aan de Dorpsweg.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
