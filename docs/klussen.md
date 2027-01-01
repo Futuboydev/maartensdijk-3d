@@ -1007,6 +1007,9 @@ opzoeken, dan bouwen.
   loonwerk, en kiest hem met Y of de wisselknop (Claude voor Wim). Eigen ontwerp zonder merk; echte merken staan hieronder als
   vraag. Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`.
 - `Aan het werk` (Claude voor Wim, branch `claude/boermachines`, sinds 1-1-2027) **Echte machines voor de boer.** Wens van Wim (1-1-2027). Een echte maïsbek van zes meter voor de hakselaar, die inklapt op de weg, een frontmaaier voor op de trekker en een grote maaier erachter.
+- `Aan het werk` (Claude voor Wim, branch `claude/koeienzorg`, sinds 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
+  (1-1-2027). Opdrachten met geld: melken in de melkstal, de groene schuur uitmesten en vers stro strooien, de koeien water, hooi en
+  een borstelbeurt geven, kalfjes melk geven, en de koeien uit de wei halen.
 - `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
   tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
 - `Nieuw` (wens van Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het erf met alle machines, de kuilplaat, de
