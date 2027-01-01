@@ -1141,8 +1141,17 @@ export class Geluid {
       ])
         this.toon(f, 0.1, 0.35, 'triangle', this.uit, w);
       this.tikje(500, 0.35, 0.12, 0.8, this.uit, 0.4);
-    } else if (wat === 'tap')
-      for (let i = 0; i < 12; i++) this.tikje(700 + i * 90, 0.09, 0.09, 1.5, this.uit, i * 0.07);
+    } else if (wat === 'schep') {
+      // de tanden door het stro, en een natte plof in de kruiwagen
+      for (let i = 0; i < 5; i++) this.tikje(1900 + i * 240, 0.09, 0.05, 0.9, this.uit, i * 0.04);
+      this.tikje(170, 0.5, 0.16, 0.7, this.uit, 0.5, 'lowpass');
+    } else if (wat === 'pak' || wat === 'strooi')
+      for (let i = 0; i < 9; i++) this.tikje(2300 + Math.random() * 2400, 0.09, 0.08, 0.8, this.uit, i * 0.05);
+    else if (wat === 'borstel')
+      for (let i = 0; i < 2; i++) this.tikje(3100 - i * 900, 0.1, 0.2, 0.5, this.uit, i * 0.27);
+    else if (wat === 'water')
+      for (let i = 0; i < 9; i++) this.tikje(520 + Math.random() * 700, 0.07, 0.09, 1.2, this.uit, i * 0.06);
+    else if (wat === 'tap') for (let i = 0; i < 12; i++) this.tikje(700 + i * 90, 0.09, 0.09, 1.5, this.uit, i * 0.07);
     else if (wat === 'klaar')
       [523, 659, 784, 1047].forEach((f, i) => this.toon(f, 0.09, 0.45, 'sine', this.uit, i * 0.13));
     else this.tikje(1200, 0.15, 0.05, 1.5);

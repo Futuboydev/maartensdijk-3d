@@ -1,7 +1,7 @@
 // De groene schuur van binnen als vormen: stalen spanten, golfplaten, voerhek, werkbank en de spullen eromheen.
 import { Vorm } from './vorm.js';
 import { bol, draai } from './koffiekamer.js';
-import { HEK, MAAT, POES, RADIO, SPUL } from './schuur.js';
+import { HEK, MAAT, POES, POORT, RADIO, SPUL } from './schuur.js';
 
 export const K = {
   VLOER: 0,
@@ -24,6 +24,8 @@ export const K = {
   HOOI: 17,
   OOG: 18,
   BLIK: 19,
+  MEST: 20,
+  GEEL: 21,
 };
 const { diep: D, half: H, goot: G, nok: N, deur: B, deurhoog: DH } = MAAT;
 /** lichtplaten in het dak: midden van de eerste rij, afstand, halve maat, en de banen vanaf de nok */
@@ -230,14 +232,22 @@ function voerhek(v) {
     v.rol([l, 0.925, r], 1, 0.04, 0.6, K.GALVA, 12);
     v.doos(l - 0.08, l + 0.08, 0.36, 0.375, r - 0.08, r + 0.07, K.GALVA);
   }
-  // het hek dwars achterin, met liggende buizen
-  for (const y of [0.45, 0.75, 1.05, 1.35]) v.rol([tot, y, (r - H) / 2], 2, 0.024, (H + r) / 2, K.GALVA, 10);
-  for (const z of [-6.9, -4.9, r]) v.rol([tot, 0.7, z], 1, 0.035, 0.72, K.GALVA, 10);
+  // het hek dwars achterin, met liggende buizen; het poortje ertussen draait, zie poort()
+  for (const y of [0.45, 0.75, 1.05, 1.35])
+    for (const [a, b] of [
+      [-H, POORT.van],
+      [POORT.tot, r],
+    ])
+      v.rol([tot, y, (a + b) / 2], 2, 0.024, (b - a) / 2, K.GALVA, 10);
+  for (const z of [POORT.van, POORT.tot, r]) v.rol([tot, 0.7, z], 1, 0.035, 0.72, K.GALVA, 10);
   // drinkbak tegen de zijwand
   v.doos(9, 10.6, 0.35, 0.4, -H + 0.12, -H + 0.62, K.GALVA);
   for (const z of [-H + 0.12, -H + 0.6]) v.doos(9, 10.6, 0.35, 0.72, z, z + 0.02, K.GALVA);
   for (const l of [9, 10.58]) v.doos(l, l + 0.02, 0.35, 0.72, -H + 0.12, -H + 0.62, K.GALVA);
-  v.doos(9.02, 10.58, 0.6, 0.66, -H + 0.14, -H + 0.6, K.WATER);
+  // en de kraan erboven
+  staaf(v, [9.8, 0.05, -H + 0.16], [9.8, 1.15, -H + 0.16], 0.018, K.GALVA);
+  staaf(v, [9.8, 1.13, -H + 0.16], [9.8, 1.1, -H + 0.38], 0.016, K.GALVA);
+  v.doos(9.76, 9.84, 1.15, 1.19, -H + 0.1, -H + 0.24, K.ROOD);
 }
 
 function spullen(v) {
@@ -335,6 +345,15 @@ function spullen(v) {
           K.ZAK,
           14,
         );
+  // een los pak stro achterin, om mee te strooien
+  const [pa, pb, pc, pd] = SPUL.stro;
+  for (const [y, k] of [
+    [0, 0],
+    [0.47, 0.06],
+  ]) {
+    v.doos(pa + k, pb - 0.1, y, y + 0.45, pc + k, pd - k, K.GEEL);
+    for (const z of [pc + 0.45, pd - 0.45]) v.doos(pa + k - 0.006, pb - 0.09, y, y + 0.456, z, z + 0.012, K.ROOD);
+  }
   // bezem en hooivork tegen een spant
   staaf(v, [9.3, 0.05, 6.55], [9.45, 1.6, 7.05], 0.014, K.HOUT);
   v.doos(9.1, 9.5, 0, 0.1, 6.5, 6.58, K.ROOD);
@@ -343,8 +362,8 @@ function spullen(v) {
     staaf(v, [10.3 + q, 0.02, 6.62], [10.3 + q * 0.8, 0.36, 6.75], 0.005, K.GALVA);
   // melkbussen
   for (const [l, r, k] of [
-    [19.35, -2.95, 1],
-    [19.8, -2.6, 0.92],
+    [3.5, 6.75, 1],
+    [3.95, 6.4, 0.92],
   ])
     draai(
       v,
@@ -385,6 +404,90 @@ function spullen(v) {
   for (const s of [-1, 1])
     for (const t of [-1, 1])
       staaf(v, [x + s * 1.08, 0, z + t * 1.08], [x + s * 0.88, 2.25, z + t * 0.88], 0.045, K.STAAL);
+}
+
+/** het poortje naar de koeien, met het scharnier in de oorsprong; het loopt naar -z */
+export function poort() {
+  const v = new Vorm(),
+    b = POORT.tot - POORT.van - 0.08;
+  for (const y of [0.45, 0.75, 1.05, 1.35]) v.rol([0, y, -b / 2], 2, 0.024, b / 2, K.GALVA, 10);
+  for (const z of [-0.03, -b]) v.rol([0, 0.88, z], 1, 0.03, 0.52, K.GALVA, 10);
+  staaf(v, [0, 0.45, -0.05], [0, 1.35, -b], 0.016, K.GALVA);
+  return v;
+}
+/** het water in de drinkbak, met de oorsprong op de waterspiegel */
+export function water() {
+  const v = new Vorm();
+  v.doos(9.02, 10.58, -0.02, 0, -H + 0.14, -H + 0.6, K.WATER);
+  return v;
+}
+const plukken = (v, n, straal, hoog, k, zaad = 7, lang = 0.15) => {
+  // losse halmen over een bolle hoop; geeft de hoop zijn ruwe rand
+  let g = zaad;
+  const kans = () => (g = (g * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    const h = kans() * 6.283,
+      s = Math.sqrt(kans()),
+      y = hoog * Math.sqrt(Math.max(0, 1 - s * s)) + 0.01,
+      a = kans() * 6.283,
+      q = lang * (0.5 + kans()),
+      d = (kans() - 0.3) * 0.5 * q,
+      [x, z] = [Math.cos(h) * s * straal, Math.sin(h) * s * straal],
+      w = [-Math.sin(a) * 0.004, Math.cos(a) * 0.004],
+      b = kans() * 6.283,
+      N = [Math.cos(b) * 0.85, 0.5, Math.sin(b) * 0.85]; // elke halm vangt het licht anders
+    v.I.push(
+      v.punt([x - w[0], y, z - w[1]], N, k),
+      v.punt([x + w[0], y, z + w[1]], N, k),
+      v.punt([x + Math.cos(a) * q, y + d, z + Math.sin(a) * q], N, k),
+    );
+  }
+};
+/** een hoop mest op het stro */
+export function mest() {
+  const v = new Vorm();
+  for (const [x, z, a, b] of [
+    [0, 0, 0.3, 0.1],
+    [0.16, 0.1, 0.2, 0.09],
+    [-0.15, 0.08, 0.19, 0.12],
+    [0.02, -0.16, 0.2, 0.08],
+    [-0.04, 0.03, 0.15, 0.17],
+    [0.3, -0.12, 0.1, 0.05],
+  ])
+    bol(v, [x, 0, z], [a, b, a * 0.85], K.MEST, 9);
+  plukken(v, 70, 0.34, 0.1, K.GEEL, 5, 0.1);
+  return v;
+}
+/** vers stro: een platte hoop losse halmen */
+export function versstro() {
+  const v = new Vorm();
+  bol(v, [0, 0, 0], [1.1, 0.03, 0.9], K.STRO, 12);
+  plukken(v, 1100, 1.25, 0.1, K.GEEL, 11, 0.2);
+  return v;
+}
+/** wat je in je handen houdt, met de steel langs -z van je af en je hand in de oorsprong */
+export function vork() {
+  const v = new Vorm();
+  staaf(v, [0, 0, 0.55], [0, 0, -0.75], 0.014, K.HOUT);
+  staaf(v, [-0.13, 0, -0.76], [0.13, 0, -0.76], 0.009, K.ZWART);
+  for (const x of [-0.125, -0.042, 0.042, 0.125]) {
+    staaf(v, [x, 0, -0.76], [x, -0.025, -0.95], 0.008, K.GALVA);
+    staaf(v, [x, -0.025, -0.95], [x * 1.03, 0.012, -1.14], 0.006, K.GALVA);
+  }
+  return v;
+}
+export function borstel() {
+  const v = new Vorm();
+  v.doos(-0.05, 0.05, 0, 0.028, -0.12, 0.12, K.HOUT);
+  v.doos(-0.045, 0.045, -0.035, 0, -0.112, 0.112, K.GEEL);
+  staaf(v, [-0.055, 0.045, 0.03], [0.055, 0.045, 0.03], 0.012, K.ZWART);
+  return v;
+}
+export function armvol() {
+  const v = new Vorm();
+  bol(v, [0, 0, 0], [0.3, 0.13, 0.17], K.GEEL, 12);
+  plukken(v, 420, 0.3, 0.13, K.GEEL, 3, 0.16);
+  return v;
 }
 
 export function schil3d() {

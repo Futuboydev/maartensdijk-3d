@@ -3,12 +3,28 @@
 import * as T from 'three';
 import { OPSLAG, opslagvak } from './baalopslag.js';
 import { KOP, LICHT } from './glsl.js';
-import { DEUR, HEK, MAAT, SPUL } from './schuur.js';
-import { hooirug, K, PLAAT, POES, poes, schil3d } from './schuurvorm.js';
+import { DEUR, HEK, MAAT, POORT, SPUL } from './schuur.js';
+import {
+  armvol,
+  borstel,
+  hooirug,
+  K,
+  mest,
+  PLAAT,
+  POES,
+  poes,
+  poort,
+  schil3d,
+  versstro,
+  vork,
+  water,
+} from './schuurvorm.js';
+import { MEST, STROOI } from './stalwerk.js';
 
 const f = (q) => q.toFixed(3),
   S = (MAAT.nok - MAAT.goot) / MAAT.half,
-  HOOI = 0.625; // straal van een baal
+  HOOI = 0.625, // straal van een baal
+  Q = new T.Matrix4();
 
 const LICHTIN = `
   uniform mat4 uHuis;
@@ -224,6 +240,11 @@ const schuurFrag =
         if(abs(p.x-1.42)<.07||abs(p.x-2.18)<.07)k=vec3(.10,.21,.12);
         ao=.75+.25*smoothstep(.0,.25,fract((p.y-.1)/.17));
       } else if(vK==${K.GALVA}){k=vec3(.37,.38,.385)*(.72+.45*texture(tRuis,(m+p.xz)*3.).r);glans=.34;ruw=26.;}
+      else if(vK==${K.MEST}){k=vec3(.060,.046,.020)*(.6+.9*fijn);glans=.10;ruw=18.;ao=.6+.4*smoothstep(.0,.12,p.y);}
+      else if(vK==${K.GEEL}){
+        float h=halm(p.xz*2.3+p.y*1.7),g=halm(p.zy*2.1+4.);
+        k=mix(vec3(.34,.235,.085),vec3(.80,.62,.27),smoothstep(.35,.9,an.y>.5?h:g))*(.8+.4*fijn);
+      }
       else if(vK==${K.BLIK}){k=vec3(.68,.67,.62)*(.75+.3*vuil+.1*fijn);glans=.04;}
       else if(vK==${K.DEUR}){k=vec3(.035,.13,.065)*(.72+.45*vuil)*(1.-.45*naad(p.z*6.2,.045));glans=.05;}
       else if(vK==${K.WATER}){n=normalize(n+vec3(texture(tRuis,p.xz*2.+uTijd*.05).r-.5,0.,texture(tRuis,p.zx*2.-uTijd*.04).r-.5)*.12);k=vec3(.035,.045,.04);glans=1.1;ruw=120.;}
@@ -243,7 +264,7 @@ const koeFrag =
   `
     in vec3 vL,vN,vK;
     in vec2 vU;
-    uniform float uVlek;
+    uniform float uVlek,uVies;
     out vec4 o;
     void main(){
       vec3 N=normalize(vN),V=normalize(uOogK-vL),p=vL;
@@ -256,6 +277,10 @@ const koeFrag =
       a=mix(a,vec3(.50,.31,.25),vK.b);
       a=mix(a,vec3(.030,.025,.022),smoothstep(.35,.65,vU.x));
       a=mix(a,a*vec3(.62,.48,.34),smoothstep(.75,.2,p.y)*.6); // modder aan de poten
+      // koeken mest en modder op flank en dijen, tot je haar borstelt
+      float m=texture(tRuis,vec2(p.x+p.z*.8,p.y)*.55+uVlek*3.).r+.35*h3+.25*h2;
+      m=smoothstep(.02,.16,m-.72+.34*uVies-.16*smoothstep(1.1,1.5,p.y))*step(.01,uVies);
+      a=mix(a,vec3(.085,.060,.032)*(1.+h3*1.2),m*.93);
       o=uit(schuurlicht(p,N,V,a,.03,11.,vK.g),p);
     }
   `;
@@ -327,6 +352,8 @@ export class Schuurbeeld {
     this.poes = this.erbij(poes().klaar(), vast);
     this.poes.position.set(POES[0] - 0.02, 2 * HOOI - 0.015, POES[1]);
     this.poes.rotation.y = 0.5;
+    this.M = M;
+    this.maakWerk(vast);
     this.maakKoeien(M, mat);
     this.matBalen = mat;
     if (balen?.beeld) this.maakBalen(mat);
@@ -337,11 +364,85 @@ export class Schuurbeeld {
       this.maakBalen(this.matBalen);
     }
   }
+  /** wat bij het werk hoort: het poortje, de mest, het stro, het water en wat je vasthoudt */
+  maakWerk(vast) {
+    const G = Object.fromEntries(
+        Object.entries({ poort, mest, versstro, water, vork, borstel, armvol }).map(([n, f]) => [n, f().klaar()]),
+      ),
+      op = ([l, r], g, y) => {
+        const q = this.erbij(g, vast);
+        q.position.set(l, y, r);
+        q.rotation.y = l * 2.3;
+        return q;
+      };
+    this.mest = MEST.map((p) => op(p, G.mest, 0.17));
+    this.stro = STROOI.map((p) => op(p, G.versstro, 0.17));
+    this.poort = this.erbij(G.poort, vast);
+    this.poort.position.set(HEK.tot, 0, POORT.tot - 0.04);
+    this.water = this.erbij(G.water, vast);
+    // de hoop in de kruiwagen groeit met elke schep
+    const [a, b, c, d] = SPUL.kruiwagen;
+    this.hoop = this.erbij(G.mest, vast);
+    this.hoop.position.set((a + b) / 2 + 0.05, 0.36, (c + d) / 2);
+    this.handen = {
+      vork: this.erbij(G.vork, vast),
+      borstel: this.erbij(G.borstel, vast),
+      stro: this.erbij(G.armvol, vast),
+    };
+    for (const n in this.handen) this.handen[n].matrixAutoUpdate = false;
+  }
+  tikWerk(dt) {
+    const { werk } = this.S,
+      [l, r] = this.hier || [0, 0],
+      bij = Math.hypot(l - HEK.tot, r - (POORT.van + POORT.tot) / 2) < 2.1;
+    this.open = (this.open || 0) + ((bij ? 1 : 0) - (this.open || 0)) * (1 - Math.exp(-dt * 5));
+    this.poort.rotation.y = -1.5 * this.open;
+    this.mest.forEach((q, i) => {
+      q.visible = werk.mest[i] > 0;
+      q.scale.setScalar(Math.max(0.01, werk.mest[i]));
+    });
+    this.stro.forEach((q, i) => {
+      q.visible = werk.stro[i] > 0;
+      q.scale.set(1, 0.3 + 0.7 * werk.stro[i], 1).multiplyScalar(0.3 + 0.7 * werk.stro[i]);
+    });
+    this.water.position.y = 0.43 + 0.24 * werk.water;
+    const n = MEST.length - werk.mestOver;
+    this.hoop.visible = n > 0;
+    this.hoop.scale.set(0.9, 0.5 + 0.25 * n, 0.6);
+  }
+  /** vork, borstel of een arm vol stro, voor je uit in beeld */
+  toonHand() {
+    const { werk } = this.S,
+      wat = werk.hand(this.hier && this.hier[1] < HEK.r - 0.2 && this.hier[0] < HEK.tot + 1),
+      t = this.tijd,
+      b = werk.bezig;
+    for (const n in this.handen) {
+      const q = this.handen[n];
+      if (!(q.visible = n === wat)) continue;
+      const p = q.position,
+        e = q.rotation;
+      if (n === 'vork') {
+        // naar voren steken en omhoog halen
+        const s = b?.wat === 'schep' ? Math.sin(Math.min(1, b.t / 0.55) * Math.PI) : 0;
+        p.set(0.3, -0.26 - 0.1 * s, -0.55 - 0.35 * s);
+        e.set(-0.12 - 0.3 * s, 0.2, 0.05);
+      } else if (n === 'borstel') {
+        p.set(0.16 + 0.14 * Math.sin(t * 7), -0.14 + 0.05 * Math.sin(t * 14), -0.95);
+        e.set(1.15, 0, 0.5);
+      } else {
+        p.set(0.02, -0.36 + 0.006 * Math.sin(t * 2), -0.52);
+        e.set(0.1, 0.1, 0);
+      }
+      q.updateMatrix();
+      q.matrix.premultiply(Q.copy(this.terug).multiply(this.M.cam.matrixWorld));
+    }
+  }
   maakKoeien(M, mat) {
     this.koeien = this.S.koeien.map((k, i) => {
       const vorm = M.D.geo[`koe${k.soort}_0`],
         nek = { value: 0 },
         kauw = { value: 0 },
+        vies = { value: 0 },
         q = this.erbij(
           vorm,
           mat(
@@ -362,11 +463,11 @@ export class Schuurbeeld {
               'a_n.xyz',
             ),
             koeFrag,
-            { uNek: nek, uKauw: kauw, uVlek: { value: 0.25 + 0.13 * ((i * 5) % 6) } },
+            { uNek: nek, uKauw: kauw, uVies: vies, uVlek: { value: 0.25 + 0.13 * ((i * 5) % 6) } },
           ),
         );
       q.rotation.y = -Math.PI / 2 + (((i * 7) % 5) - 2) * 0.035; // met haar kop naar het gangpad
-      return { q, nek, kauw, k, i, om: q.rotation.y };
+      return { q, nek, kauw, vies, k, i, om: q.rotation.y };
     });
   }
   /** balen in rijen van drie hoog tegen de rechterwand; de achterste zijn er altijd, wat jij brengt komt ervoor te liggen */
@@ -427,7 +528,9 @@ export class Schuurbeeld {
     this.hooi.scale.y = 0.15 + 0.85 * Math.sqrt(W.voer);
     // de poes ademt, en spint als je haar aait
     this.poes.scale.y = 1 + 0.022 * Math.sin(t * 1.7) + (W.poes > 0 ? 0.008 * Math.sin(t * 60) : 0);
-    for (const { q, nek, kauw, k, i, om } of this.koeien) {
+    this.tikWerk(dt);
+    for (const { q, nek, kauw, vies, k, i, om } of this.koeien) {
+      vies.value = k.vies;
       const z = k.eet * k.eet * (3 - 2 * k.eet);
       nek.value =
         0.96 * z + 0.05 * Math.sin(t * 0.8 + i * 2) + (z > 0.9 ? 0.05 * Math.sin(t * 2.3 + i) : 0) - (k.aai ? 0.12 : 0);
@@ -447,6 +550,8 @@ export class Schuurbeeld {
   /** vlak voor het tekenen: waar is het oog, in maten van de schuur */
   bij(p) {
     this.oog.copy(p).applyMatrix4(this.terug);
+    this.hier = [this.oog.x, this.oog.z];
+    this.toonHand();
     this.g.updateMatrixWorld(true);
   }
 }

@@ -1015,6 +1015,8 @@ opzoeken, dan bouwen.
 - `Aan het werk` (Claude voor Wim, branch `claude/koeienzorg`, sinds 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
   (1-1-2027). Opdrachten met geld: melken in de melkstal, de groene schuur uitmesten en vers stro strooien, de koeien water, hooi en
   een borstelbeurt geven, kalfjes melk geven, en de koeien uit de wei halen.
+  Klaar: melken, uitmesten en de koeien verzorgen (`src/stalwerk.js`, `src/schuur*.js`, `src/stalbezoek.js`). Nog niet: de kalfjes en
+  de koeien uit de wei.
 - `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
   tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
 - `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte

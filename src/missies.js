@@ -29,6 +29,7 @@ import {
   PAKJE,
   RACE,
   STER,
+  VEE,
   VOERTUIGEN,
   WAGEN,
 } from './progressie.js';
@@ -58,6 +59,11 @@ const teken = {
   loonwerk: '<path d="M4 4h16v13H4zM4 21v-4M20 21v-4M7.500 8h4v5h-4zM14 8h3M14 10.500h3M14 13h3"/>',
   voeren:
     '<path d="M7 8c-2 0-4-1-4-3 2 0 3 .5 4 1.500M17 8c2 0 4-1 4-3-2 0-3 .5-4 1.500M7 7h10l-1 7c0 3-1 6-4 6s-4-3-4-6zM10 11h.01M14 11h.01M10.500 17h.01M13.500 17h.01"/>',
+  melken:
+    '<path d="M6 9h12l-1.500 12h-9zM5 6.500h14V9H5zM8 6.500a4 4 0 0 1 8 0M12 12.500c1.500 2 2 2.700 2 3.700a2 2 0 0 1-4 0c0-1 .5-1.700 2-3.700z"/>',
+  uitmesten: '<path d="M12 21v-9M7 3v6a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V3M10.300 3v9M13.700 3v9M4 21h16"/>',
+  koeien:
+    '<path d="M3 7h13a2 2 0 0 1 2 2v3H3zM18 9.500h3M5 12v4M7.500 12v4M10 12v4M12.500 12v4M15 12v4M5 21c2-1.500 4 1.500 6 0s4 1.500 6 0"/>',
   akker: '<path d="M3 6l15 3M7 7c0 5-1 8-4 10M12 8c0 5-1 8-4 10M17 9c0 5-1 8-4 10M2 21h20"/>',
   brand:
     '<path d="M12 2.500c.6 3.600 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.300 1-3.700 2.300-5 .2 1.700 1 2.500 1.900 2.700C10 8.500 10.500 5 12 2.500zM12 19.500a2.300 2.300 0 0 0 2.300-2.300c0-1.500-1.300-2.200-2.300-3.700-1 1.500-2.300 2.200-2.300 3.700a2.300 2.300 0 0 0 2.300 2.300z"/>',
@@ -344,6 +350,27 @@ const LIJST = [
     naam: () => t('Voer de koeien'),
     loon: () => t('{0} per ster', bedrag(STER)),
     uitleg: () => t('Snij happen uit de kuil, laat de mengwagen mengen en rijd langs het voerhek.'),
+  },
+  {
+    id: 'melken',
+    groep: 1,
+    naam: () => t('Melk de koeien'),
+    loon: () => t('{0} per ster', bedrag(VEE)),
+    uitleg: () => t('Melk in de melkstal zestien koeien: uier schoonmaken, melkstel eraan en op tijd de volgende.'),
+  },
+  {
+    id: 'uitmesten',
+    groep: 1,
+    naam: () => t('Mest de koeienstal uit'),
+    loon: () => t('{0} per ster', bedrag(VEE)),
+    uitleg: () => t('Schep in de groene schuur de mest weg en strooi vers stro achter de koeien.'),
+  },
+  {
+    id: 'koeien',
+    groep: 1,
+    naam: () => t('Verzorg de koeien'),
+    loon: () => t('{0} per ster', bedrag(VEE)),
+    uitleg: () => t('Geef de koeien in de groene schuur hooi en water, en borstel ze schoon.'),
   },
   {
     id: 'akker',
