@@ -1011,6 +1011,14 @@ opzoeken, dan bouwen.
   op de weg staan de achterwielen recht. Alles van het erf en de akker past erachter. Je speelt hem vrij met twintig sterren
   loonwerk, en kiest hem met Y of de wisselknop (Claude voor Wim). Eigen ontwerp zonder merk; echte merken staan hieronder als
   vraag. Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/boermachines`, sinds 1-1-2027) **Echte machines voor de boer.** Wens van Wim (1-1-2027). Een echte maïsbek van zes meter voor de hakselaar, die inklapt op de weg, een frontmaaier voor op de trekker en een grote maaier erachter.
+- `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
+  tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
+- `Nieuw` (wens van Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het erf met alle machines, de kuilplaat, de
+  koeien en de eerste landen verhuizen naar de boerderij ten zuiden van de Dorpsweg, bij x 165, z 60. Het erf ziet eruit als op de
+  open luchtfoto, met de sleufsilo's op de echte plek.
+- `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
+  percelen uit de open gewassenkaart, met ander werk per veld en nieuwe opdrachten voor de boer.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
