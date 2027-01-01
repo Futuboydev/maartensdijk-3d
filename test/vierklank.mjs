@@ -110,7 +110,7 @@ try {
   await klik('#shop .dicht');
   await p.evaluate(() => __md.PR.loop(100));
   assert.equal((await stand()).geld, VOERTUIGEN.fiets.prijs);
-  await klik('#k_fiets');
+  await klik('#k_shop');
   await klik('[data-voertuig="fiets"]');
   await klik('#shopja');
   await klik('#shop .dicht');
