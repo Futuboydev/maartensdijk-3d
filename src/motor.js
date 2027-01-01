@@ -610,6 +610,12 @@ export class Motor {
         'auto',
         per(d.auto, 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, AUTO_MAAT, k & 7, k >> 3]),
       );
+    for (const n of ['bank', 'abri', 'speel', 'fietsenrek', 'brievenbus', 'bak'])
+      if (d[n])
+        this.D.erbij(
+          n,
+          per(d[n], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),
+        );
     for (const h of per(d.heg || [], 6)) this.G.heg(...h.map((v, i) => v / (i < 4 ? 10 : 100)), [0.95, 1, 0.9]);
   }
   schaduwLijst() {

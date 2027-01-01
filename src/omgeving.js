@@ -28,12 +28,20 @@ export const FOTON = `
   uniform vec3 uBilt;
   uniform vec4 uBiltV; // het grove plaatje van heel De Bilt, zie overzicht() in bilt.js
   uniform float uKern; // 1 als het land van kernland.js er ligt: dan hoeft wat eraan grenst niet te vervagen
+  // een vakje is een meter: vloeiend ertussen, dan is een schuine rand geen trap. Vier keer kijken is genoeg voor zestien vakjes
+  vec4 zacht(vec2 uv){
+    vec2 m=vec2(textureSize(tBilt,0)),p=uv*m-.5,i=floor(p),f=p-i,g=1.-f,
+      a=g*g*g/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,d=f*f*f/6.,c=1.-a-b-d,
+      s=a+b,t=c+d,u=(i-.5+b/s)/m,v=(i+1.5+d/t)/m;
+    return s.y*(s.x*textureLod(tBilt,u,0.)+t.x*textureLod(tBilt,vec2(v.x,u.y),0.))
+      +t.y*(s.x*textureLod(tBilt,vec2(u.x,v.y),0.)+t.x*textureLod(tBilt,v,0.));
+  }
   vec4 bilt(vec2 xz){
     vec2 uv=(xz-uBilt.xy)*uBilt.z,v=(xz-uBiltV.xy)*uBiltV.zw,d=abs(uv-.5);
     vec4 grof=vec4(0.);
     float w=uBilt.z==0.?0.:smoothstep(.499,.44,max(d.x,d.y));
     if(w<1.&&uBiltV.z>0.&&all(lessThan(abs(v-.5),vec2(.5))))grof=textureLod(tBiltV,v,max(0.,log2(distance(vec3(xz.x,0.,xz.y),uOog)/900.)));
-    return w>0.?mix(grof,textureLod(tBilt,uv,0.),w):grof;
+    return w>0.?mix(grof,zacht(uv),w):grof;
   }
   uniform float uNoord; // 2 = een venster om de speler heen, zie kernland.js
   vec2 foton(vec2 xz){
@@ -206,9 +214,14 @@ const frag =
         float licht=mix(clamp(dot(kaal,vec3(.3,.6,.1)),.06,.2),.115,.6);
         vec3 wg=vec3(1.03,1.,.96)*licht*mix(vec3(1.),as,smoothstep(120.,15.,ds))*(.88+.24*n3);
         if(deel.a>.5&&weg>0.){
-          vec3 rood=steen(x,18.)*vec3(1.12,.88,.85);
-          vec3 stoep=steen(x,20.);
-          wg=mix(wg,mix(rood,stoep,smoothstep(.70,.80,deel.g)),smoothstep(.19,.31,deel.g));
+          // asfalt, grijze klinkers, rode klinkers, tegels, en een pad van zand of grind
+          vec3 grijs=steen(x,19.),rood=steen(x,18.)*vec3(1.12,.88,.85),stoep=steen(x,20.);
+          wg=mix(wg,mix(grijs,mix(stoep,rood,smoothstep(.79,.87,deel.g)),smoothstep(.46,.54,deel.g)),smoothstep(.13,.20,deel.g));
+          float pad=smoothstep(.62,.80,deel.b),gl=max(fwidth(deel.g),.004);
+          wg=mix(wg,steen(x,25.)*(.9+.2*n3),pad);
+          // een betonnen band van een decimeter: langs het gras, en tussen het asfalt en de stenen
+          float band=max(smoothstep(.79+sl,.79-sl,vl),.7*smoothstep(.158-gl,.158+gl,deel.g)*smoothstep(.176+gl,.176-gl,deel.g));
+          wg=mix(wg,vec3(.215,.212,.20)*(.85+.3*n3),band*(1.-pad)*smoothstep(90.,45.,ds));
         }else if(uStof>.5&&weg>0.){
           bool nn=kn>.5;
           float s=stof(nn?foton(x):b,nn,false);
