@@ -1259,9 +1259,12 @@ export class Groen {
     const k = this.kant,
       ver = this.U.uVer.value.y,
       stap = 8 + hh * 0.1,
-      duik = kegel ? kegel.y : 9;
+      duik = kegel ? kegel.y : 9,
+      // is het uit de lucht te druk, dan staan er voorbij een kilometer minder bomen, die iets breder zijn
+      deel = hh ? Math.min(1, Math.max(0.5, 2 * this.krap)) : 1;
     if (
       k &&
+      Math.abs(deel - k[8]) < 0.1 &&
       Math.hypot(cx - k[0], cz - k[1]) < stap &&
       kx * k[2] + kz * k[3] > 0.9988 && // 0,05 rad
       Math.abs(hoek - k[4]) < 0.01 &&
@@ -1270,7 +1273,7 @@ export class Groen {
       Math.abs(duik - k[7]) < 0.04
     )
       return;
-    this.kant = [cx, cz, kx, kz, hoek, ver, hh, duik];
+    this.kant = [cx, cz, kx, kz, hoek, ver, hh, duik, deel];
     const sh = Math.sqrt(1 - hoek * hoek),
       d2 = (ver * 1.01 + stap + 10) ** 2;
     for (const n of this.soorten) {
@@ -1283,6 +1286,8 @@ export class Groen {
           dz = a[i + 1] - cz;
         const q2 = dx * dx + dz * dz;
         if (q2 > d2) continue;
+        const dun = q2 > 1e6 && deel < 1;
+        if (dun && ((i >> 2) * 0.618034) % 1 > deel) continue;
         if (kegel) {
           const dy = H * a[i + 3] - hh - 9,
             langs = dx * kegel.x + dy * kegel.y + dz * kegel.z,
@@ -1293,7 +1298,16 @@ export class Groen {
           const m = R * a[i + 3] + stap + 2 + (hh && 0.7 * Math.max(0, hh + 9 - 0.36 * Math.sqrt(q2)));
           if (Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
         }
-        zicht.zet(a[i], a[i + 1], a[i + 2], a[i + 3], b[i], b[i + 1], b[i + 3], b[i + 2]);
+        zicht.zet(
+          a[i],
+          a[i + 1],
+          a[i + 2],
+          a[i + 3] * (dun ? 1.2 - 0.2 * deel : 1),
+          b[i],
+          b[i + 1],
+          b[i + 3],
+          b[i + 2],
+        );
       }
       zicht.eind();
     }

@@ -2,7 +2,7 @@
 // alleen rond de speler. Geen extra download bij de start op de Dorpsweg.
 import * as T from 'three';
 import { BiltGrond, WATER, GRAS, BOS, ASFALT, GRIJS, KLINKER, PAD, STOEP, MAAT } from './biltgrond.js';
-import { dichtbij, panden } from './buiten.js';
+import { dichtbij, pakUit, panden } from './buiten.js';
 import { Tunnelbeeld } from './tunnelbeeld.js';
 import { Tunnels } from './tunnels.js';
 import { Wegennet } from './wegennet.js';
@@ -86,7 +86,7 @@ export class Bilt {
     const { M } = this;
     if (q.n) {
       const buf = await M.L.bin('bilt/' + q.x + '_' + q.y + '_huizen.bin');
-      panden(buf, M.U, this.g, q.x - MAAT / 2, q.y + MAAT / 2, 0, !!q.extra);
+      panden(pakUit(buf), M.U, this.g, q.x - MAAT / 2, q.y + MAAT / 2, 0, !!q.extra, true);
     }
     if (q.bomen.byteLength) await M.G.omgevingRustig(q.bomen, 4);
     if (q.extra) {
@@ -136,7 +136,7 @@ export class Bilt {
     }
     if (vakken.some((q) => afstand(q, x, z) < NABIJ)) this.schuif(x, z);
     else this.M.U.uBilt.value.z = 0;
-    dichtbij(this.g, oog, Math.min(ver, Math.max(600, oog.y * 14)));
+    dichtbij(this.g, oog, Math.min(ver, Math.max(600, oog.y * 14)), this.M.G.krap);
   }
   /** heel De Bilt en Bilthoven in een grover plaatje: zo ligt het land er ook al als je het van ver ziet */
   async overzicht() {

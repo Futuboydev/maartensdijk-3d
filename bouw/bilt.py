@@ -2,7 +2,8 @@
 
 Een vak beslaat 2048 m. Dezelfde uitsnede levert de kaart, botsingen en ondergrond.
 Het terrein is één byte per meter, nul buiten de woonplaatsen. In de winkelstraten
-gebruiken we 3D BAG. Elders krijgen TOP10NL-contouren een geschatte kap en hoogte.
+gebruiken we 3D BAG. Elders krijgen TOP10NL-contouren een geschatte kap en hoogte;
+bilthuizen.py zet daar de echte panden voor in de plaats.
 """
 
 import gzip
