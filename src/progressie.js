@@ -2,6 +2,7 @@
 import { Bank, leesBank, LOOPTIJD } from './bank.js';
 import { beurswaarde, handel, leesBeurs, opbrengst, tikNu, verreken } from './beurs.js';
 import { lees as leesBezorger, perPakje } from './bezorger.js';
+import { bezorg, KRANTLOON, leesKrant } from './vierklank.js';
 import { geldig, keuzes, VERBOUW } from './pand.js';
 
 export const VOERTUIGEN = {
@@ -106,6 +107,7 @@ export class Progressie {
       missies: oud?.missies && typeof oud.missies === 'object' && !Array.isArray(oud.missies) ? oud.missies : {},
       stand: {},
       bezorger: leesBezorger(oud?.bezorger),
+      vierklank: leesKrant(oud?.vierklank),
       // gekochte kleren, zie garderobe.js; null = nog nooit in de garderobe geweest
       garderobe: Array.isArray(oud?.garderobe)
         ? [...new Set(oud.garderobe.filter((k) => typeof k === 'string' && /^[a-z]{2,8}\d{1,2}$/.test(k)))]
@@ -274,6 +276,7 @@ export class Progressie {
     for (const id of Object.keys(this.stand)) this.stand[id] = 0;
     this.afstand = 0;
     staat.bezorger = leesBezorger(null);
+    staat.vierklank = leesKrant(null);
     staat.beurs = leesBeurs(null);
     this.bank.schoon();
     this.bewaarNu();
@@ -544,6 +547,15 @@ export class Progressie {
     if (this.sandbox) return 0;
     this.verdien(euro);
     return euro;
+  }
+  /** Eén betaling voor de hele fietsronde, samen met de bijgewerkte lijst van brievenbussen. */
+  krant(speler) {
+    if (!this.mag('fiets')) return null;
+    const wat = bezorg(this.staat.vierklank, speler);
+    if (!wat) return null;
+    if (wat === 'klaar' && !this.sandbox) this.verdien(KRANTLOON);
+    else this.bewaarNu();
+    return wat;
   }
   /** een pakje is afgegeven: het loon en welke pakjes al weg zijn gaan in een keer de opslag in */
   pakje() {

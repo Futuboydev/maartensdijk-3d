@@ -57,6 +57,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Blusklus } from './blusklus.js';
+import { Krantklus } from './krantklus.js';
 import { Bezorgklus } from './bezorgklus.js';
 import { Taxiklus } from './taxiklus.js';
 import { Rondklus } from './rondklus.js';
@@ -156,6 +157,7 @@ let M,
   BL, // branden blussen met de brandweerwagen
   DK, // drones onderscheppen met de F-35
   ZK, // bosbranden blussen met de waterzak onder de Chinook
+  krant, // de Vierklank met de fiets
   BZ, // pakjes bezorgen, te voet
   KD, // de kerkdienst op zondag
   TX, // taxiritten met je eigen auto
@@ -249,6 +251,7 @@ function balenGeld() {
 const WACHT = 9000; // zo lang wacht een sprong hooguit op zijn stuk van het dorp, in ms
 let sprong = 0; // nummer van de laatste sprong
 function spring(p, vlot) {
+  krant?.onderbreek();
   dorp?.onderbreek();
   const nr = ++sprong;
   const w = $('#waas');
@@ -1761,10 +1764,11 @@ const K = new GroteKaart({
     ...(ZK?.stippen() || []),
     ...(DK?.stippen() || []),
     ...(BZ?.stippen() || []),
+    ...(krant?.stippen() || []),
     ...(TX?.stippen() || []),
     ...(RV?.stippen() || []),
   ],
-  route: () => TX?.lijn || RV?.lijn,
+  route: () => TX?.lijn || RV?.lijn || krant?.lijn,
   speler: () => S,
   begonnen: () => staat !== 'begin',
   open: openVenster,
@@ -2555,6 +2559,7 @@ function mini() {
   ZK?.mini(mk, plekje);
   DK?.mini(mk, plekje);
   BZ?.mini(mk, plekje);
+  krant?.mini(mk, plekje);
   TX?.mini(mk, plekje);
   RV?.mini(mk, plekje);
   if (SM?.aan)
@@ -2756,6 +2761,7 @@ function lus(nu) {
   ZK?.tik(dt);
   DK?.tik(dt);
   BZ?.tik(dt);
+  krant?.tik(dt);
   TX?.tik(dt);
   KD?.tik(dt);
   BB?.tik(KD?.week.dag);
@@ -3376,6 +3382,17 @@ async function robotsAan() {
           return geld;
         },
       });
+    if (PR)
+      krant = new Krantklus(M, S, G, {
+        kas: PR,
+        melding,
+        gevolgd: () => MI?.volgt === 'vierklank' && staat === 'lopen',
+        vrij: () => !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen && !huis() && !$('dialog[open]'),
+        voertuig: () => !!R.v,
+        fiets: () => EF,
+        naar: (p) => dorp?.naar({ x: p.x, y: -p.z, k: -p.kijk / graad, naam: p.naam, recht: true }),
+        ververs: () => winkel?.ververs(),
+      });
     TX = new Taxiklus(M, S, G, {
       melding,
       gevolgd: () => MI?.volgt === 'taxi' && staat === 'lopen',
@@ -3450,6 +3467,7 @@ async function robotsAan() {
       ZK: () => ZK,
       DK: () => DK,
       BZ: () => BZ,
+      krant: () => krant,
       TX: () => TX,
       RV: () => RV,
       KD: () => KD,
@@ -3821,6 +3839,9 @@ async function robotsAan() {
       },
       get TX() {
         return TX;
+      },
+      get krant() {
+        return krant;
       },
       get BZ() {
         return BZ;
