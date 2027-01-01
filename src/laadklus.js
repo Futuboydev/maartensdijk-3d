@@ -43,6 +43,7 @@ const ZIN = {
   wagenvol: ['De wagen is vol.', 2200],
   wagenbezig: ['De wagen moet eerst stilstaan, met de kraan en de vloer in rust.', 3200],
   opwagen: ['De baal ligt op de wagen. Rijd een stukje achteruit.', 2800],
+  vanwagen: ['Je hebt hem van de wagen. Rijd achteruit en leg hem neer waar je wilt.', 3600],
   bezet: ['Hier ligt al een baal. Leg hem ernaast, of boven op twee balen die tegen elkaar liggen.', 4600],
   geenplek: ['Hier is geen plek voor de baal.', 2600],
   plek: ['Hier is geen plek voor de voorlader. Rijd naar een recht stuk weg of het land in.', 4200],
