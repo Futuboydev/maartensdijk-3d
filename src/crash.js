@@ -22,13 +22,15 @@ export class Crash {
   }
   /** v = waar je in zit, x en z = waar je bent; elk beeld, voordat er iets beweegt */
   tik(dt, v, x, z) {
-    if (v?.total) this.total(v);
     const { wrak } = this;
     if (wrak && v === wrak) this.wrak = null;
     else if (wrak && Math.hypot(wrak.x - x, wrak.z - z) > WEG && !wrak.hangt) {
       wrak.toon(false);
+      this.op.SD.geruimd(wrak);
       this.wrak = null;
     }
+    // pas hierna: nu zit je er nog in, en dan zou hij meteen vergeten worden
+    if (v?.total) this.total(v);
     if (this.wacht > 0 && this.op.vrij()) {
       this.wacht -= dt;
       if (this.wacht <= 0) this.toon();

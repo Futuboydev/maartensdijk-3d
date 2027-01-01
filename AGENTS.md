@@ -123,6 +123,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenbos.js`                    | Samen een bosbrand blussen: zoals `samenblus.js`, met de waterzak onder de Chinook van de anderen                                       |
 | `sirene.js`                      | Wanneer het verkeer ruimte maakt voor de brandweer, en hoe lang                                                                         |
 | `samenschade.js`                 | Schade bij samen spelen: wat je de anderen elke tel vertelt, nakijken wat binnenkomt, deuken en rook van de anderen                     |
+| `samenwrak.js`                   | Het wrak van een ander na een total loss, met zijn deuken en rook                                                                       |
 | `hakselploeg.js`                 | Knoopt samen hakselen aan de lijn, met de trekker van andermans personeelslid in beeld                                                  |
 | `gastwerktuig.js`                | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                                      |
 | `auto.js`, `heli.js`             | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                                         |

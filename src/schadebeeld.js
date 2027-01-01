@@ -240,9 +240,13 @@ export class Schadebeeld {
   /** total loss: een grote wolk, en daarna blijft hij nog even walmen */
   crash(v) {
     const y = v.lucht ? v.pos.y : v.h || 0;
-    this.wrak = { v, t: 45, oud: 0, plek: { x: v.x, y, z: v.z } };
+    this.wrak = { v, t: 45, oud: 0 };
     this.nieuw = true;
     this.wolkBij(v.x, y, v.z);
+  }
+  /** het wrak is opgeruimd */
+  geruimd(v) {
+    if (this.wrak?.v === v) this.wrak = null;
   }
   wolkBij(x, y, z) {
     const r = () => Math.random() - 0.5;
