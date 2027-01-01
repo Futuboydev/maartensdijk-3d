@@ -106,11 +106,11 @@ for (const vorm of ['klein', 'groot']) {
     // de kuil groeide mee, en de berg van de vorige keer is aangereden
     assert.equal(Math.round(plaat.stand.mais.vrachten), W.vrachten);
     assert.ok(plaat.stand.mais.h > dikte(W.vrachten - 1.05) - 0.01, 'de kuil groeit niet');
-    // rijd weg: nieuwe maïs, en jij blijft waar je bent
+    // rijd weg: het land blijft leeg, en jij blijft waar je bent
     const p = [O.x, O.z];
     W.verzet({ x: W.x + 200, z: W.z, kijk: W.kijk });
     for (let i = 0; i < 3; i++) A.tik(DT);
-    assert.ok(A.klaar || A.veld.deel === 0);
+    assert.ok(A.klaar && A.veld.over === 0);
     assert.ok(Math.hypot(O.x - p[0], O.z - p[1]) < 0.5);
     continue;
   }

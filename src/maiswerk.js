@@ -5,7 +5,7 @@ import { wegen } from './dubins.js';
 import { Hakselweg, Maisveld } from './maisveld.js';
 import { RIJ } from './land.js';
 import { bijAkker } from './akkerplek.js';
-import { inPerceel, MAIS, PERCEEL } from './maisplek.js';
+import { inPerceel, PERCEEL, RUST } from './maisplek.js';
 import { BUIS, VLAG } from './samenhaksel.js';
 
 const HAKSELT = 2, // m/s, ruim 7 km/u
@@ -14,7 +14,7 @@ const HAKSELT = 2, // m/s, ruim 7 km/u
   GRASVRACHT = 130000, // en zoveel gemaaid gras, geteld als in land.js: ongeveer een zwad van 150 meter
   VERWEG = 260, // laat je hem met de grasbek zo ver achter, dan brengt je collega hem terug naar de maïs
   TREKT = 0.7, // m/s²
-  WEG = 70, // zo ver moet je weg zijn voor er nieuwe maïs staat
+  WEG = 70, // zo ver moet je weg zijn voor hij naast het lege land gaat staan
   opPerceel = ({ x, z }) => inPerceel(x, z).every((v, i) => v > -20 && v < [PERCEEL.breed, PERCEEL.lang][i] + 15),
   hoek = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   naar = (v, doel, stap) => v + Math.max(-stap, Math.min(stap, doel - v));
@@ -32,6 +32,7 @@ export class Maiswerk {
     this.leider = null; // rijdt hij bij een ander? Dan { q: stand, vlag, bak }
     this.terug = null; // de weg terug naar de baan
     this.hooi = W.land; // het hooiland, voor de grasbek
+    this.zinLeeg = null; // wat er met het lege maïsland moet gebeuren, zie akkerklus.js
     this.eigen = null; // je eigen akker (akker.js), als die er is
     this.gras = false; // hangt de grasbek eraan?
     H.ver = 400;
@@ -72,6 +73,36 @@ export class Maiswerk {
     const op = this.hooi.raap(van, naar);
     if (op) this.hooi.opWerk?.('raap', van, naar);
     return op / GRASVRACHT;
+  }
+  /** er staat weer maïs; de hakselaar gaat klaar staan als er niemand in rijdt */
+  nieuw() {
+    if (this.zelf || this.leider) {
+      this.veld.nieuw();
+      this.klaar = false;
+    } else this.begin();
+  }
+  /** al een stuk gehakseld, uit de opslag */
+  half(vak) {
+    this.veld.voeg(this.veld.ronde + 1, vak);
+    if (!this.zelf && !this.leider) this.kwijt = true;
+  }
+  /** het land is leeg: er komt pas weer maïs als het bewerkt en gezaaid is, zie akkerveld.js */
+  maakLeeg() {
+    this.veld.leeg();
+    this.klaar = true;
+    this.aanKant();
+  }
+  /** de hakselaar staat naast het land, zodat je het kunt ploegen */
+  aanKant() {
+    const { H } = this;
+    if (this.zelf || this.leider || Math.hypot(H.x - RUST.x, H.z - RUST.z) < 1) return;
+    this.terug = null;
+    this.kwijt = false;
+    this.v = 0;
+    H.wil.stuur = 0;
+    H.verzet(RUST);
+    H.sprong = true;
+    H.plaats();
   }
   /** terug naar de eerste baan, met nieuwe maïs op het land */
   begin() {
@@ -201,9 +232,6 @@ export class Maiswerk {
       veld.leeg();
       this.klaar = true;
     }
-    const [p, q] = inPerceel(H.x, H.z),
-      buiten = p < MAIS.p - 4 || p > MAIS.p + MAIS.breed + 4 || q < MAIS.q - 5 || q > MAIS.q + MAIS.lang + 5;
-    if (this.klaar && buiten && this.alleen) this.begin();
   }
   /** van het maïsland af gaat de bek omhoog en klapt hij in; uitklappen gaat alleen waar plek is */
   klap() {
@@ -312,6 +340,11 @@ export class Maiswerk {
   }
   tik(dt) {
     const { H, weg } = this;
+    // in een kamer hoor je van de maker dat er weer maïs staat
+    if (this.klaar && this.veld.over) {
+      this.klaar = false;
+      this.kwijt = !this.zelf;
+    }
     if (this.leider && !this.zelf) return this.volg(dt);
     if (this.volgde) {
       // de ander is weg: vanaf hier zoekt het personeelslid de baan weer op
@@ -336,7 +369,7 @@ export class Maiswerk {
     }
     if (this.klaar) {
       this.sta(dt);
-      if (this.alleen) this.begin();
+      if (this.alleen) this.aanKant();
       return;
     }
     if (this.gaTerug(dt)) return;
@@ -358,6 +391,9 @@ export class Maiswerk {
     H.v = this.v;
     H.tik(dt);
     this.haal(dt, voorMessen, kan);
-    if (this.s >= weg.lang) this.klaar = true;
+    if (this.s >= weg.lang) {
+      this.veld.leeg();
+      this.klaar = true;
+    }
   }
 }

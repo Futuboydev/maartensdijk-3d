@@ -29,5 +29,7 @@ export const KUIL = losplek('mais'),
 export const naKuil = (m, { x, z, kijk } = KUIL) => ({ x: x - Math.sin(kijk) * m, z: z - Math.cos(kijk) * m, kijk });
 /** hier staat de trekker als de kipper erachter goed staat om te lossen */
 export const KUILWEG = naKuil(10.5);
+/** en hier de hakselaar als het maïsland leeg is */
+export const RUST = plek(-13, 18);
 /** hier staat de bek die niet aan de hakselaar hangt, met de voorkant naar het oosten */
 export const BEKPLEK = { ...plek(-7, 2), kijk: NOORD + Math.PI / 2 };
