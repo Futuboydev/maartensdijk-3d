@@ -259,6 +259,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
 | `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
 | `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `eethuis.js`                     | Het eethuis van binnen, alleen rekenen: deeg, saus, beleg, bakken op tijd, snijden, brengen en afrekenen                                |
+| `eetvorm.js`                     | De vormen van de tafels, de werkbank, de steenoven, de pizza en het beleg                                                               |
+| `eetbeeld.js`                    | Het eethuis van binnen in beeld: vuur, een pizza die bakt en opgegeten wordt, en de gast aan tafel                                      |
+| `eetbezoek.js`                   | In en uit het eethuis lopen: knop, teksten, geluid en geld                                                                              |
 | `slagerswinkel.js`               | De slagerswinkel van binnen, alleen rekenen: ham snijden, gehakt draaien, biefstuk afsnijden, wegen en inpakken                         |
 | `slagersvorm.js`                 | De vormen van de vitrine, de toonbank, de werkbank met de machines, en het vlees                                                        |
 | `slagersbeeld.js`                | De slagerswinkel van binnen in beeld: tegels, staal, vlees, de weegschaal en de poster                                                  |
@@ -654,6 +658,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
+- `node test/eethuis.mjs` rekent 21 gasten in het eethuis na, en maakt, bakt en brengt een pizza in het spel. `MOB=1` doet dat op een
+  telefoon, en met `beeld` erachter komen er beelden in `werk/eet_*.jpg`.
 - `node test/slagerswinkel.mjs` rekent 36 klanten in de slagerswinkel na, en snijdt, draait, weegt en rekent af in het spel. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/slager_*.jpg`.
 - `node test/boekwinkel.mjs` rekent dertig klanten in de boekwinkel na, en zoekt een boek en pakt het in het spel in als cadeau. `MOB=1`

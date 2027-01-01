@@ -117,6 +117,28 @@ const P_ = new T.Vector3(),
 export function plaats(m, p, h, rol = 0, op = 0) {
   return m.compose(P_.set(...p), Q_.setFromEuler(E_.set(rol, -h, op, 'YZX')), EEN);
 }
+/** van losse vierhoeken een vorm voor glas */
+export function ruit(vlakken) {
+  const g = new T.BufferGeometry(),
+    P = [],
+    N = [],
+    I = [];
+  for (const q of vlakken) {
+    const k = P.length / 3,
+      [a, b, d] = [0, 1, 2].map((i) => new T.Vector3(...q[i])),
+      n = b.clone().sub(a).cross(d.clone().sub(a)).normalize();
+    for (const e of q) {
+      P.push(...e);
+      N.push(n.x, n.y, n.z);
+    }
+    I.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+  g.setAttribute('a_n', new T.Float32BufferAttribute(N, 3));
+  g.setAttribute('a_k', new T.Float32BufferAttribute(new Float32Array(P.length / 3), 1));
+  g.setIndex(I);
+  return g;
+}
 /** de plaat met tekst is vierkant; een vlak is [x, y, breed, hoog] in beeldpunten */
 export const PLAAT = 1024;
 export const uv = ([x, y, b, h], u, v) =>
@@ -176,6 +198,9 @@ export const glasfrag = (GLSL, LAMPEN) =>
       o=vec4(afwerking(c+s*vec3(6.,4.6,2.8)),clamp(r*.8+s+.03,.03,.9));
     }
   `;
+
+/** hetzelfde buiten, maar aan het Maertensplein: klinkers en geen asfalt */
+export const PLEIN = BUITEN.replace(/float weg=.*?,q=/, 'float weg=0.,q=').replace('de Dorpsweg', 'het Maertensplein');
 
 export class Winkelbeeld {
   /** W = wat er gebeurt, S = de speler: { kijk }, deur = plek en richting van de deur */
