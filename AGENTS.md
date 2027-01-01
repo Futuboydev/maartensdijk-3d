@@ -178,7 +178,6 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `koffieplek.js`                  | Plek van het verzonnen koffiehuisje en de muren eromheen                                                                                |
 | `koffiekamer.js`                 | De kamer, de meubels, het servies en het gebak als vormen                                                                               |
 | `koffiebeeld.js`                 | De kamer in beeld met eigen licht, de gastheer en je eigen hand (`Motor.zaal`)                                                          |
-| `koffiebuiten.js`                | Het koffiehuisje van buiten                                                                                                             |
 | `koffiehuis.js`                  | Knoopt verhaal, beeld, geluid en knop aan elkaar                                                                                        |
 | `schuur.js`                      | De groene schuur van binnen: waar je loopt, de koeien en wat je er doet; weet niets van beeld of geluid                                 |
 | `schuurvorm.js`                  | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                                                  |
