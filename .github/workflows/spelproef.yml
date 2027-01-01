@@ -1,0 +1,145 @@
+name: Spelproef Vierklank deel 6
+# Alleen voor de spelproef op deze tak. Deze taak gaat niet mee naar main.
+on:
+  push:
+    branches: ['codex/proef-vierklank-1jan-6']
+permissions:
+  contents: read
+jobs:
+  groep1:
+    name: Camera en lopen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: BEELD=0 node test/jezelf.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: BEELD=0 node test/jezelf.mjs
+      - name: MOB=1 BEELD=0 node test/jezelf.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: MOB=1 BEELD=0 node test/jezelf.mjs
+  groep2:
+    name: Kleding in een kamer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: BEELD=0 node test/samen.mjs
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: BEELD=0 node test/samen.mjs
+  groep3:
+    name: Helikopter boven De Bilt
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: VLUCHT=heli K=ultra node test/vliegbeeld.mjs plaatjes
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: VLUCHT=heli K=ultra node test/vliegbeeld.mjs plaatjes
+      - name: VLUCHT=heli KLEIN=1 node test/vliegbeeld.mjs plaatjes
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: VLUCHT=heli KLEIN=1 node test/vliegbeeld.mjs plaatjes
+  groep4:
+    name: Chinook boven De Bilt
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: VLUCHT=chinook K=ultra node test/vliegbeeld.mjs plaatjes
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: VLUCHT=chinook K=ultra node test/vliegbeeld.mjs plaatjes
+      - name: VLUCHT=chinook KLEIN=1 node test/vliegbeeld.mjs plaatjes
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: VLUCHT=chinook KLEIN=1 node test/vliegbeeld.mjs plaatjes
+  groep5:
+    name: F35 boven De Bilt
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: VLUCHT=f35 K=ultra node test/vliegbeeld.mjs plaatjes
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: VLUCHT=f35 K=ultra node test/vliegbeeld.mjs plaatjes
+      - name: VLUCHT=f35 KLEIN=1 node test/vliegbeeld.mjs plaatjes
+        if: "!cancelled() && steps.browser.outcome == 'success'"
+        run: VLUCHT=f35 KLEIN=1 node test/vliegbeeld.mjs plaatjes
