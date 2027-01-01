@@ -577,6 +577,11 @@ export class Missies extends Dorpsvenster {
   menu() {
     const d = this.toon(t('Missies'));
     tekst(d, 'p', t('Kies een missie. Je begint meteen op de goede plek, en in beeld staat wat je moet doen.'));
+    const zoekveld = tekst(d, 'input');
+    zoekveld.type = 'search';
+    zoekveld.placeholder = t('Zoek een missie');
+    zoekveld.setAttribute('aria-label', t('Zoek een missie'));
+    zoekveld.className = 'missiezoek';
     const actief = LIJST.find((m) => m.id === this.volgt)?.groep ?? 0;
     const groepen = [actief, ...GROEP.map((_, g) => g).filter((g) => g !== actief)];
     groepen.forEach((g) => {
@@ -634,6 +639,18 @@ export class Missies extends Dorpsvenster {
         };
       }
     });
+    zoekveld.oninput = () => {
+      const term = zoekveld.value.trim().toLocaleLowerCase();
+      for (const vak of d.querySelectorAll('details')) {
+        let aantal = 0;
+        for (const kaart of vak.querySelectorAll('li[data-missie]')) {
+          kaart.hidden = !kaart.textContent.toLocaleLowerCase().includes(term);
+          if (!kaart.hidden) aantal++;
+        }
+        vak.hidden = !aantal;
+        vak.open = term ? aantal > 0 : vak === d.querySelector('details');
+      }
+    };
   }
   gedaan(id) {
     return id === 'balen' ? this.kas.voltooid('balen') : this.kas.stand[id] >= MISSIES[id].doel;
