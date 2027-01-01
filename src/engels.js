@@ -1448,6 +1448,7 @@ export const EN = {
   Druppel: 'Droplet',
   'water lossen': 'drop water',
   'bosbrand blussen': 'fight a forest fire',
+  'Bosbrand! {0} blust al. Help mee met je Chinook.': 'Forest fire! {0} is already on it. Help with your Chinook.',
   'Bosbrand! Vul de waterzak in een plas en gooi hem leeg boven het vuur.':
     'Forest fire! Fill the water bucket in a lake and empty it over the fire.',
   'De waterzak is leeg. Vul hem in een plas.': 'The water bucket is empty. Fill it in a lake.',

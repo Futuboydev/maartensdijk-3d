@@ -56,14 +56,10 @@ function zakmodel() {
   return uit;
 }
 
-export class Bosbeeld {
-  /** W = Bosbrand, Z = Waterzak, hoog(x, z) = hoe hoog de bomen daar zijn */
-  constructor(M, W, Z, hoog) {
-    Object.assign(this, { M, W, Z, hoog });
-    this.wolken = [];
-    this.rook = this.klok = this.meet = 0;
-    this.midden = [0, 0, 0];
-    this.veld = new Vuurvel(M, VELLEN);
+/** een waterzak aan zijn kabel; Z = Waterzak */
+export class Zakbeeld {
+  constructor(M, Z) {
+    this.Z = Z;
     const V = (this.V = new Voertuig(M, { delen: zakmodel() }, BEWEEGT)),
       o = { schaduw: false };
     for (const [n, k] of Object.entries(KLEUR)) V.U.uMa.value[stofNr(n)].set(...k);
@@ -88,6 +84,41 @@ export class Bosbeeld {
     this.kabel = V.deel('kabel', V.g, o);
     V.g.visible = false;
     M.voertuigen.add(V.g);
+  }
+  /** de zak hangt in het verlengde van de kabel */
+  zet() {
+    const { Z, V } = this;
+    V.toon(Z.hangt);
+    if (!Z.hangt) return;
+    A.set(Z.haak[0] - Z.p[0], Z.haak[1] - Z.p[1], Z.haak[2] - Z.p[2]);
+    const lang = A.length();
+    Q.setFromUnitVectors(OP, A.normalize());
+    // leeg hangt het doek slap
+    const b = 0.84 + 0.16 * Math.sqrt(Z.vol);
+    // nog aan het uitrollen: dan is er geen ruimte voor de hele zak onder de haak
+    const s = Math.min(1, lang / (TOP + 0.4));
+    this.zak.scale.set(b * s, s, b * s);
+    this.haak.position.y = TOP * s;
+    this.kabel.position.y = TOP * s;
+    this.kabel.scale.y = Math.max(0.01, lang - TOP * s);
+    this.water.visible = Z.vol > 0.02;
+    const y = 0.1 + 1.68 * Z.vol;
+    this.water.position.y = y;
+    this.water.scale.set(y < 0.6 ? 0.9 : 1.2, 1, y < 0.6 ? 0.9 : 1.2);
+    V.zet(A.set(...Z.p), Q);
+  }
+}
+
+export class Bosbeeld {
+  /** W = Bosbrand, Z = Waterzak, hoog(x, z) = hoe hoog de bomen daar zijn */
+  constructor(M, W, Z, hoog) {
+    Object.assign(this, { M, W, Z, hoog });
+    this.wolken = [];
+    this.rook = this.klok = this.meet = 0;
+    this.midden = [0, 0, 0];
+    this.veld = new Vuurvel(M, VELLEN);
+    this.zak = new Zakbeeld(M, Z);
+    this.anderen = []; // de waterzakken van de andere spelers, zie samenbos.js
     M.leven.push(this);
   }
   /** er is een nieuwe brand, of hij is weg */
@@ -174,29 +205,7 @@ export class Bosbeeld {
       q.m += dt * q.groei;
     }
     this.wolken = wolken.filter((q) => q.t < q.duur);
-    this.zetZak();
-  }
-  /** de zak hangt in het verlengde van de kabel */
-  zetZak() {
-    const { Z, V } = this;
-    V.toon(Z.hangt);
-    if (!Z.hangt) return;
-    A.set(Z.haak[0] - Z.p[0], Z.haak[1] - Z.p[1], Z.haak[2] - Z.p[2]);
-    const lang = A.length();
-    Q.setFromUnitVectors(OP, A.normalize());
-    // leeg hangt het doek slap
-    const b = 0.84 + 0.16 * Math.sqrt(Z.vol);
-    // nog aan het uitrollen: dan is er geen ruimte voor de hele zak onder de haak
-    const s = Math.min(1, lang / (TOP + 0.4));
-    this.zak.scale.set(b * s, s, b * s);
-    this.haak.position.y = TOP * s;
-    this.kabel.position.y = TOP * s;
-    this.kabel.scale.y = Math.max(0.01, lang - TOP * s);
-    this.water.visible = Z.vol > 0.02;
-    const y = 0.1 + 1.68 * Z.vol;
-    this.water.position.y = y;
-    this.water.scale.set(y < 0.6 ? 0.9 : 1.2, 1, y < 0.6 ? 0.9 : 1.2);
-    V.zet(A.set(...Z.p), Q);
+    this.zak.zet();
   }
   /** rook tussen jou en de zak blijft dun: anders zie je niet waar je lost */
   dun(d2, zak) {
@@ -238,7 +247,7 @@ export class Bosbeeld {
           L.push([ver(m), 1, m, hoog * 0.62, hoog, f.k, h]);
         }
       });
-    for (const q of Z.water) {
+    for (const q of [Z, ...this.anderen].flatMap((z) => z.water)) {
       const m = this.bij_(...q.p);
       L.push([ver(m), 2, m, q]);
     }
