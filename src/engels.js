@@ -2413,6 +2413,19 @@ export const EN = {
   'DOEL VAST': 'LOCKED',
   // wie bouwt er mee
   Meebouwen: 'Join in',
+  'Help mee bouwen': 'Help build the game',
+  'Zo kun je helpen': 'How to contribute',
+  'Maak een gratis GitHub-account aan en verbind Codex of Claude Code met GitHub.':
+    'Create a free GitHub account and connect Codex or Claude Code to GitHub.',
+  'Kopieer de opdracht hierboven en laat je AI-agent één kleine vrije taak claimen.':
+    'Copy the prompt above and ask your AI agent to claim one small available task.',
+  'Laat je agent een pull request maken. Een beheerder beoordeelt de wijziging.':
+    'Ask your agent to open a pull request. A maintainer will review the change.',
+  'Geen programmeerkennis nodig: meld een fout, geef feedback of beschrijf een plek die beter kan.':
+    'No coding skills needed: report a bug, share feedback or describe a place that could be improved.',
+  'GitHub-account maken': 'Create a GitHub account',
+  'Takenlijst bekijken': 'View the task list',
+  'Feedback of fout melden': 'Share feedback or report a bug',
   'Wie bouwt mee?': 'Who is building?',
   'De ranglijst wordt geladen.': 'Loading the ranking.',
   'Samengevoegde verbeteringen per GitHub-account': 'Merged improvements per GitHub account',
