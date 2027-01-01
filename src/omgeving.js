@@ -340,8 +340,10 @@ export class Omgeving {
       L.beeld('omg_ver.webp', opt.klein),
       L.bin('omg_bomen.bin'),
     ]);
-    this.U.tFotoB.value = this.tex(b, opt.an);
-    this.U.tFotoV.value = this.tex(v, opt.an);
+    const binnen = await L.rustig(this.tex(b, opt.an)),
+      ver = await L.rustig(this.tex(v, opt.an));
+    this.U.tFotoB.value = binnen;
+    this.U.tFotoV.value = ver;
     this.grond();
     G.omgeving(bo, 8);
     this.U.uFoto.value = 1;

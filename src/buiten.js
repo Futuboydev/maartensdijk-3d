@@ -410,13 +410,13 @@ export class Vlakte {
 }
 
 /** waar de wegen van gemaakt zijn, als textuur voor omgeving.js; zonder dat bestand blijft alles asfalt */
-export function stoftex(U, naam, stof, klein) {
+export async function stoftex(U, naam, stof, klein, L) {
   if (!stof) return;
   const n = klein ? MAAT / 2 : MAAT;
   if (klein) stof = Uint8Array.from({ length: n * n }, (_, i) => stof[Math.floor(i / n) * 2 * MAAT + (i % n) * 2]);
   const t = new T.DataTexture(stof, n, n, T.RedFormat);
   t.needsUpdate = true;
-  U[naam].value = t;
+  U[naam].value = await L.rustig(t);
 }
 
 export class Buiten {
@@ -438,7 +438,7 @@ export class Buiten {
       L.beeld('buiten_vlak.webp', klein),
       L.beeld('buiten_zon.webp', klein),
     ]);
-    ['tVlak', 'tZonB'].forEach((naam, i) => {
+    for (const [i, naam] of ['tVlak', 'tZonB'].entries()) {
       const t = new T.Texture(kaarten[i]);
       Object.assign(t, {
         format: T.RedFormat,
@@ -449,12 +449,12 @@ export class Buiten {
         needsUpdate: true,
         onUpdate: () => kaarten[i].close?.(),
       });
-      this.U[naam].value = t;
-    });
+      this.U[naam].value = await L.rustig(t);
+    }
     const rij = (MAAT / GROF) ** 2;
     const hoog = new Uint8Array(buf, panden(buf, this.U, this.g, WEST, NOORD, rij), rij);
     this.vlakten.push(new Vlakte(WEST, NOORD, LAND, grond, hoog, stof));
-    stoftex(this.U, 'tStof', stof, klein);
+    await stoftex(this.U, 'tStof', stof, klein, L);
     this.U.uStof.value = stof ? 1 : 0;
     this.U.uBuiten.value = 1;
     return this;

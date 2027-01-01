@@ -31,8 +31,9 @@ const STEL = 8.6, // draaistel, meters uit het midden
   },
   /** zo ver ligt een weg uit het wegennet van een punt */
   bijWeg = (w, x, z) =>
-    w.P.slice(1).reduce((n, [bx, bz], i) => {
-      const [ax, az] = w.P[i],
+    w.P.reduce((n, [bx, bz], i) => {
+      if (!i) return n;
+      const [ax, az] = w.P[i - 1],
         ux = bx - ax,
         uz = bz - az,
         t = klem(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1);
@@ -404,9 +405,15 @@ export class Trein {
    */
   slagbomen(net) {
     for (const k of this.kruisen) {
-      const [x, z] = k,
-        q = net.wegen.filter((w) => w.s === 0).sort((a, b) => bijWeg(a, x, z) - bijWeg(b, x, z))[0];
-      if (this.overwegen.some((w) => w.k === k) || !q || bijWeg(q, x, z) > 6) continue;
+      if (this.overwegen.some((w) => w.k === k)) continue;
+      const [x, z] = k;
+      let q = null,
+        d = 6;
+      for (const w of net.wegen) {
+        const n = w.s === 0 ? bijWeg(w, x, z) : d;
+        if (n < d) [q, d] = [w, n];
+      }
+      if (!q) continue;
       const w = new Overweg(this.M, [...this.lijn, ...this.los], new Lijn(q.P, 2, 1), { half: q.h, rood: 0, x, z });
       w.k = k;
       this.g.add(w.g);

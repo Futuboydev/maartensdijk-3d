@@ -39,11 +39,11 @@ export class Noord {
         M.L.json('noord_ding.json'),
         M.L.json('noord_wegen.json'),
       ]);
-    U.tFotoN.value = M.O.tex(foto, M.ad);
+    U.tFotoN.value = await M.L.rustig(M.O.tex(foto, M.ad));
     const rij = (MAAT / 4) ** 2,
       hoog = new Uint8Array(huizen, panden(huizen, U, this.g, NOORD[0], NOORD[1], rij), rij);
     const soort = new Uint8Array(stof);
-    stoftex(U, 'tStofN', soort, M.klein);
+    await stoftex(U, 'tStofN', soort, M.klein, M.L);
     U.uNoord.value = 1;
     await M.G.omgevingRustig(bomen, 4);
     if (!M.buiten) return;
