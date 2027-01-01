@@ -69,6 +69,7 @@ await p.waitForFunction(() => window.__md && !document.querySelector('#anders').
   timeout: 60000,
   polling: 100,
 });
+await p.click('#b_meer');
 await (mob ? p.tap('#b_film') : p.click('#b_film'));
 await p.waitForFunction(() => __md.TR.aan, null, { timeout: 60000, polling: 100 });
 const gezien = [];

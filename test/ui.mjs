@@ -59,34 +59,30 @@ if (mob) await p.tap('#loop');
 else {
   await druk('Tab');
   await focus('#loop');
-  const startknoppen = [
-    '#b_auto',
-    '#b_motorfiets',
-    '#b_trekker',
-    '#b_heli',
-    '#b_f35',
-    '#b_race',
-    '#b_ringen',
-    '#b_chinook',
-    '#b_voetbal',
-    '#b_rond',
-    '#b_film',
-    '#b_samen',
-    '#plekstart',
-  ];
+  const startknoppen = ['#b_auto', '#b_trekker', '#b_heli', '#b_f35', '#b_samen', '#plekstart', '#b_meer'];
   for (const k of startknoppen) {
     await druk('Tab');
     await focus(k);
   }
+  // de rest komt na Meer, en dan sta je meteen op de eerste
+  const rest = ['#b_motorfiets', '#b_chinook', '#b_race', '#b_ringen', '#b_voetbal', '#b_rond', '#b_film'];
+  for (const k of rest) assert.equal(await p.isVisible(k), false, k + ' hoort pas na Meer in beeld');
+  await druk('Enter');
+  assert.equal(await p.isVisible('#b_meer'), false);
+  for (const k of rest) {
+    await focus(k);
+    if (k !== rest.at(-1)) await druk('Tab');
+  }
   // Sandbox staat rechtsboven bij de taal en komt daarom pas na de laatste startknop
   await druk('Tab');
   await focus('#modusknop');
-  await druk('Shift+Tab');
+  for (let i = 0; i <= rest.length; i++) await druk('Shift+Tab');
+  await focus('#plekstart');
   await druk('Enter');
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < startknoppen.length; i++) await druk('Shift+Tab');
+  for (let i = 0; i < startknoppen.indexOf('#plekstart') + 1; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);

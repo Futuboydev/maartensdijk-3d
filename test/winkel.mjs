@@ -80,8 +80,19 @@ try {
         return d.scrollWidth === d.clientWidth && d.offsetWidth <= innerWidth && d.offsetHeight <= innerHeight;
       }),
     );
+    // welke trekker je waarmee verdient staat bij de missies
+    await klik('#shopmissies');
+    for (const [id, naam] of [
+      ['balen', 'Akkerpro|Field Pro'],
+      ['gelekipper', 'Ultra'],
+    ])
+      assert.match(await p.textContent(`[data-missie=${id}]`), new RegExp(naam));
+    await klik('#missies .dicht');
+    await p.evaluate(() => document.querySelector('#k_menu').click());
     for (const vorm of ['akkerpro', 'ultra', 'vierwieler'])
-      assert.ok(await p.isDisabled('#trekkershop option[value="' + vorm + '"]'));
+      assert.ok(await p.isDisabled('#trekkermenu option[value="' + vorm + '"]'));
+    await klik('#menu .dicht');
+    await p.evaluate(() => document.querySelector('#k_shop').click());
     await klik(fiets);
     assert.ok(await p.isVisible('#shopvraag'));
     assert.equal((await lees()).geld, 40);
@@ -168,21 +179,25 @@ try {
       await wissel();
       await p.waitForFunction(() => __md.R.v.vorm === 'ultra', null, { polling: 100 });
       assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'ultra');
+      await p.evaluate(() => document.querySelector('#k_menu').click());
+      assert.equal(await p.inputValue('#trekkermenu'), 'ultra');
+      await p.selectOption('#trekkermenu', 'akkerpro');
+      await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro' && !__md.R.wacht, null, { polling: 100 });
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
+      await p.selectOption('#trekkermenu', 'ultra');
+      await p.waitForFunction(() => __md.R.v.vorm === 'ultra' && !__md.R.wacht, null, { polling: 100 });
+      assert.equal((await lees()).geld, 470);
+      await klik('#menu .dicht');
       if (mobiel) {
         await klik('#k_shop');
       } else await p.keyboard.press('Shift+g');
+      // van de shop naar de missies en weer terug
+      await klik('#shopmissies');
+      assert.ok((await p.isVisible('#missies')) && !(await p.isVisible('#shop')));
+      await klik('#missies .dicht');
+      await p.evaluate(() => document.querySelector('#k_shop').click());
       assert.ok(await p.isVisible('#shop'));
-      assert.equal(await p.inputValue('#trekkershop'), 'ultra');
-      await p.selectOption('#trekkershop', 'akkerpro');
-      await p.waitForFunction(() => __md.R.v.vorm === 'akkerpro' && !__md.R.wacht, null, { polling: 100 });
-      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('md_trekker'))), 'akkerpro');
-      await p.selectOption('#trekkershop', 'ultra');
-      await p.waitForFunction(() => __md.R.v.vorm === 'ultra' && !__md.R.wacht, null, { polling: 100 });
-      assert.equal((await lees()).geld, 470);
-      assert.match(
-        await p.textContent('#shopmissies'),
-        mobiel ? /Ultra tractor available/ : /Ultra-trekker beschikbaar/,
-      );
+      assert.ok(await p.isVisible('#shop'));
       await klik('[data-voertuig="auto"]');
       await klik('#shopja');
       assert.equal((await lees()).geld, 290);

@@ -61,6 +61,7 @@ await p.goto(s.url);
 await wacht(() => window.__md?.R.vloot.auto && __md.V.klaar && __md.M.dek);
 await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
+await p.click('#b_meer');
 await p.click('#b_race');
 await p.waitForSelector('#racekies[open]');
 await stap(1);

@@ -428,7 +428,12 @@ een geclaimde taak eruit:
   hoorntje of bakje, schep bolletjes uit zes bakken of draai softijs, doe er spikkels, chocoladesaus of slagroom op, en geef het voor
   het smelt. Draai je te lang, dan valt het softijs om. Alles binnen is verzonnen, zonder merk of naam. Test: `node test/ijssalon.mjs`
   (ook met `MOB=1`). Bestanden: `src/ijssalon.js`, `src/ijsvorm.js`, `src/ijsbeeld.js`, `src/ijsbezoek.js`.
-- `Aan het werk` (Claude voor Wim, branch `claude/minder`, sinds 01-01-2027) **Less is more 1: rustiger vensters.** Wens van Leendert, zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499). Dubbele lijsten en knoppen weg uit shop, instellingen en kaart, overal dezelfde sluitknop, en op de telefoon klapt de uitleg van de besturing vanzelf in.
+- `Afgerond` (Claude voor Wim, 01-01-2027) **Less is more 1: rustiger vensters.** Eerste deel van de wens van Leendert in
+  [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499). Op het startscherm staan eerst zeven knoppen en de rest na
+  Meer. De shop is weer alleen een shop, met een knop naar de missies; welke trekker je waarmee verdient staat bij de missie en
+  kiezen doe je bij Instellingen. Elk venster heeft hetzelfde kruis, de kaart op de telefoon heeft geen uitleg over toetsen meer, en
+  het spel onthoudt of je de uitleg over de besturing open of dicht wilt. Geen functie is weg en de knop Camera bleef waar hij was.
+  Open: losse voorwerpen in het dorp die in de weg staan.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper, een boekwinkel, een ijssalon en een pannenkoekenhuis aan de Dorpsweg, en de supermarkt, de slager, het eethuis, de kledingwinkel en de drogist aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt

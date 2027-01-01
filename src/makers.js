@@ -54,8 +54,7 @@ export class Makers extends Dorpsvenster {
   vul(vak) {
     const { stand } = this;
     if (!stand) tekst(vak, 'p', t('De ranglijst wordt geladen.'));
-    else if (!stand.makers.length) tekst(vak, 'p', t('De ranglijst is er nu even niet. Meebouwen kan wel.'));
-    else {
+    else if (stand.makers.length) {
       tekst(vak, 'p', t('Samengevoegde verbeteringen per GitHub-account'));
       const ol = tekst(vak, 'ol');
       for (const m of stand.makers) {

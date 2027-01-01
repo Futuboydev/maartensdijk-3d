@@ -3,6 +3,8 @@
   src: url(letter/overpass.woff2) format('woff2');
   font-weight: 100 900;
   font-display: swap;
+  /* de middelpunt (·) heeft in Overpass geen breedte en plakt dan aan de tekst: die komt uit het volgende lettertype */
+  unicode-range: U+0-B6, U+B8-10FFFF;
 }
 :root {
   --bord: #00518f;
@@ -239,24 +241,10 @@ a.kaal {
   font-size: 15.5px;
   box-shadow: 0 5px 16px #0c1f2e33;
 }
-#anders #plekstart {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-block: 9px;
-}
-#begin:has(#makersknop) #plekstart,
-#anders #makersknop {
-  grid-column: span 2;
-}
-#anders #makersknop {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-block: 9px;
+/* de rest komt pas na een tik op Meer, zodat je meteen ziet waar je kunt beginnen */
+#anders .extra,
+#anders #b_meer[hidden] {
+  display: none;
 }
 /* wie er meebouwt: op een groot scherm rechtsonder, anders in een venster */
 #makers {
@@ -333,8 +321,8 @@ a.kaal {
   #anders #makersknop {
     display: none;
   }
-  #begin:has(#makersknop) #plekstart {
-    grid-column: 1 / -1;
+  #anders #plekstart {
+    grid-column: span 2;
   }
 }
 #taalknop {
@@ -3171,6 +3159,14 @@ h3 {
 #kaart:has(#kies:focus-visible) :is(#kaarttoetsen, #kaartplek) {
   display: block;
 }
+@media (pointer: coarse) {
+  #kaart:has(#kies:focus-visible) #kaarttoetsen {
+    display: none;
+  }
+  #kaart:has(#kies:focus-visible) #kaarthulp {
+    display: block;
+  }
+}
 #kaart #kaartplek {
   font-weight: 700;
   color: var(--bord);
@@ -3339,20 +3335,9 @@ h3 {
   color: var(--grijs);
 }
 #shopmissies {
-  padding: 0;
-  list-style: none;
-}
-#shopmissies li {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--lijn);
-}
-#shopmissies b {
-  color: var(--bord);
-  font-variant-numeric: tabular-nums;
+  width: 100%;
+  min-height: 44px;
+  background: #e0e6e9;
 }
 #shopvraag button {
   min-height: 44px;

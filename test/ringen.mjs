@@ -90,6 +90,7 @@ await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
 // ---- van het startscherm naar level 1 ----
+await p.click('#b_meer');
 await p.click('#b_ringen');
 await p.waitForSelector('#ringkies[open]');
 assert.equal(await p.locator('#rk_lijst button').count(), 10);

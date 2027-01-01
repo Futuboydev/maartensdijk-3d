@@ -1,5 +1,6 @@
 // Missies: alles waar je geld mee verdient, op een rij. Je kiest er een, en dan zegt een kaartje in beeld wat je nu moet doen,
 // welke kant op en hoe ver. Het geld zelf telt progressie.js.
+import { TREKKERNAMEN, trekkerVrij } from './trekkerkeuze.js';
 import { loon as vluchtloon, TOCHTEN } from './rondvlucht.js';
 import { KORT, loon } from './taxi.js';
 import {
@@ -88,8 +89,11 @@ const LIJST = [
     id: 'werk',
     groep: 0,
     naam: () => t('Worst maken bij 1906'),
-    loon: () => LOON.map(bedrag).join(' – ') + ' · ' + t('€300 extra per drie dozen'),
-    uitleg: () => t('Ga naar binnen op de Industrieweg 40 en maak zelf ossenworst of paté, van koelcel tot pallet.'),
+    loon: () => LOON.map(bedrag).join(' – '),
+    uitleg: () =>
+      t(
+        'Maak op de Industrieweg 40 zelf ossenworst of paté, van koelcel tot pallet. Elke drie dozen geven €300 extra.',
+      ),
   },
   {
     id: 'bezorger',
@@ -443,6 +447,15 @@ export class Missies extends Dorpsvenster {
         }
         const mist = m.nodig && !this.kas.mag(m.nodig) && VOERTUIGEN[m.nodig];
         if (mist) tekst(v, 'small', t('Eerst nodig: {0}, {1}', t(mist.naam), bedrag(mist.prijs)), 'nodig');
+        const prijs = { balen: 'akkerpro', gelekipper: 'ultra' }[m.id];
+        if (prijs && !trekkerVrij(prijs, this.kas))
+          tekst(
+            v,
+            'small',
+            t('Beloning: {0}', t(TREKKERNAMEN[prijs])) +
+              (prijs === 'ultra' && !trekkerVrij('akkerpro', this.kas) ? ' · ' + t('Voltooi ook de balenmissie') : ''),
+            'nodig',
+          );
         const bouw = m.wagen && !this.kas.vracht;
         if (bouw) tekst(v, 'small', t('Eerst nodig: een zelfgebouwde vrachtwagen met een dichte bak'), 'nodig');
         const r = tekst(li, 'div', null, 'rechts');

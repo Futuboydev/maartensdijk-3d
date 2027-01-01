@@ -1,6 +1,7 @@
 // Munda: panden kopen, verhuren en verbouwen, beleggen (beursscherm.js) en lenen (bankscherm.js). Eerst alle panden met een foto,
 // dan een pand groot. Alleen het kasboek (progressie.js) beslist of iets kan; hoe het er in het dorp uitziet staat in pandbeeld.js.
 // De foto's maakt bouw/pandfoto.mjs.
+import { sluitknop } from './dorpsvenster.js';
 import { LOOPTIJD } from './bank.js';
 import { Bankscherm } from './bankscherm.js';
 import { Beursscherm } from './beursscherm.js';
@@ -63,8 +64,7 @@ export class Munda {
     this.terug.onclick = () => (this.tab === 'beurs' ? this.beurs.terug() : this.sluitPand());
     this.titel = maak('h2', kop);
     this.titel.id = 'mundatitel';
-    this.dicht = maak('button', kop, 'kaal');
-    this.dicht.onclick = () => v.close();
+    this.dicht = sluitknop(kop, () => v.close());
     // drie tabbladen: huizen, beleggen en de bank
     this.tabs = maak('div', v, 'tabs');
     this.tabs.setAttribute('role', 'group');
@@ -195,7 +195,7 @@ export class Munda {
     this.titel.textContent = pand ? this.naam(pand) : 'Munda';
     this.terug.textContent = t('Terug');
     this.terug.hidden = !pand;
-    this.dicht.textContent = t('Sluiten');
+    this.dicht.setAttribute('aria-label', t('Sluiten'));
     this.tabs.hidden = !!pand;
     this.tabs.setAttribute('aria-label', t('Huizen, beleggen of bank'));
     this.tabknop.huis.textContent = t('Huizen');

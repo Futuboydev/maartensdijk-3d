@@ -234,6 +234,7 @@ try {
   const normaal = await p.evaluate(() => localStorage.getItem('md_progressie'));
   await p.goto(s.url + '?modus=sandbox');
   await wacht(() => window.__md);
+  await klik('#b_meer');
   await p.press('#b_motorfiets', 'Enter');
   await wacht(() => __md.R.v?.variant === 'motorfiets');
   await stap();

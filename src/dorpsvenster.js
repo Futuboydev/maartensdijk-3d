@@ -15,14 +15,20 @@ export function knop(ouder, naam, doe, info) {
   k.onclick = doe;
   return k;
 }
+/** overal hetzelfde kruis; het kruisteken uit het lettertype is te klein om goed te zien */
+export function sluitknop(ouder, doe) {
+  const k = tekst(ouder, 'button', null, 'dicht');
+  k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
+  k.onclick = doe;
+  return k;
+}
 export class Dorpsvenster {
   constructor(open) {
     this.open = open;
     const d = (this.d = tekst(document.body, 'dialog', null, 'dorpsvenster')),
       kop = tekst(d, 'header');
     this.titel = tekst(kop, 'h2');
-    const dicht = tekst(kop, 'button', '×', 'dicht');
-    dicht.onclick = () => d.close();
+    sluitknop(kop, () => d.close());
     this.inhoud = tekst(d, 'div', null, 'inhoud');
   }
   toon(naam) {
