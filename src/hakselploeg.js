@@ -2,7 +2,7 @@
 // hakselaar en wat er in wiens kipper ging staat in samenhaksel.js.
 import { MAAT, Medespeler } from './medespeler.js';
 import { TREKKERS } from './trekkerkeuze.js';
-import { Samenhaksel, VLAG } from './samenhaksel.js';
+import { BUIS, Samenhaksel, VLAG } from './samenhaksel.js';
 import { KLEUREN, PLEK, maakStand } from './samen.js';
 import { t } from './taal.js';
 import { Schaduwen } from './verkeer.js';
@@ -141,6 +141,7 @@ export class Hakselploeg {
     const { H, mais } = this.GK;
     let f = 0;
     for (const n in VLAG) if (mais[n]) f |= VLAG[n];
+    if (H.wil.buis) f |= BUIS;
     return {
       h: maakStand('hakselaar', performance.now(), {
         x: H.x,

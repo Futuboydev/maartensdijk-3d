@@ -366,7 +366,13 @@ export class Balenklus {
       wat = werktuig?.wat,
       knop = $('#d_laad');
     $('#d_kar').hidden = !v;
-    $('#d_kar').setAttribute('aria-pressed', hangt);
+    // op de hakselaar laat deze knop de uitwerppijp zakken
+    const kar = $('#d_kar');
+    this.karTeken ||= [kar.firstElementChild.innerHTML, kar.dataset.nlarialabel || kar.getAttribute('aria-label')];
+    kar.firstElementChild.innerHTML = wat?.kar ? wat.karteken : this.karTeken[0];
+    kar.dataset.nlarialabel = wat?.kar || this.karTeken[1];
+    kar.setAttribute('aria-label', t(kar.dataset.nlarialabel));
+    kar.setAttribute('aria-pressed', wat?.kar ? this.GK.O.buis : hangt);
     knop.hidden = !hangt;
     $('#m_baalvak').hidden = !metWagen;
     this.wisselknop(metWagen, werktuig?.wissels && werktuig);

@@ -3,7 +3,7 @@
 python bouw/hakselaar.py          maakt public/data/hakselaar.bin en hakselaar.json
 
 x = vooruit, y = links, z = omhoog, meters. De vooras, met de grote wielen, staat op x = 0; hij stuurt met de achterwielen.
-Losse delen: de maïsbek (draait om zijn ophanging omhoog), een trommel daarin, de grasbek met zijn haspel en vijzel, de uitwerppijp (draait op zijn voet), de klep
+Losse delen: de maïsbek (draait om zijn ophanging omhoog) met twee vleugels die inklappen, een trommel daarin, de grasbek met zijn haspel en vijzel, de uitwerppijp (draait op zijn voet), de klep
 aan het eind van de pijp, het stuur en de wielen.
 """
 
@@ -20,8 +20,9 @@ VLOER = 1.86  # vloer van de cabine
 VOET = [-1.12, 3.02]  # hier draait de uitwerppijp: x en hoogte
 EIND = [-4.55, 2.04]  # het eind van de pijp, gemeten vanaf de voet als hij naar achteren wijst
 OPHANG = [1.62, 0.92]  # hieraan hangt de maïsbek
-BREED = 4.5  # zes rijen maïs
-TROMMELS = [-1.62, -0.54, 0.54, 1.62]
+BREED = 6.0  # acht rijen maïs
+VLEUGEL = (1.5, 0.46)  # hier scharnieren de vleugels: y en hoogte vanaf de ophanging
+TROMMELS = [-2.25, -0.75, 0.75, 2.25]  # de buitenste twee zitten aan de vleugels
 GRAS = 3.0  # zo breed raapt de grasbek
 HASPEL = (1.02, -0.62)  # as van de haspel met tanden, vanaf de ophanging
 VIJZEL = (0.52, -0.34)  # en van de vijzel die het gras naar het midden brengt
@@ -342,91 +343,123 @@ def uitwerppijp(M):
         M.bij("uitwerpklep", V, T, N, "lak", ao=0.8)
 
 
-def maisbek(M):
-    """zes rijen breed; de ophanging staat op nul en de bek steekt naar voren"""
-    d = "bek"
-    b = BREED / 2
-    # achterwand met een opening naar het invoerhuis
-    for a, c in ((0.48, b),):
-        blok(M, d, (0.06, a, -0.62), (0.14, c, 0.36), "lak", True)
-    blok(M, d, (0.06, -0.48, 0.20), (0.14, 0.48, 0.36), "lak")
-    blok(M, d, (0.0, -b, 0.34), (0.16, b, 0.46), "lak")
-    blok(M, d, (-0.02, -b, -0.70), (0.20, b, -0.60), "kunststof")
-    for y in np.linspace(0.62, b - 0.08, 5):
-        blok(M, d, (0.0, y - 0.03, -0.62), (0.06, y + 0.03, 0.36), "lak", True)
-    # haken aan het invoerhuis
-    for y in (0.40,):
-        blok(M, d, (-0.02, y - 0.05, 0.18), (0.06, y + 0.05, 0.40), "metaal", True)
-    # beugel die de maïs vooroverduwt
-    pijp(
-        M,
-        d,
-        [(0.10, b - 0.1, 0.44), (0.62, b - 0.1, 0.98), (0.92, b - 0.25, 1.06), (0.92, 0, 1.06)],
-        0.032,
-        "lak",
-        9,
-        True,
+def neuspunt(M, d, y, secties, mat="lak", punt=0.30, n=9):
+    """spitse verdeler tussen de rijen: doorsneden (x, halve breedte, onderkant, hoogte) van voor naar achter, rond van boven"""
+    S = np.array(kromme([tuple(q) for q in secties], 4), float)
+    a = np.linspace(0, np.pi, n)
+    V = np.stack(
+        [
+            np.broadcast_to(S[:, :1], (len(S), n)),
+            y + S[:, 1:2] * np.cos(a),
+            S[:, 2:3] + S[:, 3:4] * np.sin(a) ** 0.8,
+        ],
+        -1,
     )
-    for y in (0.75,):
-        pijp(M, d, [(0.10, y, 0.44), (0.58, y, 0.94), (0.92, y, 1.06)], 0.024, "lak", 8, True)
-    # vloer onder de trommels
-    blok(M, d, (0.14, -b, -0.80), (1.16, b, -0.75), "metaal")
-    # lange punten tussen de rijen en brede aan de buitenkant
-    for i, y in enumerate(np.linspace(-b + 0.12, b - 0.12, 7)):
-        buiten = i in (0, 6)
-        L, h, w = (1.98, 0.56, 0.17) if buiten else (1.82, 0.36, 0.15)
-        R = Rooster((0.70, -0.24, -0.92), (2.10, 0.24, 0.02), 0.020)
-        # een kegel: puntig van voren, naar achteren hoger en breder
-        u = np.clip((L - R.x) / (L - 0.75), 0, 1.2)
-        ho, br = 0.035 + h * u**0.9, 0.022 + w * u**0.75
-        g = np.sqrt((R.y / br) ** 2 + ((R.z + 0.84 - ho * 0.42) / (ho * 0.62)) ** 2) - 1
-        g = smax(g * np.minimum(br, ho) * 0.8, -0.86 - R.z, 0.02)
-        g = smax(smax(g, R.x - L, 0.02), 0.76 - R.x, 0.02)
-        q = stel(M, d, R, g, 90, "lak")
-        q["V"][:, 1] += y
-    # zijborden
-    for s in (1, -1):
-        P = [(0.0, -0.78), (0.95, -0.80), (0.86, -0.30), (0.30, 0.30), (0.0, 0.46)]
-        V, T, N = plat(rond(P, 0.05, 3), 0.025, "y", s * (b + 0.02))
-        M.bij(d, V, T, N, "lak", ao=licht(V, N, -0.8, 0.4))
-        blok(M, d, (0.30, s * (b + 0.045) - 0.004, -0.42), (0.58, s * (b + 0.045) + 0.004, -0.14), "remklauw")
-        for i in range(2):
-            z = -0.40 + i * 0.14
-            blok(M, d, (0.31, s * (b + 0.05) - 0.004, z), (0.57, s * (b + 0.05) + 0.004, z + 0.05), "lak2")
-
-
-def trommel(M):
-    """staande trommel met vier rijen tanden, en onderaan een snel mes"""
-    P = [
-        (-0.74, 0.0),
-        (-0.74, 0.50),
-        (-0.71, 0.50),
-        (-0.70, 0.36),
-        (-0.30, 0.31),
-        (0.05, 0.29),
-        (0.12, 0.20),
-        (0.13, 0.0),
-    ]
-    V, T, N = draai([(r, z) for z, r in P], 26, "z")
+    N = np.cross(np.gradient(V, axis=1), np.gradient(V, axis=0))
+    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-9
+    if (N[..., 2] * np.sin(a)).sum() < 0:
+        N = -N
+    i, k = np.meshgrid(np.arange(len(S) - 1), np.arange(n - 1), indexing="ij")
+    o = (i * n + k).ravel()
+    T = np.vstack([np.column_stack([o, o + 1, o + n + 1]), np.column_stack([o, o + n + 1, o + n])])
+    V, N = V.reshape(-1, 3), N.reshape(-1, 3)
     e = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
     if (e * N[T[:, 0]]).sum() < 0:
         T = T[:, ::-1]
-    uit = np.column_stack([V[:, 0], V[:, 1], 0 * V[:, 0]])
-    if (N * uit).sum() < 0:
-        N, T = -N, T[:, ::-1]
-    M.bij("trommel", V, T, N, np.where(V[:, 2] < -0.70, MAT["metaal"], MAT["kunststof"]), ao=0.85)
-    pijp(M, "trommel", [(0, 0, 0.12), (0, 0, 0.15)], 0.21, "lak2", 16)
-    for z, r in ((-0.55, 0.47), (-0.36, 0.45), (-0.16, 0.43), (0.02, 0.41)):
-        for i in range(12):
-            a, w, c = i * np.pi / 6 + z, 0.13, 0.28
-            # de tand buigt van de draairichting af
-            P = [
-                (np.cos(a - w) * c, np.sin(a - w) * c),
-                (np.cos(a + w) * c, np.sin(a + w) * c),
-                (np.cos(a - 0.14) * r, np.sin(a - 0.14) * r),
-            ]
-            V, T, N = plat(P, 0.011, "z", z)
-            M.bij("trommel", V, T, N, "metaal", ao=0.9)
+    voor = V[:, 0] > S[0, 0] - punt
+    M.bij(d, V, T, N, np.where(voor, MAT["kunststof"], MAT[mat]), ao=np.clip(0.62 + (V[:, 2] + 0.9) * 0.5, 0.5, 1))
+
+
+GROOT = [(2.36, 0.03, -0.90, 0.05), (1.95, 0.13, -0.88, 0.24), (1.45, 0.20, -0.84, 0.52), (0.80, 0.21, -0.70, 0.84)]
+GROOT = [*GROOT, (0.30, 0.17, -0.40, 0.76), (0.16, 0.14, -0.20, 0.60)]
+KLEIN = [(2.12, 0.025, -0.90, 0.04), (1.82, 0.085, -0.88, 0.14), (1.54, 0.11, -0.86, 0.23), (1.36, 0.06, -0.84, 0.20)]
+
+
+def deelbek(M, d, a, b, trommels):
+    """een stuk van de bek van y = a tot b: achterwand met kap, vloer, kleine verdelers en de beugel die de maïs vooroverduwt"""
+    m, h = (a + b) / 2, (b - a) / 2
+    gat = a < 0 < b
+    wand = [(0.02, -0.76), (0.10, -0.76), (0.12, 0.02), (0.30, 0.28), (0.24, 0.40), (0.02, 0.40)]
+    for y, k in ((a + (h - 0.45) / 2, (h - 0.45) / 2), (b - (h - 0.45) / 2, (h - 0.45) / 2)) if gat else ((m, h),):
+        V, T, N = plat(rond(wand, 0.05, 4), k, "y", y)
+        M.bij(d, V, T, N, "lak", ao=licht(V, N, -0.8, 0.3))
+    if gat:
+        # boven het gat naar het invoerhuis loopt de kap door
+        V, T, N = plat(rond([(0.02, 0.12), (0.18, 0.12), (0.30, 0.28), (0.24, 0.40), (0.02, 0.40)], 0.05, 4), 0.46, "y")
+        M.bij(d, V, T, N, "lak")
+        blok(M, d, (-0.05, 0.38, 0.16), (0.06, 0.48, 0.44), "metaal", True)
+        # twee staande rollen voor de mond trekken de stengels naar binnen
+        for y in (-0.33, 0.33):
+            V, T, N = draai([(0, -0.74), (0.13, -0.74), (0.13, 0.06), (0, 0.06)], 12, "z")
+            M.bij(d, V + [0.15, y, 0], T, N, "metaal", ao=0.7)
+    # profielen op de achterkant
+    blok(M, d, (-0.04, a + 0.02, -0.72), (0.03, b - 0.02, -0.60), "kunststof")
+    for y in np.arange(a + 0.25, b - 0.1, 0.5):
+        if abs(y) > 0.55:
+            blok(M, d, (-0.02, y - 0.03, -0.60), (0.03, y + 0.03, 0.34), "lak")
+    # vloer met slepen eronder
+    blok(M, d, (0.08, a, -0.86), (1.30, b, -0.82), "metaal")
+    for y in trommels:
+        blok(M, d, (0.40, y - 0.16, -0.90), (1.34, y + 0.16, -0.86), "kunststof")
+        neuspunt(M, d, y, KLEIN)
+    # beugel, met steunen naar de kap
+    pijp(M, d, [(1.28, a + 0.03, 0.72), (1.28, b - 0.03, 0.72)], 0.030, "kunststof", 9)
+    for y in (a + 0.12, b - 0.12):
+        pijp(
+            M, d, kromme([(0.22, y, 0.36), (0.62, y, 0.70), (1.0, y, 0.78), (1.28, y, 0.72)], 4), 0.024, "kunststof", 8
+        )
+    # gele lijn over de kap
+    balk(M, d, (0.276, a + 0.02, 0.345), (0.276, b - 0.02, 0.345), 0.012, 0.03, "lak2")
+
+
+def maisbek(M):
+    """acht rijen, zes meter breed; de ophanging staat op nul en de bek steekt naar voren. Het midden is drie meter, aan beide
+    kanten hangt een vleugel van anderhalve meter die voor de weg naar binnen klapt"""
+    deelbek(M, "bek", -1.5, 1.5, [-0.75, 0.75])
+    for y in (-1.5, 0.0, 1.5):
+        neuspunt(M, "bek", y, GROOT)
+    hy, hz = VLEUGEL
+    for s, d in ((1, "vleugell"), (-1, "vleugelr")):
+        a, b = sorted((1.5 * s, 3.0 * s))
+        deelbek(M, d, a, b, [2.25 * s])
+        neuspunt(M, d, 2.86 * s, GROOT)
+        # zijbord met rood-wit erop
+        P = [(0.0, -0.84), (1.00, -0.86), (0.92, -0.35), (0.34, 0.30), (0.0, 0.42)]
+        V, T, N = plat(rond(P, 0.05, 3), 0.018, "y", 3.0 * s)
+        M.bij(d, V, T, N, "lak", ao=licht(V, N, -0.8, 0.4))
+        for i in range(4):
+            z = -0.52 + i * 0.13
+            V, T, N = plat([(0.26, z), (0.58, z + 0.07), (0.58, z + 0.20), (0.26, z + 0.13)], 0.005, "y", 3.022 * s)
+            M.bij(d, V, T, N, "wit" if i % 2 else "remklauw", ao=0.95)
+        # scharnier en de cilinder die hem opklapt
+        for x in (0.10, 0.34):
+            pijp(M, d, [(x - 0.05, hy * s, hz), (x + 0.05, hy * s, hz)], 0.06, "metaal", 10)
+        pijp(M, d, [(0.12, 1.62 * s, 0.50), (0.12, 2.25 * s, 0.46)], 0.040, "chroom", 8)
+        for q in M.delen[d]:
+            q["V"] = q["V"] - [0, hy * s, hz]
+    pijp(M, "bek", [(0.12, 0.62, 0.52), (0.12, 1.42, 0.52)], 0.055, "kunststof", 9, True)
+
+
+def trommel(M):
+    """grote staande trommel: vier kransen met haken boven elkaar en onderaan een snel mes; x en y vanaf zijn as"""
+    V, T, N = draai([(0, -0.80), (0.42, -0.80), (0.44, -0.30), (0.30, -0.10), (0.20, -0.02), (0, -0.02)], 20, "z")
+    M.bij("trommel", V, T, N, "kunststof", ao=np.clip(0.95 + V[:, 2] * 0.35, 0.55, 1))
+    V, T, N = draai([(0, -0.02), (0.17, -0.02), (0.15, 0.05), (0, 0.06)], 16, "z")
+    M.bij("trommel", V, T, N, "lak2")
+    for z, r, k, mat in (
+        (-0.79, 0.69, 30, "metaal"),
+        (-0.66, 0.66, 20, "metaal"),
+        (-0.50, 0.64, 20, "metaal"),
+        (-0.33, 0.60, 20, "metaal"),
+    ):
+        # elke haak loopt schuin op en valt steil terug
+        P = []
+        for i in range(k):
+            a, da = (i + z) * 2 * np.pi / k, 2 * np.pi / k
+            for f, q in ((0.0, r - 0.115), (0.72, r), (0.86, r - 0.02)):
+                P.append((np.cos(a + f * da) * q, np.sin(a + f * da) * q))
+        V, T, N = plat(P, 0.013, "z", z)
+        M.bij("trommel", V, T, N, mat, ao=np.where(np.hypot(V[:, 0], V[:, 1]) < r - 0.1, 0.6, 0.95))
 
 
 def grasbek(M):
@@ -523,10 +556,11 @@ if __name__ == "__main__":
             voet=VOET,
             eind=EIND,
             ophang=OPHANG,
-            trommels=[[0.66, y] for y in TROMMELS],
+            trommels=[[0.84, y] for y in TROMMELS],
+            vleugel=list(VLEUGEL),
             breed=BREED,
             gras=dict(breed=GRAS, haspel=list(HASPEL), vijzel=list(VIJZEL), voor=OPHANG[0] + 1.32),
-            voor=OPHANG[0] + 1.98,
+            voor=OPHANG[0] + 2.36,
             achter=-4.52,
             stoel=[0.30, 2.36],
             stuur=[0.98, 0, 2.54],

@@ -10,7 +10,19 @@ const lees = (n) => JSON.parse(readFileSync(path.join(WORTEL, `public/data/${n}.
   driehoeken = (m, keer = {}) => Object.entries(m.delen).reduce((t, [n, d]) => t + (d[1] / 3) * (keer[n] ?? 1), 0),
   H = lees('hakselaar'),
   K = lees('gelekipper');
-for (const d of ['hakselaar', 'glas', 'stuur', 'pijp', 'uitwerpklep', 'bek', 'trommel', 'voorwiel', 'achterwiel'])
+for (const d of [
+  'hakselaar',
+  'glas',
+  'stuur',
+  'pijp',
+  'uitwerpklep',
+  'bek',
+  'vleugell',
+  'vleugelr',
+  'trommel',
+  'voorwiel',
+  'achterwiel',
+])
   assert.ok(H.delen[d], `de hakselaar mist ${d}`);
 for (const d of ['kipper', 'bak', 'klep', 'cilinder', 'vracht', 'hoop', 'karwiel'])
   assert.ok(K.delen[d], `de kipper mist ${d}`);
@@ -19,7 +31,7 @@ const samen = [
   driehoeken(H, { trommel: H.trommels.length, voorwiel: 2, achterwiel: 2 }),
   driehoeken(K, { karwiel: 4 }),
 ];
-assert.ok(samen[0] < 26000 && samen[1] < 15000, `te zwaar: ${samen}`);
+assert.ok(samen[0] < 32500 && samen[1] < 15000, `te zwaar: ${samen}`);
 // twee assen dicht bij elkaar: de banden raken elkaar net niet
 assert.equal(K.assen.length, 2);
 const tussen = K.assen[0] - K.assen[1] - 2 * K.wielen.kar[2];
@@ -106,6 +118,12 @@ const uit = await p.evaluate(async () => {
   H.wil.pijp = Math.PI / 2;
   tel(4);
   o.links = [T(H.G.klep), plek(H.straal)];
+  // de pijp zakken: recht naar achteren komt het eind laag boven de motorkap uit
+  Object.assign(H.wil, { pijp: 0, buis: 1 });
+  tel(5);
+  o.zak = [T(H.G.klep), plek(H.straal)];
+  H.wil.buis = 0;
+  tel(3);
   // een plek rechts naast hem aanwijzen
   o.kan = H.richt(...H.uit(-1, -6));
   tel(6);
@@ -165,6 +183,8 @@ dicht(uit.rust[0][2], vh + H.eind[1], 0.1);
 dicht(uit.links[0][1], ver); // plus is naar links
 dicht(uit.links[0][0], vx);
 dicht(uit.links[1][1], ver + 0.3); // de straal begint bij de klep
+assert.ok(uit.rust[0][2] - uit.zak[0][2] > 1.7 && uit.zak[0][2] > 2.7, `de buis zakt tot ${uit.zak[0][2]}`);
+assert.ok(Math.abs(uit.zak[1][2] - uit.zak[0][2]) < 0.4, 'de straal zakt niet mee');
 assert.equal(uit.kan, true);
 assert.ok(uit.rechts[0][1] < -4, 'richt() draait de verkeerde kant op');
 assert.equal(uit.kanNiet, false, 'recht vooruit kan de pijp niet');
@@ -181,6 +201,54 @@ for (const r of uit.rol) dicht(r, 0.3 / K.wielen.kar[2], 0.01);
 assert.equal(uit.waarom, null, 'hij mag hier kiepen');
 assert.ok(uit.half[0] > 0.6 && uit.half[1] < 1, 'hij kiept niet leeg');
 console.log('bewegen goed');
+
+// ---- in het spel: stap in de hakselaar en laat de buis met B zakken ----
+const knop = await p.evaluate(async () => {
+  const { BK, R } = __md,
+    { GK } = BK;
+  K.koppel(null);
+  K.toon(false);
+  H.toon(false);
+  R.v.zetKar(null);
+  BK.hangAan('gelekipper');
+  GK.wissel();
+  GK.bijStuur();
+  BK.toon();
+  const d = document.querySelector('#d_kar'),
+    tel = (n) => {
+      for (let i = 0; i < n * 20; i++) GK.mais.tik(0.05);
+    },
+    druk = () => BK.toets('KeyB'),
+    o = { zelf: GK.zelf, naam: d.getAttribute('aria-label'), voor: GK.H.buis };
+  druk();
+  tel(5);
+  Object.assign(o, {
+    laag: GK.H.buis,
+    aan: d.getAttribute('aria-pressed'),
+    hulp: document.querySelector('#rijhulp').textContent,
+  });
+  // komt de kipper naast hem, dan gaat de buis vanzelf omhoog
+  const { naast } = GK.mais;
+  GK.mais.naast = () => true;
+  tel(3);
+  o.kipper = GK.H.buis;
+  GK.mais.naast = naast;
+  tel(5);
+  o.weer = GK.H.buis;
+  druk();
+  tel(3);
+  o.hoog = GK.H.buis;
+  o.nog = GK.zelf && GK.W.trekker !== null;
+  BK.GK.O.buis = false;
+  GK.H.toon(false);
+  H.toon(true);
+  K.toon(true);
+  return o;
+});
+assert.deepEqual([knop.zelf, knop.naam, knop.voor, knop.laag, knop.aan], [true, 'Buis omlaag of omhoog', 0, 1, 'true']);
+assert.match(knop.hulp, /buis omlaag of omhoog/);
+assert.deepEqual([knop.kipper, knop.weer, knop.hoog, knop.nog], [0, 1, 0, true]);
+console.log('de buis zakt en gaat omhoog');
 
 if (process.argv[2] === 'beeld') {
   const kiek = async (naam, wie, v, l, y, doel, y1, fov = 40, zet = '') => {
@@ -210,6 +278,9 @@ if (process.argv[2] === 'beeld') {
   await kiek('h_zij', 'H', -1, 14, 2.4, [-1, 0], 2.2, 50, laag);
   await kiek('h_achter', 'H', -10, 6, 4, [-1, 0], 2, 48, op);
   await kiek('h_bek', 'H', 6.5, 2.8, 2.4, [2.4, 0], 0.9, 50, laag);
+  await kiek('h_dicht', 'H', 9, 5, 2.6, [1, 0], 1.6, 45, 'H.laag=0;H.vouw=1;H.pijp=0;');
+  await kiek('h_buis', 'H', -11, 8, 3, [-1, 0], 2, 45, 'H.vouw=0;H.buis=1;H.pijp=0;');
+  await kiek('h_voor', 'H', 9, 0.5, 2, [1, 0], 1, 45, 'H.buis=0;H.vouw=0;' + laag);
   await kiek('h_cabine', 'H', 5, 3.2, 3.4, [0.6, 0], 2.7, 40, op);
   await kiek('k_schuin', 'K', 10, 8, 3, [1, 0], 1.8, 48, neer);
   await kiek('k_zij', 'K', 1.7, 13, 2, [1.7, 0], 1.7, 46, neer);

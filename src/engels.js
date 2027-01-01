@@ -321,8 +321,13 @@ export const EN = {
     'You are driving the harvester. Drive into the maize, your colleague drives the trailer alongside.',
   'Jij rijdt de kipper. Je collega neemt de hakselaar over.':
     'You are driving the trailer. Your colleague takes over the harvester.',
-  'Je collega heeft de kipper nodig. Wissel eerst naar de trekker.':
-    'Your colleague needs the trailer. Switch to the tractor first.',
+  'De buis gaat omhoog.': 'The spout is going up.',
+  'De buis gaat omlaag zodra de kipper weg is.': 'The spout will go down once the trailer is gone.',
+  'De buis gaat omlaag. Voor de kipper komt hij vanzelf weer omhoog.':
+    'The spout is going down. It comes up by itself for the trailer.',
+  'Buis omlaag of omhoog': 'Lower or raise the spout',
+  'buis omlaag of omhoog': 'lower or raise the spout',
+  Buis: 'Spout',
   'Druk op RB om in de hakselaar te stappen.': 'Press RB to get into the harvester.',
   'Druk op E om in de hakselaar te stappen.': 'Press E to get into the harvester.',
   'De akker is klaar! Rijd van het land af, dan komt er nieuwe maïs.':

@@ -119,7 +119,7 @@ import { Samenhaksel, keurHaksel } from '../src/samenhaksel.js';
     {},
     { ...goed, t: -1 },
     { ...goed, k: 2 },
-    { ...goed, f: 99 },
+    { ...goed, f: 200 },
     { ...goed, b: 9 },
     { ...goed, h: [1, 2] },
     { ...goed, h: maakStand('trekker', 1, { x: 1, z: 2, kijk: 0 }) },

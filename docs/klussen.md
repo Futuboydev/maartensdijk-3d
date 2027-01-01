@@ -1006,7 +1006,11 @@ opzoeken, dan bouwen.
   op de weg staan de achterwielen recht. Alles van het erf en de akker past erachter. Je speelt hem vrij met twintig sterren
   loonwerk, en kiest hem met Y of de wisselknop (Claude voor Wim). Eigen ontwerp zonder merk; echte merken staan hieronder als
   vraag. Bestanden: `bouw/vierwieler.py`, `src/vierwieler.js`, `test/vierwieler.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/boermachines`, sinds 1-1-2027) **Echte machines voor de boer.** Wens van Wim (1-1-2027). Een echte maïsbek van zes meter voor de hakselaar, die inklapt op de weg, een frontmaaier voor op de trekker en een grote maaier erachter.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Echte machines voor de boer.** De hakselaar heeft een maïsbek van zes meter en acht rijen,
+  die omhoog gaat en inklapt zodra je van het maïsland af rijdt. De uitwerppijp zakt met B en komt vanzelf omhoog voor de kipper. De
+  maaier is nu een frontmaaier van 3,10 meter met een maaier van 3,50 meter rechts achter de trekker. Eigen ontwerp zonder merk.
+  Bestanden: `bouw/hakselaar.py`, `bouw/maaier.py`, `src/bekken.js`, `src/maaier.js`, `src/oogster.js`. Tests:
+  `test/oogstmachines.mjs`, `test/maaien.mjs`.
 - `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
   tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
 - `Nieuw` (wens van Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het erf met alle machines, de kuilplaat, de

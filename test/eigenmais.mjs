@@ -70,9 +70,13 @@ for (const vorm of ['klein', 'groot']) {
   assert.ok(t.hang(W));
   const O = R.erbij(new Oogster(M, H)),
     B = new Bijrijder(M, W, H, A);
-  // de hakselaar past door de doorgang en tot aan de akker
+  // met de bek ingeklapt past de hakselaar door de doorgang en tot aan de akker
+  H.vouw = 1;
+  O.zetBek(false);
   for (let x = 90; x >= UITRIT[2][0]; x -= 0.5)
     assert.ok(O.past(x, UITRIT[0][1], Math.PI / 2), `de hakselaar past er niet door bij ${x}`);
+  H.vouw = 0;
+  O.zetBek(false);
   O.motor = true;
   A.neemOver(O);
   let sprongen = 0,
