@@ -1,4 +1,4 @@
-// Een bosbrand blussen met de Chinook: de missie, de waterzak bedienen, de meter, de stippen op de kaart en de beloning. Het vuur
+// Branden blussen met de Chinook, in het bos en in het dorp: de missie, de waterzak bedienen, de meter, de stippen op de kaart en de beloning. Het vuur
 // rekent bosbrand.js uit, de zak waterzak.js, en hoe het eruitziet staat in bosbeeld.js.
 import { opAkker } from './akker.js';
 import { Bosbeeld } from './bosbeeld.js';
@@ -21,7 +21,7 @@ const $ = (q) => document.querySelector(q);
 export class Bosklus {
   /**
    * op = { R, melding, tik = bediening met je duim, pad() = met een controller, bezig() = race, ringen of rondvlucht,
-   * eigen() = heb je een Chinook, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, terug(euro) = een boete terug, missie(id) = kaartje in beeld }
+   * dorp() = Blusklus, want de zak werkt ook in het dorp, eigen() = heb je een Chinook, mag() = hetzelfde maar dan gaat anders de winkel open, stapIn() = erin, loon(sterren) = wat je verdient, terug(euro) = een boete terug, missie(id) = kaartje in beeld }
    */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
@@ -56,7 +56,12 @@ export class Bosklus {
   }
   /** hangt er nu een zak aan jouw Chinook */
   get aan() {
-    return !!this.v && !!this.W.plek && !this.op.bezig();
+    return !!this.v && !!(this.W.plek || this.dorp) && !this.op.bezig();
+  }
+  /** de brand in het dorp, als die er is; zie blus.js */
+  get dorp() {
+    const W = this.op.dorp?.()?.W;
+    return W?.brandt ? W : null;
   }
   maakBeeld() {
     this.beeld ||= new Bosbeeld(this.M, this.W, this.Z, (x, z) => this.M.hoogte(x, z));
@@ -132,13 +137,25 @@ export class Bosklus {
   }
   /** voor het kaartje in beeld */
   stap() {
-    const { W, Z, v } = this;
+    const { W, v } = this;
     if (!this.op.eigen()) return { zin: t('Je hebt een eigen Chinook nodig. Die koop je in de shop.') };
     if (!W.plek) return { zin: t('Kies de missie opnieuw voor een nieuwe brand.') };
     const stap = [W.vuur.length - W.branden, W.vuur.length];
     if (W.klaar) return { zin: t('De brand is uit!'), stap };
     if (!v) return { zin: t(this.op.tik ? 'Stap in de Chinook.' : 'Stap in de Chinook met K.'), stap };
-    const vuur = { x: W.plek.x, z: W.plek.z },
+    return this.ronde(W.plek, stap);
+  }
+  /** hetzelfde voor een brand in het dorp; niets als je niet in de Chinook zit */
+  dorpstap() {
+    const { v, dorp } = this;
+    if (!v || !dorp) return null;
+    return this.ronde(dorp.naaste(v.x, v.z), [dorp.vuur.length - dorp.branden, dorp.vuur.length]);
+  }
+  /** water halen en lossen boven dit vuur */
+  ronde({ x, z }, stap) {
+    const { W, Z, v } = this,
+      vuur = { x, z },
+      ver = Math.hypot(x - v.x, z - v.z),
       procent = Math.round(Z.vol * 100),
       hoogte = Math.max(0, Math.round(v.pos.y));
     if (Z.nat && Z.vol < 0.995 && !Z.open) {
@@ -147,13 +164,12 @@ export class Bosklus {
       if (Z.vult) return { zin: t('Blijf hangen: {0}% vol.', procent), stap };
       return { zin: t('Zak nog iets: de zak moet onder water.'), stap };
     }
-    if (Z.vol > GENOEG || (Z.vol > 0 && W.ver(v.x, v.z) < BIJ_VUUR)) {
-      if (W.ver(v.x, v.z) > BIJ_VUUR)
-        return { zin: t('Vlieg naar de rook. Je hebt {0}% water.', procent), naar: vuur, stap };
+    if (Z.vol > GENOEG || (Z.vol > 0 && ver < BIJ_VUUR)) {
+      if (ver > BIJ_VUUR) return { zin: t('Vlieg naar de rook. Je hebt {0}% water.', procent), naar: vuur, stap };
       if (v.pos.y > LAAG) return { zin: t('Zak naar 40 meter, anders verwaait het water.'), naar: vuur, stap };
       return { zin: Z.open ? t('Het water valt!') : t('{0} om het water te lossen.', this.knop), naar: vuur, stap };
     }
-    const naar = W.plas(v);
+    const naar = W.plas(v, vuur);
     if (Math.hypot(naar.x - v.x, naar.z - v.z) > BIJ_PLAS)
       return { zin: t('Vlieg naar het water: de blauwe stip op de kaart.'), naar, stap };
     return {
@@ -166,13 +182,17 @@ export class Bosklus {
     };
   }
   tik(dt) {
-    const { W, Z, G, op, M, beeld } = this,
-      { v, aan } = this;
+    const { W, Z, G, op, M, v, aan, dorp } = this;
+    if (aan) this.maakBeeld();
+    const { beeld } = this;
     v?.zak(aan ? Z.uit : 0, Z.vol);
+    if (!dorp) this.gezegd.dorp = false;
+    else if (aan && !W.brandt)
+      this.eens('dorp', t('Het dorp staat in brand! Vul de waterzak: de blauwe stip op de kaart.'), 6000);
     this.meter(aan);
-    if (!W.plek && !Z.hangt && !Z.water.length) return beeld?.wolken.length && beeld.tik(dt);
+    if (!W.plek && !aan && !Z.hangt && !Z.water.length) return beeld?.wolken.length && beeld.tik(dt);
     if (v) {
-      for (const e of Z.tik(dt, this.haak(v), v.staat ? 0 : v.boven, aan && !W.klaar)) this.gebeurt(e);
+      for (const e of Z.tik(dt, this.haak(v), v.staat ? 0 : v.boven, aan && (W.brandt || !!dorp))) this.gebeurt(e);
       const laag = v.boven < 24 && M.bodem(v.x, v.z) === 9 && !opAkker(v.x, v.z);
       if (laag && Math.random() < dt * 14) beeld.nevel(v.x, v.z, v.boven);
     } else {
@@ -200,8 +220,9 @@ export class Bosklus {
   gebeurt([wat, x, z, liter]) {
     const { W, Z, G, op, beeld } = this;
     if (wat === 'neer') {
-      const n = W.plek ? W.nat(x, z, liter) : 0;
-      if (n && Math.random() < 0.6) beeld.stoom(x, z);
+      const bos = W.plek ? W.nat(x, z, liter) : 0,
+        n = bos || this.dorp?.natte(x, z, liter);
+      if (n && Math.random() < 0.6) beeld.stoom(x, z, bos ? 0 : this.M.dakhoogte(x, z));
       else if (Math.random() < 0.25) beeld.plons(x, z, 0.3);
       if (n && Math.random() < 0.15) G.brandweer?.('sis');
     } else if (wat === 'plons') {
@@ -274,13 +295,12 @@ export class Bosklus {
   }
   /** stippen op de grote kaart: [x, noord, soort] */
   stippen() {
-    const { W } = this;
-    if (!W.brandt) return [];
-    const p = W.plas(this.v || undefined);
-    return [
-      [p.x, -p.z, 'water'],
-      [W.plek.x, -W.plek.z, 'vuur'],
-    ];
+    const { W, v, dorp } = this,
+      uit = [],
+      p = W.brandt ? W.plas(v || undefined) : dorp && v ? W.plas(v, dorp.plek) : null;
+    if (p) uit.push([p.x, -p.z, 'water']);
+    for (const q of [W.brandt && W.plek, dorp?.plek]) if (q) uit.push([q.x, -q.z, 'vuur']);
+    return uit;
   }
   /** en op de minikaart; wat buiten beeld ligt, staat op de rand */
   mini(c, punt) {

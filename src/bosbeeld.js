@@ -140,8 +140,16 @@ export class Bosbeeld {
       this.wolken.push({ soort, p, v, duur, sterk, m, groei, t: 0, z: Math.random(), laag: p[1] });
   }
   /** water op het vuur, in de wereld */
-  stoom(x, z) {
-    this.wolk(STOOM, this.bij_(x + r() * 3, 1, z + r() * 3), [r(), 3 + Math.random() * 2, r()], 5, 0.4, 1.2, 1.1);
+  stoom(x, z, hoog = 0) {
+    this.wolk(
+      STOOM,
+      this.bij_(x + r() * 3, 1 + hoog, z + r() * 3),
+      [r(), 3 + Math.random() * 2, r()],
+      5,
+      0.4,
+      1.2,
+      1.1,
+    );
   }
   /** de wind van de rotoren waait nevel van het water af */
   nevel(x, z, hoog) {

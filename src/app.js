@@ -1305,6 +1305,7 @@ function huizenAan() {
     vrijRijden: () => sandbox,
     lever: () => wagenTerug(t('De brandweerwagen gaat terug naar de kazerne.')),
     stapIn: () => stapIn('auto', 'brandwagen'),
+    zak: () => ZK?.dorpstap(),
     bord: () => TS?.toon(),
     loon: (sterren) => (sandbox ? 0 : PR?.blus(sterren)),
     terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
@@ -1316,6 +1317,7 @@ function huizenAan() {
     tik,
     pad: () => pad,
     bezig: () => RC?.aan || RG?.aan || RL?.aan || F.aan || !!W || staat !== 'lopen',
+    dorp: () => BL,
     eigen: () => !PR || PR.mag('chinook'),
     // zonder eigen Chinook wijst de winkel je de weg
     mag: () => bezit('chinook'),

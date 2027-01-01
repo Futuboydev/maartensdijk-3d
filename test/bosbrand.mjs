@@ -155,7 +155,7 @@ const MOB = !!process.env.MOB,
   };
   let [snel, laat] = [0, 0];
   for (const nr of PLEKKEN.keys()) {
-    const [a, n] = ronden(80, nr),
+    const [a, n] = ronden(50, nr),
       [c, m] = ronden(700, nr);
     assert.ok(a === 18 && c === 30, `brand ${nr}: ${a} ${c}`);
     assert.ok(n < 16 && m < 20, `brand ${nr} is niet meer uit te krijgen: ${n} ${m}`);

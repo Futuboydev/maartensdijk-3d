@@ -1,7 +1,7 @@
 // Samen een brand blussen: eerst het rekenwerk met een slechte lijn, dan twee bezoekers in een kamer.
 //   node test/samenblus.mjs         MOB=1 = de tweede bezoeker heeft een telefoon         BEELD=0 = zonder beelden
 import assert from 'node:assert/strict';
-import { Blus, PLEKKEN } from '../src/blus.js';
+import { Blus, PAND, PLEKKEN } from '../src/blus.js';
 import { eigenVuur, keurVuur, Samenblus } from '../src/samenblus.js';
 import { bezoeker, fouten, klaar, mob } from './bezoekers.mjs';
 
@@ -30,7 +30,9 @@ import { bezoeker, fouten, klaar, mob } from './bezoekers.mjs';
     straal: null,
   });
   const maak = (id, x = 0) => {
-      const W = new Blus(),
+      const W = new Blus(Math.random, undefined, ({ x, z }) =>
+          [...Array(40).keys()].map((i) => [x + 22 + 12 * (i % 8), z + 12 * Math.floor(i / 8), 6]),
+        ),
         q = { W, id, wagen: null, klaarMet: [], bij: null };
       q.BL = {
         W,
@@ -90,11 +92,26 @@ import { bezoeker, fouten, klaar, mob } from './bezoekers.mjs';
   const gras = (q) => q.W.vuur.filter((f) => f.gras).map((f) => [f.x.toFixed(1), f.z.toFixed(1)].join());
   assert.ok(gras(A).length > 1);
   assert.deepEqual(gras(B), gras(A));
+  // het slaat over op gebouwen: bij iedereen op dezelfde, en het water uit de zak van B telt bij A
+  tellen(allen, 40);
+  const panden = (q) => q.W.panden.map((f) => [f.x, f.z, f.y].map((n) => n.toFixed(1)).join());
+  assert.ok(panden(A).length > 1, 'er brandt geen gebouw');
+  tellen(allen, 3);
+  assert.deepEqual(panden(C), panden(A));
+  const heet = B.W.panden[0],
+    hier = B.W.uit(heet.x, heet.z);
+  for (let i = 0; i < 20 && heet.k > 0; i++) (B.W.natte(...hier, 300), tellen(allen, 0.2));
+  tellen(allen, 3);
+  assert.equal(A.W.panden[0].k, 0, 'de Chinook van B telt niet bij A');
+  assert.equal(C.W.panden[0].k, 0);
   // A gaat weg: een ander neemt het over, en er blijft een baas over
   B.V.eraf(0);
   C.V.eraf(0);
   tellen([B, C], 5);
   assert.deepEqual([B.W.gast, C.W.gast], [false, true]);
+  // en geen gebouw brandt dubbel
+  tellen([B, C], 40);
+  assert.ok(new Set(panden(B)).size === panden(B).length && panden(B).length <= PAND.meest);
   // C blust alles; B was er niet bij
   for (let i = 0; i < 60; i++) {
     C.W.vuur.forEach((_, j) => af(C, j, 0.1));
