@@ -69,7 +69,7 @@ een geclaimde taak eruit:
   [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Bestanden: `src/app.js`, `src/blusklus.js`, `src/heli.js`,
   `test/geenvrij.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Lopend geld verdienen (hoge prioriteit).** Wens van Leendert (31-12-2026). Bestaande banen in gebouwen en optionele bezorgmissie; genoeg verdienen voor eerste trekker. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
-- `Nieuw` **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503).
+- `Aan het werk` (Codex voor Wim, branch `codex/vierklank-20261231`, sinds 31-12-2026) **Vierklank bezorgen (hoge prioriteit).** Wens van Leendert (31-12-2026). Fietsmissie met fietstassen en eigen fiets. Zie [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503). Eerst de onafhankelijke missielogica en rekenproef in `src/vierklank.js` en `test/vierklank.mjs`; geen wijzigingen aan bestanden van de lopende reparatietaak. Integratie pas na afstemming.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Deelbare AI-instructies en onboarding (prioriteit 1).** De zeven uitnodigingen
   `help-*.txt` leggen nu stap voor stap uit hoe je een gratis GitHub-account maakt, je e-mailadres bevestigt, GitHub aan Codex of
   Claude koppelt, een fork maakt en een pull request indient. Voor werk aan gebouwen, straten en groen vragen ze de agent eerst in
