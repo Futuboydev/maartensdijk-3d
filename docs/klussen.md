@@ -137,6 +137,7 @@ een geclaimde taak eruit:
   spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
   `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Geen meer meer tijdens het laden.** Onder het hele dorp ligt één watervlak. Zolang een stuk nog laadde zag je dat als een groot meer, ook op het startscherm. Nu zie je daar gras en straat. Sloten en vijvers zijn gelijk gebleven. Bestand: `src/dingen.js`. Test: `test/laadgrond.mjs`.
+- `Afgerond` (Claude voor Wim, 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Op elk scherm één knop Menu met alles erin, ook op de computer; de balken met knoppen van 30-12 zijn weg. Los in beeld staan alleen Menu, Camera en in een voertuig Uitstappen. Wat je nog niet hebt staat alleen in de shop. Dubbele knoppen zijn weg, de starttekst is korter, de draaitip is een smalle regel die vanzelf verdwijnt en de opdracht om te lopen blijft weg zolang je rijdt. Alle functies en missies zijn er nog. Niet gedaan: objecten in het dorp zelf. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css`. Tests: `test/taken.mjs`, `test/schermvrij.mjs` en `test/winkel.mjs`. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
   de anderen in je kamer staan, met dezelfde deuken en rook. Loop je 160 meter weg, dan is het opgeruimd. Dat laatste deed het spel
   ook alleen spelend nog niet: je oude wrak bleef staan. Het wrak is hard: je loopt en rijdt er niet doorheen, en het verkeer stopt ervoor. Bestanden:
@@ -175,7 +176,10 @@ een geclaimde taak eruit:
   de A27 en het spoor tot voorbij Groenekan. Op de kaart staan zes nieuwe plekken en de gemeentegrens. Zie `bouw/kernen.py`,
   `src/kernland.js`, `src/kernen.js` en `src/kerngrond.js`. Getest met `node test/kernen.mjs kaart`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Tunnels onder het spoor in Bilthoven.** De Leyenseweg en de Soestdijkseweg Noord gaan nu echt onder het spoor door, en bij het station ligt de tunnel voor fietsers en voetgangers. Diepte, breedte, helling en bruggen zijn gemeten in de open hoogtekaart van Nederland. Langs de Leyenseweg ligt het fietspad hoger dan de rijbaan, zoals in het echt. Hekken, lampen en kleuren zijn verzonnen, en de trap naar het perron ontbreekt. De Groenekanseweg houdt zijn slagbomen. Bestanden: `bouw/tunnels.py`, `src/tunnels.js`, `src/tunnelbeeld.js`. Test: `test/tunnel.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/biltverkeer`, sinds 1-1-2027) **Verkeer in Bilthoven en De Bilt.** Auto's en fietsers rijden er over de echte straten en kruispunten, ook van en naar Maartensdijk en Groenekan.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Verkeer in Bilthoven en De Bilt.** Auto's en fietsers rijden er over de echte straten, met de
+  kruispunten en de rijrichting uit het open wegenbestand, en ook van en naar Maartensdijk en Groenekan. Op brede wegen buiten de
+  bebouwing ligt een streep in het midden. Door de tunnels onder het spoor rijdt nog niemand. Hoeveel verkeer er is, is verzonnen.
+  Bestanden: `bouw/biltwegen.py`, `src/wegennet.js`, `src/bilt.js`. Test: `test/biltverkeer.mjs`.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Bilthoven en De Bilt: straten zoals ze echt liggen.** Stoepen, fietspaden, klinkers en asfalt
   komen nu uit de open basiskaart, met een betonnen band erlangs en zonder kartels. Op hun echte plek staan ruim 5.000 lantaarns,
   1.400 borden, 2.000 paaltjes, bankjes, fietsenrekken, bushokjes en speeltoestellen, en op de parkeervakken ruim 9.000 auto's. Welke auto,

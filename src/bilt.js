@@ -56,7 +56,19 @@ export class Bilt {
       M.kernland?.opnieuwPlaten();
     }
     M.buiten.vlakten.push(grond);
+    // lukt dit niet, dan is het alleen stil op straat
+    this.wegen = await M.L.json('bilt/net.json').catch(() => null);
     return true;
+  }
+  /** verkeer en strepen; het wegennet van het hele land kan later komen dan dit land */
+  verkeer() {
+    const { M, grond } = this,
+      W = M.wegennet,
+      n = W.wegen.length;
+    W.erbij(this.wegen);
+    this.wegen = null;
+    M.strepen?.erbij(W, W.wegen.slice(n), (x, z) => (grond.cel(x, z) & ~1) === ASFALT);
+    M.wegErbij?.(W);
   }
   async rondom(x, z) {
     if (!(await this.laad())) return false;
@@ -110,6 +122,7 @@ export class Bilt {
       return;
     }
     this.tunnelbeeld?.bij(oog);
+    if (this.wegen && this.M.wegennet) this.verkeer();
     const nu = performance.now(),
       { vakken } = this.grond;
     for (const q of vakken) q.nog = vooruit.ver((a, b) => afstand(q, a, b));

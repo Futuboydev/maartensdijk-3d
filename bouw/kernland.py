@@ -696,11 +696,8 @@ def kaartplaat(v, kroon, terrein):
 
 
 # --- voor het hele land samen ---
-def wegennet():
-    """land.json: als noord_wegen.json. De nummers van kruispunten lopen door na die van buiten.py en noord.py
-
-    open = [nummer, richting] van wegen in buiten_wegen.json die aan de rand ophielden en nu verder gaan; opennoord hetzelfde
-    voor noord_wegen.json"""
+def oude_wegen():
+    """de wegen van buiten.py en noord.py: bron, bestand, de nummers van de kruispunten, en welke bron bij welke regel hoort"""
     B_ = json.load(gzip.open(buiten.NAAM, "rt"))["net"]
     N_ = json.load(gzip.open(BRON + "/noord.json.gz", "rt"))["net"]
     oud = {n: json.load(open(f"{SITE}/{n}_wegen.json"))["wegen"] for n in ("buiten", "noord")}
@@ -722,6 +719,15 @@ def wegennet():
                 punten.setdefault(k, len(punten))
             rijen[naam].append(q)
         assert [(punten[q[3]], punten[q[4]]) for q in rijen[naam]] == [tuple(w[3:5]) for w in oud[naam]], naam
+    return B_, N_, oud, punten, rijen
+
+
+def wegennet():
+    """land.json: als noord_wegen.json. De nummers van kruispunten lopen door na die van buiten.py en noord.py
+
+    open = [nummer, richting] van wegen in buiten_wegen.json die aan de rand ophielden en nu verder gaan; opennoord hetzelfde
+    voor noord_wegen.json"""
+    B_, N_, oud, punten, rijen = oude_wegen()
     overal = shapely.union_all([gebied(), box(-2324, -2326, 1727, 1770), box(-1250, 1700, 2801, 5781)])
     shapely.prepare(overal)
     hek = shapely.union_all(
