@@ -185,7 +185,7 @@ export const bladFrag =
         return;
       }
       // lantaarns en koplampen; dieper in het blad komt minder
-      o=vec4(klaar(c+al*vLa*hol*PI1,vP),1.);
+      o=vec4(klaar(c+echtgroen(al)*vLa*hol*(.25+.3*vL.y)*PI1,vP),1.);
     }
   `;
 export const houtVert =
