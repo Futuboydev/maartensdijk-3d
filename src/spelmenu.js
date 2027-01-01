@@ -11,6 +11,14 @@ export function spelmenu({ bewaar, rustig, openVenster, ververs }) {
     openVenster($('#menu'));
   }
   $('#k_menu').onclick = openMenu;
+  $('#naarhome').hidden = false;
+  $('#naarhome').onclick = () => {
+    if (!confirm(t('Terug naar home? Je verlaat de huidige sessie. Niet-opgeslagen voortgang kan verloren gaan.'))) return;
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    location.assign(url.href);
+  };
   return {
     wissel() {
       if ($('#menu').open) $('#menu').close();
