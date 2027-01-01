@@ -769,6 +769,7 @@ export function water(sc, U, buf) {
       `in vec3 position;uniform mat4 projectionMatrix,viewMatrix;out vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));}`,
     KOP +
       LICHT +
+      JAAR +
       VLAKTE +
       `
         in vec3 vP;
@@ -793,7 +794,9 @@ export function water(sc, U, buf) {
           // het vlak ligt ook onder de straten: zolang de grond daar nog laadt zie je gras en steen, geen meer
           if(!nat(x)&&!nat(x+vec2(2.,0.))&&!nat(x-vec2(2.,0.))&&!nat(x+vec2(0.,2.))&&!nat(x-vec2(0.,2.))){
             float v=texture(tRuis,x*.19).a*.6+texture(tRuis,x*1.3).b*.4;
-            vec3 b=vec3(0.,1.,0.),a=(abs(soort(x)-1.)<.5?vec3(.150,.145,.135):vec3(.048,.070,.024))*(.7+.6*v);
+            bool weg=abs(soort(x)-1.)<.5;
+            vec3 b=vec3(0.,1.,0.),a=(weg?vec3(.150,.145,.135):jaargras(vec3(.048,.070,.024),v))*(.7+.6*v);
+            a=mix(a,SNEEUW,sneeuwdek(vP,b,weg?.40:1.));
             vec3 c=a*(EZ*uZon.y*zonlicht(vP+vec3(0.,.1,0.),b)+omgeving(b)*textureLod(tAO,kuv(x),0.).r*1.25)*PI1;
             o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
             return;
