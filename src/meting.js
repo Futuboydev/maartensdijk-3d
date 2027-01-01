@@ -23,7 +23,7 @@ export class Meting {
     this.bezig = false;
   }
   begin() {
-    Object.assign(this, { bezig: true, i: 0, t: 0, R: PLEKKEN.map(() => []) });
+    Object.assign(this, { bezig: true, i: 0, t: 0, R: PLEKKEN.map(() => []), W: [] });
     this.M.belVers = true;
   }
   /** hoe ver is hij, 0..1 */
@@ -35,7 +35,9 @@ export class Meting {
     const [, x, z, k, h, y] = PLEKKEN[this.i];
     this.t += Math.min(0.25, ruw / 1000);
     if (this.t > INLOOP && ruw < 1000) this.R[this.i].push(ruw);
+    const van = performance.now();
     this.M.teken(x, y, z, (-k + (this.t - DUUR / 2) * 5) * GRAAD, h * GRAAD, dt);
+    if (this.t > INLOOP) this.W.push(performance.now() - van);
     if (this.t > DUUR) {
       this.t = 0;
       this.M.belVers = true;
@@ -58,7 +60,9 @@ export class Meting {
       `Maartensdijk 3D, ${new Date().toLocaleDateString('nl-NL')}`,
       t('Gemiddeld {0} beelden per seconde, de traagste 5% {1}', getal(gem(alles)), getal(gem(traag))),
       t('Stand {0}{1}', t(STAND_NAAM[M.stand]), zelf ? ` (${t('automatisch')})` : '') +
-        `, ${M.b} × ${M.h}, ${Math.round(M.B.schaal * 100)}%`,
+        `, ${M.b} × ${M.h}, ${Math.round(M.B.schaal * M.krimp * 100)}%`,
+      // is dit klein en het beeld toch traag, dan heeft de videokaart het te druk en niet de processor
+      t('Rekenwerk per beeld: {0} milliseconden', getal(this.W.reduce((a, b) => a + b, 0) / this.W.length, 1)),
       '',
       ...PLEKKEN.map(([n], i) => `${t(n)}: ${R[i].length ? getal(gem(R[i])) : '-'}`),
       '',

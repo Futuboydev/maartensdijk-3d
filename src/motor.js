@@ -7,6 +7,7 @@ import { struiken, VAK } from './struiken.js';
 import { InBeeld } from './inbeeld.js';
 import { Lader, pixels } from './laad.js';
 import { snoei } from './snoei.js';
+import { rustig, Voorwerk } from './rustig.js';
 import { Tankbuiten } from './tankbuiten.js';
 import { Terrein } from './terrein.js';
 import { Wereld } from './wereld.js';
@@ -98,6 +99,8 @@ export class Motor {
     this.L = new Lader(basis, opt.werkers || 3);
     this.sc = new T.Scene();
     snoei(this.sc);
+    this.voorwerk = new Voorwerk(this.R, this.sc);
+    this.L.rustig = (t) => rustig(this.R, t);
     this.sch = new T.Scene();
     this.sc.matrixAutoUpdate = false;
     this.voertuigen = new T.Group();
@@ -113,6 +116,7 @@ export class Motor {
     this.scm = new T.OrthographicCamera(-1, 1, 1, -1, 1, 280);
     this.tijd = 0;
     this.pr = 1;
+    this.krimp = 1; // deel van de beeldmaat op een computer die het anders niet haalt, zie soepel.js
     this.laatst = [1e9, 1e9, 9, 0, 0, 0]; // x, z, kijk, hoogte, helling en beeldhoek van de laatste keuze
     this.schp = null;
     const leeg = (f = T.RedFormat, v = 255) => {
@@ -841,7 +845,7 @@ export class Motor {
   }
   /** vast: precies zoveel beeldpunten per punt, voor een foto */
   maat(b, h, dpr, vast) {
-    const pr = vast || Math.min(dpr, Math.sqrt((this.s.uit * 1e6) / (b * h)));
+    const pr = vast || Math.min(dpr, Math.sqrt((this.s.uit * 1e6) / (b * h))) * this.krimp;
     this.R.setPixelRatio(1);
     this.b = Math.round(b * pr);
     this.h = Math.round(h * pr);
@@ -1047,6 +1051,7 @@ export class Motor {
     this.R.render(this.sc, cam);
     this.G.telling(this.R.info.render.triangles, this.s.max, hh ? 0.25 : undefined);
     this.B.eind(cam);
+    this.voorwerk.tik(cam);
     cam.updateProjectionMatrix();
     this.belichting(dt);
   }

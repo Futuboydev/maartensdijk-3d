@@ -56,7 +56,8 @@ export class Kernland {
         M.L.beeld('kern/ver.webp', M.klein),
         M.L.json('kern/ding.json').catch(() => null),
       ]);
-    const G = (this.grond = new KernGrond(land.hoek, land.vakken, new Uint8Array(grens))),
+    const verre = await M.L.rustig(M.O.tex(ver, M.ad)),
+      G = (this.grond = new KernGrond(land.hoek, land.vakken, new Uint8Array(grens))),
       [west, noord, maat, breed, hoog] = land.hoek;
     // het grote grondvlak krijgt een gat om het oude land heen, daar tekent dit land de grond
     M.O.grond(
@@ -66,7 +67,7 @@ export class Kernland {
         [OUD[0], -noord, NOORD[0], OUD[1]],
       ].map(([x0, z0, x1, z1]) => [x0 + RAND, z0 + RAND, x1 - RAND, z1 - RAND]),
     );
-    this.ver = M.O.lap(this.grof(), [west, noord, breed * maat, hoog * maat], M.O.tex(ver, M.ad), null);
+    this.ver = M.O.lap(this.grof(), [west, noord, breed * maat, hoog * maat], verre, null);
     U.uKern.value = 1;
     // het oude land hield een eind voor de rand op; nu ligt er wat naast
     const oud = M.buiten.vlakten[0];
@@ -179,8 +180,10 @@ export class Kernland {
         m = G.maat * d.pm,
         stof = new T.DataTexture(d.stof, m, m, T.RedFormat);
       stof.needsUpdate = true;
+      const plaat = await M.L.rustig(M.O.tex(foto, M.ad));
+      await M.L.rustig(stof);
       q.d = d;
-      q.foto = M.O.tex(foto, M.ad);
+      q.foto = plaat;
       q.stof = stof;
       q.hoek = [q.links, -q.boven, G.maat, G.maat];
       q.lap = M.O.lap(this.platen(q.i, q.j), q.hoek, q.foto, stof);
