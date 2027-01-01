@@ -3,6 +3,7 @@
 //   REKEN=1 node test/eigenaar.mjs   alleen het rekenwerk
 import assert from 'node:assert/strict';
 import { eigenaars, Kadaster } from '../src/eigenaar.js';
+import { keurVerbouwd } from '../src/pand.js';
 import { Progressie } from '../src/progressie.js';
 
 {
@@ -54,6 +55,14 @@ import { Progressie } from '../src/progressie.js';
   assert.deepEqual(K.kijk({ id: 3 }, [p(1, ['loods'])], 500), []);
   assert.deepEqual(K.kijk({ id: 3 }, [p(2, ['loods'])], 20000), []);
   assert.equal(terug, 0);
+  // van een ander komt alleen binnen wat echt kan, en alleen van panden die hij heeft
+  const raar = { studio: { gevel: 'salie', dak: 'goud', los: 1 }, landhuis: { dak: 'oranje', tuin: 'ja' }, loods: 'x' };
+  assert.deepEqual(keurVerbouwd(raar, ['studio', 'landhuis', 'loods', 'constructor']), {
+    studio: { gevel: 'salie' },
+    landhuis: { tuin: 'ja' },
+  });
+  assert.equal(keurVerbouwd(raar, ['winkel']), null);
+  for (const niets of [undefined, null, 7, 'studio', []]) assert.equal(keurVerbouwd(niets, ['studio']), null);
   console.log('rekenen goed');
 }
 if (process.env.REKEN) process.exit(0);
@@ -102,6 +111,29 @@ await B.foto('eigenaar_lijst');
 // in het dorp staat er een bord in zijn kleur
 await tot(B, () => (__md.PB.bij(__md.M.oog || { x: 0, y: 0, z: 0 }), !!__md.PB.los.studio));
 assert.deepEqual(await B.p.evaluate(() => Object.keys(__md.PB.staat)), []);
+// en verbouwt A hem, dan ziet B dat ook, zonder dat het van B wordt
+const kijkB = () => tot(B, () => (__md.PB.bij(__md.M.oog || { x: 0, y: 0, z: 0 }), !!__md.PB.los.studio)),
+  groen = () => B.p.evaluate(() => __md.PB.geverfd.length),
+  punten = () =>
+    B.p.evaluate(
+      () => __md.PB.los.studio.o.geometry.attributes.position?.count ?? __md.PB.los.studio.o.geometry.index.count,
+    ),
+  kaal = await punten();
+assert.equal(await groen(), 0);
+const verbouwd = await A.p.evaluate(() => {
+  const had = __md.PR.geld;
+  for (const [wat, keus] of [
+    ['gevel', 'salie'],
+    ['kozijn', 'wit'],
+    ['tuin', 'ja'],
+  ])
+    __md.PR.verbouw('studio', wat, keus);
+  return had - __md.PR.geld;
+});
+await tot(B, () => (__md.PB.bij(__md.M.oog || { x: 0, y: 0, z: 0 }), __md.PB.geverfd.length > 0));
+await kijkB();
+assert.ok((await punten()) > kaal + 500, 'de bakken met planten staan er niet');
+assert.deepEqual(await B.p.evaluate(() => [Object.keys(__md.PB.staat), __md.PR.staat.verbouwd]), [[], {}]);
 // tegelijk: B staat al op ja als A koopt, en ze klikken binnen dezelfde tel
 await klik(A, '#munda .terug');
 await koop(A, 'loods');
@@ -110,7 +142,7 @@ await Promise.all([A, B].map((q) => klik(q, '#mundapand .rij button')));
 await tot(B, () => __md.PR.geld === 5000 && !__md.PR.bezitVastgoed('loods'));
 await samen(1500);
 assert.deepEqual(await A.p.evaluate(() => __md.PR.staat.vastgoed), ['studio', 'loods']);
-assert.equal(await A.p.evaluate(() => __md.PR.geld), 5000 - 850);
+assert.equal(await A.p.evaluate(() => __md.PR.geld), 5000 - 850 - verbouwd);
 // A verkoopt: dan kan B hem kopen
 await klik(A, '#munda [data-doe=verkoop]');
 await klik(A, '#mundapand .rij button');
@@ -125,6 +157,7 @@ await tot(A, (k) => /Van Blauw/.test(document.querySelector(k).textContent), mer
 await A.p.evaluate(() => __md.SM.stop());
 await tot(B, (k) => /Te koop/.test(document.querySelector(k).textContent), merk('studio'));
 assert.ok(await A.p.evaluate(() => __md.PR.bezitVastgoed('studio')));
+await tot(B, () => (__md.PB.bij(__md.M.oog || { x: 0, y: 0, z: 0 }), !__md.PB.geverfd.length && !__md.PB.los.studio));
 assert.equal(fouten(), 0);
 console.log('eigenaar goed');
 await klaar();

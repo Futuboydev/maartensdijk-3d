@@ -17,6 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Aan het werk` (Claude voor Wim, branch `claude/samendrones`, sinds 1-1-2027) **Samen drones onderscheppen.** In een kamer zien jullie dezelfde drones, en wie ook een F-35 heeft helpt mee ze neer te halen.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **F-35-droneonderschepping (hoge prioriteit).** Een missie voor wie een F-35 heeft: drie
   golven met samen 18 zelfbedachte drones zonder piloot, die na een tijd wegvliegen. Een knop (B, RB of het vizier op je telefoon)
   doet alles; het toestel kiest zelf tussen AIM-120, AIM-9X en GAU-22/A. Die hangen zichtbaar onder de vleugels en de romp. In de
@@ -26,14 +27,17 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Beleggen op de dorpsbeurs.** Munda heeft een tweede tabblad: tien plekken uit het spel met verzonnen koersen die voor iedereen gelijk zijn, een grafiek per uur, dag, week of maand, kopen en verkopen, winst en verlies, en dividend dat niet elke dag komt. Bestanden: `src/beurs.js`, `src/beursscherm.js` en `src/munda.js`. Test: `test/beurs.mjs`. Zie [#512](https://github.com/leendertvang-dot/maartensdijk-3d/issues/512).
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Zendmast Lopik (Gerbrandytoren) aan de horizon.** Hij staat op de echte plek bij IJsselstein, bijna 19 kilometer van het dorp, en is even groot in beeld als in het echt: ruim één graad hoog. Je ziet hem vanaf open land, vanaf de kerktoren en uit de lucht, maar niet in dichte regen. In de winter branden 's avonds 120 lampen langs twaalf kabels, met een piek en voetlichten. De stand van de drie blokken om de toren is geschat. Wens van Leendert (31-12-2026). Bestand: `src/zendmast.js`.
 
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Bosbrand samen blussen.** In een kamer brandt het bos voor iedereen op dezelfde plek. Je ziet de
+  waterzak onder de Chinook van een ander slingeren, vollopen en leegstorten, en zijn water telt ook bij jou. Wie meehielp wordt betaald.
+  Gaat degene weg bij wie de brand begon, dan neemt een ander het over. Zonder eigen Chinook zie je de brand wel. Met echte telefoons
+  is het niet geprobeerd. Bestanden: `src/samenbos.js`, `src/samenblus.js`, `src/bos*.js`. Test: `test/samenbos.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Chinook: bosbranden blussen met Bambi Bucket (hoogste prioriteit).** Wens van
   Leendert (31-12-2026), zie [#495](https://github.com/leendertvang-dot/maartensdijk-3d/issues/495). Kies de missie bij Missies of
   druk in de Chinook op B. Er hangt een oranje waterzak van 7.500 liter onder, die echt slingert. Hang op 9 meter boven een plas
   of brede sloot en hij loopt vol; boven het vuur gooi je hem leeg met B, RB of de druppel op je telefoon. Met drie tot vijf
   ladingen is de brand uit, en je krijgt één tot drie sterren en geld. Er zijn negen plekken, midden in bos binnen de gemeente en
   ver van elk huis. Je hebt er een eigen Chinook voor nodig (of Sandbox), zoals in
-  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503) staat. Hoe diep een plas is weten we niet; dat volgt uit hoe breed hij is. Bij
-  samen spelen zien anderen de zak en de brand nog niet, en bomen worden niet zwart. In het spel heet het waterzak, want de naam
+  [#503](https://github.com/leendertvang-dot/maartensdijk-3d/issues/503) staat. Hoe diep een plas is weten we niet; dat volgt uit hoe breed hij is. Bomen worden niet zwart. In het spel heet het waterzak, want de naam
   uit de wens is een merk. Bestanden: `src/bos{brand,beeld,klus}.js`, `src/waterzak.js`, `src/vuurvel.js` (vuur en rook, uit
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
@@ -91,7 +95,7 @@ een geclaimde taak eruit:
   motorfiets vanaf 90; de trekker alleen als alle klappen samen te veel zijn. Vanaf 25% heel waarschuwt het spel. Gewoon landen en
   een tikje doen niets. Trekkers die je had vrijgespeeld krijg je terug met een nieuwe trekker. In Sandbox ben je niets kwijt, en
   in een race en het ringenspel blijft alles heel. In `src/crash.js`, `src/schade.js` en `src/conditie.js`, getest met
-  `test/crash.mjs`, ook als telefoon. Bij samen spelen zien anderen het wrak nog niet.
+  `test/crash.mjs`, ook als telefoon.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Schade en betaalde reparaties (hoge prioriteit).** Wens van Leendert (31-12-2026),
   [#510](https://github.com/leendertvang-dot/maartensdijk-3d/issues/510). Schade telt op en blijft bewaard, per voertuig, ook als
   je uitstapt of het spel sluit. Onder de snelheid staat hoe heel hij nog is. Helikopters en de F-35 gaan nu ook stuk van een harde
@@ -130,8 +134,10 @@ een geclaimde taak eruit:
   spel mee, dus wie los van elkaar hetzelfde pand kocht, houdt het allebei. Sandbox telt niet mee. Bestand: `src/eigenaar.js`. Test:
   `test/eigenaar.mjs`. Zie [#529](https://github.com/leendertvang-dot/maartensdijk-3d/issues/529).
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Geen meer meer tijdens het laden.** Onder het hele dorp ligt één watervlak. Zolang een stuk nog laadde zag je dat als een groot meer, ook op het startscherm. Nu zie je daar gras en straat. Sloten en vijvers zijn gelijk gebleven. Bestand: `src/dingen.js`. Test: `test/laadgrond.mjs`.
-- `Afgerond` (Claude voor Wim, 31-12-2026) **Less is more (hoge prioriteit).** Wens van Leendert (31-12-2026). Op elk scherm één knop Menu met alles erin, ook op de computer; de balken met knoppen van 30-12 zijn weg. Los in beeld staan alleen Menu, Camera en in een voertuig Uitstappen. Wat je nog niet hebt staat alleen in de shop. Dubbele knoppen zijn weg, de starttekst is korter, de draaitip is een smalle regel die vanzelf verdwijnt en de opdracht om te lopen blijft weg zolang je rijdt. Alle functies en missies zijn er nog. Niet gedaan: objecten in het dorp zelf. Bestanden: `src/taakbalk.js`, `public/index.html`, `public/stijl.css`. Tests: `test/taken.mjs`, `test/schermvrij.mjs` en `test/winkel.mjs`. Zie [#499](https://github.com/leendertvang-dot/maartensdijk-3d/issues/499).
-
+- `Afgerond` (Claude voor Wim, 31-12-2026) - `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien je wrak.** Na een total loss blijft je auto, trekker, helikopter, Chinook of F-35 ook bij
+  de anderen in je kamer staan, met dezelfde deuken en rook. Loop je 160 meter weg, dan is het opgeruimd. Dat laatste deed het spel
+  ook alleen spelend nog niet: je oude wrak bleef staan. Je kunt dwars door het wrak van een ander heen lopen. Bestanden:
+  `src/samenwrak.js`, `src/samenschade.js`, `src/crash.js`. Test: `test/samenschade.mjs`.
 - `Afgerond` (Codex, 31-12-2026) **Trekkerkeuze en Tumbler.** In de instellingen en de voertuigshop kun je de uitvoering
   van de trekker ook te voet kiezen. Achter het stuur wissel je met Y of de wisselknop. Je moet stilstaan en eerst de wagen,
   het werktuig of de voorlader afkoppelen. Oudere eindstanden tellen mee zonder een tweede betaling. Zie #498,
@@ -201,12 +207,14 @@ een geclaimde taak eruit:
   snijden, vacuüm trekken en op de pallet zetten. Hoe beter je timing, hoe hoger het loon. De vrachtwagen laad je bij de grote deur, en
   de robots werken er ook. De indeling en de inrichting zijn verzonnen. Bestanden: `src/slagerij*.js` en `bouw/slagerij.py`. Test:
   `test/slagerij.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/verbouwd`, sinds 1-1-2027) **Anderen zien jouw verbouwing.** Gevel, kozijnen, dak, zonnepanelen, planten en lampen van je panden, ook bij wie in je kamer zit.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Anderen zien jouw verbouwing.** Gevel, kozijnen, dak, zonnepanelen, planten en lampen van je
+  panden zijn nu ook te zien bij wie in je kamer zit, naast het bord met je kleur. Ga je weg, dan is het huis bij hen weer gewoon.
+  Bestanden: `src/pand.js`, `src/pandbeeld.js` en `src/verbinding.js`. Test: `test/eigenaar.mjs`.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Munda opnieuw.** Wens van Leendert (30-12-2026). Zeven bestaande panden uit het dorp
   staan te koop, elk met een foto uit het spel en een straat. Bij wat je koopt komt een bord "Van jou" te staan. Je kunt de gevel
   schilderen, de kozijnen verven, een nieuw dak kiezen en zonnepanelen, planten en lampen erbij zetten. Dat zie je meteen aan het
   huis in het dorp, en het geeft meer huur. Huisnummers staan er niet bij: regel 2 van `AGENTS.md` verbiedt ze, dus dat is aan
-  Leendert. Anderen zien jouw verbouwing nog niet. Bestanden: `src/munda.js`, `src/pand.js` en `src/pandbeeld.js`. Test:
+  Leendert. Bestanden: `src/munda.js`, `src/pand.js` en `src/pandbeeld.js`. Test:
   `test/munda.mjs`.
 - `Afgerond` (Claude, 30-12-2026) **Missies duidelijk maken.** Wens van Leendert (30-12-2026). Een venster met alles waar je geld
   mee verdient: wat je doet, wat het oplevert en hoe ver je bent. Begin brengt je er meteen heen, en een kaartje in beeld zegt
@@ -283,6 +291,10 @@ een geclaimde taak eruit:
   grootte van de hal kloppen; de gevel, het erf en alles binnen zijn verzonnen, en er staat geen naam of logo op. Bestanden:
   `bouw/bakwagen.py`, `src/wagenbouw*.js`, `src/bakwagen.js`, `src/eigenwagens.js`, `test/wagenbouw.mjs`, en een paar regels in
   onder meer `src/app.js`, `src/missies.js` en `src/progressie.js`.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Balen met de voorlader op de balenwagen leggen.** Koppel de balenwagen ergens los, haal
+  de voorlader en rijd er van opzij naartoe met een baal omhoog. De knop licht op als de baal boven een leeg vak hangt. Vier vakken per
+  kant, daarna moet je naar de andere kant. In een kamer leg je hem ook op de wagen van een ander, die moet dan stilstaan. Van de wagen
+  af pakken met de voorlader kan nog niet. Bestanden: `src/voorlader.js`, `src/laadklus.js`, `src/balen.js`, `src/samenbalen.js`.
 - `Afgerond` (Claude, 31-12-2026) **Een trekker met voorlader.** Wens van Wim. Kies op het erf de achtste machine. Rijd met de
   tanden in een baal, til hem op (E) en leg hem neer (Q), op de grond of boven op twee balen die tegen elkaar liggen. Het werkt op beide
   trekkers en de anderen zien het. Balen op de balenwagen leggen kan er nog niet mee. Op een echte telefoon is het niet
@@ -397,7 +409,17 @@ een geclaimde taak eruit:
   een tas en afrekenen. Alles binnen is verzonnen, zonder merk of naam; zelf kleren kopen blijft voor de deur. Test:
   `node test/kledingwinkel.mjs` (ook met `MOB=1`). Bestanden: `src/kledingwinkel.js`, `src/kledingvorm.js`, `src/kledingbeeld.js` en
   `src/kledingbezoek.js`.
-- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper en een boekwinkel aan de Dorpsweg, en de supermarkt, de slager, het eethuis en de kledingwinkel aan het Maertensplein zijn klaar.
+- `Afgerond` (Claude voor Wim, 01-01-2027) **De drogist aan het Maertensplein van binnen.** Maak zelf handzeep, badzout of shampoo: pak een
+  fles, vul hem onder de kraan tot de streep, druppel er lavendel, citroen, roos of munt in, roer en doe de dop erop. Een cadeautje pak je
+  in met een strik. Verf en raad geven zitten er niet in. Alles binnen is verzonnen, zonder merk of naam. Test: `node test/drogist.mjs`
+  (ook met `MOB=1`). Bestanden: `src/drogist.js`, `src/drogistvorm.js`, `src/drogistbeeld.js` en `src/drogistbezoek.js`.
+- `Afgerond` (Claude voor Wim, 01-01-2027) **Het pannenkoekenhuis bij de Dorpsweg van binnen.** De eetzaak op de hoek met de Koningin
+  Julianalaan. Klop beslag, giet het in de pan, doe er spek, appel, kaas of rozijnen in, gooi hem goudbruin om en vang hem weer. Daarna
+  stroop of poedersuiker erop, naar de tafel en afrekenen. Alles binnen is verzonnen, zonder merk of naam. Test:
+  `node test/pannenkoek.mjs` (ook met `MOB=1`). Bestanden: `src/pannenkoek.js`, `src/panvorm.js`, `src/panbeeld.js`,
+  `src/panbezoek.js` en, samen met het eethuis, `src/eetzaal.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/ijssalon`, sinds 01-01-2027) **De ijssalon aan de Dorpsweg van binnen.** Deel van gebouwen betreden: de eetzaak naast de boekwinkel; naar binnen, bolletjes scheppen, softijs draaien, versieren en geven voor het smelt.
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper, een boekwinkel en een pannenkoekenhuis aan de Dorpsweg, en de supermarkt, de slager, het eethuis, de kledingwinkel en de drogist aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
   (31-12-2026). Een nieuw gebouw is een klasse in de lijst
@@ -894,10 +916,19 @@ opzoeken, dan bouwen.
 
 **Stap 3: het hele jaar rond**
 
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Je eigen maïs zelf hakselen.** Is de maïs op je akker rijp, dan rijd je er zelf met de
+  hakselaar doorheen. Je collega komt met de kipper over het erf achter je aan, rijdt naast je, brengt volle vrachten naar de kuilplaat en
+  komt terug. Elke vracht levert geld op, en een lege akker ook. Heb je geen zin, rijd dan meer dan 300 meter weg: dan doet de
+  loonwerker het. In een kamer kan iedereen op de akker van de maker hakselen. De hakselaar past maar net door de doorgang in de sloot. Je
+  collega hakselt niet zelf op deze akker. Bestanden: `src/maiswerk.js`, `src/bijrijder.js`, `src/akker.js`. Test: `test/eigenmais.mjs`.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Samen op de akker.** In een kamer is er een akker, die van de maker. Je ploegt, egt en zaait samen,
+  ziet elkaars werktuig en de voren, en de maïs groeit bij iedereen even hard. Is een stap klaar, dan krijgt wie minstens 40 vierkante
+  meter deed geld. Je eigen akker blijft bewaard en staat er weer als je weggaat. Ook is een fout weg waardoor het "klaar" kon
+  overslaan. Bestand: `src/samenakker.js`. Test: `test/samenakker.mjs`.
 - `Afgerond` **Ploegen en zaaien.** Op een eigen akker aan de noordkant ploeg je de stoppel om, maak je een zaaibed en zaai je
   maïs, elk met een eigen machine achter je trekker. De maïs groeit in acht minuten, ook als je weg bent. Als hij rijp is haalt
   de loonwerker hem weg zodra je ver genoeg bent, en begin je opnieuw (Claude voor Wim). De plek van de akker is verzonnen.
-  Anderen in een kamer zien je akker en je werktuig nog niet. Zelf hakselen op deze akker is een vervolg. Bestanden:
+  Bestanden:
   `bouw/ploeg.py`, `src/akker*.js`, `src/ploegtuig.js`, `src/aanhaak.js`, `test/ploegen.mjs`.
 - `Afgerond` **Loonwerk.** Bij Missies kies je Loonwerk: drie boeren vragen om hulp met maaien, harken, persen, balen halen, gras
   kiepen, maïs rijden, bemesten, voeren, ploegen, eggen of zaaien. Je wordt met de goede machine naar het werk gebracht en krijgt

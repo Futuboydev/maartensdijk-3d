@@ -5,17 +5,20 @@ import { Hakselploeg } from './hakselploeg.js';
 import { Samenland, WERKTUIGEN } from './samenland.js';
 import { Samenmais } from './samenmais.js';
 
-const BEURT = 1 / 20;
+const BEURT = 1 / 20,
+  heeft = (k, soort) => k.W?.soort === soort || !!k.tuigen?.some((w) => w.soort === soort);
 
 export class Hooiploeg {
   /** BK = Balenklus met alles geladen, SM = Samenspel, verstopt() = nu geen andere spelers in beeld */
   constructor(BK, SM, { verstopt }) {
     Object.assign(this, { BK, SM, verstopt });
     const { M, B, ploeg } = BK,
-      klus = (soort) => BK.klussen.find((k) => k.W.soort === soort);
+      klus = (soort) => BK.klussen.find((k) => heeft(k, soort));
     this.W = new Gastwerktuigen(M, {
       maak(soort) {
-        const { wat, W, land } = klus(soort);
+        const k = klus(soort);
+        if (k.tuigen) return k.maakGast(soort);
+        const { wat, W, land } = k;
         return new wat.Soort(M, W.model, B.trekkermodel, land);
       },
       gast: (id) => this.X?.sleper(id) || SM.gasten.G.get(id),
@@ -47,7 +50,7 @@ export class Hooiploeg {
     if (!this.L.aan) return;
     // Een extra werktuig kan nog laden of ontbreken. Laat de rest van de kamer dan doorgaan.
     const soort = WERKTUIGEN[d.w?.[0]];
-    const geladen = !d.w || this.BK.klussen.some((k) => k.klaar && k.W?.soort === soort);
+    const geladen = !d.w || this.BK.klussen.some((k) => k.klaar && heeft(k, soort));
     if (d.w !== null && geladen) this.W.stand(id, d.w, nu);
     this.maakMais();
     if (d.m !== undefined) this.mais?.hoor(id, d.m);
@@ -68,9 +71,10 @@ export class Hooiploeg {
   get eigen() {
     const { BK } = this,
       nu = BK.klussen.find((k) => k.W.trekker);
-    if (['mengwagen', 'ploeg', 'kopeg', 'zaaier'].includes(nu?.W.soort)) {
+    if (nu?.W.soort === 'mengwagen' || nu?.tuigen) {
       this.laatste = null;
-      return 0;
+      // wat los bij de akker staat heeft iedereen zelf ook staan
+      return nu.tuigen ? werktuigStand(nu.W, performance.now()) : 0;
     }
     if (nu) this.laatste = nu.W;
     const w = this.laatste;

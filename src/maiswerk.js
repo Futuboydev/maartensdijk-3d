@@ -4,7 +4,8 @@
 import { wegen } from './dubins.js';
 import { Hakselweg, Maisveld } from './maisveld.js';
 import { RIJ } from './land.js';
-import { inPerceel, MAIS } from './maisplek.js';
+import { bijAkker } from './akkerplek.js';
+import { inPerceel, MAIS, PERCEEL } from './maisplek.js';
 import { VLAG } from './samenhaksel.js';
 
 const HAKSELT = 2, // m/s, ruim 7 km/u
@@ -14,6 +15,7 @@ const HAKSELT = 2, // m/s, ruim 7 km/u
   VERWEG = 260, // laat je hem met de grasbek zo ver achter, dan brengt je collega hem terug naar de maïs
   TREKT = 0.7, // m/s²
   WEG = 70, // zo ver moet je weg zijn voor er nieuwe maïs staat
+  opPerceel = ({ x, z }) => inPerceel(x, z).every((v, i) => v > -15 && v < [PERCEEL.breed, PERCEEL.lang][i] + 15),
   hoek = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   naar = (v, doel, stap) => v + Math.max(-stap, Math.min(stap, doel - v));
 
@@ -30,6 +32,7 @@ export class Maiswerk {
     this.leider = null; // rijdt hij bij een ander? Dan { q: stand, vlag, bak }
     this.terug = null; // de weg terug naar de baan
     this.hooi = W.land; // het hooiland, voor de grasbek
+    this.eigen = null; // je eigen akker (akker.js), als die er is
     this.gras = false; // hangt de grasbek eraan?
     H.ver = 400;
     H.toon(true);
@@ -46,12 +49,26 @@ export class Maiswerk {
   }
   /** ligt of staat er hier iets dat hij kan pakken? */
   staat(x, z) {
-    return this.gras ? (this.hooi.bij(x, z)?.hooi || 0) > RIJ : this.veld.staat(x, z);
+    if (this.gras) return (this.hooi.bij(x, z)?.hooi || 0) > RIJ;
+    return this.veld.staat(x, z) || !!this.eigen?.rijp(x, z);
+  }
+  /** staat de hakselaar op of vlak bij je eigen akker? */
+  get opEigen() {
+    return !this.gras && !!this.eigen && bijAkker(this.eigen, this.H.x, this.H.z);
   }
   /** pakken wat er tussen twee standen van de messen ligt; geeft welk deel van een vracht dat was */
   pak(van, naar) {
+    const ver = Math.hypot(naar[0][0] - van[0][0], naar[0][1] - van[0][1]) > 6;
+    if (!this.gras && this.opEigen) {
+      const m2 = ver ? 0 : this.eigen.oogst(van, naar);
+      if (m2) {
+        this.eigen.opWerk?.('oogst', van, naar);
+        this.oogst?.(m2);
+      }
+      return m2 / VRACHT;
+    }
     if (!this.gras) return this.veld.snij(van, naar) / VRACHT;
-    if (Math.hypot(naar[0][0] - van[0][0], naar[0][1] - van[0][1]) > 6) return 0;
+    if (ver) return 0;
     const op = this.hooi.raap(van, naar);
     if (op) this.hooi.opWerk?.('raap', van, naar);
     return op / GRASVRACHT;
@@ -174,7 +191,7 @@ export class Maiswerk {
     this.vorigeMessen = H.messen;
     H.tik(dt);
     zelf.stop = !(gericht && H.haalt) && (!this.gras || zelf.wil) && this.staatVoor();
-    if (this.gras) return;
+    if (this.gras || this.opEigen) return;
     if (veld.deel > 0.985 && !this.klaar) {
       veld.leeg();
       this.klaar = true;
@@ -290,10 +307,10 @@ export class Maiswerk {
     }
     if (this.zelf) return this.rijdZelf(dt);
     this.vorigeMessen = null;
-    if (this.gras) {
-      // alleen jij rijdt met de grasbek; ben je echt weg, dan staat hij weer klaar voor de maïs
+    if (this.gras || this.opEigen) {
+      // alleen jij rijdt met de grasbek en op je eigen akker; ben je echt weg, dan staat hij weer klaar op het maïsland
       this.sta(dt);
-      if (this.kippers.some((W) => this.ver(W) < VERWEG)) return;
+      if (this.kippers.some((W) => this.ver(W) < VERWEG && (this.gras || !opPerceel(W)))) return;
       this.zetBek(false);
       this.kwijt = false;
       this.s = this.weg.verder(this.veld);

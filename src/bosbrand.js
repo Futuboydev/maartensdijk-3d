@@ -57,8 +57,9 @@ export class Bosbrand {
     this.rust();
   }
   rust() {
+    this.gast = false; // de brand van een ander: die houdt bij hoe hard het brandt, zie samenbos.js
     this.plek = null;
-    this.vuur = []; // { x, z, k } met k van 0 (uit) tot 1
+    this.vuur = []; // { x, z, k, weg } met k van 0 (uit) tot 1 en weg = wat jouw water eraf haalde
     this.tijd = this.roet = this.klaar = 0;
     this.lozingen = 0;
   }
@@ -92,6 +93,7 @@ export class Bosbrand {
       z: z + p.z,
       k: 0.5 + 0.08 * (i % 5),
       droog: 99,
+      weg: 0,
     }));
     this.groei = new Brandgroei(pitten(HAARDEN, MEEST, om), ERBIJ);
     const plas = this.plas();
@@ -120,10 +122,17 @@ export class Bosbrand {
       if (f.k <= 0) continue;
       n++;
       this.groei.water();
+      const was = f.k;
       f.k -= liter * BLUS * (1 - 0.8 * (d / RAAK) ** 2);
       if (f.k < 0.03) f.k = 0;
+      // bij een ander kan hij intussen gegroeid zijn: wat jij uit ziet gaan, gaat daar ook uit
+      f.weg += was - f.k + (this.gast && !f.k ? 0.15 : 0);
     }
     return n;
+  }
+  /** een haard erbij, waar het vuur oversloeg */
+  gras1(x, z) {
+    this.vuur.push({ x, z, k: 0.2, droog: 99, weg: 0, gras: true });
   }
   /** hoeveel keer zo groot als toen hij begon */
   get maat() {
@@ -136,6 +145,10 @@ export class Bosbrand {
     if (!this.klaar) this.tijd += dt;
     this.roet = Math.min(1, this.roet + dt * 0.02 * this.kracht);
     if (this.klaar) return uit;
+    if (this.gast) {
+      for (const f of this.vuur) f.droog += dt;
+      return uit;
+    }
     // een grote brand groeit per haard langzamer terug, anders is hij niet meer bij te houden
     const traag = 1 / this.maat ** 2;
     for (const f of this.vuur) {
@@ -158,7 +171,7 @@ export class Bosbrand {
         (p) => this.bos(x + p.x, z + p.z),
       );
     if (erbij) {
-      this.vuur.push({ x: x + erbij.x, z: z + erbij.z, k: 0.2, droog: 99 });
+      this.gras1(x + erbij.x, z + erbij.z);
       uit.push(['groter', this.groei.erbij]);
     }
     if (!this.branden) {

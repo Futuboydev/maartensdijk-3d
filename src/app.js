@@ -29,6 +29,7 @@ import { RaceBeeld, Vlam } from './racebeeld.js';
 import { Bandenrook } from './bandenrook.js';
 import { Schadebeeld } from './schadebeeld.js';
 import { Samenblus } from './samenblus.js';
+import { Samenbos } from './samenbos.js';
 import { Samenschade } from './samenschade.js';
 import { Conditie, HOUDT, procent, welk } from './conditie.js';
 import { Crash } from './crash.js';
@@ -80,6 +81,8 @@ import { Boekbezoek } from './boekbezoek.js';
 import { Slagersbezoek } from './slagersbezoek.js';
 import { Eetbezoek } from './eetbezoek.js';
 import { Kledingbezoek } from './kledingbezoek.js';
+import { Drogistbezoek } from './drogistbezoek.js';
+import { Panbezoek } from './panbezoek.js';
 import { Supermarktbezoek } from './supermarktbezoek.js';
 import { EIGEN } from './bakwagen.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
@@ -172,6 +175,7 @@ let M,
   SD, // schade na een botsing
   SX, // en die van de andere spelers
   VU, // samen een brand blussen
+  SZB, // en een bosbrand
   GA, // de garages
   CR, // total loss
   VO, // zet het parcours alvast klaar op de videokaart
@@ -1350,6 +1354,12 @@ function huizenAan() {
   erbij(Bloemistbezoek, $('#k_bloemist'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boeket(stuks, vlug)),
   });
+  erbij(Panbezoek, $('#k_pan'), {
+    loon: (vlug, ster, schoon) => (sandbox ? 0 : PR?.pannenkoek(vlug, ster, schoon)),
+  });
+  erbij(Drogistbezoek, $('#k_drogist'), {
+    loon: (vlug, ster, cadeau) => (sandbox ? 0 : PR?.drogist(vlug, ster, cadeau)),
+  });
   erbij(Kledingbezoek, $('#k_kleding'), {
     loon: (vlug, ster, naad) => (sandbox ? 0 : PR?.kledingwinkel(vlug, ster, naad)),
   });
@@ -1404,6 +1414,8 @@ const PROEFRIT = 300; // zo ver mag je met de wagen van een klant
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
+  pannenkoek = () => HZ.find((h) => h instanceof Panbezoek),
+  drogist = () => HZ.find((h) => h instanceof Drogistbezoek),
   kledingwinkel = () => HZ.find((h) => h instanceof Kledingbezoek),
   eethuis = () => HZ.find((h) => h instanceof Eetbezoek),
   slagerswinkel = () => HZ.find((h) => h instanceof Slagersbezoek),
@@ -2418,7 +2430,7 @@ function eigenaarBij() {
   const [ik, ...anderen] = SM.spelers,
     weg = ik && !sandbox ? KA.kijk(ik, anderen, performance.now()) : [],
     wie = sandbox ? {} : eigenaars(anderen),
-    nu = JSON.stringify(Object.entries(wie).map(([id, p]) => [id, p.id]));
+    nu = JSON.stringify(Object.entries(wie).map(([id, p]) => [id, p.id, p.saldo.verbouwd?.[id]]));
   for (const [id, p] of weg)
     melding(t('{0} kocht {1} net eerder. Je krijgt je geld terug.', wieIs(p.id), t(VASTGOED[id].naam)), 6000);
   if (weg.length) winkel?.ververs();
@@ -2731,6 +2743,7 @@ function lus(nu) {
   SD?.tik(dt, R.v, S.x, S.z);
   if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
   if (SM && BL) (VU ||= new Samenblus(SM, BL)).tik(dt);
+  if (SM && ZK) (SZB ||= new Samenbos(SM, ZK)).tik(dt);
   keerOm();
   ringBij(dt);
   RO?.tik(dt);
@@ -2740,6 +2753,7 @@ function lus(nu) {
   BK.beweeg(dt);
   VK.bij(BK);
   AK.bij(BK);
+  if (SM) AK.samen(dt, SM);
   LK?.tik(dt);
   GS.tik(dt);
   balenGeld();
@@ -3228,6 +3242,7 @@ async function robotsAan() {
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
           bezit: PR.staat.vastgoed,
+          verbouwd: PR.staat.verbouwd,
           kleren: naarRij(KG.aan),
         },
       }),
@@ -3242,12 +3257,15 @@ async function robotsAan() {
           BK.hooi?.weg(id);
           SX?.eraf(id);
           VU?.eraf(id);
+          SZB?.eraf(id);
+          AK?.eraf(id);
           if (!RO?.is(id)) melding(t('{0} is weg', wieIs(id)), 2600);
         },
         plaats: () => RO?.plaats(),
         eind(reden) {
           SX?.leeg();
           VU?.leeg();
+          SZB?.leeg();
           SV.eind(reden);
           if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
         },
@@ -3269,11 +3287,14 @@ async function robotsAan() {
         land: (id, b) => BK.hooi?.hoor(id, b),
         haksel: (id, b) => BK.hooi?.hoorHaksel(id, b),
         vuur: (id, b) => VU?.hoor(id, b),
+        bos: (id, b) => SZB?.hoor(id, b),
+        akker: (id, b) => AK?.hoor(id, b),
         schade: (id, b) => SX?.hoor(id, b),
         hart() {
           RO?.hart();
           BK.ploeg?.stuur();
           BK.hooi?.stuur();
+          AK?.stuur();
         },
         race: {
           nodig: nodigUit,
@@ -3416,6 +3437,8 @@ async function robotsAan() {
       slagerswinkel,
       eethuis,
       kledingwinkel,
+      drogist,
+      pannenkoek,
       supermarkt,
     });
     MI = new Missies({
@@ -3431,6 +3454,8 @@ async function robotsAan() {
         if (h instanceof Supermarktbezoek) return id === 'boodschappen' ? h.stap() : null;
         if (h instanceof Bakkerbezoek) return id === 'bakker' ? h.stap() : null;
         if (h instanceof Bloemistbezoek) return id === 'bloemist' ? h.stap() : null;
+        if (h instanceof Panbezoek) return id === 'pannenkoek' ? h.stap() : null;
+        if (h instanceof Drogistbezoek) return id === 'drogist' ? h.stap() : null;
         if (h instanceof Kledingbezoek) return id === 'kledingwinkel' ? h.stap() : null;
         if (h instanceof Eetbezoek) return id === 'eethuis' ? h.stap() : null;
         if (h instanceof Slagersbezoek) return id === 'slagerswinkel' ? h.stap() : null;
@@ -3729,6 +3754,12 @@ async function robotsAan() {
       get BI() {
         return bloemist();
       },
+      get PQ() {
+        return pannenkoek();
+      },
+      get ZP() {
+        return drogist();
+      },
       get KZ() {
         return kledingwinkel();
       },
@@ -3794,6 +3825,9 @@ async function robotsAan() {
       SM,
       get VU() {
         return VU;
+      },
+      get SZB() {
+        return SZB;
       },
       get SX() {
         return SX;

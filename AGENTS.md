@@ -111,6 +111,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `missiewerk.js`                  | Per missie: je naar het begin brengen, en wat je nu moet doen en waarheen                                                               |
 | `samenrace.js`                   | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld                      |
 | `samenlijst.js`                  | De spelers in de uitslag van een race of ringenspel via internet                                                                        |
+| `samenakker.js`                  | Samen op de akker, het rekenwerk: streken, groeien en wie er geld voor krijgt                                                           |
 | `samenbal.js`                    | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld                        |
 | `samenbalen.js`                  | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                                               |
 | `balenploeg.js`                  | Knoopt samen balen halen aan de lijn van samen spelen                                                                                   |
@@ -119,8 +120,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hooiploeg.js`                   | Knoopt samen hooien aan de lijn van samen spelen                                                                                        |
 | `samenhaksel.js`                 | Samen hakselen: wie de hakselaar rijdt, een gelijke akker en hoeveel er in wiens kipper ging; weet niets van beeld                      |
 | `samenblus.js`                   | Samen een brand blussen: een houdt bij hoe hard het brandt, de anderen vertellen wat hun water eraf haalt                               |
+| `samenbos.js`                    | Samen een bosbrand blussen: zoals `samenblus.js`, met de waterzak onder de Chinook van de anderen                                       |
 | `sirene.js`                      | Wanneer het verkeer ruimte maakt voor de brandweer, en hoe lang                                                                         |
 | `samenschade.js`                 | Schade bij samen spelen: wat je de anderen elke tel vertelt, nakijken wat binnenkomt, deuken en rook van de anderen                     |
+| `samenwrak.js`                   | Het wrak van een ander na een total loss, met zijn deuken en rook                                                                       |
 | `hakselploeg.js`                 | Knoopt samen hakselen aan de lijn, met de trekker van andermans personeelslid in beeld                                                  |
 | `gastwerktuig.js`                | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                                      |
 | `auto.js`, `heli.js`             | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                                         |
@@ -260,6 +263,15 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snackbarvorm.js`                | De vormen van de zitjes, de toonbank, de frituur en het eten                                                                            |
 | `snackbarbeeld.js`               | De snackbar van binnen in beeld: bruisend vet, friet die bruin wordt, damp, prijzenborden en kassa                                      |
 | `snackbarbezoek.js`              | In en uit de snackbar lopen: knop, teksten, geluid en geld                                                                              |
+| `eetzaal.js`                     | Gedeeld door het eethuis en het pannenkoekenhuis, alleen rekenen: een gast die gaat zitten, eet, afrekent en een leeg bord laat staan   |
+| `pannenkoek.js`                  | Het pannenkoekenhuis van binnen, alleen rekenen: beslag, bakken, gooien en vangen, stroop of suiker, en afrekenen                       |
+| `panvorm.js`                     | Het pannenkoekenhuis van binnen als vormen: schouw, blauwe tegels, fornuis, en de pannenkoek met wat erin gaat                          |
+| `panbeeld.js`                    | Het pannenkoekenhuis van binnen in beeld: haardvuur, tegelprentjes en een pannenkoek die bruin wordt en door de lucht gaat              |
+| `panbezoek.js`                   | In en uit het pannenkoekenhuis lopen: knop, teksten, geluid en geld                                                                     |
+| `drogist.js`                     | De drogist van binnen, alleen rekenen: vullen tot de streep, geur erin druppelen, roeren, inpakken en afrekenen                         |
+| `drogistvorm.js`                 | De drogist van binnen als vormen: schappen, mengbank, geurflesjes, toonbank, en wat je maakt en inpakt                                  |
+| `drogistbeeld.js`                | De drogist van binnen in beeld: glas met een inhoud die kleurt en mengt, etiketten en een cadeautje met een strik                       |
+| `drogistbezoek.js`               | In en uit de drogist lopen: knop, teksten, geluid en geld                                                                               |
 | `kledingwinkel.js`               | De kledingwinkel van binnen, alleen rekenen: kleren pakken, passen, de zoom naaien, vouwen en afrekenen                                 |
 | `kledingvorm.js`                 | De vormen van de kleren, de rekken, de etalagepoppen, de paskamers en de naaimachine                                                    |
 | `kledingbeeld.js`                | De kledingwinkel van binnen in beeld: stof, een klant die zich omkleedt, een echte spiegel en de naald                                  |
@@ -592,7 +604,7 @@ Een huis aanpassen gaat zo:
   `REKEN=1` doet alleen het rekenen, `MOB=1` neemt een telefoon.
 - `node test/gier.mjs` vult de giertank, bemest het hele perceel met beide trekkers en doet het daarna als bezoeker. `REKEN=1` doet
   alleen het rekenwerk. Met `beeld` erachter komen er beelden in `werk/gier_*.jpg`.
-- `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
+- `node test/voorlader.mjs` prikt met beide trekkers een baal aan, stapelt hem, legt hem op de balenwagen en koppelt weer af. `REKEN=1` doet alleen het rekenwerk.
   Met `beeld` erachter komen er beelden in `werk/voorlader_*.jpg`.
 - `node test/baalplek.mjs` kiept bij elke boerderij een volle wagen balen en kijkt of je precies een keer geld krijgt. `REKEN=1`
   doet alleen het rekenwerk, `MOB=1` alleen de telefoon. Met `beeld` erachter komen er beelden in `werk/baalplek_*.jpg`.
@@ -601,7 +613,7 @@ Een huis aanpassen gaat zo:
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/munda.mjs` koopt een pand, verbouwt het, kijkt of het huis verandert en verkoopt het weer. `MOB=1` = telefoon.
 - `node test/bank.mjs` rekent leningen, hypotheek, verkoop door de bank en faillissement na en klikt door het tabblad Bank. `MOB=1` = telefoon.
-- `node test/eigenaar.mjs` laat twee spelers panden kopen, ook tegelijk hetzelfde. `REKEN=1` = alleen het rekenwerk.
+- `node test/eigenaar.mjs` laat twee spelers panden kopen, ook tegelijk hetzelfde, en kijkt of je de verbouwing van een ander ziet. `REKEN=1` = alleen het rekenwerk.
 - `node test/beurs.mjs` rekent koersen, dividend, kopen en verkopen na en klikt door het tabblad Beleggen. `MOB=1` = telefoon.
 - `node test/grasbek.mjs` wisselt de bek, hakselt gras van het hooiland en laat de kipper over de brug naar de kuilplaat gaan.
 - `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
@@ -663,6 +675,10 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/bloemist_*.jpg`.
 - `node test/snackbar.mjs` rekent dertig klanten in de snackbar na, bakt in het spel een mandje friet en verkoopt een bakje. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/snackbar_*.jpg`.
+- `node test/pannenkoek.mjs` rekent 21 gasten in het pannenkoekenhuis na, en bakt er in het spel een pannenkoek. `MOB=1` doet hetzelfde op
+  een telefoonscherm, `beeld` erachter zet plaatjes in `werk/pan_*.jpg`.
+- `node test/drogist.mjs` rekent 24 klanten bij de drogist na, en maakt er in het spel badzout en shampoo. `MOB=1` doet hetzelfde op een
+  telefoonscherm, `beeld` erachter zet plaatjes in `werk/drogist_*.jpg`.
 - `node test/kledingwinkel.mjs` rekent 24 klanten in de kledingwinkel na, en laat er in het spel een passen en een zoom naaien. `MOB=1` doet
   dat op een telefoon, en met `beeld` erachter komen er beelden in `werk/kleding_*.jpg`.
 - `node test/eethuis.mjs` rekent 21 gasten in het eethuis na, en maakt, bakt en brengt een pizza in het spel. `MOB=1` doet dat op een
@@ -753,6 +769,10 @@ Een huis aanpassen gaat zo:
 - `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
 - `node test/alles.mjs` speelt de lijst van `npm test` na met drie tegelijk en vertelt aan het eind wat er mis ging. Doe dat na een
   dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
+- `node test/eigenmais.mjs` hakselt je eigen akker zonder browser, met je collega op de kipper.
+- `node test/samenakker.mjs` laat drie spelers op een slechte lijn en twee echte bezoekers samen ploegen. `REKEN=1` = alleen het
+  rekenwerk.
+- `node test/samenbos.mjs` blust met twee bezoekers een bosbrand, en kijkt of ze elkaars waterzak zien. `REKEN=1` doet alleen het rekenwerk.
 - `node test/samenblus.mjs` laat twee bezoekers een brand samen blussen, `node test/sirene.mjs` rijdt acht keer met sirene door het
   verkeer en kijkt of niemand botst of vast blijft staan. Met `ZAAD=2` is het ander toeval.
 - `node test/samenschade.mjs` laat wat de een omver rijdt ook bij de ander omvallen, op een slechte lijn en dan met twee bezoekers.

@@ -35,12 +35,23 @@ const ZIN = {
   vast: ['Leg eerst de baal neer.', 2400],
   leeg: ['Er zit geen baal op de tanden. Rijd er rustig recht in.', 3200],
   hoger: ['Til de baal eerst op, dan kan hij boven op deze twee.', 3200],
+  hogerwagen: ['Til de baal eerst op, dan kan hij op de wagen.', 2800],
+  vanopzij: ['Rijd van opzij naar de wagen, dan kan de baal erop.', 3200],
+  dichter: ['Rijd nog iets naar voren, tot de baal boven de wagen hangt.', 3000],
+  vakvol: ['Hier ligt al een baal op de wagen. Probeer het een stukje verder naar voren of naar achteren.', 4200],
+  anderekant: ['Deze kant van de wagen is vol. Rijd naar de andere kant.', 3600],
+  wagenvol: ['De wagen is vol.', 2200],
+  wagenbezig: ['De wagen moet eerst stilstaan, met de kraan en de vloer in rust.', 3200],
+  opwagen: ['De baal ligt op de wagen. Rijd een stukje achteruit.', 2800],
   bezet: ['Hier ligt al een baal. Leg hem ernaast, of boven op twee balen die tegen elkaar liggen.', 4600],
   geenplek: ['Hier is geen plek voor de baal.', 2600],
   plek: ['Hier is geen plek voor de voorlader. Rijd naar een recht stuk weg of het land in.', 4200],
-  tikaf: ['Hij zit eraan! Til hem op met de armen en leg hem neer met de knop met de baal.', 5200],
-  padaf: ['Hij zit eraan! Til hem op met RB en leg hem neer met LB.', 5200],
-  toetsaf: ['Hij zit eraan! Til hem op met E en leg hem neer met Q.', 5200],
+  tikaf: [
+    'Hij zit eraan! Til hem op met de armen en leg hem neer met de knop met de baal, ook op de balenwagen.',
+    5200,
+  ],
+  padaf: ['Hij zit eraan! Til hem op met RB en leg hem neer met LB, ook op de balenwagen.', 5200],
+  toetsaf: ['Hij zit eraan! Til hem op met E en leg hem neer met Q, ook op de balenwagen.', 5200],
   gelegd: ['De baal ligt. Rijd een stukje achteruit.', 2600],
   gestapeld: ['Netjes gestapeld! Rijd een stukje achteruit.', 2800],
   tik: ['De balen zijn de gele stippen op de kaart. Rijd er rustig recht in met de tanden.', 6500],
@@ -128,12 +139,13 @@ export class Laadklus extends Maaiklus {
     super.toon(aan);
     if (aan) this.licht();
   }
-  /** de knop om neer te leggen licht op als de baal boven op een stapel past */
+  /** de knop om neer te leggen licht op als de baal boven op een stapel of op een wagen past */
   licht() {
     const { W } = this,
-      k = $('#d_los');
+      k = $('#d_los'),
+      p = W.baal && !W.legt ? W.plek() : null;
     k.classList.toggle('in', !!W.legt);
-    k.classList.toggle('kan', !!W.baal && !W.legt && !!W.plek().laag);
+    k.classList.toggle('kan', !!(p?.laag || p?.w));
   }
   meet() {
     this.teller.textContent = this.W.gestapeld;

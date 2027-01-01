@@ -223,6 +223,35 @@ export class Balen {
     b.opWeg = false;
     b.leg();
   }
+  /** welke vakken zijn vol op deze wagen? gast = het nummer van die speler, of -1 voor je eigen wagen */
+  bezet(w, gast) {
+    if (gast < 0) return new Set(this.vakken.flatMap((b, i) => (b ? [i] : [])));
+    return new Set(this.L.filter((b) => b.waar === 'ver' && b.van === gast && b.opKar).map((b) => b.vak));
+  }
+  /** een baal van de voorlader op je eigen wagen */
+  opVak(b, vak) {
+    this.vakken[vak] = b;
+    b.vak = vak;
+    b.laag = b.val = 0;
+    b.zet('kar');
+    this.beeld.schaduw(this.L);
+  }
+  /** houdt een ander deze baal met zijn voorlader stil boven een leeg vak van jouw wagen? Dan is hij van jou */
+  krijgt(b, dt) {
+    const { wagen: w, maat } = this;
+    if (!w?.zichtbaar || !w.rustig || Math.abs(w.v) > 0.3) return (b.hangt = 0);
+    const [v, l] = w.in(b.p.x, b.p.z),
+      vak = this.m.vakken.findIndex(([x, y], i) => !this.vakken[i] && Math.hypot(x - v, y - l) < 0.12);
+    if (vak < 0 || Math.abs(b.p.y - w.h - this.m.bed[2] - maat.straal) > 0.12) return (b.hangt = 0);
+    b.hangt = (b.hangt || 0) + dt;
+    if (b.hangt < 0.25) return false;
+    b.hangt = 0;
+    b.n++;
+    b.van = this.kring.ik;
+    this.opVak(b, vak);
+    this.op.geluid?.('plof', 0.5, w.x, w.z);
+    return true;
+  }
   /** zoveel balen liggen er op de wagen */
   get aantal() {
     return this.vakken ? this.vakken.filter((b) => b?.waar === 'kar' || b?.waar === 'vloer').length : 0;

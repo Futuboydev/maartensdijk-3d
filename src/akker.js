@@ -9,6 +9,7 @@ export const STOPPEL = 0,
   BED = 2,
   ZAAI = 3,
   RIJP = 255, // zo ver is de maïs als hij klaar is
+  OOGSTBAAR = 200, // zo hoog moet hij zijn voor je hem kunt hakselen
   GROEIT = 480, // seconden van zaaien tot rijp
   GENOEG = 0.93, // vanaf dit deel is een klus klaar; de laatste hoekjes komen er vanzelf bij
   RIJ = 0.75; // meter tussen de rijen maïs
@@ -34,6 +35,7 @@ export class Akker extends Land {
     this.rust = 0;
     this.telling = [this.n * this.m, 0, 0, 0];
     this.som = 0; // hoe hoog alle maïs samen staat
+    this.bezigMet = 0;
     this.nieuws = false; // iets om te bewaren
   }
   /** overal stoppels van vorig jaar */
@@ -42,6 +44,7 @@ export class Akker extends Land {
     this.vuil = [0, 0, this.n - 1, this.m - 1];
     this.telling = [this.n * this.m, 0, 0, 0];
     this.som = 0;
+    this.bezigMet = 0; // deze stap is nog niet als klaar gemeld
     this.nieuws = true;
   }
   zet(k, i, j, soort, groei = 0) {
@@ -74,7 +77,20 @@ export class Akker extends Land {
     return this.bewerk(van, naar, (s) => s === BED, ZAAI, 1);
   }
   oogst(van, naar) {
-    return this.bewerk(van, naar, (s, g) => s === ZAAI && g > 200, STOPPEL);
+    return this.bewerk(van, naar, (s, g) => s === ZAAI && g > OOGSTBAAR, STOPPEL);
+  }
+  /** staat hier maïs die gehakseld kan worden? */
+  rijp(x, z) {
+    const v = this.bij(x, z);
+    return !!v && v.gras === ZAAI && v.hooi > OOGSTBAAR;
+  }
+  /** welk deel is er al gehakseld? */
+  get gehaald() {
+    return this.telling[ZAAI] ? this.telling[STOPPEL] / (this.n * this.m) : 0;
+  }
+  /** is hij zo goed als leeg gehakseld? */
+  get binnen() {
+    return this.bezigMet > 2 && this.telling[STOPPEL] > GENOEG * this.n * this.m;
   }
   /** welk deel is minstens zo ver? */
   deel(soort) {
@@ -88,6 +104,8 @@ export class Akker extends Land {
   }
   /** wat er nu te doen is: een plek in STAPPEN */
   get stap() {
+    // stoppels tussen de maïs: je bent aan het hakselen
+    if (this.telling[STOPPEL] && this.telling[ZAAI]) return 4;
     if (this.telling[STOPPEL]) return 0;
     if (this.telling[PLOEG]) return 1;
     if (this.telling[BED]) return 2;
@@ -95,9 +113,12 @@ export class Akker extends Land {
   }
   /** is deze stap zo goed als klaar? Dan ook de laatste hoekjes. Geeft de naam van de klus die nu af is, of niets */
   rond() {
-    const { stap } = this;
+    // bij samen spelen komt er soms veel tegelijk binnen: dan is de stap al voorbij voor je het zag
+    const stap = this.bezigMet;
     if (stap > 2 || this.deel(stap + 1) < GENOEG) return null;
+    this.bezigMet++;
     this.vul(stap);
+    this.opWerk?.('vul', stap + 1);
     return STAPPEN[stap];
   }
   vul(stap) {
@@ -109,11 +130,16 @@ export class Akker extends Land {
   }
   /** de maïs groeit; geeft of er iets veranderde */
   groei(dt) {
-    if (!this.telling[ZAAI]) return false;
+    // in de kamer van een ander groeit hij alleen daar
+    if (!this.telling[ZAAI] || this.gast) return false;
     this.rust += (dt / GROEIT) * RIJP;
     const n = Math.floor(this.rust);
     if (n < 2) return false;
     this.rust -= n;
+    this.opWerk?.('groei', n);
+    return this.groeiStap(n);
+  }
+  groeiStap(n) {
     let anders = false;
     for (let k = 0; k < this.vak.length; k += 2)
       if (this.vak[k] === ZAAI && this.vak[k + 1] < RIJP) {
@@ -158,6 +184,7 @@ export class Akker extends Land {
           [, s, g] = d.r.slice(i, i + 3);
         this.zet(k, c % this.n, Math.floor(c / this.n), s, s === ZAAI ? g : 0);
       }
+    this.bezigMet = Math.min(3, this.stap);
     this.groei(klem((nu - d.t) / 1000 || 0, 0, GROEIT));
     return true;
   }

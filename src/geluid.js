@@ -742,6 +742,43 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** het pannenkoekenhuis: beslag kloppen, sissen in de pan, de zwiep omhoog en de plof terug */
+  pannenkoek(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'sis') this.tikje(4200 + 1800 * Math.random(), 0.035, 0.2, 0.7, uit, 0, 'highpass');
+    else if (wat === 'vuur') this.tikje(700 + 1500 * Math.random(), 0.08, 0.03, 2, uit, 0, 'bandpass');
+    else if (wat === 'klop')
+      for (let i = 0; i < 8; i++) this.tikje(1700 + 250 * (i % 2), 0.07, 0.07, 5, uit, i * 0.11, 'bandpass');
+    else if (wat === 'giet')
+      for (let i = 0; i < 9; i++) this.tikje(3200 + 1500 * Math.random(), 0.1, 0.22, 0.6, uit, i * 0.08, 'highpass');
+    else if (wat === 'gooi')
+      for (let i = 0; i < 5; i++) this.tikje(500 + 260 * i, 0.1, 0.1, 1.2, uit, i * 0.045, 'bandpass');
+    else if (wat === 'vang' || wat === 'plof') {
+      this.tikje(170, 0.5, 0.14, 0.8, uit, 0, 'lowpass');
+      this.tikje(4300, 0.1, 0.3, 0.6, uit, 0.03, 'highpass');
+    } else if (wat === 'gaar') this.tikje(1568, 0.14, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'beleg' || wat === 'top')
+      for (let i = 0; i < 4; i++) this.tikje(1400 + 500 * Math.random(), 0.08, 0.06, 1, uit, i * 0.06, 'bandpass');
+    else this.tikje(900, 0.14, 0.12, 3, uit, 0, 'bandpass');
+  }
+  /** de drogist: glas, de kraan, druppels, roeren en cadeaupapier */
+  drogist(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'kraan') this.tikje(700 + 900 * Math.random(), 0.07, 0.12, 1.4, uit, 0, 'bandpass');
+    else if (wat === 'druppel') this.tikje(1250, 0.2, 0.09, 12, uit, 0.42, 'bandpass');
+    else if (wat === 'roer')
+      for (let i = 0; i < 6; i++) this.tikje(2900 + 300 * (i % 2), 0.08, 0.07, 9, uit, i * 0.14, 'bandpass');
+    else if (wat === 'streep') this.tikje(1568, 0.14, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'papier' || wat === 'tas')
+      for (let i = 0; i < 6; i++) this.tikje(2600 + 900 * Math.random(), 0.12, 0.07, 0.6, uit, i * 0.07, 'highpass');
+    else if (wat === 'over' || wat === 'spoel')
+      for (let i = 0; i < 5; i++) this.tikje(480 + 90 * i, 0.16, 0.14, 1, uit, i * 0.09, 'bandpass');
+    else if (wat === 'pak' || wat === 'dop' || wat === 'stop') this.tikje(2300, 0.14, 0.12, 7, uit, 0, 'bandpass');
+  }
   /** de kledingwinkel: hangers, het gordijn, de naaimachine en de schaar */
   kledingwinkel(wat) {
     if (!this.c || !this.aan) return;

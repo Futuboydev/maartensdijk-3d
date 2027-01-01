@@ -16,7 +16,9 @@ export class Balenploeg {
     this.W.begin(B.m, B.trekkermodel);
     B.gasten = this.W;
     this.K = new Samenbalen(B, (id) => this.W.wagen(id), {
-      gepakt: () => melding(t('Die baal is net door een ander gepakt.'), 2600),
+      // legde je hem met de voorlader op de wagen van een ander, dan klopt dat precies
+      gepakt: (b) =>
+        (BK.VK.W?.baal === b && BK.VK.W.legt?.w) || melding(t('Die baal is net door een ander gepakt.'), 2600),
       // alleen als je zelf ook met de trekker bezig bent
       erbij: (id, n, over) =>
         BK.trekker &&

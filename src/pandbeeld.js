@@ -203,7 +203,7 @@ export class Pandbeeld {
     }
     return beste;
   }
-  /** staat = { id: { gevel, dak, kozijn, zon, tuin } } voor elk pand dat van jou is; anderen = { id: { naam, kleur } } */
+  /** staat = { id: { gevel, dak, kozijn, zon, tuin } } voor elk pand dat van jou is; anderen = { id: { naam, kleur, saldo } } */
   zet(staat, anderen = this.anderen) {
     this.staat = staat;
     this.anderen = anderen;
@@ -216,10 +216,11 @@ export class Pandbeeld {
       g.o.visible = Math.hypot(oog.x - x, oog.z - z, oog.y) < VER;
     }
     if (!this.staat || (this.nr = (this.nr || 0) + 1) % 20) return;
-    // van een ander zie je alleen het bord
-    this.alle = { ...Object.fromEntries(Object.keys(this.anderen).map((id) => [id, {}])), ...this.staat };
+    // van een ander zie je het bord en wat hij verbouwde
+    const andermans = Object.entries(this.anderen).map(([id, p]) => [id, p.saldo?.verbouwd?.[id] || {}]);
+    this.alle = { ...Object.fromEntries(andermans), ...this.staat };
     const er = Object.keys(this.alle).filter((id) => PANDEN[id] && this.zoek(id)),
-      nu = JSON.stringify([er, this.staat, er.map((id) => !this.staat[id] && this.anderen[id].naam)]);
+      nu = JSON.stringify([er, this.alle, er.map((id) => !this.staat[id] && this.anderen[id].naam)]);
     if (nu === this.vorig) return;
     this.vorig = nu;
     this.verf(er);
