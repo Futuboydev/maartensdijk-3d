@@ -1,5 +1,6 @@
 // Spelmenu met de bediening, muisgevoeligheid, beweging van de camera, verkeer en een link naar de huidige plek.
 import { TREKKERS, TREKKERNAMEN, trekkerVrij } from './trekkerkeuze.js';
+import { VORMEN } from './boer.js';
 import { t, bijTaal } from './taal.js';
 
 const $ = (s) => document.querySelector(s),
@@ -184,7 +185,9 @@ export function trekkerkeuze(vak, kas, rit, wissel) {
         : !kas.voltooid('balen')
           ? t('Voltooi ook de balenmissie')
           : t('Breng een vracht maïs naar de kuilplaat');
-    const optie = new Option(vrij ? naam : t('{0} (op slot)', naam) + ' — ' + reden, vorm);
+    const wat = VORMEN[vorm].wat;
+    const specs = Math.round(wat.top * 3.6) + ' km/u · ' + t('Trekkracht') + ' ' + wat.trek[0] + ' · ' + t('Grip') + ' ' + wat.greep.gras;
+    const optie = new Option((vrij ? naam : t('{0} (op slot)', naam) + ' — ' + reden) + ' · ' + specs, vorm);
     optie.disabled = !vrij;
     lijst.add(optie);
   }
