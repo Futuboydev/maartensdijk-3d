@@ -3,7 +3,7 @@
 python bouw/erven.py      een minuut; na kernen.py, buiten.py, noord.py en bilt.py (en radingheg.py bij een nieuwe luchtfoto)
 
 Op parkeervakken zet parkeren.py al auto's. Hier komen ze op de oprit: op bestrating naast een huis, waar je vanaf de weg ook echt
-kunt komen. In Bilthoven en De Bilt weet het land niet waar bestrating ligt; daar staan ze in de berm langs de straat. Bij
+kunt komen. In Bilthoven en De Bilt legt biltstraat.py eerst de straten; daarna komen ze er ook in de berm langs de straat. Bij
 boerderijen komt niets, daar werk je met de trekker. Welke auto waar staat is toeval dat bij de plek hoort.
 Dit leest de gebouwde bestanden (grondkaart.py) en schrijft er alleen in bij waar je tegenaan loopt. Een tweede keer geeft hetzelfde.
 """
@@ -12,6 +12,7 @@ import json
 import math
 import os
 
+import biltstraat
 import buiten
 import cv2
 import grondkaart
@@ -204,25 +205,29 @@ def cellen(q, west, noord, vorm):
     return tuple(np.array(sorted(uit), int).reshape(-1, 2).T)
 
 
-def bilthoven(vorig):
+def bilthoven():
+    """Bilthoven en De Bilt: de straten van biltstraat.py, en daarna auto's in de berm waar die er nog is"""
     with open(f"{SITE}/bilt/land.json") as f:
         info = json.load(f)["vakken"]
     al = [[round(q[0] * 10), round(-q[1] * 10)] for v in info if v[7] for q in v[7]["auto"]]
-    uit = []
+    D, uit, vakken = biltstraat.lees(), {}, {}
     for x, y, u, v, b, h, *_ in info:
         naam = f"bilt/{x}_{y}.bin"
         data = grondkaart.pak(naam)
         a = np.frombuffer(data, np.uint8, b * h).reshape(h, b).copy()
         west, noord = x + u, y - v
-        for q in vorig:
-            c = cellen(q, west, noord, a.shape)
-            a[c] = np.where(a[c] == STAM_, GRAS_, a[c])
-        L = langs(a, west, noord, al)
-        for q in L:
-            c = cellen(q, west, noord, a.shape)
-            a[c] = np.where(a[c] == GRAS_, STAM_, a[c])
-        grondkaart.bewaar(naam, a.tobytes() + data[b * h :])
-        uit += L
+        functie, dicht, B, rand = biltstraat.verf(a, west, noord, biltstraat.bomen(data[b * h :]), D)
+        S = biltstraat.zet(a, west, noord, functie, dicht, B, D)
+        al += [q[:2] for q in S["auto"]]
+        S["auto"] += langs(a, west, noord, al)
+        for q in S["auto"]:
+            biltstraat.dik(a, list(zip(*cellen(q, west, noord, a.shape))))
+        grondkaart.bewaar(naam, a.tobytes() + B.tobytes())
+        grondkaart.bewaar(f"bilt/{x}_{y}_rand.bin", rand.tobytes())
+        vakken[x, y] = u, v, a
+        for n, L in S.items():
+            uit.setdefault(n, []).extend(L)
+    biltstraat.kaart(vakken)
     return uit
 
 
@@ -269,30 +274,36 @@ def heg_vorm(heggen):
 
 
 def maak():
-    vorig = {"kern": [], "rading": [], "bilt": []}
+    vorig = {"kern": [], "rading": []}
     if os.path.exists(NAAM):
         with open(NAAM) as f:
             for v in json.load(f)["vakken"]:
-                vorig[v["dorp"]] += np.reshape(v["auto"], (-1, 4)).tolist()
+                if v["dorp"] in vorig:
+                    vorig[v["dorp"]] += np.reshape(v["auto"], (-1, 4)).tolist()
     with open(radingheg.NAAM) as f:
         heggen = json.load(f)
     A = dict(
         kern=dorpen(vorig["kern"], kernbron.land().buffer(-3)),
         rading=rading(vorig["rading"], heggen, kernbron.rading()),
-        bilt=bilthoven(vorig["bilt"]),
     )
+    straat = bilthoven()
+    A["bilt"] = straat.pop("auto")
     vakken = {}
-    for dorp, L in [*((k, ("auto", L)) for k, L in A.items()), ("rading", ("heg", heggen))]:
+    for dorp, L in [
+        *((k, ("auto", L)) for k, L in A.items()),
+        ("rading", ("heg", heggen)),
+        *(("bilt", q) for q in straat.items()),
+    ]:
         for q in L[1]:
             k = (dorp, int(q[0] / 10 // VAK), int(q[1] / 10 // VAK))
-            vakken.setdefault(k, dict(auto=[], heg=[]))[L[0]].append(q)
+            vakken.setdefault(k, dict(auto=[], heg=[])).setdefault(L[0], []).append(q)
     uit = [
         dict(dorp=d, x=(i + 0.5) * VAK, y=(j + 0.5) * VAK, **{k: sum(sorted(L), []) for k, L in v.items()})
         for (d, i, j), v in sorted(vakken.items())
     ]
     with open(NAAM, "w") as f:
         f.write(json.dumps(dict(heghoek=heg_vorm(heggen), vakken=uit), separators=(",", ":")))
-    print({k: len(L) for k, L in A.items()}, "vakken", len(uit), os.path.getsize(NAAM) // 1000, "kB")
+    print({k: len(L) for k, L in (A | straat).items()}, "vakken", len(uit), os.path.getsize(NAAM) // 1000, "kB")
 
 
 if __name__ == "__main__":

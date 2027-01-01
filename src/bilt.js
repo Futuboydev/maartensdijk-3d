@@ -1,7 +1,7 @@
 // Land en straatnamen bij de kaart of op weg naar het zuiden. Panden en bomen
 // alleen rond de speler. Geen extra download bij de start op de Dorpsweg.
 import * as T from 'three';
-import { BiltGrond, WATER, GRAS, BOS, ASFALT, KLINKER, STOEP, MAAT } from './biltgrond.js';
+import { BiltGrond, WATER, GRAS, BOS, ASFALT, GRIJS, KLINKER, PAD, STOEP, MAAT } from './biltgrond.js';
 import { dichtbij, panden } from './buiten.js';
 import { Tunnelbeeld } from './tunnelbeeld.js';
 import { Tunnels } from './tunnels.js';
@@ -15,11 +15,12 @@ const afstand = (q, x, z) =>
   Math.hypot(Math.max(0, q.links - x, x - q.links - q.w), Math.max(0, q.boven - z, z - q.boven - q.h));
 
 // Eén schuivend vlak rond de speler. Rood is water/land/weg, groen de
-// verharding, blauw het groen, nul in de laatste component is buiten de grens.
-const kleuren = Uint32Array.from({ length: 256 }, (_, n) => {
-  const r = n === WATER ? 0 : n >= ASFALT ? 255 : 128,
-    g = n === KLINKER ? 128 : n === STOEP ? 255 : 0,
-    b = n === BOS ? 255 : n === GRAS ? 128 : 0;
+// verharding, blauw het groen of een zandpad, nul in de laatste component is buiten de grens.
+const kleuren = Uint32Array.from({ length: 256 }, (_, k) => {
+  const n = k >= ASFALT ? k & ~1 : k,
+    r = n === WATER ? 0 : n >= ASFALT ? 255 : 128,
+    g = { [GRIJS]: 85, [STOEP]: 170, [KLINKER]: 255 }[n] || 0,
+    b = n === BOS || n === PAD ? 255 : n === GRAS ? 128 : 0;
   return n ? r | (g << 8) | (b << 16) | 0xff000000 : 0;
 });
 export class Bilt {
@@ -84,6 +85,16 @@ export class Bilt {
     q.staat = true;
     return true;
   }
+  /** hoeveel van elk vakje bestraat is, zie randen() in bouw/biltstraat.py; alleen dichtbij, want het is twee keer zo groot als de grond */
+  async randen(q) {
+    q.randBezig = true;
+    const b = await this.M.L.bin('bilt/' + q.x + '_' + q.y + '_rand.bin').catch(() => null);
+    // zonder zijn de randen wat hoekig
+    q.randBezig = false;
+    if (!b) return void (q.randOpnieuw = performance.now() + 15000);
+    q.rand = new Uint8Array(b);
+    this.M.U.uBilt.value.z = 0;
+  }
   tik(oog, ver) {
     const { x, z } = oog,
       { vooruit } = this.M;
@@ -105,6 +116,11 @@ export class Bilt {
     let ruimte = TEGELIJK - vakken.filter((q) => q.bezig && !q.staat).length;
     for (const q of vakken.filter((q) => !q.bezig && !(nu < q.opnieuw)).sort((a, b) => a.nog - b.nog))
       if (q.nog < NABIJ || (vooruit.lucht && ruimte-- > 0)) this.vul(q);
+    for (const q of vakken) {
+      const d = afstand(q, x, z);
+      if (d > 2 * NABIJ) q.rand = null;
+      else if (d < NABIJ && !q.rand && !q.randBezig && !(nu < q.randOpnieuw)) this.randen(q);
+    }
     if (vakken.some((q) => afstand(q, x, z) < NABIJ)) this.schuif(x, z);
     else this.M.U.uBilt.value.z = 0;
     dichtbij(this.g, oog, Math.min(ver, Math.max(600, oog.y * 14)));
@@ -169,7 +185,12 @@ export class Bilt {
       if (begin >= eind) continue;
       for (let j = Math.max(0, t); j < Math.min(BREED, t + q.h); j++) {
         let k = (j - t) * q.w + begin - l;
-        for (let i = begin; i < eind; i++) this.pixels[j * BREED + i] = kleuren[q.grond[k++]];
+        for (let i = begin; i < eind; i++, k++) {
+          const c = kleuren[q.grond[k]],
+            n = q.rand?.[k],
+            s = q.rand?.[k + q.w * q.h];
+          this.pixels[j * BREED + i] = c && n !== undefined ? (c & 0xffff0000) | (s << 8) | n : c;
+        }
       }
     }
     hoek.set(a, b, 1 / BREED);
