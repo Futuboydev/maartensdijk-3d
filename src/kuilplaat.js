@@ -1,12 +1,12 @@
-// De kuilplaat op het westen van het erf: twee vakken tussen betonnen wanden, open aan beide kanten. In het ene ligt maïs, in het
+// De sleufsilo's naast de lange stal, op de plek waar ze in het echt ook liggen: twee vakken tussen betonnen wanden, open aan beide kanten. In het ene ligt maïs, in het
 // andere gras. Elke vracht valt als losse berg op de kuil; rijd je eroverheen, dan druk je hem aan en wordt de kuil hoger.
-// Maten in a en b, zie erf.js. Alleen rekenen; het beeld staat in kuilbeeld.js. Deze kuilplaat is verzonnen.
+// Maten in a en b, zie erf.js. Alleen rekenen; het beeld staat in kuilbeeld.js.
 import { naar, START, uit } from './erf.js';
 
-export const PLAAT = { a0: -43, a1: -21, half: 3.5, dik: 0.3, muur: 2 };
+export const PLAAT = { a0: 55, a1: 77, half: 3.5, dik: 0.3, muur: 2 };
 /** b = het midden van het vak */
-export const VAK = { mais: { b: 17.5 }, gras: { b: 24.8 } };
-const HIER = -35, // op deze a valt de vracht
+export const VAK = { mais: { b: -1 }, gras: { b: 6.3 } };
+const HIER = 63, // op deze a valt de vracht
   RAND = 7, // zo lang is de helling aan beide kanten
   HOOGST = 1.4,
   WEN = 3.4, // vrachten; na zoveel is hij op twee derde

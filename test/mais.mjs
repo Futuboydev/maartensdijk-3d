@@ -177,7 +177,7 @@ for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
     S = { x: 0, z: 0, kijk: 0, t: {}, joy: [0, 0], zet: (x, z, kijk) => Object.assign(S, { x, z, kijk }) },
     R = Object.assign(new Rit({ M, S, kaart: null, naam: () => '' }), { vorm: 'groot' }),
     t = await R.haal('trekker');
-  t.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
+  t.neerzetten(195, 78.8, (162.5 * Math.PI) / 180);
   const trek = t.wat.trek[0],
     lak = t.U.uLak.value.toArray();
   assert.ok(await R.wissel('akkerpro'));

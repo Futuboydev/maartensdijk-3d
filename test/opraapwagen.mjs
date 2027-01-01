@@ -102,11 +102,11 @@ for (const vorm of TREKKERS)
     assert.ok(v.hang(W));
     assert.equal(W.vol, 1, 'na het aankoppelen is de lading weg');
     const achter = () => naar(...W.uit(W.los, 0))[0];
-    for (let n = 0; n < 60 && achter() < -35; n += dt) {
+    for (let n = 0; n < 60 && achter() < 63; n += dt) {
       v.in.gas = v.v < 2.5 ? 0.6 : 0;
       tik();
     }
-    assert.ok(achter() >= -35, `${vorm} komt niet over de kuil: ${achter()}`);
+    assert.ok(achter() >= 63, `${vorm} komt niet over de kuil: ${achter()}`);
     Object.assign(v.in, { gas: 0, rem: 1 });
     for (let n = 0; n < 3 && v.v > 0.01; n += dt) tik();
     v.in.rem = 0;
@@ -251,7 +251,7 @@ await p.waitForFunction(() => __md.R.v?.soort === 'trekker', null, { timeout: 60
 await beeld(2);
 await p.waitForFunction(() => __md.BK.EK.klaar && __md.BK.RK.klaar, null, { timeout: 60000, polling: 100 });
 // kiezen op het erf: de negende knop
-await p.evaluate(() => __md.spring({ x: -23.2, y: 145.2, k: 77 }));
+await p.evaluate(() => __md.spring({ x: 195, y: -78.8, k: 197.5 }));
 await p.waitForFunction(() => document.querySelector('#waas').className === 'weg', null, {
   timeout: 30000,
   polling: 100,
@@ -323,7 +323,7 @@ await p.evaluate(
     const { R, BK } = __md,
       { v } = R;
     BK.los();
-    v.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
+    v.neerzetten(195, 78.8, (162.5 * Math.PI) / 180);
     BK.hangAan('opraapwagen');
     const { W } = BK.RK;
     v.neerzetten(x, z, kijk);

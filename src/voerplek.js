@@ -1,6 +1,14 @@
-// Waar je koeien voert: twee sleufsilo's met kuil en een open koeienschuur met een voerhek, op het vrije oosten van het erf.
-// Maten in a en b, zie erf.js: a = naar het oosten, b = van de sloot af. Wat hier staat is verzonnen.
-import { naar, uit } from './erf.js';
+// Waar je koeien voert: twee sleufsilo's met kuil en een open koeienschuur met een voerhek, achter de nieuwe stal.
+// Maten in a en b: a = naar het oosten, b = naar het zuiden. Wat hier staat is verzonnen.
+const HOEK = [77.5, 199.6], // x en z van a = 0, b = 0
+  SCHUIN = (17.5 * Math.PI) / 180,
+  c = Math.cos(SCHUIN),
+  s = Math.sin(SCHUIN);
+
+/** van de maten van de voerplek naar het dorp */
+export const uit = (a, b) => [HOEK[0] + c * a - s * b, HOEK[1] + s * a + c * b];
+/** en terug */
+export const naar = (x, z) => [c * (x - HOEK[0]) + s * (z - HOEK[1]), c * (z - HOEK[1]) - s * (x - HOEK[0])];
 
 /** twee kuilen naast elkaar, open naar het westen. a0 = daar begint het voer, a1 = achterwand */
 export const SILO = { a0: 52, a1: 62, hoog: 1.9, muur: 2.1, dik: 0.3 };

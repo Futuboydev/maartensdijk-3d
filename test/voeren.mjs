@@ -6,10 +6,9 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { dorp } from './dorp.mjs';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
-import { naar, uit } from '../src/erf.js';
 import { hoekOp, Mengwagen } from '../src/mengwagen.js';
 import { Rit } from '../src/rit.js';
-import { HEK, KOEIEN, KUILEN, muur, SILO, STAL, VOERPLEK } from '../src/voerplek.js';
+import { HEK, KOEIEN, KUILEN, muur, naar, SILO, STAL, uit, VOERPLEK } from '../src/voerplek.js';
 import { HAP, MEEST, Voerwerk } from '../src/voerwerk.js';
 import { laadModel } from '../src/voertuig.js';
 

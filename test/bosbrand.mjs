@@ -302,6 +302,8 @@ const fout = await p.evaluate(
       if (s < 7) uit.push(['geen bos', q, s]);
     }
     for (const q of plas) if (!ZK.Z.land.water(q.x, q.z)) uit.push(['droog', q]);
+    // een geploegde akker is geen water
+    if (ZK.Z.land.water(82, 335)) uit.push(['akker']);
     return uit;
   },
   [PLEKKEN, PLASSEN],

@@ -1,11 +1,10 @@
 // De mengwagen achter de trekker: een snijbord dat een hap uit de kuil snijdt, een staande vijzel die mengt, en twee deuren
 // waar het voer uit komt. Koppelen gaat zoals bij de maaier. Wat er in zit en waar het ligt weet voerwerk.js.
-import { naar } from './erf.js';
 import { rondom } from './kar.js';
 import { groep, Maaier } from './maaier.js';
 import { inStappen } from './stappen.js';
 import { Voertuig } from './voertuig.js';
-import { HEK, KUILEN, SILO } from './voerplek.js';
+import { HEK, KUILEN, SILO, naar } from './voerplek.js';
 import { MEEST } from './voerwerk.js';
 
 const NR = 19, // er is geen eigen bewegingsnummer meer vrij, zie AGENTS.md

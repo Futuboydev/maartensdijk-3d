@@ -206,9 +206,10 @@ for (const vorm of ['klein', 'groot']) {
   // op het erf gaat de bemester niet omlaag
   assert.equal(W.waarom(), 'ver');
 
-  // ---- over de brug naar het land ----
+  // ---- langs de lange stal naar het land ----
+  const HEEN = [uit(40, 18), uit(78, 17.5), [176, 170], [194, 182], [211, 188.5], [221, 196]];
   const [zuid, oost] = [land.uit(13.1, -22), land.uit(13.1, 6)],
-    weg = [[-3, -152], [4, -163], [7.5, -176], [11, -187], zuid, oost];
+    weg = [...HEEN, zuid, oost];
   assert.ok(rijd(weg), `${vorm}: vastgelopen op weg naar het land bij ${t.x.toFixed(1)}, ${t.z.toFixed(1)}`);
   assert.ok(Math.hypot(t.x - BAAN.x, t.z - BAAN.z) < 6, 'de speld op de kaart ligt niet aan het begin van de baan');
   stop();
@@ -324,7 +325,23 @@ for (const vorm of ['klein', 'groot']) {
   assert.ok(baan(2.9, -8), 'de tweede baan lukt niet');
   assert.ok(land.deel > 0.55, 'na twee banen is er bemest: ' + land.deel);
   // leeg: hij gaat vanzelf omhoog en je moet terug
-  const terug = [land.uit(4, -22), [8, -181], [6.5, -172], [0, -158], [-12, -152.5], [tx - 14, tz - 2], [tx, tz, 1.3]];
+  const terug = [
+    land.uit(4, -18),
+    [229, 199],
+    [221, 194],
+    [207, 190],
+    [192, 184],
+    [178, 173],
+    uit(85, 17.5),
+    uit(60, 17.5),
+    uit(40, 11),
+    uit(22, 8.5),
+    uit(-10, 8.5),
+    uit(-20, 12),
+    uit(-20, 17),
+    uit(-10, 19),
+    [tx, tz, 1.3],
+  ];
   if (gezegd.at(-1) !== 'op') W.vol = 0;
   W.wil = false;
   assert.ok(rijd(terug), `${vorm}: vastgelopen op de terugweg bij ${t.x.toFixed(1)}, ${t.z.toFixed(1)}`);
@@ -336,10 +353,7 @@ for (const vorm of ['klein', 'groot']) {
   wacht(30, () => W.vol === 1);
   assert.equal(W.vol, 1);
   wacht(2);
-  assert.ok(
-    rijd([[-3, -152], [4, -163], [7.5, -176], [11, -187], land.uit(8, -22), land.uit(8, 4)]),
-    'de weg terug naar het land lukt niet',
-  );
+  assert.ok(rijd([...HEEN, land.uit(8, -22), land.uit(8, 4)]), 'de weg terug naar het land lukt niet');
   zak();
   assert.ok(baan(8, land.lang + 14));
   console.log(
@@ -480,7 +494,7 @@ async function proef(vorm) {
         };
       });
   // kiezen op het erf
-  await p.evaluate(() => __md.spring({ x: -23.2, y: 145.2, k: 77 }));
+  await p.evaluate(() => __md.spring({ x: 195, y: -78.8, k: 197.5 }));
   await p.waitForFunction(() => document.querySelector('#waas').className === 'weg', null, {
     timeout: 30000,
     polling: 100,

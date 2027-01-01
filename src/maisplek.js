@@ -1,11 +1,11 @@
-// Waar de maïs staat en waar je hem lost. De akker ligt op het lege stuk land achter het hooiland. In het echt is dat gras;
+// Waar de maïs staat en waar je hem lost. De akker ligt achter de boerderij, naast het hooiland. In het echt is dat gras;
 // deze akker is verzonnen.
 import { losplek } from './kuilplaat.js';
 import { Land } from './land.js';
 
-/** het hele perceel, op dezelfde manier als WEILAND in land.js: p = meters naar het oosten, q = meters naar het noorden */
-export const PERCEEL = { x: 66, noord: 260, graden: 18.5, breed: 28, lang: 105 };
-/** de maïs daarin. Aan de westkant blijft een strook vrij voor de eerste kipper, aan de korte kanten is ruimte om te keren */
+/** het hele perceel, op dezelfde manier als WEILAND in land.js: p = meters naar het westen, q = meters van de boerderij af */
+export const PERCEEL = { x: 168, noord: -260, graden: 197.5, breed: 28, lang: 105 };
+/** de maïs daarin. Aan de oostkant blijft een strook vrij voor de eerste kipper, aan de korte kanten is ruimte om te keren */
 export const MAIS = { p: 6, q: 12, breed: 18, lang: 75 };
 export const RIJ = 0.75, // meter tussen de rijen
   PLANT = 0.5; // zo lang is een vakje in een rij
@@ -13,7 +13,7 @@ export const RIJ = 0.75, // meter tussen de rijen
 const L = new Land(PERCEEL);
 export const inPerceel = (x, z) => L.naar(x, z),
   uitPerceel = (p, q) => L.uit(p, q),
-  /** kijkrichting van wie naar het noorden (1) of zuiden (-1) van het perceel rijdt */
+  /** kijkrichting van wie van de boerderij af het perceel op rijdt */
   NOORD = Math.atan2(-L.langs[0], -L.langs[1]);
 
 const plek = (p, q) => {
@@ -30,4 +30,4 @@ export const naKuil = (m, { x, z, kijk } = KUIL) => ({ x: x - Math.sin(kijk) * m
 /** hier staat de trekker als de kipper erachter goed staat om te lossen */
 export const KUILWEG = naKuil(10.5);
 /** hier staat de bek die niet aan de hakselaar hangt, met de voorkant naar het oosten */
-export const BEKPLEK = { ...plek(30, 3), kijk: NOORD - Math.PI / 2 };
+export const BEKPLEK = { ...plek(-7, 2), kijk: NOORD + Math.PI / 2 };

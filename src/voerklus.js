@@ -5,9 +5,8 @@ import { Maaiklus } from './maaiklus.js';
 import { Mengwagen } from './mengwagen.js';
 import { t } from './taal.js';
 import { Voerbeeld } from './voerbeeld.js';
-import { HEK, KUILEN, muur, SILO, STAL } from './voerplek.js';
+import { HEK, KUILEN, muur, SILO, STAL, uit } from './voerplek.js';
 import { RECEPT, Voerwerk } from './voerwerk.js';
-import { uit } from './erf.js';
 import { laadModel } from './voertuig.js';
 
 const DICHTBIJ = 16, // meter tot de wagen om hem met B aan te hangen

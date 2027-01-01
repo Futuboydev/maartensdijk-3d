@@ -11,12 +11,14 @@ export function bijAkker(akker, x, z, rand = 16) {
   const [p, q] = akker.naar(x, z);
   return p > -rand && q > -rand && p < akker.breed + rand && q < akker.lang + rand;
 }
-/** de weg tussen de akker en het erf: er is een doorgang in de sloot. Van de akker naar het westen */
+/** de weg tussen de akker en het erf: langs de voerplek en de nieuwe stal. Van de akker naar het noorden */
 export const UITRIT = [
-  [72, -131.7],
-  [58, -131.7],
-  [42, -131.7],
-  [22, -134],
+  [91, 268],
+  [95, 247],
+  [100, 226],
+  [110, 203],
+  [121, 181],
+  [130, 166],
 ];
 /** speld op de kaart: naast de werktuigen, met je neus naar de akker */
 export function start(akker = new Akker()) {

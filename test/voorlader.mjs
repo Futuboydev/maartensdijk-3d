@@ -491,7 +491,7 @@ async function proef(vorm) {
         },
         [tellen, in_, tot],
       );
-  await p.evaluate(() => __md.spring({ x: -23.2, y: 145.2, k: 77 }));
+  await p.evaluate(() => __md.spring({ x: 195, y: -78.8, k: 197.5 }));
   await p.waitForFunction(() => document.querySelector('#waas').className === 'weg', null, {
     timeout: 30000,
     polling: 100,

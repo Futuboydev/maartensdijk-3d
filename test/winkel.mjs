@@ -154,7 +154,7 @@ try {
       assert.equal((await lees()).stand.balen, 8);
       // Vrijgespeelde uitvoeringen zijn direct te kiezen via dezelfde bediening, zonder aanschaf.
       await p.evaluate(() => {
-        __md.R.v.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
+        __md.R.v.neerzetten(195, 78.8, (162.5 * Math.PI) / 180);
         __md.R.v.v = 0;
       });
       const wissel = () => (mobiel ? klik('#d_vorm') : p.keyboard.press('y'));
