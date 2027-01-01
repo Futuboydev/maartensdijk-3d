@@ -742,6 +742,21 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de kledingwinkel: hangers, het gordijn, de naaimachine en de schaar */
+  kledingwinkel(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag' || wat === 'reken') this.bakker(wat);
+    else if (wat === 'pak') for (let i = 0; i < 2; i++) this.tikje(3100, 0.1, 0.07, 5, uit, i * 0.09, 'bandpass');
+    else if (wat === 'steek')
+      for (let i = 0; i < 2; i++) this.tikje(i ? 1500 : 700, 0.09, 0.03, 1.4, uit, i * 0.05, 'bandpass');
+    else if (wat === 'speld') this.tikje(1568, 0.14, 0.4, 9, uit, 0, 'bandpass');
+    else if (wat === 'stop') this.tikje(420, 0.16, 0.09, 1, uit, 0, 'lowpass');
+    else if (wat === 'past' || wat === 'lang')
+      for (let i = 0; i < 6; i++) this.tikje(2600, 0.07, 0.04, 3, uit, i * 0.05, 'bandpass');
+    else if (wat === 'vouw' || wat === 'tas' || wat === 'neem' || wat === 'geef')
+      this.tikje(wat === 'tas' ? 3200 : 900, 0.12, 0.22, 0.6, uit, 0, 'bandpass');
+  }
   /** het eethuis: knetterend vuur, deeg, de oven en het snijwiel */
   eethuis(wat) {
     if (!this.c || !this.aan) return;
