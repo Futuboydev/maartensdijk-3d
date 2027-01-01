@@ -177,7 +177,14 @@ export function trekkerkeuze(vak, kas, rit, wissel) {
   for (const vorm of TREKKERS) {
     const vrij = trekkerVrij(vorm, kas),
       naam = t(TREKKERNAMEN[vorm]);
-    const optie = new Option(vrij ? naam : t('{0} (op slot)', naam), vorm);
+    const reden = vrij
+      ? ''
+      : vorm === 'vierwieler'
+        ? t('Voltooi de vakmanmissie')
+        : !kas.voltooid('balen')
+          ? t('Voltooi ook de balenmissie')
+          : t('Breng een vracht maïs naar de kuilplaat');
+    const optie = new Option(vrij ? naam : t('{0} (op slot)', naam) + ' — ' + reden, vorm);
     optie.disabled = !vrij;
     lijst.add(optie);
   }
