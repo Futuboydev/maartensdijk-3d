@@ -15,6 +15,20 @@ een geclaimde taak eruit:
 - `Aan het werk` (Codex, branch `codex/rennen`, sinds 24-12-2026) **Rennen op de telefoon.** ...
 ```
 
+## Inspiratie Tampere 2027 — 1-1-2027
+
+Bron: [Tampere 2027](https://github.com/technodromeltd/tampere-2027). Bestudeer de genoemde modules inhoudelijk vóór implementatie; pas ideeën aan onze eigen shaders en wereld aan. Behoud MIT-copyright en licentietekst bij overgenomen code; controleer afzonderlijke rechten op data, modellen en audio. Geen nieuwe interieurs; stem af met bestaande claims en taken.
+
+- `Nieuw` **P0 — Wereldverwerking op de achtergrond.** Onderzoek world.worker.js en worldbuild.js; verplaats geschikte CPU-taken naar workers, gebruik overdraagbare buffers en meet laadtijd en haperingen.
+- `Nieuw` **P0 — GPU en adaptieve kwaliteit.** Onderzoek gpuq.js, quality.js en graphics.js; sluit aan bij bestaande FPS-taken, meet GPU/CPU en frame times voor/na en voorkom kwaliteitsverlies.
+- `Nieuw` **P1 — Realistische gevels en kaartdata.** Onderzoek facades3d.js, houseparts.js en worldbuild.js; gebruik passende Nederlandse open kaart- en hoogtegegevens en rechtmatig beeldmateriaal voor bestaande panden in gemeente De Bilt.
+- `Nieuw` **P1 — Modulaire communitybijdragen.** Onderzoek src/community, docs/DETAIL_FORMAT.md en tools; maak afzonderlijke gevalideerde detailbestanden met locatie, automatische voor/na-screenshots en kleine PR's zonder conflicten.
+- `Nieuw` **P1 — Madio.** Onderzoek radio.js, radiohud.js en radio.json; sluit aan bij bestaande radiotaak, laad alleen gekozen zender, onthoud volume en zender en gebruik uitsluitend rechtmatig beschikbare audio.
+- `Nieuw` **P1 — Deelbare camerastandpunten.** Onderzoek viewlink.js; deel locatie, kijkrichting, tijd, seizoen en weer via gevalideerde URL-parameters, zonder normale spelprogressie te omzeilen.
+- `Nieuw` **P1 — Fotomodus.** Onderzoek photomode.js; maak screenshots zonder HUD met camera-instellingen en behoud bestaande fotofuncties.
+- `Nieuw` **P2 — Gamepad.** Onderzoek gamepad.js en controls.js; ondersteun Xbox/PlayStation-controllers met duidelijke bediening en deadzones, zonder toetsenbord of touch te breken.
+- `Nieuw` **P2 — Gesprekken met bestaande inwoners.** Onderzoek speech.js, greetings.js en subtitles.js; voeg eenvoudige begroetingen, optionele Nederlandse ondertitels en rechtmatige audio toe, zonder nieuwe interieurs.
+
 ## Ontwikkelstop voor uitbreiding — bindende richting van Leendert (1-1-2027)
 
 **Less is more. Geldt voor alle agents, nadrukkelijk ook Claude voor Wim.** Stop met nieuwe betreedbare winkels, huisartsenpraktijken, bakkerijen en overige interieurs. Claim geen dergelijke uitbreiding meer; pauzeer lopende uitbreidingen en behoud bestaande functionaliteit. Richt bijdragen op onderstaande kwaliteitstaken; geen nieuwe uitbreidingen buiten expliciete wensen van Leendert.
