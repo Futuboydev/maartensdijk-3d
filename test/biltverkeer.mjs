@@ -45,6 +45,23 @@ assert.ok(
   'geen weg naar Maartensdijk',
 );
 
+// op elke plek waar iemand kan beginnen, ook vlak voor een doodlopend eind, ligt meteen een route
+let begin = 0;
+for (const fiets of [false, true])
+  for (const q of W.wegen) {
+    if (!W.mag(q, fiets) || q.lang < 24) continue;
+    const eind = q.lang - W.hap(q, q.e);
+    for (const s of [12, eind - 0.02, eind, eind + 0.02, q.lang - 6])
+      for (const om of q.richting ? [false] : [false, true]) {
+        const r = new Route(W, { q, s, om }, fiets);
+        r.verder(0, 60);
+        const p = r.op(0);
+        assert.ok(Number.isFinite(p.x + p.z) && r.P.length > 1, 'geen route');
+        begin++;
+      }
+  }
+console.log(begin, 'beginplekken goed');
+
 // ritten op goed geluk: bijna nooit van de weg, nooit door een huis
 let zaad = 7;
 const gok = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647;

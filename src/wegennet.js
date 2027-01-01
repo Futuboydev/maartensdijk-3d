@@ -190,8 +190,9 @@ export class Route {
       [k0, k1] = om ? [q.e, q.a] : [q.a, q.e],
       o = this.opzij(q),
       v = this.tempo(q),
-      s0 = Math.max(van, net.hap(q, k0)),
       s1 = q.lang - net.hap(q, k1),
+      // wie vlak voor een doodlopend eind begint, heeft toch een stukje weg voor zich
+      s0 = van ? Math.min(Math.max(van, net.hap(q, k0)), s1 - 1) : net.hap(q, k0),
       n = Math.max(1, Math.ceil((s1 - s0) / 3));
     const p = net.op(q, s0, o, om);
     if (this.eindP) {

@@ -482,6 +482,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `gemeentebron.py`                    | Grenzen, kaartlagen en dakvormen voor De Bilt en Bilthoven, in werk/gemeente                                               |
 | `erven.py`                           | Auto's op opritten en in de berm van de andere dorpen: als laatste, na `buiten.py`, `noord.py`, `bilt.py` en `kernen.py`   |
 | `biltstraat.py`                      | De straten van De Bilt en Bilthoven uit de BGT: bestrating, parkeervakken, lantaarns, borden; `erven.py` zet ze neer       |
+| `bilthuizen.py`                      | De panden van De Bilt en Bilthoven uit 3D BAG, na `bilt.py`; daarna `erven.py` en `biltwegen.py`                           |
 | `biltwegen.py`                       | Het wegennet van De Bilt en Bilthoven voor het verkeer, aangesloten op dat van de andere dorpen                            |
 | `radingheg.py`                       | Heggen van Hollandsche Rading van de luchtfoto, voor `erven.py`                                                            |
 | `grondkaart.py`                      | Leest terug wat er op de grond ligt uit de gebouwde bestanden                                                              |

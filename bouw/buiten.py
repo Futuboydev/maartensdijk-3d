@@ -48,6 +48,8 @@ BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
 DAK, PLAT, MUUR, SCHUUR, GEVEL, HEG = range(6)
 GLAD = 9  # hout of zink zonder tekening; 6 tot 8 zijn de hekken
 DETAIL, DETAILVAK = 1000, 256  # goten en schoorstenen staan in eigen vakken, die buiten.js alleen dichtbij tekent
+KLEIN = 2000  # vakken vanaf dit nummer zijn de schuurtjes en hoekjes van bilthuizen.py
+GROF = 3000  # en vanaf hier een eenvoudig blok per rij huizen, voor van ver
 OVER = 0.35  # zover steekt een dak over de muur
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
 STAAL = (0.32, 0.33, 0.33)
@@ -202,9 +204,11 @@ def schaduw(H):
 
 
 def huizen(P, foto, heggen, hekken):
-    """hoekpunten en driehoeken van alle panden, heggen en hekken, per vak"""
+    """hoekpunten en driehoeken van alle panden, heggen en hekken, per vak
+
+    een pand is [bouwjaar, oppervlak, dakvlakken], met daarachter soms een Eigen uit bilthuizen.py"""
     rng = np.random.default_rng(11)
-    vakken = {}
+    vakken, al = {}, None
 
     def vlak4(k, zaad, hoek, n, soort, kleur, maat=(0, 0)):
         """een vierhoek; hoek = vier keer (plek, a, b)"""
@@ -252,22 +256,29 @@ def huizen(P, foto, heggen, hekken):
             )
         vlak4(k, zaad, [(q + z1, 0, 0) for q in P], (0, 0, 1), GLAD, (0.05, 0.045, 0.04))
 
-    def punt(k, zaad, p, n, soort, kleur, a, b, l, h):
+    def punt(k, zaad, p, n, soort, kleur, a, b, l, h, deur=0):
         K = np.clip(np.sqrt(np.clip(kleur, 0, 1)) * 255, 0, 255).astype(int)
-        k[0].append(
-            struct.pack(
-                "<4h4b4B4H",
-                *(round((p[0] - MIDDEN[0]) * 15.9), round(p[2] * 100), round(-(p[1] - MIDDEN[1]) * 15.9), soort),
-                *(round(v * 127) for v in (n[0], n[2], -n[1])),
-                0,
-                *K,
-                zaad,
-                *(min(65535, max(0, round(v * 100))) for v in (a, b, l, h)),
-            )
+        q = struct.pack(
+            "<4h4b4B4H",
+            *(round((p[0] - MIDDEN[0]) * 15.9), round(p[2] * 100), round(-(p[1] - MIDDEN[1]) * 15.9), soort),
+            *(round(v * 127) for v in (n[0], n[2], -n[1])),
+            deur,
+            *K,
+            zaad,
+            *(min(65535, max(0, round(v * 100))) for v in (a, b, l, h)),
         )
-        return len(k[0]) - 1
+        if al is None:
+            k[0].append(q)
+            return len(k[0]) - 1
+        # hetzelfde hoekpunt van hetzelfde pand hoeft er maar een keer in
+        if (id(k), q) not in al:
+            al[id(k), q] = len(k[0])
+            k[0].append(q)
+        return al[id(k), q]
 
-    for jaar, opp, F in P:
+    for jaar, opp, F, *eigen in P:
+        eigen = eigen[0] if eigen else None
+        al = {} if eigen else None
         V = [[np.reshape(r, (-1, 3)) / 100 for r in f] for f in F]
         top = max(r[:, 2].max() for f in V for r in f)
         if top < 1.6:
@@ -281,6 +292,9 @@ def huizen(P, foto, heggen, hekken):
         hout = schuur and rng.random() < 0.7
         steen = HOUT[rng.integers(len(HOUT))] if hout else STEEN[rng.choice(5, p=(0.3, 0.25, 0.2, 0.15, 0.1))]
         steen = np.array(steen) * rng.uniform(0.85, 1.12)
+        if eigen:
+            hout = hout and eigen.steen is None
+            steen = steen if eigen.steen is None else eigen.steen
         # welke randen horen bij twee dakvlakken, op dezelfde hoogte? Daar staat geen muur
         deel = {}
         for f in V:
@@ -312,6 +326,12 @@ def huizen(P, foto, heggen, hekken):
         licht = dakkleur(max(vlak, key=lambda q: q[2].sum() * (1 if q[3] > 8 else 0.5))[2])
         k = vakken.setdefault((int((c[0] - WEST) // VAK), int((NOORD - c[1]) // VAK)), ([], []))
         zaad = int(rng.integers(256))
+        if eigen:
+            zaad = eigen.zaad
+            # schuurtjes, hoekjes en stukjes muur zie je van ver niet: die staan apart
+            klein = vakken.setdefault((KLEIN + int((c[0] - WEST) // VAK), int((NOORD - c[1]) // VAK)), ([], []))
+            k = klein if eigen.klein else k
+            licht = licht if eigen.dak is None else eigen.dak
         fijn = vakken.setdefault((DETAIL + int((c[0] - WEST) // DETAILVAK), int((NOORD - c[1]) // DETAILVAK)), ([], []))
         if landgoed.eigen_pand(F):  # die maakt landhuis.py; het toeval van de huizen erna blijft zo gelijk
             k = fijn = ([], [])
@@ -327,11 +347,12 @@ def huizen(P, foto, heggen, hekken):
             maat = [max(q[:, i].max() for q in p2) - laag[i] for i in (0, 1)] if schuin and not schuur else (0, 0)
             pol = shapely.make_valid(Polygon(p2[0], p2[1:]))
             tint = licht if schuin else dakkleur(kleur) * 0.8
+            hier = klein if eigen and pol.area < 2 else k
             for t in shapely.constrained_delaunay_triangles(pol).geoms if pol.area > 0.05 else ():
                 d = np.array(t.exterior.coords)[:3]
                 i = [
                     punt(
-                        k,
+                        hier,
                         zaad,
                         f[0][0] + e * a + g * b,
                         n,
@@ -344,7 +365,7 @@ def huizen(P, foto, heggen, hekken):
                     for a, b in d
                 ]
                 x = np.cross(*(np.append(d[j] - d[0], 0) for j in (1, 2)))[2]
-                k[1].extend(i if x > 0 else i[::-1])
+                hier[1].extend(i if x > 0 else i[::-1])
             for r in f:
                 for a, b in zip(r, np.roll(r, -1, 0)):
                     l = np.hypot(*(b - a)[:2])
@@ -367,11 +388,18 @@ def huizen(P, foto, heggen, hekken):
                     m = np.array([(b - a)[1], -(b - a)[0], 0]) / l
                     s = SCHUUR if hout else MUUR if abs(a[2] - b[2]) < 0.3 else GEVEL
                     h = min(a[2], b[2])
+                    # waar de buren ervoor staan is geen muur te zien
+                    voet = eigen.voet(a, b, m) if eigen else 0
+                    if voet > max(a[2], b[2]) - 0.05:
+                        continue
+                    voet = voet if voet < h - 0.3 else 0
+                    deur = eigen.deur(a, b, m) if eigen else 0
+                    hier = klein if eigen and (l < 1.6 or l * (h - voet) < 5) else k
                     i = [
-                        punt(k, zaad, (*q[:2], z), m, s, steen, u, z, l, h)
-                        for q, z, u in ((a, 0, 0), (b, 0, l), (b, b[2], l), (a, a[2], 0))
+                        punt(hier, zaad, (*q[:2], z), m, s, steen, u, z, l, h, deur)
+                        for q, z, u in ((a, voet, 0), (b, voet, l), (b, b[2], l), (a, a[2], 0))
                     ]
-                    k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+                    hier[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
         if nok:
             l, a, b = nok
             u = (b - a) / np.linalg.norm(b - a)
@@ -504,14 +532,26 @@ def stukken(V, I, most=65000):
     return stukken(V[:grens], I[voor].ravel()) + stukken(V[grens:], (I[~voor] - grens).ravel())
 
 
-def schrijf(naam, vakken, hoog=b""):
-    """kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan de hoogte per 4 m, dan alle hoeken"""
+def verschil(data):
+    """getallen van twee bytes: eerst alle verschillen in de lage helft, dan de hoge; dat pakt veel kleiner in"""
+    d = np.diff(data, prepend=np.zeros(1, "<u2")).astype("<u2")
+    return (d & 255).astype(np.uint8).tobytes() + (d >> 8).astype(np.uint8).tobytes()
+
+
+def schrijf(naam, vakken, hoog=b"", klein=False):
+    """kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan de hoogte per 4 m, dan alle hoeken
+
+    klein: de twaalf getallen per hoekpunt elk apart en als verschil, en de hoeken ook; zie pakUit() in src/buiten.js"""
     kop, pv, pi = [], b"", b""
     delen = [(a, b, *q) for (a, b), (V, I) in sorted(vakken.items()) for q in stukken(V, I)]
     for a, b, V, I in delen:
         kop += [a, b, len(V), len(I)]
         pv += b"".join(V)
         pi += np.array(I, "<u2").tobytes()
+    if klein:
+        P = np.frombuffer(pv, "<u2").reshape(-1, 12)
+        pv, pi = b"".join(verschil(P[:, i]) for i in range(12)), verschil(np.frombuffer(pi, "<u2"))
+        assert not hoog
     data = struct.pack("<I", len(delen)) + np.array(kop, "<u4").tobytes() + pv + hoog + pi
     open(f"{SITE}/{naam}", "wb").write(gzip.compress(data, 9, mtime=0))
     print(naam, "driehoeken", len(pi) // 6, "punten", len(pv) // 24)

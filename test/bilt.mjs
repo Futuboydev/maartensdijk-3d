@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pakUit } from '../src/buiten.js';
 import { gunzipSync } from 'node:zlib';
 import { BiltGrond, PLAATSEN, ASFALT, KLINKER } from '../src/biltgrond.js';
 import { Wegennet } from '../src/wegennet.js';
@@ -76,9 +77,20 @@ for (const q of grond.vakken) {
     let bytes = 4 + 16 * n;
     for (let i = 0; i < n; i++) bytes += 24 * buf.readUInt32LE(12 + i * 16) + 2 * buf.readUInt32LE(16 + i * 16);
     assert.equal(bytes, buf.byteLength);
+    // uitgepakt wijst elke hoek naar een hoekpunt van zijn eigen vak
+    const heel = pakUit(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)),
+      kop = new Uint32Array(heel, 4, n * 4);
+    let hoek = 4 + 16 * n;
+    for (let i = 0; i < n; i++) hoek += 24 * kop[i * 4 + 2];
+    for (let i = 0; i < n; i++) {
+      const I = new Uint16Array(heel, hoek, kop[i * 4 + 3]);
+      assert.ok(I.every((k) => k < kop[i * 4 + 2]));
+      hoek += I.byteLength;
+    }
   }
   aantal += q.n;
 }
+assert.ok(aantal > 17000, 'niet elk pand staat er');
 console.log(aantal, 'panden in', data.vakken.length, 'vakken. Grens, aansluitingen en rijbaan goed.');
 if (!process.argv.includes('kaart')) process.exit(0);
 

@@ -121,6 +121,28 @@ for (const [x, z, n] of druk) {
   assert.ok(Math.max(r.meest, r.hoog) <= GRENS, 'te veel driehoeken');
   if (process.argv[2] === 'beeld') await p.screenshot({ path: path.join(WERK, `biltstraat_${Math.round(x)}.png`) });
 }
+// uit de lucht zie je beide dorpen tegelijk: ver weg staat er per rij huizen een eenvoudig blok
+const lucht = await p.evaluate(async () => {
+  await M.bilt.laad();
+  for (const q of M.bilt.grond.vakken) await M.bilt.vul(q);
+  const L = [];
+  for (const [x, z] of [
+    [654, 4287],
+    [-300, 5300],
+  ])
+    for (const h of [60, 120, 250, 450])
+      for (const k of [0, 3.14]) {
+        // de bomen schikken in hooguit een seconde in, zie driehoeken.mjs
+        M.laatst[0] = 1e9;
+        for (let i = 0; i < 60; i++) {
+          M.teken(x, h, z, k, -0.4, 0.03);
+          if (i >= 45) L.push(M.R.info.render.triangles);
+        }
+      }
+  return Math.max(...L);
+});
+console.log('uit de lucht hooguit', lucht);
+assert.ok(lucht <= GRENS, 'te veel driehoeken uit de lucht');
 // de bestanden met de randen komen alleen dichtbij, en gaan weer weg
 const randen = (x, z) =>
   p.evaluate(
