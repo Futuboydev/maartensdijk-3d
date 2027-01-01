@@ -17,6 +17,12 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Structurele prestatieoptimalisatie op laptop en desktop (hoogste prioriteit).** Wens van Leendert (1-1-2027): het spel stottert, heeft lag en lage FPS. Meet eerst FPS, frametijden (p95/p99), CPU/GPU, geheugen, draw calls, driehoeken en laadpieken op representatieve desktop/laptops, met en zonder aparte GPU, tijdens lopen, rijden en vliegen. Profileer de echte knelpunten; optimaliseer waar nodig werelddata (compacte formaten, compressie, caching, streaming per tegel, achtergrondverwerking), zichtbaarheid/LOD, instancing, shaders, schaduwen, verkeer en onnodige updates/allocaties. Voorkom haperingen bij laden en garbage collection. Streef naar stabiele 60 FPS op geschikte desktops en minimaal 30 FPS op gangbare laptops, zonder merkbaar verlies van beeldkwaliteit; rapporteer meetresultaten voor/na en hardware. Behoud stand Zeer hoog; bied optionele automatische kwaliteitsaanpassing. Controleer ook bestaande spelmechanieken en voorkom prestatieregressies bij toekomstige wijzigingen. Splits vervolgwerk in meetbare deeltaken.
+
+- `Nieuw` **Akkerpro en Ultra: unieke trekkermodellen (hoge prioriteit).** Wens van Leendert (1-1-2027): geen herkleuring van de moderne trekker, maar verschillende echte merktypen met eigen cabine, motorkap, chassis, spatborden en wielen. Behoud vrijspeelvoorwaarden en werktuigen; stem merknaam en logo af volgens AGENTS.md.
+- `Nieuw` **Hovertrack Luctor 544 (hoge prioriteit).** Eigen oranje 3D-model met hoge glazen cabine, zwarte neus, grote achterwielen, zilveren velgen en karakteristieke spatborden. Bestuurbaar met cockpit, shop, Sandbox en werktuigkoppeling. Referentiefoto alleen bekijken, niet overnemen; stem merknaam/logo af.
+- `Nieuw` **Balen eenvoudig zichtbaar lossen in de schuur (hoge prioriteit).** Rijd met volle wagen de groene schuur in via een ruime deuropening. Druk op Q of een losknop op telefoon binnen een ruime loszone, zonder precies parkeren. Animeer de balen van de wagen naar de vloer; ze blijven zichtbaar liggen. Werk missie en beloning pas na lossen bij, zonder dubbele beloning. Controleer botsingen en multiplayer.
+
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Samen drones onderscheppen.** In een kamer zie je dezelfde drones als degene die de missie begon.
   Zit je ook in een F-35, dan doe je mee. Je ziet elkaars raketten, niet elkaars kogels. Wie er minstens een neerhaalt wordt betaald.
   Stapt de eerste uit, dan gaat een ander die vliegt verder. Wie geen F-35 heeft ziet de drones alleen. Met echte telefoons niet
