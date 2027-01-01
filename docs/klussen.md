@@ -1072,6 +1072,7 @@ opzoeken, dan bouwen.
 - `Afgerond` (Claude) **Overweg bij station Hollandsche Rading.** De weg over het spoor was dicht voor verkeer en de rails sneden hem
   door. Nu ligt er een overweg met lampen, bel en slagbomen, en rijden auto's en fietsers er weer overheen. Voor rood wachten ze.
   Test: `node test/overweg.mjs`. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/wegennet.js`.
+- `Aan het werk` (Claude voor Wim, branch `claude/treinbilthoven`, sinds 1-1-2027) **Zelf de trein rijden naar Bilthoven.** Ritten op de nieuwe spoorlijn, van beide kanten naar station Bilthoven.
 - `Afgerond` (Claude) **Zelf de trein rijden.** Kies in Meer "Zelf de trein rijden", of druk op E op het perron. Je rijdt langs het
   dorp of vanuit Hilversum naar station Hollandsche Rading, met gas, rem, fluit en een kijkje van buiten. De overweg gaat voor je
   dicht. Je verdient sterren met goed stoppen, precies stoppen en op tijd zijn. Het station heeft nu de twee echte perrons, waar je
