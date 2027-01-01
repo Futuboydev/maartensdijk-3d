@@ -17,7 +17,26 @@ export function spelmenu({ bewaar, rustig, openVenster, ververs }) {
   const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
   bijTaal(() => (modus.textContent = t(sandbox ? 'Sandbox' : 'Normaal spel')));
   $('#menu header').after(modus);
-  $('#naarhome').hidden = false;
+  const home = $('#naarhome');
+  home.hidden = false;
+  const snelHome = document.createElement('button');
+  snelHome.id = 'k_home';
+  snelHome.type = 'button';
+  snelHome.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><b>Home</b>';
+  snelHome.setAttribute('aria-label', 'Naar home');
+  snelHome.style.cssText = 'position:fixed;top:var(--top);right:calc(max(14px, env(safe-area-inset-right)) + 66px);z-index:4;display:grid;justify-items:center;gap:1px;min-width:64px;padding:6px 10px 4px;border-radius:10px;background:var(--bord);color:var(--wit);box-shadow:0 5px 16px #0c1f2e4d';
+  snelHome.querySelector('svg').style.cssText = 'width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round';
+  snelHome.querySelector('b').style.fontSize = '12.5px';
+  $('#k_alles').before(snelHome);
+  const mobiel = matchMedia('(pointer: coarse), (max-width: 760px)');
+  const plaatsHome = () => {
+    snelHome.hidden = mobiel.matches;
+    snelHome.style.display = mobiel.matches ? 'none' : 'grid';
+    home.hidden = !mobiel.matches;
+  };
+  mobiel.addEventListener('change', plaatsHome);
+  plaatsHome();
+  snelHome.onclick = () => home.click();
   $('#naarhome').onclick = () => {
     if (!confirm(t('Terug naar home? Je verlaat de huidige sessie. Niet-opgeslagen voortgang kan verloren gaan.')))
       return;
