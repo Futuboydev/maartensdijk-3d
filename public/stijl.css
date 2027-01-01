@@ -2713,6 +2713,38 @@ body:has(
   margin: 6px 0 -4px;
   font-size: 17px;
 }
+#missies details {
+  min-width: 0;
+}
+/* Op brede schermen twee compacte missiekaarten naast elkaar. */
+@media (min-width: 900px) {
+  #missies .missielijst {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  }
+  #missies .missielijst li {
+    flex-wrap: wrap;
+    align-content: start;
+  }
+  #missies .missielijst .rechts {
+    flex: 0 0 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+#missies summary {
+  padding: 12px;
+  border: 1px solid #ccd9d8;
+  border-radius: 9px;
+  background: var(--wit);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#missies summary:focus-visible {
+  outline: 2px solid #075940;
+  outline-offset: 2px;
+}
 .missielijst {
   list-style: none;
   padding: 0;

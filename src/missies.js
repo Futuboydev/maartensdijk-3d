@@ -121,7 +121,7 @@ const LIJST = [
   },
   {
     id: 'werk',
-    groep: 0,
+    groep: 5,
     naam: () => t('Worst maken bij 1906'),
     loon: () => LOON.map(bedrag).join(' – '),
     uitleg: () =>
@@ -131,7 +131,7 @@ const LIJST = [
   },
   {
     id: 'bezorger',
-    groep: 0,
+    groep: 4,
     naam: () => t('Pakjes bezorgen in het dorp'),
     loon: () => t('{0} per pakje', bedrag(PAKJE)),
     uitleg: () =>
@@ -139,7 +139,7 @@ const LIJST = [
   },
   {
     id: 'vierklank',
-    groep: 0,
+    groep: 4,
     nodig: 'fiets',
     naam: () => t('De Vierklank bezorgen'),
     loon: () => t('{0} per krantenronde', bedrag(KRANTLOON)),
@@ -147,7 +147,7 @@ const LIJST = [
   },
   {
     id: 'taxi',
-    groep: 0,
+    groep: 4,
     nodig: 'auto',
     naam: () => t('Taxiritten'),
     loon: () => t('{0} – {1} per rit', bedrag(loon(KORT, 0).rit), bedrag(50)),
@@ -158,7 +158,7 @@ const LIJST = [
   },
   {
     id: 'vracht',
-    groep: 0,
+    groep: 4,
     wagen: true, // eerst zelf bouwen, zie dorp.js
     naam: () => t('Een vracht bezorgen'),
     loon: () => '€55 – €200',
@@ -166,7 +166,7 @@ const LIJST = [
   },
   {
     id: 'wagen',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bouw een vrachtwagen'),
     loon: () => `${bedrag(WAGEN.wassen)} – ${bedrag(WAGEN.ombouw * 3)}`,
     uitleg: () =>
@@ -186,14 +186,14 @@ const LIJST = [
   },
   {
     id: 'bakker',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak brood in de bakkerij'),
     loon: () => t('{0} per brood', bedrag(BAKKER.stuk)),
     uitleg: () => t('Maak deeg, bak het goudbruin en verkoop het in de winkel aan de Dorpsweg.'),
   },
   {
     id: 'bloemist',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bind een boeket in de bloemenwinkel'),
     loon: () => t('{0} per bloem', bedrag(BOEKET.stuk)),
     uitleg: () => t('Zoek de bloemen die de klant vraagt, snijd ze af, bind ze en pak ze in.'),
@@ -235,21 +235,21 @@ const LIJST = [
   },
   {
     id: 'ijssalon',
-    groep: 0,
+    groep: 5,
     naam: () => t('Schep ijs in de ijssalon'),
     loon: () => t('{0} per klant', bedrag(IJSSALON.klant)),
     uitleg: () => t('Schep bolletjes of draai softijs, en geef het voor het smelt. De ijssalon zit aan de Dorpsweg.'),
   },
   {
     id: 'pannenkoek',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak pannenkoeken'),
     loon: () => t('{0} per gast', bedrag(PANNENKOEK.gast)),
     uitleg: () => t('Bak een pannenkoek, gooi hem om en vang hem weer. Het pannenkoekenhuis zit bij de Dorpsweg.'),
   },
   {
     id: 'drogist',
-    groep: 0,
+    groep: 5,
     naam: () => t('Maak zeep bij de drogist'),
     loon: () => t('{0} per klant', bedrag(DROGIST.klant)),
     uitleg: () => t('Meng zeep, badzout en shampoo met een lekkere geur. De drogist zit aan het Maertensplein.'),
@@ -263,14 +263,14 @@ const LIJST = [
   },
   {
     id: 'eethuis',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak pizza in het eethuis'),
     loon: () => t('{0} per gast', bedrag(EET.gast)),
     uitleg: () => t('Rol deeg uit, beleg de pizza en bak hem in de steenoven. Het eethuis zit aan het Maertensplein.'),
   },
   {
     id: 'slagerswinkel',
-    groep: 0,
+    groep: 5,
     naam: () => t('Werk bij de slager'),
     loon: () => t('{0} per klant', bedrag(SLAGER.klant + SLAGER.stuk)),
     uitleg: () => t('Snijd ham en biefstuk, draai gehakt en weeg het af. De slager zit aan het Maertensplein.'),
@@ -291,7 +291,7 @@ const LIJST = [
   },
   {
     id: 'snackbar',
-    groep: 0,
+    groep: 5,
     naam: () => t('Bak friet in de snackbar'),
     loon: () => t('{0} per friet of snack', bedrag(SNACK.stuk)),
     uitleg: () => t('Bak friet en snacks goudbruin en help de klanten in de snackbar aan de Dorpsweg.'),
@@ -480,7 +480,7 @@ const LIJST = [
   },
   {
     id: 'trein',
-    groep: 2,
+    groep: 4,
     naam: () => t('Rijd de trein op tijd'),
     loon: () => t('{0} per ster', bedrag(STER)),
     uitleg: () => t('Vertrek op tijd en stop precies bij het bord op het perron.'),
@@ -514,6 +514,8 @@ const GROEP = [
   () => t('Op de boerderij'),
   () => t('Racen, vliegen en rijden'),
   () => t('Geld laten werken'),
+  () => t('Vervoer'),
+  () => t('Productie'),
 ];
 
 export class Missies extends Dorpsvenster {
@@ -564,10 +566,16 @@ export class Missies extends Dorpsvenster {
   menu() {
     const d = this.toon(t('Missies'));
     tekst(d, 'p', t('Kies een missie. Je begint meteen op de goede plek, en in beeld staat wat je moet doen.'));
-    GROEP.forEach((groep, g) => {
-      const L = LIJST.filter((m) => m.groep === g);
-      tekst(d, 'h3', groep());
-      const ul = tekst(d, 'ul', null, 'missielijst');
+    const actief = LIJST.find((m) => m.id === this.volgt)?.groep ?? 0;
+    const groepen = [actief, ...GROEP.map((_, g) => g).filter((g) => g !== actief)];
+    groepen.forEach((g) => {
+      const L = LIJST.filter((m) => m.groep === g).sort(
+        (a, b) => Number(b.id === this.volgt) - Number(a.id === this.volgt),
+      );
+      const vak = tekst(d, 'details');
+      vak.open = g === actief;
+      tekst(vak, 'summary', GROEP[g]() + ' (' + L.length + ')');
+      const ul = tekst(vak, 'ul', null, 'missielijst');
       for (const m of L) {
         const li = tekst(ul, 'li'),
           stand = this.stand(m.id),
