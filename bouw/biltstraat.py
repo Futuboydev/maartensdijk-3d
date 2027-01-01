@@ -8,6 +8,7 @@ De twee winkelstraten (winkelstraat.py) en de tunnels onder het spoor (tunnels.p
 echt. Welk bord er aan een paal hangt, welk speeltoestel er staat en welke auto ergens geparkeerd is, staat niet in de kaart.
 """
 
+import functools
 import gzip
 import json
 import math
@@ -188,6 +189,17 @@ def vrijhouden():
             g = np.array([p[:2] for p in t["P"]], float)
             L.append(shapely.LineString(g * [1, -1]).buffer(30))
     return shapely.union_all(L)
+
+
+@functools.cache
+def spoor():
+    """de sporen door Bilthoven, met vier meter ruimte: daar staat niets"""
+    with open(f"{SITE}/spoorlijn.json") as f:
+        S = json.load(f)
+    L = [shapely.LineString(np.cumsum(np.reshape(r, (-1, 2)), 0) / 100) for r in S["sporen"] + S["los"]]
+    g = shapely.union_all(L).buffer(4)
+    shapely.prepare(g)
+    return g
 
 
 def bomen(data):

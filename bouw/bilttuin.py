@@ -106,7 +106,11 @@ class Tuinen:
         self.huis = (a >= biltstraat.HUIS) & (a < biltstraat.ASFALT)
         F = biltstraat.FUNCTIE
         self.straat = np.isin(functie, [F.index(f) for f in F if f != "erf"]) & (functie >= 0)
-        self.dicht = dicht
+        self.dicht = dicht.copy()
+        for g in shapely.get_parts(biltstraat.spoor()):
+            r = (np.array(g.exterior.coords) - (west, noord)) * (1, -1)
+            m = cv2.fillPoly(np.zeros(a.shape, np.uint8), [np.round((r - 0.5) * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+            self.dicht |= m > 0
         rijdt = np.isin(functie, [F.index(f) for f in ("rijbaan", "fiets")])
         _, nr = cv2.distanceTransformWithLabels((~rijdt).astype(np.uint8), cv2.DIST_L2, 5, labelType=1)
         self.plek = np.zeros((nr.max() + 1, 2), np.float32)
