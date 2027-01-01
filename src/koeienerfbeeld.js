@@ -6,6 +6,7 @@ import { Schaduwen } from './verkeer.js';
 import { Vorm } from './vorm.js';
 
 const VER = 320,
+  VERHOK = 170,
   POOT = 0.75,
   KALF = 0.56, // zo groot is een kalfje naast een koe
   LOD = [28, 95],
@@ -223,7 +224,6 @@ export class Koeienerfbeeld {
         m.matrixAutoUpdate = false;
         m.matrix.makeRotationY(DRAAI).setPosition(x, y, z);
         m.matrixWorld.copy(m.matrix);
-        m.frustumCulled = false;
         waar.add(m);
         return m;
       },
@@ -280,7 +280,9 @@ export class Koeienerfbeeld {
   bij(oog, f = 1) {
     const [x, z] = [170, 160],
       zien = Math.hypot(oog.x - x, oog.z - z, oog.y) < (VER + 40) * f;
-    for (const m of this.vast) m.visible = zien;
+    // de hokken en de kar zijn klein: van ver zie je ze niet meer
+    const dicht = Math.hypot(oog.x - KAR.x, oog.z - KAR.z, oog.y) < VERHOK * f;
+    for (const m of this.vast) m.visible = dicht;
     this.g.visible = zien;
     this.flessen.forEach((m, i) => (m.visible = zien && this.kalfjes.L[i].fles > 0));
     if (!zien) return;
