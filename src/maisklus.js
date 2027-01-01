@@ -174,7 +174,7 @@ export class Maisklus extends Kipklus {
     this.melding(
       t(
         mais.gras
-          ? 'De grasbek zit eraan. Rijd over de brug naar het hooiland en pak de zwaden op.'
+          ? 'De grasbek zit eraan. Rijd naar het hooiland achter de maïs en pak de zwaden op.'
           : 'De maïsbek zit eraan. Je kunt weer maïs hakselen.',
       ),
       5500,
@@ -239,7 +239,7 @@ export class Maisklus extends Kipklus {
   zegGras() {
     const { mais, hulpje, O } = this;
     if (mais.stroom) return t('Gras hakselen');
-    if (!hulpje.opLand()) return t('Rijd over de brug naar het hooiland');
+    if (!hulpje.opLand()) return t('Rijd naar het hooiland achter de maïs');
     if (!hulpje.wijk && ['heen', 'lost', 'terug'].includes(hulpje.wat))
       return t('Je collega brengt de vracht weg en komt zo terug.');
     if (!O.wil) return t('De bek is omhoog. Laat hem zakken met E / RB of de grote knop.');

@@ -77,14 +77,14 @@ for (const vorm of TREKKERS) {
       achter = () => naar(...W.uit(W.los, 0))[0];
     let top = 0;
     // van het westen af de kuil op, tot de achterkant goed staat
-    for (let i = 0; i < 1500 && achter() < -35; i++) {
+    for (let i = 0; i < 1500 && achter() < 63; i++) {
       v.in.gas = v.v < 2.5 ? 0.6 : 0;
       tik();
       top = Math.max(top, v.h);
     }
-    assert.ok(achter() >= -35, `${vorm} komt niet over de kuil: ${achter()}`);
+    assert.ok(achter() >= 63, `${vorm} komt niet over de kuil: ${achter()}`);
     assert.ok(top > 1.1, 'de trekker gaat niet omhoog');
-    assert.ok(!M.vast(...uit(-35, b), 1.3) && M.vast(...uit(mid, b + 3.6), 1.3), 'boven op de kuil');
+    assert.ok(!M.vast(...uit(63, b), 1.3) && M.vast(...uit(mid, b + 3.6), 1.3), 'boven op de kuil');
     Object.assign(v.in, { gas: 0, rem: 1 });
     for (let i = 0; i < 60 && v.v > 0.01; i++) tik();
     v.in.rem = 0;
@@ -160,7 +160,7 @@ for (const [wat, soort] of [
         K.stand[wat].los = 0;
         if (wat === 'mais') BK.GK.W.opslag = 5;
         for (let i = 0; i < 200; i++) K.tik(0.05);
-        v.neerzetten(-26, -145, 0);
+        v.neerzetten(196.2, 76.3, (-107.5 * Math.PI) / 180);
         v.v = 0;
         __frame(1);
         BK.EK.kies(soort);

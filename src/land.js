@@ -1,8 +1,8 @@
 // Het land van de boerderij: een weiland dat per halve meter onthoudt hoe hoog het gras staat en hoeveel gemaaid gras er ligt.
 // Alleen rekenen: maaien, op rijen harken, oprapen en teruggroeien. Het beeld staat in landbeeld.js.
 
-/** het weiland ten noorden van de Dorpsweg, [x, noord] van het midden, richting van de sloten in graden, en meters */
-export const WEILAND = { x: 1, noord: 263.7, graden: 17, breed: 50, lang: 150 };
+/** het weiland ten zuiden van de boerderij met de lange stal, [x, noord] van het midden, richting van de sloten in graden, en meters */
+export const WEILAND = { x: 239, noord: -292, graden: 197.5, breed: 50, lang: 150 };
 export const CEL = 0.5, // meter
   HOOG = 255, // zoveel gras staat er als het klaar is om te maaien
   STOPPEL = 34, // en zoveel blijft er na het maaien staan

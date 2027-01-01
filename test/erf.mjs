@@ -120,14 +120,14 @@ async function proef(vorm) {
     };
   // op de weg geen knoppen; op het erf wel
   assert.equal(await p.isVisible('#erfvak'), false);
-  await p.evaluate(() => __md.spring({ x: -23.2, y: 145.2, k: 77 }));
+  await p.evaluate(() => __md.spring({ x: 195, y: -78.8, k: 197.5 }));
   await p.waitForFunction(() => document.querySelector('#waas').className === 'weg', null, {
     timeout: 30000,
     polling: 100,
   });
   await beeld(10);
   assert.ok(
-    await p.evaluate(() => Math.hypot(__md.R.v.x + 23.2, __md.R.v.z + 145.2) < 3),
+    await p.evaluate(() => Math.hypot(__md.R.v.x - 195, __md.R.v.z - 78.8) < 3),
     'met de trekker kom je via de kaart niet op het erf',
   );
   assert.ok(await p.isVisible('#erfvak'), 'er zijn geen knoppen op het erf');
@@ -175,7 +175,7 @@ async function proef(vorm) {
     await p.evaluate(() => {
       const { R, BK } = __md;
       // terug naar het begin; de knoppen kijken een paar keer per tel
-      R.v.neerzetten(-23.2, -145.2, (-77 * Math.PI) / 180);
+      R.v.neerzetten(195, 78.8, (162.5 * Math.PI) / 180);
       BK.beweeg(0.3);
     });
   }
@@ -203,7 +203,7 @@ async function proef(vorm) {
   if (beelden) {
     const u = await p.evaluate(() => {
       const { M } = __md;
-      for (let i = 0; i < 10; i++) M.teken(-6, 5, -139, 0.9, -0.17, 0.03, { fov: 60 });
+      for (let i = 0; i < 10; i++) M.teken(182, 5, 97, -0.94, -0.17, 0.03, { fov: 60 });
       M.R.getContext().finish();
       return document.querySelector('canvas').toDataURL('image/jpeg', 0.92);
     });

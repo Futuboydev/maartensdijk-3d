@@ -32,12 +32,12 @@ function wanden() {
   }
   // de banden voor op het plastic liggen klaar in een stapel naast de wand
   for (const [a, b, hoog] of [
-    [-41.8, 12.6, 6],
-    [-41.1, 12.5, 5],
-    [-40.4, 12.65, 6],
-    [-39.7, 12.5, 3],
-    [-41.45, 11.95, 4],
-    [-40.7, 11.9, 2],
+    [56.2, -5.9, 6],
+    [56.9, -6, 5],
+    [57.6, -5.85, 6],
+    [58.3, -6, 3],
+    [56.55, -6.55, 4],
+    [57.3, -6.6, 2],
   ])
     for (let k = 0; k < hoog; k++)
       band(v, [a + 0.05 * Math.sin(k * 3 + a), k * 0.172, b + 0.05 * Math.cos(k * 5 + a)], 10);
@@ -47,8 +47,8 @@ function wanden() {
 export class Kuilbeeld {
   constructor(M, plaat) {
     this.plaat = plaat;
-    this.g = erfgroep(M);
-    this.midden = uit((PLAAT.a0 + PLAAT.a1) / 2, 21);
+    this.g = erfgroep(M, uit);
+    this.midden = uit((PLAAT.a0 + PLAAT.a1) / 2, 2.6);
     const mat = materiaal(M, 'Kuilplaat'),
       zet = (g) => {
         const o = new T.Mesh(g, mat);

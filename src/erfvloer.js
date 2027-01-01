@@ -1,32 +1,42 @@
-// De vloer van het erf achter de boerderij: betonplaten, zoals op de luchtfoto. In de basiskaart is het een gewoon erf, en daar
-// groeien in het spel gras en struiken. Waar het erf ligt weet erf.js.
+// De vloer van het erf bij de lange stal: betonplaten, zoals op de open luchtfoto. In de basiskaart is het een gewoon erf, en daar
+// groeien in het spel gras en struiken. Waar het erf ligt weet erf.js, de maten bij de nieuwe stal komen uit voerplek.js.
 import * as T from 'three';
 import { opVloer, PLEKKEN } from './baalplek.js';
 import { naar, uit } from './erf.js';
 import { opGarage, VLOEREN } from './garage.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { naar as naarVoer, uit as uitVoer } from './voerplek.js';
 
-/** [west, oost, noord, zuid]: het erf met de machines, het deel waar je de koeien voert (voerplek.js) en de kuilplaat (kuilplaat.js) */
-const VLAKKEN = [
-    [-24, 26, -5.2, 21],
-    [24, 65, 1, 33.5],
-    [-46.5, -15, 12.5, 30],
+const ERF = [uit, naar],
+  STAL = [uitVoer, naarVoer],
+  /** [maten van welk stuk, a van, a tot, b van, b tot] */
+  VLAKKEN = [
+    [ERF, -27, 90, -5.5, 24], // de machines en de kuilplaat, tussen de heg en de lange stal
+    [ERF, -32, -21, 18, 55], // naar de inrit
+    [STAL, 25, 40, -217, -172], // de inrit vanaf de Dorpsweg
+    [STAL, 13, 86, -68, -52], // tussen de twee stallen
+    [STAL, -57, 134, -66, -60], // het pad langs de landen
+    [STAL, 41, 56, -56, 2], // naast de nieuwe stal
+    [STAL, 29, 76, -7, 33], // waar je de koeien voert
   ],
   VERHARD = 1, // grondsoort, zie grond.bin
-  GROEN = [2, 3, 5, 6, 7], // tuin, gazon en struiken; sloot en weiland blijven zoals ze zijn
-  WEI = 4, // alleen onder de kuilplaat
+  GROEN = [2, 3, 4, 5, 6, 7], // tuin, gazon, weiland en struiken; een sloot blijft een sloot
   VER = 700;
 
 /** ligt hier beton? */
 export function beton(x, z) {
-  const [a, b] = naar(x, z);
   return (
-    VLAKKEN.some(([w, o, n, zuid]) => a > w && a < o && b > n && b < zuid) || opVloer(x, z, 0.6) >= 0 || opGarage(x, z)
+    VLAKKEN.some(([[, naar], w, o, n, zuid]) => {
+      const [a, b] = naar(x, z);
+      return a > w && a < o && b > n && b < zuid;
+    }) ||
+    opVloer(x, z, 0.6) >= 0 ||
+    opGarage(x, z)
   );
 }
 /** maak van de tuingrond op het erf verharding: geen gras, geen zachte grond. G = grond.bin, twee vakjes per meter */
 export function verhard(G, [x0, y0], breed) {
-  const erf = VLAKKEN.flatMap(([w, o, n, z]) => [uit(w, n), uit(o, n), uit(o, z), uit(w, z)]),
+  const erf = VLAKKEN.map(([[uit], w, o, n, z]) => [uit(w, n), uit(o, n), uit(o, z), uit(w, z)]),
     // en de vloeren waar je balen inlevert, zie baalplek.js
     plekken = PLEKKEN.map((p) => [
       [p.x - 7, p.z - 7],
@@ -36,14 +46,13 @@ export function verhard(G, [x0, y0], breed) {
       [p.x - m.voor - m.half, p.z - m.voor - m.half],
       [p.x + m.voor + m.half, p.z + m.voor + m.half],
     ]);
-  for (const H of [erf, ...plekken, ...garages]) {
+  for (const H of [...erf, ...plekken, ...garages]) {
     const X = H.map((h) => h[0]),
       Z = H.map((h) => h[1]);
     for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.5)
       for (let x = Math.min(...X); x < Math.max(...X); x += 0.5) {
-        const k = Math.floor((-z - y0) * 2) * breed + Math.floor((x - x0) * 2),
-          wei = G[k] === WEI && (H !== erf || naar(x, z)[0] < -20);
-        if (beton(x, z) && (GROEN.includes(G[k]) || wei)) G[k] = VERHARD;
+        const k = Math.floor((-z - y0) * 2) * breed + Math.floor((x - x0) * 2);
+        if (GROEN.includes(G[k]) && beton(x, z)) G[k] = VERHARD;
       }
   }
 }
@@ -108,7 +117,7 @@ export class Erfvloer {
     this.L = VLAKKEN.map((vlak, i) => this.vloer(M, vlak, 0.047 + i * 0.004));
     M.leven.push(this);
   }
-  vloer(M, [WEST, OOST, NOORD, ZUID], hoog) {
+  vloer(M, [[uit], WEST, OOST, NOORD, ZUID], hoog) {
     const g = new T.BufferGeometry(),
       P = [],
       E = [];
@@ -139,7 +148,7 @@ export class Erfvloer {
     return o;
   }
   bij(oog) {
-    const [x, z] = uit(0, 8);
+    const [x, z] = uit(40, 30);
     for (const o of this.L) o.visible = Math.hypot(oog.x - x, oog.z - z) < VER;
   }
 }

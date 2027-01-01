@@ -114,7 +114,7 @@ export class Raapklus extends Maaiklus {
         : { zin: t('Breng het gras naar de kuilplaat en stop tussen de wanden'), naar: plek };
     if (this.rij <= 40) return { zin: t('Er liggen geen rijen. Maai en hark eerst het gras.') };
     if (!v || !this.bijLand(v))
-      return { zin: t('Rijd over de brug naar het hooiland'), naar: { x: land.x, z: land.z } };
+      return { zin: t('Rijd naar het hooiland achter de maïs'), naar: { x: land.x, z: land.z } };
     return {
       zin: W.wil
         ? t('Rijd over de gele rijen op de kaart')

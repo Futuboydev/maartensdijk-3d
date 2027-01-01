@@ -237,7 +237,7 @@ await tot(B, () => __md.BK.allemaal, 'de werktuigen laden bij B');
 const code = await A.p.evaluate(() => __md.SM.maak());
 await A.p.evaluate(() => {
   const { R, S } = __md;
-  S.zet(20, -240, 0);
+  S.zet(235, 290, 0);
   R.stapIn?.(R.vloot.trekker);
 });
 await A.p.evaluate(() => __md.R.v || document.querySelector('#b_trekker').click());

@@ -1,10 +1,9 @@
 // De voerplek in beeld: twee sleufsilo's met kuil onder zwart plastic en autobanden, de open koeienschuur, het voer voor het
 // hek en de koeien die eten. Waar alles staat weet voerplek.js, wat er gebeurt voerwerk.js.
 import * as T from 'three';
-import { uit } from './erf.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Schaduwen } from './verkeer.js';
-import { HEK, KOEIEN, KUILEN, SILO } from './voerplek.js';
+import { HEK, KOEIEN, KUILEN, SILO, uit } from './voerplek.js';
 import { VAKKEN } from './voerwerk.js';
 import { Vorm } from './vorm.js';
 
@@ -270,11 +269,11 @@ function banden(k, rij) {
   return v.klaar();
 }
 
-/** een groep die in de maten van het erf staat: x = a, z = b */
-export function erfgroep(M) {
+/** een groep die in de maten van de voerplek of het erf staat: x = a, z = b */
+export function erfgroep(M, naarDorp = uit) {
   const g = new T.Group(),
-    [ox, oz] = uit(0, 0),
-    [ax, az] = uit(1, 0),
+    [ox, oz] = naarDorp(0, 0),
+    [ax, az] = naarDorp(1, 0),
     [c, s] = [ax - ox, oz - az];
   g.matrixAutoUpdate = false;
   g.matrix.set(c, 0, s, ox, 0, 1, 0, 0, -s, 0, c, oz, 0, 0, 0, 1);

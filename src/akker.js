@@ -2,8 +2,8 @@
 // bewaren. Hoe het eruitziet staat in akkerbeeld.js.
 import { CEL, Land } from './land.js';
 
-/** het lange stuk gras tussen de tuinen en de sloot, ten oosten van het erf; dat hier een akker ligt is verzonnen */
-export const AKKER = { x: 90, noord: 113, graden: 17, breed: 24, lang: 84 };
+/** het lange stuk gras tussen twee sloten, achter de voerplek; dat hier een akker ligt is verzonnen */
+export const AKKER = { x: 82, noord: -335, graden: 17.5, breed: 24, lang: 84 };
 export const STOPPEL = 0,
   PLOEG = 1,
   BED = 2,
@@ -15,6 +15,7 @@ export const STOPPEL = 0,
   RIJ = 0.75; // meter tussen de rijen maïs
 const KAAL = 9; // grondsoort in grond.bin waar niets groeit
 export const STAPPEN = ['ploegen', 'eggen', 'zaaien', 'groeien', 'rijp'];
+const HIER = new Land(AKKER);
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** er groeit geen gras op de akker. G = grond.bin, twee vakjes per meter */
@@ -28,6 +29,12 @@ export function akkergrond(G, [x0, y0], breed) {
         G[Math.floor((-z - y0) * 2) * breed + Math.floor((x - x0) * 2)] = KAAL;
     }
 }
+
+/** op de akker groeit ook niets, maar het is geen water */
+export const opAkker = (x, z) => {
+  const [p, q] = HIER.naar(x, z);
+  return p > -0.5 && q > -0.5 && p < HIER.breed + 0.5 && q < HIER.lang + 0.5;
+};
 
 export class Akker extends Land {
   constructor(maat = AKKER) {
