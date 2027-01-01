@@ -1,7 +1,8 @@
 // Het eethuis in beeld: een steenoven met vuur, geruite kleden en een pizza die je zelf belegt, bakt en snijdt. De vormen staan in
 // eetvorm.js, wat er gebeurt in eethuis.js; tekenen gaat via Motor.zaal.
 import * as T from 'three';
-import { BELEG, DEUR, ETEN, GOED, MEUBELS, TAFELS, ZAAL } from './eethuis.js';
+import { ETEN } from './eetzaal.js';
+import { BELEG, DEUR, GOED, MEUBELS, TAFELS, ZAAL } from './eethuis.js';
 import {
   BANK,
   beleg,
@@ -363,39 +364,43 @@ export class Eetbeeld extends Winkelbeeld {
     }
   }
   deKlant(tt, blik) {
-    const { W, mensen: m } = this,
-      p = W.klant;
-    if (!p) m.weg(0);
-    else {
-      this.kleed(p, p.nr + 6);
-      const c = Math.cos(p.h),
-        s = Math.sin(p.h),
-        zit = zacht(p.zit),
-        kijkt = p.fase === 'wacht' || p.fase === 'klaar',
-        op = (v, r, y) => [p.l + v * c - r * s, y, p.r + v * s + r * c],
-        hand = [null, null];
-      if (zit > 0.5) {
-        // handen op tafel, en bij het eten gaat er een naar de mond
-        const hap = p.fase === 'eet' ? zacht(Math.sin(p.eet * ((Math.PI * 2 * 8) / ETEN) - 1.2) * 1.6) : 0,
-          q = zacht(zit * 2 - 1);
-        hand[0] = [op(0.34, -0.17, 0.79), q];
-        hand[1] = [op(0.36 - 0.17 * hap, 0.14 - 0.1 * hap, 0.8 + 0.38 * hap), q];
-      }
-      m.zet(0, {
-        l: p.l,
-        r: p.r,
-        h: p.h,
-        zit,
-        stap: p.stap,
-        loopt: p.loopt,
-        draai: kijkt ? klem(p.h - Math.atan2(blik[1] - p.r, blik[0] - p.l), -0.9, 0.9) : 0,
-        knik: p.fase === 'eet' ? -0.12 : kijkt ? 0.04 * zacht(Math.sin(tt * 1.7)) : 0,
-        buig: 0.012 * Math.sin(tt * 1.4) + (p.fase === 'eet' ? 0.08 : 0),
-        hand,
-      });
-    }
-    m.klaar();
+    gast(this, tt, blik, 6);
   }
+}
+/** een gast die loopt, zit en eet; kl = welke kleren de eerste krijgt */
+export function gast(beeld, tt, blik, kl) {
+  const { W, mensen: m } = beeld,
+    p = W.klant;
+  if (!p) m.weg(0);
+  else {
+    beeld.kleed(p, p.nr + kl);
+    const c = Math.cos(p.h),
+      s = Math.sin(p.h),
+      zit = zacht(p.zit),
+      kijkt = p.fase === 'wacht' || p.fase === 'klaar',
+      op = (v, r, y) => [p.l + v * c - r * s, y, p.r + v * s + r * c],
+      hand = [null, null];
+    if (zit > 0.5) {
+      // handen op tafel, en bij het eten gaat er een naar de mond
+      const hap = p.fase === 'eet' ? zacht(Math.sin(p.eet * ((Math.PI * 2 * 8) / ETEN) - 1.2) * 1.6) : 0,
+        q = zacht(zit * 2 - 1);
+      hand[0] = [op(0.34, -0.17, 0.79), q];
+      hand[1] = [op(0.36 - 0.17 * hap, 0.14 - 0.1 * hap, 0.8 + 0.38 * hap), q];
+    }
+    m.zet(0, {
+      l: p.l,
+      r: p.r,
+      h: p.h,
+      zit,
+      stap: p.stap,
+      loopt: p.loopt,
+      draai: kijkt ? klem(p.h - Math.atan2(blik[1] - p.r, blik[0] - p.l), -0.9, 0.9) : 0,
+      knik: p.fase === 'eet' ? -0.12 : kijkt ? 0.04 * zacht(Math.sin(tt * 1.7)) : 0,
+      buig: 0.012 * Math.sin(tt * 1.4) + (p.fase === 'eet' ? 0.08 : 0),
+      hand,
+    });
+  }
+  m.klaar();
 }
 /** drie geschilderde prentjes */
 function zee(x, w, h) {
