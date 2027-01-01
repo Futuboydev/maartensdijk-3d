@@ -79,6 +79,12 @@ await p.waitForFunction(() => window.__md?.LB && !document.querySelector('#ander
   timeout: 90000,
   polling: 100,
 });
+// alles gebeurt hier op het land van de boerderij
+await p.evaluate(() => {
+  const H = __md.M.weilanden;
+  H.kies(H.lijst[0].x, H.lijst[0].z);
+  H.kies = () => null;
+});
 // het land ligt echt in een vrij weiland
 assert.deepEqual(
   await p.evaluate(() => {

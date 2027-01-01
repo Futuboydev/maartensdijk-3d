@@ -125,7 +125,7 @@ const breed = await p.evaluate(() => {
 assert.ok(breed[0] <= 1 && breed[1] <= 0, 'het venster is te breed: ' + breed);
 await p.evaluate(() => document.querySelector('#loonwerk').close());
 // elke klus die nu kan: aannemen, met de goede machine op pad, afmaken en betaald worden
-const kan = await p.evaluate((L) => L.filter((k) => __md.LK.kan(k, 3)), SOORTEN);
+const kan = await p.evaluate((L) => L.filter((k) => [__md.LK.kan(k, 3)].flat().some((v) => v !== false)), SOORTEN);
 for (const k of ['maaier', 'balen', 'kipper', 'gelekipper', 'giertank', 'voeren', 'ploeg'])
   assert.ok(kan.includes(k), k + ' staat niet op de lijst: ' + kan);
 assert.ok(!kan.includes('zaaier'), 'zaaien kan voor het ploegen');
@@ -144,7 +144,7 @@ for (const soort of kan) {
       __frame(1);
       const { BK, AK, VK } = __md,
         w = BK.metWagen ? 'balen' : BK.werktuig?.W.soort;
-      return BK.hangt && (w === soort || (soort === 'voeren' && VK.W.trekker));
+      return BK.hangt && (w === soort || (soort === 'voeren' && VK.W.trekker) || (soort === 'hakselaar' && BK.GK.zelf));
     },
     soort,
     { timeout: 20000, polling: 100 },

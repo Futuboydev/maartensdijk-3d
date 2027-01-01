@@ -81,6 +81,9 @@ export class Maisklus extends Kipklus {
     if (this.beeld) M.leven.push(this.beeld, this.H.zetLos());
     this.klaar = true;
   }
+  naarLand(land) {
+    this.land = this.W.land = this.mais.hooi = land;
+  }
   /** rijd jij de hakselaar? */
   get zelf() {
     return !!this.O && this.R.v === this.O;
@@ -227,7 +230,8 @@ export class Maisklus extends Kipklus {
     if (mais.stroom) return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.veld.deel * 100));
     if (hulpje.wijk) {
       // een ander in de kamer rijdt de kipper
-    } else if (hulpje.wat === 'heen') return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
+    } else if (hulpje.wat === 'heen' || hulpje.wat === 'weg')
+      return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
     else if (hulpje.wat === 'lost') return t('Je collega lost de maïs op de kuilplaat.');
     else if (hulpje.wat === 'terug') return t('Je collega komt terug met de lege kipper.');
     if (hulpje.verdwaald) return t('Rijd naar de maïs op de kaart');

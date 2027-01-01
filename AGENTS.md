@@ -113,6 +113,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenlijst.js`                  | De spelers in de uitslag van een race of ringenspel via internet                                                                        |
 | `samenakker.js`                  | Samen op de akker, het rekenwerk: streken, groeien en wie er geld voor krijgt                                                           |
 | `akkerveld.js`                   | De velden waar je kunt ploegen: je eigen akker, en het maïsland als het leeg gehakseld is                                               |
+| `velden.js`                      | De akkers en hooilanden van andere boeren: waar ze liggen, en op welk land je nu werkt                                                  |
 | `samenbal.js`                    | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld                        |
 | `samenbalen.js`                  | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                                               |
 | `balenploeg.js`                  | Knoopt samen balen halen aan de lijn van samen spelen                                                                                   |
@@ -798,6 +799,7 @@ Een huis aanpassen gaat zo:
   dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
 - `node test/eigenmais.mjs` hakselt je eigen akker zonder browser, met je collega op de kipper.
 - `node test/maisland.mjs` kijkt of de stoppels op het maïsland blijven staan tot je ploegt, egt en zaait, ook na opnieuw laden.
+- `node test/velden.mjs` kijkt of de velden van andere boeren vrij liggen en of je er kunt maaien, ploegen en hakselen. `REKEN=1` ervoor slaat de browser over.
 - `node test/samenakker.mjs` laat drie spelers op een slechte lijn en twee echte bezoekers samen ploegen. `REKEN=1` = alleen het
   rekenwerk.
 - `node test/samendrones.mjs` haalt met twee vliegers alle drones neer op een slechte lijn, en daarna in een kamer. `REKEN=1` doet alleen het rekenwerk.

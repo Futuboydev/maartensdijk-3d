@@ -15,6 +15,7 @@ const { sin, cos, hypot, atan2, abs, min, max } = Math,
   HARD = 11.5, // m/s over het land en het erf
   WACHT = 35, // zo ver van de kuilplaat wacht hij als een ander de kipper rijdt
   VAST = 5, // zo lang komt hij niet vooruit voor we hem een stukje verder zetten
+  WEG = 3, // zoveel seconden staat hij bij de inrit voor hij wegrijdt
   GEDULD = 8, // en zo lang wacht jij op hem voor de maïs
   // van het maïsland de boerderij op, tussen de kuil en de lange stal door en van het noorden af over de kuil
   HEEN = [[191, 206], [184, 190], [176.5, 174], [170.5, 160], uit(80, 17.5), uit(72, 17.5), uit(62, 17)],
@@ -103,7 +104,7 @@ export class Bijrijder {
   /** jij rijdt weer zelf, of je bent uitgestapt */
   stop() {
     this.lijn = null;
-    this.wat = 'mee'; // mee, heen, lost of terug
+    this.wat = 'mee'; // mee, heen, weg, lost of terug
     this.i = this.stil = this.wacht = this.klem = this.traag = 0;
     this.zij = 0; // aan welke kant van de hakselaar: 1 = links, -1 = rechts
     const t = this.W.trekker;
@@ -259,7 +260,8 @@ export class Bijrijder {
     const ver = !this.opLand();
     this.verdwaald = ver;
     // jij ging naar je eigen akker: hij komt over het erf achter je aan
-    if (this.A.opEigen && !this.opAkker(30)) return this.volg(this.naarAkker(), 'terug');
+    if (this.A.opEigen && !this.opAkker(30))
+      return this.A.buur ? this.bijInrit() : this.volg(this.naarAkker(), 'terug');
     if (ver || draait) {
       if (this.lijn && !ver) this.langs(dt, 3);
       else this.sta();
@@ -344,6 +346,8 @@ export class Bijrijder {
   /** van waar hij staat over de oostkant van de akker naar de boerderij */
   naarKuil() {
     if (this.opHooiland) return this.langsDeKop();
+    if (this.A.buur && this.opAkker(30))
+      return this.vanAkker({ ...this.A.buur, kijk: this.A.buur.kijk + Math.PI }, null);
     if (this.opAkker()) return this.vanAkker();
     return this.vanPerceel([...HEEN, ...this.vak.punten, over(this.vak)]);
   }
@@ -353,18 +357,17 @@ export class Bijrijder {
     return !!this.A.eigen && bijAkker(this.A.eigen, t.x, t.z, rand);
   }
   /** van je eigen akker achter de stallen langs naar de kuilplaat; liefst niet door de maïs */
-  vanAkker() {
+  vanAkker(eind = null, verder = [...UITRIT.slice(1), ...PAD, ...HEEN.slice(4), ...this.vak.punten, over(this.vak)]) {
     const t = this.W.trekker,
       { eigen } = this.A,
       begin = { x: t.x, z: t.z, kijk: t.kijk },
-      [x, z] = UITRIT[0],
       noord = atan2(-eigen.langs[0], -eigen.langs[1]),
-      eind = { x, z, kijk: noord },
       om = (q, kijk) => {
         const [p] = eigen.naar(t.x, t.z),
           [a, b] = eigen.uit(p, q);
         return { x: a, z: b, kijk };
       };
+    eind ||= { x: UITRIT[0][0], z: UITRIT[0][1], kijk: noord };
     let beste = null;
     for (const tussen of [[], [om(eigen.lang + 3, noord)], [om(-3, noord + Math.PI)]]) {
       let punten = [begin],
@@ -381,10 +384,18 @@ export class Bijrijder {
       if (kost < (beste?.kost ?? Infinity)) beste = { kost, punten };
     }
     const start = (beste?.punten || [begin]).filter((_, i) => i % 2 === 0).map((e) => [e.x, e.z]);
-    return [
-      ...start,
-      ...vloeiend([start.at(-1), ...UITRIT.slice(1), ...PAD, ...HEEN.slice(4), ...this.vak.punten, over(this.vak)]),
-    ];
+    return verder ? [...start, ...vloeiend([start.at(-1), ...verder])] : start;
+  }
+  /** op de akker van een ander: de weg naar de kuilplaat zie je niet, hij komt bij de inrit weer aanrijden */
+  bijInrit() {
+    const { x, z, kijk } = this.A.buur,
+      t = this.W.trekker,
+      vrij = [0, 5, 10, -5].find(
+        (n) => t.past(x - cos(kijk) * n, z + sin(kijk) * n, kijk) && hypot(x - this.H.x, z - this.H.z) > 9,
+      );
+    if (vrij === undefined) return this.zetNeer();
+    t.neerzetten(x - cos(kijk) * vrij, z + sin(kijk) * vrij, kijk);
+    this.volg(null, 'mee');
   }
   /** en erheen: van het maïsland, of van de kuilplaat en het erf */
   naarAkker() {
@@ -468,6 +479,11 @@ export class Bijrijder {
     if (this.wat === 'mee' && (W.volGeladen || this.wijk)) this.volg(this.naarKuil(), 'heen');
     if (this.wat === 'mee') return this.mee(dt);
     if (this.wat === 'heen') {
+      if (this.A.buur && this.opAkker(30)) {
+        if (!this.langs(dt)) return;
+        this.weg = WEG;
+        return this.volg(null, 'weg');
+      }
       // boven de kuilplaat: stoppen zodra de achterkant er goed voor staat
       const [x, z] = W.uit(W.los, 0);
       if (hypot(x - this.vak.kuil.x, z - this.vak.kuil.z) < 1.2 || this.langs(dt)) {
@@ -477,8 +493,15 @@ export class Bijrijder {
       }
       return;
     }
+    if (this.wat === 'weg') {
+      this.sta();
+      if ((this.weg -= dt) > 0) return;
+      this.opKuil();
+      return (this.wat = 'lost');
+    }
     if (this.wat === 'lost') {
       this.sta();
+      if (!W.volGeladen && W.kiep === 0 && this.A.buur && this.A.opEigen) return this.bijInrit();
       if (!W.volGeladen && W.kiep === 0) return this.volg(this.naarVeld(), 'terug');
       if (!W.wil && W.volGeladen && abs(t.v) < 0.1 && !W.waarom()) W.wil = true;
       // staat hij toch verkeerd, dan opnieuw precies op de plaat

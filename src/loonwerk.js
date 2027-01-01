@@ -10,6 +10,8 @@ export const KLUSSEN = {
   balen: { hoeveel: [3, 5], loon: 25, tijd: 480 },
   kipper: { hoeveel: [1], loon: 70, tijd: 300 },
   gelekipper: { hoeveel: [1], loon: 120, tijd: 480 },
+  hakselaar: { hoeveel: [600, 900], loon: 0.16, tijd: 420 },
+  opraapwagen: { hoeveel: [1], loon: 130, tijd: 480 },
   giertank: { hoeveel: [500, 800], loon: 0.13, tijd: 420 },
   voeren: { hoeveel: [1], loon: 110, tijd: 420 },
   ploeg: { hoeveel: [500, 800], loon: 0.13, tijd: 330 },
@@ -57,27 +59,38 @@ export class Loonwerk {
     const n = KLUSSEN[soort].loon * hoeveel * (1 + this.trede / 10);
     return Math.max(MINST, Math.round(n / 5) * 5);
   }
-  /** de klussen waar je nu uit kunt kiezen; kan(soort, hoeveel) = is daar nu genoeg werk voor? */
+  /** de klussen waar je nu uit kunt kiezen; kan(soort, hoeveel) = is daar nu genoeg werk voor? Of een lijst velden waar dat kan */
   aanbod(kan = () => true) {
     const { nr } = this,
       L = SOORTEN.map((soort, i) => {
-        const { hoeveel } = KLUSSEN[soort];
+        const keus = KLUSSEN[soort].hoeveel,
+          hoeveel = keus[Math.floor(worp(nr, i + 50) * keus.length)],
+          goed = kan(soort, hoeveel),
+          waar = Array.isArray(goed);
         return {
           soort,
-          hoeveel: hoeveel[Math.floor(worp(nr, i + 50) * hoeveel.length)],
+          hoeveel,
+          kan: waar ? goed.length > 0 : goed,
+          veld: waar ? goed[Math.floor(worp(nr, i + 150) * goed.length)] : '',
           klant: Math.floor(worp(nr, i + 100) * KLANTEN),
           // wat je net deed komt achteraan
           rang: worp(nr, i) + (soort === this.laatste ? 1 : 0),
         };
       })
-        .filter((k) => kan(k.soort, k.hoeveel))
+        .filter((k) => k.kan)
         .sort((a, b) => a.rang - b.rang)
         .slice(0, KEUS);
     // drie klussen, drie verschillende boeren
     L.forEach((k, i) => {
       while (L.slice(0, i).some((q) => q.klant === k.klant)) k.klant = (k.klant + 1) % KLANTEN;
     });
-    return L.map(({ soort, hoeveel, klant }) => ({ soort, hoeveel, klant, loon: this.loon(soort, hoeveel) }));
+    return L.map(({ soort, hoeveel, klant, veld }) => ({
+      soort,
+      hoeveel,
+      klant,
+      loon: this.loon(soort, hoeveel),
+      ...(veld && { veld }),
+    }));
   }
   /** stand = de teller van deze machine op dit moment */
   begin(klus, stand) {
@@ -100,12 +113,12 @@ export class Loonwerk {
   get over() {
     return Math.max(0, KLUSSEN[this.klus.soort].tijd - this.klus.tijd);
   }
-  /** elk beeld; geeft { sterren, geld, omhoog } als de klus klaar is. Elke ster boven de eerste geeft een kwart extra */
-  tik(dt, stand) {
+  /** elk beeld; geeft { sterren, geld, omhoog } als de klus klaar is. hier = je bent op het goede veld, anders telt het niet. Elke ster boven de eerste geeft een kwart extra */
+  tik(dt, stand, hier = true) {
     const { klus } = this;
     if (!klus) return null;
     klus.tijd += dt;
-    if (stand < klus.was) klus.was = stand - klus.klaar; // de teller begon opnieuw
+    if (!hier || stand < klus.was) klus.was = stand - klus.klaar; // de teller begon opnieuw
     klus.klaar = Math.min(klus.hoeveel, Math.max(klus.klaar, stand - klus.was));
     if (klus.klaar < klus.hoeveel) return null;
     const sterren = this.uitslag,

@@ -47,7 +47,7 @@ const open = async () => {
     await p.waitForFunction(() => window.__md?.BK?.klaar, null, { timeout: 90000, polling: 100 });
     await p.evaluate(() => document.querySelector('#b_trekker').click());
     await p.evaluate(() => document.querySelector('#draai button')?.click());
-    await p.waitForFunction(() => (__frame(1), __md.R.v?.soort === 'trekker' && __md.AK?.velden?.[1]), null, {
+    await p.waitForFunction(() => (__frame(1), __md.R.v?.soort === 'trekker' && __md.AK?.maisland), null, {
       timeout: 90000,
       polling: 100,
     });
@@ -55,7 +55,7 @@ const open = async () => {
   stand = () =>
     p.evaluate(() => {
       const { AK, BK } = __md,
-        v = AK.velden[1];
+        v = AK.maisland;
       return {
         open: v.open,
         stap: v.akker.stap,
@@ -133,11 +133,11 @@ await p.evaluate(
   [...L.uit(8, -7), Math.atan2(-L.langs[0], -L.langs[1])],
 );
 assert.ok(
-  await p.evaluate(() => __md.AK.W.wil && __md.AK.land === __md.AK.velden[1].akker),
+  await p.evaluate(() => __md.AK.W.wil && __md.AK.land === __md.AK.maisland.akker),
   'de ploeg gaat niet omlaag',
 );
 await werk(10, 1);
-const geploegd = await p.evaluate(() => __md.AK.velden[1].akker.telling[1]);
+const geploegd = await p.evaluate(() => __md.AK.maisland.akker.telling[1]);
 assert.ok(geploegd > 100, 'er is niets geploegd: ' + geploegd);
 await foto('ploeg', [15, 2.4, 2], [8, 0.6, 14]);
 // opnieuw laden: het land is nog zo
@@ -145,13 +145,13 @@ await werk(7);
 await open();
 w = await stand();
 assert.ok(w.open && w.over === 0 && w.klaar, 'na opnieuw laden staat er weer maïs');
-assert.equal(await p.evaluate(() => __md.AK.velden[1].akker.telling[1]), geploegd, 'de voren zijn weg');
+assert.equal(await p.evaluate(() => __md.AK.maisland.akker.telling[1]), geploegd, 'de voren zijn weg');
 // de rest: geld bij elke stap, en dan groeien
 await p.evaluate(([x, z]) => (__md.R.v.neerzetten(x, z, 0), (__md.R.v.v = 0)), L.uit(9, -12));
 for (const stap of [0, 1, 2]) {
   const { geld } = await stand();
   await p.evaluate((stap) => {
-    const { akker } = __md.AK.velden[1];
+    const { akker } = __md.AK.maisland;
     akker.vul(stap);
     akker.zet(0, 0, 0, stap);
   }, stap);

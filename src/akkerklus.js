@@ -2,11 +2,12 @@
 // daarna groeit. Het rekenen staat in akker.js, de machines in ploegtuig.js.
 import { haakAan } from './aanhaak.js';
 import { STAPPEN } from './akker.js';
-import { groeit, Maisland, Veld } from './akkerveld.js';
+import { Buurveld, groeit, Maisland, Veld } from './akkerveld.js';
 import { parkeer } from './akkerplek.js';
 import { Maaiklus } from './maaiklus.js';
 import { Ploegtuig } from './ploegtuig.js';
 import { t } from './taal.js';
+import { AKKERS, inrit } from './velden.js';
 import { laadModel } from './voertuig.js';
 
 const DICHTBIJ = 9, // meter tot een werktuig om het met B aan te hangen
@@ -14,6 +15,7 @@ const DICHTBIJ = 9, // meter tot een werktuig om het met B aan te hangen
   BEWAAR = 6, // seconden
   BEURT = 1 / 20, // zo vaak gaat er iets over de lijn
   DICHT = 70, // staat er een ander zo dicht bij de rijpe maïs, dan wacht de loonwerker
+  INRIT = 22, // zoveel meter van de hoek van het land rijdt de kipper weg
   OOGST = 300; // zo ver ben je weg als de loonwerker de rijpe maïs hakselt
 const HULP = {
   toetsen: [
@@ -59,6 +61,7 @@ const ZIN = {
     8000,
   ],
   zelf: ['Je hebt je eigen maïs gehakseld. De akker kan weer geploegd worden.', 7000],
+  buur: ['Alle maïs is eraf. De boer is blij met je. Je kunt hier nu ploegen.', 7000],
   oogst: ['De loonwerker heeft je maïs gehakseld. De akker kan weer geploegd worden.', 7000],
 };
 export const NODIG = ['ploeg', 'kopeg', 'zaaier'];
@@ -84,7 +87,7 @@ export class Akkerklus extends Maaiklus {
     const eigen = (this.veld = new Veld(this, 0, 'akker'));
     eigen.lees();
     /** alle velden; veld = waar je het dichtst bij bent, land = de akker daarvan, akker = je eigen */
-    this.velden = [eigen];
+    this.velden = [eigen, ...AKKERS.map((maat) => new Buurveld(this, maat))];
     this.akker = this.land = eigen.akker;
     this.teller2 = 0;
     this.T = 0;
@@ -94,7 +97,7 @@ export class Akkerklus extends Maaiklus {
       modellen = await Promise.all(NODIG.map((n) => laadModel(M.L, n)));
     this.tuigen = NODIG.map((n, i) => new Ploegtuig(M, modellen[i], n, akker, { zeg: (wat) => this.zeg(wat) }));
     this.W = this.tuigen[0];
-    if (M.sc) this.velden[0].maakBeeld(M);
+    if (M.sc) for (const v of this.velden) v.maakBeeld(M, this.velden[0].beeld);
     this.tuigen.forEach((w, i) => {
       M.leven.push(w);
       w.ver = 300;
@@ -113,13 +116,15 @@ export class Akkerklus extends Maaiklus {
         // en de hakselaar mag hier ook maaien
         const { mais } = BK.GK || {};
         if (!mais) return;
-        mais.eigen = this.akker;
-        mais.oogst = (m2) => this.velden[0].aandeel.hakselt(m2);
+        this.mais = mais;
+        mais.oogst = (m2) => this.oogstveld.aandeel.hakselt(m2);
+        this.kiesOogst();
         const land = new Maisland(this, 1, mais);
         mais.zinLeeg = () => land.zin;
         if (this.M.sc) land.maakBeeld(this.M, this.velden[0].beeld);
         if (this.code) land.kamer(this.SM.id, performance.now());
         this.velden.push(land);
+        this.maisland = land;
       },
       (e) => console.warn('ploegen en zaaien niet geladen', e),
     );
@@ -204,6 +209,7 @@ export class Akkerklus extends Maaiklus {
   beweeg(dt) {
     if (!this.klaar) return;
     this.kies();
+    this.kiesOogst();
     for (const w of this.tuigen) if (w !== this.W) w.tik(dt);
     super.beweeg(dt);
   }
@@ -220,10 +226,22 @@ export class Akkerklus extends Maaiklus {
       w.wil = false;
     }
   }
-  /** het veld waar nu iets te doen is: waar je bent, of anders een ander veld dat op een werktuig wacht */
+  /** de hakselaar maait op de akker waar hij het dichtst bij is */
+  kiesOogst() {
+    const { mais } = this;
+    if (!mais) return;
+    const { x, z } = mais.H,
+      veld = this.velden.reduce((a, b) => (b !== this.maisland && b.ver(x, z) < a.ver(x, z) ? b : a));
+    if (veld === this.oogstveld) return;
+    this.oogstveld = veld;
+    mais.eigen = veld.akker;
+    // ver van de kuilplaat: je collega rijdt daar van en naar de inrit
+    mais.buur = veld.id ? inrit(veld.maat, INRIT) : null;
+  }
+  /** het veld waar nu iets te doen is: waar je bent, of anders op de boerderij */
   get werkveld() {
-    const wacht = (v) => v.open && v.akker.stap < 3;
-    return wacht(this.veld) ? this.veld : this.velden.findLast(wacht) || this.veld;
+    const wacht = (v) => v?.open && v.akker.stap < 3;
+    return [this.veld, this.maisland, this.velden[0]].find(wacht) || (this.veld.id ? this.velden[0] : this.veld);
   }
   /** stap klaar: wie meedeed krijgt er geld voor */
   rondAf(stap, veld = this.velden[0]) {
@@ -233,8 +251,8 @@ export class Akkerklus extends Maaiklus {
   /** zelf = 1: een speler deed het, en niet de loonwerker */
   geoogst(zelf, veld = this.velden[0]) {
     // voor het maïsland krijg je al betaald bij de kuilplaat
-    if (veld.nr) return;
-    this.beloon(zelf ? 'zelf' : 'oogst', veld.aandeel.oogst(veld.akker.gast) ? 3 : 0);
+    if (veld === this.maisland) return;
+    this.beloon(veld.id ? 'buur' : zelf ? 'zelf' : 'oogst', veld.aandeel.oogst(veld.akker.gast) ? 3 : 0);
   }
   /** de akker is leeg: weer stoppels */
   maakLeeg(zelf) {
@@ -273,7 +291,7 @@ export class Akkerklus extends Maaiklus {
     if (!this.klaar || !this.SM) return;
     const nu = performance.now();
     this.bijKamer(nu);
-    this.velden[d.a || 0]?.L.hoor(id, d, nu);
+    this.velden.find((v) => v.nr === (d.a || 0))?.L.hoor(id, d, nu);
   }
   eraf(id) {
     for (const { L } of this.velden) L.weg(id);
@@ -286,7 +304,7 @@ export class Akkerklus extends Maaiklus {
   }
   /** staat de hakselaar op de akker? */
   get hakselt() {
-    return !!this.BK?.GK?.mais?.opEigen;
+    return !!this.mais?.opEigen && this.oogstveld === this.velden[0];
   }
   /** staat er een andere speler bij de akker? */
   get bezoek() {
@@ -308,7 +326,8 @@ export class Akkerklus extends Maaiklus {
         // in de kamer van een ander rondt hij het af
         af = akker.gast || !veld.open ? null : akker.rond();
       if (af) this.rondAf(STAPPEN.indexOf(af), veld);
-      if (net && veld.ver(x, z) < DICHT * 3) this.zeg(net === 'leeg' ? 'leeg' : 'terug');
+      if (net === 'geoogst') this.geoogst(1, veld);
+      else if (net && veld.ver(x, z) < DICHT * 3) this.zeg(net === 'leeg' ? 'leeg' : 'terug');
     }
     this.oogst(x, z);
     if ((this.teller2 += dt) > BEWAAR) {

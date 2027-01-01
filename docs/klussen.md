@@ -1029,7 +1029,11 @@ opzoeken, dan bouwen.
   staan. Je ploegt, egt en zaait er met dezelfde werktuigen als op je eigen akker, en na acht minuten is de maïs weer rijp. De
   hakselaar gaat zo lang naast het land staan. Het land blijft bewaard en werkt ook samen in een kamer. Bestanden:
   `src/akkerveld.js`, `src/akkerklus.js`, `src/maiswerk.js`. Test: `test/maisland.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/velden`, sinds 1-1-2027) **Maïsland en grasland in de hele omgeving.** Wens van Wim. Meer maïsakkers en hooilanden verspreid door de gemeente, op echte percelen uit de open gewassenkaart van PDOK, en nieuwe boerenopdrachten op die velden.
+- `Afgerond` (Claude voor Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Drie maïsakkers en drie hooilanden erbij, op
+  echte percelen uit de open kaart van de Basisregistratie Gewaspercelen. Alle machines werken er, ook samen in een kamer. Drie
+  nieuwe missies en loonwerk op die velden; hakselen en gras inkuilen staan nu ook op de lijst met loonwerk. Hakselt iemand bij een
+  andere boer, dan rijdt de kipper naar de inrit en komt hij na het lossen daar terug. Bestanden: `src/velden.js`,
+  `src/akkerveld.js`, `src/loonklus.js`, `src/missiewerk.js`. Test: `test/velden.mjs`.
 - `Nieuw` **Beslissen: echte merken op de machines.** Wim wil merken erop. AGENTS.md verbiedt namen en logo's. Leendert en Wim
   kiezen dit samen. Tot dan kloppen vorm en kleur, zonder logo.
 
