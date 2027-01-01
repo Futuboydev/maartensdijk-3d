@@ -742,6 +742,21 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de bibliotheek: een tikje per letter, de piep van de scanner en een boek dat je pakt of wegzet */
+  bibliotheek(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'scan') this.toon(1760, 0.07, 0.14, 'square', uit, 0.5);
+    else if (wat === 'fout') this.toon(190, 0.08, 0.22, 'triangle', uit);
+    else if (wat === 'tik') this.tikje(2400, 0.07, 0.03, 5, uit, 0, 'bandpass');
+    else if (wat === 'kijk') for (let i = 0; i < 4; i++) this.tikje(1500, 0.07, 0.05, 1.2, uit, i * 0.07, 'bandpass');
+    else {
+      // papier, en een boek dat op de plank schuift
+      this.tikje(1800, 0.12, 0.16, 0.7, uit, 0, 'bandpass');
+      this.tikje(260, 0.25, 0.1, 1, uit, 0.14, 'lowpass');
+    }
+  }
   /** de fietsenmaker: bellen in het water, pompen, een fietsbel en wat je pakt en doet */
   fietsenmaker(wat) {
     if (!this.c || !this.aan) return;
