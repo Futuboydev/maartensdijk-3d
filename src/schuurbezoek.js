@@ -1,6 +1,7 @@
 // De groene schuur in en uit lopen, de koeien voeren en de rest: knoopt schuur.js, het beeld, het geluid en de knop aan elkaar.
 import { t } from './taal.js';
-import { Schuur } from './schuur.js';
+import { achterHek, naarDorp, naarSchuur, DEUR, Schuur } from './schuur.js';
+import { Stalwerk } from './stalwerk.js';
 import { Schuurbeeld } from './schuurbeeld.js';
 
 const KNOP = {
@@ -8,10 +9,26 @@ const KNOP = {
   aai: () => t('Aai de koe'),
   radio: () => t('Radio'),
   poes: () => t('Aai de poes'),
+  schep: () => t('Schep de mest op'),
+  pak: () => t('Pak een arm vol stro'),
+  strooi: () => t('Strooi het stro'),
+  water: () => t('Vul de drinkbak'),
+  borstel: () => t('Borstel de koe'),
+};
+/** wat er op het kaartje van de missie staat */
+const ZIN = {
+  schep: () => t('Loop achterin door het poortje en schep de mest op.'),
+  pak: () => t('Alle mest is weg. Pak stro van het pak achterin.'),
+  strooi: () => t('Strooi het stro achter de koeien.'),
+  voer: () => t('Geef de koeien hooi bij het voerhek.'),
+  water: () => t('Loop achterin door het poortje en vul de drinkbak.'),
+  loopt: () => t('De bak loopt vol. Blijf even staan.'),
+  borstel: () => t('Borstel alle koeien schoon.'),
+  klaar: () => t('Klaar! Kies je volgende missie.'),
 };
 
 export class Schuurbezoek {
-  /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop: element, vrij(), balen } */
+  /** op = { melding(tekst, ms), deur(plek, binnen), fietsWeg(), knop: element, vrij(), balen, missie(id), loon(id, sterren) } */
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
     this.K = new Schuur();
@@ -26,7 +43,11 @@ export class Schuurbezoek {
     if (!op.vrij()) return false;
     const wat = K.doe(S.x, S.z);
     if (!wat) return false;
-    if (wat === 'voer') G.hooi?.();
+    if (wat in ZIN && wat !== 'voer') {
+      G.stal?.(wat);
+      const id = Stalwerk.hoort(wat);
+      if (this.volgt !== id) op.missie((this.volgt = id));
+    } else if (wat === 'voer') G.hooi?.();
     else if (wat === 'aai') {
       G.loei?.();
       op.melding(t('Ze vindt het prima. Je hand ruikt nu wel naar koe.'), 3000);
@@ -70,6 +91,8 @@ export class Schuurbezoek {
   uit() {
     if (!this.K.binnen) return;
     this.K.binnen = false;
+    this.K.werk.begin();
+    this.volgt = this.K.werk.eerst = null;
     if (this.K.radio) this.G.radio?.((this.K.radio = false));
     this.M.zaal = this.S.zaal = null;
     this.M.belVers = true;
@@ -95,11 +118,57 @@ export class Schuurbezoek {
       return;
     }
     this.beeld.tik(dt);
+    this.werk(dt);
     if ((this.boe -= dt) < 0) {
       this.boe = 9 + Math.random() * 14;
       G.loei?.();
     }
     this.knopBij();
+  }
+  /** mesten, strooien, borstelen en drinken geven */
+  werk(dt) {
+    const { K, S, G, op } = this,
+      { werk } = K;
+    for (const [wat, n] of werk.tik(dt, ...naarSchuur(S.x, S.z))) {
+      if (wat === 'mestweg') {
+        if (!werk.mestOver) op.melding(t('Alle mest is weg. Pak nu stro van het pak achterin.'), 3600);
+      } else if (wat === 'schoon') {
+        const over = K.koeien.filter((k) => k.vies).length;
+        K.koeien[n].aai = 2;
+        if (over)
+          op.melding(over === 1 ? t('Ze glimt weer. Nog een koe.') : t('Ze glimt weer. Nog {0} koeien.', over), 2000);
+      } else if (wat === 'vol') op.melding(t('De drinkbak is vol.'), 2000);
+      else {
+        G.stal?.('klaar');
+        const geld = op.loon(wat, n);
+        op.melding(
+          (wat === 'uitmesten' ? t('De stal is schoon!') : t('De koeien zijn schoon, gevoerd en hebben water!')) +
+            ' ' +
+            '★'.repeat(n) +
+            (geld ? ' ' + t('Je verdient {0}.', '€' + geld) : ''),
+          6000,
+        );
+      }
+    }
+    // het geluid van de borstel en het water loopt door zolang je bezig bent
+    if (werk.bezig && (this.ruis = (this.ruis || 0) - dt) <= 0) {
+      this.ruis = 0.55;
+      if (werk.bezig.wat !== 'schep') G.stal?.(werk.bezig.wat);
+    }
+  }
+  /** voor het kaartje van de missie */
+  stap(id) {
+    const { K, S } = this;
+    K.werk.eerst = id;
+    if (!K.binnen) return { zin: t('Ga naar de groene schuur.'), naar: { x: DEUR.x, z: DEUR.z } };
+    const [l, r] = naarSchuur(S.x, S.z),
+      [zin, plek] = K.werk.taak(id, l, r);
+    let naar = plek;
+    // de weg naar de koeien gaat door het poortje achterin
+    if (plek && achterHek(...plek) !== achterHek(l, r) && !(l > 18.2 && r < -4.9))
+      naar = l < 18.6 && r > -2.7 ? [19.3, -1.4] : [19.2, -5.9];
+    const [x, z] = naar ? naarDorp(...naar) : [];
+    return { zin: ZIN[zin](), naar: naar ? { x, z } : null, dichtbij: true, stap: K.werk.stand(id) };
   }
   knopBij() {
     const { K, S, op } = this,

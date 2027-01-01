@@ -987,6 +987,42 @@ export const EN = {
   'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
   'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
   'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
+  // zorgen voor de koeien
+  'Schep de mest op': 'Scoop up the muck',
+  'Pak een arm vol stro': 'Take an armful of straw',
+  'Strooi het stro': 'Spread the straw',
+  'Vul de drinkbak': 'Fill the trough',
+  'Borstel de koe': 'Brush the cow',
+  'Loop achterin door het poortje en schep de mest op.':
+    'Go through the little gate at the back and scoop up the muck.',
+  'Alle mest is weg. Pak stro van het pak achterin.': 'All the muck is gone. Take straw from the bale at the back.',
+  'Alle mest is weg. Pak nu stro van het pak achterin.':
+    'All the muck is gone. Now take straw from the bale at the back.',
+  'Strooi het stro achter de koeien.': 'Spread the straw behind the cows.',
+  'Geef de koeien hooi bij het voerhek.': 'Give the cows hay at the feed fence.',
+  'Loop achterin door het poortje en vul de drinkbak.': 'Go through the little gate at the back and fill the trough.',
+  'De bak loopt vol. Blijf even staan.': 'The trough is filling up. Stay there for a moment.',
+  'Borstel alle koeien schoon.': 'Brush all the cows clean.',
+  'Ze glimt weer. Nog een koe.': 'She is shining again. One more cow.',
+  'Ze glimt weer. Nog {0} koeien.': 'She is shining again. {0} more cows.',
+  'De drinkbak is vol.': 'The trough is full.',
+  'De stal is schoon!': 'The barn is clean!',
+  'De koeien zijn schoon, gevoerd en hebben water!': 'The cows are clean, fed and have water!',
+  'Ga naar de groene schuur.': 'Go to the green barn.',
+  'Ga naar de melkstal.': 'Go to the milking parlour.',
+  'Loop de put in en maak een uier schoon, bij de rode lamp.':
+    'Walk into the pit and clean an udder, at the red light.',
+  'Hang het melkstel eraan, bij de oranje lamp.': 'Attach the milking cups, at the orange light.',
+  'Wacht tot de melk eruit is.': 'Wait until the milk is out.',
+  'Melk de koeien': 'Milk the cows',
+  'Mest de koeienstal uit': 'Muck out the cow barn',
+  'Verzorg de koeien': 'Look after the cows',
+  'Melk in de melkstal zestien koeien: uier schoonmaken, melkstel eraan en op tijd de volgende.':
+    'Milk sixteen cows in the milking parlour: clean the udder, attach the cups and move on to the next.',
+  'Schep in de groene schuur de mest weg en strooi vers stro achter de koeien.':
+    'Scoop away the muck in the green barn and spread fresh straw behind the cows.',
+  'Geef de koeien in de groene schuur hooi en water, en borstel ze schoon.':
+    'Give the cows in the green barn hay and water, and brush them clean.',
   // de grote stal waar je doorheen rijdt
   'Grote stal': 'Big barn',
   'De grote stal. De poort gaat vanzelf open: je kunt erdoorheen rijden.':

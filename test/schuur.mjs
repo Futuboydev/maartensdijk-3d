@@ -21,16 +21,18 @@ import {
   vastIn,
 } from '../src/schuur.js';
 
+import { BAK, MEST, STROOI } from '../src/stalwerk.js';
+
 // ---- rekenen, zonder browser ----
 {
   const [l, r] = naarSchuur(...naarDorp(7, -2));
   assert.ok(Math.hypot(l - 7, r + 2) < 1e-3);
   assert.ok(Math.abs(-Math.sin(KIJK) - DEUR.u[0]) < 1e-3);
-  // het gangpad is vrij van de deur tot achterin, de spullen niet
-  for (let l = -0.5; l < MAAT.diep - 0.4; l += 0.1)
+  // het gangpad is vrij van de deur tot het stro achterin, de spullen niet
+  for (let l = -0.5; l < SPUL.stro[0] - 0.3; l += 0.1)
     for (const r of [-1.6, 0, 1.6]) assert.ok(!vastIn(l, r), `vast op ${l}, ${r}`);
   for (const [n, [a, b, c, d]] of Object.entries(SPUL)) assert.ok(vastIn((a + b) / 2, (c + d) / 2), n);
-  assert.ok(vastIn(8, HEK.r - 1) && vastIn(MAAT.diep + 0.1, 0) && vastIn(0, 4) && vastIn(8, 7.3));
+  assert.ok(vastIn(KOEIEN[2].l, HEK.r - 1) && vastIn(MAAT.diep + 0.1, 0) && vastIn(0, 4) && vastIn(8, 7.3));
   const K = new Schuur(),
     s = { vx: 0, vz: 0 },
     zet = (l, r) => ([s.x, s.z] = naarDorp(l, r)),
@@ -38,6 +40,7 @@ import {
       const uit = [];
       for (let i = 0; i < n * 60; i++) {
         const w = K.tik(1 / 60, s);
+        K.werk.tik(1 / 60, ...naarSchuur(s.x, s.z));
         if (w) uit.push(w);
       }
       return uit;
@@ -68,11 +71,87 @@ import {
   zet(POES[0] - 1.1, POES[1]);
   assert.equal(K.doe(s.x, s.z), 'poes');
   assert.equal(K.kan(s.x, s.z), null, 'de poes spint al');
+  // ---- mesten, strooien, borstelen en drinken geven: een vlotte boer, die overal heen loopt ----
+  const vak = 0.15,
+    sleutel = (l, r) => `${Math.round(l / vak)},${Math.round(r / vak)}`;
+  let hier = [1.5, 0];
+  /** loop er echt heen, om alles heen; geeft de meters */
+  const loop = (doel, ver = 0.9) => {
+    const van = new Map([[sleutel(...hier), null]]),
+      rij = [hier.map((q) => Math.round(q / vak) * vak)];
+    for (let n = 0; n < rij.length; n++) {
+      const [l, r] = rij[n];
+      if (Math.hypot(l - doel[0], r - doel[1]) < ver) {
+        let m = 0;
+        for (let k = sleutel(l, r); van.get(k); k = van.get(k)) m += vak;
+        hier = [l, r];
+        zet(l, r);
+        wacht(m / 3);
+        return m;
+      }
+      for (const [a, b] of [
+        [vak, 0],
+        [-vak, 0],
+        [0, vak],
+        [0, -vak],
+      ]) {
+        const k = sleutel(l + a, r + b);
+        if (van.has(k) || l + a < 0.7 || vastIn(l + a, r + b)) continue;
+        van.set(k, sleutel(l, r));
+        rij.push([l + a, r + b]);
+      }
+    }
+    assert.fail(`je kunt niet bij ${doel}`);
+  };
+  const W = K.werk,
+    klaar = [];
+  for (const id of ['uitmesten', 'koeien']) {
+    K.voer = 0;
+    W.klaar = { uitmesten: true, koeien: true };
+    W.begin();
+    W.eerst = id;
+    const tik = W.tik.bind(W);
+    W.tik = (...a) => {
+      const uit = tik(...a);
+      klaar.push(...uit.filter((q) => q[0] === id));
+      return uit;
+    };
+    for (let n = 0; n < 60 && !W.klaar[id]; n++) {
+      const [zin, plek] = W.taak(id, ...hier);
+      assert.ok(plek, zin);
+      loop(plek, zin === 'voer' ? 0.5 : 0.9);
+      const kan = K.kan(s.x, s.z);
+      if (kan) assert.equal(kan, zin, `bij ${hier}`);
+      K.doe(s.x, s.z);
+      for (let t = 0; t < 5 * 60 && (W.bezig || K.gooi || t < 20); t++) (W.tik(1 / 60, ...hier), K.tik(1 / 60, s));
+    }
+    assert.ok(W.klaar[id], id + ' komt niet af');
+    if (id === 'uitmesten') assert.ok(W.stro.every(Boolean) && !W.mestOver);
+    console.log(id, W.tijd[id].toFixed(0), 'seconden');
+  }
+  assert.deepEqual(
+    klaar.map((q) => q[0]),
+    ['uitmesten', 'koeien'],
+  );
+  assert.ok(
+    klaar.every((q) => q[1] >= 2),
+    'een vlotte boer verdient twee of drie sterren',
+  );
+  assert.ok(K.koeien.every((k) => !k.vies) && W.water === 1);
+  // weglopen stopt het borstelen, en een half karwei blijft staan
+  W.klaar.koeien = true;
+  W.begin();
+  zet(KOEIEN[0].l + 1.1, -5.3);
+  K.doe(s.x, s.z);
+  assert.equal(W.bezig.wat, 'borstel');
+  W.tik(0.5, 18, -6);
+  assert.equal(W.bezig, null);
   zet(0.4, 0);
   [s.vx, s.vz] = DEUR.u.map((q) => -q);
   assert.equal(K.tik(1 / 60, s), 'uit');
 }
 console.log('rekenen goed');
+if (process.env.REKEN) process.exit(0);
 
 // ---- als bezoeker ----
 const mob = !!process.env.MOB,
@@ -185,6 +264,60 @@ assert.equal((await lees()).knop, 'Radio');
 await druk();
 assert.ok((await lees()).radio);
 await foto('werkbank');
+// ---- als opdracht: de stal uitmesten, en je krijgt betaald ----
+const kaartje = () => p.evaluate(() => document.querySelector('#missie').innerText);
+await p.evaluate(() => __md.MI.volg('uitmesten'));
+await stap(8);
+assert.match(await kaartje(), /poortje/);
+// door het poortje kun je echt lopen
+await zet(19.3, -1.2, -Math.PI / 2);
+await loop(70);
+const [pl, pr] = naarSchuur(...(await p.evaluate(() => [__md.S.x, __md.S.z])));
+assert.ok(pl > 18.6 && pl < 20.2 && pr < -3.5, `je loopt niet naar het poortje: ${pl}, ${pr}`);
+for (const [l, r] of MEST) {
+  await zet(l + 0.5, Math.min(r, -5.6), Math.PI);
+  await stap(2);
+  assert.equal((await lees()).knop, 'Schep de mest op');
+  await druk();
+  await stap(40);
+}
+await foto('leeg');
+const geld = () => p.evaluate(() => __md.PR.geld),
+  was = await geld();
+for (const [i, [l, r]] of STROOI.entries()) {
+  if (i % 3 === 0) {
+    await zet(21.9, -1.4, 0);
+    await stap(2);
+    assert.equal((await lees()).knop, 'Pak een arm vol stro');
+    await druk();
+  }
+  await zet(l, r, Math.PI);
+  await stap(2);
+  assert.equal((await lees()).knop, 'Strooi het stro');
+  await druk();
+  await stap(35);
+}
+assert.match((await lees()).meld, /De stal is schoon! ★★★ Je verdient €270/);
+assert.equal((await geld()) - was, 270, 'je krijgt er geen geld voor');
+await foto('schoon');
+// de koeien: hooi kregen ze net al, nu water en borstelen
+await p.evaluate(() => __md.MI.volg('koeien'));
+await stap(8);
+assert.match(await kaartje(), /drinkbak/);
+await zet(BAK[0], BAK[1], Math.PI / 2);
+await stap(2);
+await druk();
+await stap(260);
+assert.match((await lees()).meld, /drinkbak is vol/);
+for (const k of KOEIEN) {
+  await zet(k.l + 0.75, -5.4, -0.9);
+  await stap(2);
+  assert.equal((await lees()).knop, 'Borstel de koe');
+  await druk();
+  await stap(150);
+}
+assert.match((await lees()).meld, /hebben water! ★+ Je verdient/);
+assert.match(await kaartje(), /Klaar/);
 // wat je uit het land haalt ligt vooraan
 await p.evaluate(
   (plekken) => {

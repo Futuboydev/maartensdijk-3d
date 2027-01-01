@@ -202,6 +202,8 @@ const koe = async (kant, i, tekst) => {
 };
 await koe(1, 0, 'Maak het uier schoon');
 assert.match((await lees()).meld, /oranje/);
+// het kaartje van de opdracht loopt vanzelf mee
+assert.match(await p.evaluate(() => document.querySelector('#missie').innerText), /Melk de koeien|lamp/);
 await koe(1, 0, 'Hang het melkstel eraan');
 await stap(150);
 await zet(5.6, -0.5, 1.1);
@@ -228,6 +230,7 @@ for (let n = 0; n < 160 && (q = await lees()).over; n++) {
 await stap(900);
 q = await lees();
 assert.equal(q.fase, 'klaar');
+assert.ok([190, 230, 270].includes(await p.evaluate(() => __md.PR.geld)), 'melken levert niets op');
 assert.ok(q.best > 10 && q.liter > 170, `${q.best} seconden, ${q.liter} liter`);
 assert.equal(Number(await p.evaluate(() => localStorage.getItem('md_melkstal'))), q.best);
 await zet(TAP[0] + 0.5, TAP[1] + 0.7, -Math.PI / 2 - 0.9);
