@@ -158,6 +158,11 @@ export const wereldFrag =
           alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
         } else{
           vec3 kl=vK;
+          // het blok onder de losse blaadjes van een heg krijgt hun kleur, anders schijnt het er geel doorheen
+          if(li==23){
+            alb=dot(alb,vec3(.3,.6,.1))*vec3(.62,1.16,.30);
+            kl=vec3(dot(vK,vec3(.3333)));
+          }
           if((li==10||li==25)&&!ijzer&&!(li==10&&abs(vP.y-.01)<.004&&abs(vK.r-.72)<.02)&&uFoto>.5&&N.y>.9&&vP.y<.1&&!droog){
             // een breed erf is nooit egaal: lichte en donkere plekken, zand en sporen komen van de luchtfoto
             vec3 gem=li==10?vec3(.229,.223,.187):vec3(.300,.271,.223),f=textureLod(tFotoB,fotob(vP.xz),1.).rgb;
