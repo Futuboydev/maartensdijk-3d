@@ -9,6 +9,8 @@ const DICHTBIJ = 110, // nieuw verkeer verschijnt tussen deze afstanden, waar je
   WEG = 470, // verder weg dan dit telt het niet meer mee
   // nummers voor de bewegingsvector die buiten het dorp niemand gebruikt; wie er geen heeft, krijgt 19: snel veranderend
   NRS = [35, 36, 37, 38, 26, 33],
+  // wie op de brug staat, heeft niets te maken met wie eronderdoor rijdt
+  gelijk = (a = 0, b = 0) => Math.abs(a - b) < 2.2,
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class BuitenVerkeer {
@@ -19,7 +21,7 @@ export class BuitenVerkeer {
     this.kijk = new T.Vector3();
     M.voertuigen.add(this.g);
     this.L = Array.from({ length: autos + fietsers }, (_, i) => {
-      const a = { nr: 19, v: 0, wacht: 0, rol: 0, weg: true, x: 1e6, z: 1e6, kijk: 0 };
+      const a = { nr: 19, v: 0, rem: 0, wacht: 0, rol: 0, weg: true, x: 1e6, z: 1e6, kijk: 0 };
       if (i < autos) {
         const soort = [1, 0, 2, 3, 0, 2, 1, 0][i % 8];
         a.auto = M.D.los(soort, [4, 1, 7, 0, 9, 5, 2, 8][i % 8], 19);
@@ -117,6 +119,7 @@ export class BuitenVerkeer {
           !b.weg &&
           (b.eigen || !a.klem) &&
           Math.hypot(b.x - a.x, b.z - a.z) < ver + 8 &&
+          gelijk(a.y, b.y ?? b.h) &&
           !this.tegen(a, b) &&
           !this.eerst(a, b),
       );
@@ -162,22 +165,31 @@ export class BuitenVerkeer {
   eerst(a, b) {
     return !b.eigen && Math.hypot(b.x - a.x, b.z - a.z) < 1.8 && this.L.indexOf(a) < this.L.indexOf(b);
   }
+  /** hoe hoog de weg op s meter ligt: in een tunnel onder het spoor, of op de bult van een overweg */
+  hoogte(a, s, x, z) {
+    return this.M.bilt?.tunnels?.hoogte(x, z, a.route.onder(s) ? -9 : 0) ?? (this.overweg?.hoogte(x, z) || 0);
+  }
   /** wie de andere kant op rijdt, komt je op zijn eigen helft voorbij */
   tegen(a, b) {
     return !b.eigen && Math.cos(b.kijk - a.kijk) < -0.3;
   }
   plaats(a, dt) {
     const p = a.route.op(a.s, (this.p ||= {})),
-      y = this.overweg?.hoogte(p.x, p.z) || 0;
+      r = a.maat[0] / 3,
+      y = this.hoogte(a, a.s, p.x, p.z),
+      dx = -Math.sin(p.kijk) * r,
+      dz = -Math.cos(p.kijk) * r,
+      hel = y && Math.atan2(this.hoogte(a, a.s, p.x + dx, p.z + dz) - this.hoogte(a, a.s, p.x - dx, p.z - dz), 2 * r);
+    a.y = y;
     a.x = p.x;
     a.z = p.z;
     a.kijk = a.sprong ? p.kijk : a.kijk + Math.max(-2.4 * dt, Math.min(2.4 * dt, hoekje(p.kijk - a.kijk)));
     if (a.fiets) {
       a.fiets.sprong ||= a.sprong;
-      a.fiets.beweeg(p.x, y, p.z, a.kijk, a.v, 0, dt);
+      a.fiets.beweeg(p.x, y, p.z, a.kijk, a.v, 0, dt, hel);
     } else {
       a.rol += (a.v / 0.33) * dt;
-      a.auto.zet(p.x, y, p.z, a.kijk, a.rol, a.rem);
+      a.auto.zet(p.x, y, p.z, a.kijk, a.rol, a.rem, hel);
       a.vorig.copy(a.nu);
       a.nu.makeRotationY(a.kijk).setPosition(p.x, y, p.z);
       if (a.sprong) a.vorig.copy(a.nu);
@@ -207,6 +219,11 @@ export class BuitenVerkeer {
     return this.aan ? this.stukken.filter((a) => a.nr !== 19).map((a) => [a.nr, a.nu, a.vorig]) : [];
   }
   raak(x, z, h) {
-    return this.aan && !(h > 2) ? raakt(this.stukken, x, z) : null;
+    if (!this.aan || h > 2) return null;
+    return raakt(
+      this.stukken.filter((a) => gelijk(a.y, h)),
+      x,
+      z,
+    );
   }
 }
