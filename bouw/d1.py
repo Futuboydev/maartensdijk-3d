@@ -172,6 +172,17 @@ M = {
 }
 
 
+def lantaarn(T):
+    """welke driehoeken bij een lantaarn horen: alles boven een leuning, en de mast daaronder"""
+    hoog = T[:, :, 2].max(1) > 1.5
+    if not hoog.any():
+        return hoog
+    if T[hoog][:, :, 2].min() > 4:  # alleen het glas
+        return hoog
+    mast = T[hoog & (T[:, :, 2].min(1) < 4)].reshape(-1, 3)[:, :2]
+    return hoog | (np.abs(T[:, None, :, :2].mean(2) - np.unique(mast.round(1), axis=0)).max(2).min(1) < 0.15)
+
+
 def huizen(g):
     """automatische boerderijen weg, die van deel 1 ervoor in de plaats, met hekken, bruggen, fiets en bank"""
     BK, LI = g["BK"], g["LI"]
@@ -188,13 +199,15 @@ def huizen(g):
         BK.Q[k] = [e for e, x in zip(BK.Q[k], w) if not x]
     for k in list(BK.P):
         BK.P[k] = [e for e in BK.P[k] if not Z.contains(Point(*np.asarray(e[0])[:, :2].mean(0)))]
-    lamp = 0
     for naam, mat, P, N, U, ao in R["mesh"]:
         if mat == "Bodem" or "Beschoeiing_bodem" in naam:
             continue
         T = P.reshape(-1, 3, 3)
         c = T.mean(1)
         k = (c[:, 0] > -107) & (c[:, 0] < 13) & (c[:, 1] > -33) & (c[:, 1] < 47)
+        # de leuningen en de koplamp van de fiets blijven; de lantaarns zet ding.py neer, want die geven licht
+        if mat in ("Lantaarn_groen", "Lampglas"):
+            k &= ~lantaarn(T)
         if "Bruggen" in naam or "Beschoeiing" in naam or "Details" in naam:
             pass
         if not k.any():
@@ -437,7 +450,7 @@ def dingen(g):
     H = g["BOOMH"]
     P = EIK["p"]
     for n, v in list(g["OBJ"].items()):
-        if n in ("boom", "struik", "lamp", "bank", "auto", "koe", "bord", "paaltje", "naambord"):
+        if n in ("boom", "struik", "bank", "auto", "koe", "bord", "paaltje", "naambord"):
             v[:] = [o for o in v if not D1.contains(Point(o[0], o[1])) or (n in ("bord", "naambord", "paaltje"))]
     r = np.random.default_rng(3)
     n = 0

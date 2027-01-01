@@ -40,6 +40,7 @@ export const bladVert =
     flat out vec3 vTx,vTy,vT;
     flat out float vBr;
     flat out vec4 vJ;
+    out vec3 vLa;
     out vec4 vL;
     out vec4 vA,vB;
     void main(){
@@ -75,6 +76,7 @@ export const bladVert =
       te=min(te,uDicht>.5?boomschaduw(p):zonkroon(p));
       vL=vec4(.85*pow(max(te,1e-3),1.35)*bs,a_n.w,f,bs);
       plek(p,vA,vB);
+      vLa=kunstlicht(p,normalize(n));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
     }
   `;
@@ -129,7 +131,7 @@ export const bladFrag =
   JAAR +
   OVERGANG +
   TWIJG +
-  `in vec2 vU;in vec3 vN,vP;flat in vec3 vTx,vTy,vT;flat in float vBr;flat in vec4 vJ;uniform float uLoof;in vec4 vL,vA,vB;uniform sampler2D tBlad,tBladN;uniform float uPlaatje,uKant,uFijn,uDoor;out vec4 o;` +
+  `in vec2 vU;in vec3 vN,vP,vLa;flat in vec3 vTx,vTy,vT;flat in float vBr;flat in vec4 vJ;uniform float uLoof;in vec4 vL,vA,vB;uniform sampler2D tBlad,tBladN;uniform float uPlaatje,uKant,uFijn,uDoor;out vec4 o;` +
   BLADLICHT +
   `
     void main(){
@@ -182,7 +184,8 @@ export const bladFrag =
         o=vec4(sqrt(clamp(c*.25,0.,1.)),1.);
         return;
       }
-      o=vec4(klaar(c,vP),1.);
+      // lantaarns en koplampen; dieper in het blad komt minder
+      o=vec4(klaar(c+al*vLa*hol*PI1,vP),1.);
     }
   `;
 export const houtVert =
@@ -276,7 +279,7 @@ export const houtFrag =
         o=vec4(sqrt(clamp(c*.25,0.,1.)),1.);
         return;
       }
-      o=vec4(klaar(c,vP),1.);
+      o=vec4(klaar(c+a*kunstlicht(vP,N)*PI1,vP),1.);
     }
   `;
 // verre bomen: plaatje, naar de kijker gedraaid; van boven bekeken komt het uit een tweede vel met drie kijkhoogten
@@ -594,7 +597,7 @@ const grasVert =
         vK*=zweem;
       }
       vZ=EZ*zl;
-      vA_=omgeving(vec3(0.,1.,0.))*ao;
+      vA_=omgeving(vec3(0.,1.,0.))*ao+kunstlicht(o0,vec3(0.,1.,0.));
       vB=vec4(0.);
       if(uBuiten>.5&&buiten(kuv(b))&&g>1.5&&g<5.5){
         // verderop zijn er geen sprieten meer: reken uit hoe omgeving.js de grond daar kleurt, dan zie je geen kring om je heen
@@ -1539,6 +1542,7 @@ export class Groen {
         flat out vec3 vTx,vTy,vT;
         flat out float vBr;
         flat out vec4 vJ;
+        out vec3 vLa;
         out vec4 vL,vA,vB;
         // i_b.z: 0 = opstaand takje op de rand, .5 = huid op de zijkant, 1 = huid bovenop
         void main(){
@@ -1585,6 +1589,7 @@ export class Groen {
           float bs=nabijschaduw(bo,vec3(0.),gebouwschaduw(b,vec3(0.))*boomschaduw(b))*mix(1.,smoothstep(-.10,.25,dot(Nz,uZon)),huid*(1.-boven));
           vL=vec4(bs,mix(1.,.27+.36*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
           plek(b+uit*.3,vA,vB);
+          vLa=kunstlicht(p,vN);
           gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
         }
       `;
