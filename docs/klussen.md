@@ -1013,11 +1013,12 @@ opzoeken, dan bouwen.
   maaier is nu een frontmaaier van 3,10 meter met een maaier van 3,50 meter rechts achter de trekker. Eigen ontwerp zonder merk.
   Bestanden: `bouw/hakselaar.py`, `bouw/maaier.py`, `src/bekken.js`, `src/maaier.js`, `src/oogster.js`. Tests:
   `test/oogstmachines.mjs`, `test/maaien.mjs`.
-- `Aan het werk` (Claude voor Wim, branch `claude/koeienzorg`, sinds 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
+- `Afgerond` (Claude voor Wim, 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
   (1-1-2027). Opdrachten met geld: melken in de melkstal, de groene schuur uitmesten en vers stro strooien, de koeien water, hooi en
   een borstelbeurt geven, kalfjes melk geven, en de koeien uit de wei halen.
-  Klaar: melken, uitmesten en de koeien verzorgen (`src/stalwerk.js`, `src/schuur*.js`, `src/stalbezoek.js`). Nog niet: de kalfjes en
-  de koeien uit de wei.
+  In de stallen: `src/stalwerk.js`, `src/schuur*.js` en `src/stalbezoek.js` (`test/schuur.mjs`, `test/koeienstal.mjs`). Buiten:
+  `src/kudde.js`, `src/kalfjes.js`, `src/koeienerf.js` en `src/koeienerfbeeld.js` (`test/koeienwei.mjs`). De plek van de wei en de
+  kalverhokken is verzonnen.
 - `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte
   percelen uit de open gewassenkaart, met ander werk per veld en nieuwe opdrachten voor de boer.
 - `Afgerond` (Claude voor Wim, 1-1-2027) **De boerderij met de lange stal aan de Dorpsweg.** Het hele boerenbedrijf is verhuisd naar de

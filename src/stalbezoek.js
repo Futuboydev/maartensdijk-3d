@@ -102,7 +102,7 @@ export class Stalbezoek {
       } else if (w[0] === 'klaar') this.klaar(w[1], w[2], w[3]);
     }
     if (!K.binnen) {
-      if (!this.gezien && K.dichtbij(S.x, S.z)) {
+      if (!this.gezien && K.dichtbij(S.x, S.z) && !op.buiten()) {
         this.gezien = true;
         op.melding(t('Loop door de grote groene deuren de melkstal in.'), 4200);
       }

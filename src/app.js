@@ -71,6 +71,7 @@ import { Droneklus } from './droneklus.js';
 import { Verdwaald } from './verdwaald.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
+import { Koeienerf } from './koeienerf.js';
 import { Stalbezoek } from './stalbezoek.js';
 import { Slagerijbezoek } from './slagerijbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
@@ -1283,7 +1284,10 @@ function huizenAan() {
     };
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'), { loon: (id, ster) => (sandbox ? 0 : PR?.vee(id, ster)) });
-  erbij(Stalbezoek, $('#k_stal'), { loon: (ster) => (sandbox ? 0 : PR?.vee('melken', ster)) });
+  erbij(Stalbezoek, $('#k_stal'), {
+    buiten: () => ['ophalen', 'kalfjes'].includes(MI?.volgt),
+    loon: (ster) => (sandbox ? 0 : PR?.vee('melken', ster)),
+  });
   erbij(Raadhuisbezoek, $('#k_raadhuis'));
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
@@ -1400,6 +1404,7 @@ function huizenAan() {
   erbij(Supermarktbezoek, $('#k_super'), {
     loon: (stuks, vlug) => (sandbox ? 0 : PR?.boodschappen(stuks, vlug)),
   });
+  erbij(Koeienerf, $('#k_kalf'), { loon: (id, ster) => (sandbox ? 0 : PR?.vee(id, ster)) });
   erbij(Dorpswegerf, $('#k_erf'), { werk: () => LK?.menu() });
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Kleedbezoek, $('#k_pas'), {
@@ -1435,6 +1440,7 @@ const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
   bibliotheek = () => HZ.find((h) => h instanceof Biebbezoek),
   fietsenmaker = () => HZ.find((h) => h instanceof Fietsbezoek),
+  koeienerf = () => HZ.find((h) => h instanceof Koeienerf),
   melkstal = () => HZ.find((h) => h instanceof Stalbezoek),
   schuur = () => HZ.find((h) => h instanceof Schuurbezoek),
   dierenarts = () => HZ.find((h) => h instanceof Dierenbezoek),
@@ -3493,6 +3499,7 @@ async function robotsAan() {
       bibliotheek,
       fietsenmaker,
       dierenarts,
+      koeienerf,
       melkstal,
       schuur,
       ijssalon,
@@ -3738,6 +3745,9 @@ async function robotsAan() {
       R,
       get KH() {
         return HZ[0];
+      },
+      get KE() {
+        return koeienerf();
       },
       get SB() {
         return HZ[1];

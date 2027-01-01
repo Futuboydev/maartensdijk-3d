@@ -21,6 +21,8 @@ import { DEUR as KAPPER } from './kapper.js';
 import { DEUR as SNACKBAR } from './snackbar.js';
 import { DEUR as SUPERMARKT } from './supermarkt.js';
 import { DEUR as MELKSTAL } from './stal.js';
+import { KAR } from './kalfjes.js';
+import { START as BIJ_DE_WEI } from './kudde.js';
 import { DEUR as SCHUUR } from './schuur.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
@@ -63,6 +65,11 @@ export class Missiewerk {
     if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
     if (id === 'melken') return dorp?.naar(ingangen().find((q) => q.plek === MELKSTAL));
+    if (id === 'ophalen' || id === 'kalfjes') {
+      const p = id === 'ophalen' ? BIJ_DE_WEI : { x: KAR.x - 0.3, z: KAR.z + 5, kijk: 0.25 };
+      app.koeienerf()?.begin(id);
+      return dorp?.naar({ x: p.x, y: -p.z, k: (-p.kijk * 180) / Math.PI });
+    }
     if (id === 'uitmesten' || id === 'koeien') return dorp?.naar(ingangen().find((q) => q.plek === SCHUUR));
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
@@ -182,6 +189,9 @@ export class Missiewerk {
         return this.app.KD()?.stap();
       case 'melken':
         return this.app.melkstal()?.stap();
+      case 'ophalen':
+      case 'kalfjes':
+        return this.app.koeienerf()?.stap(id);
       case 'uitmesten':
       case 'koeien':
         return this.app.schuur()?.stap(id);

@@ -62,6 +62,10 @@ const teken = {
   melken:
     '<path d="M6 9h12l-1.500 12h-9zM5 6.500h14V9H5zM8 6.500a4 4 0 0 1 8 0M12 12.500c1.500 2 2 2.700 2 3.700a2 2 0 0 1-4 0c0-1 .5-1.700 2-3.700z"/>',
   uitmesten: '<path d="M12 21v-9M7 3v6a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V3M10.300 3v9M13.700 3v9M4 21h16"/>',
+  ophalen:
+    '<path d="M3 20h18M4 20v-6M9.500 20v-6M15 20v-6M20 20v-6M3 16h18M6 5h7a2 2 0 0 1 2 2v3H6zM15 7h3M7.500 10v2M13 10v2M4 5l2 2"/>',
+  kalfjes:
+    '<path d="M9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM8.500 9h7V6.500h-7zM10.500 6.500C10.500 5 11 4.500 11 3h2c0 1.500.5 2 .5 3.500M9 13h3M9 16.500h3"/>',
   koeien:
     '<path d="M3 7h13a2 2 0 0 1 2 2v3H3zM18 9.500h3M5 12v4M7.500 12v4M10 12v4M12.500 12v4M15 12v4M5 21c2-1.500 4 1.500 6 0s4 1.500 6 0"/>',
   akker: '<path d="M3 6l15 3M7 7c0 5-1 8-4 10M12 8c0 5-1 8-4 10M17 9c0 5-1 8-4 10M2 21h20"/>',
@@ -357,6 +361,20 @@ const LIJST = [
     naam: () => t('Melk de koeien'),
     loon: () => t('{0} per ster', bedrag(VEE)),
     uitleg: () => t('Melk in de melkstal zestien koeien: uier schoonmaken, melkstel eraan en op tijd de volgende.'),
+  },
+  {
+    id: 'ophalen',
+    groep: 1,
+    naam: () => t('Haal de koeien uit de wei'),
+    loon: () => t('{0} per ster', bedrag(VEE)),
+    uitleg: () => t('Loop om de koeien heen en drijf ze voor je uit naar de melkstal. Blijf rustig.'),
+  },
+  {
+    id: 'kalfjes',
+    groep: 1,
+    naam: () => t('Geef de kalfjes melk'),
+    loon: () => t('{0} per ster', bedrag(VEE)),
+    uitleg: () => t('Vul flessen bij de melkkar en hang ze bij de zes kalfjes in hun witte hokken.'),
   },
   {
     id: 'uitmesten',
