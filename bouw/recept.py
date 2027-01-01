@@ -397,7 +397,14 @@ def laag_deel(h, kleur, koz=WIT, blind=0.35):  # lage uitbouw of berging aan de 
         return garages(h)
     voor = [q for q in getattr(p, "D", ()) if q.n @ p.front > 0.75 and q.L > 1.0 and q.zmax > 2.2]
     hoofd = any(q.zmax > 4.4 and q.L > 2.6 for q in voor)
-    if h.t > 2.1 and h.L > (3.2 if hoofd else 2.9) and (h.L > 5.6 or not hoofd and h.L > max(q.L for q in voor) - 0.05):
+    # in een rij hoort de voordeur hier als de hoge muur er te smal voor is
+    deurnodig = p.deur is None and p.gn > 1 and not any(q.L > 3.6 and q.zmax > 4.4 for q in voor)
+    enige = sum(q.zmax < 4.4 and q.L > 1.3 for q in voor) == 1  # een ander laag stuk kan de deur ook krijgen
+    if (
+        h.t > 2.1
+        and h.L > (3.2 if hoofd else 3.1 if deurnodig and enige else 2.9)
+        and (h.L > 5.6 or not hoofd and h.L > max(q.L for q in voor) - 0.05)
+    ):
         # geen berging maar de woonkamer: een laag huis, of een brede uitbouw
         h.sp, h.k = False, 1.0
         a, b = 0.45, h.L - 0.45
@@ -423,8 +430,6 @@ def laag_deel(h, kleur, koz=WIT, blind=0.35):  # lage uitbouw of berging aan de 
             if w > 0.5:
                 h.raam("een2" if w > 1.4 else "een", a + (i + 0.5) * (b - a) / n - w / 2, 0.75, w, 1.45, koz)
         return
-    # in een rij hoort de voordeur hier als de hoge muur er te smal voor is
-    deurnodig = p.deur is None and p.gn > 1 and not any(q.L > 3.6 and q.zmax > 4.4 for q in voor)
     if h.L > 2.2 and h.r.random() > blind and h.t > 2.15 and not deurnodig:
         raam(
             h.g,

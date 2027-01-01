@@ -737,6 +737,20 @@ def aanvullen(p):
         return p.deur is None and p.gn > 1 and p.rc is not F_los and b - a > 1.1 and ztop(g, a, a + 1.1) > 2.2
 
     p.rc = getattr(p, "rc", None)
+    # een smal vrij huis met een dak tot bijna op de grond: opzij of naast de ramen past geen deur, dus midden onder de top
+    laag = all(h.zmax < 2.3 for g in p.G for h in delen(g) if abs(h.n @ p.front) < 0.5)
+    if p.deur is None and p.gn == 1 and p.rc is None and laag and voor and max(g.L for g in voor) < 7.25:
+        g = max(voor, key=lambda g: g.L)
+        s = g.L / 2 - 0.48
+        for a, b in vrij(g, 0.1, 2.3):
+            if a <= s and s + 0.95 <= b and ztop(g, s, s + 0.95) > 2.34:
+                deur(g, "deurglas", s, 0.95, 2.12)
+                p.deur = (pt(g, g.L / 2, 0, 1.0), g.n)
+                for c, d in ((a, s - 0.3), (s + 1.25, b)):
+                    zet(g, sb, c, d, 0.8 if ztop(g, c, d) > 2.45 else 0.5, 1.45, 2.1)
+                onder.append(None)
+                R_ = p.ramen  # was de muur helemaal leeg, dan bestond deze lijst nog niet
+                break
     plekken = [(b - a, g, a, b) for g in voor for a, b in vrij(g, 0.7, 2.1) if ztop(g, a, b) > 1.7]
     for l, g, a, b in sorted(plekken, key=lambda q: -q[0]):
         z = 0.80 if ztop(g, a, b) > 2.45 else 0.50
