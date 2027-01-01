@@ -31,6 +31,8 @@ een geclaimde taak eruit:
 
 ## Leenderts laatste wensen (1-1-2027)
 
+- `Nieuw` **Voertuigenshop met voertuigafbeeldingen zoals Munda.** Toon bij elk voertuig een herkenbare afbeelding van het daadwerkelijke 3D-model, ook voordat het gekocht of vrijgespeeld is. Niet in bezit: afbeelding in grijstinten; in bezit: dezelfde afbeelding in volledige kleur, direct na aankoop. Toon naam, prijs en eventuele vrijspeelvoorwaarden. Zorg dat spelers vooraf alle toekomstige voertuigen kunnen bekijken, op desktop en telefoon. Hergebruik lichte thumbnails en de bestaande eigendomsstatus; voorkom extra 3D-renderbelasting.
+
 - `Aan het werk` (Codex, branch `codex/kamerwensen-1jan`, sinds 1-1-2027) **[#717](https://github.com/Futuboydev/maartensdijk-3d/issues/717) Eigen spelersnaam naast je kleur.** Kies en wijzig een roepnaam in de kamer. Houd identiteit en bezit gelijk, onthoud de naam en toon hem bij spelers, chat en uitslagen.
 - `Aan het werk` (Codex, branch `codex/kamerwensen-1jan`, sinds 1-1-2027) **[#716](https://github.com/Futuboydev/maartensdijk-3d/issues/716) Kamer met Ground Zero of eigen voortgang.** De maker kiest de spelstand. Laat deelnemers de keuze zien en houd het tijdelijke spel los van hun opgeslagen voortgang.
 - `Nieuw` **[#715](https://github.com/Futuboydev/maartensdijk-3d/issues/715) Verdediging voor de Chinook.** Koop een fictieve uitrusting in de shop en speel volgens dezelfde trefregels als de F-35, ook in Sandbox.
