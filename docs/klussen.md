@@ -45,6 +45,7 @@ een geclaimde taak eruit:
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
+- `Nieuw` **Terrein tijdens vluchten met de Chinook, helikopter en F-35.** Vervolg op [#504](https://github.com/Futuboydev/maartensdijk-3d/issues/504). Na vier mislukte vliegproeven de oorzaak opsporen, verhelpen en beide beeldstanden opnieuw controleren.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504). Het land wordt vooruit geladen op de plek waar je over
   een paar tellen bent, ook als je klaarzit om op te stijgen. De Bilt en Bilthoven zie je nu van ver liggen in plaats van vanaf 600
