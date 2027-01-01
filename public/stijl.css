@@ -2615,6 +2615,12 @@ body:has(
   padding: 9px 4px 7px 11px;
   cursor: pointer;
 }
+#missie > div:focus-visible,
+#missie .stop:focus-visible {
+  outline: 2px solid #075940;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
 #missie b {
   overflow: hidden;
   text-overflow: ellipsis;
