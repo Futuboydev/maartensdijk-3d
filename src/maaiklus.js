@@ -53,6 +53,20 @@ function gemaaid({ vak }) {
   return 1 - n / (vak.length / 2);
 }
 
+/** een oranje stip op de minikaart waar je heen moet; buiten beeld staat hij aan de rand */
+export function stip(x, p) {
+  const m = x.canvas.width / 2,
+    ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / Math.max(1, m - 18),
+    [a, b] = ver > 1 ? [m + (p[0] - m) / ver, m + (p[1] - m) / ver] : p;
+  x.beginPath();
+  x.arc(a, b, 9, 0, Math.PI * 2);
+  x.fillStyle = '#ffab00';
+  x.strokeStyle = '#fff';
+  x.lineWidth = 3;
+  x.fill();
+  x.stroke();
+}
+
 export class Maaiklus {
   /** app zoals in balenklus.js; wat = wat bij de hark anders is */
   constructor(app, wat = {}) {

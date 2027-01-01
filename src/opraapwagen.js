@@ -1,4 +1,4 @@
-// De opraapwagen achter de trekker: raapt de rijen gras op en loopt vol, en op de kuilplaat gaat de klep open en schuift de
+// De opraapwagen achter de trekker: raapt de rijen gras op of krijgt maïs van de hakselaar (maiswerk.js), en op de kuilplaat gaat de klep open en schuift de
 // bodemketting alles eruit. Koppelen gaat zoals bij de kipper. Wat er met het gras gebeurt staat in land.js en kuilplaat.js,
 // de knoppen staan in raapklus.js.
 import { rondom } from './kar.js';
@@ -32,6 +32,7 @@ export class Opraapwagen extends Kipper {
     this.soort = 'opraapwagen';
     this.nr = NR;
     this.vol = 0; // hoeveel erin zit, 0 tot 1
+    this.inhoud = 'gras'; // of 'mais'
     this.lost = false; // moet de klep open?
     this.klep = 0; // 0 = dicht, 1 = open
     this.ketting = 0;
@@ -112,6 +113,23 @@ export class Opraapwagen extends Kipper {
     this.vol = vol;
     this.lost = false;
   }
+  /** maïs en gras hebben elk hun eigen vak op de kuilplaat */
+  get vak() {
+    return this.M.kuilplaat?.boven(this.inhoud, ...this.uit(this.los, 0)) ? this.inhoud : null;
+  }
+  /** hier valt de straal van de hakselaar in: het midden van de bak, op de hoogte van de rand */
+  get mond() {
+    return [...this.uit(this.midden[0], 0), this.maat.hoog + this.h];
+  }
+  /** de hakselaar blies er zoveel van een vracht in */
+  krijg(deel, soort = 'mais') {
+    if (!deel) return;
+    if (!this.vol) this.inhoud = soort;
+    this.vol = Math.min(1, this.vol + deel);
+    if (this.vol < 1 - 1e-6) return;
+    this.vol = 1;
+    this.op.zeg?.('vol');
+  }
   /** mag er hier gelost worden? geeft waarom niet */
   waarom() {
     if (Math.abs(this.v) > 0.6) return 'stilstaan';
@@ -140,12 +158,14 @@ export class Opraapwagen extends Kipper {
     this.ketting += dt * KETTING;
     this.vol = this.vol - stap < 1e-6 ? 0 : this.vol - stap;
     this.gelost = Math.min(1, this.gelost + stap);
-    this.ingekuild += stap;
+    if (vak === 'mais') this.op.mais?.(stap);
+    else this.ingekuild += stap;
     this.M.kuilplaat.erbij(vak, stap);
     if (this.vol) return;
     this.lost = false;
     this.stapel = 0;
     this.op.zeg?.('leeg');
+    this.inhoud = 'gras';
   }
   /** hele wagens die naar de kuil zijn gebracht */
   get gebracht() {
@@ -162,9 +182,11 @@ export class Opraapwagen extends Kipper {
   }
   /** van de vorige plek naar deze: de rij gaat van het land de wagen in; geeft of er iets lag */
   werk(was, nu) {
-    const op = this.land.raap(was, nu);
+    // gras gaat niet door de maïs
+    const op = this.vol && this.inhoud === 'mais' ? 0 : this.land.raap(was, nu);
     if (!op) return 0;
     this.land.opWerk?.('raap', was, nu);
+    this.inhoud = 'gras';
     this.vol = Math.min(1, this.vol + op / VRACHT);
     if (this.vol === 1) {
       this.wil = false;

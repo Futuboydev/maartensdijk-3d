@@ -27,6 +27,7 @@ export class Maiswerk {
     this.weg = new Hakselweg();
     this.stroom = this.klaar = this.keert = this.inDeWeg = false;
     this.zelf = null; // de oogster, als jij rijdt
+    this.raap = null; // jouw opraapwagen, als die er is; ook daar kan maïs in
     this.bak = W; // de kipper die gevuld wordt
     this.meer = () => []; // de kippers van anderen in de kamer, zie hakselploeg.js
     this.opzij = false; // gaat jouw kipper opzij voor die van een ander?
@@ -142,10 +143,17 @@ export class Maiswerk {
   }
   /** zit er iemand op de trekker van deze kipper? */
   rijdt(W) {
-    return W === this.W ? !!W.trekker?.motor : !!W.mee;
+    return this.vanMij(W) ? !!W.trekker?.motor : !!W.mee;
+  }
+  vanMij(W) {
+    return W === this.W || (!!W && W === this.raap);
+  }
+  /** waar jij maïs in laadt: de opraapwagen als die achter je trekker hangt, anders de kipper */
+  get wagen() {
+    return this.raap?.trekker ? this.raap : this.W;
   }
   get kippers() {
-    return this.opzij ? this.meer() : [this.W, ...this.meer()];
+    return this.opzij ? this.meer() : [this.wagen, ...this.meer()];
   }
   ver(W) {
     return Math.hypot(W.x - this.H.x, W.z - this.H.z);
@@ -177,6 +185,7 @@ export class Maiswerk {
       W.vol < 1 &&
       !W.volGeladen &&
       !W.wil &&
+      !W.lost &&
       W.kiep < 0.05 &&
       opzij >= 3 &&
       opzij <= 9 &&
@@ -207,7 +216,7 @@ export class Maiswerk {
   haal(dt, voorMessen, kan) {
     const { H, bak } = this,
       eraf = kan && H.haalt ? this.pak(voorMessen, H.messen) : 0;
-    if (eraf && bak === this.W) bak.krijg(eraf, this.soort);
+    if (eraf && this.vanMij(bak)) bak.krijg(eraf, this.soort);
     else if (eraf) this.geef(bak, eraf);
     // tussen twee vakjes door blijft het haksel stromen
     this.na = eraf ? 0.35 : Math.max(0, (this.na || 0) - dt);
