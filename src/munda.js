@@ -5,7 +5,7 @@ import { sluitknop } from './dorpsvenster.js';
 import { LOOPTIJD } from './bank.js';
 import { Bankscherm } from './bankscherm.js';
 import { Beursscherm } from './beursscherm.js';
-import { keuzes, VERBOUW } from './pand.js';
+import { keuzes, plekBij, VERBOUW } from './pand.js';
 import { VASTGOED } from './progressie.js';
 import { t, bijTaal, huidig } from './taal.js';
 
@@ -155,6 +155,20 @@ export class Munda {
   /** de andere speler van wie dit pand is; in Sandbox koop je alles */
   van(id) {
     return this.kas.sandbox || this.kas.bezitVastgoed(id) ? null : this.anderen[id];
+  }
+  /** Dezelfde eigenaars als op de koopkaarten en dezelfde voordeur als bij Naar dit pand. */
+  kaartplekken(kleur) {
+    return Object.keys(VASTGOED).map((id) => {
+      const eigen = this.kas.bezitVastgoed(id),
+        wie = this.van(id);
+      return {
+        ...plekBij(id),
+        id,
+        naam: this.naam(id),
+        kleur: eigen ? kleur || '#087358' : wie?.kleur,
+        status: eigen ? t('Van jou') : wie ? t('Van {0}', t(wie.naam)) : this.kas.sandbox ? t('Gratis') : t('Te koop'),
+      };
+    });
   }
   naarTab(naam) {
     this.tab = naam;

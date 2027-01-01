@@ -4,6 +4,7 @@ import { WINKELS } from './garderobe.js';
 import { GARAGES, uit as uitGarage } from './garage.js';
 import { PLAATSEN as OOST } from './biltgrond.js';
 import { KaartLand } from './kaartland.js';
+import { Pandenkaart } from './pandenkaart.js';
 import { PLAATSEN as WEST } from './kerngrond.js';
 import { BAAN, VULPLEK } from './gierland.js';
 import { LAADPLEK, KUILWEG } from './maisplek.js';
@@ -25,7 +26,7 @@ export class GroteKaart {
    * open(venster) toont het venster, zacht(aan) dempt het geluid
    * ga(plek, metMuis) brengt je ergens heen
    */
-  constructor({ wereld, plekken, stippen, route = () => null, speler, begonnen, open, zacht, ga }) {
+  constructor({ wereld, plekken, panden = () => [], stippen, route = () => null, speler, begonnen, open, zacht, ga }) {
     Object.assign(this, { wereld, plekken, stippen, route, speler, begonnen, toonVenster: open, zacht, ga });
     this.s = 1;
     this.x = this.y = 0;
@@ -33,6 +34,7 @@ export class GroteKaart {
     this.venster = $('#kaart');
     this.vlak = $('.kaartvlak');
     this.stip = $('#kies');
+    this.pandenkaart = new Pandenkaart(this, panden);
     this.toetsen();
     this.vingers();
   }
@@ -68,6 +70,7 @@ export class GroteKaart {
     b.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.s})`;
     b.style.setProperty('--p', 1 / this.s);
     this.land?.schaal(this.s);
+    this.pandenkaart.schik();
   }
   /** zover kun je uitzoomen: het land vult altijd het hele vak */
   ruimte() {
@@ -79,6 +82,7 @@ export class GroteKaart {
     const v = this.vlak.getBoundingClientRect(),
       [b, h] = this.maat;
     this.ruimte();
+    if (this.pandenkaart.aan) return this.pandenkaart.pas();
     this.s = Math.max(v.width / b, v.height / h);
     this.x = v.width / 2 - this.kx * this.s;
     this.y = v.height / 2 - this.ky * this.s;
@@ -170,6 +174,7 @@ export class GroteKaart {
   open() {
     if (this.isOpen) return;
     const M = this.wereld();
+    this.pandenkaart.begin();
     // het land rond het dorp laadt pas na de start
     if (M.buiten) (this.land ||= new KaartLand($('#blad'), M)).zetNamen();
     // op de kaart kun je ook naar het noorden
@@ -300,10 +305,11 @@ export class GroteKaart {
       q.onpointerleave = () => op(false);
     }
     b.onfocus = () => {
-      if (b.matches(':focus-visible')) this.toon(x, y);
+      if (b.matches(':focus-visible')) this.toon(x, y - (s.hoger || 0) / this.s);
       op(true);
     };
     b.onblur = () => op(false);
+    return { bord: b, speld: s, x, y };
   }
   /** de stip verplaatsen met het toetsenbord */
   toetsen() {
@@ -347,7 +353,7 @@ export class GroteKaart {
       { passive: false },
     );
     v.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('#spelden button')) return;
+      if (e.target.closest('#spelden button, #k_pandenkaart')) return;
       v.setPointerCapture(e.pointerId);
       pt.set(e.pointerId, [e.clientX, e.clientY]);
       g = pt.size > 1 ? 20 : 0;

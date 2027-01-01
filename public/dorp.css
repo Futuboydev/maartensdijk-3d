@@ -872,3 +872,108 @@ body:has(#boven.open) #draai {
 #failliet > * + * {
   margin-top: 12px;
 }
+
+/* Munda op de grote kaart. De nummers horen bij de wegwijzers in de lijst. */
+#k_pandenkaart {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  min-height: 44px;
+  background: var(--wit);
+  border: 2px solid var(--bord);
+  box-shadow: 0 2px 6px #0003;
+}
+#k_pandenkaart::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -1px;
+  width: 16px;
+  height: 15px;
+  margin-right: 8px;
+  background: currentColor;
+  clip-path: polygon(
+    50% 0,
+    100% 45%,
+    90% 45%,
+    90% 100%,
+    62% 100%,
+    62% 60%,
+    38% 60%,
+    38% 100%,
+    10% 100%,
+    10% 45%,
+    0 45%
+  );
+}
+#kaart.panden #k_pandenkaart,
+#k_pandenkaart:hover {
+  background: var(--bord);
+  color: var(--wit);
+}
+#kaart.panden #k_pandenkaart::before {
+  clip-path: polygon(45% 0, 60% 15%, 35% 40%, 100% 40%, 100% 60%, 35% 60%, 60% 85%, 45% 100%, 0 50%);
+}
+#kaart.panden .rondes {
+  display: none;
+}
+#spelden button.pand {
+  width: 34px;
+  height: 34px;
+  margin: -34px 0 0 -17px;
+  transform: scale(var(--p)) translateY(calc(-1 * var(--hoger)));
+  color: var(--diep);
+}
+#spelden button.pand::before {
+  background: white;
+  border: 4px solid var(--pandkleur);
+  box-shadow:
+    0 0 0 2px white,
+    0 3px 7px #0006;
+}
+#spelden button.pand::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 100%;
+  width: 2px;
+  height: var(--hoger);
+  background: var(--pandkleur);
+  box-shadow: 0 0 0 1px white;
+  pointer-events: none;
+  z-index: -1;
+}
+#spelden .pand b {
+  position: relative;
+  top: 1px;
+  font-size: 15px;
+}
+#plekken .pand {
+  color: var(--diep);
+  gap: 8px;
+  padding-left: 10px;
+}
+#plekken .pand b {
+  flex: 0 0 26px;
+  border-radius: 50%;
+  border: 3px solid var(--pandkleur);
+  background: white;
+  color: var(--diep);
+  text-align: center;
+  line-height: 21px;
+}
+#plekken .pand span:first-of-type {
+  flex: 1;
+}
+#plekken .pand small {
+  display: block;
+  font-weight: 500;
+  margin-top: 2px;
+}
+#plekken .pand::before,
+#plekken button.pand.op::after,
+#spelden button.pand.op::before {
+  background: var(--bord);
+}
+#spelden button.pand.op {
+  color: white;
+}

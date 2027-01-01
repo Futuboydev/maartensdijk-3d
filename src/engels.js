@@ -1277,6 +1277,8 @@ export const EN = {
   Terug: 'Back',
   // kaart
   'Kaart van Maartensdijk': 'Map of Maartensdijk',
+  'Alle plekken': 'All destinations',
+  'Kies een nummer of een bord om naar de voordeur te gaan.': 'Choose a number or a sign to go to the front door.',
   'Plattegrond van Maartensdijk': 'Street plan of Maartensdijk',
   'Zelf een plek kiezen': 'Pick your own spot',
   'Waar wil je heen?': 'Where to?',

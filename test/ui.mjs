@@ -202,6 +202,10 @@ if (mob) {
   await p.setViewportSize({ width: 667, height: 375 });
   const kaart = await p.locator('.kaartvlak').boundingBox();
   assert.ok(kaart.width < 667 && kaart.height >= 370, 'Kaart en borden staan niet naast elkaar');
+  await p.tap('#k_pandenkaart');
+  assert.equal(await p.locator('#plekken .pand').count(), 7);
+  await foto('panden');
+  await p.tap('#k_pandenkaart');
   await foto('liggend');
   await p.tap('#plekken li:first-child button');
   await stap(1);
@@ -212,6 +216,8 @@ if (mob) {
   await druk('=');
   assert.ok((await breedte()) > voor);
   await druk('-');
+  await druk('Tab');
+  await focus('#k_pandenkaart');
   await druk('Tab');
   await focus('#kaart .dicht');
   for (const k of ['#r_loop', '#r_vlieg', '#plekken li:first-child button']) {

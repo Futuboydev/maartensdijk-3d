@@ -1773,6 +1773,7 @@ function raceBij(dt) {
 const K = new GroteKaart({
   wereld: () => M,
   plekken: () => P.plekken,
+  panden: () => MU?.kaartplekken(SM?.spelers[0]?.kleur) ?? [],
   // alle balen die ergens liggen, als stip
   stippen: () => [
     ...(BK?.stippen() || []),
@@ -2476,6 +2477,7 @@ function eigenaarBij() {
   if (nu === eigenaarNu && !weg.length) return;
   eigenaarNu = nu;
   MU.zetAnderen(wie);
+  K.pandenkaart.ververs();
   PB.zet(PR.panden, wie);
 }
 const dagBij = () => KD && ($('#dagnaam').textContent = t(KD.week.naam));

@@ -153,8 +153,20 @@ await B.p.evaluate(
 await koop(B, 'loods');
 await klik(B, '#mundapand .rij button');
 await tot(A, (k) => /Van Blauw/.test(document.querySelector(k).textContent), merk('loods'));
+// Beide aankopen zijn in de kamer zichtbaar, ook als iemand de kaart open laat.
+await B.p.evaluate(() => document.querySelector('#munda').close());
+await klik(B, '#k_kaart');
+await klik(B, '#k_pandenkaart');
+const opKaart = (id) => `#plekken [data-pand=${id}] small`;
+assert.equal(await B.p.textContent(opKaart('studio')), 'Van Rood');
+assert.equal(await B.p.textContent(opKaart('loods')), 'Van jou');
+assert.equal(await B.p.textContent(opKaart('winkel')), 'Te koop');
+await B.foto('eigenaar_kaart');
 // A gaat weg: zijn studio is voor B weer te koop, en A houdt hem zelf
 await A.p.evaluate(() => __md.SM.stop());
+await tot(B, (k) => document.querySelector(k).textContent === 'Te koop', opKaart('studio'));
+await B.p.evaluate(() => document.querySelector('#kaart').close());
+await klik(B, '#k_munda');
 await tot(B, (k) => /Te koop/.test(document.querySelector(k).textContent), merk('studio'));
 assert.ok(await A.p.evaluate(() => __md.PR.bezitVastgoed('studio')));
 await tot(B, () => (__md.PB.bij(__md.M.oog || { x: 0, y: 0, z: 0 }), !__md.PB.geverfd.length && !__md.PB.los.studio));

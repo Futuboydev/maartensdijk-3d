@@ -1,6 +1,7 @@
 // De grote kaart: openen, het muiswiel, slepen, knijpen, een speld en een tik om ergens heen te gaan.
 import assert from 'node:assert/strict';
 import { browser, server } from './gereedschap.mjs';
+import { plekBij } from '../src/pand.js';
 
 const s = await server(),
   b = await browser(),
@@ -34,6 +35,7 @@ const toon = async () => {
 };
 
 await toon();
+assert.ok(await p.isHidden('#k_pandenkaart'), 'Op het startscherm is er nog geen speler');
 const vlak = await p.locator('.kaartvlak').boundingBox(),
   mx = vlak.x + vlak.width / 2,
   my = vlak.y + vlak.height / 2;
@@ -116,6 +118,60 @@ await p.keyboard.press('m');
 assert.ok(await open(), 'M opent de kaart niet');
 await p.keyboard.press('m');
 assert.ok(!(await open()), 'M sluit de kaart niet');
+
+// Munda gebruikt dezelfde deuren als de winkel. Na terugschakelen staat ook de krantenroute er nog.
+await p.evaluate(() => {
+  __md.PR.verdien(500);
+  __md.PR.koopVastgoed('studio');
+  __md.MI.volg('vierklank');
+});
+await toon();
+await p.keyboard.press('=');
+const gewoon = async () => ({
+  kaart: await ligt(),
+  route: await p.getAttribute('#spelden polyline', 'points'),
+  stippen: await p.locator('#spelden i.pakje').count(),
+  borden: await p.locator('#plekken button').allTextContents(),
+});
+const oud = await gewoon();
+assert.ok(oud.stippen > 0 && oud.route);
+await p.click('#k_pandenkaart');
+assert.equal(await p.locator('#plekken li').count(), 7);
+assert.equal(await p.locator('#spelden button').count(), 7);
+assert.equal(await p.locator('#spelden polyline').count(), 0);
+assert.equal(await p.textContent('#plekken [data-pand=studio] small'), 'Van jou');
+assert.equal(await p.textContent('#plekken [data-pand=loods] small'), 'Te koop');
+assert.match(await p.getAttribute('#spelden [data-pand=studio]', 'aria-label'), /Wit huisje.*Van jou/);
+await p.focus('#plekken [data-pand=studio]');
+assert.equal(await p.locator('#spelden .op[data-pand=studio]').count(), 1);
+await p.click('#k_pandenkaart');
+assert.deepEqual(await gewoon(), oud);
+await p.click('#k_pandenkaart');
+for (const [width, height] of [
+  [667, 375],
+  [390, 844],
+  [900, 600],
+]) {
+  await p.setViewportSize({ width, height });
+  await p.waitForFunction(
+    () =>
+      [...document.querySelectorAll('#spelden .pand')].every((knop) => {
+        const r = knop.getBoundingClientRect();
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button') === knop;
+      }),
+    null,
+    { polling: 100, timeout: 5000 },
+  );
+}
+const hierna = await plek();
+await p.click('#spelden [data-pand=studio]');
+await gesprongen(hierna);
+const [huisX, huisY] = await plek(),
+  huis = plekBij('studio');
+assert.ok(Math.hypot(huisX - huis.x, huisY - huis.y) < 2, 'Je staat niet voor de deur van het witte huisje');
+await toon();
+assert.equal(await p.locator('#plekken .pand').count(), 0);
+assert.equal(await p.locator('#plekken button').count(), oud.borden.length);
 assert.deepEqual(fouten, []);
 await b.close();
 s.stop();
