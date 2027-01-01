@@ -68,7 +68,7 @@ const frag =
     flat in vec3 vT;
     flat in float vS;
     uniform sampler2D tBord,tNaam,tAuto;
-    uniform vec2 uNaam;
+    uniform vec3 uNaam; // hoeveel er naast en onder elkaar staan, en de rij waar Bilthoven en De Bilt beginnen
     uniform float uNr,uRem;
     out vec4 o;
     void main(){
@@ -98,8 +98,11 @@ const frag =
       } else if(vM>6.5&&vM<7.5){
         // er zijn meer dan 256 teksten: de rest van het nummer zit in het eerste kleurgetal
         float nr=vS+floor(vT.r*255.+.5)*256.;
+        bool bilt=nr>2047.5;
+        if(bilt)nr+=uNaam.z*uNaam.x-2048.;
         vec2 c=vec2(mod(nr,uNaam.x),floor(nr/uNaam.x));
-        a=pow(texture(tNaam,(c+vec2(vU.x,1.-vU.y))/uNaam).rgb,vec3(2.2));
+        a=pow(texture(tNaam,(c+vec2(vU.x,1.-vU.y))/uNaam.xy).rgb,vec3(2.2));
+        if(bilt&&uNaam.z<.5)a=vec3(.0,.02,.21); // de plaat komt er nog aan
         gl=.12;
       }
       float klr=0.;
@@ -411,7 +414,7 @@ export class Dingen {
       frag,
       {
         ...U,
-        uNaam: { value: new T.Vector2(...meta.namen) },
+        uNaam: { value: new T.Vector3(...meta.namen, 0) },
         uNr: nul(),
         uRem: nul(),
         uDeuk: { value: Array.from({ length: 8 }, () => new T.Vector4()) },

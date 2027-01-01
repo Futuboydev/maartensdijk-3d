@@ -20,6 +20,7 @@ import cv2
 import numpy as np
 import parkeren
 import shapely
+from naamborden import BILT
 from paden import BRON, SITE
 from scipy.spatial import cKDTree
 from wegsoort import GEWOON, LOS, PLUS, WEG
@@ -299,7 +300,7 @@ class Straat(buitendingen.Dingen):
         super().__init__(dict(net=net, ding=ding), *a[:2], 1, vak[0], vak[3], ver, buiten.FOUT, a[2])
 
 
-def zet(a, west, noord, functie, dicht, B, D):
+def zet(a, west, noord, functie, dicht, B, D, namen):
     """wat er op straat staat: per soort een lijst [x, y in dm, richting in 256sten, uitvoering]"""
     h, b = a.shape
     rijdt = np.isin(functie, [FUNCTIE.index(f) for f in ("fiets", "rijbaan", "parkeer")]).astype(np.uint8)
@@ -317,6 +318,11 @@ def zet(a, west, noord, functie, dicht, B, D):
     )
     s = Straat(D[0], vak, rijdt, huis, (a == WATER).astype(np.uint8))
     uit = {n: [q for q in getattr(s, n) if mag(*q[:2])] for n in ("lamp", "bord", "paaltje")}
+    # het nummer van een straatnaam telt in namen, die hier wordt aangevuld; zie naamborden.bilt()
+    teksten = s.namen.dorp + s.namen.erbij
+    for x, y, ro, k in s.namen.naam:
+        if mag(x, y):
+            uit.setdefault("naambord", []).append((x, y, ro, BILT + namen.setdefault(teksten[k], len(namen))))
     _, nr = cv2.distanceTransformWithLabels(
         (functie != FUNCTIE.index("rijbaan")).astype(np.uint8), cv2.DIST_L2, 5, labelType=1
     )
@@ -343,7 +349,7 @@ def zet(a, west, noord, functie, dicht, B, D):
     uit["auto"] = parkeren.autos([shapely.make_valid(v) for v in vlakken], bezet)
     rond = lambda q: [round(q[0] * 10), round(q[1] * 10), round(q[2] / math.pi * 128) % 256, int(q[3])]
     uit = {n: [rond(q) for q in L] for n, L in uit.items()}
-    for n in ("lamp", "bord", "bank", "abri", "speel", "fietsenrek", "bak"):
+    for n in ("lamp", "bord", "naambord", "bank", "abri", "speel", "fietsenrek", "bak"):
         for q in uit.get(n, ()):
             dik(a, [cel(q[0] / 10, q[1] / 10)])
     return uit
