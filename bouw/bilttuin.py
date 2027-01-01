@@ -17,6 +17,7 @@ import biltstraat
 import buiten
 import cv2
 import numpy as np
+import shapely
 from paden import BRON, SITE
 
 NAAM = f"{BRON}/bilttuin.json.gz"
@@ -63,6 +64,37 @@ def haal():
 def lees():
     with gzip.open(NAAM, "rt") as f:
         return [np.cumsum(np.reshape(r, (-1, 2)), 0) / 10 for r in json.load(f)]
+
+
+def deuren(x, y):
+    """de deuren van de huizen in dit vak, zoals de shader van src/buiten.js ze tekent: [plek, richting naar buiten]"""
+    with open(f"{SITE}/bilt/{x}_{y}_huizen.bin", "rb") as f:
+        data = gzip.decompress(f.read())
+    n = int(np.frombuffer(data, "<u4", 1)[0])
+    kop = np.frombuffer(data, "<u4", n * 4, 4).reshape(-1, 4)
+    nv, p = int(kop[:, 2].sum()), 4 + 16 * n
+    K = []
+    for _ in range(12):
+        laag, hoog = np.frombuffer(data, np.uint8, 2 * nv, p).reshape(2, -1).astype(np.uint32)
+        K.append(np.cumsum(laag + 256 * hoog).astype("<u2"))
+        p += 2 * nv
+    V = np.ascontiguousarray(np.stack(K, 1)).view([("p", "<i2", 4), ("n", "i1", 4), ("k", "u1", 4), ("m", "<u2", 4)])[
+        :, 0
+    ]
+    V = V[(V["n"][:, 3] == -127) & (V["m"][:, 0] == 0)]
+    uit = {}
+    for q in V:
+        m = np.array([q["n"][0], -q["n"][2]]) / 127
+        l, zaad = q["m"][2] / 100, q["k"][3] / 255
+        ramen = math.floor((l - 0.3) / 2.35)
+        if ramen < 1:
+            continue
+        breed = min((l - 0.3) / ramen, 2.7)
+        i = min(math.floor(zaad * ramen), ramen - 1)
+        langs = (i + 0.5 - ramen / 2) * breed + l / 2
+        plek = np.array([q["p"][0], -q["p"][2]]) / 15.9 + (x + 1024, y - 1024) + np.array([-m[1], m[0]]) * langs
+        uit[tuple(np.round(plek, 1))] = plek, m
+    return list(uit.values())
 
 
 class Tuinen:
@@ -116,6 +148,144 @@ class Tuinen:
         t = (H - c) @ s
         return c, s, t.max() + 0.5, t.min() - 0.5
 
+    def vrij(self, n, P):
+        """kan hier een pad liggen: alleen gras, in de eigen tuin of ervoor; geeft True, False of 'straat'"""
+        for x, y in P:
+            if not (1 < x < self.b - 1 and 1 < y < self.h - 1):
+                return False
+            cel = int(y), int(x)
+            if self.straat[cel] and self.a[cel] >= biltstraat.ASFALT:
+                return "straat" if self.a[cel] % 2 == 0 else False
+            if self.a[cel] not in (biltstraat.GRAS, biltstraat.BOS) or self.dicht[cel] or self.plein[cel]:
+                return False
+            if self.van[int(y * FIJN), int(x * FIJN)] not in (0, n):
+                return False
+        return True
+
+    def baan(self, n, p, u, breed, ver):
+        """hoe ver je vanaf p in de richting u komt tot de straat, of 0"""
+        w = np.array([-u[1], u[0]]) * (breed / 2 - 0.15)
+        for l in np.arange(0.9, ver, 0.5):
+            m = p + u * l
+            if not (3 < m[0] < self.b - 3 and 3 < m[1] < self.h - 3):
+                return 0
+            v = self.vrij(n, [m])
+            if v == "straat":
+                return l + 0.3
+            if l < 1.9 and any(self.huis[tuple((m + k).astype(int)[::-1])] for k in (w, -w, 0 * w)):
+                continue  # een vakje van een meter steekt zo ver uit de gevel
+            # schuin op de stoep raakt een kant hem eerder dan de andere
+            if not v or not self.vrij(n, [m - w, m + w]):
+                return 0
+        return 0
+
+    def paden(self, deuren, plein, al):
+        """paden naar de deuren, opritten en terrassen als [soort, hoekpunten in meters], en de auto's op de opritten
+
+        al = waar al een auto staat, in decimeters"""
+        self.plein = cv2.dilate(plein.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        self.pad = np.zeros_like(self.van, np.uint8)
+        self.met = set()
+        uit, autos, per = [], [], {}
+        for p, m in deuren:
+            p, m = (p - (self.west, self.noord)) * (1, -1), m * (1, -1)
+            b = p + m * 1.2
+            if 0 < b[0] < self.b and 0 < b[1] < self.h:
+                n = self.van[int(b[1] * FIJN), int(b[0] * FIJN)]
+                if n in self.P:
+                    per.setdefault(n, []).append((p, m))
+
+        def leg(soort, P, weg=True):
+            if weg:
+                lijst.append(P)
+            uit.append((soort, P))
+
+        lijst = []
+        strook = lambda a, b, d: np.array([a - d, b - d, b + d, a + d])
+        for n, (q, (c, s, voor, achter)) in self.P.items():
+            rng = np.random.default_rng([313, *np.abs(np.round((c + (self.west, -self.noord)) * 10)).astype(int)])
+            w = np.array([-s[1], s[0]])
+            o = (q - c) @ w
+            breed = np.ptp(o)
+            ruim = breed > 11
+            tegel = (biltstraat.STOEP, biltstraat.GRIJS, biltstraat.KLINKER)[rng.choice(3, p=(0.55, 0.3, 0.15))]
+            steen = (biltstraat.GRIJS, biltstraat.KLINKER, biltstraat.PAD)[rng.choice(3, p=(0.45, 0.25, 0.3))]
+            erf = shapely.Polygon(q).buffer(-0.35) if len(q) > 2 else None
+            voordeur = next(((p, m) for p, m in per.get(n, ()) if m @ s > 0.7), None)
+            # de oprit: naast het huis langs als daar plek is, anders ervoor, zo ver mogelijk van de deur
+            oprit = None
+            if ruim:
+                bij = (voordeur[0] - c) @ w if voordeur else 0
+                for t in (voor - 5, voor + 0.6):
+                    for x in sorted(np.arange(o.min() + 1.9, o.max() - 1.8, 0.7), key=lambda x: -abs(x - bij)):
+                        if abs(x - bij) < 2.6:
+                            break
+                        p = c + w * x + s * t
+                        l = self.baan(n, p, s, 2.8, 32)
+                        if l and l > 5.4:
+                            oprit = p, l, x
+                            break
+                    if oprit:
+                        break
+            if oprit:
+                p, l, x = oprit
+                leg(steen, strook(p + s * 0.6, p + s * l, w * 1.4))
+                if rng.random() < 0.62:
+                    autos.append(
+                        (p + s * (3.2 + rng.uniform(0, max(0, min(l - 6, 3)))), s * (1 if rng.random() < 0.6 else -1))
+                    )
+            if voordeur:
+                p, m = voordeur
+                d = np.array([-m[1], m[0]])
+                l = self.baan(n, p, m, 1.2, 30)
+                if oprit and (not l or l > 7):
+                    # een stoepje voor de gevel langs naar de oprit
+                    a = p + m * 1.1
+                    x = (oprit[0] - a) @ w
+                    k = np.sign(x) * max(0, abs(x) - 1.2)
+                    if all(self.vrij(n, [a + w * k * f]) is True for f in np.linspace(0, 1, max(2, int(abs(k) * 2)))):
+                        leg(tegel, strook(a - w * np.sign(x) * 0.6, a + w * k, s * 0.6))
+                        leg(tegel, strook(p - m * 0.7, p + m * 1.2, d * 0.6), False)
+                        self.met.add(n)
+                        l = 0
+                if l:
+                    self.met.add(n)
+                    leg(tegel, strook(p - m * 0.7, p + m * l, d * 0.65))
+                    # een kleine voortuin is vaak helemaal betegeld
+                    if not ruim and l < 6 and rng.random() < 0.4:
+                        h = strook(c + s * (voor - 0.4), c + s * (voor + 5), w * 20)
+                        for g in shapely.get_parts(erf.intersection(shapely.Polygon(h))):
+                            if g.geom_type == "Polygon" and g.area > 3:
+                                leg(tegel, np.array(g.exterior.coords), False)
+            achterdeur = next((p for p, m in per.get(n, ()) if m @ s < -0.7), None)
+            if achterdeur is not None and rng.random() < 0.85:
+                half = min(breed / 2, rng.uniform(2.2, 3.8))
+                t = (achterdeur - c) @ s
+                mid = np.clip((achterdeur - c) @ w, o.min() + half, o.max() - half)
+                h = strook(c + s * (t + 0.4) + w * mid, c + s * (t - rng.uniform(2.2, 3.6)) + w * mid, w * half)
+                for g in shapely.get_parts(erf.intersection(shapely.Polygon(h))):
+                    if g.geom_type == "Polygon" and g.area > 3:
+                        leg(tegel, np.array(g.exterior.coords), False)
+        punt = lambda P, k: [np.round((P * k - 0.5) * 16).astype(np.int32)]
+        for P in lijst:
+            cv2.fillPoly(self.pad, punt(P, FIJN), 1, cv2.LINE_8, 4)
+        self.pad = cv2.dilate(self.pad, np.ones((3, 3), np.uint8))
+        nieuw = np.zeros_like(self.a)
+        for soort, P in uit:
+            cv2.fillPoly(nieuw, punt(P, 1), soort, cv2.LINE_8, 4)
+        m = (nieuw > 0) & np.isin(self.a, (biltstraat.GRAS, biltstraat.BOS)) & ~self.straat & ~self.dicht & ~self.plein
+        self.a[m] = nieuw[m]
+        from erven import kies
+
+        staat = []
+        for p, u in autos:
+            x, y = self.echt(p)
+            if any(math.hypot(x - q[0] / 10, y - q[1] / 10) < 5.5 for q in [*al, *staat]):
+                continue
+            _, k = kies(x, y)
+            staat.append([round(x * 10), round(y * 10), round(math.atan2(-u[1], u[0]) / math.pi * 128) % 256, k])
+        return [(k, np.array([self.echt(p) for p in P])) for k, P in uit], staat
+
     def soort(self, p, binnen, n, keus):
         """wat er op deze plek van de grens hoort: 0 niets"""
         x, y = binnen
@@ -126,6 +296,8 @@ class Tuinen:
         if g not in (biltstraat.GRAS, biltstraat.BOS) and not (g >= biltstraat.ASFALT and g % 2 == 0):
             return 0, False
         if self.straat[cel] or self.dicht[cel]:
+            return 0, False
+        if self.pad[int(y * FIJN), int(x * FIJN)]:
             return 0, False
         buur = p + (p - binnen) * 1.6
         bx, by = (buur * FIJN).astype(int)
@@ -157,8 +329,8 @@ class Tuinen:
                 HEG: rng.choice((1.6, 1.8, 2.0)),
                 SCHUT: 1.8,
             }
-            # openingen: een pad naar de deur, bij een breed huis een oprit, en achter een poortje
-            pad, oprit = rng.uniform(-0.25, 0.25) * min(breed, 9), (breed / 2 - 2.3) * rng.choice((-1, 1))
+            # openingen: waar paden() iets legde, anders ergens bij de deur, en achter een poortje
+            pad = rng.uniform(-0.25, 0.25) * min(breed, 9)
             poort = rng.uniform(-0.3, 0.3) * breed
             draai = np.sum(q[:, 0] * np.roll(q[:, 1], -1) - q[:, 1] * np.roll(q[:, 0], -1)) > 0
             for p0, p1 in zip(q, np.roll(q, -1, 0)):
@@ -173,7 +345,7 @@ class Tuinen:
                     p = p0 + u * l * (i + 0.5) / k
                     wat, straat = self.soort(p, p + binnen * 0.45, n, keus)
                     o, t = (p - c) @ w, (p - c) @ s
-                    if straat and (abs(o - pad) < 0.9 or breed > 11 and abs(o - oprit) < 1.9):
+                    if straat and n not in self.met and abs(o - pad) < 0.9:
                         wat = 0
                     if wat in (HEG, SCHUT) and t < achter and abs(o - poort) < 0.8 and abs(u @ s) < 0.5:
                         wat = 0

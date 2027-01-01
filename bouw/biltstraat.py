@@ -194,10 +194,10 @@ def bomen(data):
     return np.frombuffer(data, np.dtype([("x", "<i2"), ("y", "<i2"), ("r", "u1", 4)])).copy()
 
 
-def randen(a, west, noord, dicht, plein, L):
+def randen(a, west, noord, dicht, plein, L, erbij=()):
     """Hoeveel van elk vakje bestraat is en waarmee: daarmee tekent bilt.js een rechte stoeprand.
 
-    Twee keer een byte per vakje: eerst 0 voor water, 128 voor land tot 255 voor straat, daarna de soort uit STEEN.
+    erbij = [soort, hoekpunten] van de paden uit bilttuin.py. Twee keer een byte per vakje: eerst 0 voor water, 128 voor land tot 255 voor straat, daarna de soort uit STEEN.
     """
     h, b = a.shape
     groot = lambda m: cv2.resize(m, (b * FIJN, h * FIJN), interpolation=cv2.INTER_NEAREST)
@@ -213,6 +213,12 @@ def randen(a, west, noord, dicht, plein, L):
     steen[(steen == 254) & (groot(plein.astype(np.uint8)) == 0)] = 255
     m = (steen == 254) | (groot(((a == WATER) | dicht).astype(np.uint8)) > 0)
     steen[m] = eigen[m]
+    # eerst alle paden samen, want ze mogen niet over de stoep heen
+    tuin = np.full_like(steen, 255)
+    for k, r in erbij:
+        cv2.fillPoly(tuin, [punten(r)], STEEN[k], cv2.LINE_8, 4)
+    m = (steen >= 254) & (groot((a == WATER).astype(np.uint8)) == 0)
+    steen[m] = tuin[m]
     # bij de winkelstraten en de tunnels is er alleen een meter per vakje: daar wordt de trap een vloeiende lijn
     J, I = np.nonzero(dicht)
     if len(J):
@@ -241,7 +247,7 @@ def randen(a, west, noord, dicht, plein, L):
 
 def verf(a, west, noord, B, D):
     """Legt de bestrating in een vak van een meter per vakje. Geeft de functie per vakje, waar niets veranderde, de bomen die blijven
-    staan en randen()."""
+    staan en wat randen() nodig heeft."""
     _, V, om = D
     h, b = a.shape
     punten = lambda r: np.round(((r - (west, noord)) * (1, -1) - 0.5) * 16).astype(np.int32)
@@ -282,7 +288,7 @@ def verf(a, west, noord, B, D):
     a[dicht > 0] = oud[dicht > 0]
     functie[dicht > 0] = -1
     weg = (rijdt & (dicht == 0))[j.clip(0, h - 1), i.clip(0, b - 1)]
-    return functie, dicht > 0, B[~weg], randen(a, west, noord, dicht > 0, plein > 0, L)
+    return functie, dicht > 0, B[~weg], (dicht > 0, plein > 0, L)
 
 
 class Straat(buitendingen.Dingen):

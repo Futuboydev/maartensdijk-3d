@@ -76,6 +76,18 @@ for (const q of grond.vakken) {
 }
 console.log(`${bereikt} van ${huizen} blokken huizen bereikbaar vanaf de straat`);
 assert.ok(bereikt / huizen > 0.985, 'te veel huizen zitten op slot');
+// op de tuinen ligt bestrating: paden, opritten en terrassen, en de auto's op een oprit staan daarop
+const E = JSON.parse(fs.readFileSync(path.join(WORTEL, 'public/data/erven.json')));
+let autos = 0,
+  steen = 0;
+for (const v of E.vakken.filter((v) => v.dorp === 'bilt'))
+  for (let i = 0; i < v.auto.length; i += 4) {
+    autos++;
+    const n = grond.cel(v.auto[i] / 10, -v.auto[i + 1] / 10);
+    if (n >= ASFALT) steen++;
+  }
+console.log(steen, 'van', autos, 'auto’s staan op steen');
+assert.ok(autos > 11000 && steen / autos > 0.75);
 if (process.env.REKEN) process.exit(0);
 
 // in het spel komen ze pas in de buurt
