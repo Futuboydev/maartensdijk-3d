@@ -147,9 +147,9 @@ export class Gierklus extends Maaiklus {
       return [W.stroomt ? t('Mest gaat de grond in') : t('Rijd rustig vooruit')];
     }
     if (this.kanVullen) return rijdt ? [t('Zet de trekker stil')] : [t('Vul met E / RB of de knop'), true];
-    if (!W.vol) return [t('Mestsilo: {0} m · volg de kaart', Math.round(V.naaste(W).ver))];
     const nee = land.nietNu(M.jaar, M.nat);
     if (nee) return [nee === 'nat' ? t('Wacht tot het droog is') : t('Wacht op de lente of de zomer')];
+    if (!W.vol) return [t('Mestsilo: {0} m · volg de kaart', Math.round(V.naaste(W).ver))];
     if (!W.waarom()) return [t('Laat zakken met E / RB of de knop'), true];
     return [t('Perceel: {0} m · volg de kaart', Math.round(land.ver(W.x, W.z)))];
   }

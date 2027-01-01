@@ -2,9 +2,11 @@
 // hark.js. De rest gaat zoals bij het maaien, zie maaiklus.js.
 import { Hark } from './hark.js';
 import { RIJ } from './land.js';
+import { t } from './taal.js';
 import { Maaiklus } from './maaiklus.js';
 
-const KLAAR = 0.95;
+const KLAAR = 0.95,
+  WEINIG = 5000; // ligt er minder los gras dan dit, dan is harken zonde van de tijd
 
 export const HULP = {
   toetsen: [
@@ -59,7 +61,8 @@ export class Harkklus extends Maaiklus {
     let rij = 0,
       los = 0;
     for (let k = 1; k < vak.length; k += 2) vak[k] > RIJ ? (rij += vak[k]) : (los += vak[k]);
-    this.deel = rij + los ? rij / (rij + los) : 0;
+    this.hooi = rij + los;
+    this.deel = this.hooi ? rij / this.hooi : 0;
     this.teller.textContent = this.deel > KLAAR ? 100 : Math.floor(this.deel * 100);
     if (this.deel < KLAAR - 0.1) this.af = false;
     else if (!this.af && this.deel > KLAAR && this.W.gemaaid) {
@@ -68,6 +71,10 @@ export class Harkklus extends Maaiklus {
     }
   }
   verder() {}
+  get leeg() {
+    if (this.hooi < WEINIG) return t('Er ligt geen gemaaid gras. Maai eerst met de maaier.');
+    return this.deel > KLAAR ? t('Alles ligt op rijen. Haal nu de pers.') : null;
+  }
   /** ligt hier gras dat nog niet op een rij ligt? */
   teDoen({ hooi }) {
     return hooi > 0 && hooi <= RIJ;
