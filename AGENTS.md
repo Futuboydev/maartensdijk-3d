@@ -112,6 +112,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenrace.js`                   | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld                      |
 | `samenlijst.js`                  | De spelers in de uitslag van een race of ringenspel via internet                                                                        |
 | `samenakker.js`                  | Samen op de akker, het rekenwerk: streken, groeien en wie er geld voor krijgt                                                           |
+| `akkerveld.js` | De velden waar je kunt ploegen: je eigen akker, en het maïsland als het leeg gehakseld is |
 | `samenbal.js`                    | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld                        |
 | `samenbalen.js`                  | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                                               |
 | `balenploeg.js`                  | Knoopt samen balen halen aan de lijn van samen spelen                                                                                   |
@@ -185,6 +186,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `koffiehuis.js`                  | Knoopt verhaal, beeld, geluid en knop aan elkaar                                                                                        |
 | `schuur.js`                      | De groene schuur van binnen: waar je loopt, de koeien en wat je er doet; weet niets van beeld of geluid                                 |
 | `stalwerk.js`                    | Mest scheppen, stro strooien, de drinkbak vullen en de koeien borstelen in de groene schuur: plekken, tijd en sterren                   |
+| `kudde.js`                       | De koeien in de wei: weglopen voor je, bij elkaar blijven en de weg naar de melkstal; alleen rekenen                                    |
+| `kalfjes.js`                     | De kalfjes in hun witte hokken: flessen vullen, drinken, tijd en sterren; alleen rekenen                                                |
+| `koeienerfbeeld.js`              | Lopende koeien, kalfjes, hokken en de melkkar in beeld                                                                                  |
+| `koeienerf.js`                   | Knoopt kudde, kalfjes, beeld, geluid en knop aan elkaar                                                                                 |
 | `schuurvorm.js`                  | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                                                  |
 | `schuurbeeld.js`                 | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                                       |
 | `schuurbezoek.js`                | In en uit lopen, de knop en het geluid van de schuur                                                                                    |
@@ -663,6 +668,8 @@ Een huis aanpassen gaat zo:
   buiten. Met `beeld` erachter komen er beelden in `werk/raadhuis_*.jpg`.
 - `node test/koeienstal.mjs` loopt de melkstal in, melkt alle koeien, tapt een glas melk en loopt weer naar buiten. Met `beeld`
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
+- `node test/koeienwei.mjs` geeft de zes kalfjes melk en haalt de acht koeien uit de wei. Met `REKEN=1` ervoor rekent hij alleen.
+  Met `beeld` erachter komen er beelden in `werk/koeienwei_*.jpg`.
 - `node test/slagerij.mjs` loopt bij 1906 naar binnen, maakt ossenworst en paté en loopt weer naar buiten, `MOB=1` als telefoon en
   `MOB=2` als telefoon rechtop. Met `beeld` erachter komen er beelden in `werk/slagerij_*.jpg`, met `REKEN=1` alleen het rekenwerk.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes, mest de stal uit, borstelt de koeien en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
@@ -790,6 +797,7 @@ Een huis aanpassen gaat zo:
 - `node test/alles.mjs` speelt de lijst van `npm test` na met drie tegelijk en vertelt aan het eind wat er mis ging. Doe dat na een
   dag met veel samengevoegd werk. De uitvoer komt in `werk/alles`.
 - `node test/eigenmais.mjs` hakselt je eigen akker zonder browser, met je collega op de kipper.
+- `node test/maisland.mjs` kijkt of de stoppels op het maïsland blijven staan tot je ploegt, egt en zaait, ook na opnieuw laden.
 - `node test/samenakker.mjs` laat drie spelers op een slechte lijn en twee echte bezoekers samen ploegen. `REKEN=1` = alleen het
   rekenwerk.
 - `node test/samendrones.mjs` haalt met twee vliegers alle drones neer op een slechte lijn, en daarna in een kamer. `REKEN=1` doet alleen het rekenwerk.
