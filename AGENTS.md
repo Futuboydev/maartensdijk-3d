@@ -184,6 +184,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `koffiebeeld.js`                 | De kamer in beeld met eigen licht, de gastheer en je eigen hand (`Motor.zaal`)                                                          |
 | `koffiehuis.js`                  | Knoopt verhaal, beeld, geluid en knop aan elkaar                                                                                        |
 | `schuur.js`                      | De groene schuur van binnen: waar je loopt, de koeien en wat je er doet; weet niets van beeld of geluid                                 |
+| `stalwerk.js`                    | Mest scheppen, stro strooien, de drinkbak vullen en de koeien borstelen in de groene schuur: plekken, tijd en sterren                   |
 | `schuurvorm.js`                  | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                                                  |
 | `schuurbeeld.js`                 | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                                       |
 | `schuurbezoek.js`                | In en uit lopen, de knop en het geluid van de schuur                                                                                    |
@@ -664,7 +665,7 @@ Een huis aanpassen gaat zo:
   erachter komen er beelden in `werk/koeienstal_*.jpg`.
 - `node test/slagerij.mjs` loopt bij 1906 naar binnen, maakt ossenworst en paté en loopt weer naar buiten, `MOB=1` als telefoon en
   `MOB=2` als telefoon rechtop. Met `beeld` erachter komen er beelden in `werk/slagerij_*.jpg`, met `REKEN=1` alleen het rekenwerk.
-- `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
+- `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes, mest de stal uit, borstelt de koeien en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
 - `node test/grotestal.mjs` rijdt met beide trekkers en een volle wagen door de grote stal, kiept daar balen, en kijkt naar het licht op
   elk uur, de camera en de poorten. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Met `beeld` erachter komen er beelden in
   `werk/grotestal_*.jpg`.

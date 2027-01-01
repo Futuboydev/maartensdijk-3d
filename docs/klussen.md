@@ -45,6 +45,7 @@ een geclaimde taak eruit:
   `src/blusbeeld.js` gehaald), `test/bosbrand.mjs`, en een paar regels in onder meer `src/app.js`, `src/chinook.js`,
   `src/missies.js`, `src/kaart.js` en `public/stijl.css`.
 
+- `Aan het werk` (Codex, branch `codex/vliegbeeld-1jan`, sinds 1-1-2027) **Terrein tijdens vluchten met de Chinook, helikopter en F-35.** Vervolg op [#504](https://github.com/Futuboydev/maartensdijk-3d/issues/504). Na vier mislukte vliegproeven de oorzaak opsporen, verhelpen en beide beeldstanden opnieuw controleren.
 - `Afgerond` (Claude voor Wim, 31-12-2026) **Vloeiende wereld tijdens vliegen (hoge prioriteit).** Wens van Leendert (31-12-2026), zie
   [#504](https://github.com/leendertvang-dot/maartensdijk-3d/issues/504). Het land wordt vooruit geladen op de plek waar je over
   een paar tellen bent, ook als je klaarzit om op te stijgen. De Bilt en Bilthoven zie je nu van ver liggen in plaats van vanaf 600
@@ -464,6 +465,7 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude voor Wim, 01-01-2027) **Gras kost minder rekenwerk.** Wens van Wim: het spel is zwaar voor zijn laptop. Onzichtbare graspollen stoppen vóór het rekenen aan schaduw en kleur, lege stukken van een grasplaatje gaan er meteen uit, en pollen worden van dichtbij naar veraf getekend. Het beeld blijft gelijk. Zonder videokaart gemeten scheelt dat 7% van een heel beeld bij riet en ongeveer 2% in open land; op een echte laptop is het nog niet gemeten. Bestand: `src/groen.js`.
 - `Afgerond` (Claude voor Wim, 01-01-2027) **De fietsenmaker aan het Maertensplein van binnen.** Deel van gebouwen betreden, gekozen door Wim. Klanten komen met een fiets die stuk is. Zoek het lek in een bak water, plak de band, leg de ketting erop, vervang een lampje of remblokje en pomp de band op. Bestanden: `src/fietsenmaker.js`, `src/fietsmaakvorm.js`, `src/fietsmaakbeeld.js`, `src/fietsmaakbezoek.js`, `src/winkelruit.js`, `test/fietsenmaker.mjs`.
 - `Afgerond` (Claude voor Wim, 01-01-2027) **De bibliotheek in De Vierstee van binnen.** Deel van gebouwen betreden, gekozen door Wim. Door de rechter glazen deur van De Vierstee. Klanten lenen een boek of brengen er een terug: zoek de goede kast, pak het boek bij de goede letter en scan het. Bestanden: `src/bibliotheek.js`, `src/bibliotheekvorm.js`, `src/bibliotheekbeeld.js`, `src/bibliotheekbezoek.js`, `src/sporthal.js`, `test/bibliotheek.mjs`.
+- `Afgerond` (Claude voor Wim, 01-01-2027) **Boerderijopdrachten die doodlopen.** Nagelopen op vraag van Wim. Is het gras al gemaaid, liggen er geen rijen of balen, of is het winter, dan zegt het kaartje dat en wat je eerst moet doen. Bestanden: `src/missiewerk.js`, `src/gierklus.js`, `src/maaiklus.js`, `src/harkklus.js`, `src/persklus.js`, `test/boerhulp.mjs`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels en boerenschuren. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk, de kantine bij het voetbalveld, de bakkerij, de bloemenwinkel, een snackbar, een kapper, een boekwinkel, een ijssalon en een pannenkoekenhuis aan de Dorpsweg, en de supermarkt, de slager, het eethuis, de kledingwinkel en de drogist aan het Maertensplein zijn klaar.
   Open: andere winkels en openbare
   gebouwen. Geen privéwoningen, ook de landhuizen Eyckenstein en Rustenhoven niet: Wim wil niet dat je daar naar binnen kunt
@@ -1011,6 +1013,11 @@ opzoeken, dan bouwen.
   maaier is nu een frontmaaier van 3,10 meter met een maaier van 3,50 meter rechts achter de trekker. Eigen ontwerp zonder merk.
   Bestanden: `bouw/hakselaar.py`, `bouw/maaier.py`, `src/bekken.js`, `src/maaier.js`, `src/oogster.js`. Tests:
   `test/oogstmachines.mjs`, `test/maaien.mjs`.
+- `Aan het werk` (Claude voor Wim, branch `claude/koeienzorg`, sinds 01-01-2027) **Zorgen voor de koeien.** Wens van Wim
+  (1-1-2027). Opdrachten met geld: melken in de melkstal, de groene schuur uitmesten en vers stro strooien, de koeien water, hooi en
+  een borstelbeurt geven, kalfjes melk geven, en de koeien uit de wei halen.
+  Klaar: melken, uitmesten en de koeien verzorgen (`src/stalwerk.js`, `src/schuur*.js`, `src/stalbezoek.js`). Nog niet: de kalfjes en
+  de koeien uit de wei.
 - `Nieuw` (wens van Wim, 1-1-2027) **Gehakselde maïs komt niet vanzelf terug.** Is het maïsland leeg, dan blijven er stoppels staan
   tot je het ploegt, egt en opnieuw zaait. Pas als de maïs weer rijp is, kan de hakselaar er weer in.
 - `Nieuw` (wens van Wim, 1-1-2027) **Maïsland en grasland in de hele omgeving.** Meer velden verspreid door de gemeente, op echte

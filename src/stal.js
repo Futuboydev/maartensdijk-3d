@@ -51,6 +51,8 @@ export function vastIn(l, r) {
   return Object.values(SPUL).some(([a, c, d, e]) => l > a - b && l < c + b && r > d - b && r < e + b);
 }
 
+/** binnen zoveel seconden krijg je drie sterren, of twee */
+export const VLUG = [170, 250];
 const LOOP = 1.55, // zo hard loopt een koe, in meter per seconde
   DRAAI = 2.6,
   PAD = 2.75, // de looproute op de verhoging
@@ -137,6 +139,14 @@ export class Stal {
       if (ver < 2.9 && recht > punt) [best, punt] = [k, recht];
     }
     return best;
+  }
+  /** wat er nu moet gebeuren, voor het kaartje van de missie: [wat, koe die het dichtst bij staat] */
+  taak(l) {
+    if (this.fase === 'klaar') return ['klaar', null];
+    const [k] = this.koeien
+      .filter((k) => k.staat === 'vies' || k.staat === 'schoon')
+      .sort((a, b) => Math.abs(plekL(a.i) - l) - Math.abs(plekL(b.i) - l));
+    return k ? [k.staat === 'vies' ? 'was' : 'melk', k] : ['wacht', null];
   }
   /** wat de knop doet: was, melk, tap, opnieuw of niets */
   kan(s) {

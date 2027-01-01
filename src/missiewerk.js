@@ -20,6 +20,8 @@ import { DEUR as BOEKWINKEL } from './boekwinkel.js';
 import { DEUR as KAPPER } from './kapper.js';
 import { DEUR as SNACKBAR } from './snackbar.js';
 import { DEUR as SUPERMARKT } from './supermarkt.js';
+import { DEUR as MELKSTAL } from './stal.js';
+import { DEUR as SCHUUR } from './schuur.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
 import { DEUR as DORPSKERK } from './kerk.js';
@@ -60,6 +62,8 @@ export class Missiewerk {
     if (id === 'bezorger') return app.BZ()?.begin();
     if (id === 'rondvlucht') return app.bezit('heli') && app.RV()?.begin();
     if (id === 'taxi') return app.bezit('auto') && app.TX()?.begin();
+    if (id === 'melken') return dorp?.naar(ingangen().find((q) => q.plek === MELKSTAL));
+    if (id === 'uitmesten' || id === 'koeien') return dorp?.naar(ingangen().find((q) => q.plek === SCHUUR));
     if (id === 'wagen') return dorp?.naar(ingangen().find((q) => q.plek === WAGENBOUW));
     if (id === 'bakker') return dorp?.naar(ingangen().find((q) => q.plek === BAKKER));
     if (id === 'bloemist') return dorp?.naar(ingangen().find((q) => q.plek === BLOEMIST));
@@ -176,6 +180,11 @@ export class Missiewerk {
         return this.app.DK()?.stap();
       case 'kerk':
         return this.app.KD()?.stap();
+      case 'melken':
+        return this.app.melkstal()?.stap();
+      case 'uitmesten':
+      case 'koeien':
+        return this.app.schuur()?.stap(id);
       case 'wagen':
         return this.app.wagenbouw()?.stap();
       case 'bakker':
@@ -249,6 +258,7 @@ export class Missiewerk {
         [naar] = B.L.filter((b) => b.waar === 'ligt' && !b.laag && !B.thuis(b))
           .map((b) => b.p)
           .sort((a, b) => ver(a) - ver(b));
+      if (!naar) return { zin: t('Er liggen geen balen meer. Pers eerst nieuwe met de balenpers.') };
       return { zin: t(tik ? 'Rijd naast een baal en tik op de kraan.' : 'Rijd naast een baal en druk op E.'), naar };
     }
     const land = M.weiland,
@@ -261,8 +271,11 @@ export class Missiewerk {
         ? { zin: t(tik ? 'Sta stil en tik op de bak om te kiepen.' : 'Sta stil en druk op E om te kiepen.') }
         : { zin: t('Rijd met de volle bak naar het weiland.'), naar };
     }
+    const klus = { maaier: BK.MK, hark: BK.HK, pers: BK.PK }[id],
+      { leeg } = klus;
+    if (leeg) return { zin: leeg };
     if (!erop) return { zin: t('Rijd naar het groene weiland op de kaart.'), naar };
-    const werkt = { maaier: BK.MK, hark: BK.HK, pers: BK.PK }[id].W.wil;
+    const werkt = klus.W.wil;
     if (id === 'maaier')
       return {
         zin: werkt ? t('Maai het hoge gras') : t(tik ? 'Tik op de schijven om te maaien' : 'Druk op E om te maaien'),
