@@ -31,6 +31,8 @@ een geclaimde taak eruit:
 
 ## Leenderts laatste wensen (1-1-2027)
 
+- `Nieuw` **Openbaar gastenboek op de homepage.** Maak een gedeelde, blijvende chat-achtige berichtenlijst die voor alle bezoekers zichtbaar is, onafhankelijk van multiplayerkamers en ook na herladen. Vraag actief om feedback: ‘Wat vind je van de game? Wat kunnen we verbeteren?’ Laat bezoekers onder een gekozen schermnaam reacties, ideeën en bugmeldingen plaatsen, met datum/tijd en nieuwste berichten bovenaan. Gebruik een gedeelde backend (geen uitsluitend lokale opslag), duidelijke melding dat berichten openbaar zijn, veilige tekstweergave, spambeperking, meldfunctie en moderatie/verwijdermogelijkheid voor beheerders. Maak mobielvriendelijk en test met twee onafhankelijke browsers. Plaats geen persoonlijke gegevens automatisch openbaar.
+
 - `Nieuw` **Springen met spatie tijdens lopen.** Laat de speler te voet springen met de spatiebalk, met passende animatie, zwaartekracht en botsingen. Voeg een zichtbare springknop toe op telefoon en behoud de bestaande spatiebediening in voertuigen en andere contexten. Werk de besturingsuitleg bij.
 
 - `Nieuw` **Chinook: gewone branden blussen.** Verifieer in de code en met een speltest dat de waterzak ook normale dorpsbranden kan blussen, buiten de bosbrandmissie; herstel zo nodig en test multiplayer.
