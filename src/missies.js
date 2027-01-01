@@ -22,6 +22,7 @@ import {
   PANNENKOEK,
   BIBLIOTHEEK,
   TANKSTATION,
+  HUISARTS,
   FIETSENMAKER,
   DIERENARTS,
   IJSSALON,
@@ -202,6 +203,16 @@ const LIJST = [
     uitleg: () =>
       t(
         'Pak wat de klant wil, kies op de kassa de goede pomp en reken af. Het tankstation staat aan de Koningin Wilhelminaweg.',
+      ),
+  },
+  {
+    id: 'huisarts',
+    groep: 0,
+    naam: () => t('Help patiënten bij de huisarts'),
+    loon: () => t('{0} per patiënt', bedrag(HUISARTS.patient)),
+    uitleg: () =>
+      t(
+        'Roep de patiënt, pak het goede instrument, onderzoek op het goede moment en geef een briefje mee. De huisarts zit aan het Maertensplein.',
       ),
   },
   {

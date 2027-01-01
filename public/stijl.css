@@ -1834,6 +1834,7 @@ body:has(
 #k_maak,
 #k_bieb,
 #k_tank,
+#k_arts,
 #k_super,
 #k_erf,
 #k_grap,
@@ -1883,6 +1884,7 @@ body:has(
 #k_maak kbd,
 #k_bieb kbd,
 #k_tank kbd,
+#k_arts kbd,
 #k_super kbd,
 #k_erf kbd,
 #k_grap kbd,
@@ -2037,6 +2039,7 @@ body:has(
       #k_maak,
       #k_bieb,
       #k_tank,
+      #k_arts,
       #k_super,
       #k_erf,
       #k_grap,
@@ -2090,6 +2093,7 @@ body:has(
 #k_maak,
 #k_bieb,
 #k_tank,
+#k_arts,
 #k_super,
 #k_erf,
 #k_grap {
@@ -2248,6 +2252,7 @@ body:has(
     #k_maak,
     #k_bieb,
     #k_tank,
+    #k_arts,
     #k_super,
     #k_erf
   ) {
@@ -2292,6 +2297,7 @@ body:has(
   #k_maak,
   #k_bieb,
   #k_tank,
+  #k_arts,
   #k_super {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
   }
@@ -2330,6 +2336,7 @@ body:has(
   #k_maak,
   #k_bieb,
   #k_tank,
+  #k_arts,
   #k_super,
   #k_erf,
   #k_grap,

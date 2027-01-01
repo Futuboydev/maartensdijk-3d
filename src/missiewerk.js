@@ -9,6 +9,7 @@ import { DEUR as BAKKER } from './bakker.js';
 import { DEUR as BLOEMIST } from './bloemist.js';
 import { DEUR as BIBLIOTHEEK } from './bibliotheek.js';
 import { DEUR as TANKSTATION } from './tankstation.js';
+import { DEUR as HUISARTS } from './huisarts.js';
 import { DEUR as FIETSENMAKER } from './fietsenmaker.js';
 import { DEUR as DIERENARTS } from './dierenarts.js';
 import { DEUR as IJSSALON } from './ijssalon.js';
@@ -86,6 +87,7 @@ export class Missiewerk {
     if (id === 'bloemist') return dorp?.naar(ingangen().find((q) => q.plek === BLOEMIST));
     if (id === 'bibliotheek') return dorp?.naar(ingangen().find((q) => q.plek === BIBLIOTHEEK));
     if (id === 'tankstation') return dorp?.naar(ingangen().find((q) => q.plek === TANKSTATION));
+    if (id === 'huisarts') return dorp?.naar(ingangen().find((q) => q.plek === HUISARTS));
     if (id === 'fietsenmaker') return dorp?.naar(ingangen().find((q) => q.plek === FIETSENMAKER));
     if (id === 'dierenarts') return dorp?.naar(ingangen().find((q) => q.plek === DIERENARTS));
     if (id === 'ijssalon') return dorp?.naar(ingangen().find((q) => q.plek === IJSSALON));
@@ -242,6 +244,8 @@ export class Missiewerk {
         return this.app.bibliotheek()?.stap();
       case 'tankstation':
         return this.app.tankstation()?.stap();
+      case 'huisarts':
+        return this.app.huisarts()?.stap();
       case 'fietsenmaker':
         return this.app.fietsenmaker()?.stap();
       case 'dierenarts':

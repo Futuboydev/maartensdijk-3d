@@ -742,6 +742,21 @@ export class Geluid {
       [880, 1240].forEach((f, i) => this.toon(f, 0.03, 0.07, 'sine', this.uit, 0.03 + i * 0.05));
     } else this.tikje(260, 0.35, 0.12, 0.8, this.uit, 0, 'lowpass');
   }
+  /** de huisarts: lades, een piepje als het onderzoek lukt en de printer */
+  huisarts(wat) {
+    if (!this.c || !this.aan) return;
+    const { uit } = this;
+    if (wat === 'bel' || wat === 'vraag') this.bakker(wat);
+    else if (wat === 'fout') this.toon(190, 0.08, 0.22, 'triangle', uit);
+    else if (wat === 'klacht') this.tikje(420, 0.1, 0.12, 1, uit, 0, 'lowpass');
+    else if (wat === 'roep') for (const [i, h] of [784, 988].entries()) this.toon(h, 0.07, 0.25, 'sine', uit, i * 0.2);
+    else if (wat === 'meet') for (let i = 0; i < 2; i++) this.toon(1175, 0.06, 0.09, 'sine', uit, i * 0.15);
+    else if (wat === 'print') for (let i = 0; i < 9; i++) this.tikje(1700, 0.06, 0.06, 1.5, uit, i * 0.08, 'bandpass');
+    else {
+      this.tikje(1500, 0.1, 0.12, 0.8, uit, 0, 'bandpass');
+      this.tikje(300, 0.18, 0.08, 1, uit, 0.1, 'lowpass');
+    }
+  }
   /** het tankstation: de piep van de kassa, koffie die loopt en een tikje per pomp */
   tankstation(wat) {
     if (!this.c || !this.aan) return;

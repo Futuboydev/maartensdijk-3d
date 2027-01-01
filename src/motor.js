@@ -7,6 +7,7 @@ import { struiken, VAK } from './struiken.js';
 import { InBeeld } from './inbeeld.js';
 import { Lader, pixels } from './laad.js';
 import { snoei } from './snoei.js';
+import { Huisartsdeur } from './huisartsdeur.js';
 import { Tankbuiten } from './tankbuiten.js';
 import { Terrein } from './terrein.js';
 import { Wereld } from './wereld.js';
@@ -556,6 +557,12 @@ export class Motor {
         new Tankbuiten(this);
       } catch (e) {
         console.error('geen tankstation', e);
+      }
+    if (this.buiten)
+      try {
+        new Huisartsdeur(this);
+      } catch (e) {
+        console.error('geen voordeur bij de huisarts', e);
       }
     if (this.buiten)
       this.G.wild = (i, j) => {
