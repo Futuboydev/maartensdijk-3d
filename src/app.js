@@ -1815,7 +1815,14 @@ document.querySelectorAll('dialog').forEach((d) =>
 // De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
 $('#plekken').onmousedown = (e) => e.preventDefault();
 const MB = new Makers(openVenster);
-$('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
+$('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => {
+  $('#kaarthulp').textContent = t(
+    sandbox || staat === 'begin'
+      ? 'Kies een bord of tik op de kaart. Zoom uit voor de andere dorpen van de gemeente.'
+      : 'Kies een plek om deze op de kaart te bekijken. Reis zelf te voet of met een voertuig.',
+  );
+  K.open();
+};
 const menu = spelmenu({ bewaar, rustig, openVenster, ververs: () => winkel?.ververs() });
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 for (const k of WEGMODELLEN) $('#k_' + k).onclick = () => rijd(k);
