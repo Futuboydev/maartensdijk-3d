@@ -1,0 +1,52 @@
+name: Spelproef Munda
+# Tijdelijke testtak. Alleen leesrechten. Komt niet op main.
+on:
+  push:
+    branches: ['codex/proef-pandenkaart-1jan-1']
+permissions:
+  contents: read
+jobs:
+  proef:
+    name: ${{ matrix.naam }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - naam: Kaart en krantenroute
+            tests: node test/kaart.mjs
+          - naam: Munda
+            tests: node test/munda.mjs
+          - naam: Munda op de telefoon
+            tests: MOB=1 node test/munda.mjs
+          - naam: Twee spelers
+            tests: BEELD=0 node test/eigenaar.mjs
+          - naam: Tweede speler op de telefoon
+            tests: MOB=1 BEELD=0 node test/eigenaar.mjs
+          - naam: Bediening met toetsen
+            tests: node test/ui.mjs
+          - naam: Bediening op de telefoon
+            tests: MOB=1 node test/ui.mjs
+          - naam: De Vierklank
+            tests: node test/vierklank.mjs && MOB=1 node test/vierklank.mjs
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Spelproef
+        run: ${{ matrix.tests }}
