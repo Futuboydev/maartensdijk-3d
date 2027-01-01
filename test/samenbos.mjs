@@ -198,11 +198,20 @@ const hang = (q, dx, y, dz) =>
 await hang(A, 48, 42, 30);
 await hang(B, 0, 42, 4);
 await B.p.evaluate(() => (__md.ZK.Z.vol = 1));
-await tot(A, () => [...(__md.SZB?.zakken.values() || [])].some((q) => q.Z.hangt && q.Z.vol > 0.9), 'A ziet de zak niet');
+await tot(
+  A,
+  () => [...(__md.SZB?.zakken.values() || [])].some((q) => q.Z.hangt && q.Z.vol > 0.9),
+  'A ziet de zak niet',
+);
 await samen(2500);
 await A.foto('bos_zak');
 await B.p.evaluate(() => __md.ZK.los());
-await tot(A, () => [...__md.SZB.zakken.values()].some((q) => q.Z.water.length > 15), 'A ziet het water niet vallen', 25);
+await tot(
+  A,
+  () => [...__md.SZB.zakken.values()].some((q) => q.Z.water.length > 15),
+  'A ziet het water niet vallen',
+  25,
+);
 await A.foto('bos_water');
 await B.foto('bos_los');
 await tot(B, () => __md.ZK.W.vuur.some((f) => f.weg > 0), 'het water van B raakt niets');
