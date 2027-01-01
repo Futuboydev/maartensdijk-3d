@@ -7,11 +7,14 @@ import { parkeer } from './akkerplek.js';
 import { Maaiklus } from './maaiklus.js';
 import { Ploegtuig } from './ploegtuig.js';
 import { t } from './taal.js';
+import { Aandeel, Samenakker } from './samenakker.js';
 import { laadModel } from './voertuig.js';
 
 const DICHTBIJ = 9, // meter tot een werktuig om het met B aan te hangen
   TERUG = 90, // zo ver weg gaat een los werktuig terug naar zijn plek
   BEWAAR = 6, // seconden
+  BEURT = 1 / 20, // zo vaak gaat er iets over de lijn
+  DICHT = 70, // staat er een ander zo dicht bij de rijpe maïs, dan wacht de loonwerker
   OOGST = 130; // zo ver ben je weg als de loonwerker de rijpe maïs hakselt
 const HULP = {
   toetsen: [
@@ -48,6 +51,7 @@ const ZIN = {
   ploegen: ['De akker is geploegd. Haal nu de rotorkopeg voor een fijn zaaibed.', 6500],
   eggen: ['Het zaaibed ligt klaar. Haal nu de zaaimachine.', 6500],
   zaaien: ['De maïs zit in de grond. Kom over een paar minuten kijken hoe hij groeit.', 7000],
+  samen: ['Dit is de akker van wie de kamer maakte. Die van jou blijft bewaard.', 6000],
   rijp: ['De maïs op de akker is rijp.', 5000],
   oogst: ['De loonwerker heeft je maïs gehakseld. De akker kan weer geploegd worden.', 7000],
 };
@@ -75,6 +79,16 @@ export class Akkerklus extends Maaiklus {
     this.akker.lees(this.bewaar.lees('akker', null), Date.now());
     this.akker.nieuws = false;
     this.teller2 = 0;
+    this.T = 0;
+    this.aandeel = new Aandeel((i) => this.tuigen?.[i].gemaaid ?? 0);
+    this.L = new Samenakker(this.akker, {
+      gewerkt: (id, soort) => {
+        this.aandeel.hielp(soort);
+        this.BK?.hooi?.W.werkte(id, soort, performance.now());
+      },
+      // in de kamer van een ander hoor je van hem dat er iets klaar is
+      sein: (wat, stap) => (wat === 'vul' ? this.rondAf(stap) : this.geoogst()),
+    });
     this.keek = false; // stond je bij de rijpe maïs?
   }
   async laad() {
@@ -98,6 +112,7 @@ export class Akkerklus extends Maaiklus {
   /** elk beeld: zodra de andere machines er zijn komen deze erbij */
   bij(BK) {
     if (this.haalt || !BK.EK.klaar) return;
+    this.BK = BK;
     this.haalt = this.laad().then(
       () => haakAan(BK, this, () => t('Het werktuig staat los.')),
       (e) => console.warn('ploegen en zaaien niet geladen', e),
@@ -148,6 +163,10 @@ export class Akkerklus extends Maaiklus {
     }
     W.wil = !W.wil;
     this.toon(true);
+    if (akker.gast && !this.verteld) {
+      this.verteld = true;
+      this.zeg('samen');
+    }
   }
   /** hoe ver is de stap waar je mee bezig bent */
   get ver() {
@@ -179,30 +198,94 @@ export class Akkerklus extends Maaiklus {
     for (const w of this.tuigen) if (w !== this.W) w.tik(dt);
     super.beweeg(dt);
   }
+  /** stap klaar: wie meedeed krijgt er geld voor */
+  rondAf(stap) {
+    this.W.wil = false;
+    this.beloon(STAPPEN[stap], this.aandeel.stap(stap, this.akker.gast) ? 3 : 0);
+  }
+  geoogst() {
+    this.beloon('oogst', this.aandeel.oogst(this.akker.gast) ? 3 : 0);
+  }
+  /** een werktuig voor een andere speler, zie hooiploeg.js */
+  maakGast(soort) {
+    const { model } = this.tuigen.find((w) => w.soort === soort);
+    return new Ploegtuig(this.M, model, soort, this.akker, {});
+  }
+  /** elk beeld, als er samen gespeeld kan worden: in een kamer is er een akker, die van de maker */
+  samen(dt, SM) {
+    if (!this.klaar) return;
+    this.SM = SM;
+    const nu = performance.now();
+    this.bijKamer(nu);
+    if (!this.L.aan) return;
+    this.L.nu = nu;
+    if ((this.T += dt) < BEURT) return;
+    this.T %= BEURT;
+    this.stuur();
+  }
+  bijKamer(nu) {
+    const { SM, L, akker } = this,
+      code = SM.aan ? SM.code + SM.id : null;
+    if (code === this.code) return;
+    this.code = code;
+    const gast = akker.gast;
+    L.eind();
+    // terug naar je eigen akker; die groeide gewoon door
+    if (gast) {
+      if (!akker.lees(this.bewaar.lees('akker', null), Date.now())) akker.nieuw();
+      akker.nieuws = false;
+    }
+    if (code) {
+      this.schrijf();
+      L.begin(SM.id, nu);
+    }
+    this.aandeel.opnieuw();
+    this.verteld = this.keek = false;
+    for (const w of this.tuigen) w.wil = false;
+    this.was = akker.stap;
+  }
+  hoor(id, d) {
+    if (!this.klaar || !this.SM) return;
+    const nu = performance.now();
+    this.bijKamer(nu);
+    this.L.hoor(id, d, nu);
+  }
+  eraf(id) {
+    this.L.weg(id);
+  }
+  stuur() {
+    const b = this.L.bericht(performance.now(), null);
+    if (b) this.SM.lijn.stuurAkker(b);
+  }
+  /** staat er een andere speler bij de akker? */
+  get bezoek() {
+    if (!this.L.aan) return false;
+    const { akker } = this;
+    return [...this.SM.gasten.G.values()].some((g) => Math.hypot(g.x - akker.x, g.z - akker.z) < DICHT);
+  }
   beloon(wat, sterren) {
-    const geld = this.verdien?.(sterren) || 0,
+    const geld = (sterren && this.verdien?.(sterren)) || 0,
       [zin, ms] = ZIN[wat];
     this.melding(t(zin) + (geld ? ` +€${geld}` : ''), ms);
   }
   verder(dt) {
-    const { akker, W } = this,
+    const { akker } = this,
       v = this.R.v || this.S;
     akker.groei(dt);
-    const af = akker.rond();
-    if (af) {
-      W.wil = false;
-      this.beloon(af, 3);
-    }
+    // in de kamer van een ander rondt hij het af
+    const af = akker.gast ? null : akker.rond();
+    if (af) this.rondAf(STAPPEN.indexOf(af));
     const { stap } = akker,
       [x, z] = [v.x ?? 0, v.z ?? 0],
       ver = Math.hypot(x - akker.x, z - akker.z);
     if (STAPPEN[stap] === 'rijp') {
       if (this.was !== stap) this.zeg('rijp');
       if (ver < 70) this.keek = true;
-      if (this.keek && ver > OOGST) {
+      if (this.keek && ver > OOGST && !akker.gast && !this.bezoek) {
         this.keek = false;
         akker.nieuw();
-        this.beloon('oogst', 3);
+        akker.opWerk?.('leeg', 1);
+        this.geoogst();
       }
     }
     this.was = akker.stap;
@@ -218,7 +301,8 @@ export class Akkerklus extends Maaiklus {
     }
   }
   schrijf() {
-    if (!this.akker.nieuws) return;
+    // de akker van een ander bewaren we niet
+    if (!this.akker.nieuws || this.akker.gast) return;
     this.akker.nieuws = false;
     this.bewaar.zet('akker', this.akker.schrijf(Date.now()));
   }
