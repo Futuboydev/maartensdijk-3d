@@ -222,6 +222,11 @@ if (mob) {
   await druk('m');
   await stap(1);
   assert.equal(await p.evaluate(() => __md.S.snelheid), 0);
+  // op de computer staat Home naast het menu
+  if (await p.isVisible('#k_home')) {
+    await druk('Tab');
+    await focus('#k_home');
+  }
   await druk('Tab');
   await focus('#k_alles');
   await druk('Tab');

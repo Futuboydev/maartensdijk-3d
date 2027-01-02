@@ -79,7 +79,7 @@ const lees = () =>
 let q = await lees();
 assert.ok(q.open && !q.zaal, 'de trekker staat niet in de schuur');
 assert.ok(q.aantal === 8 && q.klaar && q.kan, 'de losknop licht niet op: ' + JSON.stringify(q));
-assert.match(q.tekst, /Los nu met Q/);
+assert.match(q.tekst, /Kiepen: druk op Q/);
 assert.ok(!(q.hoog > q.dak + 0.01), 'de camera zit boven het dak');
 await foto('vol');
 if (MOB)
