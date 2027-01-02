@@ -7,6 +7,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   FIJN = 0.2, // meters tussen twee plekken naast elkaar
   BREED = 7, // zo ver kijkt hij opzij
   LANGS = [-0.8, -0.4, 0, 0.4, 0.8],
+  VOETRUIMTE = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]],
   CEL = 0.5; // vakje voor het laatste stuk te voet
 
 /**
@@ -345,13 +346,7 @@ export function pad(vast, a, b, ver = 14) {
     vrij = (i) => {
       if (!kan[i]) {
         const { x, z } = midden(i);
-        kan[i] = [
-          [0, 0],
-          [0.3, 0],
-          [-0.3, 0],
-          [0, 0.3],
-          [0, -0.3],
-        ].some(([p, q]) => vast(x + p, z + q))
+        kan[i] = VOETRUIMTE.some(([p, q]) => vast(x + p, z + q))
           ? -1
           : 1;
       }
