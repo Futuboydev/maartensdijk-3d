@@ -1,5 +1,7 @@
 // Samen spelen: verbindt de lijn met de andere spelers met de poppetjes in beeld, en stuurt door waar jij bent. Een andere
 // speler is een mens via internet of een robot, zie robots.js; hier is dat hetzelfde.
+import { tikNu } from './beurs.js';
+import { NIEUWS } from './beursnieuws.js';
 import { Verbinding } from './verbinding.js';
 import { Gasten, eigenStand } from './gasten.js';
 import { KLEUREN } from './samen.js';
@@ -46,6 +48,8 @@ export class Samenspel {
           const oud = this.saldi.get(id);
           const anders = oud?.naam !== b.naam || oud?.tikt !== b.tikt;
           this.saldi.set(id, b);
+          // ook zonder robots en in je eentje weet je zo wat er op de beurs gebeurt; sandbox en gewoon spel blijven los
+          if (b.nieuws && b.sandbox === this.lees().saldo.sandbox) NIEUWS.hoor(b.nieuws, tikNu());
           const g = this.gasten.G.get(id);
           if (g) g.roepnaam = b.naam;
           if (anders) this.seintjes.anders?.();

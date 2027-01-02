@@ -2,6 +2,7 @@
 //   node test/beurs.mjs          MOB=1 node test/beurs.mjs
 import assert from 'node:assert/strict';
 import { BEDRIJVEN, DAG, dividend, koers, koopprijs, MEEST, opbrengst, tikNu, uitkeringen } from '../src/beurs.js';
+import { bedrijfBij, BOTSING, BRAND, DUUR, keurNieuws, NIEUWS, Nieuws, PLEK, WERK } from '../src/beursnieuws.js';
 import { Progressie } from '../src/progressie.js';
 import { browser, luister, server } from './gereedschap.mjs';
 
@@ -130,6 +131,7 @@ const IDS = Object.keys(BEDRIJVEN),
     dividend: 0,
     rest: 0,
     log: [],
+    nieuws: { bron: null, regels: [] },
   });
   // sandbox: gratis, en het levert ook niets op
   const zand = new Progressie({ sandbox: true });
@@ -137,6 +139,81 @@ const IDS = Object.keys(BEDRIJVEN),
   assert.equal(zand.dividend(T0 + 9 * DAG), 0);
   assert.equal(zand.handel('wagenbouw', -500, T0 + 9 * DAG), 0);
   assert.deepEqual([zand.geld, zand.vermogen], [0, 0]);
+  zand.brood(4, true, 3);
+  assert.equal(NIEUWS.van.size, 0, 'werk in de Sandbox telt niet');
+}
+{
+  // ---- werk en schade ----
+  const vak = {},
+    bewaar = { lees: (k, v) => vak[k] ?? v, zet: (k, v) => (vak[k] = JSON.parse(JSON.stringify(v))) },
+    k = new Progressie({ bewaar }),
+    nu = tikNu(),
+    kaal = koers('bakkerij', nu),
+    ver = IDS.map((id) => koers(id, nu));
+  assert.deepEqual(Object.keys(PLEK), IDS);
+  // in de bakkerij werken steunt alleen de bakkerij, ook als je er zelf aandelen van hebt, tot een grens
+  k.verdien(5000);
+  k.handel('bakkerij', 10, nu);
+  k.brood(4, true, 3);
+  const een = koers('bakkerij', tikNu());
+  assert.ok(een > kaal, `${kaal} -> ${een}`);
+  for (const [i, id] of IDS.entries()) if (id !== 'bakkerij') assert.ok(Math.abs(koers(id, nu) - ver[i]) <= 0, id);
+  for (let i = 0; i < 50; i++) k.meldBeurs('bakkerij', WERK, 1, nu - i);
+  const veel = koers('bakkerij', nu) / kaal;
+  assert.ok(veel > 1.03 && veel < 1.045, `alleen jouw werk: ${veel}`);
+  // opnieuw laden telt niet dubbel, ook niet als de lijst leeg begint
+  NIEUWS.van.clear();
+  const weer = new Progressie({ bewaar });
+  new Progressie({ bewaar });
+  assert.ok(Math.abs(koers('bakkerij', nu) / kaal - veel) < 0.002);
+  assert.equal(weer.staat.beurs.nieuws.bron, k.staat.beurs.nieuws.bron);
+  // met brand zakt hij, kopen wordt niet goedkoper en na een dag is het weg
+  const duur = koopprijs('slagerij', 10, nu),
+    was = koers('slagerij', nu);
+  for (let i = 0; i < 20; i++) k.meldBeurs('slagerij', BRAND, 3, nu - i);
+  const zakt = koers('slagerij', nu) / was;
+  assert.ok(zakt > 0.85 && zakt < 0.88, `brand: ${zakt}`);
+  assert.equal(koopprijs('slagerij', 10, nu), duur);
+  assert.ok(opbrengst('slagerij', 10, nu) < duur * 0.9);
+  const later = nu + DUUR + 1,
+    hierna = koers('slagerij', later);
+  NIEUWS.van.clear();
+  assert.equal(koers('slagerij', later), hierna);
+
+  // ---- in een kamer: iedereen komt op hetzelfde uit, wat er ook dubbel of door elkaar aankomt ----
+  const spelers = ['aaaaaa', 'bbbbbb', 'cccccc'].map((bron) => ({ bron, N: new Nieuws() }));
+  for (const [i, { bron, N }] of spelers.entries()) {
+    for (let j = 0; j < 30; j++) N.meld(bron, 'bakkerij', WERK, nu - j * (i + 1));
+    N.meld(bron, 'taxi', BOTSING, nu - 3);
+  }
+  // de derde praat alleen via de tweede
+  for (let n = 0; n < 3; n++)
+    for (const [van, naar] of [
+      [0, 1],
+      [1, 2],
+      [2, 1],
+      [1, 0],
+      [0, 1],
+    ])
+      // prettier-ignore
+      spelers[naar].N.hoor(keurNieuws(JSON.parse(JSON.stringify(spelers[van].N.deel()))), nu);
+  const stand = spelers.map(({ N }) => JSON.stringify([N.stand('bakkerij', nu), N.stand('taxi', nu)]));
+  assert.ok(stand[0] === stand[1] && stand[1] === stand[2], stand.join());
+  assert.ok(spelers[0].N.stand('bakkerij', nu).werk <= 0.08);
+  // rommel, en regels uit de toekomst of van lang geleden
+  assert.deepEqual(
+    keurNieuws([1, ['x', 0, 0, 1, 1], ['aaaaaa', 99, 0, 1, 1], ['aaaaaa', 0, 0, 1, 99], ['aaaaaa', 0, 3, 1, 1]]),
+    [],
+  );
+  assert.deepEqual(keurNieuws('x'), []);
+  const N = new Nieuws();
+  N.hoor([['aaaaaa', 0, 1, nu + 60, 1], ['aaaaaa', 0, 1, nu - DUUR, 1]], nu); // prettier-ignore
+  assert.equal(N.van.size, 0);
+  // wie de lijst vol gooit komt niet over de grens en maakt hem niet eindeloos
+  for (let i = 0; i < 400; i++) N.hoor([[i.toString(36).padStart(6, 'x'), 5, 1, nu - (i % 50), 4]], nu);
+  assert.ok(N.van.size <= 24 && N.deel().length <= 120 && N.stand('slagerij', nu).schade === 0.15);
+  assert.equal(bedrijfBij(PLEK.slagerij.x + 10, PLEK.slagerij.z), 'slagerij');
+  assert.equal(bedrijfBij(0, 0), null);
 
   // wie blind koopt en een week later verkoopt, wordt niet vanzelf rijk en niet vanzelf arm
   let som = 0,
@@ -278,6 +355,42 @@ assert.ok(
 );
 await p.keyboard.press('Escape');
 assert.ok(await p.evaluate(() => !document.querySelector('#munda').open));
+
+// ---- een brand vlak bij 1906: de koers zakt, en het scherm zegt waarom ----
+await p.waitForFunction(() => window.__md?.BL?.op.R.vloot?.auto, null, { polling: 200 });
+const brand = await p.evaluate(async () => {
+  const { BL, M, PR, S } = __md,
+    zinnen = [],
+    was = BL.op.melding;
+  BL.op.melding = (...r) => was(...r);
+  PR.werkte('slagerij');
+  BL.brand(3);
+  await M.laadDak();
+  const { W } = BL;
+  for (let i = 0; i < 6000; i++) W.tik(0.1, { x: 0, z: 0 }, null);
+  for (let i = 0; i < 100; i++) {
+    __frame(1);
+    zinnen.push(document.querySelector('#melding').textContent);
+  }
+  void S;
+  return { panden: W.panden.length, zinnen: [...new Set(zinnen)], regels: PR.staat.beurs.nieuws.regels };
+});
+assert.ok(
+  brand.regels.some(([n, soort]) => n === 5 && soort === 1),
+  JSON.stringify(brand),
+);
+assert.ok(
+  brand.zinnen.some((z) => /Brand bij 1906/.test(z)),
+  JSON.stringify(brand.zinnen),
+);
+await p.evaluate(() => __md.BL.weg());
+await p.evaluate(() => document.querySelector('#k_munda').click());
+await klik('[data-tab=beurs]');
+await klik('[data-bedrijf=slagerij]');
+assert.match(await tekst('.nieuws.neer'), /Brand of schade drukt de koers met \d/);
+assert.match(await tekst('.nieuws.op'), /Hard werken steunt de koers/);
+await past('het nieuws');
+await foto('nieuws');
 assert.deepEqual(fouten, []);
 console.log('beurs goed');
 await b.close();

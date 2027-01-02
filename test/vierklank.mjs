@@ -104,8 +104,14 @@ try {
   await open();
   await klik('#k_missies');
   const sel = '[data-missie="vierklank"]';
+  // de missies staan per soort in een la
+  const kies = async () => {
+    const la = p.locator(`details:has(${sel})`);
+    if (!(await la.evaluate((d) => d.open))) await la.locator('summary').click();
+    await klik(sel + ' button');
+  };
   assert.match(await p.textContent(sel + ' .nodig'), /Fiets/);
-  await klik(sel + ' button');
+  await kies();
   assert.ok(await p.isVisible('#shop[open]'));
   await klik('#shop .dicht');
   await p.evaluate(() => __md.PR.loop(100));
@@ -117,7 +123,7 @@ try {
   assert.equal((await stand()).geld, 0);
   console.log('Fiets uit de winkel na de loopbeloning');
   await klik('#k_missies');
-  await klik(sel + ' button');
+  await kies();
   const { winkel, naar } = WIJKEN[0];
   await wacht(() => Math.hypot(__md.S.x - __md.krant.plekken[0].x, __md.S.z - __md.krant.plekken[0].z) < 6);
   await rij(winkel);

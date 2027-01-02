@@ -4,7 +4,7 @@
 //   MOB=1 node test/koeienstal.mjs      telefoon
 import path from 'path';
 import assert from 'node:assert/strict';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, WERK, spring } from './gereedschap.mjs';
 import { dorp } from './dorp.mjs';
 import {
   DEUR,
@@ -253,8 +253,7 @@ assert.ok(!q.binnen && !q.zaal && !q.knop && naarStal(q.x, q.z)[0] < -1, 'je kom
 await zet(-2.6, 0, 0);
 await loop(75);
 assert.ok((await lees()).binnen);
-await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
-await p.locator('#plekken button').nth(1).click();
+await spring(p);
 await p.waitForFunction(() => !__md.ST.binnen, null, { timeout: 5000, polling: 50 });
 await stap(3);
 q = await lees();

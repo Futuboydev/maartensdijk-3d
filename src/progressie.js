@@ -1,5 +1,6 @@
 // Spelvoortgang: geld, missies, voertuigen en vastgoed. De spelwereld gebruikt alleen deze kleine opslaglaag.
 import { Bank, leesBank, LOOPTIJD } from './bank.js';
+import { NIEUWS, nieuweBron, WERK, WERKT } from './beursnieuws.js';
 import { beurswaarde, handel, leesBeurs, opbrengst, tikNu, verreken } from './beurs.js';
 import { lees as leesBezorger, perPakje } from './bezorger.js';
 import { bezorg, KRANTLOON, leesKrant } from './vierklank.js';
@@ -125,6 +126,8 @@ export class Progressie {
       const wat = geldig(id, oud?.verbouwd?.[id]);
       if (Object.keys(wat).length) this.staat.verbouwd[id] = wat;
     }
+    const { nieuws } = this.staat.beurs;
+    if (nieuws.bron) for (const r of nieuws.regels) NIEUWS.zet(nieuws.bron, r);
     this.stand = this.staat.stand;
     for (const id of Object.keys(MISSIES)) this.stand[id] = aantal(oud?.stand?.[id]);
     // Oudere spellen bewaren soms alleen de eindstand of alleen de voltooide missie.
@@ -409,6 +412,7 @@ export class Progressie {
       missie = true;
     }
     const geld = (missie ? MISSIE.geld : 0) + bij * BAAL;
+    this.werkte('loonwerk');
     this.verdien(geld);
     return { missie, geld };
   }
@@ -432,6 +436,7 @@ export class Progressie {
     this.stand[id] = nu;
     this.staat.geld += bij;
     this.bewaarNu();
+    if (bij) this.werkte('loonwerk');
     if (bij) this.beloonKlus(id, bij, id === 'gelekipper' && was === 0 && this.voltooid('balen') ? 'ultra' : undefined);
   }
   /** Een race uitgereden: hoe beter je plaats, hoe meer, en de eerste keer winnen telt extra. Geeft wat je verdient. */
@@ -561,9 +566,10 @@ export class Progressie {
   boodschappen(stuks, vlug) {
     return this.beloon(stuks * BOODSCHAP.stuk + (vlug ? BOODSCHAP.vlug : 0), 'boodschappen');
   }
-  /** een taxirit is klaar; geeft wat je krijgt */
-  taxi(euro) {
+  /** een taxirit of rondvlucht is klaar; geeft wat je krijgt */
+  taxi(euro, bedrijf = 'taxi') {
     if (this.sandbox) return 0;
+    this.werkte(bedrijf);
     this.verdien(euro);
     return euro;
   }
@@ -586,6 +592,19 @@ export class Progressie {
   voer(sterren) {
     return this.beloon(sterren * STER, 'voeren');
   }
+  /** er is gewerkt bij dit bedrijf van de dorpsbeurs; dat steunt de koers, zie beursnieuws.js */
+  werkte(bedrijf) {
+    if (bedrijf && !this.sandbox) this.meldBeurs(bedrijf, WERK);
+  }
+  meldBeurs(bedrijf, soort, keer = 1, tik = tikNu()) {
+    const { nieuws } = this.staat.beurs;
+    nieuws.bron ||= nieuweBron();
+    if (!NIEUWS.meld(nieuws.bron, bedrijf, soort, tik, keer)) return false;
+    NIEUWS.veeg(tik);
+    nieuws.regels = NIEUWS.eigen(nieuws.bron);
+    this.bewaarNu();
+    return true;
+  }
   /** zorgen voor de koeien: id = de opdracht */
   vee(id, sterren) {
     return this.beloon(sterren * VEE, id);
@@ -596,6 +615,7 @@ export class Progressie {
     return this.beloon(geld, 'loonwerk');
   }
   beloon(geld, eerste) {
+    if (geld > 0) this.werkte(WERKT[eerste]);
     if (eerste && !this.voltooid(eerste)) {
       this.staat.missies[eerste] = { beloning: EERSTE, op: Date.now() };
       geld += EERSTE;

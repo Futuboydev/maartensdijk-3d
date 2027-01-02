@@ -3,7 +3,7 @@
 //   MOB=1 node test/koffie.mjs      telefoon      BEELD=0  zonder beelden
 import path from 'path';
 import assert from 'node:assert/strict';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, WERK, spring } from './gereedschap.mjs';
 import { DEUR, KIJK, KOFFIEPLEK, naarDorp, naarHuis } from '../src/koffieplek.js';
 import { dorp } from './dorp.mjs';
 import { KAMER, Koffie, MEUBELS, vastIn } from '../src/koffie.js';
@@ -131,8 +131,7 @@ let q = await lees();
 assert.match(q.meld, /verse koffie/);
 assert.equal(q.knop, null, 'de bel is te ver weg');
 // De kaart wijst de nieuwe ingang aan.
-await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
-await p.locator('#plekken button').filter({ hasText: 'Koffie aan de Tolakkerweg' }).click();
+await spring(p, 'Koffie aan de Tolakkerweg');
 await p.waitForFunction(([x, z]) => Math.hypot(__md.S.x - x, __md.S.z - z) < 0.6, [KOFFIEPLEK.x, -KOFFIEPLEK.y], {
   polling: 100,
   timeout: 10000,
@@ -291,8 +290,7 @@ assert.match((await lees()).meld, /rook je al/);
 await druk();
 await stap(60);
 assert.ok((await lees()).zit);
-await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
-await p.locator('#plekken button').first().click();
+await spring(p);
 await p.waitForFunction(() => !__md.KH.binnen, null, { timeout: 5000, polling: 50 });
 await stap(3);
 q = await lees();

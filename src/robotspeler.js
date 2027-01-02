@@ -450,7 +450,7 @@ export class Robotspeler {
     this.soort = 'weg';
     yield* this.duur(65 + this.toeval() * 30); // zo lang doet een mens er ook over
     this.soort = 'loop';
-    this.verdien(this.kies(LOON.fabriek));
+    this.verdien(this.kies(LOON.fabriek), 'slagerij');
   }
   /** een vracht van 1906 naar het dorp */
   *vracht() {
@@ -465,7 +465,7 @@ export class Robotspeler {
     if (!(yield* this.rijd(route, 'vrachtwagen'))) return;
     this.soort = 'vrachtwagen';
     yield* this.duur(4);
-    this.verdien(LOON.vracht[naam]);
+    this.verdien(LOON.vracht[naam], 'slagerij');
   }
   /** met de trekker een vracht gras wegbrengen */
   *gras() {
@@ -478,10 +478,13 @@ export class Robotspeler {
     if (!(yield* this.rijd(route, 'trekker'))) return;
     this.soort = 'trekker';
     yield* this.duur(5);
-    this.verdien(LOON.gras);
+    this.verdien(LOON.gras, 'loonwerk');
   }
-  verdien(som) {
-    if (!this.PR.sandbox) this.PR.verdien(som);
+  /** zijn werk telt op de dorpsbeurs net zo mee als het jouwe */
+  verdien(som, bedrijf) {
+    if (this.PR.sandbox) return;
+    this.PR.werkte(bedrijf);
+    this.PR.verdien(som);
   }
   /** bij jou langs: gedag zeggen, en soms uitdagen voor een race */
   *bezoek() {

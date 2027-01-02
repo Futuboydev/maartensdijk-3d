@@ -4,7 +4,7 @@
 //   MOB=1 node test/maartenskerk.mjs      telefoon
 import path from 'path';
 import assert from 'node:assert/strict';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, WERK, spring } from './gereedschap.mjs';
 import { dorp } from './dorp.mjs';
 import {
   APO,
@@ -258,8 +258,7 @@ await zet(-2.6, 0, 0);
 await loop(75);
 q = await lees();
 assert.ok(q.binnen && q.kaarsen === KAARSEN.length, 'de kaarsjes zijn uit');
-await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
-await p.locator('#plekken button').nth(1).click();
+await spring(p);
 await p.waitForFunction(() => !__md.MK.binnen, null, { timeout: 5000, polling: 50 });
 await stap(3);
 q = await lees();
