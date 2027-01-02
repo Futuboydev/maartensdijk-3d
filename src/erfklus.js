@@ -118,7 +118,7 @@ export class Erfklus {
     // wat hier los staat gaat op zijn plek, dan is er ruimte om weg te rijden
     for (const m of this.machines) {
       const W = this.machine(m);
-      if (m === had || opErf(W.x, W.z, 12)) E.zet(m, W);
+      if (m === had || (!W.trekker && opErf(W.x, W.z, 12))) E.zet(m, W);
     }
     if (naam === had) {
       this.melding(t('Terug op zijn plek.'), 2000);
@@ -166,7 +166,7 @@ export class Erfklus {
     this.wacht = 0.25;
     const { E, BK, S } = this,
       v = BK.trekker,
-      zicht = !!v && Math.abs(v.v) < LANGZAAM && opErf(v.x, v.z),
+      zicht = !!v && !BK.GK?.zelf && Math.abs(v.v) < LANGZAAM && opErf(v.x, v.z),
       meer = E.tel(this.stand());
     if (meer) this.bewaar?.zet('erf', E.gedaan);
     // hangt hij ergens anders achter, dan mag je hem weer van ver zien

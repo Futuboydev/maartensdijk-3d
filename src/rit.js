@@ -120,11 +120,16 @@ export class Rit {
   }
   /** modellen alvast ophalen, zodat instappen meteen gaat */
   async haal(soort) {
+    // die hoort bij de maïsklus en komt samen met het land
+    if (soort === 'hakselaar') {
+      for (let i = 0; !this.vloot.hakselaar && i < 300; i++) await new Promise((r) => setTimeout(r, 100));
+      if (!this.vloot.hakselaar) throw new Error('de hakselaar is er nog niet');
+      return this.vloot.hakselaar;
+    }
     const q = (this.bezig ||= {});
     return (q[soort] ||= (async () => {
       const { M } = this,
         lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook';
-      if (soort === 'hakselaar') return this.vloot.hakselaar; // die hoort bij de maïsklus
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
       const v = await maakToestel(M, soort, 0, this.vorm);
@@ -242,6 +247,8 @@ export class Rit {
     const { S } = this,
       d = v.g.visible ? Math.hypot(v.x - S.x, v.z - S.z) : 1e9;
     // een Chinook die na een sprong nog zonder jou rondvliegt, haalt je op
+    // over de weg gaat hij met de bek ingeklapt
+    if (d > 40) v.klapIn?.();
     if (d > (v.lucht ? 60 : 40) || v.buiten || (v.lucht && !v.staat)) {
       const p = v.lucht
         ? v.vrijePlek(S.x - Math.sin(S.kijk) * v.voorJe, S.z - Math.cos(S.kijk) * v.voorJe, 220)

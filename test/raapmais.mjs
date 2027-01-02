@@ -206,7 +206,7 @@ await p.evaluate(
   [Array.from({ length: 80 }, (_, i) => uit(70 + i / 4, VAK.mais.b)), KUIL.kijk],
 );
 q = await lees();
-assert.match(q.zin, /Lossen: druk op E/, q.zin);
+assert.match(q.zin, MOB ? /Tik op Lossen/ : /Lossen: druk op E/, q.zin);
 if (MOB) await p.evaluate(() => document.querySelector('#d_laad').dispatchEvent(new PointerEvent('pointerdown')));
 else await p.keyboard.press('KeyE');
 await p.evaluate(() => __stap(150, true));

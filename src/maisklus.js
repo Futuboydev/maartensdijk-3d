@@ -4,6 +4,7 @@ import { Hakselaar } from './hakselaar.js';
 import { stip } from './maaiklus.js';
 import { Kipklus, HULP } from './kipklus.js';
 import { Bijrijder } from './bijrijder.js';
+import { Hakselteam } from './hakselteam.js';
 import { Maiskipper } from './maiskipper.js';
 import { Maiswerk } from './maiswerk.js';
 import { Maisbeeld } from './maisbeeld.js';
@@ -80,6 +81,7 @@ export class Maisklus extends Kipklus {
     this.mais = new Maiswerk(this.H, this.W);
     this.O = this.R.erbij(new Oogster(M, this.H));
     this.hulpje = new Bijrijder(M, this.W, this.H, this.mais);
+    this.team = new Hakselteam(this);
     if (M.sc) this.beeld = new Maisbeeld(M, this.mais);
     const plaat = (M.kuilplaat = new Kuilplaat()),
       oud = M.muurBij;
@@ -97,7 +99,7 @@ export class Maisklus extends Kipklus {
   /** ook in de opraapwagen kan maïs; wat hij lost telt mee als je eigen maïs */
   neemRaap(raap) {
     this.mais.raap = raap;
-    raap.op.mais = (n) => this.W.telMee(n);
+    raap.op.mais = (n, vanJou) => this.W.telMee(n, 'mais', vanJou);
   }
   /** rijd jij de hakselaar? */
   get zelf() {
@@ -105,9 +107,15 @@ export class Maisklus extends Kipklus {
   }
   /** van de trekker in de hakselaar of terug; de ander rijdt meteen verder. Geeft of er iets te wisselen was */
   wissel() {
-    const { R, W, O } = this,
-      { trekker } = W;
-    if (!trekker || !O || R.wacht || R.uit) return false;
+    const { R, O } = this,
+      trekker = this.mais?.mijn?.trekker;
+    if (!O || R.wacht || R.uit || (!this.zelf && R.v && R.v !== trekker)) return false;
+    if (this.zelf && !trekker) {
+      this.melding(t('Er is nu geen trekker met een wagen bij je. Uitstappen kan gewoon.'), 3000);
+      return true;
+    }
+    // te voet: alleen voor wie een trekker heeft
+    if (!R.v && this.mag?.('hakselaar') === false) return true;
     const bezet = !this.zelf && this.samenwerk?.bezet;
     if (bezet) {
       this.melding(t('{0} rijdt de hakselaar al.', bezet), 3000);
@@ -119,8 +127,8 @@ export class Maisklus extends Kipklus {
     this.melding(
       t(
         this.zelf
-          ? 'Jij rijdt de hakselaar. Rijd de maïs in, je collega rijdt met de kipper naast je.'
-          : 'Jij rijdt de kipper. Je collega neemt de hakselaar over.',
+          ? 'Jij rijdt de hakselaar. Rijd de maïs in, je collega’s rijden om de beurt naast je.'
+          : 'Jij rijdt de trekker. Je collega neemt de hakselaar over.',
       ),
       5500,
     );
@@ -128,28 +136,33 @@ export class Maisklus extends Kipklus {
   }
   /** terug op je eigen trekker, omdat een ander de hakselaar al had */
   terug(zin) {
-    this.R.stapOver(this.W.trekker);
+    const trekker = this.mais.mijn?.trekker;
+    if (trekker) this.R.stapOver(trekker);
+    else this.R.klaar();
     this.overgestapt?.();
     this.bijStuur();
     this.melding(zin, 3500);
   }
   /** zit er iemand anders achter het stuur dan net? */
   bijStuur() {
-    const { zelf, mais, hulpje, W, R, wat } = this;
+    const { zelf, mais, hulpje, R, wat } = this;
     if (zelf === !!mais.zelf) return;
+    const W = (hulpje.W = mais.wagen);
     mais.neemOver(zelf ? this.O : null);
     hulpje.stop();
     if (zelf) {
       this.O.wil = true;
-      if (W.wil || W.kiep > 0) hulpje.wat = 'lost';
+      // de opraper gaat omhoog, en was je aan het lossen, dan maakt je collega dat af
+      if (W.zetLos) W.wil = false;
+      if (W.wil || W.lost || W.kiep > 0) hulpje.wat = 'lost';
     } else if (W.trekker && R.v !== W.trekker) W.trekker.motor = false;
     Object.assign(wat, zelf ? HAKSELAAR : TREKKER);
     this.anders?.();
   }
-  /** te voet bij de hakselaar, met de kipper aan de trekker: instappen kan */
+  /** te voet bij de hakselaar: instappen kan altijd */
   get dichtbij() {
-    const { R, S, H, W } = this;
-    return !!this.klaar && !R.v && !R.wacht && !!W.trekker && Math.hypot(S.x - H.x, S.z - H.z) < BIJ;
+    const { R, S, H } = this;
+    return !!this.klaar && !R.v && !R.wacht && Math.hypot(S.x - H.x, S.z - H.z) < BIJ;
   }
   los(v) {
     if (!this.zelf) return super.los(v);
@@ -171,6 +184,14 @@ export class Maisklus extends Kipklus {
       ),
       2600,
     );
+  }
+  koppel(v) {
+    if (this.W.tweede) this.team.weg();
+    return super.koppel(v);
+  }
+  zeg(wat) {
+    // wat de tweede trekker doet hoef je niet te horen
+    if (!this.W?.tweede) super.zeg(wat);
   }
   werk() {
     if (!this.zelf) return super.werk();
@@ -206,7 +227,8 @@ export class Maisklus extends Kipklus {
     this.bijStuur();
     // maïs en gras gaan niet door elkaar: wat er nog in zit mag er dan eerst uit
     if (W.vol && W.inhoud !== this.mais.soort) W.volGeladen = true;
-    if (this.zelf) this.hulpje.tik(dt);
+    for (const w of [W, this.mais.raap]) if (w) w.gratis = !!w.tweede && !this.zelf;
+    this.team.tik(dt);
     this.mais.tik(dt);
     this.beeld?.tik(dt);
     this.M.kuilplaat.tik(dt);
@@ -221,8 +243,8 @@ export class Maisklus extends Kipklus {
   }
   meet() {
     super.meet();
-    // rijdt een ander de kipper naast je, dan zie je hoe vol die is
-    if (this.mais.opzij) this.teller.textContent = Math.ceil(this.mais.bak.vol * 100);
+    // je ziet hoe vol de wagen is die nu naast je rijdt
+    if (this.zelf || this.mais.opzij) this.teller.textContent = Math.ceil(this.mais.bak.vol * 100);
     const { kamerOpslag } = this.W;
     this.missie.textContent =
       (this.zelf ? this.zegZelf() : this.zegKipper()) +
@@ -240,13 +262,14 @@ export class Maisklus extends Kipklus {
       return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.eigen.gehaald * 100));
     if (mais.klaar && !mais.opEigen) return mais.zinLeeg?.() || t('De akker is klaar');
     if (mais.stroom) return t('Hakselen: {0}% van de akker klaar', Math.floor(mais.veld.deel * 100));
-    if (hulpje.wijk) {
-      // een ander in de kamer rijdt de kipper
+    if (hulpje.wijk || this.team.beurt) {
+      // er is een wagen die kan laden
     } else if (hulpje.wat === 'heen' || hulpje.wat === 'weg')
       return t('De kipper is vol. Je collega brengt de maïs naar de kuilplaat.');
     else if (hulpje.wat === 'lost') return t('Je collega lost de maïs op de kuilplaat.');
     else if (hulpje.wat === 'terug') return t('Je collega komt terug met de lege kipper.');
-    if (hulpje.verdwaald) return t('Rijd naar de maïs op de kaart');
+    if (!hulpje.opLand()) return t('Rijd naar de maïs op de kaart');
+    if (!mais.mijn) return t('Je collega’s komen eraan met de trekkers');
     if (!O.wil) return t('De bek is omhoog.') + ' ' + knopzin(this, 'Bek');
     if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
     return t('Rijd recht de maïs in');
@@ -256,7 +279,7 @@ export class Maisklus extends Kipklus {
     const { mais, hulpje, O } = this;
     if (mais.stroom) return t('Gras hakselen');
     if (!hulpje.opLand()) return t('Rijd naar het hooiland achter de maïs');
-    if (!hulpje.wijk && ['heen', 'lost', 'terug'].includes(hulpje.wat))
+    if (!hulpje.wijk && !this.team.beurt && ['heen', 'lost', 'terug'].includes(hulpje.wat))
       return t('Je collega brengt de vracht weg en komt zo terug.');
     if (!O.wil) return t('De bek is omhoog.') + ' ' + knopzin(this, 'Bek');
     if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
@@ -332,9 +355,9 @@ export class Maisklus extends Kipklus {
     const { W, H } = this,
       // zelf op de hakselaar zie je waar de kipper is, of de weg naar de maïs
       doel = this.zelf
-        ? this.hulpje.verdwaald && !this.mais.gras
+        ? !this.hulpje.opLand() && !this.mais.gras
           ? this.naarMais
-          : W
+          : this.mais.mijn || H
         : this.naarKuil
           ? this.kuilplek
           : H;

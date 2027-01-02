@@ -53,12 +53,12 @@ export class Maiskipper extends GeleKipper {
     }
     const was = this.vol;
     super.beweeg(dt);
-    this.telMee(Math.max(0, was - this.vol), this.inhoud);
+    this.telMee(Math.max(0, was - this.vol), this.inhoud, !this.gratis);
     if (!this.vol) this.volGeladen = false;
   }
-  /** er ligt zoveel van een vracht meer op de kuil */
-  telMee(n, soort = 'mais') {
-    this.gebracht += n;
+  /** er ligt zoveel van een vracht meer op de kuil; wat een ander bracht terwijl jij zelf een wagen rijdt telt niet als jouw vracht */
+  telMee(n, soort = 'mais', vanJou = true) {
+    if (vanJou) this.gebracht += n;
     this.vrachten = Math.floor(this.gebracht + 1e-4);
     // de graskuil telt kuilplaat.js zelf
     if (soort === 'mais') this.opslag += n;

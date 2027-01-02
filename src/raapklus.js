@@ -10,6 +10,7 @@ import { t } from './taal.js';
 export const HULP = {
   toetsen: [
     ['E', 'oprapen, of lossen op de kuil'],
+    ['Q', 'zelf in de hakselaar'],
     ['W S', 'gas en rem'],
     ['A D', 'sturen, ook achteruit'],
     ['C', 'andere camera'],
@@ -18,11 +19,13 @@ export const HULP = {
   ],
   tik: [
     ['Oprapen', 'oprapen, of lossen op de kuil'],
+    ['Hakselen', 'zelf in de hakselaar'],
     ['Afkoppelen', 'opraapwagen afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
     ['RB', 'oprapen, of lossen op de kuil'],
+    ['LB', 'zelf in de hakselaar'],
     ['RT LT', 'gas en rem'],
     ['Linker stick', 'sturen, ook achteruit'],
     ['Kruisje rechts', 'opraapwagen afkoppelen'],
@@ -63,7 +66,10 @@ export class Raapklus extends Maaiklus {
       knop: 'Oprapen of lossen',
       eenheid: '% vol',
       kleur: '#f2c230',
+      wissel: 'Zelf in de hakselaar',
+      wisselkort: 'Hakselen',
     });
+    this.wissels = this.GK.wissels;
     this.missie = document.createElement('small');
     this.missie.className = 'baalmissie';
     this.vak.append(this.missie);
@@ -85,7 +91,14 @@ export class Raapklus extends Maaiklus {
     const { W } = this;
     return W.vol ? W.inhoud === 'mais' : this.bijHakselaar && !this.haksel.gras;
   }
+  koppel(v) {
+    if (this.W.tweede) this.GK.team.weg();
+    return super.koppel(v);
+  }
   zeg(wat) {
+    // rijdt een collega ermee, dan hoef je dit niet te horen
+    const { trekker } = this.W || {};
+    if (trekker && trekker !== this.R.v) return;
     // net aangekoppeld: ligt er geen gras, dan is er maïs
     if (['tik', 'pad', 'toets'].includes(wat)) {
       this.meet();

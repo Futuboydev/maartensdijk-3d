@@ -33,6 +33,7 @@ export class Opraapwagen extends Kipper {
     this.nr = NR;
     this.vol = 0; // hoeveel erin zit, 0 tot 1
     this.inhoud = 'gras'; // of 'mais'
+    this.volGeladen = false; // vol, en nog niet begonnen met lossen
     this.lost = false; // moet de klep open?
     this.klep = 0; // 0 = dicht, 1 = open
     this.ketting = 0;
@@ -128,6 +129,7 @@ export class Opraapwagen extends Kipper {
     this.vol = Math.min(1, this.vol + deel);
     if (this.vol < 1 - 1e-6) return;
     this.vol = 1;
+    this.volGeladen = true;
     this.op.zeg?.('vol');
   }
   /** mag er hier gelost worden? geeft waarom niet */
@@ -158,7 +160,7 @@ export class Opraapwagen extends Kipper {
     this.ketting += dt * KETTING;
     this.vol = this.vol - stap < 1e-6 ? 0 : this.vol - stap;
     this.gelost = Math.min(1, this.gelost + stap);
-    if (vak === 'mais') this.op.mais?.(stap);
+    if (vak === 'mais') this.op.mais?.(stap, !this.gratis);
     else this.ingekuild += stap;
     this.M.kuilplaat.erbij(vak, stap);
     if (this.vol) return;
@@ -174,7 +176,7 @@ export class Opraapwagen extends Kipper {
   /** beginnen met lossen, of de klep weer dicht */
   zetLos(aan) {
     this.lost = aan;
-    this.wil = false;
+    this.wil = this.volGeladen = false;
     if (aan) {
       this.stapel = this.vol;
       this.gelost = 0;

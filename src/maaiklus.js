@@ -198,8 +198,9 @@ export class Maaiklus {
     this.verder(dt);
     if ((this.wacht -= dt) > 0) return;
     this.wacht = 0.4;
-    if (W.trekker || this.af || this.land.hulp) this.meet();
-    if (W.trekker) $('#d_laad').classList.toggle('in', this.bezig);
+    if (W.trekker || this.af || this.land.hulp || this.zelf) this.meet();
+    // rijdt een collega ermee, dan gaat de knop niet over deze machine
+    if (W.trekker && W.trekker === this.R.v) $('#d_laad').classList.toggle('in', this.bezig);
   }
   /** is alles gemaaid, dan groeit het gras terug */
   verder(dt) {

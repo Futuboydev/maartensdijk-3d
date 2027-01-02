@@ -16,6 +16,7 @@ const { sin, cos, hypot, atan2, abs, min, max } = Math,
   WACHT = 35, // zo ver van de kuilplaat wacht hij als een ander de kipper rijdt
   VAST = 5, // zo lang komt hij niet vooruit voor we hem een stukje verder zetten
   WEG = 3, // zoveel seconden staat hij bij de inrit voor hij wegrijdt
+  ACHTER = 19, // zo ver achter de hakselaar wacht de tweede trekker op zijn beurt
   GEDULD = 8, // en zo lang wacht jij op hem voor de maïs
   // van het maïsland de boerderij op, tussen de kuil en de lange stal door en van het noorden af over de kuil
   HEEN = [[191, 206], [184, 190], [176.5, 174], [170.5, 160], uit(80, 17.5), uit(72, 17.5), uit(62, 17)],
@@ -94,10 +95,16 @@ export function vloeiend(P) {
   return uit;
 }
 
+/** is hij aan het kiepen, of schuift de opraapwagen leeg? */
+const leegt = (W) => (W.zetLos ? W.lost || W.klep > 0 : W.wil || W.kiep > 0),
+  /** is deze vracht eraf? */
+  isLeeg = (W) => !leegt(W) && (W.zetLos ? !W.vol : !W.volGeladen);
+
 export class Bijrijder {
-  /** W = de kipper, H = de hakselaar, A = het werk op de akker (maiswerk.js) */
+  /** W = de kipper of de opraapwagen, H = de hakselaar, A = het werk op de akker (maiswerk.js) */
   constructor(M, W, H, A) {
     Object.assign(this, { M, W, H, A });
+    this.achter = false; // laadt er een ander? Dan wacht hij achter de hakselaar, zie hakselteam.js
     this.wijk = false; // rijdt er in de kamer al iemand met een kipper? Dan wacht hij bij het erf
     this.stop();
   }
@@ -226,15 +233,37 @@ export class Bijrijder {
   aansluiten(zij) {
     const t = this.W.trekker;
     let beste = null;
-    for (const v of [VOOR - 2, VOOR - 7, VOOR - 13])
-      for (const w of wegen({ x: t.x, z: t.z, kijk: t.kijk }, this.plek(zij, v), DRAAI)) {
+    for (const v of this.achter ? [-ACHTER, -ACHTER - 6] : [VOOR - 2, VOOR - 7, VOOR - 13])
+      for (const w of wegen({ x: t.x, z: t.z, kijk: t.kijk }, this.plek(this.achter ? 0 : zij, v), DRAAI)) {
         if (w.lang > 130) continue;
         const straf = this.vrij(w.punten);
         if (straf >= 0 && (!beste || w.lang + straf < beste.kost)) beste = { kost: w.lang + straf, punten: w.punten };
       }
     return beste?.punten.filter((_, i) => i % 2 === 0).map((p) => [p.x, p.z]);
   }
+  /** achter de hakselaar aan, tot hij aan de beurt is */
+  rijAchter(dt) {
+    const { H } = this,
+      t = this.W.trekker,
+      ver = hypot(t.x - H.x, t.z - H.z);
+    this.verdwaald = !this.opLand();
+    if (this.lijn) {
+      if (this.langs(dt, 5) || ver < ACHTER - 6) this.lijn = null;
+      return;
+    }
+    this.sta();
+    // de hakselaar wil er langs en hij staat ervoor: dan staat hij er ineens achter
+    this.traag = this.A.inDeWeg && ver < ACHTER ? this.traag + dt : 0;
+    if (this.traag > GEDULD) return this.zetNeer();
+    this.wacht -= dt;
+    if (this.wacht > 0 || ver < ACHTER + 14 || this.verdwaald || abs(H.stuur) > 0.16) return;
+    this.wacht = 2.5;
+    const L = this.aansluiten(this.zij || 1);
+    if (L) this.volg(L);
+    this.doel = null; // is hij aan de beurt, dan zoekt hij een nieuwe weg
+  }
   mee(dt) {
+    if (this.achter) return this.rijAchter(dt);
     const { H } = this,
       rijdt = abs(H.v) > 0.3,
       draait = abs(H.stuur) > 0.16 && rijdt;
@@ -269,7 +298,7 @@ export class Bijrijder {
     }
     this.wacht -= dt;
     const doel = this.plek(this.zij, VOOR);
-    if (this.wacht < 0 && (!this.lijn || hypot(doel.x - this.doel.x, doel.z - this.doel.z) > 4)) {
+    if (this.wacht < 0 && (!this.lijn || !this.doel || hypot(doel.x - this.doel.x, doel.z - this.doel.z) > 4)) {
       this.wacht = 1.5;
       this.doel = doel;
       const L = this.aansluiten(this.zij);
@@ -328,19 +357,22 @@ export class Bijrijder {
       ...(deel ? [tot] : []),
     ]);
   }
-  /** hij kan er nergens langs: dan staat hij ineens achter de hakselaar */
+  /** hij kan er nergens langs: dan staat hij ineens achter de hakselaar; geeft of daar plek was */
   zetNeer() {
-    const t = this.W.trekker;
-    for (const v of [VOOR, VOOR - 6, VOOR - 14, VOOR - 22])
-      for (const zij of [this.zij, -this.zij]) {
+    const t = this.W.trekker,
+      kant = this.zij || 1;
+    for (const v of this.achter ? [-ACHTER, -ACHTER - 7, -ACHTER - 14] : [VOOR, VOOR - 6, VOOR - 14, VOOR - 22])
+      for (const zij of this.achter ? [0, kant, -kant] : [kant, -kant]) {
         const p = this.plek(zij, v);
         if (!t.past(p.x, p.z, p.kijk)) continue;
         t.neerzetten(p.x, p.z, p.kijk);
-        this.zij = zij;
+        if (zij) this.zij = zij;
         this.klem = 0;
         this.lijn = null;
-        return;
+        this.traag = 0;
+        return true;
       }
+    return false;
   }
   // ---- heen en weer naar de kuilplaat ----
   /** van waar hij staat over de oostkant van de akker naar de boerderij */
@@ -501,11 +533,14 @@ export class Bijrijder {
     }
     if (this.wat === 'lost') {
       this.sta();
-      if (!W.volGeladen && W.kiep === 0 && this.A.buur && this.A.opEigen) return this.bijInrit();
-      if (!W.volGeladen && W.kiep === 0) return this.volg(this.naarVeld(), 'terug');
-      if (!W.wil && W.volGeladen && abs(t.v) < 0.1 && !W.waarom()) W.wil = true;
+      if (isLeeg(W) && this.A.buur && this.A.opEigen) return this.bijInrit();
+      if (isLeeg(W)) return this.volg(this.naarVeld(), 'terug');
+      if (!leegt(W) && W.vol && abs(t.v) < 0.1 && !W.waarom()) {
+        if (W.zetLos) W.zetLos(true);
+        else W.wil = true;
+      }
       // staat hij toch verkeerd, dan opnieuw precies op de plaat
-      this.stil = W.wil || W.kiep > 0 ? 0 : this.stil + dt;
+      this.stil = leegt(W) ? 0 : this.stil + dt;
       if (this.stil > 3) this.opKuil();
       return;
     }
