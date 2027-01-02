@@ -1,6 +1,7 @@
 // De robots die meespelen: hoeveel het er zijn, wat ze van het dorp weten, en hun plek in de kamer. Ze draaien in de browser van
 // wie de kamer maakte. Speel je alleen, dan is er een kamer zonder internet, zie Verbinding.lokaal. Wat een robot doet staat in
 // robotspeler.js, hoe hij racet in robotrace.js.
+import { afstand2Batch } from './afstandwasm.js';
 import { Robotspeler, leeg } from './robotspeler.js';
 import { GANG, Robotwegen } from './robotweg.js';
 import { Robotrace } from './robotrace.js';
@@ -137,7 +138,9 @@ export class Robots {
     return true;
   }
   ergens(jij) {
-    const L = this.W.plekken.filter((p) => Math.hypot(p.x - jij.x, p.z - jij.z) > 150);
+    const plekken = this.W.plekken;
+    const afstanden = afstand2Batch(plekken.map((p) => p.x), plekken.map((p) => p.z), jij.x, jij.z);
+    const L = plekken.filter((p, i) => afstanden[i] > 150 * 150);
     return L[Math.floor(this.toeval() * L.length)] || this.W.plekken[0];
   }
   /** aan de kant van de straat, zoveel meter verderop */

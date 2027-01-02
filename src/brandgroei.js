@@ -1,6 +1,8 @@
 // Hoe een brand zich uitbreidt als niemand blust: stuk voor stuk, van een plek die al hard brandt naar de plek ernaast, liefst met de
 // wind mee. Er zit een grens op, en water zet het stil. Bosbrand.js en blus.js gebruiken dit; het weet niets van beeld of geluid.
 
+import { binnenStraal } from './afstandwasm.js';
+
 export const WIND = [0.91, 0.41]; // de rook waait dezelfde kant op
 
 export class Brandgroei {
@@ -27,8 +29,9 @@ export class Brandgroei {
     this.wacht = this.om;
     const heet = vuur.filter((v) => v.k >= this.heet),
       ver = (p) => Math.hypot(p.x, p.z) - 0.35 * (p.x * WIND[0] + p.z * WIND[1]);
+    const x = heet.map((v) => v.x), z = heet.map((v) => v.z);
     const kan = this.over
-      .filter((p) => heet.some((v) => Math.hypot(v.x - p.x, v.z - p.z) < this.buur) && mag(p))
+      .filter((p) => binnenStraal(x, z, p.x, p.z, this.buur) && mag(p))
       .sort((a, b) => ver(a) - ver(b))[0];
     if (!kan) return null;
     this.over.splice(this.over.indexOf(kan), 1);

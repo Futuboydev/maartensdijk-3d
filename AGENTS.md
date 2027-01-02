@@ -9,6 +9,10 @@ Alles is in het Nederlands: code, commentaar, teksten en commits. Houd dat zo.
 **Lees eerst [docs/sdd.md](docs/sdd.md), de basisinstructie met de architectuur en de kwaliteitseisen. Alles wat je bouwt,
 gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je klaar bent.**
 
+## Verplicht: C++ en WebAssembly voor rekenintensieve code (Leendert, 2-1-2027)
+
+Alle agents (Codex, Claude Code en overige) programmeren nieuwe rekenintensieve gameplay- en simulatiecode bij voorkeur in C++ en compileren die naar WebAssembly voor de bestaande browsergame. Gebruik C++ als standaard voor zware fysica, botsingsdetectie, terreinberekeningen, robotroutes en verkeerssimulatie. Zet bestaande JavaScript-hotspots stapsgewijs om wanneer metingen winst aantonen. JavaScript/Three.js blijft voor browserbediening, UI, rendering en integratie; shaders blijven GPU-code. Geen aparte experimentele game. Gebruik gebatchte typed arrays, reproduceerbare builds, asynchroon laden en een JavaScript-fallback. Meet inclusief overdrachtskosten op desktop en mobiel, behoud gedrag en volg de bestaande test- en mergeregels. Geen onnodige herschrijvingen of onbewezen snelheidsclaims. Zie #759 en #761.
+
 ## Vaste regels
 
 1. **Geen beeld van anderen in de repo.** Geen screenshots van Google Maps of Street View, ook niet als textuur of in een
