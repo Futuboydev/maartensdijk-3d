@@ -554,7 +554,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `spullen.py`                         | Wat je bij de kapper en de kledingwinkel koopt: een staart, krullen, zonnebril, rugzak en hardloopschoenen; na `mensen.py`               |
 | `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                                                                      |
 | `trekker.py`                         | De trekker en de kipper                                                                                                                  |
-| `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                                                              |
+| `grotetrekker.py`                    | Wat alle grote trekkers delen: onderstel, trekhaak, stoel en stuur                                                                       |
 | `opraapwagen.py`                     | De opraapwagen op twee assen                                                                                                             |
 | `giertank.py`                        | De giertank met zodenbemester en het vulpunt                                                                                             |
 | `voorlader.py`                       | De voorlader met balenklem, voor beide trekkers                                                                                          |
@@ -564,7 +564,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ploeg.py`                           | De wentelploeg, de rotorkopeg en de maïszaaier                                                                                           |
 | `gladvorm.py`                        | Gladde plaat uit een formule, zonder bobbels in de weerspiegeling                                                                        |
 | `trekkerwiel.py`                     | Trekkerwiel met diep profiel, een bolle wang en een velg met bouten                                                                      |
-| `trekkervormen.py`                   | De Akkerpro en de Ultra, op het onderstel van `grotetrekker.py`                                                                          |
+| `trekkervormen.py`                   | De grote trekker, de Akkerpro en de Ultra: kap, neus, cabine en dak                                                                      |
 | `vierwieler.py`                      | De zware trekker met vier even grote wielen                                                                                              |
 | `bakwagen.py`                        | De bakwagen met drie opbouwen: gesloten bak, zandkipper en open laadbak                                                                  |
 | `brandwagen.py`                      | De brandweerwagen waar je zelf mee rijdt                                                                                                 |
@@ -602,7 +602,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/trekkervormen.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/opraapwagen.py`, `python bouw/voorlader.py`, `python bouw/vrachtwagen.py`, `python bouw/motorfiets.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/bakwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/trekkervormen.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/giertank.py`, `python bouw/opraapwagen.py`, `python bouw/voorlader.py`, `python bouw/vrachtwagen.py`, `python bouw/motorfiets.py`, `python bouw/hakselaar.py`, `python bouw/mengwagen.py`, `python bouw/ploeg.py`, `python bouw/vierwieler.py`, `python bouw/brandwagen.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/grotestal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`, `python bouw/landhuis.py`, `python bouw/slagerij.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.

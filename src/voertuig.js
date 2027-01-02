@@ -55,6 +55,8 @@ const STOF = {
   hout: [[0.165, 0.118, 0.076], 0.85, 0, 0, 0, 20],
   // zwaailicht van de brandweer: uFlits 1 = links aan, 2 = rechts aan, 3 = allebei
   blauw: [[0.012, 0.05, 0.34], 0.2, 0, 1, 1, 21],
+  // zwart plaatgaas voor de radiateur van een trekker
+  gaas: [[0.02, 0.02, 0.021], 0.5, 0, 0, 0, 22],
 };
 export const SOORTEN = Object.values(STOF);
 const N = SOORTEN.length;
@@ -280,6 +282,15 @@ const frag =
         if(band)stoffig*=mix(.30,1.15,smoothstep(.5,1.,ao));
         a=mix(a,band?vec3(.108,.098,.084):vec3(.098,.084,.066),stoffig);
         ruw=mix(ruw,.96,stoffig);
+        if(band&&vS1<.49&&vS1>.01){
+          // wang van de band: ribbels, een verhoogde rand en blokjes opschrift; vS1 loopt van velg naar schouder
+          float q=(vS1-.05)/.40,w=max(fwidth(q),1e-4),h=atan(vL.z,vL.y),
+                ring=min(min(abs(q-.12),abs(q-.20)),min(abs(q-.74),abs(q-.80))),
+                vak=step(.5,fract(h*1.2732+.1))*step(abs(q-.47),.11),
+                letter=step(.36,fract(h*30.))*step(.30,texture(tRuis,vec2(floor(h*30.)*.137,floor(q*26.)*.31)).r+.06*mod(floor(h*30.),3.));
+          a*=1.+(.8*(1.-smoothstep(.008,.008+w,ring))+.7*vak*letter*(1.-smoothstep(.02,.07,w)))*(1.-.4*stoffig);
+          a*=mix(.72,1.,smoothstep(.0,.10,q));
+        }
       }
       if(vD>.01&&soort!=7){
         // gekreukt blik en krassen tot op het metaal
@@ -291,7 +302,7 @@ const frag =
         laag*=1.-step(.35,kras);
       }
       // kier tussen panelen
-      float fw=max(fwidth(vS1),1e-5),kier=soort==7||soort==17?0.:1.-smoothstep(.0014,.0014+fw*1.2,soort==15?naad:abs(vS1));
+      float fw=max(fwidth(vS1),1e-5),kier=soort==7||soort==17||(uVuil>0.&&i1==${stofNr('rubber')})?0.:1.-smoothstep(.0014,.0014+fw*1.2,soort==15?naad:abs(vS1));
       kier*=min(1.,.0036/fw);
       float nv=max(dot(N,V),.001);
       if(soort==1&&uVuil<=0.){
@@ -303,6 +314,15 @@ const frag =
         a*=.82+.36*s;
         if(kier>0.)a=mix(a,vec3(.34,.20,.11),kier*.6);
         kier=0.;
+      } else if(soort==22){
+        // ronde gaten om en om; ver weg loopt het gaas over in donkergrijs
+        vec2 q=(abs(N.x)>.7?vL.zy:abs(N.y)>.8?vL.xz:vL.xy)*72.;
+        q.x+=.5*mod(floor(q.y),2.);
+        float w=max(fwidth(q.x),fwidth(q.y)),g=smoothstep(.40+w*.5,.40-w*.5,length(fract(q)-.5));
+        g=mix(g,.5,smoothstep(.35,.9,w));
+        a*=mix(1.5,.10,g);
+        ruw=mix(ruw,1.,g);
+        ao*=1.-.6*g;
       } else if(soort==8)a*=.75+.5*fract(length(vL.yz)*90.);
       else if(soort==14)a*=.45+1.1*texture(tRuis,vL.xz*1.9+vL.y).g*(.6+.8*texture(tRuis,vL.xz*7.3).b);
       else if(soort==20){
@@ -360,7 +380,7 @@ const frag =
         c+=EZ*zl*min(pow(nh,2600.)*620.,60.)*.045*step(0.,dot(N,uZon))*(1.-stoffig);
       }
       if(kier>0.)c*=1.-.86*kier;
-      if(soort==4)c+=vec3(1.,.96,.86)*B.z*uLamp.x;
+      if(soort==4)c+=vec3(1.,.96,.86)*B.z*uLamp.x*(uVuil>0.?.55:1.);
       else if(soort==5)c+=vec3(1.,.018,.008)*(uLamp.y+uLamp.z*3.);
       else if(soort==6)c+=vec3(1.,.36,.02)*uLamp.w*2.4;
       else if(soort==7)c+=pow(texture(tScherm,vec2(vU.x,1.-vU.y)).rgb,vec3(2.2))*1.35;
@@ -380,7 +400,7 @@ const glasFrag =
     in float vA;
     flat in vec2 vM;
     uniform vec4 uLamp;
-    uniform float uBinnen;
+    uniform float uBinnen,uVuil;
     out vec4 o;
   ` +
   SPIEGEL +
@@ -393,7 +413,7 @@ const glasFrag =
       float nv=max(dot(N,V),.001),F=.05+.95*pow(1.-nv,5.);
       vec4 l1,l2;
       plek(vP,l1,l2);
-      vec3 R=reflect(-V,N),h=omgeven(R,l1,l2,.0);
+      vec3 R=reflect(-V,N),h=omgeven(R,l1,l2,uVuil>0.?.30:.0);
       float zl=voerschaduw(vP+N*.02,.0001)*zonvrij(vP,N);
       h+=EZ*zl*min(pow(max(dot(R,uZon),0.),1800.)*160.,40.)*.35;
       vec3 tint=vec3(.004,.006,.006);
@@ -403,6 +423,10 @@ const glasFrag =
         F*=.3;
         a=.04;
         h=vec3(.03)+EZ*zl*pow(max(dot(-V,uZon),0.),24.)*.05;
+      } else if(uVuil>0.&&m!=9&&m!=10){
+        // groen getint warmtewerend glas
+        a=.44;
+        tint=vec3(.008,.014,.012);
       }
       if(m==37&&!in_){
         // goudbruine laag op de kap van de F-35

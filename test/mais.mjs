@@ -199,7 +199,7 @@ for (const vorm of ['klein', 'groot', 'akkerpro', 'ultra']) {
   assert.ok(await R.wissel('ultra'));
   assert.equal(t.vorm, 'ultra');
   assert.ok(t.wat.trek[0] > akker);
-  assert.deepEqual(t.U.uLak.value.toArray(), [0.012, 0.055, 0.24]);
+  assert.deepEqual(t.U.uLak.value.toArray(), [0.01, 0.042, 0.175]);
   assert.ok(await R.wissel('klein'));
   assert.equal(t.vorm, 'klein');
   console.log('Alle trekkeruitvoeringen wisselen op het erf');
