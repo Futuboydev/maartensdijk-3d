@@ -5,7 +5,7 @@
 import path from 'path';
 import assert from 'node:assert/strict';
 import { opslagplek } from '../src/baalopslag.js';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, spring, WERK } from './gereedschap.mjs';
 import {
   DEUR,
   HEK,
@@ -345,7 +345,8 @@ await loop(60);
 assert.ok((await lees()).binnen);
 await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
 assert.equal(await p.locator('#plekken button').filter({ hasText: 'Groene schuur – balen lossen' }).count(), 1);
-await p.locator('#plekken button').nth(1).click();
+await p.keyboard.press('Escape');
+await spring(p);
 await p.waitForFunction(() => !__md.SB.binnen, null, { timeout: 5000, polling: 50 });
 await stap(3);
 q = await lees();

@@ -71,6 +71,7 @@ import { Bosklus } from './bosklus.js';
 import { Droneklus } from './droneklus.js';
 import { Verdwaald } from './verdwaald.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
+import { afstand, Opendeuren } from './opendeur.js';
 import { Raadhuisbezoek } from './raadhuisbezoek.js';
 import { Koeienerf } from './koeienerf.js';
 import { Stalbezoek } from './stalbezoek.js';
@@ -1163,6 +1164,7 @@ function autoKleur() {
 const KB = new Kerk();
 let kerkBeeld = null, // de binnenkant, gemaakt als je voor het eerst naar binnen gaat
   kerkGezien = false,
+  OD, // de deuren die vanzelf opengaan
   HZ = [], // gebouwen waar je in kunt: elk met binnen, zit, doe, tik, uit en naarBuiten
   huis = () => HZ.find((h) => h.binnen);
 /** binnen in de kerk kan dit niet; geeft of dat zo is */
@@ -1294,6 +1296,7 @@ function huizenAan() {
         doek.focus();
       };
     };
+  OD ||= new Opendeuren(M);
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'), { loon: (id, ster) => (sandbox ? 0 : PR?.vee(id, ster)) });
   erbij(Stalbezoek, $('#k_stal'), {
@@ -1451,6 +1454,14 @@ function uitVoertuig() {
   return true;
 }
 const PROEFRIT = 300; // zo ver mag je met de wagen van een klant
+/** de deuren gaan alleen open als je loopt of fietst, en blijven dicht als de binnenkant niet wil laden */
+const magErin = (plek) =>
+  staat === 'lopen' &&
+  !R.v &&
+  !F.aan &&
+  !RL.aan &&
+  !W &&
+  !HZ.some((h) => h.kapot && afstand({ plek }, ...Object.values(h.K?.bijDeur?.(false) || { x: 1e5, z: 0 }))[0] < 4);
 const wagenbouw = () => HZ.find((h) => h instanceof Wagenbouwbezoek),
   bakker = () => HZ.find((h) => h instanceof Bakkerbezoek),
   bloemist = () => HZ.find((h) => h instanceof Bloemistbezoek),
@@ -2831,6 +2842,7 @@ function lus(nu) {
   leef(dt);
   if (!W && !KB.binnen && !huis()) voetbal(dt);
   for (const h of HZ) h.tik(dt);
+  if (!KB.binnen && !huis()) OD?.tik(dt, S, magErin);
   CR?.tik(dt, R.v, S.x, S.z);
   if (R.v) schadeVoor(dt);
   GA?.tik(R.v);
@@ -3814,6 +3826,9 @@ async function robotsAan() {
     window.__md = {
       dorp,
       MB,
+      get OD() {
+        return OD;
+      },
       get KD() {
         return KD;
       },

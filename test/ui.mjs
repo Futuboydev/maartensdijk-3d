@@ -203,7 +203,7 @@ if (mob) {
   const kaart = await p.locator('.kaartvlak').boundingBox();
   assert.ok(kaart.width < 667 && kaart.height >= 370, 'Kaart en borden staan niet naast elkaar');
   await foto('liggend');
-  await p.tap('#plekken li:first-child button');
+  await p.tap('#kaart .dicht'); // een plek kiezen brengt je er alleen in de Sandbox heen
   await stap(1);
   await p.tap('#k_menu');
 } else {
@@ -228,6 +228,8 @@ if (mob) {
     await focus('#k_home');
   }
   await druk('Tab');
+  await focus('#k_home');
+  await druk('Tab');
   await focus('#k_alles');
   await druk('Tab');
   await focus('#k_camera');
@@ -240,17 +242,9 @@ if (mob) {
   assert.match(await p.textContent('#kaartplek'), /1 m west/);
   await druk('Home');
   await druk('ArrowLeft');
-  const doel = await p.evaluate(() => {
-    const { M, S } = __md,
-      stip = document.querySelector('#kies');
-    return S.vrij(M.I.rand[0] + parseFloat(stip.style.left), parseFloat(stip.style.top) - M.I.rand[3]);
-  });
-  await druk('Enter');
+  // reizen met Enter kan alleen in de Sandbox, zie kaart.mjs; hier sluit je de kaart weer
+  await druk('Escape');
   await terug();
-  await p.waitForFunction(([x, z]) => Math.hypot(__md.S.x - x, __md.S.z - z) < 0.01, doel, {
-    polling: 50,
-    timeout: 3000,
-  });
   await druk('Enter');
   await p.focus('#k_menu');
   await focus('#k_menu');
