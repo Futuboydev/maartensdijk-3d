@@ -66,6 +66,14 @@ export class Oogster extends Auto {
     this.smal = this.H.smal;
     this.omtrek = omtrek(gras ? SMAL : this.smal ? DICHT : WAT.hoeken);
   }
+  /** meteen klaar voor de weg */
+  klapIn() {
+    const { H } = this;
+    if (H.gras) return;
+    H.vouw = H.wil.vouw = 1;
+    H.laag = H.toeren = H.wil.laag = H.wil.toeren = 0;
+    this.zetBek(false);
+  }
   /** is er hier plek om de vleugels van de maïsbek uit te klappen? */
   get ruimte() {
     const { omtrek: nu } = this;

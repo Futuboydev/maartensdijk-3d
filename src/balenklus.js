@@ -86,6 +86,8 @@ export class Balenklus {
     this.KK = new Kipklus(app);
     this.GK = new Maisklus(app);
     Object.assign(this.GK, {
+      losVan: (v) => this.maakVrij(v),
+      zetTerug: (W) => this.EK.klaar && this.EK.E.zet(W.soort, W),
       anders: () => {
         this.toon();
         if (this.GK.zelf) this.hulp('balen');
@@ -125,7 +127,7 @@ export class Balenklus {
   get trekker() {
     const v = this.R.v;
     // op de hakselaar rijdt je collega de trekker; de knoppen blijven die van de maïsklus
-    if (this.GK.zelf) return this.GK.W.trekker;
+    if (this.GK.zelf) return this.GK.mais.mijn?.trekker || v;
     return this.klaar && v?.soort === 'trekker' ? v : null;
   }
   /** hangt er iets achter? */
@@ -151,6 +153,7 @@ export class Balenklus {
   }
   /** de klus van de maaier, de hark, de pers of de kipper, als die erachter hangt */
   get werktuig() {
+    if (this.GK.zelf) return this.GK;
     return this.klussen.find((k) => k.hangt(this.trekker)) || null;
   }
   /** wat je bij het weiland het eerst nodig hebt */
@@ -271,11 +274,17 @@ export class Balenklus {
   }
   /** alles eraf, voor als je iets anders gaat doen */
   los() {
-    if (!this.hangt) return;
+    if (!this.hangt || this.GK.zelf) return;
     const v = this.trekker;
     (this.werktuig?.W || this.B).koppel(null);
     v.zetKar(null);
     this.toon();
+  }
+  /** wat er aan deze trekker hangt blijft los staan */
+  maakVrij(v) {
+    for (const k of this.klussen) if (k.W?.trekker === v) k.W.koppel(null);
+    if (this.B.trekker === v) this.B.koppel(null);
+    v.zetKar(null);
   }
   laden() {
     if (!this.trekker) return false;
@@ -284,7 +293,7 @@ export class Balenklus {
     return true;
   }
   lossen() {
-    if (this.werktuig === this.GK && this.GK.klaar) return this.GK.wissel();
+    if (this.GK.klaar && [this.GK, this.RK].includes(this.werktuig)) return this.GK.wissel();
     const { werktuig } = this;
     if (!this.trekker || (werktuig && !werktuig.leg)) return false;
     if (werktuig) werktuig.leg();
@@ -339,9 +348,16 @@ export class Balenklus {
   /** je bent net in de trekker gestapt */
   ingestapt() {
     this.toon();
+    if (this.GK.zelf) {
+      this.melding(
+        t('Jij rijdt de hakselaar. Rijd naar de maïs op de kaart, dan komen je collega’s met de wagens.'),
+        5500,
+      );
+      return this.hulp('balen');
+    }
     if (!this.trekker) return;
     if (this.hangt) {
-      if (this.werktuig === this.GK && !this.gewisseld) {
+      if ([this.GK, this.RK].includes(this.werktuig) && !this.gewisseld) {
         this.gewisseld = true;
         this.melding(t('Zelf hakselen?') + ' ' + knopzin(this, 'Hakselen', ['Q', 'LB']), 5000);
       }

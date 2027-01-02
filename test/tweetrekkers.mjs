@@ -1,0 +1,183 @@
+// Hakselen met twee trekkers, zonder browser: de VGM-kipper en de opraapwagen laden om de beurt. Eerst rijd jij de hakselaar en zijn
+// er nog geen wagens: je collega's komen ermee. Daarna rijd je zelf een wagen en helpt de tweede trekker mee.
+import assert from 'node:assert/strict';
+import { dorp } from './dorp.mjs';
+import { Bijrijder } from '../src/bijrijder.js';
+import { plek } from '../src/erf.js';
+import { Hakselaar } from '../src/hakselaar.js';
+import { Hakselteam } from '../src/hakselteam.js';
+import { Kuilplaat, wand } from '../src/kuilplaat.js';
+import { Land } from '../src/land.js';
+import { Maiskipper } from '../src/maiskipper.js';
+import { LAADPLEK } from '../src/maisplek.js';
+import { Maiswerk } from '../src/maiswerk.js';
+import { Oogster } from '../src/oogster.js';
+import { Opraapwagen } from '../src/opraapwagen.js';
+import { Rit } from '../src/rit.js';
+import { laadModel } from '../src/voertuig.js';
+
+const DT = 1 / 30,
+  hoek = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
+  even = () => new Promise((r) => setTimeout(r, 0));
+
+async function opzet(vorm) {
+  const M = dorp(),
+    S = { x: 0, z: 0, kijk: 0, t: {}, joy: [0, 0], zet: (x, z, kijk) => Object.assign(S, { x, z, kijk }) },
+    R = Object.assign(new Rit({ M, S, kaart: null, naam: () => '' }), { vorm }),
+    [k, tr, h, o] = await Promise.all(
+      ['gelekipper', 'trekker', 'hakselaar', 'opraapwagen'].map((n) => laadModel(M.L, n)),
+    ),
+    W = new Maiskipper(M, k, tr, new Land(), {}),
+    raap = new Opraapwagen(M, o, o, new Land(), { mais: (n, jij) => W.telMee(n, 'mais', jij) }),
+    H = new Hakselaar(M, h),
+    mais = new Maiswerk(H, W);
+  mais.raap = raap;
+  M.leven = [W, raap, H];
+  M.vloot = [];
+  M.voeg = (v) => M.vloot.push(v);
+  M.muurBij = wand;
+  const plaat = (M.kuilplaat = new Kuilplaat());
+  plaat.wagens = () => [...M.vloot.filter((v) => v.g.visible), W, raap];
+  const terug = (w) => {
+    w.toon(true);
+    w.verzet(plek(w === W ? 5 : 8));
+  };
+  [W, raap].forEach(terug);
+  const O = R.erbij(new Oogster(M, H)),
+    GK = { M, R, S, W, H, O, mais, zelf: false, zetTerug: terug };
+  GK.hulpje = new Bijrijder(M, W, H, mais);
+  GK.team = new Hakselteam(GK);
+  const stap = () => {
+    for (const w of [W, raap]) w.gratis = !!w.tweede && !GK.zelf;
+    GK.team.tik(DT);
+    for (const v of M.vloot) if (v.g.visible && v !== O) v.tik(DT);
+    O.tik(DT);
+    W.tik(DT);
+    raap.tik(DT);
+    mais.tik(DT);
+    plaat.tik(DT);
+  };
+  return { M, S, R, W, raap, H, O, mais, GK, plaat, stap };
+}
+/** houdt bij wat er in elke wagen ging, en hoe vaak een trekker ineens verderop stond */
+const meet = (D) => {
+  const uit = { kipper: 0, raap: 0, sprongen: 0, tijd: 0 },
+    was = new Map();
+  return [
+    uit,
+    () => {
+      const [a, b] = [D.W.vol, D.raap.vol];
+      D.stap();
+      uit.kipper += Math.max(0, D.W.vol - a);
+      uit.raap += Math.max(0, D.raap.vol - b);
+      uit.tijd += DT;
+      for (const v of D.M.vloot) {
+        const p = was.get(v);
+        if (p && v.g.visible && Math.hypot(v.x - p[0], v.z - p[1]) > 2) uit.sprongen++;
+        was.set(v, [v.x, v.z]);
+      }
+    },
+  ];
+};
+
+for (const vorm of ['klein', 'groot']) {
+  const D = await opzet(vorm),
+    { GK, mais, O, W, raap, S, plaat } = D,
+    [uit, stap] = meet(D);
+  // instappen zonder dat er ergens een trekker staat
+  GK.zelf = O.motor = true;
+  D.R.v = O;
+  mais.neemOver(O);
+  let s = 0;
+  const jij = () => {
+    let d = mais.weg.bij(s);
+    while (s < mais.weg.lang && Math.hypot(d.x - O.x, d.z - O.z) < 3.5) d = mais.weg.bij((s += 0.2));
+    const mis = hoek(Math.atan2(O.x - d.x, O.z - d.z) - O.kijk);
+    O.in.stuur = Math.max(
+      -1,
+      Math.min(1, -Math.atan((6.1 * Math.sin(mis)) / Math.hypot(d.x - O.x, d.z - O.z)) / O.wat.uitslag),
+    );
+    O.wil = mais.weg.bij(s - 3.5).baan >= 0;
+    O.in.gas = 1;
+    Object.assign(S, { x: O.x, z: O.z });
+  };
+  for (let i = 0; i < 60 && !mais.maat; i++) {
+    await even();
+    for (let k = 0; k < 10; k++) stap();
+  }
+  assert.ok(mais.mijn === W && mais.maat === raap, 'de twee wagens komen niet');
+  assert.notEqual(W.trekker, raap.trekker);
+  assert.notEqual(W.trekker.vorm, raap.trekker.vorm, 'je hebt twee verschillende trekkers');
+  uit.sprongen = 0;
+  while (!mais.klaar && uit.tijd < 1100) {
+    jij();
+    stap();
+  }
+  assert.ok(mais.klaar, `${vorm}: de akker komt niet klaar: ${mais.veld.deel}`);
+  const klaar = Math.round(uit.tijd);
+  assert.ok(uit.kipper > 1.5 && uit.raap > 1.5, `niet om de beurt: ${uit.kipper} en ${uit.raap}`);
+  // ook de laatste, halve vrachten gaan nog weg
+  O.in.gas = O.in.stuur = 0;
+  while ((W.vol || raap.vol) && uit.tijd < 1500) stap();
+  assert.ok(!W.vol && !raap.vol, `er bleef maïs in een wagen: ${W.vol} ${raap.vol}`);
+  assert.ok(Math.abs(W.gebracht - uit.kipper - uit.raap) < 0.01, 'niet alles telt mee');
+  assert.ok(Math.abs(plaat.stand.mais.vrachten - W.gebracht) < 0.1, 'niet alles ligt op de kuil');
+  console.log(
+    vorm,
+    'akker klaar in',
+    klaar,
+    's; kipper',
+    uit.kipper.toFixed(1),
+    'opraapwagen',
+    uit.raap.toFixed(1),
+    'sprongen',
+    uit.sprongen,
+  );
+  assert.ok(uit.sprongen <= 6, 'je collega’s komen er steeds niet door');
+  // uitstappen en weglopen: de tweede trekker gaat weg
+  GK.zelf = O.motor = false;
+  D.R.v = null;
+  mais.neemOver(null);
+  Object.assign(S, { x: 0, z: 0 });
+  for (let i = 0; i < 300; i++) stap();
+  assert.ok(!GK.team.maat && !raap.trekker && !D.R.vloot.tweede.g.visible, 'de tweede trekker blijft staan');
+}
+
+// zelf op de trekker, met de kipper of met de opraapwagen; een personeelslid rijdt de hakselaar
+for (const met of ['W', 'raap']) {
+  const D = await opzet('groot'),
+    { GK, mais, W, S } = D,
+    [uit, stap] = meet(D),
+    t = await D.R.haal('trekker'),
+    wagen = D[met],
+    ander = D[met === 'W' ? 'raap' : 'W'];
+  t.toon(true);
+  t.motor = true;
+  t.neerzetten(LAADPLEK.x, LAADPLEK.z, LAADPLEK.kijk);
+  wagen.koppel(t);
+  assert.ok(t.hang(wagen));
+  D.R.v = t;
+  // een ander personeelslid speelt jou
+  const jij = new Bijrijder(D.M, wagen, D.H, mais);
+  while (uit.tijd < 420 && !mais.klaar) {
+    if (Math.round(uit.tijd / DT) % 15 === 0) await even();
+    Object.assign(S, { x: t.x, z: t.z });
+    jij.tik(DT);
+    stap();
+  }
+  const [van, hulp] = met === 'W' ? [uit.kipper, uit.raap] : [uit.raap, uit.kipper];
+  console.log(
+    'zelf met',
+    wagen.soort,
+    van.toFixed(1),
+    'tweede trekker',
+    hulp.toFixed(1),
+    'in',
+    Math.round(uit.tijd),
+    's',
+  );
+  assert.ok(ander.tweede && van > 1 && hulp > 0.9, 'de tweede trekker helpt niet mee');
+  assert.ok(W.gebracht <= van + 0.01, 'de vrachten van een ander tellen niet als die van jou');
+}
+console.log('goed');
+process.exit(0);

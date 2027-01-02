@@ -178,7 +178,7 @@ export class Missiewerk {
     } else {
       // zelf in de hakselaar, en je collega neemt de kipper
       const { GK } = BK;
-      if (!GK?.zelf && !(await this.naarErf('gelekipper'))) return;
+      if (!GK?.zelf && !GK?.mais?.mijn && !(await this.naarErf('gelekipper'))) return;
       if (!GK.zelf) GK.wissel();
       if (!GK.zelf || !maat) return;
       const { x, z, kijk } = inrit(maat, 2.6);
@@ -326,7 +326,7 @@ export class Missiewerk {
     if (id === 'hakselaar') {
       const { GK } = BK,
         akker = veld && AK.velden.find((q) => q.id === veld)?.akker;
-      if (!GK?.zelf) return { zin: t('Haal de kipper op het erf en stap dan zelf in de hakselaar.'), naar: OP_HET_ERF };
+      if (!GK?.zelf) return { zin: t('Pak de hakselaar bij je voertuigen.') };
       const ver = akker && AK.oogstveld?.id !== veld;
       return { zin: ver ? t('Rijd naar de maïs op de kaart') : GK.missie.textContent, naar: ver ? akker : undefined };
     }

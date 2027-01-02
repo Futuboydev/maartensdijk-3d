@@ -331,10 +331,17 @@ export const EN = {
   'De grasbek zit eraan. Stap zelf in de hakselaar met Q.':
     'The grass header is on. Get in the harvester yourself with Q.',
   '{0} rijdt de hakselaar al.': '{0} is already driving the harvester.',
-  'Jij rijdt de hakselaar. Rijd de maïs in, je collega rijdt met de kipper naast je.':
-    'You are driving the harvester. Drive into the maize, your colleague drives the trailer alongside.',
-  'Jij rijdt de kipper. Je collega neemt de hakselaar over.':
-    'You are driving the trailer. Your colleague takes over the harvester.',
+  'Jij rijdt de hakselaar. Rijd de maïs in, je collega’s rijden om de beurt naast je.':
+    'You drive the harvester. Head into the maize, your colleagues take turns driving alongside.',
+  'Jij rijdt de hakselaar. Rijd naar de maïs op de kaart, dan komen je collega’s met de wagens.':
+    'You drive the harvester. Go to the maize on the map and your colleagues will bring the trailers.',
+  'Je collega’s komen eraan met de trekkers': 'Your colleagues are on their way with the tractors',
+  'Er is nu geen trekker met een wagen bij je. Uitstappen kan gewoon.':
+    'There is no tractor with a trailer near you. You can just get out.',
+  'De hakselaar komt eraan': 'The harvester is on its way',
+  'Hakselaar (Shift+X)': 'Harvester (Shift+X)',
+  'Jij rijdt de trekker. Je collega neemt de hakselaar over.':
+    'You drive the tractor. Your colleague takes over the harvester.',
   'De buis gaat omhoog.': 'The spout is going up.',
   'De buis gaat omlaag zodra de kipper weg is.': 'The spout will go down once the trailer is gone.',
   'De buis gaat omlaag. Voor de kipper komt hij vanzelf weer omhoog.':
@@ -352,7 +359,8 @@ export const EN = {
   'Rijd naar de maïs op de kaart': 'Drive to the maize on the map',
   'Wacht even, de kipper komt naast je rijden': 'Wait a moment, the trailer is coming alongside',
   'Rijd recht de maïs in': 'Drive straight into the maize',
-  'met de VGM-kipper: zelf in de hakselaar, en terug': 'with the VGM trailer: into the harvester, and back',
+  'met de VGM-kipper of de opraapwagen: zelf in de hakselaar, en terug':
+    'with the VGM trailer or the loader wagon: into the harvester, and back',
   'Zelf in de hakselaar': 'Drive the harvester yourself',
   'Terug naar de trekker': 'Back to the tractor',
   'Bek omlaag of omhoog': 'Lower or raise the header',
@@ -375,8 +383,7 @@ export const EN = {
     'My maize is ripe. Harvest {0} m² with the forage harvester.',
   'Gras inkuilen': 'Ensile grass',
   'Breng een volle opraapwagen gras naar de kuilplaat.': 'Bring a full loader wagon of grass to the silage clamp.',
-  'Haal de kipper op het erf en stap dan zelf in de hakselaar.':
-    'Fetch the tipper in the farmyard, then get into the harvester yourself.',
+  'Pak de hakselaar bij je voertuigen.': 'Take the harvester from your vehicles.',
   'Haksel de maïs van een andere boer': "Harvest another farmer's maize",
   'Jij rijdt de hakselaar op een akker in de buurt. Je collega brengt de maïs weg.':
     'You drive the harvester on a field nearby. Your colleague takes the maize away.',

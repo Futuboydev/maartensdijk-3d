@@ -594,6 +594,7 @@ function toonRit() {
   for (const k of WEGMODELLEN)
     $('#k_' + k).setAttribute('aria-pressed', s === 'auto' && (R.v.variant || 'auto').replace('taxi', 'auto') === k);
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
+  $('#k_hakselaar').setAttribute('aria-pressed', s === 'hakselaar');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
   $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
@@ -677,6 +678,8 @@ async function rijd(keuze, welke) {
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
   const wissel = soort === 'auto' && R.v?.soort === 'auto' && keuze !== (R.v.variant || 'auto');
   if ((R.v?.soort !== soort || wissel) && !bezit(keuze)) return;
+  const ander = soort === 'hakselaar' && R.v?.soort !== soort && BK.GK.samenwerk?.bezet;
+  if (ander) return melding(t('{0} rijdt de hakselaar al.', ander), 3000);
   ringStop();
   raceStop();
   if (R.v) {
@@ -729,6 +732,7 @@ const komt = (soort) =>
     auto: t('De auto komt eraan'),
     motorfiets: t('De motorfiets komt eraan'),
     trekker: t('De trekker komt eraan'),
+    hakselaar: t('De hakselaar komt eraan'),
     heli: t('De helikopter komt eraan'),
     f35: t('De F-35 komt eraan'),
     chinook: t('De Chinook komt eraan'),
@@ -1871,6 +1875,7 @@ const menu = spelmenu({ bewaar, rustig, openVenster, ververs: () => winkel?.verv
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 for (const k of WEGMODELLEN) $('#k_' + k).onclick = () => rijd(k);
 $('#k_trekker').onclick = () => rijd('trekker');
+$('#k_hakselaar').onclick = () => rijd('hakselaar');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
 $('#k_chinook').onclick = () => rijd('chinook');
@@ -2012,7 +2017,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyM') K.open();
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd(e.shiftKey ? 'motorfiets' : R.v?.variant || 'auto');
-  else if (e.code === 'KeyX') rijd(R.v?.soort === 'hakselaar' ? 'hakselaar' : 'trekker');
+  else if (e.code === 'KeyX') rijd(e.shiftKey || R.v?.soort === 'hakselaar' ? 'hakselaar' : 'trekker');
   else if (e.code === 'KeyY') wisselTrekker();
   else if (e.code === 'KeyH') R.v && !R.v.lucht ? e.repeat || wisselHulp() : rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
@@ -3169,7 +3174,7 @@ async function robotsAan() {
     }
     const trekkerVorm = bewaar.lees('trekker', 'groot');
     R.vorm = trekkerVrij(trekkerVorm, PR) ? trekkerVorm : 'groot';
-    BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad, overgestapt });
+    BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad, overgestapt, mag: bezit });
     AK = new Akkerklus({
       M,
       R,

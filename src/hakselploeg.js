@@ -125,8 +125,8 @@ export class Hakselploeg {
   }
   /** je personeelslid op jouw trekker, voor de anderen */
   get mijnSleper() {
-    const { W, zelf } = this.GK,
-      v = W.trekker;
+    const { mais, zelf } = this.GK,
+      v = mais.mijn?.trekker;
     if (!zelf || !v) return null;
     return maakStand('trekker', performance.now(), {
       x: v.x,

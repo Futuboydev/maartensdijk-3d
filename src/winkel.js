@@ -18,7 +18,7 @@ const namen = {
 };
 
 // knoppen van spellen waar je dit voertuig voor nodig hebt
-const SPELLEN = { heli: ['#b_rond', '#r_vlieg'], f35: ['#b_ringen', '#k_ringen'] };
+const SPELLEN = { trekker: ['#k_hakselaar'], heli: ['#b_rond', '#r_vlieg'], f35: ['#b_ringen', '#k_ringen'] };
 
 export class Winkel {
   constructor(kas, open, melding, missies) {

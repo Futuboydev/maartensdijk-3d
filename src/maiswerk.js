@@ -146,14 +146,23 @@ export class Maiswerk {
     return this.vanMij(W) ? !!W.trekker?.motor : !!W.mee;
   }
   vanMij(W) {
-    return W === this.W || (!!W && W === this.raap);
+    return !!W && (W === this.W || W === this.raap);
+  }
+  /** wat er achter jouw eigen trekker hangt: de opraapwagen of de kipper, of niets */
+  get mijn() {
+    return [this.raap, this.W].find((W) => W?.trekker && !W.tweede) || null;
+  }
+  /** de wagen achter de tweede trekker, zie hakselteam.js */
+  get maat() {
+    return [this.raap, this.W].find((W) => W?.trekker && W.tweede) || null;
   }
   /** waar jij maïs in laadt: de opraapwagen als die achter je trekker hangt, anders de kipper */
   get wagen() {
-    return this.raap?.trekker ? this.raap : this.W;
+    return this.mijn || this.W;
   }
   get kippers() {
-    return this.opzij ? this.meer() : [this.wagen, ...this.meer()];
+    const { maat } = this;
+    return [...(this.opzij ? [] : [this.wagen]), ...(maat && maat !== this.wagen ? [maat] : []), ...this.meer()];
   }
   ver(W) {
     return Math.hypot(W.x - this.H.x, W.z - this.H.z);

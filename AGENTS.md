@@ -155,6 +155,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `sirene.js`                      | Wanneer het verkeer ruimte maakt voor de brandweer, en hoe lang                                                                         |
 | `samenschade.js`                 | Schade bij samen spelen: wat je de anderen elke tel vertelt, nakijken wat binnenkomt, deuken en rook van de anderen                     |
 | `samenwrak.js`                   | Het wrak van een ander na een total loss, met zijn deuken en rook                                                                       |
+| `hakselteam.js`                  | De twee trekkers die met je meehakselen: wie er laadt, wie wacht, en wanneer de tweede komt en gaat                                     |
 | `hakselploeg.js`                 | Knoopt samen hakselen aan de lijn, met de trekker van andermans personeelslid in beeld                                                  |
 | `gastwerktuig.js`                | De maaier, hark, pers, kipper en voorlader van de anderen in beeld                                                                      |
 | `auto.js`, `heli.js`             | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                                         |
@@ -668,6 +669,8 @@ Een huis aanpassen gaat zo:
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/trekkervormen.mjs` kijkt of de Akkerpro en de Ultra een eigen model hebben en alle werktuigen nog passen.
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
+- `node test/tweetrekkers.mjs` hakselt de akker met twee trekkers die om de beurt laden, en met jou op een van de wagens.
+- `node test/hakselaarzelf.mjs` (`MOB=1`) pakt de hakselaar in het dorp zonder missie en haalt er op het land twee trekkers bij.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
 - `node test/munda.mjs` koopt een pand, verbouwt het, kijkt of het huis verandert en verkoopt het weer. `MOB=1` = telefoon.
 - `node test/bank.mjs` rekent leningen, hypotheek, verkoop door de bank en faillissement na en klikt door het tabblad Bank. `MOB=1` = telefoon.
