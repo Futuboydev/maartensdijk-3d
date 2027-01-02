@@ -7,6 +7,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   FIJN = 0.2, // meters tussen twee plekken naast elkaar
   BREED = 7, // zo ver kijkt hij opzij
   LANGS = [-0.8, -0.4, 0, 0.4, 0.8],
+  ZICHTZIJDEN = [-1, 0, 1],
   VOETRUIMTE = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]],
   CEL = 0.5; // vakje voor het laatste stuk te voet
 
@@ -451,7 +452,7 @@ export function pad(vast, a, b, ver = 14) {
         nx = (-(q.z - p.z) / (l || 1)) * 0.3,
         nz = ((q.x - p.x) / (l || 1)) * 0.3;
       for (let s = 0; s <= l; s += 0.3)
-        for (const k of [-1, 0, 1])
+        for (const k of ZICHTZIJDEN)
           if (vast(p.x + ((q.x - p.x) * s) / (l || 1) + nx * k, p.z + ((q.z - p.z) * s) / (l || 1) + nz * k))
             return false;
       return true;
