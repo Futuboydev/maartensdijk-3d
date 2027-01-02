@@ -562,6 +562,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                                                            |
 | `mengwagen.py`                       | De mengwagen om koeien te voeren                                                                                                         |
 | `ploeg.py`                           | De wentelploeg, de rotorkopeg en de maïszaaier                                                                                           |
+| `gladvorm.py`                        | Gladde plaat uit een formule, zonder bobbels in de weerspiegeling                                                                        |
+| `trekkerwiel.py`                     | Trekkerwiel met diep profiel, een bolle wang en een velg met bouten                                                                      |
 | `trekkervormen.py`                   | De Akkerpro en de Ultra, op het onderstel van `grotetrekker.py`                                                                          |
 | `vierwieler.py`                      | De zware trekker met vier even grote wielen                                                                                              |
 | `bakwagen.py`                        | De bakwagen met drie opbouwen: gesloten bak, zandkipper en open laadbak                                                                  |

@@ -7,7 +7,8 @@ Losse vormen komen uit trekker.py, de bestuurder zet src/trekker.js op de stoel.
 """
 
 from leven import stel
-from trekker import blok, licht, omwenteling_op, pijp, wiel
+from trekker import blok, licht, omwenteling_op, pijp
+from trekkerwiel import trekkerwiel
 from voertuig import *
 
 RA, BA, YA = 1.02, 0.34, 0.92  # achterwiel: straal, halve breedte, plek opzij
@@ -322,6 +323,6 @@ if __name__ == "__main__":
     dak(M)
     binnen(M)
     rest(M)
-    wiel(M, "achterwiel", RA, BA, 20, 0.60)
-    wiel(M, "voorwiel", RV, BV, 18, 0.44)
+    trekkerwiel(M, "achterwiel", RA, BA, 0.58, 20, "diep")
+    trekkerwiel(M, "voorwiel", RV, BV, 0.43, 18, "vlak", 0.048)
     schrijf(M, "grotetrekker")
