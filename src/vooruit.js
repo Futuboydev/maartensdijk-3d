@@ -30,6 +30,8 @@ export class Vooruit {
   }
   /** de kleinste afstand van wat er ligt tot waar je bent of straks komt */
   ver(afstand) {
-    return Math.min(...this.plekken.map(([x, z]) => afstand(x, z)));
+    let kleinste = Infinity;
+    for (const [x, z] of this.plekken) kleinste = Math.min(kleinste, afstand(x, z));
+    return kleinste;
   }
 }
