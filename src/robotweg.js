@@ -162,10 +162,18 @@ export class Robotwegen {
     let eind = null,
       beste = Infinity;
     while (open.length) {
-      let i = 0;
-      for (let j = 1; j < open.length; j++) if (D.get(open[j]).d < D.get(open[i]).d) i = j;
-      const [k] = open.splice(i, 1),
-        { d } = D.get(k);
+      let i = 0,
+        kleinste = D.get(open[0]).d;
+      for (let j = 1; j < open.length; j++) {
+        const afstand = D.get(open[j]).d;
+        if (afstand < kleinste) {
+          i = j;
+          kleinste = afstand;
+        }
+      }
+      const k = open[i],
+        d = kleinste;
+      open.splice(i, 1);
       if (d >= beste) break;
       if (d + naar(k) < beste) {
         beste = d + naar(k);
