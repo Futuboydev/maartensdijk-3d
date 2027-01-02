@@ -402,7 +402,9 @@ export function pad(vast, a, b, ver = 14) {
         H[0] = l;
         for (let k = 0; ;) {
           let m = k;
-          for (const c of [2 * k + 1, 2 * k + 2]) if (c < H.length && H[c][0] < H[m][0]) m = c;
+          const links = 2 * k + 1, rechts = links + 1;
+          if (links < H.length && H[links][0] < H[m][0]) m = links;
+          if (rechts < H.length && H[rechts][0] < H[m][0]) m = rechts;
           if (m === k) break;
           [H[k], H[m]] = [H[m], H[k]];
           k = m;
