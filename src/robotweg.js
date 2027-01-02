@@ -426,7 +426,8 @@ export function pad(vast, a, b, ver = 14) {
   }
   if (uit[tot] < 0 && tot !== van) return null;
   const R = [];
-  for (let i = tot; i >= 0; i = uit[i]) R.unshift(midden(i));
+  for (let i = tot; i >= 0; i = uit[i]) R.push(midden(i));
+  R.reverse();
   // bochten afsnijden waar je rechtdoor kunt
   const zicht = (p, q) => {
       const l = Math.hypot(q.x - p.x, q.z - p.z),
