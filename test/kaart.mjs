@@ -12,7 +12,8 @@ await p.addInitScript(() => {
   localStorage.setItem('md_kw', '"laag"');
   localStorage.setItem('md_geluid', 'false');
 });
-await p.goto(s.url + '?modus=sandbox#-300,-430,90');
+// NORMAAL=1: in het gewone spel reis je net zo
+await p.goto(s.url + (process.env.NORMAAL ? '' : '?modus=sandbox') + '#-300,-430,90');
 await p.waitForFunction(() => window.__md?.M.G?.P, null, { timeout: 80000, polling: 100 });
 
 /** hoe de kaart ligt: schuif x, schuif y en schaal */

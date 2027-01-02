@@ -398,17 +398,16 @@ export class Motor {
       ]) {
         const A = new Uint8Array(w * h * 12);
         for (let l = 0; l < 3; l++)
-          for (let y = 0; y < h; y++)
-            {
-              let i = (l * h + y) * W + o * w,
-                j = (l * h + y) * w * 4;
-              for (let x = 0; x < w; x++, i++, j += 4) {
-                A[j] = d[i];
-                A[j + 1] = d[i + w];
-                A[j + 2] = d[i + 2 * w];
-                A[j + 3] = d[i + 3 * w];
-              }
+          for (let y = 0; y < h; y++) {
+            let i = (l * h + y) * W + o * w,
+              j = (l * h + y) * w * 4;
+            for (let x = 0; x < w; x++, i++, j += 4) {
+              A[j] = d[i];
+              A[j + 1] = d[i + w];
+              A[j + 2] = d[i + 2 * w];
+              A[j + 3] = d[i + 3 * w];
             }
+          }
         const t = new T.Data3DTexture(A, w, h, 3);
         t.format = T.RGBAFormat;
         t.minFilter = t.magFilter = T.LinearFilter;

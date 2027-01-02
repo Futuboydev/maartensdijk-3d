@@ -8,7 +8,13 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   BREED = 7, // zo ver kijkt hij opzij
   LANGS = [-0.8, -0.4, 0, 0.4, 0.8],
   ZICHTZIJDEN = [-1, 0, 1],
-  VOETRUIMTE = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]],
+  VOETRUIMTE = [
+    [0, 0],
+    [0.3, 0],
+    [-0.3, 0],
+    [0, 0.3],
+    [0, -0.3],
+  ],
   CEL = 0.5; // vakje voor het laatste stuk te voet
 
 /**
@@ -133,7 +139,8 @@ export class Robotwegen {
   /** een stuk van een straat, van s tot e meter; andersom kan ook */
   stuk(w, s, e) {
     const op = (m) => {
-        let laag = 1, hoog = w.L.length - 1;
+        let laag = 1,
+          hoog = w.L.length - 1;
         while (laag < hoog) {
           const midden = laag + Math.floor((hoog - laag) / 2);
           if (w.L[midden] < m) laag = midden + 1;
@@ -141,7 +148,8 @@ export class Robotwegen {
         }
         const i = laag;
         const t = klem((m - w.L[i - 1]) / (w.L[i] - w.L[i - 1] || 1), 0, 1);
-        const a = w.P[i - 1], b = w.P[i];
+        const a = w.P[i - 1],
+          b = w.P[i];
         return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       },
       van = Math.min(s, e),
@@ -362,9 +370,7 @@ export function pad(vast, a, b, ver = 14) {
     vrij = (i) => {
       if (!kan[i]) {
         const { x, z } = midden(i);
-        kan[i] = VOETRUIMTE.some(([p, q]) => vast(x + p, z + q))
-          ? -1
-          : 1;
+        kan[i] = VOETRUIMTE.some(([p, q]) => vast(x + p, z + q)) ? -1 : 1;
       }
       return kan[i] > 0;
     },
@@ -409,7 +415,8 @@ export function pad(vast, a, b, ver = 14) {
         H[0] = l;
         for (let k = 0; ;) {
           let m = k;
-          const links = 2 * k + 1, rechts = links + 1;
+          const links = 2 * k + 1,
+            rechts = links + 1;
           if (links < H.length && H[links][0] < H[m][0]) m = links;
           if (rechts < H.length && H[rechts][0] < H[m][0]) m = rechts;
           if (m === k) break;

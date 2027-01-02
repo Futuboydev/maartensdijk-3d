@@ -515,7 +515,9 @@ export function grof(g, cel, stoffen = true) {
     naar[i] = index;
   }
   for (let i = 0; i < oud.length; i += 3) {
-    const a = naar[oud[i]], b = naar[oud[i + 1]], c = naar[oud[i + 2]];
+    const a = naar[oud[i]],
+      b = naar[oud[i + 1]],
+      c = naar[oud[i + 2]];
     if (a !== b && b !== c && a !== c) I.push(a, b, c);
   }
   const uit = new T.BufferGeometry();
