@@ -95,15 +95,15 @@ export const VORMEN = {
 VORMEN.akkerpro = {
   ...VORMEN.groot,
   model: 'akkerpro',
-  lak: [0.23, 0.42, 0.017],
-  velg: [0.48, 0.025, 0.014],
+  lak: [0.2, 0.33, 0.016],
+  velg: [0.4, 0.022, 0.012],
   wat: { ...GROOT, trek: [4.6, 4.0, 3.2, 2.4], greep: { weg: 9, los: 8.3, gras: 8.5 } },
 };
 VORMEN.ultra = {
   ...VORMEN.groot,
   model: 'ultratrekker',
-  lak: [0.025, 0.08, 0.36],
-  velg: [0.65, 0.4, 0.08],
+  lak: [0.012, 0.055, 0.24],
+  velg: [0.5, 0.49, 0.45],
   wat: {
     ...GROOT,
     top: 18.5,
@@ -143,6 +143,7 @@ export class Boer extends Auto {
     this.beeld = this.alleen = V.beeld;
     this.haakUit = half - this.model.haak; // trekhaak achter het midden
     this.mens = kleedAan(this, this.romp, this.pop);
+    this.U.uVuil.value = 1;
     this.U.uLak.value.set(...V.lak);
     this.U.uLak2.value.set(...V.velg);
   }

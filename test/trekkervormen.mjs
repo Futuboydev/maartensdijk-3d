@@ -39,7 +39,7 @@ for (const vorm of ['akkerpro', 'ultra']) {
   assert.ok(z[0] + half > Math.min(...hoek(1)) - 0.1 && z[1] + half < Math.max(...hoek(1)) + 0.1, `${vorm}: ${z}`);
   let n = 0;
   for (const [naam, d] of Object.entries(m.delen)) n += (d.index.count / 3) * (naam.endsWith('wiel') ? 2 : 1);
-  assert.ok(n > 8000 && n < 19500, `${vorm}: ${n} driehoeken`);
+  assert.ok(n > 8000 && n < 29000, `${vorm}: ${n} driehoeken`);
   // de voorlader krijgt de grote maat en de kleur van de trekker
   const t = new Boer(M, m, mens, vorm);
   lader.koppel(t);

@@ -128,7 +128,7 @@ const frag =
     uniform vec4 uMa[${N}],uMb[${N}];
     uniform vec4 uLamp,uBal,uJij,uSpeler[10];
     uniform vec3 uLak,uLak2,uBies;
-    uniform float uNr,uFlits,uBinnen,uVaag;
+    uniform float uNr,uFlits,uBinnen,uVaag,uVuil;
     uniform sampler2D tScherm;
     out vec4 o;
   ` +
@@ -268,7 +268,19 @@ const frag =
         ruw=.80+.06*r2;
         metaal=0.;
       }
-      float laag=B.y,ao=vA;
+      float laag=B.y,ao=vA,stoffig=0.;
+      if(uVuil>0.&&soort!=7&&vBin<.5){
+        // werkvoertuig: gewone lak zonder metaal, met stof onderaan, op vlakke stukken en in het profiel van de band
+        if(soort==1||soort==2)metaal=0.;
+        bool band=i1==${stofNr('rubber')};
+        float r1=texture(tRuis,vL.xz*.21+vL.yy*.13).g,r2=texture(tRuis,vL.zy*.8+vL.x*.6).b,r3=texture(tRuis,vL.zy*4.3+vL.x*3.1).a,
+              laagbij=band?.62:smoothstep(1.55,.35,vL.y+(r1-.5)*.7)*.55,bovenop=smoothstep(.55,.98,N.y)*.16;
+        stoffig=clamp(uVuil*max(laagbij,bovenop)*(.55+.45*r2+.45*(r3-.4)),0.,.7);
+        // de noppen zijn grijs gesleten, diep in het profiel blijft het donker
+        if(band)stoffig*=mix(.30,1.15,smoothstep(.5,1.,ao));
+        a=mix(a,band?vec3(.108,.098,.084):vec3(.098,.084,.066),stoffig);
+        ruw=mix(ruw,.96,stoffig);
+      }
       if(vD>.01&&soort!=7){
         // gekreukt blik en krassen tot op het metaal
         vec4 r=texture(tRuis,(vL.xy+vL.zz)*.9),r2=texture(tRuis,vec2((vL.x+vL.z)*.6,vL.y*9.));
@@ -282,7 +294,7 @@ const frag =
       float fw=max(fwidth(vS1),1e-5),kier=soort==7||soort==17?0.:1.-smoothstep(.0014,.0014+fw*1.2,soort==15?naad:abs(vS1));
       kier*=min(1.,.0036/fw);
       float nv=max(dot(N,V),.001);
-      if(soort==1){
+      if(soort==1&&uVuil<=0.){
         // metallic: donkerder naar de randen, met fijne schittering dichtbij
         float d=distance(vP,uOog),s=texture(tRuis,(vL.xz+vL.yy)*9.).a-.5;
         a*=mix(.34,1.30,pow(nv,.95))*(1.+s*.5*smoothstep(9.,2.,d));
@@ -342,10 +354,10 @@ const frag =
       }
       // heldere laklaag erbovenop
       if(laag>.5){
-        float F=(.04+.96*pow(1.-nv,5.))*fs;
+        float F=(.04+.96*pow(1.-nv,5.))*fs*(1.-stoffig);
         vec3 h=omgeven(R,l1,l2,.02);
         c=mix(c,h,F);
-        c+=EZ*zl*min(pow(nh,2600.)*620.,60.)*.045*step(0.,dot(N,uZon));
+        c+=EZ*zl*min(pow(nh,2600.)*620.,60.)*.045*step(0.,dot(N,uZon))*(1.-stoffig);
       }
       if(kier>0.)c*=1.-.86*kier;
       if(soort==4)c+=vec3(1.,.96,.86)*B.z*uLamp.x;
@@ -515,6 +527,7 @@ export class Voertuig {
       uVaag: { value: 0 },
       uDeuk: { value: Array.from({ length: 6 }, () => new T.Vector4()) },
       uDeuken: { value: 0 },
+      uVuil: { value: 0 }, // stof op een werkvoertuig, 0 tot 1
       tScherm: { value: null },
     };
     const RUW = (v, f, x = {}) =>
