@@ -1,6 +1,6 @@
 // Wie er met je meehakselt. Er zijn twee trekkers en twee wagens: de VGM-kipper en de opraapwagen. Rijd jij de hakselaar, dan rijden
-// er personeelsleden op allebei en laden ze om de beurt. Rijd je zelf een wagen, dan haalt de tweede trekker de maïs op als jij
-// onderweg bent. Het rijden zelf doet bijrijder.js.
+// er personeelsleden op allebei en laden ze om de beurt. Rijd je zelf een wagen, dan kies je of je iemand inhuurt voor de tweede
+// trekker. Die laadt als jij onderweg bent; jij krijgt zijn vrachten betaald en hij krijgt loon, zie ingehuurd() in progressie.js. Het rijden zelf doet bijrijder.js.
 import { Bijrijder } from './bijrijder.js';
 import { maakToestel } from './rit.js';
 
@@ -17,6 +17,7 @@ export class Hakselteam {
     Object.assign(this, { GK, maak });
     this.tweede = null; // de tweede trekker
     this.maat = null; // wie daarop zit, als hij meedoet
+    this.huur = false; // wil je een chauffeur inhuren als je zelf een wagen rijdt?
     this.beurt = null; // welk personeelslid er nu laadt
     this.bezig = false;
     this.wacht = this.over = 0;
@@ -111,22 +112,36 @@ export class Hakselteam {
   /** is er werk voor een tweede trekker? */
   get wil() {
     const { GK } = this,
+      { mais } = GK;
+    if (GK.zelf)
+      return (
+        this.alleen && !!mais.raap && !!mais.mijn && GK.hulpje.opLand() && (!mais.klaar || mais.gras || mais.opEigen)
+      );
+    return this.huur && this.kan;
+  }
+  /** rijd je zelf een wagen bij de hakselaar, en kun je er dus iemand bij huren? */
+  get kan() {
+    const { GK } = this,
       { mais, H, R } = GK,
-      { mijn } = mais;
-    if (!this.alleen || !mais.raap || !mijn) return false;
-    if (GK.zelf) return GK.hulpje.opLand() && (!mais.klaar || mais.gras || mais.opEigen);
+      mijn = mais.mijn;
+    if (GK.zelf || !this.alleen || !mais.raap || !mijn) return false;
     return (
-      R.v === mijn.trekker &&
-      !mais.gras &&
-      !mais.opEigen &&
-      !mais.klaar &&
-      (!!this.maat || mijn.vol > 0) &&
-      Math.hypot(R.v.x - H.x, R.v.z - H.z) < ZICHT
+      R.v === mijn.trekker && !mais.gras && !mais.opEigen && !mais.klaar && Math.hypot(R.v.x - H.x, R.v.z - H.z) < ZICHT
     );
+  }
+  /** voor wie deze wagen nu rijdt: 'jou', je ingehuurde chauffeur ('huur') of niemand */
+  reken(W) {
+    if (!W.tweede || this.GK.zelf) W.voor = 'jou';
+    else if (this.huur) W.voor = 'huur';
+    // stuur je hem weg met een volle wagen, dan is die vracht nog van jullie
+    else if (W.voor !== 'huur' || !W.vol) W.voor = 'niemand';
   }
   tik(dt) {
     const { GK } = this,
       { mais, hulpje, zelf } = GK;
+    for (const W of [GK.W, mais.raap]) if (W) this.reken(W);
+    // het werk is op, dus hij is klaar
+    if (this.huur && mais.klaar) this.huur = false;
     this.wacht -= dt;
     if (zelf) {
       hulpje.W = mais.wagen;

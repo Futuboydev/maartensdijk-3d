@@ -137,6 +137,7 @@ const TOETSEN = [
     ['E', 'baal laden met de kraan'],
     ['Q', 'kiepen en lossen'],
     ['Q', 'met de VGM-kipper of de opraapwagen: zelf in de hakselaar, en terug'],
+    ['N', 'bij het hakselen: chauffeur inhuren of stoppen'],
   ],
   [
     'Helikopter',

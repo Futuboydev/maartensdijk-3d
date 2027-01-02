@@ -338,6 +338,17 @@ export const EN = {
   'Je collega’s komen eraan met de trekkers': 'Your colleagues are on their way with the tractors',
   'Er is nu geen trekker met een wagen bij je. Uitstappen kan gewoon.':
     'There is no tractor with a trailer near you. You can just get out.',
+  'Je chauffeur stopt. Een volle wagen brengt hij nog weg.':
+    'Your driver is stopping. He will still deliver a full trailer.',
+  'Je chauffeur komt eraan. Hij krijgt €{0} per vracht, jij houdt €{1} over.':
+    'Your driver is on his way. He gets €{0} per load, you keep €{1}.',
+  'Je chauffeur komt eraan. In de sandbox kost hij niets.': 'Your driver is on his way. He is free in the sandbox.',
+  'Je chauffeur loste {0}. Hij krijgt €{1}, jij houdt €{2} over.':
+    'Your driver unloaded {0}. He gets €{1}, you keep €{2}.',
+  'Chauffeur stoppen': 'Stop driver',
+  'Chauffeur: €{0} per vracht': 'Hire driver: €{0} per load',
+  'Chauffeur erbij': 'Add a driver',
+  'bij het hakselen: chauffeur inhuren of stoppen': 'when harvesting: hire or stop a driver',
   'De hakselaar komt eraan': 'The harvester is on its way',
   'Hakselaar (Shift+X)': 'Harvester (Shift+X)',
   'Jij rijdt de trekker. Je collega neemt de hakselaar over.':

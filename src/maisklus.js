@@ -14,6 +14,7 @@ import { GRASKUIL, KUIL, LAADPLEK } from './maisplek.js';
 import { Oogster } from './oogster.js';
 import { laadModel } from './voertuig.js';
 import { knopzin } from './knopzin.js';
+import { CHAUFFEUR, MISSIES } from './progressie.js';
 import { t } from './taal.js';
 
 const BIJ = 9, // zo dicht bij de hakselaar kun je instappen
@@ -67,6 +68,70 @@ export class Maisklus extends Kipklus {
     this.missie = document.createElement('small');
     this.missie.className = 'baalmissie';
     this.vak.append(this.missie);
+    // de knop om iemand in te huren staat bij de wagen die jij rijdt, zie toonHuur
+    const k = (this.huurknop = document.createElement('button'));
+    k.id = 'd_huur';
+    k.type = 'button';
+    k.hidden = true;
+    k.onclick = () => {
+      this.huurIn();
+      k.blur();
+    };
+    this.vak.append(k);
+  }
+  /** wel of geen chauffeur op de tweede trekker; geeft of er iets te kiezen was */
+  huurIn() {
+    const { team } = this;
+    if (!team?.kan) return false;
+    team.huur = !team.huur;
+    team.wacht = 0;
+    this.melding(
+      !team.huur
+        ? t('Je chauffeur stopt. Een volle wagen brengt hij nog weg.')
+        : this.kas?.()
+          ? t(
+              'Je chauffeur komt eraan. Hij krijgt €{0} per vracht, jij houdt €{1} over.',
+              CHAUFFEUR,
+              MISSIES.gelekipper.loon - CHAUFFEUR,
+            )
+          : t('Je chauffeur komt eraan. In de sandbox kost hij niets.'),
+      5000,
+    );
+    this.toonHuur();
+    return true;
+  }
+  /** elke hele vracht van je chauffeur wordt meteen afgerekend */
+  loon() {
+    const n = Math.floor(this.W.ingehuurd + 1e-4) - (this.afgerekend || 0);
+    if (n <= 0) return;
+    this.afgerekend = (this.afgerekend || 0) + n;
+    const over = this.kas?.()?.ingehuurd(n);
+    if (over)
+      this.melding(
+        t(
+          'Je chauffeur loste {0}. Hij krijgt €{1}, jij houdt €{2} over.',
+          n === 1 ? t('1 vracht') : t('{0} vrachten', n),
+          n * CHAUFFEUR,
+          over,
+        ),
+        4500,
+      );
+  }
+  toonHuur() {
+    const { team, mais, huurknop: k } = this,
+      kan = team.kan;
+    if (k.hidden === kan) k.hidden = !kan;
+    if (!kan) return;
+    const vak = mais.mijn === this.W ? this.vak : this.raapvak;
+    if (vak && k.parentNode !== vak) vak.append(k);
+    const zin =
+      (team.huur
+        ? t('Chauffeur stoppen')
+        : this.kas?.()
+          ? t('Chauffeur: €{0} per vracht', CHAUFFEUR)
+          : t('Chauffeur erbij')) + (this.tik ? '' : this.pad() ? ' (↑)' : ' (N)');
+    if (k.textContent !== zin) k.textContent = zin;
+    k.setAttribute('aria-pressed', team.huur);
   }
   async laad() {
     const { M } = this,
@@ -99,7 +164,7 @@ export class Maisklus extends Kipklus {
   /** ook in de opraapwagen kan maïs; wat hij lost telt mee als je eigen maïs */
   neemRaap(raap) {
     this.mais.raap = raap;
-    raap.op.mais = (n, vanJou) => this.W.telMee(n, 'mais', vanJou);
+    raap.op.mais = (n, voor) => this.W.telMee(n, 'mais', voor);
   }
   /** rijd jij de hakselaar? */
   get zelf() {
@@ -227,8 +292,9 @@ export class Maisklus extends Kipklus {
     this.bijStuur();
     // maïs en gras gaan niet door elkaar: wat er nog in zit mag er dan eerst uit
     if (W.vol && W.inhoud !== this.mais.soort) W.volGeladen = true;
-    for (const w of [W, this.mais.raap]) if (w) w.gratis = !!w.tweede && !this.zelf;
     this.team.tik(dt);
+    this.loon();
+    this.toonHuur();
     this.mais.tik(dt);
     this.beeld?.tik(dt);
     this.M.kuilplaat.tik(dt);

@@ -308,6 +308,7 @@ export class Balenklus {
     if (!this.hangt) return false;
     if (code === 'KeyE') return this.laden();
     if (code === 'KeyQ') return this.lossen();
+    if (code === 'KeyN') return this.GK.huurIn();
     return false;
   }
   zeg(wat, n, over) {

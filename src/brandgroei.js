@@ -29,7 +29,8 @@ export class Brandgroei {
     this.wacht = this.om;
     const heet = vuur.filter((v) => v.k >= this.heet),
       ver = (p) => Math.hypot(p.x, p.z) - 0.35 * (p.x * WIND[0] + p.z * WIND[1]);
-    const x = heet.map((v) => v.x), z = heet.map((v) => v.z);
+    const x = heet.map((v) => v.x),
+      z = heet.map((v) => v.z);
     const kan = this.over
       .filter((p) => binnenStraal(x, z, p.x, p.z, this.buur) && mag(p))
       .sort((a, b) => ver(a) - ver(b))[0];

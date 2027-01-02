@@ -73,6 +73,7 @@ export class Raapklus extends Maaiklus {
     this.missie = document.createElement('small');
     this.missie.className = 'baalmissie';
     this.vak.append(this.missie);
+    this.GK.raapvak = this.vak;
   }
   get bezig() {
     return this.W.wil || this.W.lost;

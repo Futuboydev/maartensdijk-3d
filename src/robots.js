@@ -139,7 +139,12 @@ export class Robots {
   }
   ergens(jij) {
     const plekken = this.W.plekken;
-    const afstanden = afstand2Batch(plekken.map((p) => p.x), plekken.map((p) => p.z), jij.x, jij.z);
+    const afstanden = afstand2Batch(
+      plekken.map((p) => p.x),
+      plekken.map((p) => p.z),
+      jij.x,
+      jij.z,
+    );
     const L = plekken.filter((p, i) => afstanden[i] > 150 * 150);
     return L[Math.floor(this.toeval() * L.length)] || this.W.plekken[0];
   }

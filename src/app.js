@@ -2488,7 +2488,8 @@ const PAD = new Pad({
     in_ && staat === 'lopen' && (RG.aan ? ringStop() : RC.aan ? raceStop() : W ? wedstrijdStop() : menu.wissel()),
   terug: (in_) =>
     in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && (K.isOpen ? K.sluit() : !$('dialog[open]') && K.open()),
-  op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('heli'),
+  op: (in_) =>
+    in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && (BK?.toets('KeyN') || rijd('heli')),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && !RC.aan && foto(!F.aan),
   links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd(R.v?.variant || 'auto'),
   rechts: (in_) =>
@@ -3174,7 +3175,20 @@ async function robotsAan() {
     }
     const trekkerVorm = bewaar.lees('trekker', 'groot');
     R.vorm = trekkerVrij(trekkerVorm, PR) ? trekkerVorm : 'groot';
-    BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad, overgestapt, mag: bezit });
+    BK = new Balenklus({
+      M,
+      R,
+      S,
+      G,
+      bewaar,
+      tik,
+      melding,
+      hulp: rijhulp,
+      pad: () => pad,
+      overgestapt,
+      mag: bezit,
+      kas: () => (sandbox ? null : PR),
+    });
     AK = new Akkerklus({
       M,
       R,
