@@ -8,7 +8,10 @@ import { GRASKUIL, KUIL, MAIS, naKuil, NOORD, PERCEEL, inPerceel, uitPerceel } f
 const { sin, cos, hypot, atan2, abs, min, max } = Math,
   hoek = (a) => atan2(sin(a), cos(a)),
   klem = (v, a, b) => max(a, min(b, v)),
-  NAAST = 5.1, // meter opzij van de hakselaar
+  NAAST = 6.1, // meter opzij van de hakselaar; de maïsbek steekt 3 m uit en de trekker 1,25
+  RUIM = 0.45, // zoveel ruimte houdt hij minstens, zie ontwijk()
+  VOORUIT = 2.4, // zoveel seconden kijkt hij daarvoor vooruit
+  BIJ = 15, // en zo dicht bij de hakselaar
   VOOR = 5.6, // de trekker rijdt zover vooruit dat het midden van de bak naast de cabine komt
   DRAAI = 5.6, // draaicirkel
   STROOK = 2.8, // hier rijdt hij langs de maïs, gemeten vanaf de oostkant van het perceel
@@ -104,6 +107,7 @@ export class Bijrijder {
   /** W = de kipper of de opraapwagen, H = de hakselaar, A = het werk op de akker (maiswerk.js) */
   constructor(M, W, H, A) {
     Object.assign(this, { M, W, H, A });
+    this.draait = 0;
     this.achter = false; // laadt er een ander? Dan wacht hij achter de hakselaar, zie hakselteam.js
     this.wijk = false; // rijdt er in de kamer al iemand met een kipper? Dan wacht hij bij het erf
     this.stop();
@@ -178,6 +182,153 @@ export class Bijrijder {
     }
   }
   // ---- naast de hakselaar ----
+  /** waar die plek over zoveel seconden is, als de hakselaar zo blijft sturen; v telt vanaf nu */
+  straks(zij, v, tijd) {
+    const { H } = this,
+      kijk = H.kijk + klem(this.draait, -0.6, 0.6) * tijd,
+      weg = H.v * tijd,
+      half = (H.kijk + kijk) / 2,
+      x = H.x - sin(half) * weg,
+      z = H.z - cos(half) * weg,
+      l = zij * NAAST;
+    return { x: x - sin(kijk) * (v - weg) - cos(kijk) * l, z: z - cos(kijk) * (v - weg) + sin(kijk) * l };
+  }
+  /** hoe lang duurt het met dit stuur en deze vaart tot ze elkaar raken, en hoe erg? Geeft [hoe erg, hoever hij dan voor de bek staat] */
+  botst(stuur, vaart) {
+    const { H, W } = this,
+      t = W.trekker,
+      { breed, voor, model } = H,
+      bek = model.ophang[0],
+      [hb, hl] = t.wat.voet,
+      kar = W.maat,
+      haak = t.haakUit,
+      lang = t.aan?.kar.lang || 5,
+      stap = 0.2,
+      /** ligt dit punt in de hakselaar, met wat ruimte erbij? */
+      in_ = (p, q) => p > model.achter - RUIM && p < voor + RUIM && abs(q) < (p > bek - RUIM ? breed / 2 : 1.5) + RUIM,
+      // rijdt hij er nog achter, dan kan jij ineens stilstaan
+      hv = -sin(H.kijk) * (t.x - H.x) - cos(H.kijk) * (t.z - H.z) < model.achter ? min(H.v, 0) : H.v;
+    let { x, z, kijk, v } = t,
+      hx = H.x,
+      hz = H.z,
+      hk = H.kijk,
+      kk = W.kijk,
+      st = -(t.stuur || 0) / t.wat.uitslag,
+      eerst = 0,
+      n = 0;
+    for (let tijd = stap; tijd <= VOORUIT + 0.01; tijd += stap) {
+      v = klem(vaart, v - 3.5 * stap, v + 1.8 * stap);
+      st += (stuur - st) * 0.55;
+      // hoe harder, hoe ruimer de bocht
+      const d = (v * Math.tan((st * t.wat.uitslag) / (1 + (abs(v) / 11) ** 1.35))) / t.wat.basis,
+        hooguit = 3.2 / max(1, abs(v));
+      kijk -= klem(d, -hooguit, hooguit) * stap;
+      x -= sin(kijk) * v * stap;
+      z -= cos(kijk) * v * stap;
+      kk += (v * sin(kijk - kk) * stap) / lang;
+      // een slinger duurt maar even
+      hk += this.draait * Math.exp(-tijd) * stap;
+      hx -= sin(hk) * hv * stap;
+      hz -= cos(hk) * hv * stap;
+      const s = sin(hk),
+        c = cos(hk),
+        /** naar de hakselaar: [vooruit, opzij] */
+        naar = (X, Z) => [-s * (X - hx) - c * (Z - hz), -c * (X - hx) + s * (Z - hz)],
+        raakt = (X, Z, k, achter, neus, half) => {
+          const [V, L] = naar(X, Z),
+            [ms, mc] = [sin(k - hk), cos(k - hk)];
+          for (let i = 0; i <= 4; i++)
+            for (const b of [-half, half]) {
+              const a = achter + ((neus - achter) * i) / 4;
+              if (in_(V + a * mc - b * ms, L + a * ms + b * mc)) return true;
+            }
+          // en de hoeken van de maïsbek tegen dit deel
+          return [voor, bek].some((p) =>
+            [breed / 2, -breed / 2].some((q) => {
+              const a = (p - V) * mc + (q - L) * ms,
+                b = -(p - V) * ms + (q - L) * mc;
+              return a > achter - RUIM && a < neus + RUIM && abs(b) < half + RUIM;
+            }),
+          );
+        },
+        [ax, az] = [x + sin(kijk) * haak + sin(kk) * lang, z + cos(kijk) * haak + cos(kk) * lang];
+      if (!raakt(x, z, kijk, -hl, hl, hb) && !raakt(ax, az, kk, kar.achter, kar.voor, kar.half)) continue;
+      eerst ||= tijd;
+      n++;
+    }
+    // eindigt hij voor de bek, dan raak jij hem straks alsnog
+    const v_ = -sin(hk) * (x - hx) - cos(hk) * (z - hz),
+      l_ = abs(-cos(hk) * (x - hx) + sin(hk) * (z - hz));
+    return [n ? (VOORUIT + 0.4 - eerst) * 10 + n * 2 : 0, v_ > 0 ? max(0, NAAST - l_) * 12 : 0];
+  }
+  /** draai jij de bek toch nog tegen hem aan, dan schuift hij mee opzij in plaats van dat jullie botsen */
+  schuif(dt) {
+    const { H, M } = this,
+      t = this.W.trekker,
+      bek = H.model.ophang[0],
+      s = sin(H.kijk),
+      c = cos(H.kijk),
+      langs = (x, z) => [-s * (x - H.x) - c * (z - H.z), -c * (x - H.x) + s * (z - H.z)],
+      [V, L] = langs(t.x, t.z),
+      achter = V < H.model.achter;
+    let diep = 0;
+    for (const [a, b] of t.omtrek) {
+      const [v, l] = langs(t.x + cos(t.kijk) * a + sin(t.kijk) * b, t.z - sin(t.kijk) * a + cos(t.kijk) * b),
+        half = (v > bek - 0.3 ? H.breed / 2 : 1.5) + 0.35;
+      if (v < H.model.achter - 0.35 || v > H.voor + 0.35 || abs(l) > half) continue;
+      diep = max(diep, achter ? v - H.model.achter + 0.35 : half - abs(l));
+    }
+    if (!diep) return;
+    const ver = min(diep, 3.5 * dt),
+      kant = L < 0 ? -1 : 1,
+      x = t.x + (achter ? s : -c * kant) * ver,
+      z = t.z + (achter ? c : s * kant) * ver;
+    // niet door een muur of een sloot
+    if (
+      t.omtrek.some(([a, b]) =>
+        M.vast(x + cos(t.kijk) * a + sin(t.kijk) * b, z - sin(t.kijk) * a + cos(t.kijk) * b, t.h),
+      )
+    )
+      return;
+    t.x = x;
+    t.z = z;
+  }
+  /** staat hij met trekker of wagen voor de bek, terwijl jij niet verder kunt? */
+  get ervoor() {
+    const { H, W } = this;
+    return (
+      abs(H.v) < 0.5 &&
+      [W.trekker, W].some((d) => {
+        const v = -sin(H.kijk) * (d.x - H.x) - cos(H.kijk) * (d.z - H.z),
+          l = -cos(H.kijk) * (d.x - H.x) + sin(H.kijk) * (d.z - H.z);
+        return v > 2 && v < 13 && abs(l) < 4.4;
+      })
+    );
+  }
+  /** dreigt hij de hakselaar te raken, dan stuurt hij eromheen, remt hij of rijdt hij vooruit weg */
+  ontwijk() {
+    const { H } = this,
+      t = this.W.trekker,
+      { tempo, stuur } = t.in;
+    if (!tempo || hypot(t.x - H.x, t.z - H.z) > BIJ) return;
+    // komt hij van achteren aan, dan mindert hij vaart tot hij ernaast zit
+    const dx = t.x - H.x,
+      dz = t.z - H.z,
+      gat = sin(H.kijk) * dx + cos(H.kijk) * dz + H.model.achter - t.wat.voet[1];
+    if (gat > -1 && abs(-cos(H.kijk) * dx + sin(H.kijk) * dz) < 3.6)
+      tempo.doel = min(tempo.doel, max(0, H.v) + 0.8 + max(0, gat - 1) * 0.5);
+    const [erg, ervoor] = this.botst(stuur, tempo.doel);
+    if (!erg) return;
+    let beste = { kost: erg + ervoor, stuur, vaart: tempo.doel };
+    for (const vaart of [tempo.doel, 0, max(1, H.v), H.v + 3, -2])
+      for (const s of vaart < 0 ? [0] : [stuur, 0, -0.5, 0.5, -1, 1]) {
+        const [a, b] = this.botst(s, vaart),
+          kost = a + b + abs(s - stuur) + abs(vaart - tempo.doel) * 0.3;
+        if (kost < beste.kost) beste = { kost, stuur: s, vaart };
+      }
+    t.in.stuur = beste.stuur;
+    t.in.tempo = { doel: beste.vaart, op: 2.6, af: 4.5 };
+  }
   /** aan deze kant naast de hakselaar, zoveel meter voor de vooras */
   plek(zij, v) {
     const [x, z] = this.H.uit(v, zij * NAAST);
@@ -269,8 +420,9 @@ export class Bijrijder {
       draait = abs(H.stuur) > 0.16 && rijdt;
     if (!draait || !this.zij) this.zij = this.kiesZij();
     // jij staat voor de maïs te wachten en hij komt er niet goed naast: dan staat hij er ineens recht
-    const wacht = !!this.A.zelf?.stop && !this.A.naastJe && abs(this.W.trekker.v) < 0.5 && this.opLand();
-    this.traag = wacht ? this.traag + dt : 0;
+    const { ervoor } = this,
+      wacht = ervoor || (!!this.A.zelf?.stop && !this.A.naastJe && abs(this.W.trekker.v) < 0.5 && this.opLand());
+    this.traag = wacht ? this.traag + dt * (ervoor ? 2 : 1) : 0;
     if (this.traag > GEDULD) {
       this.traag = 0;
       return this.zetNeer();
@@ -279,9 +431,10 @@ export class Bijrijder {
     if (er) {
       this.lijn = null;
       this.stil = 0;
-      const p = this.plek(this.zij, VOOR + max(er[0], -4) + 6.5),
-        // vlak langs de hakselaar, dus alleen naast elkaar als ze even hard gaan
-        doel = max(0, H.v) - er[0] * 0.7;
+      // in een bocht stuurt hij naar waar jij straks bent, en gaat hij buitenom harder en binnendoor zachter
+      const d = klem(this.draait, -0.6, 0.6),
+        p = this.straks(this.zij, VOOR + max(er[0], -4) + 6.5, 1),
+        doel = max(0, H.v - d * this.zij * NAAST) - er[0] * 0.7;
       if (er[0] > 1.2 && H.v < 0.1) return this.sta();
       return this.stuur(p.x, p.z, klem(doel, 0, 5));
     }
@@ -503,6 +656,18 @@ export class Bijrijder {
   }
   /** elk beeld, voor de trekker zelf rijdt */
   tik(dt) {
+    const { H } = this,
+      d = dt > 0 ? hoek(H.kijk - (this.was ?? H.kijk)) / dt : 0;
+    this.was = H.kijk;
+    // hoe snel draait de hakselaar, in radialen per seconde
+    this.draait += (klem(d, -1.5, 1.5) - this.draait) * min(1, dt * 6);
+    this.doe(dt);
+    if (this.W.trekker && (this.wat === 'mee' || this.wat === 'heen')) {
+      this.ontwijk();
+      if (hypot(this.W.trekker.x - H.x, this.W.trekker.z - H.z) < BIJ) this.schuif(dt);
+    }
+  }
+  doe(dt) {
     const { W } = this,
       t = W.trekker;
     if (!t) return;

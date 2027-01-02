@@ -684,6 +684,7 @@ Een huis aanpassen gaat zo:
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/trekkervormen.mjs` kijkt of de Akkerpro en de Ultra een eigen model hebben en alle werktuigen nog passen.
 - `node test/mais.mjs` laadt maïs naast de hakselaar, lost op de kuilplaat en laat hem de hele akker af rijden.
+- `node test/naastrijden.mjs` telt hoe vaak de trekkers de hakselaar raken als jij hem rijdt, netjes en slingerend.
 - `node test/tweetrekkers.mjs` hakselt de akker met twee trekkers die om de beurt laden, en met jou op een van de wagens.
 - `node test/hakselaarzelf.mjs` (`MOB=1`) pakt de hakselaar in het dorp zonder missie en haalt er op het land twee trekkers bij.
 - `node test/hakselen.mjs` hakselt zelf de hele akker, met een personeelslid op de kipper, en stapt halverwege over.
