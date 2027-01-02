@@ -24,7 +24,11 @@ export class Vooruit {
         this.vz += (vz - this.vz) * k;
       }
     }
-    if (!(dt <= 0.004)) [this.x, this.z, this.nu] = [x, z, nu];
+    if (!(dt <= 0.004)) {
+      this.x = x;
+      this.z = z;
+      this.nu = nu;
+    }
     this.lucht = y > HOOG || VLIEGT.includes(soort);
     this.plekken = TELLEN.map((t) => [x + this.vx * t, z + this.vz * t]);
   }
