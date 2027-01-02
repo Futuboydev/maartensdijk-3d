@@ -179,10 +179,11 @@ export class Robotwegen {
     let k = eind;
     for (let q = D.get(k); q.via; q = D.get(k)) {
       const { van, w, om } = q.via;
-      delen.unshift(this.stuk(w, om ? w.lang : 0, om ? 0 : w.lang));
+      delen.push(this.stuk(w, om ? w.lang : 0, om ? 0 : w.lang));
       k = van;
     }
-    delen.unshift(this.stuk(a.w, a.s, k === a.w.a ? 0 : a.w.lang));
+    delen.push(this.stuk(a.w, a.s, k === a.w.a ? 0 : a.w.lang));
+    delen.reverse();
     return delen.flat().filter((p, i, L) => !i || Math.hypot(p[0] - L[i - 1][0], p[1] - L[i - 1][1]) > 0.3);
   }
   /** een route van de ene plek naar de andere; met = een GANG. null als het niet kan of als je er al bent */
