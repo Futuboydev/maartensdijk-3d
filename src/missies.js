@@ -615,7 +615,17 @@ export class Missies extends Dorpsvenster {
         if (stand && !klaar && stand[1] > 0) {
           const b = tekst(v, 'u');
           tekst(b, 'u').style.width = (stand[0] / stand[1]) * 100 + '%';
-          tekst(v, 'small', Math.floor(stand[0]) + ' / ' + stand[1] + ' · ' + Math.floor(Math.max(0, Math.min(100, (stand[0] / stand[1]) * 100))) + '%', 'stand');
+          tekst(
+            v,
+            'small',
+            Math.floor(stand[0]) +
+              ' / ' +
+              stand[1] +
+              ' · ' +
+              Math.floor(Math.max(0, Math.min(100, (stand[0] / stand[1]) * 100))) +
+              '%',
+            'stand',
+          );
         }
         const mist = m.nodig && !this.kas.mag(m.nodig) && VOERTUIGEN[m.nodig];
         if (mist) tekst(v, 'small', t('Eerst nodig: {0}, {1}', t(mist.naam), bedrag(mist.prijs)), 'nodig');

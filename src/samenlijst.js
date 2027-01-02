@@ -14,7 +14,7 @@ export function samenLijst(lijst, rijen, wat) {
     }
     const li = lijst.children[i];
     li.style.setProperty('--k', r.kleur);
-    zet(li.children[0], r.ik ? t('{0} (jij)', t(r.naam)) : t(r.naam));
+    zet(li.children[0], r.ik ? t('{0} (jij)', r.roepnaam || t(r.naam)) : r.roepnaam || t(r.naam));
     zet(li.children[1], wat(r));
   });
 }

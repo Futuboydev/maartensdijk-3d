@@ -720,6 +720,7 @@
       </div>
     </dialog>
 
+    <button id="tik_klok" hidden></button>
     <dialog id="samen" aria-labelledby="sm_kop">
       <header>
         <h2 id="sm_kop">Samen spelen</h2>
@@ -727,11 +728,32 @@
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </header>
+      <label class="sm_keus"
+        >Spelersnaam (optioneel)
+        <input
+          id="sm_naam"
+          maxlength="16"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Kies een schuilnaam"
+          enterkeyhint="done"
+        />
+      </label>
+      <p id="sm_stand" role="status"></p>
+      <button id="sm_terug" hidden>Terug naar mijn spel</button>
       <div id="sm_begin">
         <p>
           Robots spelen altijd mee. Wil je ook met vrienden spelen? Maak dan een kamer en geef de code door, of vul de
           code in die je kreeg.
         </p>
+        <label class="sm_keus"
+          >Start van de kamer
+          <select id="sm_modus">
+            <option value="eigen">Eigen voortgang</option>
+            <option value="nul">Ground Zero · iedereen vanaf €0</option>
+            <option value="sandbox">Sandbox</option>
+          </select>
+        </label>
         <button id="sm_maak">Kamer maken</button>
         <form id="sm_vorm">
           <label for="sm_code">Code van een ander</label>
@@ -739,6 +761,7 @@
             <input id="sm_code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" />
             <button id="sm_mee">Meedoen</button>
           </div>
+          <p id="sm_voorbeeld" role="status"></p>
         </form>
       </div>
       <div id="sm_bezig" hidden>
@@ -757,6 +780,13 @@
           <button id="sm_min" aria-label="Een robot minder">−</button><output id="sm_n">2</output
           ><button id="sm_plus" aria-label="Een robot erbij">+</button>
         </div>
+        <section id="sm_tik" hidden>
+          <strong>Tikkertje</strong>
+          <p>Loop naar elkaar toe. Raak iemand aan om de tik door te geven. Wie het minst lang tikker is, wint.</p>
+          <p id="tik_info"></p>
+          <ol id="tik_score"></ol>
+          <button id="tik_knop"></button>
+        </section>
         <button id="sm_chat">Groepschat</button>
         <button id="sm_weg" class="kaal" hidden>Kamer verlaten</button>
       </div>

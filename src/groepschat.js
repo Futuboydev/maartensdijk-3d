@@ -1,4 +1,5 @@
 // Alleen voor deze kamer. Zet tekst als tekst op het scherm en bewaar niets op schijf.
+import { KLEUREN } from './samen.js';
 import { t } from './taal.js';
 import { Dorpsvenster, tekst, zoek } from './dorpsvenster.js';
 export class Groepschat extends Dorpsvenster {
@@ -60,7 +61,7 @@ export class Groepschat extends Dorpsvenster {
     this.bij();
     if (!this.code) return;
     const p = tekst(this.log, 'p');
-    tekst(p, 'b', this.naam(id) + ' · ');
+    tekst(p, 'b', this.naam(id) + ' · ').style.setProperty('--k', KLEUREN[id][1]);
     p.append(zin);
     while (this.log.children.length > 100) this.log.firstChild.remove();
     this.log.scrollTop = this.log.scrollHeight;

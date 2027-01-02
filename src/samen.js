@@ -17,9 +17,24 @@ export const SOORTEN = ['weg', 'loop', 'fiets', 'auto', 'trekker', 'heli', 'f35'
 // zonder letters en cijfers die op elkaar lijken
 const TEKENS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   LANG = 6;
-export function nieuweCode() {
+// De eerste letter vertelt de gast vóór het verbinden welke voortgang bij de kamer hoort.
+export const kamermodus = (code) => (code[0] === 'Z' ? 'nul' : code[0] === 'S' ? 'sandbox' : 'eigen');
+
+export function roepnaam(tekst) {
+  if (typeof tekst !== 'string' || tekst.length > 64) return '';
+  const schoon = tekst
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{M}\p{N} '_-]/gu, '')
+    .replace(/ +/g, ' ')
+    .trim();
+  return /[\p{L}\p{N}]/u.test(schoon) ? [...schoon].slice(0, 16).join('').trim() : '';
+}
+
+export function nieuweCode(modus = 'eigen') {
   const r = crypto.getRandomValues(new Uint8Array(LANG));
-  return Array.from(r, (n) => TEKENS[n % TEKENS.length]).join('');
+  const gewoon = TEKENS.replace(/[ZS]/g, '');
+  const begin = modus === 'nul' ? 'Z' : modus === 'sandbox' ? 'S' : gewoon[r[0] % gewoon.length];
+  return begin + Array.from(r.slice(1), (n) => TEKENS[n % TEKENS.length]).join('');
 }
 /** wat iemand intikt of plakt, ook een hele link; geeft de code of niets */
 export function leesCode(tekst) {

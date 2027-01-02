@@ -112,6 +112,7 @@ import { Dagkeuze } from './dagkeuze.js';
 import { Jaarloop } from './jaarloop.js';
 import { Regen } from './regen.js';
 import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
+import { Tikscherm } from './tikscherm.js';
 import { SamenScherm } from './samenscherm.js';
 import { Robots } from './robots.js';
 import { Saldobalk } from './saldobalk.js';
@@ -142,9 +143,11 @@ const $ = (s) => document.querySelector(s),
   body = document.body,
   tik = matchMedia('(pointer:coarse)').matches,
   rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const sandbox = new URLSearchParams(location.search).get('modus') === 'sandbox';
+const keuze = new URLSearchParams(location.search).get('modus'),
+  sandbox = keuze === 'sandbox',
+  nul = keuze === 'nul';
 const graad = Math.PI / 180,
-  bewaar = maakOpslag(sandbox),
+  bewaar = maakOpslag(sandbox, undefined, nul),
   CO = new Conditie(bewaar); // hoe heel je voertuigen zijn
 let M,
   S,
@@ -1594,6 +1597,7 @@ async function samenNaar(n) {
 const raceRijen = () => {
   const L = SM.race.uitslag.map(({ id, fase, tijd, ver, ik }) => ({
     naam: KLEUREN[id][0],
+    roepnaam: SM.roepnaam(id),
     kleur: KLEUREN[id][1],
     klaar: fase === FASE.binnen,
     tijd,
@@ -2177,7 +2181,8 @@ const inKamer = () => SM?.aan && SM.spelers.length > 1,
   /** en zijn daar mensen bij? Robots voetballen niet en vliegen niet door ringen */
   metMensen = () => !!SM?.metMensen,
   /** hoe een andere speler heet */
-  wieIs = (id) => (SM?.isRobot(id) || RO?.is(id) ? t('Robot {0}', t(KLEUREN[id][0])) : t(KLEUREN[id][0]));
+  wieIs = (id) =>
+    SM?.isRobot(id) || RO?.is(id) ? t('Robot {0}', t(KLEUREN[id][0])) : SM?.roepnaam(id) || t(KLEUREN[id][0]);
 /** iedereen in de kamer uitnodigen voor een wedstrijd; de eerste die ja zegt is je tegenstander, de rest kijkt toe */
 function balNodig() {
   SM.race.roep(SM.id, VOETBAL, performance.now());
@@ -2203,7 +2208,7 @@ function balTik(dt, wil) {
     roep(t('Wacht op de anderen, {0} van {1} klaar', klaar, samen), 400);
     return;
   }
-  const wie = (n) => t(KLEUREN[n]?.[0] || 'Rood');
+  const wie = (n) => SM.roepnaam(n) || t(KLEUREN[n]?.[0] || 'Rood');
   if (W.volg) {
     const baas = er.find((a) => a.id === BAL.baas);
     // weg, of al klaar zonder dat het laatste beeld is aangekomen
@@ -2495,14 +2500,18 @@ function eigenaarBij() {
   const [ik, ...anderen] = SM.spelers,
     weg = ik && !sandbox ? KA.kijk(ik, anderen, performance.now()) : [],
     wie = sandbox ? {} : eigenaars(anderen),
-    nu = JSON.stringify(Object.entries(wie).map(([id, p]) => [id, p.id, p.saldo.verbouwd?.[id]]));
+    nu = JSON.stringify([
+      ik?.id,
+      SM.naam,
+      Object.entries(wie).map(([id, p]) => [id, p.id, p.roepnaam, p.saldo.verbouwd?.[id]]),
+    ]);
   for (const [id, p] of weg)
     melding(t('{0} kocht {1} net eerder. Je krijgt je geld terug.', wieIs(p.id), t(VASTGOED[id].naam)), 6000);
   if (weg.length) winkel?.ververs();
   if (nu === eigenaarNu && !weg.length) return;
   eigenaarNu = nu;
   MU.zetAnderen(wie);
-  PB.zet(PR.panden, wie);
+  PB.zet(PR.panden, wie, SM.naam ? { roepnaam: SM.naam, kleur: ik?.kleur || KLEUREN[0][1] } : null);
 }
 const dagBij = () => KD && ($('#dagnaam').textContent = t(KD.week.naam));
 bijTaal(dagBij);
@@ -2669,7 +2678,10 @@ let nm = '',
   nmT = 0;
 function straat(nu) {
   // binnen in een gebouw sta je in geen enkele straat
-  const n = KB.binnen || huis() ? huis()?.naam || '' : M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
+  const n =
+    KB.binnen || huis()
+      ? huis()?.naam || ''
+      : (!R.v && PB?.bijBord(S.x, S.z)) || M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
   if (n === nm || nu < nmT) return;
   nmT = nu + 700;
   nm = n;
@@ -2816,6 +2828,7 @@ function lus(nu) {
   ringBij(dt);
   RO?.tik(dt);
   SM?.tik(dt);
+  SV?.tikspel?.tik(dt);
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
@@ -2954,6 +2967,7 @@ async function robotsAan() {
       jij: () => ({ geld: PR.geld, voertuigen: PR.staat.voertuigen, x: R.v?.x ?? S.x, z: R.v?.z ?? S.z }),
       vrij: () =>
         staat === 'lopen' &&
+        !SV?.tikspel?.actief &&
         !W &&
         !F.aan &&
         !R.wacht &&
@@ -3320,6 +3334,8 @@ async function robotsAan() {
         weg: !!W || KB.binnen || !!huis() || staat !== 'lopen',
         toet: performance.now() < toetTot,
         saldo: {
+          naam: SM?.naam,
+          tikt: SM?.tikt,
           geld: sandbox ? 0 : PR.geld,
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
@@ -3407,6 +3423,7 @@ async function robotsAan() {
     });
     BK.lijn = { SM, melding, verstopt: () => !!W || KB.binnen || !!huis() || RC.aan };
     SV = new SamenScherm({
+      bewaar,
       spel: SM,
       open: openVenster,
       afst: (p) => K.afstand({ x: p.x, y: -p.z }),
@@ -3421,6 +3438,8 @@ async function robotsAan() {
         volgMaker();
       },
     });
+    SV.tikspel = new Tikscherm(SV, wieIs);
+    eigenaarBij();
     SM.gasten.vrij = () => RC.aan || RG.aan;
     if (PR)
       BZ = new Bezorgklus(M, S, G, {
@@ -3719,13 +3738,14 @@ async function robotsAan() {
     const modus = $('#modusknop');
     modus.disabled = false;
     bijTaal(() => {
-      modus.textContent = t(sandbox ? 'Normaal spel' : 'Sandbox');
+      modus.textContent = t(sandbox || nul ? 'Normaal spel' : 'Sandbox');
+      if (nul) $('#begin .uitleg').textContent = t('Ground Zero · je speelt tijdelijk vanaf €0.');
       if (sandbox)
         $('#begin .uitleg').textContent = t('Sandbox · alle voertuigen en levels vrij. Je gewone spel blijft apart.');
     });
     modus.onclick = () => {
       const url = new URL(location.href);
-      if (sandbox) url.searchParams.delete('modus');
+      if (sandbox || nul) url.searchParams.delete('modus');
       else url.searchParams.set('modus', 'sandbox');
       location.href = url.href;
     };
@@ -3733,7 +3753,7 @@ async function robotsAan() {
     // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
     setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
-    if (kamer) SV.toon(kamer);
+    SV.hervat(kamer);
     rest = M.laadRest().then(
       async () => {
         // de rest vast ophalen zodra het dorp er staat, dan is instappen direct
@@ -3970,6 +3990,9 @@ async function robotsAan() {
       },
       MI,
       balk: TB,
+      get tikspel() {
+        return SV.tikspel;
+      },
       get RO() {
         return RO;
       },
