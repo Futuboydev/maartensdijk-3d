@@ -349,6 +349,8 @@ export const EN = {
   'Chauffeur: €{0} per vracht': 'Hire driver: €{0} per load',
   'Chauffeur erbij': 'Add a driver',
   'bij het hakselen: chauffeur inhuren of stoppen': 'when harvesting: hire or stop a driver',
+  'Iedereen begint met 0': 'Everyone starts at 0',
+  'Iedereen begint met 0 · je speelt tijdelijk vanaf €0.': 'Everyone starts at 0 · for now you play from €0.',
   'De hakselaar komt eraan': 'The harvester is on its way',
   'Hakselaar (Shift+X)': 'Harvester (Shift+X)',
   'Jij rijdt de trekker. Je collega neemt de hakselaar over.':
@@ -1316,8 +1318,6 @@ export const EN = {
   'Rondleiding te voet': 'Walking tour',
   'Kies een bord of tik op de kaart. Zoom uit voor de andere dorpen van de gemeente.':
     'Pick a sign or tap the map. Zoom out for the other villages of the municipality.',
-  'Kies een plek om deze op de kaart te bekijken. Reis zelf te voet of met een voertuig.':
-    'Select a location to view it on the map. Travel there on foot or by vehicle.',
   'Verplaats de stip met de pijltjes. Houd Shift vast voor stappen van één meter. Zoom met + en −. Kies met Enter of ga met Tab naar de borden.':
     'Move the dot with the arrow keys. Hold Shift for steps of one metre. Zoom with + and −. Choose with Enter, or press Tab to reach the signs.',
   'Geen straatnaam': 'No street name',

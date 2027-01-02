@@ -67,7 +67,8 @@ for (const [naam, x, z, k] of PLEKKEN) {
         await new Promise((r) => setTimeout(r, 10));
       }
       const N = 120,
-        t = [], totaal = [];
+        t = [],
+        totaal = [];
       for (const k in __tel) __tel[k] = 0;
       for (let i = 0; i < N; i++) {
         S.kijk += 0.01;
@@ -96,7 +97,8 @@ for (const [naam, x, z, k] of PLEKKEN) {
     [x, z, k],
   );
   console.log(naam.padEnd(15), JSON.stringify(u));
-  if (stand === 'midden') for (const q in GRENS) assert.ok(u[q] <= GRENS[q], `${naam}: ${q} is ${u[q]}, hooguit ${GRENS[q]}`);
+  if (stand === 'midden')
+    for (const q in GRENS) assert.ok(u[q] <= GRENS[q], `${naam}: ${q} is ${u[q]}, hooguit ${GRENS[q]}`);
   assert.ok(u.tekenen > 40, `${naam}: er wordt bijna niets getekend`);
 }
 // vliegen over land dat nog geladen moet worden

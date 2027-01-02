@@ -5,15 +5,16 @@ const BIN =
 let kern;
 let laatsteAfstandBackend = 'js';
 export const afstandBackend = () => laatsteAfstandBackend;
-export const afstandWasmGereed = typeof WebAssembly !== 'undefined'
-  ? Promise.resolve()
-    .then(() => WebAssembly.instantiate(Uint8Array.from(atob(BIN), (c) => c.charCodeAt(0))))
-    .then(({ instance }) => {
-      kern = instance.exports;
-    })
-    .then(() => true)
-    .catch(() => false)
-  : Promise.resolve(false);
+export const afstandWasmGereed =
+  typeof WebAssembly !== 'undefined'
+    ? Promise.resolve()
+        .then(() => WebAssembly.instantiate(Uint8Array.from(atob(BIN), (c) => c.charCodeAt(0))))
+        .then(({ instance }) => {
+          kern = instance.exports;
+        })
+        .then(() => true)
+        .catch(() => false)
+    : Promise.resolve(false);
 export function afstand2Batch(x, z, px, pz) {
   laatsteAfstandBackend = 'js';
   const n = x.length,
