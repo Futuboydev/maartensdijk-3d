@@ -7,10 +7,11 @@ de assen, 3 m breed, 3,75 m hoog en banden van 2,06 m. De cabine staat tussen de
 Losse vormen komen uit trekker.py en grotetrekker.py, de bestuurder zet src/trekker.js op de stoel.
 """
 
-from grotetrekker import boog, ruit, scherm
+from grotetrekker import scherm
 from leven import stel
 from trekker import blok, omwenteling_op, pijp
 from trekkerwiel import trekkerwiel
+from trekkervormen import Kap, dak, glad, glaswerk, koplamp, lap, omlijst, opschrift, spatbord
 from voertuig import *
 
 R_, B_, Y_ = 1.03, 0.355, 1.13  # wiel: straal, halve breedte, plek opzij
@@ -23,33 +24,42 @@ D = "trekker"
 
 
 def neus(M):
-    # brede kap, naar voren aflopend zodat de bestuurder over de neus heen de grond ziet
-    R = Rooster((2.55, 0, 1.36), (5.42, 0.72, 2.66), 0.018)
-    kap = doos(R, (3.95, 0, 1.96), (1.38, 0.56, 0.60), 0.10)
-    kap = smax(kap, R.z + 0.150 * (R.x - 2.6) + 0.26 * R.y**2 - 2.50, 0.06)
-    kap = smax(kap, np.abs(R.y) + 0.36 * (R.z - 2.06) - 0.52, 0.03)
-    kap = smax(kap, 1.66 - R.z, 0.03)
-    kap = smax(kap, R.x + 0.26 * (R.z - 1.6) + 0.30 * R.y**2 - 5.30, 0.05)
-    stel(M, D, R, kap, 950, "lak")
-    # zwarte onderkant, iets dieper dan de kap, met lange sleuven opzij
-    R = Rooster((2.55, 0, 1.00), (5.40, 0.60, 2.10), 0.02)
-    k = doos(R, (3.95, 0, 1.52), (1.36, 0.485, 0.46), 0.06)
-    k = smax(k, R.x + 0.24 * (R.z - 1.6) + 0.30 * R.y**2 - 5.25, 0.04)
-    stel(M, D, R, k, 320, "kunststof")
-    for i in range(8):
-        x = 4.55 + i * 0.075
-        V, T, N = plat([(x, 1.72), (x + 0.04, 1.72), (x + 0.07, 2.02), (x + 0.03, 2.02)], 0.008, "y", 0.555)
-        M.spiegel(D, V, T, N, "pianolak", ao=0.8)
-    # neus: liggende lamellen met een lichte lijst eromheen, en led-lampen als twee schuine strepen
-    for i in range(9):
-        h = 1.16 + i * 0.066
-        x = 5.25 - 0.24 * (h - 1.6)
-        blok(M, D, (x - 0.06, -0.34, h), (x + 0.012, 0.34, h + 0.024), "kunststof")
-    for y0, y1, z in ((0.14, 0.42, 1.80), (0.20, 0.44, 1.87)):
-        x = 5.30 - 0.26 * (z - 1.6)
-        V, T, N = plat(rond([(y0, z), (y1, z + 0.03), (y1, z + 0.068), (y0, z + 0.038)], 0.012, 3), 0.018, "x", x)
-        V[:, 0] -= 0.30 * V[:, 1] ** 2 - 0.004
-        M.spiegel(D, V, T, N, "koplamp")
+    """brede kap, naar voren aflopend zodat de bestuurder over de neus heen de grond ziet"""
+    k = Kap(
+        5.20,
+        top=lambda x: 2.475 - 0.10 * (x - 2.55) - 0.016 * (x - 2.55) ** 2 - 0.05 * glad(4.85, 5.20, x),
+        wijd=lambda x: 0.56 - 0.03 * glad(2.6, 4.4, x) - 0.03 * glad(4.7, 5.20, x),
+        rond=lambda x: 0.10 + 0.03 * glad(4.6, 5.20, x),
+        onder=lambda x: 1.60 - 0.42 * glad(3.0, 4.9, x),
+        bol=0.085,
+        schuin=0.20,
+        kroon=0.030,
+        x0=2.55,
+    )
+    lijn = lambda x: 2.06 - 0.07 * (x - 2.55) - 0.40 * glad(3.9, 5.0, x)
+    zij = lambda V: np.where(V[:, 1] > 0.35, lijn(V[:, 0]) - V[:, 2], -1)
+    rooster = np.array([(-1, 1.0), (0.38, 1.0), (0.40, 1.55), (0.47, 1.72), (0.46, 1.90), (0.30, 1.96), (-1, 1.965)])
+    k.maak(M, zij, rooster, lambda V: V[:, 0] - 2.76)
+    koplamp(M, k, 0.325, 1.825, 0.115, 0.042, 0.018)
+    koplamp(M, k, 0.345, 1.690, 0.065, 0.026, 0.006)
+    for z in np.arange(1.28, 1.60, 0.10):
+        P = [(float(k.op(y, z, 0.006)), y, z) for y in np.linspace(-0.37, 0.37, 9)]
+        pijp(M, D, P, 0.014, "kunststof", 6)
+    for i in range(3):
+        x = 2.86 + i * 0.44
+        f = lap(
+            M,
+            k,
+            [(x, 1.64), (x + 0.36, 1.62), (x + 0.41, 1.93 - i * 0.03), (x + 0.05, 1.96 - i * 0.03)],
+            "gaas",
+            0.005,
+            4,
+        )
+        omlijst(M, f, 0.010)
+    opschrift(M, k, "530", 3.22, 2.19, 0.12, "kunststof")
+    # blok en radiateur onder de kap
+    blok(M, D, (2.55, -0.44, 1.20), (4.60, 0.44, 1.62), "kunststof")
+    blok(M, D, (4.55, -0.42, 1.06), (5.00, 0.42, 1.50), "kunststof")
 
 
 def onderstel(M):
@@ -80,7 +90,7 @@ def onderstel(M):
     R = Rooster((5.02, 0, 0.62), (5.92, 0.78, 1.32), 0.018)
     g = doos(R, (5.52, 0, 0.97), (0.32, 0.68, 0.28), 0.10)
     g = smax(g, R.x + 0.40 * R.y**2 - 5.80, 0.05)
-    stel(M, D, R, g, 240, "lak")
+    stel(M, D, R, g, 240, "kunststof")
     blok(M, D, (4.95, 0.24, 0.84), (5.26, 0.36, 1.04), "metaal", True)
     blok(M, D, (5.765, -0.42, 1.00), (5.80, 0.42, 1.03), "remklauw")
 
@@ -141,9 +151,23 @@ def achterkant(M):
 
 
 def spatborden(M):
-    for x, van, tot in ((0, 30, 156), (AS, 24, 150)):
-        boog(M, (x, Y_ + 0.02, R_), R_ + 0.12, 0.35, van, tot, "lak" if x == 0 else "kunststof", 0.028, 16)
-        boog(M, (x, Y_ + 0.375, R_), R_ + 0.105, 0.022, van - 2, tot + 2, "kunststof", 0.050, 16)
+    for x, van, tot in ((0, 28, 156), (AS, 24, 152)):
+        if x == 0:
+            spatbord(M, (x, R_), R_ + 0.145, van, tot, Y_ - 0.33, Y_ + 0.08, "lak", 0.34, 0.03, 22, 0.35)
+        spatbord(
+            M,
+            (x, R_),
+            R_ + 0.125,
+            van,
+            tot,
+            Y_ + 0.0 if x == 0 else Y_ - 0.33,
+            Y_ + 0.37,
+            "kunststof",
+            0.10,
+            0.08,
+            22,
+            0.35,
+        )
         pijp(M, D, [(x, 0.50, 1.50), (x, 0.80, R_ + 1.13)], 0.035, "kunststof", 8, True)
 
 
@@ -160,17 +184,7 @@ def boven(P):
 
 
 def cabine(M):
-    for P, n in ((ONDER, 6), (ZIJ, 1), (ZIJ2, 1), (ACHTER, 1)):
-        P = kromme(P, 4)
-        V, T, N = ruit(M, P, boven([tuple(p) for p in P]), n)
-        # ruit() kijkt vanaf x = 0,3 naar buiten; deze cabine staat verder naar voren
-        uit = (N * (V * [1, 1, 0] - [1.55, 0, 0])).sum(1).mean()
-        if uit < 0:
-            N, T = -N, T[:, ::-1]
-        M.spiegel("glas", V, T, N, "kunststof")
-        pijp(M, D, [tuple(p) for p in P], 0.020, "pianolak", 6, True)
-    for p, r in ((ONDER[-1], 0.038), (ZIJ[-1], 0.034), (ZIJ2[-1], 0.040)):
-        pijp(M, D, [p, *boven([p])], r, "pianolak", 8, True)
+    glaswerk(M, (ONDER, ZIJ, ZIJ2, ACHTER), boven, (1.55, 0, 2.7))
     pijp(M, D, [(2.33, 0.73, 1.98), (2.30, 0.70, VLOER - 0.06)], 0.04, "pianolak", 8, True)
     blok(M, D, (1.48, 0.79, 2.28), (1.66, 0.815, 2.31), "chroom", True)  # deurgreep
     # vloer en wanden onder het glas
@@ -191,19 +205,7 @@ def cabine(M):
     V[:, 1] += 0.60 + 0.15 * np.clip((V[:, 2] - 1.7) / 0.28, 0, 1)
     M.spiegel(D, V, T, N, np.where(binnen, MAT["stof"], MAT["kunststof"]), ao=0.75)
     blok(M, D, (2.30, -0.58, 1.60), (2.42, 0.58, 2.10), "kunststof")
-    # dak met een ruime luifel, zwarte onderrand
-    R = Rooster((0.44, 0, 3.32), (2.78, 1.04, 3.80), 0.018)
-    dak = doos(R, (1.58, 0, 3.53), (1.04, 0.90, 0.17), 0.12)
-    dak = smax(dak, R.z + 0.09 * R.y**2 + 0.05 * (R.x - 1.5) ** 2 - 3.685, 0.05)
-    dak = smax(dak, R.x + 0.26 * R.y**2 - 2.60, 0.05)
-    stel(M, D, R, dak, 520, lambda v, n: np.where(v[:, 2] < 3.475, MAT["pianolak"], MAT["lak"]))
-    # werklampen rondom
-    for y in (0.12, 0.36, 0.60):
-        x = 2.60 - 0.26 * (y + 0.07) ** 2
-        blok(M, D, (x - 0.03, y, 3.44), (x + 0.010, y + 0.15, 3.495), "wit", True)
-        blok(M, D, (0.535, y, 3.44), (0.57, y + 0.13, 3.50), "wit", True)
-    omwenteling_op(M, D, (0.86, 0.62, 3.62), [(0.0, 0.19), (0.05, 0.17), (0.062, 0.04), (0.066, 0.0)], "knipper")
-    omwenteling_op(M, D, (2.25, 0, 3.63), [(0.0, 0.10), (0.10, 0.08), (0.14, 0.02), (0.14, 0.0)], "velg")
+    dak(M, (1.58, 3.50), 1.10, 0.95, 7, 0.06, "lak", (0.05, 0.06, 5), (0.14, 0.38, 0.62), 0.19)
 
 
 def binnen(M):
