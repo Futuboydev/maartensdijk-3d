@@ -12,6 +12,7 @@ import { Kuilplaat, wand } from './kuilplaat.js';
 import { GRASKUIL, KUIL, LAADPLEK } from './maisplek.js';
 import { Oogster } from './oogster.js';
 import { laadModel } from './voertuig.js';
+import { knopzin } from './knopzin.js';
 import { t } from './taal.js';
 
 const BIJ = 9, // zo dicht bij de hakselaar kun je instappen
@@ -21,19 +22,28 @@ const BIJ = 9, // zo dicht bij de hakselaar kun je instappen
 /** uitleg onderin, met wisselen erbij */
 const uitleg = (knop, wissel, los, zelf) => ({
   toetsen: [['E', knop], ['Q', wissel], ...HULP.toetsen.slice(1, 4), ...los.map((w) => ['B', w]), HULP.toetsen.at(-1)],
-  tik: [['Grote knop', knop], ['Pijlen', wissel], ...(zelf ? [['Buis', los[0]]] : []), HULP.tik.at(-1)],
+  tik: [
+    [zelf ? 'Bek' : 'Kiepen', knop],
+    [zelf ? 'Trekker' : 'Hakselen', wissel],
+    [zelf ? 'Buis' : 'Afkoppelen', los[0]],
+    HULP.tik.at(-1),
+  ],
   pad: [['RB', knop], ['LB', wissel], ...HULP.pad.slice(1, 3), ...(zelf ? [['Kruisje rechts', los[0]]] : [])],
 });
 const TREKKER = {
     hulp: uitleg('kiepen of laten zakken', 'zelf in de hakselaar', ['kipper afkoppelen']),
     knop: 'Kiepen of laten zakken',
+    kort: 'Kiepen',
     wissel: 'Zelf in de hakselaar',
+    wisselkort: 'Hakselen',
     kar: null,
   },
   HAKSELAAR = {
     hulp: uitleg('bek omlaag of omhoog', 'terug naar de trekker', ['buis omlaag of omhoog'], true),
     knop: 'Bek omlaag of omhoog',
+    kort: 'Bek',
     wissel: 'Terug naar de trekker',
+    wisselkort: 'Trekker',
     kar: 'Buis omlaag of omhoog',
     karteken: BUIS,
     teken: BEK,
@@ -223,9 +233,7 @@ export class Maisklus extends Kipklus {
   zegZelf() {
     const { mais, hulpje, O } = this;
     if (this.andereBek)
-      return mais.gras
-        ? t('Druk op E / RB of de grote knop voor de maïsbek')
-        : t('Druk op E / RB of de grote knop voor de grasbek');
+      return t(mais.gras ? 'Hier hoort de maïsbek.' : 'Hier hoort de grasbek.') + ' ' + knopzin(this, 'Bek');
     if (mais.gras) return this.zegGras();
     if (mais.opEigen && !mais.eigen.telling[3]) return t('Hier staat nu geen maïs.');
     if (mais.opEigen && mais.stroom)
@@ -239,7 +247,7 @@ export class Maisklus extends Kipklus {
     else if (hulpje.wat === 'lost') return t('Je collega lost de maïs op de kuilplaat.');
     else if (hulpje.wat === 'terug') return t('Je collega komt terug met de lege kipper.');
     if (hulpje.verdwaald) return t('Rijd naar de maïs op de kaart');
-    if (!O.wil) return t('De bek is omhoog. Laat hem zakken met E / RB of de grote knop.');
+    if (!O.wil) return t('De bek is omhoog.') + ' ' + knopzin(this, 'Bek');
     if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
     return t('Rijd recht de maïs in');
   }
@@ -250,7 +258,7 @@ export class Maisklus extends Kipklus {
     if (!hulpje.opLand()) return t('Rijd naar het hooiland achter de maïs');
     if (!hulpje.wijk && ['heen', 'lost', 'terug'].includes(hulpje.wat))
       return t('Je collega brengt de vracht weg en komt zo terug.');
-    if (!O.wil) return t('De bek is omhoog. Laat hem zakken met E / RB of de grote knop.');
+    if (!O.wil) return t('De bek is omhoog.') + ' ' + knopzin(this, 'Bek');
     if (O.stop && !mais.naastJe) return t('Wacht even, de kipper komt naast je rijden');
     return t('Rijd over een zwad gemaaid gras');
   }
@@ -283,7 +291,7 @@ export class Maisklus extends Kipklus {
       ? t('Maïs lossen…')
       : kuil
         ? W.bijKuil
-          ? t('Sta stil en los met E / RB of de bakknop')
+          ? t('Sta stil.') + ' ' + knopzin(this, 'Kiepen')
           : afstand < 15
             ? t('Rijd over de kuil en stop met de kipper midden tussen de wanden')
             : t('Kuilplaat: {0} m · volg de kaart', afstand)
@@ -306,6 +314,19 @@ export class Maisklus extends Kipklus {
                             : 'Rijd naast de hakselaar, op het kale stuk, in dezelfde richting',
                       )
                     : t('Maïsakker: {0} m · volg de kaart', afstand);
+  }
+  /** voor het missiekaartje: dezelfde zin, maar met de pijl erbij als je nog moet rijden */
+  kaartje() {
+    const { W, H } = this,
+      kuil = this.naarKuil,
+      doel = kuil ? this.kuilplek : H,
+      ver = Math.hypot(W.x - doel.x, W.z - doel.z);
+    if (W.wil || W.kiep > 0 || W.bijKuil || this.mais.stroom || ver < (kuil ? 15 : 25))
+      return { zin: this.zegKipper() };
+    return {
+      zin: t(kuil ? 'Rijd met de volle bak naar de kuilplaat.' : 'Rijd naar de hakselaar op de maïsakker.'),
+      naar: { x: doel.x, z: doel.z },
+    };
   }
   mini(x, punt) {
     const { W, H } = this,

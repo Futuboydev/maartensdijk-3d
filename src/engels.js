@@ -59,14 +59,8 @@ export const EN = {
   'De machines worden nog klaargezet. Probeer het zo nog een keer.':
     'The machines are still being set up. Try again in a moment.',
   'Maai het hoge gras': 'Mow the tall grass',
-  'Tik op de schijven om te maaien': 'Tap the discs to mow',
-  'Druk op E om te maaien': 'Press E to mow',
   'Rijd over het gemaaide gras': 'Drive over the mown grass',
-  'Tik op de hark om te harken': 'Tap the rake to start raking',
-  'Druk op E om te harken': 'Press E to rake',
   'Rijd over de rijen hooi': 'Drive over the rows of hay',
-  'Tik op de pers om te persen': 'Tap the baler to start baling',
-  'Druk op E om te persen': 'Press E to bale',
   'Sleep links over het scherm. Nog {0} meter.': 'Drag on the left of the screen. {0} metres to go.',
   'Loop met W A S D. Nog {0} meter.': 'Walk with W A S D. {0} metres to go.',
   'Klaar! Kies je volgende missie.': 'Done! Choose your next mission.',
@@ -79,10 +73,7 @@ export const EN = {
   'Stap bij 1906 in je vrachtwagen.': 'Get into your truck at 1906.',
   'Haal de machine op het erf.': 'Pick up the machine at the farmyard.',
   'Rijd met de balen de groene schuur in en los ze daar.': 'Drive the bales into the green barn and unload them there.',
-  'Rijd naast een baal en tik op de kraan.': 'Drive up next to a bale and tap the crane.',
-  'Rijd naast een baal en druk op E.': 'Drive up next to a bale and press E.',
   'De bak is leeg. Kies hem opnieuw op het erf.': 'The trailer is empty. Pick it again at the farmyard.',
-  'Sta stil en tik op de bak om te kiepen.': 'Stop and tap the trailer to tip it.',
   'Sta stil en druk op E om te kiepen.': 'Stop and press E to tip it.',
   'Rijd met de volle bak naar het weiland.': 'Drive the full trailer to the meadow.',
   'Rijd naar het groene weiland op de kaart.': 'Drive to the green meadow on the map.',
@@ -319,7 +310,6 @@ export const EN = {
     'Go to the maize field on the map. Drive slowly alongside the harvester.',
   'Samen gelost: {0} vrachten': 'Unloaded together: {0} loads',
   'Maïs lossen…': 'Unloading maize…',
-  'Sta stil en los met E / RB of de bakknop': 'Stop and unload with E / RB or the tipping button',
   'Rijd over de kuil en stop met de kipper midden tussen de wanden':
     'Drive over the silage and stop with the trailer halfway between the walls',
   'Kuilplaat: {0} m · volg de kaart': 'Silage pad: {0} m · follow the map',
@@ -334,8 +324,6 @@ export const EN = {
   'De grasbek zit eraan. Rijd over de zwaden gemaaid gras.':
     'The grass header is on. Drive over the rows of cut grass.',
   'De maïsbek zit eraan. Je kunt weer maïs hakselen.': 'The maize header is on. You can harvest maize again.',
-  'Druk op E / RB of de grote knop voor de maïsbek': 'Press E / RB or the big button for the maize header',
-  'Druk op E / RB of de grote knop voor de grasbek': 'Press E / RB or the big button for the grass header',
   'Gras hakselen': 'Chopping grass',
   'Rijd naar het hooiland achter de maïs': 'Drive to the hay field behind the maize',
   'Je collega brengt de vracht weg en komt zo terug.': 'Your colleague is taking the load away and will be right back.',
@@ -362,12 +350,8 @@ export const EN = {
   'Je collega lost de maïs op de kuilplaat.': 'Your colleague is unloading at the silage pad.',
   'Je collega komt terug met de lege kipper.': 'Your colleague is coming back with the empty trailer.',
   'Rijd naar de maïs op de kaart': 'Drive to the maize on the map',
-  'De bek is omhoog. Laat hem zakken met E / RB of de grote knop.':
-    'The header is raised. Lower it with E / RB or the big button.',
   'Wacht even, de kipper komt naast je rijden': 'Wait a moment, the trailer is coming alongside',
   'Rijd recht de maïs in': 'Drive straight into the maize',
-  'Zelf hakselen? Wissel met Q / LB of de knop met de pijlen.':
-    'Want to harvest yourself? Switch with Q / LB or the button with the arrows.',
   'met de VGM-kipper: zelf in de hakselaar, en terug': 'with the VGM trailer: into the harvester, and back',
   'Zelf in de hakselaar': 'Drive the harvester yourself',
   'Terug naar de trekker': 'Back to the tractor',
@@ -375,7 +359,6 @@ export const EN = {
   'bek omlaag of omhoog': 'lower or raise the header',
   'zelf in de hakselaar': 'drive the harvester yourself',
   'terug naar de trekker': 'back to the tractor',
-  'Grote knop': 'Big button',
   'de akker in het oosten': 'the field in the east',
   'de akker ten noorden van de Dorpsweg': 'the field north of the Dorpsweg',
   'de akker in het westen': 'the field in the west',
@@ -421,7 +404,6 @@ export const EN = {
   'De VGM-kipper staat los. Nog een keer koppelt hij aan.': 'The VGM trailer is detached. Press again to attach it.',
   // opraapwagen
   Opraapwagen: 'Loader wagon',
-  'Wagen met pijl': 'Wagon with arrow',
   'Oprapen of lossen': 'Pick up or unload',
   'oprapen, of lossen op de kuil': 'pick up, or unload on the silage pad',
   'opraapwagen afkoppelen': 'unhitch the loader wagon',
@@ -447,15 +429,11 @@ export const EN = {
     'The wagon is empty. Drive over the loose pile to press it down.',
   'Hier is geen plek voor de opraapwagen. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the loader wagon here. Drive to a straight piece of road or into the field.',
-  'Rijd over een gele rij op de kaart en tik op de wagen met de pijl.':
-    'Drive over a yellow row on the map and tap the wagon with the arrow.',
   'Rijd recht over een gele rij op de kaart en druk op RB. De wagen raapt het gras op.':
     'Drive straight over a yellow row on the map and press RB. The wagon picks up the grass.',
   'Rijd recht over een gele rij op de kaart en druk op E. De wagen raapt het gras op.':
     'Drive straight over a yellow row on the map and press E. The wagon picks up the grass.',
   'Wacht tot de wagen leeg is': 'Wait until the wagon is empty',
-  'Sta stil en tik op de knop om te lossen': 'Stop and tap the button to unload',
-  'Sta stil en druk op E om te lossen': 'Stop and press E to unload',
   'Breng het gras naar de kuilplaat en stop tussen de wanden':
     'Take the grass to the silage pad and stop between the walls',
   'Alles is gemaaid. Til de maaier op, dan groeit het gras weer.':
@@ -468,8 +446,6 @@ export const EN = {
     'There are no bales left. Make new ones with the baler first.',
   'Er liggen geen rijen. Maai en hark eerst het gras.': 'There are no rows. Mow and rake the grass first.',
   'Rijd over de gele rijen op de kaart': 'Drive over the yellow rows on the map',
-  'Tik op de wagen met de pijl om op te rapen': 'Tap the wagon with the arrow to pick up',
-  'Druk op E om op te rapen': 'Press E to pick up',
   'Breng een wagen gras naar de kuilplaat': 'Take a wagon of grass to the silage pad',
   'Raap met de opraapwagen de rijen op en los ze bij het erf, tussen de betonnen wanden.':
     'Pick up the rows with the loader wagon and unload them by the farmyard, between the concrete walls.',
@@ -567,8 +543,6 @@ export const EN = {
     'The ground is too wet for slurry. Wait until it is dry.',
   'Hier is geen plek voor de giertank. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the slurry tanker here. Drive to a straight piece of road or into the field.',
-  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en tik op de knop met de tank.':
-    'Fill the tank at the slurry store, the brown dot on the map. Stop and tap the tank button.',
   'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op RB.':
     'Fill the tank at the slurry store, the brown dot on the map. Stop and press RB.',
   'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op E.':
@@ -583,11 +557,9 @@ export const EN = {
   'Mest gaat de grond in': 'Slurry is going into the ground',
   'Rijd rustig vooruit': 'Drive forward slowly',
   'Zet de trekker stil': 'Stop the tractor',
-  'Vul met E / RB of de knop': 'Fill with E / RB or the button',
   'Mestsilo: {0} m · volg de kaart': 'Slurry store: {0} m · follow the map',
   'Wacht tot het droog is': 'Wait until it is dry',
   'Wacht op de lente of de zomer': 'Wait for spring or summer',
-  'Laat zakken met E / RB of de knop': 'Lower with E / RB or the button',
   'Perceel: {0} m · volg de kaart': 'Field: {0} m · follow the map',
 
   'Tijd van de dag': 'Time of day',
@@ -776,7 +748,6 @@ export const EN = {
   '{0} (op slot)': '{0} (locked)',
   'Koppel eerst de voorlader af.': 'Detach the front loader first.',
   'Andere trekker': 'Other tractor',
-  Pijltjes: 'Arrows',
   'Kinderstand: alleen gas geven, sturen gaat vanzelf': 'Kids mode: just hold the gas, it steers itself',
   'Houd de spatiebalk ingedrukt': 'Hold down the space bar',
   'Houd je vinger op het scherm': 'Keep your finger on the screen',
@@ -1700,12 +1671,10 @@ export const EN = {
   // balen halen
   Wagen: 'Trailer',
   Kraan: 'Crane',
-  'Schuine vloer': 'Tilted bed',
   'van 8 balen': 'of 8 bales',
   laden: 'load',
   'Baal laden': 'Load a bale',
   'Kiepen en lossen': 'Tip and unload',
-  'Balenwagen aan- en afkoppelen': 'Hitch or unhitch the bale trailer',
   'balenwagen aan- en afkoppelen': 'hitch or unhitch the bale trailer',
   'balenwagen aankoppelen': 'hitch the bale trailer',
   'wagen afkoppelen': 'unhitch the trailer',
@@ -1715,14 +1684,10 @@ export const EN = {
   'kiepen en lossen': 'tip and unload',
   'sturen, ook achteruit': 'steer, also in reverse',
   'Balen halen? Druk op B om de balenwagen aan te koppelen.': 'Want to fetch bales? Press B to hitch the bale trailer.',
-  'Balen halen? Tik op de wagen om de balenwagen aan te koppelen.':
-    'Want to fetch bales? Tap the trailer button to hitch the bale trailer.',
   'Balen halen? Koppel met kruisje rechts de balenwagen aan.':
     'Want to fetch bales? Hitch the bale trailer with D-pad right.',
   'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op E.':
     'The bales are the yellow dots on the map. Stop the trailer next to a bale and press E.',
-  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en tik op de kraan.':
-    'The bales are the yellow dots on the map. Stop the trailer next to a bale and tap the crane.',
   'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.':
     'The bales are the yellow dots on the map. Stop the trailer next to a bale and press RB.',
   'De balenwagen staat los.': 'The bale trailer is unhitched.',
@@ -1742,7 +1707,6 @@ export const EN = {
   'In de schuur: {0} afgeleverd, nog {1} in het land.': 'In the barn: {0} delivered, {1} still in the field.',
   '{0} balen buiten gelost. Alleen lossen in of vlak voor de groene schuur telt.':
     '{0} bales unloaded outside. Only unloading in or right in front of the green barn counts.',
-  'Los nu met Q / LB of de vloerknop': 'Unload now using Q / LB or the floor button',
   'Rijd de schuur in': 'Drive into the barn',
   'Groene schuur – balen lossen': 'Green barn – unload bales',
   'Groene schuur: {0} m': 'Green barn: {0} m',
@@ -1802,7 +1766,6 @@ export const EN = {
   'W of S kort': 'Tap W or S',
   'een halve meter vooruit of achteruit': 'half a metre forwards or backwards',
   // maaien
-  Schijven: 'Discs',
   '% gemaaid': '% mown',
   'Maaien of optillen': 'Mow or lift',
   'maaien of optillen': 'mow or lift',
@@ -1810,8 +1773,6 @@ export const EN = {
   'De maaier staat los. Nog een keer koppelt de hark aan.': 'The mower is unhitched. Once more hitches the rake.',
   'Hier is geen plek voor de maaier. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the mower here. Drive to a straight piece of road or into the field.',
-  'Rijd naar het groene weiland op de kaart en tik op de schijven. De maaier werkt rechts naast je.':
-    'Drive to the green meadow on the map and tap the discs. The mower works on your right.',
   'Rijd naar het groene weiland op de kaart en druk op RB. De maaier werkt rechts naast je.':
     'Drive to the green meadow on the map and press RB. The mower works on your right.',
   'Rijd naar het groene weiland op de kaart en druk op E. De maaier werkt rechts naast je.':
@@ -1838,8 +1799,6 @@ export const EN = {
   'Al het gemaaide gras ligt op rijen. Goed gewerkt!': 'All the mown grass lies in rows. Good work!',
   'Hier is geen plek voor de hark. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the rake here. Drive to a straight piece of road or into the field.',
-  'Rijd over het gele stuk op de kaart en tik op de hark. De rij komt achter je te liggen.':
-    'Drive over the yellow part of the map and tap the rake. The row ends up behind you.',
   'Rijd over het gele stuk op de kaart en druk op RB. De rij komt achter je te liggen.':
     'Drive over the yellow part of the map and press RB. The row ends up behind you.',
   'Rijd over het gele stuk op de kaart en druk op E. De rij komt achter je te liggen.':
@@ -1874,8 +1833,6 @@ export const EN = {
   'De bak is leeg. Hang hem opnieuw aan voor een nieuwe lading.': 'The bed is empty. Hitch it again for a new load.',
   'Hier is geen plek voor de kipper. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the tipper here. Drive to a straight piece of road or into the field.',
-  'Breng het gras naar een weiland. Sta stil en tik op de bak om te kiepen.':
-    'Take the grass to a field. Stop and tap the bed to tip.',
   'Breng het gras naar een weiland. Sta stil en druk op RB om te kiepen.':
     'Take the grass to a field. Stop and press RB to tip.',
   'Breng het gras naar een weiland. Sta stil en druk op E om te kiepen.':
@@ -1899,8 +1856,6 @@ export const EN = {
     'All the rows are gone. Hitch the bale trailer and take the bales to the barn.',
   'Hier is geen plek voor de pers. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the baler here. Drive to a straight piece of road or into the field.',
-  'Rijd recht over een gele rij op de kaart en tik op de baal. Is hij vol, dan rolt er een baal uit.':
-    'Drive straight over a yellow row on the map and tap the bale. Once it is full, a bale rolls out.',
   'Rijd recht over een gele rij op de kaart en druk op RB. Is hij vol, dan rolt er een baal uit.':
     'Drive straight over a yellow row on the map and press RB. Once it is full, a bale rolls out.',
   'Rijd recht over een gele rij op de kaart en druk op E. Is hij vol, dan rolt er een baal uit.':
@@ -1962,12 +1917,10 @@ export const EN = {
   'Lossen, rijd rustig door': 'Unloading, keep driving slowly',
   'Rijd langs het voerhek': 'Drive along the feed fence',
   'Nog {0} m achteruit': 'Reverse another {0} m',
-  'Druk op de knop voor een hap': 'Press the button for a bite',
   'Maïskuil: nog {0} happen': 'Maize clamp: {0} more bites',
   'Graskuil: nog {0} happen': 'Grass clamp: {0} more bites',
   'Mengen: {0}%': 'Mixing: {0}%',
-  'Druk op de knop om te lossen': 'Press the button to unload',
-  'hap uit de kuil, of lossen bij het hek': 'take a bite of silage, or unload at the fence',
+  'hap uit de kuil of lossen': 'take a bite of silage or unload',
   'mengwagen afkoppelen': 'detach the feed mixer',
   'De mengwagen is nog bezig. Druk daarna nog een keer.': 'The feed mixer is still busy. Press again afterwards.',
   'Hier is geen plek voor de mengwagen. Rijd een stukje het erf op.':
@@ -1981,8 +1934,6 @@ export const EN = {
     'There is nothing in it yet. Reverse up to a clamp first.',
   'Er kwam te weinig uit voor alle koeien. Laad nog wat bij.': 'That was not enough for all the cows. Load some more.',
   'Het voer is op. De koeien lusten nog wel een ronde.': 'The feed is gone. The cows would like another round.',
-  'Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en tik op de koe.':
-    'Three bites of maize, two of grass. Reverse up to a clamp and tap the cow.',
   'Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en druk op RB.':
     'Three bites of maize, two of grass. Reverse up to a clamp and press RB.',
   'Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en druk op E.':
@@ -2006,8 +1957,6 @@ export const EN = {
   'Hier is geen plek voor het werktuig. Rijd een stukje het land op.':
     'There is no room for the implement here. Drive further into the field.',
   'Rijd naar de akker en laat het werktuig daar zakken.': 'Drive to the field and lower the implement there.',
-  'Rijd de akker op en tik op de ploeg om het werktuig te laten zakken. Til het op bij het keren.':
-    'Drive onto the field and tap the plough to lower the implement. Raise it when turning.',
   'Rijd de akker op en druk op RB om het werktuig te laten zakken. Til het op bij het keren.':
     'Drive onto the field and press RB to lower the implement. Raise it when turning.',
   'Rijd de akker op en druk op E om het werktuig te laten zakken. Til het op bij het keren.':
@@ -3423,4 +3372,60 @@ export const EN = {
   'Een gemist schot geeft brand in het bos!': 'A stray shot started a fire in the forest!',
   'Boete: {0}. Blus de brand, dan krijg je die terug.': 'Fine: {0}. Put out the fire and you get it back.',
   'Je krijgt je boete van {0} terug.': 'You get your fine of {0} back.',
+  Koppelen: 'Hitch',
+  Afkoppelen: 'Unhitch',
+  Kiepen: 'Tip',
+  Inladen: 'Load',
+  Toeter: 'Horn',
+  'Machine aan- of afkoppelen': 'Hitch or unhitch a machine',
+  'Laat het werktuig zakken.': 'Lower the implement.',
+  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en tik op Inladen.':
+    'The bales are the yellow dots on the map. Park the trailer next to a bale and tap Load.',
+  'Zelf hakselen?': 'Want to chop it yourself?',
+  'Balen halen? Tik op Koppelen om de balenwagen aan te hangen.':
+    'Collecting bales? Tap Hitch to attach the bale trailer.',
+  'balenwagen afkoppelen': 'unhitch the bale trailer',
+  'Rijd naar de mestsilo om te vullen.': 'Drive to the slurry store to fill up.',
+  'Rijd naar het bruine perceel op de kaart.': 'Drive to the brown field on the map.',
+  Vullen: 'Fill',
+  Bemesten: 'Inject',
+  Harken: 'Rake',
+  Maaien: 'Mow',
+  Persen: 'Bale',
+  Oprapen: 'Pick up',
+  Neerleggen: 'Put down',
+  Zakken: 'Lower',
+  Optillen: 'Raise',
+  Bek: 'Header',
+  'Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en tik op Vullen.':
+    'Fill the tank at the slurry store, the brown dot on the map. Stop and tap Fill.',
+  'Rijd over het gele stuk op de kaart en tik op Harken. De rij komt achter je te liggen.':
+    'Drive over the yellow area on the map and tap Rake. The row forms behind you.',
+  'Tik op {0}.': 'Tap {0}.',
+  '{0}: druk op {1}.': '{0}: press {1}.',
+  'Rijd naar het groene weiland op de kaart en tik op Maaien. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and tap Mow. The mower works to your right.',
+  'Hier hoort de maïsbek.': 'This needs the maize header.',
+  'Hier hoort de grasbek.': 'This needs the grass header.',
+  'De bek is omhoog.': 'The header is up.',
+  'Sta stil.': 'Stop.',
+  'Rijd met de volle bak naar de kuilplaat.': 'Drive the full trailer to the silage pad.',
+  'Rijd naar de hakselaar op de maïsakker.': 'Drive to the harvester in the maize field.',
+  'Rijd naast een baal.': 'Drive next to a bale.',
+  'Stap uit en loop naar de deur.': 'Get out and walk to the door.',
+  'Rijd recht over een gele rij op de kaart en tik op Persen. Is hij vol, dan rolt er een baal uit.':
+    'Drive straight over a yellow row on the map and tap Bale. When it is full, a bale rolls out.',
+  'Rijd achteruit de kuil in.': 'Reverse into the clamp.',
+  'Breng het gras naar een weiland. Sta stil en tik op Kiepen.': 'Take the grass to a meadow. Stop and tap Tip.',
+  'Rijd over een gele rij op de kaart en tik op Oprapen.': 'Drive over a yellow row on the map and tap Pick up.',
+  'Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en tik op Inladen.':
+    'Three bites of maize, two of grass. Reverse up to a clamp and tap Load.',
+  'Rijd de akker op en tik op Zakken. Til het op bij het keren.':
+    'Drive onto the field and tap Lower. Raise it when you turn.',
+  'Loop door de deur naar binnen.': 'Walk in through the door.',
+  'Loop door de rechter glazen deur naar binnen.': 'Walk in through the glass door on the right.',
+  'Loop door de glazen deur naar binnen.': 'Walk in through the glass door.',
+  'Loop door de open roldeur naar binnen.': 'Walk in through the open roller door.',
+  'De machines worden klaargezet. Een ogenblik.': 'The machines are being set up. One moment.',
+  'De deur gaat zo open. Een ogenblik.': 'The door will open shortly. One moment.',
 };

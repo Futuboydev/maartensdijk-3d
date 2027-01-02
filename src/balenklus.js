@@ -13,6 +13,7 @@ import { Laadklus } from './laadklus.js';
 import { Maaiklus } from './maaiklus.js';
 import { Persklus } from './persklus.js';
 import { Raapklus } from './raapklus.js';
+import { knopzin, opKnop } from './knopzin.js';
 import { t } from './taal.js';
 import { LOSPLEK } from './baalopslag.js';
 import { Baalplekken, blokkenVast, loon, PLEKKEN } from './baalplek.js';
@@ -32,9 +33,9 @@ export const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Kraan', 'baal laden'],
-    ['Schuine vloer', 'kiepen en lossen'],
-    ['Wagen', 'afkoppelen'],
+    ['Inladen', 'baal laden'],
+    ['Kiepen', 'kiepen en lossen'],
+    ['Afkoppelen', 'balenwagen afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -259,7 +260,7 @@ export class Balenklus {
     this.melding(
       t(
         this.tik
-          ? 'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en tik op de kraan.'
+          ? 'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en tik op Inladen.'
           : this.pad()
             ? 'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.'
             : 'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op E.',
@@ -342,7 +343,7 @@ export class Balenklus {
     if (this.hangt) {
       if (this.werktuig === this.GK && !this.gewisseld) {
         this.gewisseld = true;
-        this.melding(t('Zelf hakselen? Wissel met Q / LB of de knop met de pijlen.'), 5000);
+        this.melding(t('Zelf hakselen?') + ' ' + knopzin(this, 'Hakselen', ['Q', 'LB']), 5000);
       }
       return this.hulp('balen');
     }
@@ -351,7 +352,7 @@ export class Balenklus {
     this.melding(
       t(
         this.tik
-          ? 'Balen halen? Tik op de wagen om de balenwagen aan te koppelen.'
+          ? 'Balen halen? Tik op Koppelen om de balenwagen aan te hangen.'
           : this.pad()
             ? 'Balen halen? Koppel met kruisje rechts de balenwagen aan.'
             : 'Balen halen? Druk op B om de balenwagen aan te koppelen.',
@@ -383,11 +384,24 @@ export class Balenklus {
     knop.firstElementChild.innerHTML = wat ? wat.teken : this.teken;
     knop.dataset.nlarialabel = wat?.knop || 'Baal laden';
     knop.setAttribute('aria-label', t(knop.dataset.nlarialabel));
-    kiesHulp(wat?.hulp || BALENHULP);
+    const hulp = wat?.hulp || BALENHULP;
+    kiesHulp(hulp);
     for (const k of this.klussen) if (k.klaar) k.toon(k === werktuig);
     document.body.classList.toggle('boert', !!v);
     document.body.classList.toggle('balen', hangt);
     this.stand = '';
+    this.opKnoppen();
+    // een andere machine, dus ook andere uitleg
+    if (hangt && hulp !== this.uitleg) this.hulp('balen');
+    this.uitleg = hangt ? hulp : null;
+  }
+  /** wat elke knop nu doet staat eronder */
+  opKnoppen() {
+    const { werktuig, hangt } = this,
+      wat = werktuig?.wat;
+    opKnop($('#d_kar'), wat?.kar ? 'Buis' : hangt ? 'Afkoppelen' : 'Koppelen');
+    opKnop($('#d_laad'), werktuig ? werktuig.kort : 'Inladen');
+    opKnop($('#d_los'), (werktuig?.wissels && wat.wisselkort) || 'Kiepen');
   }
   /** de tweede knop: de balenwagen lossen, bij de maïs van machine wisselen, of een baal neerleggen met de voorlader */
   wisselknop(metWagen, klus) {
@@ -434,12 +448,13 @@ export class Balenklus {
     if (this.ploeg && this.allemaal) this.hooi ||= new Hooiploeg(this, this.lijn.SM, this.lijn);
     this.hooi?.tik(dt);
     this.EK.tik(dt);
+    if (this.tik && this.trekker) this.opKnoppen();
     if (!this.metWagen) return;
     const afstand = Math.round(Math.hypot(B.wagen.x - LOSPLEK.x, B.wagen.z - LOSPLEK.z) / 5) * 5;
     const boer = this.BP.bij(B.wagen);
     const stap = B.aantal
       ? B.losKlaar || boer.goed
-        ? t('Los nu met Q / LB of de vloerknop')
+        ? knopzin(this, 'Kiepen', ['Q', 'LB'])
         : afstand < 25
           ? t('Rijd de schuur in')
           : boer.ver < 45 && boer.ver < afstand

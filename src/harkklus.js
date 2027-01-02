@@ -18,8 +18,8 @@ export const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Hark', 'harken of optillen'],
-    ['Wagen', 'hark afkoppelen'],
+    ['Harken', 'harken of optillen'],
+    ['Afkoppelen', 'hark afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -36,7 +36,7 @@ const ZIN = {
   ver: ['Hier valt niets te harken. Het losse gras staat geel op de kaart.', 3600],
   af: ['Al het gemaaide gras ligt op rijen. Goed gewerkt!', 6000],
   plek: ['Hier is geen plek voor de hark. Rijd naar een recht stuk weg of het land in.', 4200],
-  tik: ['Rijd over het gele stuk op de kaart en tik op de hark. De rij komt achter je te liggen.', 6500],
+  tik: ['Rijd over het gele stuk op de kaart en tik op Harken. De rij komt achter je te liggen.', 6500],
   pad: ['Rijd over het gele stuk op de kaart en druk op RB. De rij komt achter je te liggen.', 6500],
   toets: ['Rijd over het gele stuk op de kaart en druk op E. De rij komt achter je te liggen.', 6500],
 };
@@ -52,6 +52,7 @@ export class Harkklus extends Maaiklus {
       hulp: HULP,
       teken: TEKEN,
       knop: 'Harken of optillen',
+      kort: 'Harken',
       eenheid: '% op rijen',
       kleur: '#f2c230',
     });

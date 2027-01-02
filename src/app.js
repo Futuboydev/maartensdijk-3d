@@ -121,7 +121,7 @@ import { Saldobalk } from './saldobalk.js';
 import { Taakbalk } from './taakbalk.js';
 import { Loonklus } from './loonklus.js';
 import { Missies, svg as missieTeken } from './missies.js';
-import { Missiewerk } from './missiewerk.js';
+import { bijDeur, Missiewerk } from './missiewerk.js';
 import { beeldkeuze } from './beeldkeuze.js';
 import { Jezelf } from './jezelf.js';
 import { Garderobe, VLUG, naarRij } from './garderobe.js';
@@ -425,7 +425,7 @@ const HULP = {
 const alleenAuto = ['turbo', 'race'],
   zonderRace = (L) => L.filter(([, w]) => !alleenAuto.includes(w));
 HULP.trekker = tik
-  ? [...zonderRace(HULP.auto), ['Wagen', 'balenwagen aankoppelen'], ['Pijltjes', 'andere trekker']]
+  ? [...zonderRace(HULP.auto), ['Koppelen', 'balenwagen aankoppelen'], ['Trekker', 'andere trekker']]
   : [
       ...zonderRace(HULP.auto).slice(0, -1),
       ['B', 'balenwagen aankoppelen'],
@@ -1278,6 +1278,7 @@ function huizenAan() {
       verdien: (u) => (sandbox ? 0 : PR?.trein(u.n, u.sterren)),
       loon: (som, wat) => dorp?.productie(som, wat),
       missie: (id) => MI?.volg(id),
+      stil: () => !!MI?.er, // het missiekaartje zegt al hoe je binnenkomt
       uitVoertuig,
       deur(p, binnen) {
         waas();
@@ -1423,6 +1424,7 @@ function huizenAan() {
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Kleedbezoek, $('#k_pas'), {
     K: KG,
+    bezig: () => !!MI?.er, // dan gaat het om de winkel zelf, niet om jouw kleren
     toon: kleedAan,
     klaar: () => doek.focus(),
     gekocht() {
@@ -3542,6 +3544,8 @@ async function robotsAan() {
       BK,
       PR,
       tik,
+      pad: () => pad,
+      volgt: () => MI?.volgt,
       melding,
       waas,
       stapIn,
@@ -3618,7 +3622,7 @@ async function robotsAan() {
         if (h instanceof Kapperbezoek) return id === 'kapper' ? h.stap() : null;
         if (h instanceof Snackbarbezoek) return id === 'snackbar' ? h.stap() : null;
         // in de slagerij wijst het kaartje je van machine naar machine
-        return h ? (id === 'werk' && h.missie?.()) || null : werk.stap(id);
+        return h ? (id === 'werk' && h.missie?.()) || null : bijDeur(id, werk.stap(id), R.v || S, !!R.v);
       },
       hier: () => ({ x: R.v?.x ?? S.x, z: R.v?.z ?? S.z, kijk: R.v ? M.kijk : S.kijk }),
     });

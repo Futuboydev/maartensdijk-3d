@@ -163,7 +163,7 @@ try {
       R.v.neerzetten(x, z, 0);
       stap(3);
     });
-    assert.match(await stapNu(p), /Druk op E om te maaien/);
+    assert.match(await stapNu(p), /Maaien: druk op E/);
     // een andere machine kiezen haalt de maaier eraf
     await p.evaluate(() => __md.MI.menu());
     await kies(p, 'balen');
@@ -173,7 +173,7 @@ try {
     await p.evaluate(() => __md.MI.menu());
     await kies(p, 'giertank');
     await p.wacht(() => (stap(3), __md.BK.TK.W.trekker === __md.R.v));
-    assert.match(await stapNu(p), /Bemest 1.000 m² gras Bemest: 0% · (Mestsilo|Vul met)/);
+    assert.match(await stapNu(p), /Bemest 1.000 m² gras (Rijd naar de mestsilo|Vullen: druk op E)/);
     assert.ok(await p.isVisible('#m_giervak'));
     assert.equal(await p.evaluate(() => __md.BK.metWagen), false);
     // met de auto: de balk blijft vrij van de meters

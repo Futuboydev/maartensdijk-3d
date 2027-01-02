@@ -227,7 +227,7 @@ await werk(2.9);
 await foto('laden', [45, 2.8, 1.5], [51, 1.6, 7]);
 await werk(2.9);
 assert.equal(await p.evaluate(() => __md.VK.voer.kg.mais), HAP);
-assert.match(await p.textContent('#m_voervak'), /200.*Druk op de knop voor een hap/);
+assert.match(await p.textContent('#m_voervak'), /200.*(Inladen: druk op E|Tik op Inladen)/);
 // de rest erbij en dan de voergang in: dat levert geld op
 await p.evaluate(() => {
   for (const k of [0, 0]) __md.VK.voer.hap(k);

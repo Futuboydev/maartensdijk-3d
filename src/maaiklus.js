@@ -21,8 +21,8 @@ const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Schijven', 'maaien of optillen'],
-    ['Wagen', 'maaier afkoppelen'],
+    ['Maaien', 'maaien of optillen'],
+    ['Afkoppelen', 'maaier afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -38,7 +38,7 @@ const ZIN = {
   inklappen: ['De maaier klapt in. Druk daarna nog een keer.', 3000],
   ver: ['Hier valt niets te maaien. Het weiland staat groen op de kaart.', 3600],
   plek: ['Hier is geen plek voor de maaier. Rijd naar een recht stuk weg of het land in.', 4200],
-  tik: ['Rijd naar het groene weiland op de kaart en tik op de schijven. De maaier werkt rechts naast je.', 6500],
+  tik: ['Rijd naar het groene weiland op de kaart en tik op Maaien. De maaier werkt rechts naast je.', 6500],
   pad: ['Rijd naar het groene weiland op de kaart en druk op RB. De maaier werkt rechts naast je.', 6500],
   toets: ['Rijd naar het groene weiland op de kaart en druk op E. De maaier werkt rechts naast je.', 6500],
   af: ['Het hele weiland is gemaaid. Goed gewerkt! Het gras groeit vanzelf weer.', 6500],
@@ -79,6 +79,7 @@ export class Maaiklus {
       hulp: HULP,
       teken: TEKEN,
       knop: 'Maaien of optillen',
+      kort: 'Maaien',
       eenheid: '% gemaaid',
       kleur: '#3f9c35',
       ...wat,
@@ -105,6 +106,10 @@ export class Maaiklus {
     this.W = new this.wat.Soort(this.M, m, trekker, land, { zeg: (wat) => this.zeg(wat) });
     this.M.leven.push(this.W);
     this.klaar = true;
+  }
+  /** de naam op de grote knop, op een telefoon */
+  get kort() {
+    return this.wat.kort;
   }
   /** een ander hooiland: wat af was blijft af */
   naarLand(land) {

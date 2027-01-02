@@ -336,7 +336,7 @@ await p.evaluate(
 await tot(1, 'false');
 await beeld(4);
 await p.evaluate(() => __md.BK.RK.meet());
-assert.match(await p.textContent('#m_raapvak small.baalmissie'), /om te lossen/);
+assert.match(await p.textContent('#m_raapvak small.baalmissie'), /Sta stil. Lossen: druk op E/);
 await foto('kuil');
 await knop();
 assert.ok(await tot(8, 'W.klep === 1 && W.vol < 0.6'), 'de knop lost niet');
