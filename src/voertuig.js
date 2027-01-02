@@ -504,13 +504,17 @@ export function grof(g, cel, stoffen = true) {
   for (let i = 0; i < p.count; i++) {
     // verschillende stoffen blijven los van elkaar, anders verkleurt de rand
     const k =
-      [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round((v * SCHAAL) / cel)).join() +
+      `${Math.round((p.getX(i) * SCHAAL) / cel)},${Math.round((p.getY(i) * SCHAAL) / cel)},${Math.round((p.getZ(i) * SCHAAL) / cel)}` +
       (stoffen ? '/' + stof.getX(i) : '');
-    if (!eerste.has(k)) eerste.set(k, i);
-    naar[i] = eerste.get(k);
+    let index = eerste.get(k);
+    if (index === undefined) {
+      index = i;
+      eerste.set(k, index);
+    }
+    naar[i] = index;
   }
   for (let i = 0; i < oud.length; i += 3) {
-    const [a, b, c] = [naar[oud[i]], naar[oud[i + 1]], naar[oud[i + 2]]];
+    const a = naar[oud[i]], b = naar[oud[i + 1]], c = naar[oud[i + 2]];
     if (a !== b && b !== c && a !== c) I.push(a, b, c);
   }
   const uit = new T.BufferGeometry();
