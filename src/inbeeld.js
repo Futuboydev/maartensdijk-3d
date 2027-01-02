@@ -38,8 +38,9 @@ export function inStukken(g, vak, dik = 0) {
     V = new Map();
   for (let i = 0; i < I.length; i += 3) {
     const k = Math.floor(p.getX(I[i]) / vak) + ',' + Math.floor(p.getZ(I[i]) / vak);
-    V.has(k) || V.set(k, []);
-    V.get(k).push(I[i], I[i + 1], I[i + 2]);
+    let lijst = V.get(k);
+    if (!lijst) V.set(k, (lijst = []));
+    lijst.push(I[i], I[i + 1], I[i + 2]);
   }
   const punt = new T.Vector3();
   return [...V.values()].map((L) => {
