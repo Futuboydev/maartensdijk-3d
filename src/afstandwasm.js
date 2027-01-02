@@ -3,14 +3,15 @@
 const BIN =
   'AGFzbQEAAAABFAJgBn9/fHx/fwBgBn9/fHx8fwF/AwMCAAEFAwEAAgYPAn8BQYCIBAt/AEGAiAQLBzkEBm1lbW9yeQIADmFmc3RhbmQyX2JhdGNoAAANYmlubmVuX3N0cmFhbAABC19faGVhcF9iYXNlAwEKkwMC2gECBX8BfAJAIAVFDQAgBUEBcSEGQQAhBwJAIAVBAUYNACAFQX5xIQhBACEHIAQhBSABIQkgACEKA0AgBSAKKwMAIAKhIgsgC6IgCSsDACADoSILIAuioDkDACAFQQhqIApBCGorAwAgAqEiCyALoiAJQQhqKwMAIAOhIgsgC6KgOQMAIAVBEGohBSAJQRBqIQkgCkEQaiEKIAggB0ECaiIHRw0ACwsgBkUNACAEIAdBA3QiBWogACAFaisDACACoSICIAKiIAEgBWorAwAgA6EiAyADoqA5AwALC7QBAwF/AnwBf0EAIQYCQCAERAAAAAAAAAAAZEUNACAFRQ0AQQEhBiAAKwMAIAKhIgcgB6IgASsDACADoSIHIAeioCAEIASiIghjDQAgAUEIaiEGIABBCGohAUEBIQACQANAIAUgACIJRg0BIAYrAwAhBCABKwMAIQcgBkEIaiEGIAFBCGohASAJQQFqIQAgByACoSIHIAeiIAQgA6EiBCAEoqAgCGNFDQALCyAJIAVJIQYLIAYL';
 let kern;
-if (typeof WebAssembly !== 'undefined') {
-  Promise.resolve()
+export const afstandWasmGereed = typeof WebAssembly !== 'undefined'
+  ? Promise.resolve()
     .then(() => WebAssembly.instantiate(Uint8Array.from(atob(BIN), (c) => c.charCodeAt(0))))
     .then(({ instance }) => {
       kern = instance.exports;
     })
-    .catch(() => {});
-}
+    .then(() => true)
+    .catch(() => false)
+  : Promise.resolve(false);
 export function afstand2Batch(x, z, px, pz) {
   const n = x.length,
     uit = new Float64Array(n);
