@@ -64,7 +64,7 @@ for (const [naam, x, z, k] of PLEKKEN) {
         __beeld();
         await new Promise((r) => setTimeout(r, 10));
       }
-      const N = 30,
+      const N = 120,
         t = [];
       for (const k in __tel) __tel[k] = 0;
       for (let i = 0; i < N; i++) {
@@ -72,8 +72,15 @@ for (const [naam, x, z, k] of PLEKKEN) {
         t.push(__beeld());
         M.R.getContext().finish();
       }
+      t.sort((a, b) => a - b);
+      const pct = (p) => +t[Math.ceil(p * N) - 1].toFixed(1);
       return {
-        rekenen: +t.sort((a, b) => a - b)[N >> 1].toFixed(1),
+        rekenen: +t[N >> 1].toFixed(1),
+        p95: pct(0.95),
+        p99: pct(0.99),
+        langste: pct(1),
+        boven50: t.filter((v) => v > 50).length,
+        monsters: N,
         tekenen: Math.round(__tel.tekenen / N),
         instellen: Math.round(__tel.instellen / N),
         wacht: M.voorwerk.rij.size,
@@ -99,6 +106,9 @@ const vlucht = await p.evaluate(async () => {
   t.sort((a, b) => a - b);
   return {
     midden: +t[450].toFixed(1),
+    p95: +t[Math.ceil(t.length * 0.95) - 1].toFixed(1),
+    p99: +t[Math.ceil(t.length * 0.99) - 1].toFixed(1),
+    monsters: t.length,
     langste: Math.round(t[899]),
     boven50: t.filter((v) => v > 50).length,
     land: !!M.kernland?.klaar,
