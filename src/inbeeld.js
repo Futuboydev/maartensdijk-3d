@@ -19,6 +19,7 @@ export class InBeeld {
   }
   /** te ver om vanaf de grond nog te zien: de A27 en het spoor lopen kilometers door */
   teVer(x, z, r) {
+    if (this.grens === Infinity) return false;
     return Math.hypot(x - this.oog.x, z - this.oog.z) - r > this.grens;
   }
   /** raakt een bol met straal r het beeld? */
