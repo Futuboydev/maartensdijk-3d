@@ -333,7 +333,13 @@ export class Motor {
         d = pixels(r, 0),
         n = 512,
         A = new Uint8Array(n * n * 4);
-      for (let k = 0; k < 4; k++) for (let i = 0; i < n * n; i++) A[i * 4 + k] = d[k * n * n + i];
+      const vlak = n * n;
+      for (let i = 0, j = 0; i < vlak; i++, j += 4) {
+        A[j] = d[i];
+        A[j + 1] = d[vlak + i];
+        A[j + 2] = d[2 * vlak + i];
+        A[j + 3] = d[3 * vlak + i];
+      }
       const t = new T.DataTexture(A, n, n, T.RGBAFormat);
       t.wrapS = t.wrapT = T.RepeatWrapping;
       t.magFilter = T.LinearFilter;
