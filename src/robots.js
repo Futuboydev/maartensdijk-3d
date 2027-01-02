@@ -142,8 +142,13 @@ export class Robots {
   ergens(jij) {
     const plekken = this.W.plekken;
     const afstanden = afstand2Batch(this.W.plekX, this.W.plekZ, jij.x, jij.z);
-    const L = plekken.filter((p, i) => afstanden[i] > 150 * 150);
-    return L[Math.floor(this.toeval() * L.length)] || this.W.plekken[0];
+    let aantal = 0;
+    for (let i = 0; i < plekken.length; i++) if (afstanden[i] > 150 * 150) aantal++;
+    let keuze = Math.floor(this.toeval() * aantal);
+    for (let i = 0; i < plekken.length; i++) {
+      if (afstanden[i] > 150 * 150 && keuze-- === 0) return plekken[i];
+    }
+    return plekken[0];
   }
   /** aan de kant van de straat, zoveel meter verderop */
   straatplek(p, meter) {
