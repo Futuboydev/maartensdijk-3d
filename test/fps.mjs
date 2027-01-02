@@ -65,19 +65,24 @@ for (const [naam, x, z, k] of PLEKKEN) {
         await new Promise((r) => setTimeout(r, 10));
       }
       const N = 120,
-        t = [];
+        t = [], totaal = [];
       for (const k in __tel) __tel[k] = 0;
       for (let i = 0; i < N; i++) {
         S.kijk += 0.01;
+        const begin = performance.now();
         t.push(__beeld());
         M.R.getContext().finish();
+        totaal.push(performance.now() - begin);
       }
       t.sort((a, b) => a - b);
+      totaal.sort((a, b) => a - b);
       const pct = (p) => +t[Math.ceil(p * N) - 1].toFixed(1);
       return {
         rekenen: +t[N >> 1].toFixed(1),
         p95: pct(0.95),
         p99: pct(0.99),
+        inclusiefGpuWachtP95: +totaal[Math.ceil(0.95 * N) - 1].toFixed(1),
+        inclusiefGpuWachtP99: +totaal[Math.ceil(0.99 * N) - 1].toFixed(1),
         langste: pct(1),
         boven50: t.filter((v) => v > 50).length,
         monsters: N,
