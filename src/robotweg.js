@@ -135,7 +135,8 @@ export class Robotwegen {
         let i = 1;
         while (i < w.L.length - 1 && w.L[i] < m) i++;
         const t = klem((m - w.L[i - 1]) / (w.L[i] - w.L[i - 1] || 1), 0, 1);
-        return [0, 1].map((k) => w.P[i - 1][k] + (w.P[i][k] - w.P[i - 1][k]) * t);
+        const a = w.P[i - 1], b = w.P[i];
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       },
       van = Math.min(s, e),
       tot = Math.max(s, e),
