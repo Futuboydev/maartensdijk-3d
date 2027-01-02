@@ -125,7 +125,10 @@ export class Voorwerk {
     let n = 0;
     for (const [m, q] of this.rij) {
       // al een tijd niet meer in beeld: dan vraagt het er vanzelf weer om
-      if (this.beeld - q.gezien > GEDULD) this.rij.delete(m);
+      if (this.beeld - q.gezien > GEDULD) {
+        this.rij.delete(m);
+        continue;
+      }
       if (q.bezig || n >= PER_BEELD) continue;
       q.bezig = true;
       try {
