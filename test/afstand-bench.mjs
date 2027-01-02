@@ -11,8 +11,8 @@ function referentie(x, z, px, pz) {
   }
   return uit;
 }
-// Geef de asynchrone WASM-initialisatie gelegenheid af te ronden.
-await new Promise(r => setTimeout(r, 100));
+// Wacht op bevestigde WASM-initialisatie (vereist #793).
+assert.ok(await wasm.afstandWasmGereed, 'WASM-initialisatie mislukt of status ontbreekt; merge eerst #793');
 for (const n of [32, 128, 512, 2048, 8192, 32768]) {
   const x = Float64Array.from({length:n}, (_,i) => Math.sin(i)*1000);
   const z = Float64Array.from({length:n}, (_,i) => Math.cos(i)*1000);
