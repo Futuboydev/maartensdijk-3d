@@ -3799,7 +3799,7 @@ async function robotsAan() {
     modus.disabled = false;
     bijTaal(() => {
       modus.textContent = t(sandbox || nul ? 'Normaal spel' : 'Sandbox');
-      if (nul) $('#begin .uitleg').textContent = t('Ground Zero · je speelt tijdelijk vanaf €0.');
+      if (nul) $('#begin .uitleg').textContent = t('Iedereen begint met 0 · je speelt tijdelijk vanaf €0.');
       if (sandbox)
         $('#begin .uitleg').textContent = t('Sandbox · alle voertuigen en levels vrij. Je gewone spel blijft apart.');
     });
