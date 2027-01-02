@@ -71,11 +71,11 @@ export const GROOT = {
 /** welke trekkers er zijn: model in public/data, rijgedrag, kleuren, waar de bestuurder zijn ogen heeft en de camera */
 export const VORMEN = {
   klein: {
-    model: 'trekker',
+    model: 'kleinetrekker',
     maten: [4.3, 2.2, 2.7],
     wat: WAT,
-    lak: [0.33, 0.03, 0.012],
-    velg: [0.56, 0.52, 0.42],
+    lak: [0.27, 0.022, 0.01],
+    velg: [0.42, 0.4, 0.34],
     oog: [-0.22, 0, 2.04],
     beeld: { kap: [0, 2.0, 0], wiel: [-1.6, 0.95, 0.75], ver: 8, op: 0.85, kijk: 0.35, buig: -0.16 },
   },

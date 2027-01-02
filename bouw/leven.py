@@ -75,16 +75,29 @@ def lijf(M, naam, haar, armen=True):
     if haar == "staart":
         kap = smin(kap, staaf(R, (-0.105, 0, 1.690), (-0.150, 0, 1.500), 0.030, 0.018), 0.025)
     if haar == "muts":
-        kap = smax(ell((0.004, 0, 1.712), (0.109, 0.090, 0.122)), 1.700 - R.z + 0.22 * R.x, 0.016)
+        # pet met een klep; het haar komt er aan de achterkant onderuit
+        lok = smax(kap, R.z - 1.715, 0.012)
+        kap = smax(ell((0.002, 0, 1.722), (0.106, 0.088, 0.100)), 1.722 - R.z, 0.012)
+        klep = smax(
+            ell((0.095, 0, 1.722), (0.088, 0.074, 0.030)), np.abs(R.z - 1.730 + 0.20 * (R.x - 0.09)) - 0.007, 0.006
+        )
+        kap = smin(kap, klep, 0.010)
+        # zonnebril: twee glazen en een poot
+        bril = ell((0.088, 0.033, 1.694), (0.021, 0.026, 0.018))
+        bril = np.minimum(bril, staaf(R, (0.080, 0.056, 1.700), (0.005, 0.080, 1.696), 0.0055))
     delen = [jas, np.minimum(hand, gezicht) if armen else gezicht, kap]
     G = np.minimum.reduce([np.broadcast_to(q, R.n) for q in delen])
     M_ = [MAT["jas"], MAT["huid"], MAT["muts" if haar == "muts" else "haar"]]
+    if haar == "muts":
+        delen += [lok, bril]
+        M_ += [MAT["haar"], MAT["pianolak"]]
+        G = np.minimum(G, np.minimum(lok, bril))
 
     def kies(v, n):
         q = np.stack([R.lees(np.ascontiguousarray(np.broadcast_to(d, R.n), np.float32), v) for d in delen])
         return np.array(M_)[q.argmin(0)]
 
-    stel(M, naam, R, G, 1250, kies)
+    stel(M, naam, R, G, 1900 if haar == "muts" else 1250, kies)
 
 
 def benen(M):
