@@ -1,6 +1,7 @@
 // Alles buiten het gebouwde dorp: weilanden, bossen, plassen en steden tot aan de horizon, uit de open luchtfoto.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { KERKDIJK } from './kerkdijk.js';
 import { NAT } from './regen.js';
 import { JAAR } from './seizoen.js';
 
@@ -117,6 +118,7 @@ const frag =
   FOTO +
   FOTON +
   STOF +
+  KERKDIJK +
   `
     in vec3 vP;
     uniform sampler2DArray tLaag;
@@ -159,12 +161,13 @@ const frag =
     const float DIEP=.5; // zoveel meter ligt het water lager dan het land
     /**
      * Een sloot ligt lager dan het land, maar de grond is hier een plat vlak. Volg de blik daarom onder het vlak door:
-     * xy = waar hij uitkomt, z = hoe diep (0 tot 1), w = 1 op de schuine oever en 0 op het water
+     * xy = waar hij uitkomt, z = hoe diep (0 tot 1), w = 1 op de schuine oever en 0 op het water. steil: 1,2 is een schuine kant,
+     * veel meer een rechte wand van planken
      */
-    vec4 oever(vec2 x,vec2 stap,bool dorp,bool n,float lod){
+    vec4 oever(vec2 x,vec2 stap,bool dorp,bool n,float lod,float steil){
       float oud=0.;
       for(int i=1;i<6;i++){
-        float t=float(i)*.2,over=inwater(x+stap*t,dorp,n,lod)*1.2-DIEP*t;
+        float t=float(i)*.2,over=inwater(x+stap*t,dorp,n,lod)*steil-DIEP*t;
         if(over<0.){
           t-=.2*over/min(over-oud,-1e-4);
           return vec4(x+stap*t,clamp(t,0.,1.),1.);
@@ -307,13 +310,25 @@ const frag =
           bool dorp=deel.a>.5,nn=kn>.5;
           vec2 stap=-V.xz/max(V.y,.02)*DIEP;
           stap*=min(1.,2.4/max(length(stap),1e-4));
-          vec4 q=oever(x,stap,dorp,nn,lodw);
+          vec2 langs;
+          float hout=dorp?0.:kerkdijk(x,langs);
+          vec4 q=oever(x,stap,dorp,nn,lodw,mix(1.2,9.,hout));
           // bovenaan gras, onderaan natte modder
           vec3 spriet=textureLod(tLaag,vec3(q.xy*vec2(.5,-.5),22.),lodw+1.).rgb/vec3(.100,.150,.025);
           gras=mix(vec3(.060,.092,.024),vec3(.046,.066,.020),n2)*mix(vec3(1.),spriet,.7);
           if(uJaar.x+uJaar.y+uJaar.z>0.)gras=mix(jaargras(gras,n1),SNEEUW,uJaar.z*.6);
           vec3 licht=(EZ*zon*.2+omgeving(up)*.62)*PI1;
           vec3 wal=mix(gras,vec3(.034,.029,.020)*(.7+.6*n3),smoothstep(.5,.95,q.z+.25*(n3-.5)))*(1.-.35*q.z)*licht;
+          if(hout>0.){
+            // beschoeiing: liggende planken, om de meter een paal, en onderaan groen en nat
+            float w=max(fwidth(x.x),fwidth(x.y)),p=dot(q.xy,langs),paal=smoothstep(.07+w,.07,abs(fract(p)-.5))*smoothstep(.3,.1,w),
+              naad=smoothstep(.10,.03,abs(fract(q.z*3.)-.5)-.38)*.5+.5;
+            vec3 plank=mix(vec3(.082,.068,.050),vec3(.120,.106,.084),texture(tRuis,vec2(p*.31,q.z*.9)).r)*mix(1.,naad,smoothstep(.2,.05,w));
+            plank=mix(plank*(1.+.35*paal),vec3(.030,.036,.018),smoothstep(.55,1.,q.z));
+            wal=mix(wal,mix(wal,plank*licht,smoothstep(.06,.14,q.z)),hout);
+          }
+          // laag over het water kijk je tegen de overkant, riet en huizen aan, niet tegen de lucht
+          h=mix(gras*.42*licht,h,mix(mix(.30,.14,hout),1.,smoothstep(.02,mix(.30,.75,hout),R.y)));
           // de overkant spiegelt in het water
           float over=smoothstep(.35,-.25,inwater(q.xy+stap*1.5,dorp,nn,lodw));
           h=mix(h,gras*.55*licht,over*.85);

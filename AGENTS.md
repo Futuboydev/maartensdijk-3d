@@ -93,6 +93,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `biltgrond.js`, `bilt.js`        | Gemeentegrens, botsingen en het laden van De Bilt en Bilthoven rondom de speler                                                         |
 | `vooruit.js`                     | Waar je over een paar tellen bent, zodat het land daar vast geladen wordt; weet niets van beeld                                         |
 | `kernen.js`                      | De huizen van Westbroek, Groenekan en Hollandsche Rading laden rondom de speler                                                         |
+| `kerkdijk.js`                    | Wat langs de Kerkdijk in Westbroek anders is: strepen, sloten met hout, ruigte en grijze lantaarns                                      |
 | `kernland.js`                    | Het land van Westbroek, Groenekan en Egelshoek in beeld, in vakken van een kilometer rondom de speler                                   |
 | `kerngrond.js`                   | Waar je daar kunt lopen en wat er ligt, en de plekken voor de kaart; weet niets van beeld                                               |
 | `leilinden.js`                   | De leilinden voor de boerderijen daar; de vorm komt uit `dorpswegje.js`                                                                 |
@@ -858,6 +859,7 @@ Een huis aanpassen gaat zo:
   `BEELD=0` rekent alleen.
 - `node test/sprong.mjs` springt met een trage verbinding meteen na de start ver weg en kijkt of dat stuk er eerst staat.
 - `node test/soepel.mjs` bootst snelle en trage apparaten na en kijkt of het beeld snel vloeiend is en dat ook blijft.
+- `node test/kerkdijk.mjs` rekent na of de Kerkdijk op de echte weg ligt en de strepen op het asfalt.
 - `node test/sloot.mjs` kijkt langs de Kerkdijk in Westbroek of de sloot een oever heeft en het water lager ligt dan het gras.
 - `node test/duidelijk.mjs` kiest missies op een telefoon en een computer: staat op elke knop wat hij doet, noemt het kaartje dezelfde
   naam, wijst de pijl ergens heen en zegt het bij een winkeldeur hoe je binnenkomt?

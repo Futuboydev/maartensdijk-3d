@@ -76,6 +76,8 @@ const frag =
       if(dot(N,V)<0.)N=-N;
       vec3 a=pow(vK,vec2(2.2,1.).xxx);
       float gl=0.,ru=0.,fg=vM>1.5&&vM<2.5?.082:.046;
+      // een lantaarn met een grijze mast in plaats van een donkere, zie GRIJS
+      if(vT.g>.99&&vT.r+vT.b<.01&&vM<9.5)a=max(a,vec3(.20,.21,.21));
       if(vM>.5&&vM<1.5){
         a=vT*vT*vK;
         gl=.9;
@@ -231,6 +233,9 @@ const diepV =
       }
     `,
   diepF = KOP + `out vec4 o;void main(){o=vec4(1.);}`;
+/** als kleur van een lantaarn: een grijze mast */
+export const GRIJS = -1;
+const GRIJSMAST = [0, 1, 0];
 export const LAK = [
   // grijs, zwart, wit en blauw: zo staan ze in Nederland ook langs de stoep
   [0.86, 0.86, 0.85],
@@ -661,7 +666,7 @@ export class Dingen {
         q.A[j + 3] = i[3];
         if (q.tekst) q.B[j] = i[4] >> 8;
         else {
-          const c = LAK[i[5] % 12];
+          const c = i[5] === GRIJS ? GRIJSMAST : LAK[i[5] % 12];
           q.B[j] = c[0] * 255;
           q.B[j + 1] = c[1] * 255;
           q.B[j + 2] = c[2] * 255;
