@@ -19,7 +19,9 @@ function stap(o, moet) {
     o.matrixWorldNeedsUpdate = false;
     moet = true;
   }
-  for (const k of o.children) {
+  const kinderen = o.children;
+  for (let i = 0; i < kinderen.length; i++) {
+    const k = kinderen[i];
     if (k.visible) bij(k, moet);
     // verschoof er iets terwijl hij weg was, dan klopt hij weer zodra je hem ziet
     else if (moet) k.matrixWorldNeedsUpdate = true;
