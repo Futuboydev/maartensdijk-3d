@@ -211,6 +211,7 @@ export class Route {
     this.lang = this.lijn.lang;
     this.n = this.lijn.Q.length;
     this.d = this.lijn.d;
+    this.vol = new Uint8Array(2 * Math.round(BREED / FIJN) + 1);
     this.rand = []; // per punt de vrije ruimte rond de plek waar hij wil rijden
     this.klaar = false;
   }
@@ -230,7 +231,8 @@ export class Route {
       van = met.half < 0.42 ? -u.b - 2.2 : -u.b + met.half * 0.8,
       tot = met.half < 0.42 ? u.b + 2.8 : u.b - met.half * 0.8,
       n = Math.round(BREED / FIJN),
-      vol = new Uint8Array(2 * n + 1);
+      vol = this.vol;
+    vol.fill(0);
     for (let k = -n; k <= n; k++) {
       const o = k * FIJN;
       if (o < van - met.half || o > tot + met.half) continue;
