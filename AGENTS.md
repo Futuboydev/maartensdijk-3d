@@ -358,7 +358,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `maartenvorm.js`                 | De vijfhoek met kap, banken, altaar, kaarsenbak, klok en lampionnen als vormen                                                          |
 | `maartenbeeld.js`                | De kerk in beeld: zon door gekleurd glas, lichtbundels, kaarslicht en avond (`Motor.zaal`)                                              |
 | `maartenbezoek.js`               | In en uit lopen, de knop en het geluid van de kerk                                                                                      |
-| `maartendeur.js`                 | De verzonnen eiken deur in de gevel                                                                                                     |
+| `opendeur.js`                    | De deuren van alle gebouwen waar je in kunt: gaan vanzelf open, en rekenen uit wat je erdoor ziet. Nieuwe ingang = regel in `DEUREN`    |
+| `maartendeur.js`                 | De nis met luifel om de eiken deuren                                                                                                    |
 | `grapjes.js`                     | Het rekenwerk van een paar geheime grapjes; zoek je ze liever zelf, lees dit bestand dan niet                                           |
 | `grapbeeld.js`                   | Wat daarvan in beeld komt                                                                                                               |
 | `grapbezoek.js`                  | Knoopt die grapjes aan knop, geluid en beeld                                                                                            |
@@ -725,6 +726,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
 - `node test/supermarkt.mjs` rekent de supermarkt na en doet in het spel boodschappen. `MOB=1` doet dat op een telefoon, en met `beeld`
   erachter komen er beelden in `werk/supermarkt_*.jpg`.
+- `node test/deuren.mjs` controleert of elke ingang een deur heeft, en loopt in het spel een deur in en weer uit. `MOB=1` doet dat op
+  een telefoon.
 - `node test/bakker.mjs` rekent het werk in de bakkerij na, bakt in het spel een plaat vol en helpt een klant. `MOB=1` doet dat op een
   telefoon, en met `beeld` erachter komen er beelden in `werk/bakker_*.jpg`.
 - `node test/bloemist.mjs` rekent dertig boeketten na en bindt en verkoopt er in het spel een. `MOB=1` doet dat op een telefoon, en met

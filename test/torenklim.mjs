@@ -4,7 +4,7 @@
 //   MOB=1 node test/torenklim.mjs      telefoon
 import path from 'path';
 import assert from 'node:assert/strict';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, spring, WERK } from './gereedschap.mjs';
 import { KIJK, naarDorp, naarKerk } from '../src/kerk.js';
 import {
   kijkNaar,
@@ -339,8 +339,7 @@ assert.ok(q.h < 0.1);
 await druk();
 await stap(3);
 assert.ok((await lees()).binnen);
-await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
-await p.locator('#plekken button').nth(1).click();
+await spring(p);
 await p.waitForFunction(() => !__md.TB.binnen, null, { timeout: 5000, polling: 50 });
 await stap(3);
 q = await lees();

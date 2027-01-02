@@ -1,9 +1,10 @@
-// De verzonnen deur van de Sint-Maartenskerk: twee eiken deuren met een luifel, voor een echt raam in de gevel.
+// De verzonnen deur van de Sint-Maartenskerk: een donkere nis met een luifel, voor een echt raam in de gevel.
+// De twee eiken deuren zelf gaan open als je aankomt, zie opendeur.js.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Vorm } from './vorm.js';
 import { DEUR } from './maartenskerk.js';
-import { DEURHOOG, deuren, K } from './maartenvorm.js';
+import { DEURHOOG, K } from './maartenvorm.js';
 
 const UIT = 0.16, // het raam met zijn vensterbank steekt een stukje uit de muur
   VER = 260;
@@ -11,7 +12,6 @@ const UIT = 0.16, // het raam met zijn vensterbank steekt een stukje uit de muur
 function vorm() {
   const v = new Vorm();
   v.doos(-UIT, 0, 0, DEURHOOG + 0.1, -1.1, 1.1, K.IJZER);
-  deuren(v, -UIT - 0.05, -1);
   v.doos(-1.3, 0, DEURHOOG + 0.1, DEURHOOG + 0.24, -1.5, 1.5, K.STUC);
   v.doos(-1.32, 0, DEURHOOG + 0.2, DEURHOOG + 0.26, -1.52, 1.52, K.IJZER);
   v.doos(-0.62, -UIT, 0, 0.05, -1.15, 1.15, K.STEEN);

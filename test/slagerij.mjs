@@ -6,7 +6,7 @@
 // Met beeld erachter komen er plaatjes in werk/slagerij_*.jpg.
 import path from 'path';
 import assert from 'node:assert/strict';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, spring, WERK } from './gereedschap.mjs';
 import { dorp, json } from './dorp.mjs';
 import { LAND, NOORD, Vlakte, WEST } from '../src/buiten.js';
 import { FABRIEK } from '../src/ingangen.js';
@@ -391,8 +391,7 @@ await (mob ? p.tap('#naar_binnen') : p.click('#naar_binnen'));
 await stap(5);
 q = await lees();
 assert.ok(q.binnen && q.fase === 'jas', 'de jas hangt weer aan de haak');
-await (mob ? p.tap('#mini') : p.keyboard.press('m'));
-await p.locator('#plekken button').nth(1).click();
+await spring(p);
 await p.waitForFunction(() => !__md.SL.binnen, null, { timeout: 5000, polling: 50 });
 await stap(3);
 q = await lees();
