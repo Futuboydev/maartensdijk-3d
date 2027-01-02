@@ -104,6 +104,7 @@ export class Robots {
     if (this.staten[i]) return this.staten[i];
     const { geld, voertuigen } = this.op.jij(),
       s = leeg();
+    if (this.bewaar.nul) return (this.staten[i] = s);
     s.geld = Math.round((geld * (0.65 + this.toeval() * 0.5)) / 5) * 5;
     s.voertuigen = voertuigen.filter((k) => VOERTUIGEN[k]?.prijs < 400 && this.toeval() < 0.75);
     return (this.staten[i] = s);

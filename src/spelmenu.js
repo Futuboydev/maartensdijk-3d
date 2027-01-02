@@ -22,10 +22,13 @@ export function spelmenu({ bewaar, rustig, openVenster, ververs }) {
   const snelHome = document.createElement('button');
   snelHome.id = 'k_home';
   snelHome.type = 'button';
-  snelHome.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><b>Home</b>';
+  snelHome.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><b>Home</b>';
   snelHome.setAttribute('aria-label', 'Naar home');
-  snelHome.style.cssText = 'position:fixed;top:var(--top);right:calc(max(14px, env(safe-area-inset-right)) + 66px);z-index:4;display:grid;justify-items:center;gap:1px;min-width:64px;padding:6px 10px 4px;border-radius:10px;background:var(--bord);color:var(--wit);box-shadow:0 5px 16px #0c1f2e4d';
-  snelHome.querySelector('svg').style.cssText = 'width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round';
+  snelHome.style.cssText =
+    'position:fixed;top:var(--top);right:calc(max(14px, env(safe-area-inset-right)) + 66px);z-index:4;display:grid;justify-items:center;gap:1px;min-width:64px;padding:6px 10px 4px;border-radius:10px;background:var(--bord);color:var(--wit);box-shadow:0 5px 16px #0c1f2e4d';
+  snelHome.querySelector('svg').style.cssText =
+    'width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round';
   snelHome.querySelector('b').style.fontSize = '12.5px';
   $('#k_alles').before(snelHome);
   const mobiel = matchMedia('(pointer: coarse), (max-width: 760px)');
@@ -205,7 +208,16 @@ export function trekkerkeuze(vak, kas, rit, wissel) {
           ? t('Voltooi ook de balenmissie')
           : t('Breng een vracht maïs naar de kuilplaat');
     const wat = VORMEN[vorm].wat;
-    const specs = Math.round(wat.top * 3.6) + ' km/u · ' + t('Trekkracht') + ' ' + wat.trek[0] + ' · ' + t('Grip') + ' ' + wat.greep.gras;
+    const specs =
+      Math.round(wat.top * 3.6) +
+      ' km/u · ' +
+      t('Trekkracht') +
+      ' ' +
+      wat.trek[0] +
+      ' · ' +
+      t('Grip') +
+      ' ' +
+      wat.greep.gras;
     const optie = new Option((vrij ? naam : t('{0} (op slot)', naam) + ' — ' + reden) + ' · ' + specs, vorm);
     optie.disabled = !vrij;
     lijst.add(optie);

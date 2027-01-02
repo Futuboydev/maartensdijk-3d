@@ -137,6 +137,7 @@ export class Munda {
     this.pand = id;
     this.vraagt = null;
     if (id) this.tab = 'huis';
+    this.bericht.classList.remove('gekocht');
     this.bericht.textContent = '';
     this.ververs();
     this.open(this.venster);
@@ -159,6 +160,7 @@ export class Munda {
   naarTab(naam) {
     this.tab = naam;
     this.pand = this.vraagt = null;
+    this.bericht.classList.remove('gekocht');
     this.bericht.textContent = '';
     this.beurs.weg();
     this.bank.weg();
@@ -244,13 +246,14 @@ export class Munda {
     k.merk.textContent = eigen
       ? t('Van jou')
       : wie
-        ? t('Van {0}', t(wie.naam))
+        ? t('Van {0}', wie.roepnaam || t(wie.naam))
         : tekort
           ? t('Nog {0} nodig', this.geld(tekort))
           : t('Te koop');
   }
   toonPand(id) {
     this.pand = id;
+    this.bericht.classList.remove('gekocht');
     this.bericht.textContent = '';
     this.ververs();
     this.venster.scrollTop = 0;
@@ -259,6 +262,7 @@ export class Munda {
   sluitPand() {
     const id = this.pand;
     this.pand = this.vraagt = null;
+    this.bericht.classList.remove('gekocht');
     this.bericht.textContent = '';
     this.ververs();
     this.kaarten[id]?.focus();
@@ -283,7 +287,7 @@ export class Munda {
       regel(t('Huur per dag'), this.geld(kas.huurVan(id)));
     }
     const schuld = eigen && !kas.sandbox && kas.bank.hypotheek(id)?.rest;
-    if (wie) regel(t('Eigenaar'), t(wie.naam));
+    if (wie) regel(t('Eigenaar'), wie.roepnaam || t(wie.naam));
     if (schuld) regel(t('Hypotheek'), this.geld(schuld));
     const rij = maak('div', groot, 'rij');
     if (this.vraagt === 'hypotheek') return this.tekenHypotheek(id, rij);
@@ -330,7 +334,13 @@ export class Munda {
       this.op.naar(id);
     };
     if (eigen) rij.append(knop);
-    if (wie) maak('p', rij, null, t('Dit pand is van {0}. Verkoopt die het, dan kun jij het kopen.', t(wie.naam)));
+    if (wie)
+      maak(
+        'p',
+        rij,
+        null,
+        t('Dit pand is van {0}. Verkoopt die het, dan kun jij het kopen.', wie.roepnaam || t(wie.naam)),
+      );
     else if (tekort && !eigen) maak('p', rij, null, t('Je hebt nog {0} nodig.', this.geld(tekort)));
     if (eigen) this.tekenWerk(id);
     else if (!wie) maak('p', groot, null, t('Koop je dit pand, dan komt er een bord bij en kun je het verbouwen.'));
@@ -418,6 +428,7 @@ export class Munda {
   }
   vraag(wat) {
     this.vraagt = wat;
+    this.bericht.classList.remove('gekocht');
     this.bericht.textContent = '';
     this.ververs();
     this.groot.querySelector('.rij .kaal')?.focus();
@@ -438,6 +449,7 @@ export class Munda {
             : this.kas.verkoopVastgoed(id));
     this.vraagt = null;
     this.ververs();
+    this.bericht.classList.toggle('gekocht', gelukt && vraagt !== 'verkoop');
     this.bericht.textContent = !gelukt
       ? t('Dat lukt niet. Heb je genoeg geld?')
       : vraagt !== 'verkoop'

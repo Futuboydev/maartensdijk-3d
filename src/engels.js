@@ -1,6 +1,34 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  Wissen: 'Clear',
+  'Voltooi de vakmanmissie': 'Complete the tradesperson mission',
+  Trekkracht: 'Pulling power',
+  Grip: 'Grip',
+  'Jij bent de tikker': 'You’re it',
+  '{0} is de tikker': '{0} is it',
+  'Ronde {0}/3 · {1} s · {2}': 'Round {0}/3 · {1} s · {2}',
+  'Tikkertje gestopt': 'Tag stopped',
+  'Gewonnen door {0}': 'Won by {0}',
+  'Tikkertje stoppen': 'Stop tag',
+  'Tikkertje starten': 'Start tag',
+  Afmelden: 'Leave tag',
+  'Meedoen met tikkertje': 'Join tag',
+  'Drie rondes van 30 seconden. Speel te voet met aangemelde spelers of voeg een robot toe.':
+    'Three 30-second rounds. Play on foot with others who signed up or add a robot.',
+  'Aangemeld. Wacht te voet op de start.': 'Signed up. Stay on foot until it starts.',
+  'Meld je aan en ga te voet naar de maker van de kamer.': 'Sign up and walk over to the host.',
+  'Spelersnaam (optioneel)': 'Player name (optional)',
+  'Kies een schuilnaam': 'Choose a nickname',
+  'Terug naar mijn spel': 'Back to my game',
+  'Start van de kamer': 'Room starting point',
+  'Eigen voortgang': 'Saved progress',
+  'Ground Zero · iedereen vanaf €0': 'Ground Zero · everyone starts at €0',
+  'Ground Zero · je speelt tijdelijk vanaf €0.': 'Ground Zero · play a temporary game starting at €0.',
+  'Sta tijdelijke opslag toe om van spelstand te wisselen.': 'Allow session storage to change game modes.',
+  Tikkertje: 'Tag',
+  'Loop naar elkaar toe. Raak iemand aan om de tik door te geven. Wie het minst lang tikker is, wint.':
+    'Walk up to someone and touch them to pass the tag. Whoever spends the least time as the tagger wins.',
   // het bord op het startscherm
   Gemeente: 'Municipality',
   'De Bilt': 'De Bilt',

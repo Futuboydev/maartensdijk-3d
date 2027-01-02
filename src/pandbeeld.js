@@ -86,7 +86,7 @@ function plaat(wie) {
   x.fillStyle = wie?.kleur || '#0b5a3c';
   x.fillRect(0, 0, 384, 256);
   // op geel en oranje is wit niet te lezen
-  x.strokeStyle = x.fillStyle = ['Geel', 'Oranje'].includes(wie?.naam) ? '#101418' : '#fff';
+  x.strokeStyle = x.fillStyle = ['#e8b400', '#ea7014'].includes(wie?.kleur) ? '#101418' : '#fff';
   x.lineWidth = 7;
   x.strokeRect(13, 13, 358, 230);
   x.lineWidth = 13;
@@ -103,7 +103,7 @@ function plaat(wie) {
   x.fillRect(182, 108, 20, 34);
   x.font = '700 52px sans-serif';
   x.textAlign = 'center';
-  x.fillText(wie ? t('Van {0}', t(wie.naam)) : t('Van jou'), 192, 214, 320);
+  x.fillText(wie ? t('Van {0}', wie.roepnaam || t(wie.naam)) : t('Van jou'), 192, 214, 320);
   const p = new T.CanvasTexture(c);
   p.colorSpace = T.NoColorSpace;
   return p;
@@ -120,12 +120,24 @@ export class Pandbeeld {
     bijTaal(() => {
       for (const b of Object.values(this.borden)) b.dispose();
       this.borden = {};
-      for (const [id, g] of Object.entries(this.los))
-        g.mat.uniforms.tBord.value = this.bord(this.staat[id] ? null : this.anderen[id]);
+      for (const [id, g] of Object.entries(this.los)) g.mat.uniforms.tBord.value = this.bord(this.eigenaar(id));
     });
   }
+  eigenaar(id) {
+    return this.staat[id] ? this.ik : this.anderen[id];
+  }
+  bijBord(x, z) {
+    for (const id in this.los) {
+      const [a, b] = uitPand(id, PANDEN[id].bord);
+      if ((x - a) ** 2 + (z - b) ** 2 < 36) {
+        const p = this.eigenaar(id);
+        return p ? t('Van {0}', p.roepnaam || t(p.naam)) : t('Van jou');
+      }
+    }
+    return '';
+  }
   bord(wie) {
-    return (this.borden[wie?.naam || ''] ||= plaat(wie));
+    return (this.borden[wie ? wie.kleur + '|' + (wie.roepnaam || wie.naam) : ''] ||= plaat(wie));
   }
   blokken(id) {
     const { W } = this.M,
@@ -204,7 +216,8 @@ export class Pandbeeld {
     return beste;
   }
   /** staat = { id: { gevel, dak, kozijn, zon, tuin } } voor elk pand dat van jou is; anderen = { id: { naam, kleur, saldo } } */
-  zet(staat, anderen = this.anderen) {
+  zet(staat, anderen = this.anderen, ik = this.ik) {
+    this.ik = ik;
     this.staat = staat;
     this.anderen = anderen;
     this.vorig = null;
@@ -225,6 +238,8 @@ export class Pandbeeld {
     this.vorig = nu;
     this.verf(er);
     for (const id of Object.keys(this.los)) this.weg(id);
+    for (const b of Object.values(this.borden)) b.dispose();
+    this.borden = {};
     for (const id of er) this.bouw(id);
     this.M.laatst[0] = 1e9;
     this.M.schp = null;
@@ -322,7 +337,7 @@ export class Pandbeeld {
         side: T.DoubleSide,
         uniforms: {
           ...M.U,
-          tBord: { value: this.bord(this.staat[id] ? null : this.anderen[id]) },
+          tBord: { value: this.bord(this.eigenaar(id)) },
           uBord: { value: new T.Vector4(...bord, 0) },
           uKant: { value: new T.Vector3(...langs) },
         },

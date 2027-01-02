@@ -18,6 +18,7 @@ export class Samenspel {
     this.gasten = new Gasten(M, vak);
     this.race = new SamenRace(seintjes.race || {}, (id) => this.gasten.G.get(id)?.volger.doel);
     this.T = 0;
+    this.naam = '';
     this.saldi = new Map();
     this.lijn = new Verbinding(
       {
@@ -25,6 +26,7 @@ export class Samenspel {
           const nieuw = !this.gasten.G.has(id);
           this.gasten.stand(id, s, performance.now());
           if (nieuw) {
+            this.gasten.G.get(id).roepnaam = this.saldi.get(id)?.naam;
             this.seintjes.erbij?.(id);
             this.seintjes.anders?.();
           }
@@ -41,7 +43,12 @@ export class Samenspel {
         drones: (id, b) => this.seintjes.drones?.(id, b),
         chat: (id, b) => this.seintjes.chat?.(id, b),
         saldo: (id, b) => {
+          const oud = this.saldi.get(id);
+          const anders = oud?.naam !== b.naam || oud?.tikt !== b.tikt;
           this.saldi.set(id, b);
+          const g = this.gasten.G.get(id);
+          if (g) g.roepnaam = b.naam;
+          if (anders) this.seintjes.anders?.();
           this.gasten.robot(id, b.robot);
           this.gasten.draagt(id, b.kleren);
         },
@@ -63,6 +70,7 @@ export class Samenspel {
         },
         eind: (reden) => {
           this.race.leeg();
+          this.wisTik?.();
           this.saldi.clear();
           this.gasten.leeg();
           this.seintjes.eind?.(reden);
@@ -71,6 +79,9 @@ export class Samenspel {
       },
       server,
     );
+  }
+  roepnaam(id) {
+    return id === this.id ? this.naam : this.saldi.get(id)?.naam;
   }
   get aan() {
     return this.lijn.open;
@@ -105,6 +116,7 @@ export class Samenspel {
     return this.zoekend(() => this.lijn.kom(code));
   }
   wis() {
+    this.wisTik?.();
     this.saldi.clear();
     this.gasten.leeg();
     this.race.leeg();
@@ -113,6 +125,7 @@ export class Samenspel {
     if (this.zoekt && this.aan) return this.lijn.stopZoeken();
     this.lijn.sluit();
     this.race.leeg();
+    this.wisTik?.();
     this.saldi.clear();
     this.gasten.leeg();
     this.seintjes.anders?.();
@@ -123,6 +136,7 @@ export class Samenspel {
     const maak = (id, g) => ({
       id,
       naam: KLEUREN[id][0],
+      roepnaam: this.roepnaam(id),
       kleur: KLEUREN[id][1],
       x: g?.x,
       z: g?.z,

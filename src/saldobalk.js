@@ -49,7 +49,7 @@ export class Saldobalk {
     const S = this.spelers(),
       rijk = S.filter((p) => p.saldo && !p.saldo.sandbox).sort((a, b) => b.saldo.geld - a.saldo.geld),
       voor = rijk.length > 1 && rijk[0].saldo.geld > rijk[1].saldo.geld ? rijk[0].id : null,
-      nu = JSON.stringify([S.map((p) => [p.id, p.naam, p.robot, p.saldo?.geld, p.saldo?.sandbox]), voor]);
+      nu = JSON.stringify([S.map((p) => [p.id, p.naam, p.roepnaam, p.robot, p.saldo?.geld, p.saldo?.sandbox]), voor]);
     if (nu === this.vorig) return;
     this.vorig = nu;
     const over = new Map(this.L);
@@ -64,7 +64,7 @@ export class Saldobalk {
       if (this.el.children[i] !== v.el) this.el.insertBefore(v.el, this.el.children[i] || null);
       v.el.classList.toggle('jij', !i);
       v.el.classList.toggle('voor', p.id === voor);
-      v.naam.textContent = i ? t(p.naam) : t('Jij');
+      v.naam.textContent = p.roepnaam || (i ? t(p.naam) : t('Jij'));
       const { geld, sandbox } = p.saldo || {};
       v.geld.textContent = !p.saldo ? '…' : sandbox ? t('Sandbox') : (smal.matches ? kort : bedrag)(geld);
       if (v.was !== undefined && geld !== v.was && !sandbox) this.verschil(v, geld - v.was);
@@ -81,7 +81,9 @@ export class Saldobalk {
         ': ' +
         S.map(
           (p, i) =>
-            (i ? t(p.naam) : t('Jij')) + ' ' + (!p.saldo ? '…' : p.saldo.sandbox ? t('Sandbox') : bedrag(p.saldo.geld)),
+            (p.roepnaam || (i ? t(p.naam) : t('Jij'))) +
+            ' ' +
+            (!p.saldo ? '…' : p.saldo.sandbox ? t('Sandbox') : bedrag(p.saldo.geld)),
         ).join(', '),
     );
   }

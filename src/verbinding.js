@@ -1,9 +1,10 @@
 // De lijn tussen spelers. Wie de kamer maakt is de spil: iedereen praat met hem en hij geeft alles door.
 // De browsers praten rechtstreeks met elkaar (WebRTC). Alleen om elkaar te vinden is er een openbare server nodig,
 // die krijgt de kamercode te zien en verder niets van het spel.
+import { keurTik } from './tikkertje.js';
 import { Peer } from 'peerjs';
 import { keurVerbouwd } from './pand.js';
-import { PLEK, keurKleren, keurStand, nieuweCode } from './samen.js';
+import { PLEK, keurKleren, keurStand, nieuweCode, kamermodus, roepnaam } from './samen.js';
 import { keurAkker } from './samenakker.js';
 import { keurBal } from './samenbal.js';
 import { keurVuur } from './samenblus.js';
@@ -15,7 +16,7 @@ import { keurHaksel } from './samenhaksel.js';
 import { keurBriefje } from './samenrace.js';
 import { keurSchade } from './samenschade.js';
 
-const VOOR = 'maartensdijk3d-9-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
+const VOOR = 'maartensdijk3d-10-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
   HART = 1000, // elke zoveel ms een levensteken, ook als het tabblad op de achtergrond staat
   STIL = 40000, // zo lang niets gehoord: weg. Wie netjes stopt, is meteen weg
   ZOEK = 15000,
@@ -48,6 +49,8 @@ export function keurSaldo(w) {
     sandbox: w.sandbox,
     stoel: [1, 2, 3].includes(w.stoel) ? w.stoel : 0,
     robot: w.robot === true,
+    ...(roepnaam(w.naam) && { naam: roepnaam(w.naam) }),
+    ...(w.tikt === true && { tikt: true }),
     bezit,
     ...(verbouwd && { verbouwd }),
     ...(keurKleren(w.kleren) && { kleren: w.kleren }),
@@ -101,7 +104,7 @@ export class Verbinding {
     if (!hier) this.sluit();
     const beurt = (this.beurt = {});
     for (let i = 0; ; i++) {
-      const code = nieuweCode();
+      const code = nieuweCode(this.modus);
       try {
         const p = await this.start(VOOR + code, beurt);
         this.spil = true;
@@ -148,6 +151,7 @@ export class Verbinding {
   }
   /** in de kamer van een ander */
   async kom(code) {
+    if (kamermodus(code) !== (this.modus || 'eigen')) throw 'onbekend';
     this.sluit();
     const beurt = (this.beurt = {}),
       p = await this.start(null, beurt);
@@ -214,6 +218,7 @@ export class Verbinding {
       for (const [een, alle, keur, seintje] of POST) {
         const w = keur(d?.[een]);
         if (!w) continue;
+        if (een === 'saldo') w.robot = !!c.robot;
         this.seintjes[seintje]?.(id, w);
         for (const [n, q] of this.lijnen) if (n !== id) this.zeg(q, { [alle]: [[id, w]] });
       }
@@ -227,7 +232,14 @@ export class Verbinding {
     c.on('close', weg);
     c.on('error', () => {});
   }
+  stuurTik(s) {
+    if (this.spil && this.open) for (const c of this.lijnen.values()) if (!c.robot) this.zeg(c, { tikspel: s });
+  }
   vanSpil(d) {
+    if (d?.tikspel) {
+      const s = keurTik(d.tikspel);
+      if (s) this.seintjes.tikspel?.(s);
+    }
     this.gezien.set(0, performance.now());
     if (Array.isArray(d?.wie)) {
       const wie = new Set(d.wie);
