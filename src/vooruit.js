@@ -17,7 +17,8 @@ export class Vooruit {
     if (dt > 0.004) {
       const vx = (x - this.x) / dt,
         vz = (z - this.z) / dt;
-      if (Math.hypot(vx, vz) > SPRONG) this.vx = this.vz = 0;
+      const v2 = vx * vx + vz * vz;
+      if (v2 > SPRONG * SPRONG + 1e-6 || (v2 >= SPRONG * SPRONG - 1e-6 && Math.hypot(vx, vz) > SPRONG)) this.vx = this.vz = 0;
       else {
         const k = 1 - Math.exp(-dt * 2.5);
         this.vx += (vx - this.vx) * k;
