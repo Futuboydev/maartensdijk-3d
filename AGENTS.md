@@ -408,6 +408,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `voer*.js`                       | Koeien voeren: plek, rekenen, beeld, en de klus met knop, teller en uitleg                                                              |
 | `akker*.js`                      | De akker: ploegen, eggen, zaaien, groeien en bewaren, het beeld, de plek en de klus                                                     |
 | `ploegtuig.js`                   | Ploeg, rotorkopeg en zaaier in de hef van de trekker                                                                                    |
+| `knopzin.js`                     | De namen op de ronde knoppen op een telefoon, en "Tik op Maaien" of "Maaien: druk op E" in een zin                                      |
 | `aanhaak.js`                     | Een klus met een eigen machine laten meedoen met de toetsen van balenklus.js                                                            |
 | `loon*.js`                       | Loonwerk: klussen van andere boeren, met sterren en een tarief                                                                          |
 | `kar.js`                         | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                                                    |
@@ -854,6 +855,8 @@ Een huis aanpassen gaat zo:
 - `node test/sprong.mjs` springt met een trage verbinding meteen na de start ver weg en kijkt of dat stuk er eerst staat.
 - `node test/soepel.mjs` bootst snelle en trage apparaten na en kijkt of het beeld snel vloeiend is en dat ook blijft.
 - `node test/sloot.mjs` kijkt langs de Kerkdijk in Westbroek of de sloot een oever heeft en het water lager ligt dan het gras.
+- `node test/duidelijk.mjs` kiest missies op een telefoon en een computer: staat op elke knop wat hij doet, noemt het kaartje dezelfde
+  naam, wijst de pijl ergens heen en zegt het bij een winkeldeur hoe je binnenkomt?
 - `node test/fps.mjs` telt het rekenwerk en de tekenopdrachten per beeld, en vliegt een stuk om te zien of het beeld niet stilstaat als er land
   bij komt. Andere tests laten nieuwe dingen meteen zien; alleen hier staat het wachten op shaders aan (`voorwerk: true`).
 - `node test/soepelrace.mjs` telt hoe vaak de raceauto hapert, met en zonder rijhulp, en kijkt of je niet wint zonder te sturen.

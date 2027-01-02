@@ -15,8 +15,8 @@ export const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Baal', 'persen of optillen'],
-    ['Wagen', 'balenpers afkoppelen'],
+    ['Persen', 'persen of optillen'],
+    ['Afkoppelen', 'balenpers afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -34,7 +34,7 @@ const ZIN = {
   ver: ['Hier liggen geen rijen. Ze staan geel op de kaart. Geen geel? Hark dan eerst.', 4200],
   af: ['Alle rijen zijn op. Koppel de balenwagen aan en breng de balen naar de schuur.', 6500],
   plek: ['Hier is geen plek voor de pers. Rijd naar een recht stuk weg of het land in.', 4200],
-  tik: ['Rijd recht over een gele rij op de kaart en tik op de baal. Is hij vol, dan rolt er een baal uit.', 6500],
+  tik: ['Rijd recht over een gele rij op de kaart en tik op Persen. Is hij vol, dan rolt er een baal uit.', 6500],
   pad: ['Rijd recht over een gele rij op de kaart en druk op RB. Is hij vol, dan rolt er een baal uit.', 6500],
   toets: ['Rijd recht over een gele rij op de kaart en druk op E. Is hij vol, dan rolt er een baal uit.', 6500],
 };
@@ -52,6 +52,7 @@ export class Persklus extends Maaiklus {
       hulp: HULP,
       teken: TEKEN,
       knop: 'Persen of optillen',
+      kort: 'Persen',
       eenheid: '% van de baal',
       kleur: '#f2c230',
     });

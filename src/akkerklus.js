@@ -6,6 +6,7 @@ import { Buurveld, groeit, Maisland, Veld } from './akkerveld.js';
 import { parkeer } from './akkerplek.js';
 import { Maaiklus } from './maaiklus.js';
 import { Ploegtuig } from './ploegtuig.js';
+import { knopzin } from './knopzin.js';
 import { t } from './taal.js';
 import { AKKERS, inrit } from './velden.js';
 import { laadModel } from './voertuig.js';
@@ -27,8 +28,8 @@ const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Ploeg', 'werktuig laten zakken of optillen'],
-    ['Wagen', 'werktuig afkoppelen'],
+    ['Zakken', 'werktuig laten zakken of optillen'],
+    ['Afkoppelen', 'werktuig afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -42,7 +43,7 @@ const ZIN = {
   stilstaan: ['Zet de trekker eerst stil.', 2000],
   plek: ['Hier is geen plek voor het werktuig. Rijd een stukje het land op.', 4200],
   ver: ['Rijd naar de akker en laat het werktuig daar zakken.', 3600],
-  tik: ['Rijd de akker op en tik op de ploeg om het werktuig te laten zakken. Til het op bij het keren.', 6500],
+  tik: ['Rijd de akker op en tik op Zakken. Til het op bij het keren.', 6500],
   pad: ['Rijd de akker op en druk op RB om het werktuig te laten zakken. Til het op bij het keren.', 6500],
   toets: ['Rijd de akker op en druk op E om het werktuig te laten zakken. Til het op bij het keren.', 6500],
   ploeg: ['Voor deze stap heb je de ploeg nodig.', 3600],
@@ -185,6 +186,9 @@ export class Akkerklus extends Maaiklus {
     const { stap } = this.land;
     return stap > 2 ? this.land.hoog : this.land.deel(stap + 1);
   }
+  get kort() {
+    return this.W?.wil ? 'Optillen' : 'Zakken';
+  }
   get zin() {
     const { W, land } = this,
       { stap } = land;
@@ -198,7 +202,7 @@ export class Akkerklus extends Maaiklus {
         t('Nu zaaien: haal de zaaimachine'),
       ][stap];
     if (!this.bijLand(W.trekker)) return t('Rijd naar de akker');
-    if (!W.wil) return t('Laat het werktuig zakken');
+    if (!W.wil) return t('Laat het werktuig zakken.') + ' ' + knopzin(this, 'Zakken');
     return [t('Ploegen, baan naast baan'), t('Zaaibed maken'), t('Maïs zaaien')][stap];
   }
   meet() {

@@ -689,6 +689,7 @@ export class Missies extends Dorpsvenster {
       m = LIJST.find((q) => q.id === volgt),
       s = m && this.stap(m.id);
     if (el.hidden !== !s) el.hidden = !s;
+    this.er = false;
     if (!s) return;
     const { x, z, kijk } = this.hier(),
       ver = s.naar ? Math.hypot(s.naar.x - x, s.naar.z - z) : 0,
@@ -705,6 +706,7 @@ export class Missies extends Dorpsvenster {
               : (ver / 1000).toFixed(1) + ' km'
           : s.tijd || '',
       ];
+    this.er = !!s.naar && ver < 12; // je bent waar de missie je wil hebben
     if (toon) {
       // de pijl wijst zoals jij kijkt: recht omhoog is rechtdoor
       const hoek = Math.atan2(-(s.naar.x - x), -(s.naar.z - z)) - kijk;

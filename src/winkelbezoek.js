@@ -57,7 +57,7 @@ export class Winkelbezoek {
       this.haal();
       if (!this.gezien) {
         this.gezien = true;
-        op.melding(this.buiten, 4200);
+        if (!op.stil?.()) op.melding(this.buiten, 4200);
       }
     }
     for (const w of K.tik(dt, S)) {

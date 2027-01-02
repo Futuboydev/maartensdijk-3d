@@ -28,6 +28,7 @@ import { DEUR as SCHUUR } from './schuur.js';
 import { DEUR as WAGENBOUW } from './wagenbouw.js';
 import { DEUR } from './slagerij.js';
 import { DEUR as DORPSKERK } from './kerk.js';
+import { knopzin } from './knopzin.js';
 import { t } from './taal.js';
 import { inrit, zoekVeld } from './velden.js';
 import { STAL, VOERPLEK } from './voerplek.js';
@@ -56,6 +57,7 @@ export class Missiewerk {
     const { app } = this,
       dorp = app.dorp();
     if (BUUR[id]) return app.LK()?.kies(BUUR[id]);
+    if (!(await this.klaargezet(id))) return;
     if (veld || id === 'hakselaar') return this.naarVeld(id, veld);
     if (MACHINES.includes(id)) return this.naarErf(id);
     if (['race', 'ringen', 'trein'].includes(id)) return app[id]();
@@ -107,6 +109,28 @@ export class Missiewerk {
     await new Promise((klaar) => setTimeout(klaar, 700));
     if (!dorp.past(app.R.v)) await app.rijd('vrachtwagen', 'kast');
     if (dorp.past(app.R.v)) dorp.loket();
+  }
+  /** staat deze machine al op het erf? Het laden gaat door terwijl je rondloopt */
+  staatKlaar(id) {
+    const { VK, AK, BK } = this.app,
+      { EK } = BK;
+    if (id === 'voeren') return !!(VK.klaar && VK.W);
+    if (id === 'akker' || NODIG.includes(id)) return !!(AK.klaar && AK.tuigen);
+    if (id === 'hakselaar' || MACHINES.includes(id))
+      return !!(EK.klaar && EK.machine(id === 'hakselaar' ? 'gelekipper' : id));
+    return true;
+  }
+  /** wachten tot de machine er is, zodat je de missie niet nog een keer hoeft te kiezen */
+  async klaargezet(id) {
+    if (this.staatKlaar(id)) return true;
+    const { volgt } = this.app,
+      was = volgt?.();
+    this.wacht = id;
+    for (let i = 0; i < 240 && this.wacht === id && volgt?.() === was && !this.staatKlaar(id); i++)
+      await new Promise((klaar) => setTimeout(klaar, 250));
+    const door = this.wacht === id && volgt?.() === was && this.staatKlaar(id);
+    if (this.wacht === id) this.wacht = null;
+    return door;
   }
   /** in de trekker, vanaf waar je ook bent. Geeft of dat gelukt is; er = staat de machine al klaar? */
   async inTrekker(er) {
@@ -283,11 +307,12 @@ export class Missiewerk {
   }
   /** de volgende stap van het werk met de trekker */
   boeren(id, veld) {
-    const { M, BK, tik } = this.app,
+    const { M, BK } = this.app,
       { EK, trekker: v, B } = BK,
       { VK, AK } = this.app;
+    if (this.wacht === id) return { zin: t('De machines worden klaargezet. Een ogenblik.') };
     if (id === 'voeren')
-      return v && VK.hangt(v) ? { zin: VK.stap } : { zin: t('Haal de mengwagen op het erf.'), naar: STAL };
+      return v && VK.hangt(v) ? VK.kaartje() : { zin: t('Haal de mengwagen op het erf.'), naar: STAL };
     if (id === 'akker' || NODIG.includes(id)) {
       const { tuigen } = AK,
         werkveld = (veld && AK.velden.find((v) => v.id === veld)) || AK.werkveld,
@@ -307,8 +332,8 @@ export class Missiewerk {
     }
     if (!EK.klaar || !v || EK.machine(id)?.trekker !== v)
       return { zin: t('Haal de machine op het erf.'), naar: OP_HET_ERF };
-    if (id === 'giertank') return { zin: BK.TK.missie.textContent };
-    if (id === 'gelekipper') return { zin: BK.GK.missie.textContent };
+    if (id === 'giertank') return BK.TK.kaartje();
+    if (id === 'gelekipper') return BK.GK.kaartje();
     if (id === 'opraapwagen') return BK.RK.stap();
     if (id === 'balen') {
       if (B.aantal) return { zin: t('Rijd met de balen de groene schuur in en los ze daar.'), naar: LOSPLEK };
@@ -317,7 +342,7 @@ export class Missiewerk {
           .map((b) => b.p)
           .sort((a, b) => ver(a) - ver(b));
       if (!naar) return { zin: t('Er liggen geen balen meer. Pers eerst nieuwe met de balenpers.') };
-      return { zin: t(tik ? 'Rijd naast een baal en tik op de kraan.' : 'Rijd naast een baal en druk op E.'), naar };
+      return { zin: t('Rijd naast een baal.') + ' ' + knopzin(this.app, 'Inladen'), naar };
     }
     const land = veld ? M.weilanden.zoek(veld) : M.weiland,
       [dwars, langs] = land.naar(v.x, v.z),
@@ -326,7 +351,7 @@ export class Missiewerk {
     if (id === 'kipper') {
       if (BK.KK.W.vol < 0.02) return { zin: t('De bak is leeg. Kies hem opnieuw op het erf.'), naar: OP_HET_ERF };
       return erop
-        ? { zin: t(tik ? 'Sta stil en tik op de bak om te kiepen.' : 'Sta stil en druk op E om te kiepen.') }
+        ? { zin: t('Sta stil.') + ' ' + knopzin(this.app, 'Kiepen') }
         : { zin: t('Rijd met de volle bak naar het weiland.'), naar };
     }
     const klus = { maaier: BK.MK, hark: BK.HK, pers: BK.PK }[id],
@@ -336,16 +361,33 @@ export class Missiewerk {
     const werkt = klus.W.wil;
     if (id === 'maaier')
       return {
-        zin: werkt ? t('Maai het hoge gras') : t(tik ? 'Tik op de schijven om te maaien' : 'Druk op E om te maaien'),
+        zin: werkt ? t('Maai het hoge gras') : knopzin(this.app, 'Maaien'),
       };
     if (id === 'hark')
       return {
-        zin: werkt
-          ? t('Rijd over het gemaaide gras')
-          : t(tik ? 'Tik op de hark om te harken' : 'Druk op E om te harken'),
+        zin: werkt ? t('Rijd over het gemaaide gras') : knopzin(this.app, 'Harken'),
       };
     return {
-      zin: werkt ? t('Rijd over de rijen hooi') : t(tik ? 'Tik op de pers om te persen' : 'Druk op E om te persen'),
+      zin: werkt ? t('Rijd over de rijen hooi') : knopzin(this.app, 'Persen'),
     };
   }
+} /** missies die binnen beginnen, met hoe je daar naar binnen gaat als dat anders is dan door een gewone deur */
+const DOOR = {
+  bibliotheek: 'Loop door de rechter glazen deur naar binnen.',
+  tankstation: 'Loop door de glazen deur naar binnen.',
+  wagen: 'Loop door de open roldeur naar binnen.',
+  melken: 'Loop door de grote groene deuren de melkstal in.',
+  uitmesten: 'Loop door de grote open deur de schuur in.',
+  koeien: 'Loop door de grote open deur de schuur in.',
+};
+for (const id of (
+  'boodschappen bakker bloemist fietsenmaker dierenarts ijssalon pannenkoek drogist kledingwinkel eethuis slagerswinkel ' +
+  'boekwinkel kapper snackbar'
+).split(' '))
+  DOOR[id] = 'Loop door de deur naar binnen.';
+/** is het gebouw nog aan het laden, dan wacht je even; sta je al voor de deur, dan zegt het kaartje niet meer waar je heen moet maar hoe je binnenkomt */
+export function bijDeur(id, stap, { x, z }, rijdt) {
+  if (DOOR[id] && !stap) return { zin: t('De deur gaat zo open. Een ogenblik.') };
+  if (!DOOR[id] || !stap?.naar || Math.hypot(stap.naar.x - x, stap.naar.z - z) > 12) return stap;
+  return { ...stap, zin: t(rijdt ? 'Stap uit en loop naar de deur.' : DOOR[id]), dichtbij: true };
 }
