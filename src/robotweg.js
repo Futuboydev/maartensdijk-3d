@@ -287,10 +287,8 @@ export class Route {
       O = volgende;
       volgende = vorige;
     }
-    const plek = (i) => {
-        const j = klem(i, 0, n - 1);
-        return this.lijn.op(j * d, O[j], {});
-      },
+    const punten = O.map((o, i) => this.lijn.op(i * d, o, {}));
+    const plek = (i) => punten[klem(i, 0, n - 1)],
       V = O.map((_, i) => {
         const a = plek(i - 2),
           b = plek(i),
