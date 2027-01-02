@@ -83,6 +83,8 @@ export class Robots {
       W.plekken = [...plekken, ...ingangen()]
         .map((p) => ({ naam: p.naam, x: p.x, z: -p.y }))
         .filter((p) => W.wegen.bij(p.x, p.z).d < 45);
+      W.plekX = Float64Array.from(W.plekken, (p) => p.x);
+      W.plekZ = Float64Array.from(W.plekken, (p) => p.z);
       // 1906 staat net buiten het dorp: daar kan een robot pas heen als dat land geladen is
       W.kanWerken = this.buiten;
     };
@@ -139,12 +141,7 @@ export class Robots {
   }
   ergens(jij) {
     const plekken = this.W.plekken;
-    const afstanden = afstand2Batch(
-      plekken.map((p) => p.x),
-      plekken.map((p) => p.z),
-      jij.x,
-      jij.z,
-    );
+    const afstanden = afstand2Batch(this.W.plekX, this.W.plekZ, jij.x, jij.z);
     const L = plekken.filter((p, i) => afstanden[i] > 150 * 150);
     return L[Math.floor(this.toeval() * L.length)] || this.W.plekken[0];
   }
