@@ -9,6 +9,17 @@ Alles is in het Nederlands: code, commentaar, teksten en commits. Houd dat zo.
 **Lees eerst [docs/sdd.md](docs/sdd.md), de basisinstructie met de architectuur en de kwaliteitseisen. Alles wat je bouwt,
 gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je klaar bent.**
 
+## Verplicht: tijdelijke feature freeze (ownerbesluit Leendert, 2-1-2027)
+
+Met onmiddellijke ingang geldt voor alle agents en bijdragers een tijdelijke ontwikkelpauze voor nieuwe functionaliteit. Zie #769 en [het optimalisatievoorstel](docs/voorstel-technische-optimalisatie.md). Deze prioriteit gaat vóór bestaande taakclaims en uitbreidingswensen.
+
+- Pauzeer nieuwe voertuigen, missies, gebouwen, interieurs, kaartuitbreidingen en andere features; laat bestaande taken staan voor later.
+- Werk uitsluitend aan architectuuranalyse, gemeten prestatieoptimalisaties, noodzakelijke bugfixes en regressietests.
+- Behoud alle bestaande gameplay en de zeer hoge beeldkwaliteit; geen lagere resolutie, zichtafstand, details of schaduwkwaliteit.
+- Meet FPS, p95/p99-frametijden, haperingen en laadtijden vóór en na; onderzoek CPU/GPU, geheugen, C++/Wasm, workers en rendering. Geen onbewezen snelheidsclaims.
+- Merge geen feature-PR's tijdens de freeze, ook geen eerder geopende, tenzij Leendert als owner expliciet een uitzondering geeft. Volg bestaande test- en mergeregels.
+- Alleen Leendert als owner kan de freeze beëindigen of uitzonderingen toestaan. De toegang van bijdragers blijft ongewijzigd.
+
 ## Verplicht: C++ en WebAssembly voor rekenintensieve code (Leendert, 2-1-2027)
 
 Alle agents (Codex, Claude Code en overige) programmeren nieuwe rekenintensieve gameplay- en simulatiecode bij voorkeur in C++ en compileren die naar WebAssembly voor de bestaande browsergame. Gebruik C++ als standaard voor zware fysica, botsingsdetectie, terreinberekeningen, robotroutes en verkeerssimulatie. Zet bestaande JavaScript-hotspots stapsgewijs om wanneer metingen winst aantonen. JavaScript/Three.js blijft voor browserbediening, UI, rendering en integratie; shaders blijven GPU-code. Geen aparte experimentele game. Gebruik gebatchte typed arrays, reproduceerbare builds, asynchroon laden en een JavaScript-fallback. Meet inclusief overdrachtskosten op desktop en mobiel, behoud gedrag en volg de bestaande test- en mergeregels. Geen onnodige herschrijvingen of onbewezen snelheidsclaims. Zie #759 en #761.
