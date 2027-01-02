@@ -3,6 +3,8 @@
 const BIN =
   'AGFzbQEAAAABFAJgBn9/fHx/fwBgBn9/fHx8fwF/AwMCAAEFAwEAAgYPAn8BQYCIBAt/AEGAiAQLBzkEBm1lbW9yeQIADmFmc3RhbmQyX2JhdGNoAAANYmlubmVuX3N0cmFhbAABC19faGVhcF9iYXNlAwEKkwMC2gECBX8BfAJAIAVFDQAgBUEBcSEGQQAhBwJAIAVBAUYNACAFQX5xIQhBACEHIAQhBSABIQkgACEKA0AgBSAKKwMAIAKhIgsgC6IgCSsDACADoSILIAuioDkDACAFQQhqIApBCGorAwAgAqEiCyALoiAJQQhqKwMAIAOhIgsgC6KgOQMAIAVBEGohBSAJQRBqIQkgCkEQaiEKIAggB0ECaiIHRw0ACwsgBkUNACAEIAdBA3QiBWogACAFaisDACACoSICIAKiIAEgBWorAwAgA6EiAyADoqA5AwALC7QBAwF/AnwBf0EAIQYCQCAERAAAAAAAAAAAZEUNACAFRQ0AQQEhBiAAKwMAIAKhIgcgB6IgASsDACADoSIHIAeioCAEIASiIghjDQAgAUEIaiEGIABBCGohAUEBIQACQANAIAUgACIJRg0BIAYrAwAhBCABKwMAIQcgBkEIaiEGIAFBCGohASAJQQFqIQAgByACoSIHIAeiIAQgA6EiBCAEoqAgCGNFDQALCyAJIAVJIQYLIAYL';
 let kern;
+let laatsteAfstandBackend = 'js';
+export const afstandBackend = () => laatsteAfstandBackend;
 export const afstandWasmGereed = typeof WebAssembly !== 'undefined'
   ? Promise.resolve()
     .then(() => WebAssembly.instantiate(Uint8Array.from(atob(BIN), (c) => c.charCodeAt(0))))
@@ -13,6 +15,7 @@ export const afstandWasmGereed = typeof WebAssembly !== 'undefined'
     .catch(() => false)
   : Promise.resolve(false);
 export function afstand2Batch(x, z, px, pz) {
+  laatsteAfstandBackend = 'js';
   const n = x.length,
     uit = new Float64Array(n);
   if (z.length !== n) throw new RangeError('Ongelijke bufferlengtes');
@@ -28,6 +31,7 @@ export function afstand2Batch(x, z, px, pz) {
       new Float64Array(mem, b + bytes, n).set(z);
       kern.afstand2_batch(b, b + bytes, px, pz, b + 2 * bytes, n);
       uit.set(new Float64Array(mem, b + 2 * bytes, n));
+      laatsteAfstandBackend = 'wasm';
       return uit;
     } catch {
       /* JS blijft beschikbaar */
