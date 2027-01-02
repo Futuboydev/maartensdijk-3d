@@ -155,6 +155,7 @@ export class Robotspeler {
       sandbox: PR.sandbox,
       stoel: 0,
       robot: true,
+      hp: this.hp,
       bezit: [...PR.staat.vastgoed],
     };
   }

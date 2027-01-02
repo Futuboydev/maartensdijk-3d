@@ -1,9 +1,10 @@
 // De winkel leest alleen het kasboek. Instappen, lopen en de machines blijven bij het spel.
-import { BAAL, VOERTUIGEN } from './progressie.js';
+import { BAAL, VOERTUIGEN, PULS } from './progressie.js';
 import { t, bijTaal } from './taal.js';
 import { TREKKERNAMEN } from './trekkerkeuze.js';
 
 const $ = (s) => document.querySelector(s);
+const aanbod = { ...VOERTUIGEN, puls: PULS };
 const namen = {
   lopen: () => t('Loop 100 meter'),
   balen: () => t('Breng 8 balen naar de schuur'),
@@ -39,10 +40,11 @@ export class Winkel {
     });
     this.venster.addEventListener('close', () => (this.keuze = null));
     this.knoppen = {};
-    for (const id of Object.keys(VOERTUIGEN)) {
+    for (const id of Object.keys(aanbod)) {
       const knop = document.createElement('button');
       knop.className = 'shopitem';
-      knop.dataset.voertuig = id;
+      if (id === 'puls') knop.dataset.uitrusting = id;
+      else knop.dataset.voertuig = id;
       knop.onclick = () => this.bevestig(id);
       knop.append(document.createElement('b'), document.createElement('span'));
       $('#shoplijst').append(knop);
@@ -80,8 +82,8 @@ export class Winkel {
       else
         $('#shopbericht').textContent = t(
           'Nog €{0} nodig voor {1}.',
-          VOERTUIGEN[soort].prijs - this.kas.geld,
-          t(VOERTUIGEN[soort].naam),
+          aanbod[soort].prijs - this.kas.geld,
+          t(aanbod[soort].naam),
         );
     }
   }
@@ -101,14 +103,16 @@ export class Winkel {
         ? t('Elke baal die je thuisbrengt is €{0} waard.', BAAL)
         : t('Te voet verdien je genoeg voor je eerste fiets of trekker.');
     $('#shopgeld').textContent = t('Saldo: €{0}', kas.geld);
-    for (const [id, v] of Object.entries(VOERTUIGEN)) {
-      const knop = this.knoppen[id];
-      knop.disabled = kas.eigen(id) || kas.geld < v.prijs;
-      knop.classList.toggle('eigen', kas.eigen(id));
+    for (const [id, v] of Object.entries(aanbod)) {
+      const knop = this.knoppen[id],
+        eigen = id === 'puls' ? kas.puls : kas.eigen(id);
+      knop.hidden = id === 'puls' && !kas.eigen('chinook');
+      knop.disabled = eigen || kas.geld < v.prijs;
+      knop.classList.toggle('eigen', eigen);
       knop.firstChild.textContent = t(v.naam);
       knop.lastChild.textContent = kas.sandbox
         ? 'Gratis beschikbaar'
-        : kas.eigen(id)
+        : eigen
           ? '✓ ' + t('In bezit')
           : kas.geld < v.prijs
             ? '€' + v.prijs + ' · ' + t('Nog €{0} nodig voor {1}.', v.prijs - kas.geld, t(v.naam))
@@ -123,7 +127,7 @@ export class Winkel {
   bevestig(id) {
     if (this.keuze || this.knoppen[id].disabled) return;
     this.keuze = id;
-    const { prijs, naam } = VOERTUIGEN[id];
+    const { prijs, naam } = aanbod[id];
     $('#shopvraag p').textContent = t(
       '{0} kopen voor €{1}? Je houdt €{2} over.',
       t(naam),
@@ -137,9 +141,9 @@ export class Winkel {
   koop() {
     const id = this.keuze;
     if (!id) return;
-    const gelukt = this.kas.koop(id);
+    const gelukt = id === 'puls' ? this.kas.koopPuls() : this.kas.koop(id);
     this.overzicht();
-    if (gelukt) $('#shopbericht').textContent = t('{0} gekocht.', t(VOERTUIGEN[id].naam));
+    if (gelukt) $('#shopbericht').textContent = t('{0} gekocht.', t(aanbod[id].naam));
     $('#shop .dicht').focus();
   }
 }

@@ -38,6 +38,8 @@ export class Samenspel {
         balen: (id, b) => this.seintjes.balen?.(id, b),
         land: (id, b) => this.seintjes.land?.(id, b),
         haksel: (id, b) => this.seintjes.haksel?.(id, b),
+        sporen: (L) => this.seintjes.sporen?.(L),
+        treffer: (id, b) => this.seintjes.treffer?.(id, b),
         schade: (id, b) => this.seintjes.schade?.(id, b),
         vuur: (id, b) => this.seintjes.vuur?.(id, b),
         akker: (id, b) => this.seintjes.akker?.(id, b),
@@ -51,7 +53,10 @@ export class Samenspel {
           // ook zonder robots en in je eentje weet je zo wat er op de beurs gebeurt; sandbox en gewoon spel blijven los
           if (b.nieuws && b.sandbox === this.lees().saldo.sandbox) NIEUWS.hoor(b.nieuws, tikNu());
           const g = this.gasten.G.get(id);
-          if (g) g.roepnaam = b.naam;
+          if (g) {
+            g.roepnaam = b.naam;
+            g.hp = b.hp;
+          }
           if (anders) this.seintjes.anders?.();
           this.gasten.robot(id, b.robot);
           this.gasten.draagt(id, b.kleren);

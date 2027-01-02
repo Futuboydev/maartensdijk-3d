@@ -88,9 +88,12 @@ export class Zakbeeld {
   /** de zak hangt in het verlengde van de kabel */
   zet() {
     const { Z, V } = this;
-    V.toon(Z.hangt);
-    if (!Z.hangt) return;
-    A.set(Z.haak[0] - Z.p[0], Z.haak[1] - Z.p[1], Z.haak[2] - Z.p[2]);
+    const zichtbaar = Z.hangt || (Z.los && Z.uit > 0);
+    V.toon(zichtbaar);
+    if (!zichtbaar) return;
+    this.kabel.visible = !Z.los;
+    if (Z.los) A.set(0, TOP + 1, 0);
+    else A.set(Z.haak[0] - Z.p[0], Z.haak[1] - Z.p[1], Z.haak[2] - Z.p[2]);
     const lang = A.length();
     Q.setFromUnitVectors(OP, A.normalize());
     // leeg hangt het doek slap

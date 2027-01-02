@@ -175,7 +175,20 @@ const MOB = !!process.env.MOB,
   assert.equal(W.sterren, 2);
   W.tijd = W.ruim * 1.7 + 1;
   assert.equal(W.sterren, 1);
+  const los = new Waterzak(droog, kans);
+  for (let i = 0; i < 200; i++) los.tik(DT, [0, 62, 0], 62);
+  los.vol = 1;
+  assert.ok(los.ontkoppel() && !los.hangt && !los.klep());
+  const y = los.p[1];
+  for (let i = 0; i < 30; i++) los.tik(DT, [i, 62, 0], 62);
+  assert.ok(los.p[1] < y - 4 && Math.abs(los.p[0]) < 0.5);
+  for (let i = 0; i < 300; i++) los.tik(DT, [80, 62, 0], 62);
+  assert.equal(los.uit, 0);
+  los.koppel();
+  for (let i = 0; i < 120; i++) los.tik(DT, [80, 62, 0], 62);
+  assert.ok(los.hangt && los.vol === 0);
   console.log('rekenen goed');
+  if (process.env.REKEN) process.exit();
 }
 
 // ---- in het spel ----

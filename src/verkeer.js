@@ -335,6 +335,14 @@ export class Verkeer {
       const stuur = Math.max(Math.min(1, a.v / 2.5), a.inhaal !== undefined ? 0 : kant ? 0.45 : a.wacht > 3 ? 0.35 : 0);
       a.vo = (a.vo || 0) + (klem((doel - a.o) * 0.9, -1.3, 1.3) * stuur - (a.vo || 0)) * naar(dt, 2.5);
       a.o += a.vo * dt;
+      if (a.herstel > 0) {
+        a.v = 0;
+        a.herstel -= dt;
+        if (a.herstel <= 0) {
+          a.hp = 100;
+          if (a.auto?.g) a.auto.g.scale.y = 1;
+        }
+      }
       a.s += a.v * a.r * dt;
       if (a.r < 0 && a.s < (a.fiets ? this.rotonde.fietsen.naad : NAAD)) this.rotonde.over(a);
       else if (a.s > lijn.lang && !this.rotonde.terug(a, L)) a.s = lijn.lang;

@@ -346,7 +346,7 @@ export class Dronebeeld {
     }
     for (const k of W.kogels) {
       q.setFromUnitVectors(this.voor, r.set(k.vx, k.vy, k.vz).normalize());
-      M4.compose(p.set(k.x, k.y, k.z), q, s.set(0.16, 0.16, 9));
+      M4.compose(p.set(k.x, k.y, k.z), q, k.puls ? s.set(1.3, 1.3, 2.4) : s.set(0.16, 0.16, 9));
       zet('kogel');
     }
     for (const k of this.plekken) {

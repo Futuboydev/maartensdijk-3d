@@ -258,13 +258,31 @@ export const LICHT = `
 export const SCHROEI = `
   uniform vec3 uSchroei[${PAND.meest}];
   uniform int uSchroeiN;
+  uniform int uTrefferN;
+  uniform vec4 uTreffer[6];
+  uniform vec4 uPuin[6];
   const vec3 ROETZWART=vec3(.016,.014,.013);
   float schroei(vec3 p){
-    if(uSchroeiN<1||p.y<.35)return 0.;
+    if((uSchroeiN<1&&uTrefferN<1)||p.y<.35)return 0.;
     float s=0.,ruis=(texture(tRuis,p.xz*.11+p.y*.17).r-.5)*6.;
     for(int i=0;i<uSchroeiN;i++){
       float d=distance(p.xz,uSchroei[i].xy);
       if(d<12.5)s=max(s,uSchroei[i].z*smoothstep(9.5,4.,d+ruis));
+    }
+    for(int i=0;i<uTrefferN;i++){
+      vec4 q=uTreffer[i];
+      vec4 vak=uPuin[i];
+      if(vak.z>vak.x&&all(greaterThanEqual(p.xz,vak.xy))&&all(lessThanEqual(p.xz,vak.zw))){
+        // Alleen lage, geblakerde muurresten staan nog overeind.
+        if(p.y>1.42+ruis*.32)discard;
+        s=1.;
+      }
+      float d=distance(p,q.xyz)/q.w;
+      if(d<1.){
+        // Een raket slaat een gat met een rafelige rand. Lichte treffers geven alleen roet.
+        if(q.w>3.&&d<.61+ruis*.043)discard;
+        s=max(s,1.-smoothstep(.59,1.,d+ruis*.039));
+      }
     }
     return .93*s*(.55+.45*smoothstep(.5,4.5,p.y));
   }

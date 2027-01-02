@@ -22,6 +22,7 @@ export class Droneklus {
   constructor(M, S, G, op) {
     Object.assign(this, { M, S, G, op });
     this.W = new Drones(Math.random, (x, z) => M.hoogte(x, z));
+    this.W.doelen = () => op.treffers?.doelen() || [];
     this.L = new Bijladen();
     this.vuur = false;
     this.houdt = null; // zo lang is de wapenknop al in
@@ -62,7 +63,7 @@ export class Droneklus {
   }
   /** jij vliegt en mag zelf schieten, met of zonder drones */
   get los() {
-    return !!this.v && !this.op.bezig();
+    return !!this.v && this.op.eigen() && !this.op.bezig();
   }
   /** de wapenknop in of los: kort is wisselen, lang is de raketten afwerpen */
   wapen(in_) {
@@ -281,14 +282,25 @@ export class Droneklus {
     } else if (wat === 'klaar') this.klaar(d);
   }
   /** een schot ernaast: soms breekt er brand uit, en dat kost geld */
-  inslag(q) {
+  effect(q) {
+    this.maakBeeld();
     if (q.y != null) {
       const { M } = this,
         ver = this.v ? Math.hypot(q.x - this.v.x, q.z - this.v.z) : 0;
       // op een dak, een boom of het water komt geen zwarte plek
-      this.beeld?.raakt(q, M.hoogte(q.x, q.z) < 0.3 && M.bodem(q.x, q.z) !== 9, this.rook);
+      if (!q.raket && !q.puls) {
+        this.beeld.stof(q, this.rook);
+        return;
+      }
+      this.beeld?.raakt(q, !q.doelwit && M.hoogte(q.x, q.z) < 0.3 && M.bodem(q.x, q.z) !== 9, this.rook);
       if (!q.los) this.G.drone?.('raak', ver);
     }
+  }
+  inslag(q) {
+    if (q.y == null) return;
+    this.effect(q);
+    if (!q.los) this.op.treffers?.raak(q);
+    if (q.doelwit || q.puls) return;
     const w = this.op.verdwaald?.inslag(q);
     if (!w) return;
     const waar = t(

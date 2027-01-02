@@ -7,7 +7,7 @@ import { PLEKKEN as DORP } from './blus.js';
 export const BOETE = 100,
   MEEST = 2; // vaker breekt er in een missie geen brand uit
 const KANS = { raket: 0.5, kogels: 0.25, los: 0.15 },
-  DICHTBIJ = 1000; // zonder drones kun je kiezen waar je schiet: verder dan dit van een plek gebeurt er niets
+  DICHTBIJ = 4; // alleen brand als de inslag de vaste blusplek zelf raakt
 
 /** de plek het dichtst bij de inslag, of niets; mag = { dorp, bos(plek) } zegt waar het nu kan */
 export function brandplek(x, z, mag) {
@@ -28,7 +28,7 @@ export class Verdwaald {
     this.n = 0;
   }
   /** een raket of een handvol kogels komt ergens neer; geeft { waar, boete } als er brand uitbreekt */
-  inslag({ x, z, raket, los, vrij }) {
+  inslag({ x, z, raket, los }) {
     if (this.n >= MEEST || this.kans() >= KANS[los ? 'los' : raket ? 'raket' : 'kogels']) return null;
     const { op } = this,
       [dorp, bos] = [op.dorp(), op.bos()],
@@ -36,7 +36,7 @@ export class Verdwaald {
         dorp: !!dorp && !dorp.kapot && !dorp.W.plek,
         bos: (p) => !!bos && op.chinook() && !bos.W.plek && bos.W.land(p.x, p.z),
       });
-    if (!plek || (vrij && plek.ver > DICHTBIJ)) return null;
+    if (!plek || plek.ver > DICHTBIJ) return null;
     const klus = plek.waar === 'dorp' ? dorp : bos;
     if (!klus.brand(plek.nr)) return null;
     this.n++;

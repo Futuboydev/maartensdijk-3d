@@ -1,6 +1,21 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  'De F-35 en de bewapende Chinook kunnen iedereen raken, ook te voet en buiten missies. Bij total loss kun je je voertuig kwijtraken.':
+    'The F-35 and an equipped Chinook can hit anyone, even on foot or outside missions. A write-off may cost you your vehicle.',
+  'Chinook · verdedigingspuls': 'Chinook · defensive pulse',
+  Puls: 'Pulse',
+  'Geraakt! Nog {0} levenspunten.': 'Hit! {0} health left.',
+  'Geraakt! Je herstelt over 5 seconden.': 'Hit! You recover in 5 seconds.',
+  'Je kunt weer verder.': 'You can move again.',
+  'waterzak afkoppelen of vastmaken': 'release or attach bucket',
+  'verdedigingspuls na aankoop': 'defence pulse after purchase',
+  'Waterzak vast. Stijg op om hem te laten zakken.': 'Bucket attached. Climb to lower it.',
+  'Waterzak los. Je kunt zonder zak verder vliegen.': 'Bucket released. You can fly without it.',
+  'Stijg eerst op tot de waterzak uithangt.': 'Climb until the bucket is hanging below you.',
+  'Koppel de waterzak weer aan om verder te blussen.': 'Reattach the bucket to keep fighting the fire.',
+  'Zak vast': 'Attach bucket',
+  'Zak los': 'Drop bucket',
   Wissen: 'Clear',
   'Voltooi de vakmanmissie': 'Complete the tradesperson mission',
   Trekkracht: 'Pulling power',

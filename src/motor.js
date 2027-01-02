@@ -140,6 +140,9 @@ export class Motor {
       // brandschade: x, z en hoe zwart, zie blusbeeld.js
       uSchroei: { value: Array.from({ length: PAND.meest }, () => new T.Vector3()) },
       uSchroeiN: { value: 0 },
+      uTrefferN: { value: 0 },
+      uPuin: { value: Array.from({ length: 6 }, () => new T.Vector4()) },
+      uTreffer: { value: Array.from({ length: 6 }, () => new T.Vector4()) },
       uSchuur: { value: new T.Vector4() },
       uSchuurM: { value: new T.Vector4(0, 0, 0, 0) },
       uBinM: { value: new T.Vector4(0, 0, 0, 0) }, // een Vector4 begint met w = 1, en dan ligt alles binnen

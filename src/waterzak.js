@@ -42,6 +42,8 @@ export class Waterzak {
     this.rust();
   }
   rust() {
+    this.los = false;
+    this.val = 0;
     this.uit = 0; // hoe ver de kabel is uitgerold, 0 tot 1
     this.vol = 0;
     this.open = this.nat = this.vult = false;
@@ -52,8 +54,20 @@ export class Waterzak {
     this.rest = 0;
     this.breed = 0;
   }
+  ontkoppel() {
+    if (!this.hangt || this.los) return false;
+    this.los = true;
+    this.vult = this.nat = this.open = false;
+    this.val = 0;
+    return true;
+  }
+  koppel() {
+    const water = this.water;
+    this.rust();
+    this.water = water;
+  }
   get hangt() {
-    return this.uit > 0.12;
+    return !this.los && this.uit > 0.12;
   }
   get liter() {
     return Math.round((this.vol * LITER) / 50) * 50;
@@ -70,6 +84,22 @@ export class Waterzak {
    */
   tik(dt, haak, boven, mee = true) {
     const er = [];
+    if (this.los) {
+      if (this.uit)
+        inStappen(dt, (h) => {
+          this.v[1] -= G * h;
+          for (let i = 0; i < 3; i++) this.p[i] += this.v[i] * h;
+          const grond = Math.max(0, this.land.grond(this.p[0], this.p[2]));
+          if (this.p[1] <= grond) {
+            this.p[1] = grond;
+            this.v.fill(0);
+            this.val += h;
+            if (this.val >= 2) this.uit = this.vol = 0;
+          }
+        });
+      this.valt(dt, er);
+      return er;
+    }
     if (!this.haak) {
       this.haak = [...haak];
       this.p = [...haak];

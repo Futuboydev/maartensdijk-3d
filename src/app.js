@@ -31,6 +31,7 @@ import { Schadebeeld } from './schadebeeld.js';
 import { Samenblus } from './samenblus.js';
 import { Samenbos } from './samenbos.js';
 import { Samendrones } from './samendrones.js';
+import { Treffers } from './treffers.js';
 import { Samenschade } from './samenschade.js';
 import { Conditie, HOUDT, procent, welk } from './conditie.js';
 import { Crash } from './crash.js';
@@ -166,6 +167,7 @@ let M,
   VK, // koeien voeren met de mengwagen
   AK, // ploegen, eggen en zaaien
   BL, // branden blussen met de brandweerwagen
+  TRF, // inslagen in het dorp
   DK, // drones onderscheppen met de F-35
   ZK, // bosbranden blussen met de waterzak onder de Chinook
   krant, // de Vierklank met de fiets
@@ -439,9 +441,26 @@ HULP.balenPad = BALENHULP.pad;
 HULP.auto = TEMPOHULP[tik ? 'tik' : 'toetsen'];
 HULP.autoPad = TEMPOHULP.pad;
 HULP.chinook = tik
-  ? [...HULP.heli.slice(0, -1), ['Parachute', 'eruit springen'], ['Druppel', 'water lossen']]
-  : [...HULP.heli.slice(0, -1), ['O', 'eruit springen'], ['B', 'bosbrand blussen'], ['K', 'landen en uitstappen']];
-HULP.chinookPad = [...HULP.heliPad, ['B', 'eruit springen'], ['RB', 'bosbrand blussen']];
+  ? [
+      ...HULP.heli.slice(0, -1),
+      ['Parachute', 'eruit springen'],
+      ['Druppel', 'water lossen'],
+      ['Zak los', 'waterzak afkoppelen of vastmaken'],
+    ]
+  : [
+      ...HULP.heli.slice(0, -1),
+      ['O', 'eruit springen'],
+      ['B', 'bosbrand blussen'],
+      ['N', 'waterzak afkoppelen of vastmaken'],
+      ['Y', 'verdedigingspuls na aankoop'],
+      ['K', 'landen en uitstappen'],
+    ];
+HULP.chinookPad = [
+  ...HULP.heliPad,
+  ['B', 'eruit springen'],
+  ['RB', 'bosbrand blussen'],
+  ['LB', 'waterzak afkoppelen of vastmaken'],
+];
 HULP.parachute = tik
   ? [
       ['Parachute', 'parachute openen'],
@@ -1338,7 +1357,27 @@ function huizenAan() {
     loon: (sterren) => (sandbox ? 0 : PR?.bosbrand(sterren)),
     terug: (euro) => (!sandbox && PR && euro ? (PR.verdien(euro), euro) : 0),
   });
+  TRF = new Treffers({
+    M,
+    R,
+    S,
+    bewaar,
+    leven: () => V,
+    spel: () => SM,
+    schade: () => SD,
+    robots: () => RO,
+    melding,
+    beeld: (q) => DK.effect(q),
+    vrij: () => !RC.aan && !RG.aan && !RL?.aan && !W && staat === 'lopen' && !F.aan,
+  });
+  const puls = $('#puls');
+  puls.onclick = () => {
+    if (!PR?.puls || !TRF.vrij()) return;
+    if (R.v?.staat) return melding(t('Eerst opstijgen'), 1600);
+    TRF.puls(DK.W);
+  };
   DK = new Droneklus(M, S, G, {
+    treffers: TRF,
     ...op(null),
     R,
     tik,
@@ -1951,7 +1990,7 @@ doek.addEventListener(
 );
 $('#k_geluid').onclick = () => geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
 // Met een duim op de joystick levert een tik van de andere hand geen gewone klik op.
-for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring, #m_tempo button')) {
+for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring, #m_tempo button, #luchtacties button')) {
   knop.addEventListener('pointerup', (e) => {
     if (e.pointerType !== 'touch' || e.isPrimary) return;
     if (knop.contains(document.elementFromPoint(e.clientX, e.clientY))) knop.click();
@@ -1987,6 +2026,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyE' && !$('#vracht').hidden) return dorp.loket();
   if (e.code === 'KeyE' && !$('dialog[open]') && GA?.doe()) return;
+  if (e.code === 'KeyY' && R.v?.soort === 'chinook') return $('#puls').click();
   if (!RC.aan && (ZK?.toets(e.code) || DK?.toets(e.code) || BK?.toets(e.code))) return;
   if (!$('dialog[open]') && (machinist()?.toets(e.code) || reiziger()?.toets(e.code))) return;
   if (!$('dialog[open]') && KD?.toets(e.code)) return;
@@ -2511,7 +2551,7 @@ const PAD = new Pad({
     !RG.aan &&
     !RC.aan &&
     !$('dialog[open]') &&
-    (DK?.toets('KeyN') || BK?.toets('KeyQ') || TS?.toets('KeyQ') || wisselTrekker()),
+    (ZK?.toets('KeyN') || DK?.toets('KeyN') || BK?.toets('KeyQ') || TS?.toets('KeyQ') || wisselTrekker()),
 });
 let jaarloop; // alleen als het seizoen vanzelf wisselt
 /** het gekozen seizoen; vanzelf begint met wat je nu ziet, of gaat verder waar je de vorige keer was */
@@ -2848,6 +2888,14 @@ function lus(nu) {
   GA?.tik(R.v);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ZK?.tik(dt);
+  TRF?.tik(dt);
+  const puls = $('#puls');
+  puls.hidden = !(R.v?.soort === 'chinook' && PR?.puls && TRF?.vrij());
+  if (!puls.hidden) {
+    const tekst = (tik ? '' : 'Y · ') + t('Puls');
+    if (puls.textContent !== tekst) puls.textContent = tekst;
+    puls.disabled = TRF.wacht > 0;
+  }
   DK?.tik(dt);
   BZ?.tik(dt);
   krant?.tik(dt);
@@ -2892,7 +2940,8 @@ function lus(nu) {
       fietsStap(S, overDeWeg({ x: S.x, z: S.z, kijk: S.koers, v: S.vaart }, RC, kindGas()), dt);
     else {
       const { x, z } = S;
-      S.tik(dt);
+      if (TRF?.hp === 0) S.stop();
+      else S.tik(dt);
       if (!sandbox && !S.fiets && !R.v) PR?.loop(Math.hypot(S.x - x, S.z - z));
     }
     S.h = huis()?.h ?? (M.ophoging?.(S.x, S.z, S.h) || 0);
@@ -3373,6 +3422,8 @@ async function robotsAan() {
         saldo: {
           naam: SM?.naam,
           tikt: SM?.tikt,
+          puls: PR.puls,
+          hp: TRF?.hp,
           geld: sandbox ? 0 : PR.geld,
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
@@ -3384,6 +3435,7 @@ async function robotsAan() {
       }),
       {
         erbij(id) {
+          if (SM.id === 0 && TRF?.lijst.length && !RO?.is(id)) SM.lijn.stuurSporen(id, TRF.lijst);
           // je eigen robots horen er vanaf het begin bij
           if (!RO?.is(id)) melding(t('{0} doet mee', wieIs(id)), 2600);
           volgMaker();
@@ -3428,6 +3480,8 @@ async function robotsAan() {
         bos: (id, b) => SZB?.hoor(id, b),
         drones: (id, b) => SDR?.hoor(id, b),
         akker: (id, b) => AK?.hoor(id, b),
+        treffer: (id, b) => TRF?.hoor(id, b),
+        sporen: (L) => TRF?.onthoud(L),
         schade: (id, b) => SX?.hoor(id, b),
         hart() {
           RO?.hart();

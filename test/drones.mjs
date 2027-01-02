@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { Bijladen, DUUR, VELD } from '../src/bijladen.js';
 import { Drones, GOLVEN, PLEKKEN, WAPENS } from '../src/drones.js';
+import { PLEKKEN as DORP } from '../src/blus.js';
+import { PLEKKEN as BOS } from '../src/bosbrand.js';
 import { BOETE, brandplek, MEEST, Verdwaald } from '../src/verdwaald.js';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
@@ -102,26 +104,27 @@ const BEELD = process.argv.includes('beeld'),
         };
       };
     let q = proef(true, 0);
-    assert.deepEqual(q.V.inslag({ x: 926, z: -1100, raket: true }), { waar: 'bos', boete: 30 });
+    assert.deepEqual(q.V.inslag({ ...BOS[0], raket: true }), { waar: 'bos', boete: 30 });
     assert.equal(q.bos.boete, 30, 'terugkrijgen is wat je echt betaalde');
-    assert.equal(q.V.inslag({ x: 926, z: -1100, raket: true }).waar, 'dorp', 'het bos brandt al');
+    assert.equal(q.V.inslag({ ...BOS[0], raket: true }), null, 'het bos brandt al');
+    assert.equal(q.V.inslag({ ...DORP[0], raket: true }).waar, 'dorp');
     assert.equal(q.V.inslag({ x: 0, z: 0, raket: true }), null);
     assert.equal(q.V.n, MEEST);
     assert.deepEqual(q.kas, [BOETE, BOETE]);
     q = proef(false, 0);
-    assert.equal(q.V.inslag({ x: 926, z: -1100, raket: false }).waar, 'dorp', 'zonder Chinook geen bosbrand');
+    assert.equal(q.V.inslag({ ...BOS[0], raket: false }), null, 'zonder Chinook geen bosbrand');
     q = proef(true, 0.9);
     assert.equal(q.V.inslag({ x: 0, z: 0, raket: true }), null);
     assert.deepEqual(q.kas, []);
     assert.equal(brandplek(0, 0, { dorp: false, bos: () => false }), null);
-    // zestig kogels in het niets is een inslag
+    // kogels die niets raken geven geen inslag
     const D = new Drones(() => 0.5);
     D.start(0);
     const j = { x: 9000, y: 260, z: 9000, nx: 0, ny: 0, nz: 1, vx: 0, vy: 0, vz: 100 };
     D.over.amraam = D.over.sidewinder = 0;
     let n = 0;
     for (let i = 0; i < 12 / DT; i++) n += D.tik(DT, j, true).filter(([wat]) => wat === 'inslag').length;
-    assert.equal(n, WAPENS.kanon.aantal / 60);
+    assert.equal(n, 0);
   }
   // zelf kiezen: raketten, kanon en weer vanzelf; wat je koos schiet ook als het andere beter past
   {
@@ -189,8 +192,8 @@ const BEELD = process.argv.includes('beeld'),
       () => 0,
     );
     assert.equal(V.inslag({ x: 9000, z: 9000, raket: true, vrij: true }), null);
-    assert.ok(V.inslag({ x: 9000, z: 9000, raket: true }));
-    assert.ok(V.inslag({ x: -500, z: 200, raket: true, vrij: true }));
+    assert.ok(!V.inslag({ x: 9000, z: 9000, raket: true }));
+    assert.ok(V.inslag({ ...DORP[0], raket: true, vrij: true }));
   }
   // bijladen: alleen op het veld, en alleen als je blijft staan
   {
@@ -408,7 +411,7 @@ w = await p.evaluate(async () => {
   await DK.begin(1);
   DK.op.verdwaald.kans = () => 0;
   const voor = PR.geld;
-  DK.inslag({ x: -700, z: 700, raket: true });
+  DK.inslag({ x: -953.7, z: -999.5, y: 0, raket: true });
   __frame(2);
   uit.boete = voor - PR.geld;
   uit.zin = document.querySelector('#melding')?.textContent;
@@ -425,7 +428,7 @@ w = await p.evaluate(async () => {
   BL.weg();
   // met een lege beurs kom je niet in de schuld
   PR.staat.geld = 30;
-  DK.inslag({ x: -700, z: 700, raket: true });
+  DK.inslag({ x: -953.7, z: -999.5, y: 0, raket: true });
   uit.leeg = PR.geld;
   BL.klaar(3);
   uit.leegTerug = PR.geld;

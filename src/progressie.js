@@ -91,6 +91,7 @@ function bewaardeHuurdag(dag) {
   return typeof dag === 'string' && huurdag(new Date(dag)) === dag ? dag : null;
 }
 
+export const PULS = { naam: 'Chinook · verdedigingspuls', prijs: 750 };
 export class Progressie {
   constructor({ bewaar, sandbox = false, beloonKlus = () => {} } = {}) {
     this.sandbox = sandbox;
@@ -119,6 +120,7 @@ export class Progressie {
         : null,
       beurs: leesBeurs(oud?.beurs),
     };
+    if (oud?.puls === true && this.eigen('chinook')) this.staat.puls = true;
     this.staat.wagens = leesWagens(oud?.wagens);
     this.staat.bank = leesBank(oud?.bank, (id) => this.bezitVastgoed(id));
     this.bank = new Bank(this);
@@ -189,6 +191,16 @@ export class Progressie {
     this.bewaarNu();
     return n;
   }
+  get puls() {
+    return this.sandbox || this.staat.puls === true;
+  }
+  koopPuls() {
+    if (!this.eigen('chinook') || this.puls || this.geld < PULS.prijs) return false;
+    this.staat.geld -= PULS.prijs;
+    this.staat.puls = true;
+    this.bewaarNu();
+    return true;
+  }
   koop(soort) {
     if (typeof soort !== 'string' || !Object.hasOwn(VOERTUIGEN, soort)) return false;
     const v = VOERTUIGEN[soort];
@@ -211,6 +223,7 @@ export class Progressie {
     const n = this.staat.voertuigen.indexOf(soort);
     if (this.sandbox || n < 0) return false;
     this.staat.voertuigen.splice(n, 1);
+    if (soort === 'chinook') delete this.staat.puls;
     this.bewaarNu();
     return true;
   }
@@ -282,6 +295,7 @@ export class Progressie {
     Object.assign(staat, { geld: 0, voertuigen: [], vastgoed: [], verbouwd: {}, missies: {}, wagens: {} });
     for (const id of Object.keys(this.stand)) this.stand[id] = 0;
     this.afstand = 0;
+    delete staat.puls;
     staat.bezorger = leesBezorger(null);
     staat.vierklank = leesKrant(null);
     staat.beurs = leesBeurs(null);

@@ -15,6 +15,7 @@ import { keurBalen } from './samenbalen.js';
 import { keurLand } from './samenland.js';
 import { keurHaksel } from './samenhaksel.js';
 import { keurBriefje } from './samenrace.js';
+import { keurTreffer } from './treffers.js';
 import { keurSchade } from './samenschade.js';
 
 const VOOR = 'maartensdijk3d-10-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
@@ -36,6 +37,7 @@ const VOOR = 'maartensdijk3d-10-', // het cijfer gaat omhoog als de berichten ve
     ['akker', 'akkers', keurAkker, 'akker'],
     ['bos', 'bossen', keurBos, 'bos'],
     ['drone', 'dronen', keurDrones, 'drones'],
+    ['treffer', 'treffers', keurTreffer, 'treffer'],
   ];
 
 /** geld, gewoon spel of sandbox, wat iemand aan de koffietafel doet, of het een robot is, zijn panden op Munda, wat hij daaraan verbouwde en zijn kleren */
@@ -51,6 +53,8 @@ export function keurSaldo(w) {
     stoel: [1, 2, 3].includes(w.stoel) ? w.stoel : 0,
     robot: w.robot === true,
     ...(roepnaam(w.naam) && { naam: roepnaam(w.naam) }),
+    ...(w.puls === true && { puls: true }),
+    ...(Number.isInteger(w.hp) && w.hp >= 0 && w.hp < 100 && { hp: w.hp }),
     ...(w.tikt === true && { tikt: true }),
     bezit,
     ...(w.nieuws && { nieuws: keurNieuws(w.nieuws) }),
@@ -237,7 +241,12 @@ export class Verbinding {
   stuurTik(s) {
     if (this.spil && this.open) for (const c of this.lijnen.values()) if (!c.robot) this.zeg(c, { tikspel: s });
   }
+  stuurSporen(id, sporen) {
+    const c = this.lijnen.get(id);
+    if (this.spil && c && !c.robot) this.zeg(c, { sporen });
+  }
   vanSpil(d) {
+    if (Array.isArray(d?.sporen)) this.seintjes.sporen?.(d.sporen);
     if (d?.tikspel) {
       const s = keurTik(d.tikspel);
       if (s) this.seintjes.tikspel?.(s);
@@ -321,6 +330,9 @@ export class Verbinding {
     this.post(POST[10], b);
   }
   /** de drones en jouw raketten aan iedereen */
+  stuurTreffer(b) {
+    this.post(POST[12], b);
+  }
   stuurDrones(b) {
     this.post(POST[11], b);
   }

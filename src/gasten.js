@@ -94,7 +94,7 @@ class Gast extends Medespeler {
     bord.hidden = p.z > 1 || p.z < -1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05;
     if (bord.hidden) return;
     bord.style.transform = `translate(${(((p.x + 1) / 2) * b).toFixed(1)}px,${(((1 - p.y) / 2) * h).toFixed(1)}px) translate(-50%,-100%)`;
-    const naam = this.roepnaam || t(this.naam),
+    const naam = (this.roepnaam || t(this.naam)) + (this.hp < 100 ? ' · ♥ ' + this.hp : ''),
       afstand = ver < 25 ? '' : ver < 995 ? Math.round(ver / 5) * 5 + ' m' : (ver / 1000).toFixed(1) + ' km';
     if (bord.firstChild.textContent !== naam) bord.firstChild.textContent = naam;
     if (bord.lastChild.textContent !== afstand) bord.lastChild.textContent = afstand;

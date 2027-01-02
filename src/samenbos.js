@@ -21,8 +21,16 @@ export function keurBos(w) {
     Array.isArray(w?.zak) && w.zak.length === 3 && w.zak.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)
       ? w.zak
       : null;
+  const val =
+    zak &&
+    Array.isArray(w.val) &&
+    w.val.length === 6 &&
+    w.val.every((n, i) => Number.isFinite(n) && Math.abs(n) < (i < 3 ? 50000 : 500))
+      ? w.val
+      : null;
+  if (w?.nr === -1) return { nr: -1, zak, val };
   const b = keurVuur(w, PLEKKEN, MEEST, ([x, z], nr) => Math.hypot(x - PLEKKEN[nr].x, z - PLEKKEN[nr].z) < OVERSLAAN);
-  return b && { ...b, straal: null, zak };
+  return b && { ...b, straal: null, zak, ...(val && { val }) };
 }
 
 export class Samenbos extends Samenblus {
@@ -48,13 +56,14 @@ export class Samenbos extends Samenblus {
   hoor(id, b) {
     const { BL } = this,
       { plek } = BL.W;
+    this.zak(id, b.zak, b.val);
+    if (b.nr === -1) return;
     super.hoor(id, b);
-    this.zak(id, b.zak);
     if (BL.W.plek && BL.W.plek !== plek && BL.W.gast && BL.op.eigen())
       BL.op.melding(t('Bosbrand! {0} blust al. Help mee met je Chinook.', t(KLEUREN[this.bron][0])), 6000);
   }
   /** de zak van een ander; hij beweegt hier zelf mee met de Chinook die je al ziet */
-  zak(id, stand) {
+  zak(id, stand, val) {
     let q = this.zakken.get(id);
     if (!stand) return q && this.zakWeg(id);
     if (!q) {
@@ -63,8 +72,12 @@ export class Samenbos extends Samenblus {
       q.Z.uit = stand[0];
       this.zakken.set(id, q);
     }
+    if (val) {
+      Object.assign(q.Z, { los: true, p: val.slice(0, 3), v: val.slice(3), open: false });
+    } else if (q.Z.los) q.Z.koppel();
     const [uit, vol, open] = stand;
     Object.assign(q, { t: 0, mee: uit >= q.uit, uit });
+    q.Z.uit = uit;
     q.Z.vol = vol;
     q.Z.open = open > 0.5 && vol > 0;
   }
@@ -89,8 +102,13 @@ export class Samenbos extends Samenblus {
     this.slinger(dt);
     // de klep ging open of dicht, of de zak is net binnen: dat moet meteen
     const { Z } = this.BL,
-      nu = `${Z.hangt} ${Z.open}`;
-    if (this.SM.aan && this.BL.W.plek && nu !== this.stand) this.stuur(true);
+      nu = [Z.hangt, Z.open, Z.los, !!Z.uit].join(' ');
+    this.zaktijd = (this.zaktijd || 0) + dt;
+    if (this.SM.aan && (nu !== this.stand || (Z.uit && this.zaktijd > 0.4)) && (Z.uit || this.zichtbaar)) {
+      this.stuur(true);
+      this.zaktijd = 0;
+    }
+    this.zichtbaar = !!Z.uit;
     this.stand = nu;
   }
   stuur(ook) {
@@ -98,8 +116,9 @@ export class Samenbos extends Samenblus {
       { W, Z } = BL;
     if (!ook && !Z.hangt && W.gast && (W.klaar || !W.vuur.some((f) => f.weg))) return;
     SM.lijn.stuurBos({
-      ...eigenVuur(W, null, PLEKKEN),
-      zak: Z.hangt ? [rond(Z.uit), rond(Z.vol), Z.open ? 1 : 0] : null,
+      ...(W.plek ? eigenVuur(W, null, PLEKKEN) : { nr: -1 }),
+      zak: Z.hangt || (Z.los && Z.uit) ? [rond(Z.uit), rond(Z.vol), Z.open ? 1 : 0] : null,
+      ...(Z.los && Z.uit && { val: [...Z.p, ...Z.v].map(rond) }),
     });
   }
   /** alle zakken van de anderen een beeld verder */

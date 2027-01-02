@@ -24,7 +24,6 @@ const SPAN = 9, // zo dichtbij raak je hem met je eigen toestel, in meter
   TAAI = 5, // kogels
   PER_TEL = 30, // schoten
   SPREID = 0.005,
-  SALVO = 60, // zoveel kogels ernaast tellen als een inslag
   LOCK = 0.7, // zo lang moet een doel voor je neus blijven, in seconden
   DICHTBIJ = 700, // hier neemt het kanon het over
   PAUZE = 4,
@@ -33,12 +32,62 @@ const SPAN = 9, // zo dichtbij raak je hem met je eigen toestel, in meter
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   ver = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-/** kortste afstand van punt p tot het stuk dat q in deze stap aflegde, gezien vanaf het doel */
-function langs(q, d, dt) {
-  const [x, y, z] = [q.x - d.x, q.y - d.y, q.z - d.z],
-    [a, b, c] = [(q.vx - d.vx) * dt, (q.vy - d.vy) * dt, (q.vz - d.vz) * dt],
-    s = klem((x * a + y * b + z * c) / (a * a + b * b + c * c || 1), 0, 1); // terugkijken
-  return Math.hypot(x - a * s, y - b * s, z - c * s);
+// Eerste contact in deze stap. Doelen zijn ellipsoïden, met een eigen straal per as.
+// Ook een doel dat tussen twee beelden beweegt telt mee.
+export function eerste(q, dt, grond, doelen) {
+  const dx = q.vx * dt,
+    dy = q.vy * dt,
+    dz = q.vz * dt;
+  let t = Infinity,
+    doelwit;
+  for (const d of doelen) {
+    if (d.af) continue;
+    const { rx, ry, rz } = d;
+    const a = (dx - (d.vx || 0) * dt) / rx,
+      b = (dy - (d.vy || 0) * dt) / ry,
+      c = (dz - (d.vz || 0) * dt) / rz,
+      x = (q.x - d.x) / rx - a,
+      y = (q.y - d.y) / ry - b,
+      z = (q.z - d.z) / rz - c;
+    const breed = Math.max(rx, rz);
+    if (Math.abs(x) > breed / rx + Math.abs(a) || Math.abs(z) > breed / rz + Math.abs(c)) continue;
+    const cos = Math.cos(d.kijk || 0),
+      sin = Math.sin(d.kijk || 0),
+      u = a * cos - (c * sin * rz) / rx,
+      w = c * cos + (a * sin * rx) / rz,
+      p = x * cos - (z * sin * rz) / rx,
+      k = z * cos + (x * sin * rx) / rz;
+    const l = u * u + b * b + w * w,
+      h = p * u + y * b + k * w,
+      r = p * p + y * y + k * k - 1,
+      disc = h * h - l * r;
+    if (r > 0 && (h >= 0 || disc < 0 || !l)) continue;
+    const f = r <= 0 ? 0 : (-h - Math.sqrt(disc)) / l;
+    if (f <= 1 && f < t) {
+      t = f;
+      doelwit = d;
+    }
+  }
+  const punt = (f) => ({ x: q.x + (f - 1) * dx, y: q.y + (f - 1) * dy, z: q.z + (f - 1) * dz });
+  if (Math.min(q.y, q.y - dy) < 120) {
+    // De hoogtekaart bevat ook de daken. Verfijn bij het eerste volle vak.
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) * 2));
+    const onder = (f) => q.y + (f - 1) * dy <= grond(q.x + (f - 1) * dx, q.z + (f - 1) * dz);
+    for (let i = 0; i <= n; i++) {
+      let hi = Math.min(i / n, t);
+      if (onder(hi)) {
+        let lo = Math.max(0, (i - 1) / n);
+        for (let j = 0; j < 7; j++) {
+          const m = (lo + hi) / 2;
+          if (onder(m)) hi = m;
+          else lo = m;
+        }
+        return punt(hi);
+      }
+      if (hi === t) break;
+    }
+  }
+  return doelwit ? { ...punt(t), doelwit } : null;
 }
 
 export class Drones {
@@ -61,7 +110,6 @@ export class Drones {
     this.raketten = [];
     this.kogels = [];
     this.neer = 0;
-    this.ernaast = 0; // kogels die niets raakten
     this.doel = null;
     this.lock = this.rond = this.pauze = this.tijd = 0;
     this.vast = false;
@@ -358,16 +406,24 @@ export class Drones {
     });
   }
   projectielen(dt, uit) {
+    if (!this.raketten.length && !this.kogels.length) return;
+    const doelen = this.doelen?.() || [];
+    const drone = (d, r) => ({ ...d, drone: d, rx: r, ry: r, rz: r });
+    const kogels = this.drones.length ? [...doelen, ...this.drones.map((d) => drone(d, KOGEL_RAAK))] : doelen;
     for (const q of this.raketten) {
       const w = WAPENS[q.soort],
         { doel } = q;
+      if (!q.los && q.t >= (doel ? 9 : 20)) {
+        q.af = true;
+        continue;
+      }
       q.t += dt;
       if (q.los) {
         q.vy -= 9.81 * dt;
         q.x += q.vx * dt;
         q.y += q.vy * dt;
         q.z += q.vz * dt;
-        if (q.y < this.grond(q.x, q.z)) this.neergekomen(q, uit);
+        this.contact(q, dt, uit, [], true);
         continue;
       }
       let v = Math.hypot(q.vx, q.vy, q.vz) || 1,
@@ -392,44 +448,38 @@ export class Drones {
         }
       }
       [q.vx, q.vy, q.vz] = [x * v, y * v, z * v];
-      q.x += q.vx * dt;
-      q.y += q.vy * dt;
-      q.z += q.vz * dt;
-      if (doel && !doel.af && langs(q, doel, dt) < RAKET_RAAK) {
-        q.af = true;
-        // een raket van een ander zie je alleen; of hij raak is zegt hij zelf
-        if (!q.vreemd) this.haalNeer(doel, uit);
-      } else if (q.t > (doel ? 9 : 20) || q.y < this.grond(q.x, q.z)) this.neergekomen(q, uit);
+      const grens = doel ? 9 : 20,
+        stap = Math.min(dt, grens - q.t + dt);
+      q.x += q.vx * stap;
+      q.y += q.vy * stap;
+      q.z += q.vz * stap;
+      this.contact(q, stap, uit, doel && !doel.af ? [...doelen, drone(doel, RAKET_RAAK)] : doelen, true);
+      if (q.t >= grens) q.af = true;
     }
     this.raketten = this.raketten.filter((q) => !q.af);
     for (const k of this.kogels) {
+      const stap = Math.min(dt, Math.max(0, 1.3 - k.t));
       k.t += dt;
-      k.x += k.vx * dt;
-      k.y += k.vy * dt;
-      k.z += k.vz * dt;
-      const grond = k.y < 120 && k.y < this.grond(k.x, k.z);
-      if (k.t > 1.3 || k.y < 0 || grond) {
-        k.af = true;
-        if (grond) uit.push(['stof', k]);
-        // losse kogels zijn niets, een heel salvo ernaast wel; ze vallen nog een eind door
-        const door = grond ? 0 : 1;
-        if (++this.ernaast % SALVO === 0)
-          uit.push(['inslag', { x: k.x + k.vx * door, z: k.z + k.vz * door, raket: false, vrij: this.vrij }]);
-      }
-      for (const d of this.drones) {
-        if (k.af || d.af || langs(k, d, dt) > KOGEL_RAAK) continue;
-        k.af = true;
-        if (--d.leven <= 0) this.haalNeer(d, uit);
-        else uit.push(['treffer', d]);
-      }
+      k.x += k.vx * stap;
+      k.y += k.vy * stap;
+      k.z += k.vz * stap;
+      this.contact(k, stap, uit, k.puls ? doelen : kogels, false);
+      if (k.t >= 1.3) k.af = true;
     }
     this.kogels = this.kogels.filter((k) => !k.af);
   }
-  neergekomen(q, uit) {
+  contact(q, dt, uit, doelen, raket) {
+    const p = eerste(q, dt, this.grond, doelen);
+    if (!p) return;
     q.af = true;
-    // wat een ander schiet of laat vallen, rekent hij zelf af
+    // De afzender rekent de schade uit. Kopieën zijn alleen voor het beeld.
     if (q.vreemd) return;
-    const { x, y, z, los } = q;
-    uit.push(['inslag', { x, z, raket: true, los: !!los, vrij: !q.doel, y: y < this.grond(x, z) ? y : null }]);
+    const d = p.doelwit?.drone;
+    if (d) {
+      if (!d.af) {
+        if (raket || --d.leven <= 0) this.haalNeer(d, uit);
+        else uit.push(['treffer', d]);
+      }
+    } else uit.push(['inslag', { ...p, raket, los: !!q.los, vrij: !q.doel, puls: !!q.puls }]);
   }
 }

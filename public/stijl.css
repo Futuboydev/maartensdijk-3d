@@ -4674,3 +4674,34 @@ summary {
     padding-inline: 6px;
   }
 }
+#luchtacties {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(68px + env(safe-area-inset-top));
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  max-width: 92vw;
+  pointer-events: none;
+}
+#luchtacties button:not([hidden]) {
+  pointer-events: auto;
+  font-size: 15px;
+  font-weight: 650;
+  color: white;
+  background: #143451ee;
+  border: 2px solid #fff9;
+  border-radius: 12px;
+  padding: 8px 12px;
+  min-height: 44px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #0005;
+}
+#luchtacties button[hidden],
+.start #luchtacties,
+.foto #luchtacties,
+.wedstrijd #luchtacties,
+.racet #luchtacties {
+  display: none;
+}

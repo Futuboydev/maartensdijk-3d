@@ -48,6 +48,7 @@ export class Bosklus {
     const vak = (this.vak = $('#m_zakvak'));
     [this.streep, this.tal] = [vak.querySelector('i'), vak.querySelector('b')];
     $('#d_zak').onclick = () => this.los();
+    $('#zakhaak').onclick = () => this.koppel();
   }
   /** de Chinook, als jij erin zit */
   get v() {
@@ -116,18 +117,37 @@ export class Bosklus {
     G.brandweer?.('alarm');
     op.melding(t('Bosbrand! Vul de waterzak in een plas en gooi hem leeg boven het vuur.'), 7000);
   }
+  koppel() {
+    if (!this.v || this.op.bezig()) return false;
+    const { Z, op } = this;
+    if (Z.los || (!this.aan && !this.hand)) {
+      Z.koppel();
+      this.hand = true;
+      this.maakBeeld();
+      op.melding(t('Waterzak vast. Stijg op om hem te laten zakken.'), 2600);
+    } else if (Z.ontkoppel()) {
+      this.hand = false;
+      op.melding(t('Waterzak los. Je kunt zonder zak verder vliegen.'), 3000);
+    } else op.melding(t('Stijg eerst op tot de waterzak uithangt.'), 2500);
+    return true;
+  }
   /** de klep open of dicht; geeft of dat hier iets betekent */
   los() {
     const { Z, G, op } = this;
-    if (!this.aan) return false;
+    if (!this.aan && !this.hand) return false;
+    if (Z.los) {
+      op.melding(t('Koppel de waterzak weer aan om verder te blussen.'), 2600);
+      return true;
+    }
     if (Z.klep()) G.brandweer?.(Z.open ? 'open' : 'dicht');
     else op.melding(t('De waterzak is leeg. Vul hem in een plas.'), 2600);
     return true;
   }
   /** de toets B: in de Chinook zonder brand begint de missie */
   toets(code) {
+    if (code === 'KeyN') return this.koppel();
     if (code !== 'KeyB' || !this.v || this.op.bezig()) return false;
-    if (this.aan) return this.los();
+    if (this.aan || (this.hand && this.Z.hangt)) return this.los();
     this.op.missie('bosbrand');
     this.begin().catch((e) => console.error(e));
     return true;
@@ -158,6 +178,7 @@ export class Bosklus {
       ver = Math.hypot(x - v.x, z - v.z),
       procent = Math.round(Z.vol * 100),
       hoogte = Math.max(0, Math.round(v.pos.y));
+    if (Z.los) return { zin: t('Koppel de waterzak weer aan om verder te blussen.'), stap };
     if (Z.nat && Z.vol < 0.995 && !Z.open) {
       if (Z.smal) return { zin: t('Dit water is te smal. Zoek een bredere plas of sloot.'), stap };
       if (Z.snel) return { zin: t('Te snel. Hang stil boven het water.'), stap };
@@ -183,21 +204,29 @@ export class Bosklus {
   }
   tik(dt) {
     const { W, Z, G, op, M, v, aan, dorp } = this;
-    if (aan) this.maakBeeld();
+    const knop = $('#zakhaak');
+    knop.hidden = !v || op.bezig();
+    if (!knop.hidden) {
+      const tekst = (op.tik ? '' : 'N · ') + (Z.los || (!aan && !this.hand) ? t('Zak vast') : t('Zak los'));
+      if (knop.textContent !== tekst) knop.textContent = tekst;
+    }
+    if (!v) this.hand = false;
+    const mee = (aan && (W.brandt || !!dorp)) || (!!v && this.hand && !op.bezig());
+    if (aan || mee) this.maakBeeld();
     const { beeld } = this;
-    v?.zak(aan ? Z.uit : 0, Z.vol);
+    v?.zak(mee && !Z.los ? Z.uit : 0, Z.los ? 0 : Z.vol);
     if (!dorp) this.gezegd.dorp = false;
     else if (aan && !W.brandt)
       this.eens('dorp', t('Het dorp staat in brand! Vul de waterzak: de blauwe stip op de kaart.'), 6000);
-    this.meter(aan);
-    if (!W.plek && !aan && !Z.hangt && !Z.water.length) return beeld?.wolken.length && beeld.tik(dt);
+    this.meter((aan || mee) && !Z.los);
+    if (!W.plek && !aan && !mee && !Z.uit && !Z.water.length) return beeld?.wolken.length && beeld.tik(dt);
     if (v) {
-      for (const e of Z.tik(dt, this.haak(v), v.staat ? 0 : v.boven, aan && (W.brandt || !!dorp))) this.gebeurt(e);
+      for (const e of Z.tik(dt, this.haak(v), v.staat ? 0 : v.boven, mee)) this.gebeurt(e);
       const laag = v.boven < 24 && M.bodem(v.x, v.z) === 9 && !opAkker(v.x, v.z);
       if (laag && Math.random() < dt * 14) beeld.nevel(v.x, v.z, v.boven);
     } else {
       // zonder jou erin gaat de zak naar binnen; wat al viel, valt door
-      if (Z.hangt) Z.uit = 0;
+      if (Z.uit) Z.uit = 0;
       const er = [];
       Z.valt(dt, er);
       for (const e of er) this.gebeurt(e);
