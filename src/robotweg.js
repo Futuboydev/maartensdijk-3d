@@ -267,11 +267,16 @@ export class Route {
         return [l, r];
       });
     let O = rand.map((q, i) => klem(q.doel, ...krap[i]));
-    for (let keer = 0; keer < 40; keer++)
-      O = O.map((o, i) => {
+    let volgende = new Array(n);
+    for (let keer = 0; keer < 40; keer++) {
+      for (let i = 0; i < n; i++) {
         const buren = (O[Math.max(0, i - 1)] + O[Math.min(n - 1, i + 1)]) / 2;
-        return klem(o * 0.25 + buren * 0.68 + rand[i].doel * 0.07, ...krap[i]);
-      });
+        volgende[i] = klem(O[i] * 0.25 + buren * 0.68 + rand[i].doel * 0.07, krap[i][0], krap[i][1]);
+      }
+      const vorige = O;
+      O = volgende;
+      volgende = vorige;
+    }
     const plek = (i) => {
         const j = klem(i, 0, n - 1);
         return this.lijn.op(j * d, O[j], {});
