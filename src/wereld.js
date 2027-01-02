@@ -99,12 +99,21 @@ export const wereldFrag =
       Tv*=dot(Tv,(py*ux.x-px*uy.x)*sign(de))<0.?-1.:1.;
       if(vL<63.5){
         int li=int(vL+.5);
+        // Noordeinde, oostzijde. De vijf verspringende woningen hebben boven
+        // de tweede bouwlaag licht rabat. De grenzen vallen tussen de panden.
+        bool top=false;
+        if(li==1&&vP.y>=5.7&&abs(N.y)<.1){
+          vec2 p=vP.xz-vec2(-401.25,678.39);
+          float langs=dot(p,vec2(-.368,.93)),oost=dot(p,vec2(.93,.368));
+          top=langs> -6.&&langs<46.5&&oost>7.&&oost<26.;
+          if(top)li=6;
+        }
         vec4 m=uMat[li];
         vec2 uv=vec2(vU.x,-vU.y)/m.xy;
-        vec4 t=texture(tLaag,vec3(uv,vL),LB);
+        vec4 t=texture(tLaag,vec3(uv,float(li)),LB);
         alb=t.rgb;
         hol=t.a;
-        nm=texture(tLaagN,vec3(uv,vL),LB).rg*2.-1.;
+        nm=texture(tLaagN,vec3(uv,float(li)),LB).rg*2.-1.;
         schijn=m.w;
         door=m.z;
         float g1=texture(tRuis,vP.xz*.0131+vP.y*.01).r;
@@ -158,7 +167,7 @@ export const wereldFrag =
           float gr=smoothstep(0.,.25,(perceel.g-max(perceel.r,perceel.b))/perceel.g);
           alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
         } else{
-          vec3 kl=vK;
+          vec3 kl=top?vec3(1.,.90,.72):vK;
           // het blok onder de losse blaadjes van een heg krijgt hun kleur, anders schijnt het er geel doorheen
           if(li==23){
             alb=dot(alb,vec3(.3,.6,.1))*vec3(.62,1.16,.30);
