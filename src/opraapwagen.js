@@ -160,7 +160,7 @@ export class Opraapwagen extends Kipper {
     this.ketting += dt * KETTING;
     this.vol = this.vol - stap < 1e-6 ? 0 : this.vol - stap;
     this.gelost = Math.min(1, this.gelost + stap);
-    if (vak === 'mais') this.op.mais?.(stap, !this.gratis);
+    if (vak === 'mais') this.op.mais?.(stap, this.voor);
     else this.ingekuild += stap;
     this.M.kuilplaat.erbij(vak, stap);
     if (this.vol) return;

@@ -625,6 +625,26 @@ a.kaal {
   font-size: 12px;
   line-height: 1.2;
 }
+/* bij het hakselen: wel of geen chauffeur op de tweede trekker */
+#d_huur {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 40px;
+  margin: 2px 0 4px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffc93c;
+  color: var(--inkt);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+#d_huur[hidden] {
+  display: none;
+}
+#d_huur[aria-pressed='true'] {
+  background: var(--wit);
+}
 /* er ligt een baal binnen bereik van de kraan */
 #meter p#m_kan {
   background: var(--geel, #ffc93c);
@@ -4672,5 +4692,24 @@ summary {
   }
   #samen #sm_wie button {
     padding-inline: 6px;
+  }
+}
+/* staat de keuze voor een chauffeur erbij, dan is de meter hoger en gaat de besturing omhoog */
+body:has(#meter:not([hidden]) p:not([hidden]) > #d_huur:not([hidden])) #rijhulp {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 150px);
+}
+/* rechtop staan snelheid en lading onder elkaar: de snelheid blijft smal, want rechts ervan zitten de knoppen */
+@media (pointer: coarse) and (orientation: portrait) {
+  body:has(#meter:not([hidden]) p:not([hidden]) > #d_huur:not([hidden])) #rijhulp {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 184px);
+  }
+  #meter:has(p:not([hidden]) > #d_huur:not([hidden])) {
+    background: none;
+    box-shadow: none;
+  }
+  #meter:has(p:not([hidden]) > #d_huur:not([hidden])) p:first-of-type {
+    width: max-content;
+    background: var(--wit);
+    border-radius: 10px 10px 0 0;
   }
 }

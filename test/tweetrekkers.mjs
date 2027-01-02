@@ -28,7 +28,7 @@ async function opzet(vorm) {
       ['gelekipper', 'trekker', 'hakselaar', 'opraapwagen'].map((n) => laadModel(M.L, n)),
     ),
     W = new Maiskipper(M, k, tr, new Land(), {}),
-    raap = new Opraapwagen(M, o, o, new Land(), { mais: (n, jij) => W.telMee(n, 'mais', jij) }),
+    raap = new Opraapwagen(M, o, o, new Land(), { mais: (n, voor) => W.telMee(n, 'mais', voor) }),
     H = new Hakselaar(M, h),
     mais = new Maiswerk(H, W);
   mais.raap = raap;
@@ -48,7 +48,6 @@ async function opzet(vorm) {
   GK.hulpje = new Bijrijder(M, W, H, mais);
   GK.team = new Hakselteam(GK);
   const stap = () => {
-    for (const w of [W, raap]) w.gratis = !!w.tweede && !GK.zelf;
     GK.team.tik(DT);
     for (const v of M.vloot) if (v.g.visible && v !== O) v.tik(DT);
     O.tik(DT);
@@ -157,6 +156,13 @@ for (const met of ['W', 'raap']) {
   wagen.koppel(t);
   assert.ok(t.hang(wagen));
   D.R.v = t;
+  // zonder inhuren komt er niemand
+  for (let i = 0; i < 90; i++) {
+    if (i % 15 === 0) await even();
+    stap();
+  }
+  assert.ok(GK.team.kan && !GK.team.maat, 'er komt iemand die je niet vroeg');
+  GK.team.huur = true;
   // een ander personeelslid speelt jou
   const jij = new Bijrijder(D.M, wagen, D.H, mais);
   while (uit.tijd < 420 && !mais.klaar) {
@@ -178,6 +184,13 @@ for (const met of ['W', 'raap']) {
   );
   assert.ok(ander.tweede && van > 1 && hulp > 0.9, 'de tweede trekker helpt niet mee');
   assert.ok(W.gebracht <= van + 0.01, 'de vrachten van een ander tellen niet als die van jou');
+  assert.ok(W.ingehuurd > 0.9 && W.ingehuurd <= hulp + 0.01, 'zijn vrachten worden niet apart geteld');
+  assert.ok(Math.abs(W.gebracht + W.ingehuurd - D.plaat.stand.mais.vrachten) < 0.05);
+  // stuur hem weg: de volle wagen gaat nog naar de kuil, daarna komt er niets meer bij
+  GK.team.huur = false;
+  const had = ander.vol;
+  for (let i = 0; i < 6000 && GK.team.maat; i++) stap();
+  assert.ok(!GK.team.maat && !ander.tweede, `${ander.soort} blijft rijden, met ${had}`);
 }
 console.log('goed');
 process.exit(0);

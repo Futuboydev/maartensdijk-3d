@@ -7,6 +7,7 @@ export class Maiskipper extends GeleKipper {
     this.vol = 0;
     this.opslag = 0;
     this.gebracht = 0; // alles wat je loste, in vrachten; een halve bak telt voor de helft
+    this.ingehuurd = 0; // en wat je ingehuurde chauffeur loste
     this.volGeladen = false;
     this.inhoud = 'mais'; // of 'gras'
     // Nummer 19 is voor bewegende dingen zonder eigen bewegingsmatrix; deel nummer 52 niet met de gewone kipper.
@@ -53,12 +54,13 @@ export class Maiskipper extends GeleKipper {
     }
     const was = this.vol;
     super.beweeg(dt);
-    this.telMee(Math.max(0, was - this.vol), this.inhoud, !this.gratis);
+    this.telMee(Math.max(0, was - this.vol), this.inhoud, this.voor);
     if (!this.vol) this.volGeladen = false;
   }
-  /** er ligt zoveel van een vracht meer op de kuil; wat een ander bracht terwijl jij zelf een wagen rijdt telt niet als jouw vracht */
-  telMee(n, soort = 'mais', vanJou = true) {
-    if (vanJou) this.gebracht += n;
+  /** er ligt zoveel van een vracht meer op de kuil; voor: telt hij voor 'jou', is het werk van wie je inhuurt ('huur'), of van niemand */
+  telMee(n, soort = 'mais', voor = 'jou') {
+    if (voor === 'jou') this.gebracht += n;
+    else if (voor === 'huur') this.ingehuurd += n;
     this.vrachten = Math.floor(this.gebracht + 1e-4);
     // de graskuil telt kuilplaat.js zelf
     if (soort === 'mais') this.opslag += n;

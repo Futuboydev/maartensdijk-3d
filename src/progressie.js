@@ -71,6 +71,8 @@ export const MISSIES = {
   giertank: { doel: 1000, loon: 200 },
   opraapwagen: { doel: 1, loon: 200 },
 };
+/** loon per vracht maïs voor wie je inhuurt op de tweede trekker; de rest van de vracht is voor jou */
+export const CHAUFFEUR = 120;
 const WAARDE = 0.8; // deel van de prijs dat je bezit nog waard is
 /** de wagens die je zelf bouwde: per opbouw de kleur, de laatste achteraan. Welke er zijn weet bakwagen.js */
 const leesWagens = (oud) =>
@@ -425,6 +427,14 @@ export class Progressie {
   erf(gedaan) {
     for (const id of Object.keys(gedaan))
       if (id !== 'lopen' && id !== 'balen' && Object.hasOwn(MISSIES, id)) this.tel(id, gedaan[id]);
+  }
+  /** je ingehuurde chauffeur bracht zoveel vrachten: jij krijgt de opbrengst, hij zijn loon. Geeft wat jij overhoudt */
+  ingehuurd(vrachten) {
+    if (this.sandbox || !Number.isSafeInteger(vrachten) || vrachten <= 0) return 0;
+    const over = vrachten * (MISSIES.gelekipper.loon - CHAUFFEUR);
+    this.werkte('loonwerk');
+    this.verdien(over);
+    return over;
   }
   tel(id, n) {
     const nu = aantal(Math.floor(n)),

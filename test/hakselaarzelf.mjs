@@ -1,6 +1,6 @@
 // De hakselaar in het spel zelf: je pakt hem bij je voertuigen, zonder missie en zonder kipper, en op het maïsland komen er twee
 // trekkers met de VGM-kipper en de opraapwagen. Er staat er altijd maar één.
-//   node test/hakselaarzelf.mjs        MOB=1 op een telefoon, UIT=map voor plaatjes
+//   node test/hakselaarzelf.mjs        MOB=1 op een telefoon, STAAND=1 rechtop, UIT=map voor plaatjes
 import assert from 'node:assert/strict';
 import { browser, server } from './gereedschap.mjs';
 import { LAADPLEK } from '../src/maisplek.js';
@@ -10,7 +10,11 @@ const s = await server(),
   MOB = !!process.env.MOB,
   p = await b.newPage(
     MOB
-      ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }
+      ? {
+          viewport: process.env.STAAND ? { width: 390, height: 844 } : { width: 844, height: 390 },
+          hasTouch: true,
+          isMobile: true,
+        }
       : { viewport: { width: 1280, height: 720 } },
   ),
   fouten = [];
@@ -125,6 +129,49 @@ await tot(() => (__stap(4, true), __md.BK.GK.mais.maat), 'de kipper komt niet');
 q = await p.evaluate(() => [__md.R.v.soort, __md.BK.GK.mais.mijn.soort, __md.BK.GK.mais.maat.soort]);
 assert.deepEqual(q, ['hakselaar', 'opraapwagen', 'gelekipper']);
 await foto('opraapwagen');
+// zelf op de trekker: nu kies je of je er een chauffeur bij huurt
+const knop = () =>
+  p.evaluate(() => {
+    __stap(3, true);
+    const k = document.querySelector('#d_huur'),
+      r = k.getBoundingClientRect();
+    return {
+      zin: k.textContent,
+      aan: k.getAttribute('aria-pressed') === 'true',
+      zicht: r.width > 60 && r.height >= 36 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === k,
+      huur: __md.BK.GK.team.huur,
+      geld: __md.PR.geld,
+    };
+  });
+await p.keyboard.press('KeyQ');
+await p.evaluate(() => __stap(60, true));
+q = await knop();
+assert.ok(q.zicht && !q.aan && !q.huur, 'de keuze staat er niet: ' + JSON.stringify(q));
+assert.match(q.zin, /€120 per vracht/);
+await foto('huurkeuze');
+assert.ok(
+  await p.evaluate(() => {
+    const [a, b] = ['#rijhulp', '#meter'].map((k) => document.querySelector(k).getBoundingClientRect());
+    return !a.width || a.bottom <= b.top;
+  }),
+  'de besturing valt over de meter',
+);
+if (MOB) await p.tap('#d_huur');
+else await p.keyboard.press('KeyN');
+q = await knop();
+assert.ok(q.aan && q.huur && /stoppen/.test(q.zin), 'inhuren lukt niet: ' + JSON.stringify(q));
+await tot(() => (__stap(4, true), __md.BK.GK.mais.maat), 'de chauffeur komt niet');
+await foto('chauffeur');
+// hij loste een vracht: de opbrengst min zijn loon is voor jou, en je missie telt niet mee
+const stand = () => p.evaluate(() => [__md.PR.geld, __md.BK.GK.W.vrachten]);
+const voor = await stand();
+await p.evaluate(() => (__md.BK.GK.W.telMee(1, 'mais', 'huur'), __stap(5, true)));
+const na = await stand();
+assert.deepEqual([na[0] - voor[0], na[1] - voor[1]], [100, 0]);
+if (MOB) await p.tap('#d_huur');
+else await p.click('#d_huur');
+q = await knop();
+assert.ok(!q.aan && !q.huur, 'stoppen lukt niet');
 assert.deepEqual(fouten, []);
 console.log('zelf hakselen klopt', MOB ? '(telefoon)' : '');
 await b.close();
