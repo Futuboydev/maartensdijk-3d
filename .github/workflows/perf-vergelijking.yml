@@ -1,0 +1,57 @@
+name: Prestatievergelijking 30 PRs
+on:
+  push:
+    branches: [perf-vergelijking-30-prs]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vergelijk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 53570e66eafde20f3c187553c62ef1149f9bfded
+          path: na
+      - uses: actions/checkout@v4
+        with:
+          ref: e7838a0d79f68ca6fd05d7f053ba8db62a1d9a52
+          path: voor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installatie
+        run: |
+          cd na && npm ci && npx playwright install --with-deps chromium
+          cd ../voor && npm ci
+      - name: Identieke meetcode
+        run: cp na/test/fps.mjs voor/test/fps.mjs
+      - name: Metingen
+        shell: bash
+        run: |
+          set +e
+          mkdir -p resultaten
+          for ronde in 1 2; do
+            if [ "$ronde" = 1 ]; then volgorde="voor na"; else volgorde="na voor"; fi
+            for versie in $volgorde; do
+              (cd "$versie" && MD_FPS_STAND=ultra node test/fps.mjs) > "resultaten/$versie-$ronde.log" 2>&1
+              code=$?
+              cat "resultaten/$versie-$ronde.log"
+              echo "$versie ronde $ronde exit $code" >> resultaten/status.txt
+            done
+          done
+        continue-on-error: true
+      - name: Regressietest en WASM-benchmark
+        if: always()
+        run: |
+          set +e
+          mkdir -p resultaten
+          (cd na && node test/robotweg-regressie.mjs) > resultaten/robotweg.log 2>&1
+          (cd na && node test/afstand-bench.mjs) > resultaten/wasm.log 2>&1
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prestatievergelijking
+          path: resultaten/
