@@ -207,7 +207,7 @@ try {
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem('md_geluid', 'false');
   });
-  await p.goto(s.url + '#-300,-430,90');
+  await p.goto(s.url + '?modus=sandbox#-300,-430,90');
   const wacht = (fn, arg) => p.waitForFunction(fn, arg, { timeout: 120000, polling: 100 });
   await wacht(() => window.__md?.M.G?.P && __md.M.buitenKlaar);
   assert.deepEqual(gehaald, [], 'in het dorp hoeft het andere land niet opgehaald te worden');

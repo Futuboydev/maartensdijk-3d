@@ -150,6 +150,15 @@ function muisslot() {
   Document.prototype.exitPointerLock = () => void zet(null);
 }
 
+/** naar een andere plek in het dorp, met de waas ertussen; zonder naam naar de eerste. Reizen via de kaart kan alleen nog in de Sandbox */
+export const spring = (p, naam) =>
+  p.evaluate(async (naam) => {
+    const { plekken } = await (await fetch('data/plekken.json')).json(),
+      plek = naam ? [...plekken, ...window.__md.dorp.deuren].find((q) => q.naam === naam) : plekken[1];
+    if (!plek) throw new Error('geen plek ' + naam);
+    window.__md.spring(plek);
+  }, naam);
+
 export function luister(p) {
   let n = 0;
   p.on('console', (m) => {

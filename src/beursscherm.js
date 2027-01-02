@@ -14,6 +14,7 @@ import {
   tikNu,
   uitkeringen,
 } from './beurs.js';
+import { NIEUWS } from './beursnieuws.js';
 import { huidig, t } from './taal.js';
 
 const SPAN = {
@@ -175,7 +176,7 @@ export class Beursscherm {
       el,
       'uitleg',
       t(
-        'Beleggen is een spel. De koersen zijn verzonnen en gaan niet over echte bedrijven. Iedereen ziet dezelfde koers.',
+        'Beleggen is een spel. De koersen zijn verzonnen en gaan niet over echte bedrijven. Werk in het dorp steunt een koers, brand en schade drukken hem. Na een dag is dat weg.',
       ),
     );
   }
@@ -237,6 +238,7 @@ export class Beursscherm {
         this.ververs();
       };
     }
+    this.nieuws(id);
     this.grafiek(id, lang);
     const waarde = b ? opbrengst(id, b.n, tik) : 0,
       volgende = uitkeringen(id, tik - 7 * DAG, tik);
@@ -259,6 +261,21 @@ export class Beursscherm {
         'Dividend komt een keer per dag, maar niet altijd. De koers zakt dan even zoveel als je krijgt. Bij kopen en verkopen gaat er 1% af.',
       ),
     );
+  }
+  /** wat er in het dorp gebeurde en wat dat met de koers doet */
+  nieuws(id) {
+    const { werk, schade } = NIEUWS.stand(id, this.tik),
+      deel = (n) => n.toLocaleString(taal(), { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      zeg = (klas, tekst) => maak('p', this.el, 'nieuws ' + klas, tekst);
+    if (schade > 0.0005)
+      zeg(
+        'neer',
+        t(
+          'Brand of schade drukt de koers met {0}. Kopen kan alleen tegen de prijs zonder schade.',
+          deel(1 - Math.exp(-schade)),
+        ),
+      );
+    if (werk > 0.0005) zeg('op', t('Hard werken steunt de koers met {0}.', deel(Math.exp(werk) - 1)));
   }
   handel(id) {
     const { kas, tik } = this,
