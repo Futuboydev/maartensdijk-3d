@@ -108,9 +108,9 @@ def techniek(M):
             6,
         )
     # beugels van de hef en de kogels aan de armen
-    for z in (0.68,):
-        omwenteling_op(M, D, (-1.28, 0.46, z - 0.05), [(0.0, 0.05), (0.10, 0.05), (0.105, 0.0)], "metaal")
-        omwenteling_op(M, D, (-1.28, -0.46, z - 0.05), [(0.0, 0.05), (0.10, 0.05), (0.105, 0.0)], "metaal")
+    z = 0.68
+    omwenteling_op(M, D, (-1.23, 0.46, z - 0.05), [(0.0, 0.05), (0.10, 0.05), (0.105, 0.0)], "metaal")
+    omwenteling_op(M, D, (-1.23, -0.46, z - 0.05), [(0.0, 0.05), (0.10, 0.05), (0.105, 0.0)], "metaal")
     # kappen om de vooras heen
     pijp(M, D, [(AS, 0.62, RV), (AS, 0.74, RV)], 0.17, "kunststof", 14, True)
 
