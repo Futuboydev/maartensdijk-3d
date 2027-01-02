@@ -5,7 +5,7 @@
 //   MOB=2 node test/kantine.mjs      telefoon, rechtop
 import path from 'path';
 import assert from 'node:assert/strict';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, WERK, spring } from './gereedschap.mjs';
 import { dorp } from './dorp.mjs';
 import { BAR, BEL, DEUR, KIJK, KRUKKEN, naarDorp, naarKantine, SPUL, TAFEL, TAFELS, vastIn } from '../src/kantine.js';
 import { BAL, STANGEN, Tafelvoetbal, VELD, WINST } from '../src/tafelvoetbal.js';
@@ -286,8 +286,7 @@ await zet(TAFEL.l + 1, TAFEL.r + 0.3, Math.PI);
 await stap(3);
 await druk();
 await stap(5);
-await (mob ? p.tap('#k_kaart') : p.keyboard.press('m'));
-await p.locator('#plekken button').nth(1).click();
+await spring(p);
 await p.waitForFunction(() => !__md.KN.binnen, null, { timeout: 5000, polling: 50 });
 await stap(3);
 q = await lees();

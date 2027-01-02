@@ -48,6 +48,7 @@ export class Dorp extends Dorpsvenster {
   }
   loon(som, wat) {
     if (!this.PR.sandbox) {
+      this.PR.werkte('slagerij');
       this.PR.verdien(som);
       this.ververs();
     }

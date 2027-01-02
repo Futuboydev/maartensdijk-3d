@@ -115,6 +115,8 @@ import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { Tikscherm } from './tikscherm.js';
 import { SamenScherm } from './samenscherm.js';
 import { Robots } from './robots.js';
+import { BEDRIJVEN } from './beurs.js';
+import { bedrijfBij, BOTSING, BRAND, brandBij, NIEUWS } from './beursnieuws.js';
 import { Saldobalk } from './saldobalk.js';
 import { Taakbalk } from './taakbalk.js';
 import { Loonklus } from './loonklus.js';
@@ -1731,6 +1733,26 @@ function raceStop() {
 $('#ck_hulp input').checked = bewaar.lees('rijhulp', true);
 $('#ck_hulp input').onchange = (e) => bewaar.zet('rijhulp', e.target.checked);
 /** voor elke stap: wat omgaat, gaat om voordat je ertegenaan stilvalt. In een race blijft alles heel */
+// Brand en botsingen bij een bedrijf drukken zijn koers op de dorpsbeurs, zie beursnieuws.js. Wie de brand bijhoudt vertelt het de
+// anderen; zo telt hij in een kamer maar een keer.
+const FLINK = 0.35; // zachter tegen een muur rijden merkt de beurs niet
+let beursT = 0,
+  beursGezegd = null; // de brand en de bedrijven waarvan je het al weet
+function beursSchade(id, soort, n = 1) {
+  return !!id && !!PR?.meldBeurs(id, soort, n);
+}
+function beursBrand(dt) {
+  if ((beursT += dt) < 3) return;
+  beursT = 0;
+  const { W } = BL;
+  if (beursGezegd?.plek !== W.plek) beursGezegd = { plek: W.plek, ids: [] };
+  for (const [id, n] of Object.entries(brandBij(W))) {
+    if (!W.gast) beursSchade(id, BRAND, n);
+    if (beursGezegd.ids.includes(id)) continue;
+    beursGezegd.ids.push(id);
+    melding(t('Brand bij {0}! Op de dorpsbeurs daalt de koers.', t(BEDRIJVEN[id].naam)), 5000);
+  }
+}
 function schadeVoor(dt) {
   const { v } = R;
   R.rijhulp.aan = !RC.aan && !R.zelf;
@@ -2821,6 +2843,7 @@ function lus(nu) {
   RV?.tik(dt);
   SD?.tik(dt, R.v, S.x, S.z);
   if (SM && SD) (SX ||= new Samenschade(SM, SD, () => R.v)).tik(dt, S.x, S.z);
+  if (BL?.W.brandt) beursBrand(dt);
   if (SM && BL) (VU ||= new Samenblus(SM, BL)).tik(dt);
   if (SM && DK) (SDR ||= new Samendrones(SM, DK)).tik(dt);
   if (SM && ZK) (SZB ||= new Samenbos(SM, ZK)).tik(dt);
@@ -3340,6 +3363,7 @@ async function robotsAan() {
           sandbox,
           stoel: HZ[0]?.zit ? (HZ[0].K.fase === 'slok' ? 2 : HZ[0].K.fase === 'hap' ? 3 : 1) : 0,
           bezit: PR.staat.vastgoed,
+          nieuws: NIEUWS.deel(),
           verbouwd: PR.staat.verbouwd,
           kleren: naarRij(KG.aan),
         },
@@ -3487,7 +3511,7 @@ async function robotsAan() {
       stand: () => bewaar.lees('rondvlucht', 0),
       bewaar: (n) => bewaar.zet('rondvlucht', n),
       betaal(euro) {
-        const geld = PR?.taxi(euro);
+        const geld = PR?.taxi(euro, 'helikopter');
         winkel?.ververs();
         return geld;
       },
@@ -3687,6 +3711,7 @@ async function robotsAan() {
       G.stoot(k, v.lucht);
       PAD.tril(k);
       if (!om && v === R.v) SD.S.klap(v, k);
+      if (!om && v === R.v && k > FLINK) beursSchade(bedrijfBij(v.x, v.z), BOTSING);
       if (!om && v === R.v) TX?.klap(k);
       if (!om && v === R.v) RV?.klap(k);
     };
