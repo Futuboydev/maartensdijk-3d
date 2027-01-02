@@ -30,5 +30,11 @@ for (const n of [32, 128, 512, 2048, 8192, 32768]) {
     assert.ok(Number.isFinite(controle));
     return tijden.sort((a,b)=>a-b)[3];
   }
-  console.log(JSON.stringify({n, herhaal, jsMs:meet(referentie), hybrideMs:meet(wasm.afstand2Batch)}));
+  const jsMs = meet(referentie);
+  const hybrideMs = meet((...args) => {
+    const uit = wasm.afstand2Batch(...args);
+    assert.equal(wasm.afstandBackend(), n >= 128 ? 'wasm' : 'js');
+    return uit;
+  });
+  console.log(JSON.stringify({n, herhaal, jsMs, hybrideMs, backend:wasm.afstandBackend()}));
 }
