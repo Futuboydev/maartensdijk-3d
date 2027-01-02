@@ -132,8 +132,13 @@ export class Robotwegen {
   /** een stuk van een straat, van s tot e meter; andersom kan ook */
   stuk(w, s, e) {
     const op = (m) => {
-        let i = 1;
-        while (i < w.L.length - 1 && w.L[i] < m) i++;
+        let laag = 1, hoog = w.L.length - 1;
+        while (laag < hoog) {
+          const midden = laag + Math.floor((hoog - laag) / 2);
+          if (w.L[midden] < m) laag = midden + 1;
+          else hoog = midden;
+        }
+        const i = laag;
         const t = klem((m - w.L[i - 1]) / (w.L[i] - w.L[i - 1] || 1), 0, 1);
         return [0, 1].map((k) => w.P[i - 1][k] + (w.P[i][k] - w.P[i - 1][k]) * t);
       },
