@@ -13,8 +13,8 @@ export const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Bak', 'kiepen of laten zakken'],
-    ['Wagen', 'kipper afkoppelen'],
+    ['Kiepen', 'kiepen of laten zakken'],
+    ['Afkoppelen', 'kipper afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -31,7 +31,7 @@ const ZIN = {
   ver: ['Kiep de lading in een weiland, niet hier.', 3200],
   leeg: ['De bak is leeg. Hang hem opnieuw aan voor een nieuwe lading.', 4600],
   plek: ['Hier is geen plek voor de kipper. Rijd naar een recht stuk weg of het land in.', 4200],
-  tik: ['Breng het gras naar een weiland. Sta stil en tik op de bak om te kiepen.', 6500],
+  tik: ['Breng het gras naar een weiland. Sta stil en tik op Kiepen.', 6500],
   pad: ['Breng het gras naar een weiland. Sta stil en druk op RB om te kiepen.', 6500],
   toets: ['Breng het gras naar een weiland. Sta stil en druk op E om te kiepen.', 6500],
 };
@@ -48,6 +48,7 @@ export class Kipklus extends Maaiklus {
       hulp: HULP,
       teken: TEKEN,
       knop: 'Kiepen of laten zakken',
+      kort: 'Kiepen',
       eenheid: '% vol',
       ...wat,
     });

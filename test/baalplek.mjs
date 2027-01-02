@@ -266,7 +266,7 @@ async function proef(telefoon) {
     [tx, tz, kijk],
   );
   await beeld(4);
-  assert.match(await tekst('#m_baalvak .baalmissie'), telefoon ? /Unload now/ : /Los nu met/);
+  assert.match(await tekst('#m_baalvak .baalmissie'), telefoon ? /Tap Tip/ : /Kiepen: druk op Q/);
   await foto('voor');
   const eerst = await geld();
   if (telefoon) await p.evaluate(() => document.querySelector('#d_los').dispatchEvent(new PointerEvent('pointerdown')));

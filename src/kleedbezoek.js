@@ -25,7 +25,7 @@ export class Kleedbezoek {
   naarBuiten() {}
   tik() {
     const { op, S } = this,
-      w = op.vrij() && !this.past ? winkelBij(S.x, S.z) : null;
+      w = op.vrij() && !op.bezig?.() && !this.past ? winkelBij(S.x, S.z) : null;
     if (w !== this.bij) {
       this.bij = w;
       op.knop.hidden = !w;
@@ -37,7 +37,7 @@ export class Kleedbezoek {
   }
   doe() {
     const { bij: w, op, S } = this;
-    if (!w || !op.vrij()) return false;
+    if (!w || !op.vrij() || op.bezig?.()) return false;
     if (S.fiets) op.fietsWeg();
     this.past = { w, u: { ...op.K.aan } };
     op.knop.hidden = true;

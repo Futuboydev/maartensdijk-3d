@@ -5,6 +5,7 @@ import { Gierbeeld } from './gierbeeld.js';
 import { Gierland, Vulpunt } from './gierland.js';
 import { Giertank } from './giertank.js';
 import { Maaiklus } from './maaiklus.js';
+import { knopzin } from './knopzin.js';
 import { t } from './taal.js';
 import { laadModel } from './voertuig.js';
 
@@ -20,8 +21,8 @@ const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Tank', 'vullen of bemesten'],
-    ['Wagen', 'giertank afkoppelen'],
+    ['Vullen', 'vullen of bemesten'],
+    ['Afkoppelen', 'giertank afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -47,7 +48,7 @@ const ZIN = {
   seizoen: ['Mest uitrijden mag alleen in de lente en de zomer. Kies een ander seizoen bij Instellingen.', 5600],
   nat: ['De grond is te nat om te bemesten. Wacht tot het droog is.', 4200],
   plek: ['Hier is geen plek voor de giertank. Rijd naar een recht stuk weg of het land in.', 4200],
-  tik: ['Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en tik op de knop met de tank.', 6500],
+  tik: ['Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en tik op Vullen.', 6500],
   pad: ['Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op RB.', 6500],
   toets: ['Vul de tank bij de mestsilo, het bruine punt op de kaart. Sta stil en druk op E.', 6500],
   rijden: ['Er zit nog mest in de tank. Rijd naar het bruine perceel op de kaart.', 5200],
@@ -137,6 +138,18 @@ export class Gierklus extends Maaiklus {
     this.missie.textContent = t('Bemest: {0}% · {1}', land.klaar ? 100 : Math.floor(land.deel * 100), zin);
     if (W.trekker) $('#d_laad').classList.toggle('kan', !!kan && !V.vult);
   }
+  get kort() {
+    return this.V?.vult || (this.W && this.kanVullen) ? 'Vullen' : 'Bemesten';
+  }
+  /** voor het missiekaartje: dezelfde zin, maar met de pijl erbij als je nog moet rijden */
+  kaartje() {
+    const { W, V, M, land } = this,
+      [zin] = this.stap;
+    if (V.vult || W.wil || this.kanVullen || land.nietNu(M.jaar, M.nat)) return { zin };
+    if (!W.vol) return { zin: t('Rijd naar de mestsilo om te vullen.'), naar: { x: V.x, z: V.z }, dichtbij: true };
+    if (!W.waarom()) return { zin };
+    return { zin: t('Rijd naar het bruine perceel op de kaart.'), naar: { x: land.x, z: land.z } };
+  }
   /** wat je nu moet doen, en of de grote knop daarbij hoort */
   get stap() {
     const { W, V, M, land } = this,
@@ -146,11 +159,11 @@ export class Gierklus extends Maaiklus {
       if (W.laag < 1) return [t('De bemester zakt…')];
       return [W.stroomt ? t('Mest gaat de grond in') : t('Rijd rustig vooruit')];
     }
-    if (this.kanVullen) return rijdt ? [t('Zet de trekker stil')] : [t('Vul met E / RB of de knop'), true];
+    if (this.kanVullen) return rijdt ? [t('Zet de trekker stil')] : [knopzin(this, 'Vullen'), true];
     const nee = land.nietNu(M.jaar, M.nat);
     if (nee) return [nee === 'nat' ? t('Wacht tot het droog is') : t('Wacht op de lente of de zomer')];
     if (!W.vol) return [t('Mestsilo: {0} m · volg de kaart', Math.round(V.naaste(W).ver))];
-    if (!W.waarom()) return [t('Laat zakken met E / RB of de knop'), true];
+    if (!W.waarom()) return [knopzin(this, 'Bemesten'), true];
     return [t('Perceel: {0} m · volg de kaart', Math.round(land.ver(W.x, W.z)))];
   }
   verder(dt) {

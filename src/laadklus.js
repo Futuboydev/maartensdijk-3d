@@ -17,8 +17,8 @@ export const HULP = {
   ],
   tik: [
     ['Armen', 'omhoog of omlaag'],
-    ['Baal', 'neerleggen'],
-    ['Wagen', 'voorlader afkoppelen'],
+    ['Neerleggen', 'baal neerleggen'],
+    ['Afkoppelen', 'voorlader afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -73,7 +73,9 @@ export class Laadklus extends Maaiklus {
       hulp: HULP,
       teken: TEKEN,
       wissel: 'Baal neerleggen',
+      wisselkort: 'Neerleggen',
       knop: 'Armen omhoog of omlaag',
+      kort: 'Armen',
       eenheid: 'balen verplaatst',
     });
   }

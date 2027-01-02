@@ -4,6 +4,7 @@ import { losplek } from './kuilplaat.js';
 import { RIJ } from './land.js';
 import { Maaiklus, stip } from './maaiklus.js';
 import { Opraapwagen } from './opraapwagen.js';
+import { knopzin } from './knopzin.js';
 import { t } from './taal.js';
 
 export const HULP = {
@@ -16,8 +17,8 @@ export const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Wagen met pijl', 'oprapen, of lossen op de kuil'],
-    ['Wagen', 'opraapwagen afkoppelen'],
+    ['Oprapen', 'oprapen, of lossen op de kuil'],
+    ['Afkoppelen', 'opraapwagen afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
@@ -35,7 +36,7 @@ const ZIN = {
   vol: ['De wagen is vol. Breng het gras naar de kuilplaat bij het erf.', 5200],
   leeg: ['De wagen is leeg. Rijd over de losse berg om hem aan te drukken.', 5200],
   plek: ['Hier is geen plek voor de opraapwagen. Rijd naar een recht stuk weg of het land in.', 4200],
-  tik: ['Rijd over een gele rij op de kaart en tik op de wagen met de pijl.', 6500],
+  tik: ['Rijd over een gele rij op de kaart en tik op Oprapen.', 6500],
   pad: ['Rijd recht over een gele rij op de kaart en druk op RB. De wagen raapt het gras op.', 6500],
   toets: ['Rijd recht over een gele rij op de kaart en druk op E. De wagen raapt het gras op.', 6500],
 };
@@ -135,16 +136,19 @@ export class Raapklus extends Maaiklus {
     if (this.missie.textContent !== zin) this.missie.textContent = zin;
   }
   verder() {}
+  get kort() {
+    return this.W.vak && this.W.vol > 0 && !this.W.wil ? 'Lossen' : 'Oprapen';
+  }
   /** wat je nu moet doen: { zin, naar }, ook voor het missiekaartje */
   stap() {
-    const { W, land, M, tik } = this,
+    const { W, land, M } = this,
       v = W.trekker,
       plek = losplek('gras');
     if (W.lost || W.klep > 0) return { zin: t('Wacht tot de wagen leeg is') };
     if (this.metMais) return this.stapMais();
     if (W.vol > 0 && (W.vol === 1 || this.rij <= 40 || M.kuilplaat?.dichtbij(W.x, W.z)))
       return W.vak
-        ? { zin: t(tik ? 'Sta stil en tik op de knop om te lossen' : 'Sta stil en druk op E om te lossen') }
+        ? { zin: t('Sta stil.') + ' ' + knopzin(this, 'Lossen') }
         : { zin: t('Breng het gras naar de kuilplaat en stop tussen de wanden'), naar: plek };
     if (this.rij <= 40 && this.haksel && !this.haksel.gras)
       return { zin: t('Haal maïs: rijd naast de hakselaar mee'), naar: this.GK.H };
@@ -152,18 +156,16 @@ export class Raapklus extends Maaiklus {
     if (!v || !this.bijLand(v))
       return { zin: t('Rijd naar het hooiland achter de maïs'), naar: { x: land.x, z: land.z } };
     return {
-      zin: W.wil
-        ? t('Rijd over de gele rijen op de kaart')
-        : t(tik ? 'Tik op de wagen met de pijl om op te rapen' : 'Druk op E om op te rapen'),
+      zin: W.wil ? t('Rijd over de gele rijen op de kaart') : knopzin(this, 'Oprapen'),
     };
   }
   /** maïs laden naast de hakselaar en naar de kuil */
   stapMais() {
-    const { W, M, tik, haksel } = this,
+    const { W, M, haksel } = this,
       { H } = this.GK;
     if (W.vol && (W.vol === 1 || !haksel || M.kuilplaat?.dichtbij(W.x, W.z)))
       return W.vak
-        ? { zin: t(tik ? 'Sta stil en tik op de knop om te lossen' : 'Sta stil en druk op E om te lossen') }
+        ? { zin: t('Sta stil.') + ' ' + knopzin(this, 'Lossen') }
         : { zin: t('Breng de maïs naar de kuilplaat en stop tussen de wanden'), naar: losplek('mais') };
     if (haksel?.stroom && haksel.bak === W) return { zin: t('Maïs laden – rijd rustig mee') };
     if (W.wil) return { zin: t('Til eerst de opraper op') };

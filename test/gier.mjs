@@ -512,7 +512,10 @@ async function proef(vorm) {
   await werk();
   assert.match(await tekst('#melding'), telefoon ? /closer to the standpipe/ : /dichter naar de standpijp/);
   await naar(VULPLEK);
-  assert.match(await tekst('#m_giervak .baalmissie'), telefoon ? /Done: 0% · Fill with/ : /Bemest: 0% · Vul met/);
+  assert.match(
+    await tekst('#m_giervak .baalmissie'),
+    telefoon ? /Done: 0% · Tap Fill/ : /Bemest: 0% · Vullen: druk op E/,
+  );
   await foto('bij');
   await werk();
   assert.ok(await p.evaluate(() => document.querySelector('#d_laad').classList.contains('in')));
@@ -530,7 +533,7 @@ async function proef(vorm) {
   assert.match(await tekst('#melding'), telefoon ? /The tank is full/ : /De tank is vol/);
   // naar het land, zakken en een stuk rijden
   await naar(BAAN);
-  assert.match(await tekst('#m_giervak .baalmissie'), telefoon ? /Lower with/ : /Laat zakken/);
+  assert.match(await tekst('#m_giervak .baalmissie'), telefoon ? /Tap Inject/ : /Bemesten: druk op E/);
   await werk();
   await door(5);
   assert.equal((await stand()).laag, 1);

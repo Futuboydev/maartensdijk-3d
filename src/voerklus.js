@@ -3,6 +3,7 @@
 import { haakAan } from './aanhaak.js';
 import { Maaiklus } from './maaiklus.js';
 import { Mengwagen } from './mengwagen.js';
+import { knopzin } from './knopzin.js';
 import { t } from './taal.js';
 import { Voerbeeld } from './voerbeeld.js';
 import { HEK, KUILEN, muur, SILO, STAL, uit } from './voerplek.js';
@@ -13,7 +14,7 @@ const DICHTBIJ = 16, // meter tot de wagen om hem met B aan te hangen
   TERUG = 90; // zo ver weg gaat een losse wagen terug naar zijn plek
 const HULP = {
   toetsen: [
-    ['E', 'hap uit de kuil, of lossen bij het hek'],
+    ['E', 'hap uit de kuil of lossen'],
     ['W S', 'gas en rem'],
     ['A D', 'sturen, ook achteruit'],
     ['C', 'andere camera'],
@@ -21,12 +22,12 @@ const HULP = {
     ['X', 'uitstappen'],
   ],
   tik: [
-    ['Koe', 'hap uit de kuil, of lossen bij het hek'],
-    ['Wagen', 'mengwagen afkoppelen'],
+    ['Inladen', 'hap uit de kuil of lossen'],
+    ['Afkoppelen', 'mengwagen afkoppelen'],
     ['Links slepen', 'gas, rem en sturen'],
   ],
   pad: [
-    ['RB', 'hap uit de kuil, of lossen bij het hek'],
+    ['RB', 'hap uit de kuil of lossen'],
     ['RT LT', 'gas en rem'],
     ['Linker stick', 'sturen, ook achteruit'],
     ['Kruisje rechts', 'mengwagen afkoppelen'],
@@ -43,7 +44,7 @@ const ZIN = {
   leegte: ['Er zit nog niets in. Rijd eerst achteruit naar een kuil.', 3600],
   weinig: ['Er kwam te weinig uit voor alle koeien. Laad nog wat bij.', 4200],
   honger: ['Het voer is op. De koeien lusten nog wel een ronde.', 3600],
-  tik: ['Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en tik op de koe.', 6500],
+  tik: ['Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en tik op Inladen.', 6500],
   pad: ['Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en druk op RB.', 6500],
   toets: ['Drie happen maïs, twee happen gras. Rijd achteruit naar een kuil en druk op E.', 6500],
 };
@@ -168,12 +169,12 @@ export class Voerklus extends Maaiklus {
     if (W.wil) return W.stroom ? t('Lossen, rijd rustig door') : t('Rijd langs het voerhek');
     const nog = ['mais', 'gras'].map((s) => Math.max(0, Math.round((RECEPT[s] - w.kg[s]) / 200)));
     if (k && nog[k[0]] && w.past())
-      return k[1] > 1.1 ? t('Nog {0} m achteruit', Math.ceil(k[1])) : t('Druk op de knop voor een hap');
+      return k[1] > 1.1 ? t('Nog {0} m achteruit', Math.ceil(k[1])) : knopzin(this, 'Inladen');
     if (w.goed) return t('Rijd langs het voerhek');
     if (nog[0]) return t('Maïskuil: nog {0} happen', nog[0]);
     if (nog[1]) return t('Graskuil: nog {0} happen', nog[1]);
     if (!w.gemengd) return t('Mengen: {0}%', Math.floor(w.mix * 100));
-    return W.inGang ? t('Druk op de knop om te lossen') : t('Rijd langs het voerhek');
+    return W.inGang ? knopzin(this, 'Lossen') : t('Rijd langs het voerhek');
   }
   meet() {
     this.teller.textContent = Math.round(this.voer.inhoud);
@@ -192,11 +193,26 @@ export class Voerklus extends Maaiklus {
       if (Math.hypot(W.x - STAL.x, W.z - STAL.z) > 1) this.thuis();
     }
   }
+  get kort() {
+    return this.W?.trekker && (this.W.wil || (this.W.inGang && !this.W.voorKuil())) ? 'Lossen' : 'Inladen';
+  }
+  /** waar je nu heen moet, en of dat de maïskuil (0), de graskuil (1) of het voerhek (-1) is */
+  get doel() {
+    const w = this.voer,
+      k = w.goed || w.genoeg ? -1 : w.kg.mais < RECEPT.mais ? 0 : 1;
+    return [k, k < 0 ? uit((HEK.a0 + HEK.a1) / 2, HEK.b - 2) : uit(SILO.a0, (KUILEN[k].b0 + KUILEN[k].b1) / 2)];
+  }
+  /** voor het missiekaartje: dezelfde zin, maar met de pijl erbij als je nog moet rijden */
+  kaartje() {
+    const { W, stap: zin } = this,
+      [k, [x, z]] = this.doel;
+    if (W.hapt || W.wil || W.inGang || W.voorKuil()) return { zin };
+    return { zin: k < 0 ? zin : t('Rijd achteruit de kuil in.') + ' ' + zin, naar: { x, z }, dichtbij: true };
+  }
   /** op de kaart: waar je nu heen moet */
   mini(x, punt) {
-    const { W, voer: w } = this,
-      k = w.goed || w.genoeg ? -1 : w.kg.mais < RECEPT.mais ? 0 : 1,
-      doel = k < 0 ? uit((HEK.a0 + HEK.a1) / 2, HEK.b - 2) : uit(SILO.a0, (KUILEN[k].b0 + KUILEN[k].b1) / 2),
+    const { W } = this,
+      [k, doel] = this.doel,
       p = punt(...doel),
       m = x.canvas.width / 2,
       ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / Math.max(1, m - 18),
