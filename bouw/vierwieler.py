@@ -9,7 +9,8 @@ Losse vormen komen uit trekker.py en grotetrekker.py, de bestuurder zet src/trek
 
 from grotetrekker import boog, ruit, scherm
 from leven import stel
-from trekker import blok, omwenteling_op, pijp, wiel
+from trekker import blok, omwenteling_op, pijp
+from trekkerwiel import trekkerwiel
 from voertuig import *
 
 R_, B_, Y_ = 1.03, 0.355, 1.13  # wiel: straal, halve breedte, plek opzij
@@ -263,8 +264,8 @@ if __name__ == "__main__":
     rest(M)
     for q in M.delen.pop("half"):
         M.spiegel(D, q["V"], q["T"], q["N"], q["m1"], ao=q["ao"], binnen=q["bin"])
-    wiel(M, "achterwiel", R_, B_, 20, 0.58)
-    wiel(M, "voorwiel", R_, B_, 20, 0.58)
+    trekkerwiel(M, "achterwiel", R_, B_, 0.56, 20, "diep")
+    trekkerwiel(M, "voorwiel", R_, B_, 0.56, 20, "vlak")
     M.schrijf(
         "vierwieler",
         dict(
