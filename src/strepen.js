@@ -2,6 +2,7 @@
 // doorgaande wegen, en korte streepjes op rode fietspaden.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { KERKDIJK, KLINKERS, STREEP } from './kerkdijk.js';
 import { FOTO, FOTON } from './omgeving.js';
 import { FIETSPAD, WEG } from './wegennet.js';
 
@@ -27,6 +28,7 @@ const frag =
   VLAKTE +
   FOTO +
   FOTON +
+  KERKDIJK +
   `
     in vec3 vP;
     uniform sampler2D tZonB,tVlak;
@@ -36,6 +38,8 @@ const frag =
       bool n=noord(vP.xz)>.5;
       // alleen op asfalt, en hier en daar versleten
       float ver=distance(vP,uOog),slijt=texture(tRuis,vP.xz*.9).r*.6+texture(tRuis,vP.xz*.13).g*.4;
+      vec2 langs;
+      slijt+=.2*kerkdijk(vP.xz,langs);
       float k=smoothstep(.24,.40,slijt)*smoothstep(${VER}.,${VER * 0.6}.,ver);
       // in een vak van kernland.js is vooraf gekeken of er een weg ligt
       #ifndef LAP
@@ -64,6 +68,17 @@ export function strepen(net, q, stof = () => 0) {
   return uit;
 }
 function gewoon(net, q) {
+  if (net.namen[q.naam - 1] === 'Kerkdijk') {
+    // een streep aan beide kanten, over de hele lengte tot aan de klinkers van het dorp
+    const [lang, gat, breed, uit] = STREEP,
+      l = [];
+    for (let s = 2; s + lang < q.lang - 2; s += lang + gat)
+      for (const o of [-uit, uit]) {
+        const [x, z, dx, dz] = net.op(q, s + lang / 2, o, false);
+        if (x < KLINKERS) l.push([x, z, dx, dz, lang / 2, breed]);
+      }
+    return l;
+  }
   if (q.s !== WEG || q.straat || q.h < 1.6) return [];
   const uit = [],
     [lang, gat, breed] = q.h > 2.7 ? [3, 9, 0.06] : [1, 3, 0.05],

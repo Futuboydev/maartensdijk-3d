@@ -16,7 +16,8 @@ import { Groen } from './groen.js';
 import { Bakens } from './bakens.js';
 import { Zendmast } from './zendmast.js';
 import { Torenklok } from './torenklok.js';
-import { AUTO_MAAT, Dingen, lucht, water } from './dingen.js';
+import { AUTO_MAAT, Dingen, lucht, water, GRIJS } from './dingen.js';
+import { BREED, vanaf } from './kerkdijk.js';
 import { Omgeving } from './omgeving.js';
 import { akkergrond } from './akker.js';
 import { verhard } from './erfvloer.js';
@@ -619,7 +620,14 @@ export class Motor {
     for (const n of ['lamp', 'bord', 'paaltje', 'naambord', 'kombord', 'wijzer', 'arm0', 'arm1', 'arm2', 'arm3'])
       this.D.erbij(
         n,
-        per(d[n] || [], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),
+        per(d[n] || [], 4).map(([x, y, r, k]) => [
+          x / 10,
+          -y / 10,
+          (r / 256) * 2 * Math.PI,
+          1,
+          k,
+          n === 'lamp' && vanaf(x / 10, -y / 10) < BREED ? GRIJS : 0,
+        ]),
       );
     // hier zit de kleur in hetzelfde getal als de soort, zie bouw/parkeren.py
     if (d.auto)

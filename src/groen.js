@@ -6,6 +6,7 @@ import * as T from 'three';
 import { linde } from './dorpswegje.js';
 import { beton } from './erfvloer.js';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
+import { KERKDIJK } from './kerkdijk.js';
 import { FOTO, FOTON, STOF } from './omgeving.js';
 import { JAAR, JAARBLAD, LOOF, loofVan } from './seizoen.js';
 const RUW = (v, f, U, x = {}) =>
@@ -370,6 +371,7 @@ const grasVert =
   FOTO +
   FOTON +
   STOF +
+  KERKDIJK +
   `
     in vec3 position;
     in vec4 i_g;
@@ -405,6 +407,12 @@ const grasVert =
         // in het bos hier en daar een pol, op de heide lage struikjes, op een akker niets
         if(s>99.)return s==100.?12.:s==101.?13.:s==102.?7.:1.;
         if(s>0.)return s==22.?3.:s==23.?8.:s==24.?6.:1.;
+      }
+      // langs de Kerkdijk staat ruigte op de strook tussen de weg en de sloot, met een enkele pluk riet
+      vec2 langs;
+      if(v>.26&&v<.70&&kerkdijk(x,langs)>.5){
+        float pluk=textureLod(tRuis,x*.021,0.).r;
+        return v<.45&&pluk>.56?14.:v<.50?11.:5.;
       }
       // riet langs het water, in stroken met gaten ertussen
       if(v>.26&&v<.45&&textureLod(tRuis,x*.021,0.).r>.44)return 14.;
