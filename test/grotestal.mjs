@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import path from 'path';
 import { dorp, json, langs, metStal } from './dorp.mjs';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, WERK, spring } from './gereedschap.mjs';
 import { VORMEN } from '../src/boer.js';
 import { Balen } from '../src/balen.js';
 import { Regie } from '../src/camera.js';
@@ -421,10 +421,7 @@ console.log('hooguit', meest, 'texturen in een shader');
 assert.ok(meest > 9 && meest <= 16, 'Een shader gebruikt meer texturen dan mag');
 // en via de kaart sta je voor de deur
 await zet(MIDDEN, 90);
-await (MOB ? p.tap('#k_kaart') : p.keyboard.press('m'));
-const bord = p.locator('#plekken button').filter({ hasText: 'Grote stal' });
-assert.equal(await bord.count(), 1);
-await bord.click();
+await spring(p, 'Grote stal');
 await p.waitForFunction(() => (__stap(1, true), __md.GS.stal.poorten[0][0] + 12 > __md.S.x), null, { polling: 100 });
 await p.waitForTimeout(260);
 await stap(200);

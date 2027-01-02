@@ -12,7 +12,7 @@ await p.addInitScript(() => {
   localStorage.setItem('md_kw', '"laag"');
   localStorage.setItem('md_geluid', 'false');
 });
-await p.goto(s.url + '#-300,-430,90');
+await p.goto(s.url + '?modus=sandbox#-300,-430,90');
 await p.waitForFunction(() => window.__md?.M.G?.P, null, { timeout: 80000, polling: 100 });
 
 /** hoe de kaart ligt: schuif x, schuif y en schaal */

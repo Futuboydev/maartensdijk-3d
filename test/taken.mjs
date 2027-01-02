@@ -89,6 +89,12 @@ const OPENT = {
   k_spoor: '#treinkies',
   k_gebouwen: '#dorpsmenu',
 };
+/** een missie uit de lijst beginnen; ze staan per soort in een la */
+const kies = async (p, id) => {
+  const la = p.locator(`details:has([data-missie=${id}])`);
+  if (!(await la.evaluate((d) => d.open))) await la.locator('summary').click();
+  await p.click(`[data-missie=${id}] button`);
+};
 const stapNu = (p) => p.evaluate(() => (stap(12), document.querySelector('#missie').innerText.replace(/\s+/g, ' ')));
 
 try {
@@ -141,7 +147,7 @@ try {
     assert.ok(await p.locator('[data-missie=lopen] button').isDisabled());
     assert.ok((await p.locator('.missielijst li').count()) >= 12);
     await p.foto('lijst');
-    await p.click('[data-missie=maaier] button');
+    await kies(p, 'maaier');
     await p.wacht(() => (stap(3), __md.R.v?.soort === 'trekker' && __md.BK.metMaaier));
     assert.match(await stapNu(p), /Maai 1.000 m² gras Rijd naar het groene weiland op de kaart\. \d+ m/);
     assert.equal(await p.locator('#missie .pijl').isVisible(), true);
@@ -160,12 +166,12 @@ try {
     assert.match(await stapNu(p), /Druk op E om te maaien/);
     // een andere machine kiezen haalt de maaier eraf
     await p.evaluate(() => __md.MI.menu());
-    await p.click('[data-missie=balen] button');
+    await kies(p, 'balen');
     await p.wacht(() => (stap(3), __md.BK.metWagen));
     assert.match(await stapNu(p), /Rijd naast een baal/);
     assert.equal(await p.evaluate(() => __md.BK.metMaaier), false);
     await p.evaluate(() => __md.MI.menu());
-    await p.click('[data-missie=giertank] button');
+    await kies(p, 'giertank');
     await p.wacht(() => (stap(3), __md.BK.TK.W.trekker === __md.R.v));
     assert.match(await stapNu(p), /Bemest 1.000 m² gras Bemest: 0% · (Mestsilo|Vul met)/);
     assert.ok(await p.isVisible('#m_giervak'));
@@ -187,7 +193,7 @@ try {
     // de vracht: vanaf waar je ook bent naar 1906, in de vrachtwagen, en dan een rit kiezen
     await p.setViewportSize({ width: 1200, height: 675 });
     await p.evaluate(() => (__md.PR.kreegWagen('kast', 'blauw'), __md.MI.menu()));
-    await p.click('[data-missie=vracht] button');
+    await kies(p, 'vracht');
     await p.wacht(() => (stap(3), __md.R.v?.variant === 'bakwagen' && document.querySelector('[data-rit]')));
     await p.click('[data-rit=Maertensplein]');
     assert.match(await stapNu(p), /Breng de lading naar Maertensplein/);

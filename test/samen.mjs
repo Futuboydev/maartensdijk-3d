@@ -372,6 +372,14 @@ await B.p.evaluate(() => {
 await samen(500);
 assert.equal(await A.p.evaluate(() => __md.SM.spelers.length), 2);
 
+// ---- wat er bij een bedrijf gebeurt telt bij iedereen een keer mee op de dorpsbeurs ----
+await A.p.evaluate(() => (__md.PR.meldBeurs('bakkerij', 0), __md.PR.meldBeurs('slagerij', 1, 3)));
+await B.p.evaluate(() => __md.PR.meldBeurs('bakkerij', 0));
+await samen(3500);
+const nieuws = (q) => q.p.evaluate(() => JSON.stringify(__md.SM.lees().saldo.nieuws));
+assert.equal(JSON.parse(await nieuws(A)).length, 3, await nieuws(A));
+assert.equal(await nieuws(B), await nieuws(A));
+
 // ---- eruit ----
 await B.p.evaluate(() => __md.SM.stop());
 await A.wacht(() => __md.SM.spelers.length === 1);

@@ -301,11 +301,11 @@ await p.waitForSelector('#shop[open]');
 const lijst = await p.locator('.shopitem').allTextContents();
 assert.match(
   lijst.find((q) => /Trekker/.test(q)),
-  /€350$/,
+  /€350\b/, // erachter staat hoeveel je nog mist
 );
 assert.match(
   lijst.find((q) => /Helikopter/.test(q)),
-  /€1200$/,
+  /€1200\b/,
 );
 assert.match(await p.textContent('#shoptip'), /€40 waard/);
 if (process.argv.includes('beeld'))

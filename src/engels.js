@@ -2433,8 +2433,12 @@ export const EN = {
   'Winst uit verkoop': 'Profit from sales',
   Dividend: 'Dividends',
   '{0} van jou': '{0} owned',
-  'Beleggen is een spel. De koersen zijn verzonnen en gaan niet over echte bedrijven. Iedereen ziet dezelfde koers.':
-    'Investing is a game. The prices are made up and say nothing about real companies. Everyone sees the same price.',
+  'Beleggen is een spel. De koersen zijn verzonnen en gaan niet over echte bedrijven. Werk in het dorp steunt een koers, brand en schade drukken hem. Na een dag is dat weg.':
+    'Investing is a game. The prices are made up and say nothing about real companies. Work in the village supports a price, fire and damage push it down. After a day that is gone.',
+  'Brand of schade drukt de koers met {0}. Kopen kan alleen tegen de prijs zonder schade.':
+    'Fire or damage pushes the price down by {0}. You can only buy at the price without damage.',
+  'Hard werken steunt de koers met {0}.': 'Hard work supports the price by {0}.',
+  'Brand bij {0}! Op de dorpsbeurs daalt de koers.': 'Fire at {0}! The price is falling on the village stock exchange.',
   'Wat je deed': 'Your history',
   '{0} gekocht': 'bought {0}',
   '{0} verkocht': 'sold {0}',

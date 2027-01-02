@@ -1,6 +1,7 @@
 // De dorpsbeurs: koersen, dividend en het rekenwerk van kopen en verkopen. Weet niets van de pagina.
 // Alles is verzonnen en gaat niet over echte bedrijven. Een koers volgt alleen uit de tijd: iedereen ziet op hetzelfde moment dus
-// dezelfde koers, ook zonder server, en opnieuw laden verandert niets.
+// dezelfde koers, ook zonder server, en opnieuw laden verandert niets. Daar komt bij wat er in het spel gebeurt, zie beursnieuws.js.
+import { leesNieuws, NIEUWS } from './beursnieuws.js';
 
 export const TIK = 60000, // elke minuut een nieuwe koers
   DAG = 1440, // tikken
@@ -64,8 +65,15 @@ export function dividend(id, k) {
 /** de laatste dag waarvan het dividend op deze tik al is uitgekeerd */
 const exdag = (id, tik) => Math.floor((tik - BEDRIJVEN[id].ex) / DAG);
 
-/** de koers in centen. Na het dividend is een aandeel precies zoveel minder waard, en in een dag trekt dat weer bij */
+/** de koers in centen, met werk en schade uit het spel erbij */
 export function koers(id, tik) {
+  const { werk, schade } = NIEUWS.stand(id, tik);
+  return Math.max(1, Math.round(grondkoers(id, tik) * Math.exp(werk - schade)));
+}
+/** wat je bij kopen betaalt: schade telt dan niet mee, anders loont het om zelf brand te stichten en daarna goedkoop te kopen */
+const koopkoers = (id, tik) => Math.round(grondkoers(id, tik) * Math.exp(NIEUWS.stand(id, tik).werk));
+/** de koers zonder wat er gebeurt. Na het dividend is een aandeel precies zoveel minder waard, en in een dag trekt dat weer bij */
+function grondkoers(id, tik) {
   const { start, wild, ex } = BEDRIJVEN[id],
     n = IDS.indexOf(id),
     k = exdag(id, tik);
@@ -111,6 +119,7 @@ export function leesBeurs(oud) {
     winst: Number.isSafeInteger(oud?.winst) ? oud.winst : 0,
     dividend: heel(oud?.dividend),
     rest: heel(oud?.rest, 99),
+    nieuws: leesNieuws(oud?.nieuws),
     log: (Array.isArray(oud?.log) ? oud.log : [])
       .filter(
         (r) =>
@@ -124,7 +133,7 @@ export function leesBeurs(oud) {
   };
 }
 /** wat kopen kost en verkopen oplevert, in hele euro's en met de kosten erbij: nooit in jouw voordeel afgerond */
-export const koopprijs = (id, n, tik) => Math.ceil((koers(id, tik) * n * (1 + KOSTEN)) / 100 - 1e-9);
+export const koopprijs = (id, n, tik) => Math.ceil((koopkoers(id, tik) * n * (1 + KOSTEN)) / 100 - 1e-9);
 export const opbrengst = (id, n, tik) => Math.floor((koers(id, tik) * n * (1 - KOSTEN)) / 100 + 1e-9);
 /** wat al je aandelen nu opleveren */
 export const beurswaarde = (B, tik = tikNu()) =>

@@ -3,7 +3,7 @@
 //   MOB=1 node test/orgel.mjs      telefoon      BEELD=0  zonder beelden
 import path from 'path';
 import assert from 'node:assert/strict';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { browser, luister, server, WERK, spring } from './gereedschap.mjs';
 import { BANKEN, DEUR, HEK, KIJK, Kerk, MAAT, naarDorp, naarKerk, ORGEL, PREEK, VONT, vastIn } from '../src/kerk.js';
 import { KerkBeeld } from '../src/kerkbeeld.js';
 import { HOOGST, LAAGST, Orgelspel, partituur, REGISTERS, TOETS, WIJSJES } from '../src/orgel.js';
@@ -257,8 +257,7 @@ await loop(-3, 0, 1);
 await stap(110);
 assert.ok((await lees()).binnen);
 await p.evaluate(() => (__md.S.t.v = 0));
-await p.click('#k_kaart');
-await p.locator('#plekken button').first().click();
+await spring(p);
 await p.waitForTimeout(300);
 await stap(3);
 q = await lees();

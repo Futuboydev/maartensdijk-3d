@@ -1,6 +1,7 @@
 // De lijn tussen spelers. Wie de kamer maakt is de spil: iedereen praat met hem en hij geeft alles door.
 // De browsers praten rechtstreeks met elkaar (WebRTC). Alleen om elkaar te vinden is er een openbare server nodig,
 // die krijgt de kamercode te zien en verder niets van het spel.
+import { keurNieuws } from './beursnieuws.js';
 import { keurTik } from './tikkertje.js';
 import { Peer } from 'peerjs';
 import { keurVerbouwd } from './pand.js';
@@ -52,6 +53,7 @@ export function keurSaldo(w) {
     ...(roepnaam(w.naam) && { naam: roepnaam(w.naam) }),
     ...(w.tikt === true && { tikt: true }),
     bezit,
+    ...(w.nieuws && { nieuws: keurNieuws(w.nieuws) }),
     ...(verbouwd && { verbouwd }),
     ...(keurKleren(w.kleren) && { kleren: w.kleren }),
   };

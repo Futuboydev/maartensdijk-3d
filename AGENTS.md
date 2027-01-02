@@ -189,7 +189,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `eigenaar.js`                    | Van wie is welk pand als je samen speelt, en wie het houdt als er twee tegelijk kopen, zonder pagina                                    |
 | `bank.js`                        | De bank: lening, hypotheek, de termijn per speldag, verkoop door de bank en faillissement, zonder pagina                                |
 | `bankscherm.js`                  | Het tabblad Bank in Munda, en de bode die elke speldag de termijn int                                                                   |
-| `beurs.js`                       | De dorpsbeurs: verzonnen koersen die alleen uit de tijd volgen, dividend en het rekenwerk, zonder pagina                                |
+| `beurs.js`                       | De dorpsbeurs: verzonnen koersen uit de tijd, met wat er in het dorp gebeurt erbij, dividend en het rekenwerk, zonder pagina            |
+| `beursnieuws.js`                 | Wat de beurs merkt: werk steunt een koers, brand en botsingen bij een bedrijf drukken hem; begrensd en gelijk in een kamer              |
 | `beursscherm.js`                 | Het tabblad Beleggen in Munda: koersen, grafiek, kopen en verkopen, winst en dividend                                                   |
 | `munda.js`                       | Het venster waarin je panden koopt, verbouwt en verkoopt                                                                                |
 | `pand.js`                        | Welke panden te koop zijn, waar ze staan en wat je eraan kunt verbouwen                                                                 |
@@ -668,7 +669,7 @@ Een huis aanpassen gaat zo:
 - `node test/munda.mjs` koopt een pand, verbouwt het, kijkt of het huis verandert en verkoopt het weer. `MOB=1` = telefoon.
 - `node test/bank.mjs` rekent leningen, hypotheek, verkoop door de bank en faillissement na en klikt door het tabblad Bank. `MOB=1` = telefoon.
 - `node test/eigenaar.mjs` laat twee spelers panden kopen, ook tegelijk hetzelfde, en kijkt of je de verbouwing van een ander ziet. `REKEN=1` = alleen het rekenwerk.
-- `node test/beurs.mjs` rekent koersen, dividend, kopen en verkopen na en klikt door het tabblad Beleggen. `MOB=1` = telefoon.
+- `node test/beurs.mjs` rekent koersen, dividend, kopen en verkopen na, ook met werk en brand en in een kamer, klikt door het tabblad Beleggen en laat 1906 branden. `MOB=1` = telefoon.
 - `node test/grasbek.mjs` wisselt de bek, hakselt gras van het hooiland en laat de kipper langs de andere landen naar de kuilplaat gaan.
 - `node test/werkplaats.mjs` bouwt de site, opent vanuit het menu de werkplaats uit `dev/` en gaat weer terug naar het spel: aan de
   wortel van een site zoals bij Netlify, en in een submap zoals bij GitHub Pages.
